@@ -7,7 +7,7 @@ import {providerEnabled} from "./server-vpn-provider.mjs";
 import {SUPPLIED_CATALOG_ITEMS,suppliedProviderConfigured} from "./supplied-integrations.mjs";
 import {catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 
-export const CATALOG_VERSION = 103; // CAT 103 (2026-11-28): V2Ray Injector 1.4.2 + DGM Tunnel 15.11.2026 (new catalogs; DGM is a rotating public feed, no catalog version, no snapshot timestamp), Peru VPN 4.1.2 (catalog host web.tunneldoom.space -> free.tunneldoom.space, Version 532, 390 servers) + VLX Tunnel VPN v1.11.24.2 (update from v14, Version 23.794, 16 servers, 731 networks, 4,549/4,549 fields; new configfile.json / api/vlx/ / api/vlxnew/ NOT decrypted).
+export const CATALOG_VERSION = 104; // CAT 104 (2026-11-28): Custom 1.4 (new catalog; plain-text jsDelivr feed, no catalog version, no snapshot timestamp; 7 arjienx:// links, 1 real profile + 6 backend templates). CAT 103 (2026-11-28): V2Ray Injector 1.4.2 + DGM Tunnel 15.11.2026 (new catalogs; DGM is a rotating public feed, no catalog version, no snapshot timestamp), Peru VPN 4.1.2 (catalog host web.tunneldoom.space -> free.tunneldoom.space, Version 532, 390 servers) + VLX Tunnel VPN v1.11.24.2 (update from v14, Version 23.794, 16 servers, 731 networks, 4,549/4,549 fields; new configfile.json / api/vlx/ / api/vlxnew/ NOT decrypted).
 export const RECHECK_SECONDS = 15 * 60; // Version-only recovery; full download occurs on version change.
 
 /** Monotonic deployment version. Bump this override for ANY metadata, icon
@@ -123,6 +123,12 @@ const BASE_ITEMS = [
   // parsed 500 / rejected 57; identical 40 on re-run 11:12). A later re-fetch
   // returns a different 40 - the app's own behaviour, not an error.
   {id:"dgm-tunnel", name:"DGM Tunnel", icon:"dgm-tunnel.png", remote:"dgm-tunnel"},
+  // Live catalog validated 2026-11-28 (plain-text feed, no catalog
+  // version, no snapshot timestamp; HTTP 200, 1,639 B, 7 arjienx:// links,
+  // all 7 decoded: 1 real profile [JP] TNT No Load + 6 backend templates
+  // custom/dnstt/slipstream x gtm/pisowifi; 0 servers with user/password,
+  // so the complete and redacted copies are the same document).
+  {id:"custom", name:"Custom", icon:"custom.png", remote:"custom"},
   {id:"xhypher-tunnel-pro", name:"Xhypher Tunnel Pro", icon:"xhypher-tunnel-pro.png", remote:"xhypher-tunnel-pro"},
   // Official endpoint returns HTML; a valid signed OTA response is still required.
   {id:"ut-loop-pro-vpn", name:"UT Loop Pro VPN", icon:"ut-loop-pro-vpn.png", remote:null},

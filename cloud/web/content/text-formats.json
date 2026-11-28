@@ -642,6 +642,30 @@
       "name": "Surya Tunnel 1.6",
       "suffix": "st",
       "kind": "text"
+    },
+    {
+      "prefix": "arjienx://",
+      "name": "Custom 1.4",
+      "suffix": "cst",
+      "kind": "text"
+    },
+    {
+      "prefix": "custom://",
+      "name": "Custom 1.4",
+      "suffix": "cst",
+      "kind": "text"
+    },
+    {
+      "prefix": "dnstt://",
+      "name": "Custom 1.4",
+      "suffix": "cst",
+      "kind": "text"
+    },
+    {
+      "prefix": "slipstream://",
+      "name": "Custom 1.4",
+      "suffix": "cst",
+      "kind": "text"
     }
   ]
 }

@@ -95,6 +95,17 @@ def _surya_text(value):
     return decode_text(value)
 
 
+def _custom_text(value):
+    # Custom 1.4 (xyz.arjienx.custom): arjienx://, custom://,
+    # dnstt://, slipstream:// -- the same obfuscated JSON
+    # (Base64url + XOR level digit + raw DEFLATE). No password
+    # layer on the links (the .cst master key is static), so no
+    # PASSWORD_REQUIRED case exists here. Xray schemes are NOT
+    # wired here: SP-DECODE generics already decode them.
+    from decoders.Python.apps.Custom.file_decoder import decode_text
+    return decode_text(value)
+
+
 def _xtravpn_text(value):
     # XtraVPN 1.0.36: xtravpn://<blob> — encrypted config blob, B0 key
     # (XtravpnMainActivity.x() accepts text starting with xtravpn://).
@@ -146,6 +157,10 @@ PROTOCOL_HANDLERS = {
     "svpn2:": ("Surya Tunnel", _surya_text),
     "svpn3:": ("Surya Tunnel", _surya_text),
     "svpn4:": ("Surya Tunnel", _surya_text),
+    "arjienx://": ("Custom", _custom_text),
+    "custom://": ("Custom", _custom_text),
+    "dnstt://": ("Custom", _custom_text),
+    "slipstream://": ("Custom", _custom_text),
 }
 _PREFIXES = tuple(sorted(PROTOCOL_HANDLERS, key=len, reverse=True))
 

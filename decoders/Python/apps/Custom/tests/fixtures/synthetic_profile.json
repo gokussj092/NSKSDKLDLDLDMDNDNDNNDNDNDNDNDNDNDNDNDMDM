@@ -1,0 +1,24 @@
+{
+ "v": 4,
+ "r": "synthetic test - gtm",
+ "l": false,
+ "b": "libcustom.so",
+ "a": [
+  "run",
+  "-port",
+  "8880",
+  "-resolver",
+  "gtm",
+  "-domain",
+  "custom.x"
+ ],
+ "s": {
+  "e": true,
+  "t": "OVPN",
+  "ub": true,
+  "h": "192.0.2.10",
+  "p": 8880,
+  "u": "testuser",
+  "pw": "test-password-123"
+ }
+}

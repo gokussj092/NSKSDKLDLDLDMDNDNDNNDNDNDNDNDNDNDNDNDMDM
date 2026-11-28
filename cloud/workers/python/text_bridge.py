@@ -196,6 +196,17 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         # supplied yet (round-trips only, plus the real .st V3 file).
         module = importlib.import_module("decoders.Python.apps.Surya_Tunnel.file_decoder")
         return module.decode_text(value, password=password)
+    if lowered.startswith(("arjienx://", "custom://", "dnstt://", "slipstream://")):
+        # Custom 1.4: explicit dispatch to the file decoder
+        # (obfuscated JSON: Base64url + XOR level digit + raw
+        # DEFLATE; all four schemes share the one format). The
+        # schemes are unambiguous: a None result is final, never a
+        # fallback to another format. No password layer exists on
+        # these links (the .cst master key is static), so no
+        # PASSWORD_REQUIRED case. VERIFIED_REAL: the real .cst
+        # sample link and all 7 live catalog links decode.
+        module = importlib.import_module("decoders.Python.apps.Custom.file_decoder")
+        return module.decode_text(value, password=password)
     if lowered.startswith(("sray://", "tvc://", "uv://", "gv://", "gpx://",
                             "insan://", "opq://", "test://", "hyb://")):
         # STLRAY 1.1.36: explicit dispatch to the file decoder (TVC

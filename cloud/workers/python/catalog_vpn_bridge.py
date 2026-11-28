@@ -106,6 +106,7 @@ PROVIDERS = {
     "sentinel-tunnel": "decoders.Python.apps.Sentinel_Tunnel.server_catalog_decoder",
     "v2ray-injector": "decoders.Python.apps.V2Ray_Injector.server_catalog_decoder",
     "dgm-tunnel": "decoders.Python.apps.DGM_Tunnel.server_catalog_decoder",
+    "custom": "decoders.Python.apps.Custom.server_catalog_decoder",
 }
 
 def decode(provider_id: str, payload: bytes) -> str:

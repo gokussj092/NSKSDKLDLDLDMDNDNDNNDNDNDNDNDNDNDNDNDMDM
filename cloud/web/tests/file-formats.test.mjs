@@ -175,6 +175,20 @@ test("TOP-PLUG-SA publishes its .tpc file route without adding a server provider
   assert(!body.apps.some(app=>app.id==="top-plug-sa"));
 });
 
+test("Custom publishes its .cst file route without a password",async()=>{
+  const format=publicFormats().find(x=>x.suffix==="cst");
+  assert.deepEqual(format,{suffix:"cst",name:"Custom 1.4",kind:"file",
+    offlineSupported:false,cloudSupported:true,credentialFields:[]});
+  const worker=project("cloud/workers/python/engine.py");
+  assert(worker.includes('"cst": ("decoders/Python/apps/Custom/file_decoder.py"'));
+  const response=await endpoint(request(60));
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.equal(body.unchanged,false);
+  assert(body.catalogVersion>60);
+  assert.deepEqual(body.formats.find(x=>x.suffix==="cst"),format);
+});
+
 test("schema rejects duplicate, invented or executable fields",()=>{
   const clean=JSON.parse(project("cloud/web/content/file-formats.json"));
   const clone=()=>JSON.parse(JSON.stringify(clean));

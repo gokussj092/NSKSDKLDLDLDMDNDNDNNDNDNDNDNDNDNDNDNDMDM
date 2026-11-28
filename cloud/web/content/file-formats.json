@@ -1178,6 +1178,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "cst",
+      "name": "Custom 1.4",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "cyh",
       "name": "Generic AES-GCM / PBKDF2",
       "kind": "file",

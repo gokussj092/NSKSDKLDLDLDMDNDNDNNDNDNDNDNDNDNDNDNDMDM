@@ -230,6 +230,13 @@ const PROVIDERS = Object.freeze({
   // headers, no auth - exactly like the app (UA "DGMTunnel/1.5"); the app
   // never follows redirects, and this id is in the no-redirect list below.
   "dgm-tunnel": {url:"https://raw.githubusercontent.com/barry-far/V2ray-config/main/All_Configs_Sub.txt",agent:"DGMTunnel/1.5"},
+  // Live catalog validated 2026-11-28 (plain-text feed, no catalog version,
+  // no snapshot timestamp; HTTP 200, 1,639 B, 7 arjienx:// links, all 7
+  // decoded: 1 real profile + 6 backend templates). Plain GET, no headers,
+  // no auth - exactly like the app (UA "Mozilla/5.0"); the app follows
+  // redirects manually (max 6), so this id stays OUT of the no-redirect
+  // list below: the generic path allows up to 3 same-origin hops.
+  "custom": {url:"https://cdn.jsdelivr.net/gh/arjienx/imports@main/custom",agent:"Mozilla/5.0"},
   "xhypher-tunnel-pro": {url:"https://raw.githubusercontent.com/XyrussProject/infinite88/refs/heads/main/xhyphertunnelpro888.hs",agent:"Xhypher Tunnel Pro/43"},
   "turbomx-vpn": {url:TURBOMX_SOURCES.servers,agent:"TurboMX VPN/143.1.26"},
   "superflash-vpn": {url:SUPERFLASH_SOURCES.servers,agent:"SuperFlash VPN/184.0.1"},

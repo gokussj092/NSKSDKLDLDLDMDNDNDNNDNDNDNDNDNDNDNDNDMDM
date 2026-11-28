@@ -75,7 +75,7 @@ test("only registered icon identifiers are served",async()=>{
 
 import {providerIds,providerEnabled,downloadVpnCatalog} from "../lib/server-vpn-provider.mjs";
 test("only fixed catalog providers are eligible for remote broker",async()=>{
-  assert.deepEqual(providerIds().sort(),[...new Set(["24clan-green","4u-tunnel-lite","7net-vpn","abowaged-vpn","ac-tunnel-vpn","alfaisal-tunnel-plus","alsaher-vip","alsaherfree","am-tunnel-lite","asl-tunnel","any-vpn","apna-vpn","aura-net-vpn","austroplus-vpn","bd-net-vpn","bshield-net","catnet-vpn","dgm-tunnel","dtunnel-vpn","enaa-tunnel","exoticfast-vpn","fnf-tunnel-bd","focus-vpn-cloud","freedom-vpn","gcp-vpn","genis-vpn","ha-tunnel-plus","halcon-r-net","http-conexion","http-fenixvpn","http-internet-infinito","http-jireh","http-socketclay","http-wakko","hx-tunnel","irfan-vpn","izph-vpn-pro","jyfast-vpn-ultra","katiba-vpn","kham-vpn","ksh-vpn","litron-pro-vpn","litron-vpn","maya-tun-pro","md-proxy-vpn","megatunnel","mkk-hyper","mm-tunnel","mnr-tunnel-plus","mtm-tunnel-lite","msy-vpn","mx-tunnel-pro","my-tunnel-proxy","namo-vpn","netcol-vpn","netflux-vpn","onspace-vpn","opentunnel-ssh","pm-tunnel-lite","pulse-tunnel","rjc-tunnel-pro","rmp-tunnel-lite","rmp-tunnel-pro","robust-tunnel","royal-tunnel","sentinel-tunnel","speicers-pro-vpn","speicers-turbo-vpn","speigo-vpn-configs","speigo-vpn-ssh","stlray-vpn","superflash-vpn","thaivpn-connect","thailand-vpn","trv-tunnel","tunneldoom-vpn","tunneltweak","turbomx-vpn","tx-tunnel","ultra-tunnel","v2ray-injector","v2ray-tunnel-plus","vip-snipher-pro","ways-tunnel","wolf-custom-vpn","winzap-vpn","xhypher-tunnel-pro","xxpicore-tunnel","zig-tunnel",...suppliedProviderIds()])].sort());
+  assert.deepEqual(providerIds().sort(),[...new Set(["24clan-green","4u-tunnel-lite","7net-vpn","abowaged-vpn","ac-tunnel-vpn","alfaisal-tunnel-plus","alsaher-vip","alsaherfree","am-tunnel-lite","asl-tunnel","any-vpn","apna-vpn","aura-net-vpn","austroplus-vpn","bd-net-vpn","bshield-net","catnet-vpn","custom","dgm-tunnel","dtunnel-vpn","enaa-tunnel","exoticfast-vpn","fnf-tunnel-bd","focus-vpn-cloud","freedom-vpn","gcp-vpn","genis-vpn","ha-tunnel-plus","halcon-r-net","http-conexion","http-fenixvpn","http-internet-infinito","http-jireh","http-socketclay","http-wakko","hx-tunnel","irfan-vpn","izph-vpn-pro","jyfast-vpn-ultra","katiba-vpn","kham-vpn","ksh-vpn","litron-pro-vpn","litron-vpn","maya-tun-pro","md-proxy-vpn","megatunnel","mkk-hyper","mm-tunnel","mnr-tunnel-plus","mtm-tunnel-lite","msy-vpn","mx-tunnel-pro","my-tunnel-proxy","namo-vpn","netcol-vpn","netflux-vpn","onspace-vpn","opentunnel-ssh","pm-tunnel-lite","pulse-tunnel","rjc-tunnel-pro","rmp-tunnel-lite","rmp-tunnel-pro","robust-tunnel","royal-tunnel","sentinel-tunnel","speicers-pro-vpn","speicers-turbo-vpn","speigo-vpn-configs","speigo-vpn-ssh","stlray-vpn","superflash-vpn","thaivpn-connect","thailand-vpn","trv-tunnel","tunneldoom-vpn","tunneltweak","turbomx-vpn","tx-tunnel","ultra-tunnel","v2ray-injector","v2ray-tunnel-plus","vip-snipher-pro","ways-tunnel","wolf-custom-vpn","winzap-vpn","xhypher-tunnel-pro","xxpicore-tunnel","zig-tunnel",...suppliedProviderIds()])].sort());
   for(const id of providerIds()) assert.equal(providerEnabled(id,{CLOUD_SERVER_VPN_ENABLED:"false"}),false);
   assert.equal(providerEnabled("https://attacker.invalid/",{CLOUD_SERVER_VPN_ENABLED:"true"}),false);
   await assert.rejects(()=>downloadVpnCatalog("https://attacker.invalid/"),{code:"UNSUPPORTED_FORMAT"});
@@ -492,4 +492,19 @@ test("Tx original icon and verified fixed catalog follow individual availability
  assert.equal(app.iconSha256,"cc0507ce55fb41623379091f70732a932fb5df7c2f1b1c6e7875b1448f887772");
  assert.equal(iconFor("tx-tunnel").bytes.length,312819);
  assert.equal(catalog({availability:{"tx-tunnel":false}}).apps.find(x=>x.id==="tx-tunnel").decodeEnabled,false);
+});
+
+// Live catalog validated 2026-11-28 (plain-text feed, no catalog version,
+// no snapshot timestamp; HTTP 200, 1,639 B, 7 arjienx:// links, 1 real
+// profile + 6 backend templates): the card is decoding-enabled and serves
+// the 512x512 PNG rasterized from the adaptive vector icon (15,467 bytes;
+// the APK ships no launcher PNG).
+test("Custom original PNG and validated live catalog follow provider controls",()=>{
+ const app=catalog({availability:{"custom":true}}).apps.find(x=>x.id==="custom");
+ assert(app);assert.equal(app.name,"Custom");assert.equal(app.decodeEnabled,true);
+ assert.equal(app.iconSha256,"79a32931851b86fd50d75a5ea9ee89db05e1726661da7b3dcf5e0d72304a82ff");
+ assert.equal(iconFor("custom").bytes.length,15467);
+ assert.equal(catalog({availability:{"custom":false}}).apps.find(x=>x.id==="custom").decodeEnabled,false);
+ assert.equal(providerEnabled("custom",{CLOUD_SERVER_VPN_ENABLED:"true"}),true);
+ assert(providerIds().includes("custom"));
 });
