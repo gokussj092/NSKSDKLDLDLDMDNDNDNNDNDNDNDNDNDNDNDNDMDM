@@ -1,6 +1,8 @@
 package com.ghostdeveloper.spdecode
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,7 +16,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import com.ghostdeveloper.spdecode.parity.AndroidDecoderCatalog
@@ -362,6 +367,58 @@ fun FunctionalSettingsPanel(
                 Icon(Icons.Outlined.PlayCircleOutline,null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.guide_replay))
+            }
+        }
+        SettingsCard {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Image, null, tint=TitleText)
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.app_icon_title),
+                    color=TitleText, fontWeight=FontWeight.SemiBold, fontSize=17.sp)
+            }
+            Text(stringResource(R.string.app_icon_detail),
+                color=MutedText, fontSize=12.sp, lineHeight=18.sp)
+            val context = LocalContext.current
+            var selectedIcon by remember { mutableStateOf(AppIconManager.currentVariant(context).id) }
+            Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                AppIconManager.variants.chunked(3).forEach { row ->
+                    Row(
+                        horizontalArrangement=Arrangement.spacedBy(10.dp),
+                        modifier=Modifier.fillMaxWidth()
+                    ) {
+                        row.forEach { variant ->
+                            val selected = selectedIcon == variant.id
+                            Column(
+                                modifier=Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .border(
+                                        width=if (selected) 2.dp else 1.dp,
+                                        color=if (selected) TitleText else SurfaceLine,
+                                        shape=RoundedCornerShape(12.dp)
+                                    )
+                                    .clickable {
+                                        AppIconManager.setVariant(context, variant)
+                                        selectedIcon = variant.id
+                                    }
+                                    .padding(vertical=10.dp),
+                                horizontalAlignment=Alignment.CenterHorizontally,
+                                verticalArrangement=Arrangement.spacedBy(6.dp)
+                            ) {
+                                Image(
+                                    painter=painterResource(variant.thumbnailRes),
+                                    contentDescription=stringResource(variant.labelRes),
+                                    modifier=Modifier.size(48.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                )
+                                Text(
+                                    stringResource(variant.labelRes),
+                                    color=if (selected) TitleText else MutedText,
+                                    fontSize=12.sp
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
         // One entry only: version and developer credits live in AboutScreen.

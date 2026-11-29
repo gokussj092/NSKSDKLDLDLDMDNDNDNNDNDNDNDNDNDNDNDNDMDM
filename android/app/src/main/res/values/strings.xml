@@ -33,6 +33,14 @@
     <string name="privacy_text">Original imported files are not copied. Decoded results are encrypted and stored only on this device until you delete them.</string>
     <string name="about_title">About SP-DECODE</string>
     <string name="about_text">SP-DECODE processes VPN configurations securely through SP Cloud. Results are saved in encrypted history on your device.</string>
+    <string name="app_icon_title">App icon</string>
+    <string name="app_icon_detail">Choose the SP-DECODE icon. It may take a few seconds to update on the launcher.</string>
+    <string name="app_icon_gray">Gray</string>
+    <string name="app_icon_green">Green</string>
+    <string name="app_icon_violet">Violet</string>
+    <string name="app_icon_cyan">Cyan</string>
+    <string name="app_icon_amber">Amber</string>
+    <string name="app_icon_white">White</string>
     <string name="language_title">Languages</string>
     <string name="language_text">Choose the app language. Changing it restarts this screen.</string>
     <string name="language_help_title">Help improve the language</string>

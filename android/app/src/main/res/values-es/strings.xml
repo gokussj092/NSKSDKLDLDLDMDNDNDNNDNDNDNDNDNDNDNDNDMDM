@@ -33,6 +33,14 @@
     <string name="privacy_text">Los archivos originales no se copian. Los resultados decodificados se guardan cifrados en este dispositivo hasta que los elimines.</string>
     <string name="about_title">Acerca de SP-DECODE</string>
     <string name="about_text">SP-DECODE procesa configuraciones VPN de forma segura mediante SP Cloud. Los resultados se guardan en el historial cifrado del dispositivo.</string>
+    <string name="app_icon_title">Ícono de la app</string>
+    <string name="app_icon_detail">Elige el ícono de SP-DECODE. Puede tardar unos segundos en verse en el launcher.</string>
+    <string name="app_icon_gray">Gris</string>
+    <string name="app_icon_green">Verde</string>
+    <string name="app_icon_violet">Violeta</string>
+    <string name="app_icon_cyan">Cian</string>
+    <string name="app_icon_amber">Ámbar</string>
+    <string name="app_icon_white">Blanco</string>
     <string name="language_title">Idiomas</string>
     <string name="language_text">Elige el idioma de la aplicación. Al cambiarlo se reinicia esta pantalla.</string>
     <string name="language_help_title">Ayudar a mejorar el idioma</string>
