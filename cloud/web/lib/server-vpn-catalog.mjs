@@ -7,7 +7,7 @@ import {providerEnabled} from "./server-vpn-provider.mjs";
 import {SUPPLIED_CATALOG_ITEMS,suppliedProviderConfigured} from "./supplied-integrations.mjs";
 import {catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 
-export const CATALOG_VERSION = 104; // CAT 104 (2026-11-28): Custom 1.4 (new catalog; plain-text jsDelivr feed, no catalog version, no snapshot timestamp; 7 arjienx:// links, 1 real profile + 6 backend templates). CAT 103 (2026-11-28): V2Ray Injector 1.4.2 + DGM Tunnel 15.11.2026 (new catalogs; DGM is a rotating public feed, no catalog version, no snapshot timestamp), Peru VPN 4.1.2 (catalog host web.tunneldoom.space -> free.tunneldoom.space, Version 532, 390 servers) + VLX Tunnel VPN v1.11.24.2 (update from v14, Version 23.794, 16 servers, 731 networks, 4,549/4,549 fields; new configfile.json / api/vlx/ / api/vlxnew/ NOT decrypted).
+export const CATALOG_VERSION = 105; // CAT 105 (2026-11-30): 1F Tunnel 0.7.18 build 144 (update; CFG1 v7/v8 added, v1-v6 untouched) + TSS Tunnel TS 1.2090 (new catalog; live Version 11.142, 32 free servers, 1712 payloads; server auto-fills shared catalog credentials into empty per-server username/password). CAT 104 (2026-11-28): Custom 1.4 (new catalog; plain-text jsDelivr feed, no catalog version, no snapshot timestamp; 7 arjienx:// links, 1 real profile + 6 backend templates). CAT 103 (2026-11-28): V2Ray Injector 1.4.2 + DGM Tunnel 15.11.2026 (new catalogs; DGM is a rotating public feed, no catalog version, no snapshot timestamp), Peru VPN 4.1.2 (catalog host web.tunneldoom.space -> free.tunneldoom.space, Version 532, 390 servers) + VLX Tunnel VPN v1.11.24.2 (update from v14, Version 23.794, 16 servers, 731 networks, 4,549/4,549 fields; new configfile.json / api/vlx/ / api/vlxnew/ NOT decrypted).
 export const RECHECK_SECONDS = 15 * 60; // Version-only recovery; full download occurs on version change.
 
 /** Monotonic deployment version. Bump this override for ANY metadata, icon
@@ -129,6 +129,12 @@ const BASE_ITEMS = [
   // custom/dnstt/slipstream x gtm/pisowifi; 0 servers with user/password,
   // so the complete and redacted copies are the same document).
   {id:"custom", name:"Custom", icon:"custom.png", remote:"custom"},
+  // Live catalog validated 2026-11-30 (Version 11.142, 32 free servers,
+  // 1712 payloads; 0 encoded values remain. Per-server credentials are
+  // empty in the catalog and are auto-filled from the top-level shared
+  // Username/Password by the server decoder - Pedro's decision
+  // 2026-11-29; per-server credentials already set are preserved).
+  {id:"tss-tunnel", name:"TSS TUNNEL", icon:"tss-tunnel.png", remote:"tss-tunnel"},
   {id:"xhypher-tunnel-pro", name:"Xhypher Tunnel Pro", icon:"xhypher-tunnel-pro.png", remote:"xhypher-tunnel-pro"},
   // Official endpoint returns HTML; a valid signed OTA response is still required.
   {id:"ut-loop-pro-vpn", name:"UT Loop Pro VPN", icon:"ut-loop-pro-vpn.png", remote:null},

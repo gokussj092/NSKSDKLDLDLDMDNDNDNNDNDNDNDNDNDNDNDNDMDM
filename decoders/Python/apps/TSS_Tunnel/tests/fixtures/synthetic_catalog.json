@@ -1,0 +1,82 @@
+{
+  "Version": "99.999-test",
+  "Changelogs": "Synthetic test catalog",
+  "Username": "r1iRRjVpu0G1PBlSgn9lZDnsCJY=",
+  "Password": "/Fjsdo8SwuiZH+Rv1ACsO1jG58E=",
+  "Free_servers": [
+    {
+      "server_name": "Synthetic Test Server 1",
+      "server_host": "192.0.2.10;192.0.2.11",
+      "server_port": "443",
+      "server_udp_port": "7300",
+      "ssl_port": "443",
+      "category": "princews",
+      "squid_proxy": "192.0.2.100",
+      "squid_port": "8080",
+      "dns_proxy": "192.0.2.101",
+      "custom_cert": "",
+      "username": "",
+      "password": ""
+    },
+    {
+      "server_name": "Synthetic Test Server 2",
+      "server_host": "192.0.2.20",
+      "server_port": "80",
+      "server_udp_port": "7300",
+      "ssl_port": "443",
+      "category": "princehttp",
+      "squid_proxy": "",
+      "squid_port": "",
+      "dns_proxy": "",
+      "custom_cert": "",
+      "username": "preset-user",
+      "password": "preset-pass"
+    }
+  ],
+  "Premium_servers": [
+    {
+      "server_name": "Synthetic Premium Server",
+      "server_host": "192.0.2.30",
+      "server_port": "443",
+      "server_udp_port": "7300",
+      "ssl_port": "443",
+      "category": "princecf",
+      "squid_proxy": "",
+      "squid_port": "",
+      "dns_proxy": "",
+      "custom_cert": "",
+      "username": "",
+      "password": "preset-only-pass"
+    }
+  ],
+  "Vip_servers": [],
+  "Private_servers": [],
+  "Payloads": [
+    {
+      "port": "80",
+      "host": "192.0.2.10",
+      "friendly_name": "Synthetic Payload 1",
+      "sausage": "example.test",
+      "payload": "GET / HTTP/1.1[crlf]Host: [host][crlf][crlf]",
+      "query": "normal",
+      "category": "princews",
+      "message": "",
+      "method": "http",
+      "sslws": "",
+      "dothost": ""
+    },
+    {
+      "port": "443",
+      "host": "Pulled",
+      "friendly_name": "Synthetic Payload 2",
+      "sausage": "example.test",
+      "payload": "CONNECT [host_port] HTTP/1.1[crlf][crlf]",
+      "query": "normal",
+      "category": "princehttp",
+      "message": "",
+      "method": "ssl",
+      "sslws": "",
+      "dothost": ""
+    }
+  ]
+}

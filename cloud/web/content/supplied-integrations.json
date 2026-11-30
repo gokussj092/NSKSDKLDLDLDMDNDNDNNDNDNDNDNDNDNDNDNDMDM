@@ -758,8 +758,8 @@
       "appDir": "OneFTunnel",
       "name": "1FTunnel",
       "package": "com.oneftunnel.app",
-      "versionCode": 127,
-      "versionName": "0.7.1",
+      "versionCode": 144,
+      "versionName": "0.7.18",
       "catalogModule": "1FTunnel.py",
       "extensions": [
         "1ftnl"

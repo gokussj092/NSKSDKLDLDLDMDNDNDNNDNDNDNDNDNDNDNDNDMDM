@@ -35,7 +35,9 @@
         3,
         4,
         5,
-        6
+        6,
+        7,
+        8
     ],
     "realSampleVerified": true,
     "textPrefixes": [
@@ -49,6 +51,6 @@
         "1ftunnel://1FTlb/",
         "1ftunnel://"
     ],
-    "versionCode": 127,
-    "versionName": "0.7.1"
+    "versionCode": 144,
+    "versionName": "0.7.18"
 }

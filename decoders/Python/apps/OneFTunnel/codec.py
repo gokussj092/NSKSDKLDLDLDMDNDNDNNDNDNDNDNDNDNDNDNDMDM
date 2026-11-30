@@ -1,6 +1,8 @@
-"""1FTunnel 0.6.99-0.7.3: authenticated 1FT1 envelopes and complete CFG1 documents.
+"""1FTunnel 0.6.99-0.7.18: authenticated 1FT1 envelopes and complete CFG1 documents.
 
-CFG1 v1-v6 (v6 adds the SlowDNS section); same KDF/ROOT_KEY/labels as 1FTunnel.py.
+CFG1 v1-v8 (v6 adds the SlowDNS section; v7 is SlowDNS with a non-SSH type;
+v8 adds the XRAY_HEADERS inject mode, ordinal 6). v7/v8 keep the exact v6
+binary layout; same KDF/ROOT_KEY/labels as 1FTunnel.py.
 The server worker (file_decoder.py) uses this codec, so it must accept every
 payload version the app can export.
 
@@ -141,7 +143,7 @@ def parse_config(data: bytes) -> dict:
     r = Reader(data)
     require(r.take(4) == b"CFG1")
     version = r.number("B")
-    require(version in range(1, 7), "UNSUPPORTED_PAYLOAD_VERSION")
+    require(version in range(1, 9), "UNSUPPORTED_PAYLOAD_VERSION")
     out = {"payloadVersion": version, "id": r.string(), "name": r.string(),
            "createdAt": r.number("q"), "message": r.string(nullable=True)}
     require(bool(out["id"]) and bool(out["name"]))
@@ -151,7 +153,7 @@ def parse_config(data: bytes) -> dict:
     out["ssh"] = ({"host": r.string(), "port": r.number("i"), "username": r.string(),
                    "password": r.string()} if r.boolean() else None)
     out["inject"] = ({"mode": r.choice(("DIRECT", "SSH_PAYLOAD", "PROXY", "PROXY_SNI", "WILDCARD",
-                                      "SLOWDNS")),
+                                      "SLOWDNS", "XRAY_HEADERS")),
                       "payload": r.string(nullable=True), "proxyHost": r.string(nullable=True),
                       "proxyPort": r.number("i"), "sni": r.string(nullable=True),
                       "wildcardHost": r.string(nullable=True)} if r.boolean() else None)
@@ -173,8 +175,8 @@ def parse_config(data: bytes) -> dict:
         xray["mode"] = r.string(nullable=True) if version >= 5 else None
     out["xray"] = xray
     if version >= 6:
-        # Only v6 files carry the SlowDNS section. The key is emitted only
-        # for v6 on purpose: v1-v5 outputs keep the exact JSON contract
+        # Only v6+ files carry the SlowDNS section. The key is emitted only
+        # for v6+ on purpose: v1-v5 outputs keep the exact JSON contract
         # pinned by tests/golden/oneftunnel_vectors.json (no "slowDns" key).
         slow_dns = None
         if r.boolean():

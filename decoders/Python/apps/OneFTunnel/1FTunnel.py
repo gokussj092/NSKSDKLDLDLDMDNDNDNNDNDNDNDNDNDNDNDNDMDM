@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
-"""1FTunnel 0.7.1 (build 127) — lector offline de perfiles y enlaces para SP-DECODE.
+"""1FTunnel 0.7.18 (build 144) — lector offline de perfiles y enlaces para SP-DECODE.
 
-Formatos verificados en ESTE APK (com.oneftunnel.app, 0.7.1/127):
+Formatos verificados en ESTE APK (com.oneftunnel.app, 0.7.18/144):
 
 * Contenedor binario ``1FT1`` v1-v3 + textos ``1FTnl.`` / ``1FT1.`` /
   ``1ftunnel://1FTnl/`` / ``1ftunnel://1FT1/``: AES-256-GCM + HKDF-SHA256.
-  La KDF nativa de 0.7.1 se verifico por emulacion Unicorn de
-  liboneftunnel-security.so: es byte a byte la misma que la del repo
-  (mismo ROOT_KEY, mismas etiquetas v1/v2, slots 0 y 1). El repo ya cubria
-  0.6.99 (125); este script anade el documento CFG1 v6.
-* Documento ``CFG1`` v1-v6. Novedad de 0.7.1: v6 anade la seccion SlowDns
-  (hasSlowDns + resolver/nameserver/publicKey + recordType). Los enums no
-  cambiaron de orden (InjectMode anade SLOWDNS=5 al final; los demas
-  identicos a 0.6.99, confirmados por el <clinit> de cada enum).
+  Sin cambios frente a 0.7.1/0.7.3: mismo ROOT_KEY, mismas etiquetas
+  v1/v2, mismos slots 0 y 1, mismas dos firmas. Verificado en 0.7.18 por
+  el texto del .so (etiquetas ``1FT1 password v1/v2`` y
+  ``1FT1 HKDF AES-256-GCM v1/v2``) y por un .1ftnl real exportado por
+  esta build, que autentica con el material de clave del repo.
+* Documento ``CFG1`` v1-v8. El layout binario es el mismo de v6 en v7 y
+  v8 (mismo orden de campos, mismas puertas por version: campos v4 si
+  version >= 4, ``mode`` de xray si version >= 5, seccion SlowDns si
+  version >= 6). Lo unico que cambia es el numero de version que el
+  escritor asigna y un valor nuevo de enum:
+  - v7: SlowDns presente con tipo distinto de SSH (con SSH + SlowDns
+    el escritor sigue usando v6). Confirmado por un .1ftnl real v7
+    exportado por 0.7.18 y por el bytecode del escritor (x3.g.b).
+  - v8: modo de inyeccion ``XRAY_HEADERS`` (ordinal 6, al final del
+    enum; los ordinales 0-5 no cambian). Las cabeceras HTTP
+    personalizadas (User-Agent, Accept-Language, X-1FTunnel-*) viajan
+    en el campo ``payload`` de la seccion inject, sin campos nuevos.
+  Las versiones 1-5 siguen funcionando exactamente igual: este script
+  solo amplia el rango aceptado y el enum, no reescribe nada.
 * ``1ftunnel://locked-v2/``: PBKDF2-HmacSHA1 (150.000 iters, 256 bits) +
   AES-256-GCM; el plaintext es el JSON de un TunnelConfig.
 * ``1ftunnel://locked/`` (v1): AES-256-GCM con clave en Android Keystore
@@ -70,7 +81,7 @@ SIGNATURES = frozenset({
 })
 TYPES = ("SSH", "VMESS", "VLESS", "TROJAN")
 INJECT_MODES = ("DIRECT", "SSH_PAYLOAD", "PROXY", "PROXY_SNI", "WILDCARD",
-                "SLOWDNS")
+                "SLOWDNS", "XRAY_HEADERS")
 SLOWDNS_RECORD_TYPES = ("AUTO", "TXT", "NULL", "NS", "CNAME", "MX", "SRV",
                         "A", "AAAA")
 LB_FORMAT = "1ftunnel-load-balance"
@@ -341,7 +352,7 @@ def parse_config(data: bytes) -> dict:
     r = Reader(data)
     require(r.take(4) == b"CFG1", "INVALID_FORMAT")
     version = r.number("B")
-    require(version in range(1, 7), "UNSUPPORTED_PAYLOAD_VERSION")
+    require(version in range(1, 9), "UNSUPPORTED_PAYLOAD_VERSION")
     out = {"payloadVersion": version, "id": r.string(), "name": r.string(),
            "createdAt": r.number("q"), "message": r.string(nullable=True)}
     require(bool(out["id"]) and bool(out["name"]), "INVALID_FORMAT")
@@ -602,7 +613,7 @@ def _fetch_url(url: str) -> bytes:
 
 def run(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="1FTunnel 0.7.1 — lector offline de perfiles y enlaces.")
+        description="1FTunnel 0.7.18 — lector offline de perfiles y enlaces.")
     parser.add_argument("--file", help="archivo .1ftnl, binario 1FT1, "
                         "texto 1FT1, LB, backup JSON o enlace")
     parser.add_argument("--stdin", action="store_true",
@@ -649,6 +660,8 @@ def run(argv=None) -> int:
 
 # ------------------------------------------------------------- self-test
 _V6_1FTNL = ("1FTnl.AwEBAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhsAAAB6AAABMQMAEmNvbS5vbmVmdHVubmVsLmFwcABAZDVkNjY2NTg2ODI0NDk4MWE3Y2UzZTllYTU0MzYxMGFmODNlZDNiOWMwMDMyMmYwYTdmZmVkODhkMzI3ZDU4OQAAAAEAAAAAAAAAAAAAAAAAAAGhO4YAAP__________AgAAb-fgx65TEra8yyw2YoVzC9h9X-l3tSeIIAObVlF9kgwxMY9w7on5vQWmAwUJB6VJCXUhwtYAImcX5fMSxLKKyxXcQZYHn42wnioYt0KUQckn3yIDIxHR9G1yXR0OIPvV-gDFKSjGMrMduMrhRvmli870Fkr3hJryLvFK8_GrNZSGpRAICU4tU_YpDhWCM-v0o799iOLvTWr25eYAL6CBjY6oOV5w5kWdVqQz6Xhce-uHC62CBku-r9BRfsZgimxNTeJasjqjxltfVcn1K3sjBUWGjQfFqVAPddu0MnmBZMkjmCUtrsKfDGjK0tHHB-PMGnupui5lrCxv6IZ0TuNefoBobZVCvdm9rWRUNsoB1nxCBSojn1Vn_3OqP3c3RmSxKa45EFhV2SR6nPlPhJpbxnc")
+_V7_1FTNL = ("1FTnl.AwEBAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhsAAAB6AAABKgMAEmNvbS5vbmVmdHVubmVsLmFwcABAZDVkNjY2NTg2ODI0NDk4MWE3Y2UzZTllYTU0MzYxMGFmODNlZDNiOWMwMDMyMmYwYTdmZmVkODhkMzI3ZDU4OQAAAAEAAAAAAAAAAAAAAAAAAAGhO4YAAP__________AgAAb-fgx69TEra8yyw2YoVzC9h9X-lxtSeIOwObVlF9kgwxI91Qnvot4-HHA_r3WWHPCXXePSj6ImcX7YNyuN7lqnmT3xCUDxMrXioYt0KUQckn39z83O4pOrxCcywgFsr7yynMKSHoCp0igeXZaMGH1qWQezqb59HsLu9On56E-vH10TQ5OcQcYsc8DgmBMOj3v71jiePwS3Px4vgGN6GAjI-wOV5w5kVXnG753E1phBR729rx-bRBUwDZ8sZgimxNTeJassWjxltfVckKK3sjBUWGjQfFqVAPddu0MnmBZMkjZtrSUTIOgEevuLSlGfyNUWWppCoJwwIcvNsxYNJwSLFGXK4Q_4nLyEkxIMQMyXoOWCwtnEtg8C3eg7i0kGB08iIbWPsPRLDADA")
+_V8_1FTNL = ("1FTnl.AwEBAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhsAAAB6AAAA_QMAEmNvbS5vbmVmdHVubmVsLmFwcABAZDVkNjY2NTg2ODI0NDk4MWE3Y2UzZTllYTU0MzYxMGFmODNlZDNiOWMwMDMyMmYwYTdmZmVkODhkMzI3ZDU4OQAAAAEAAAAAAAAAAAAAAAAAAAGhO4YAAP__________AgAAb-fgx6BTEra8yyw2YoVzC9h9X-l-tSeIPgileH9mlBpQEa8Czdv64GfHAqQzIJ7P9oohwin_ImcX5PUTwbKunm7JUsIql4m61e_HHNgYyjvSePDNmrpbZfwWMTBKQqeU8Q7F-OY5zUzlfxsmlz50TDAK6Ur2if-YS5Bf9fvoMZ2a_2Rte4EtU_e2PySzJuv0o79hi-HsUnX35OceMaeGipexOF9x_kWdVqQz6XhcsSFNwVJ9-bS-rP8mDTqwAuBNTeJasjqjxltfVckKK3sj-kWGjQfFqVAPddu0MnmBZMkjmCUtrsKfDJY1LS7IlN1kiypIwwuaA1kuzeG2Kg")
 _V3_1FTNL = ("1FTnl.AwEBAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhsAAAB6AAAArQMAEmNvbS5vbmVmdHVubmVsLmFwcABAZDVkNjY2NTg2ODI0NDk4MWE3Y2UzZTllYTU0MzYxMGFmODNlZDNiOWMwMDMyMmYwYTdmZmVkODhkMzI3ZDU4OQAAAAEAAAAAAAAAAAAAAAAAAAGhO4YAAP__________AgAAb-fgx6tTEra8yyw2YoVzC9h9X-l0tSeIOwOYVUkZihNUBrlQnvot4-HHAwUIppqnZhm_PSn-TGcX5fISwbKK2WvARZwY3om-xLiXJNJFylOrVN383VUuC5JXPHxvRquaqk_ZZXukUJ5544e6RaXv16vYcy-S7Zr9Lvlf-vvgvg4KLhAI9wrSrAnywNtM_SU6bXGvRS8igLjFKSrM_agzkV0bpFs2qjk6RYDRl40")
 _LOCKED_V2 = ("1ftunnel://locked-v2/AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhvTH2-nTMXzMMV3ayljM0XE_Yh8dA-4LeblhQaB25dSx7vIEzQItqoAy72nz6Jq6lvZGAg4mqtfKqINQuuoZXJQ8eSds3P6c89w7JhzqDigriD58J4--9FvhBriIyTsM7ROBr5gHN-cLds1cT51vCHZjS19_FRlcwV6XOuhkU_QR67d6LkBqx0kYKvw3CmwfD2Slmzs4Mb5cVemeg0Puax2QbIod5UdxicTXFv3IZrk_qmsKB6sIR9_w4H0CagL12nuBElHYNzbh9jNhiV7fi3LuK-22bDsotwZPXtDW1g-FsVUhmeUvyyS3DUdoxljHb9VAA3sQ0XpDADjvb1jziJ1aQXzbNeup7FJrbMzalWsAIzAPB6KpHPwo2fAZBSoL7o-xUG-9f_QF-C5YIAQU8OAOU35sCinEFGuf2S5UNy_5rgCpIhzLaqofF02AL6ixZfWHJuhRd6ONfgxXQRKKf4Lvi2QA4LCNmdSo_NbkRAEljv-iJ361Fcxn_DdHC_705tvBEeEfzL7lb9hEuqaXpAsltYg5XMVJ3YXL7_8177WOT7VauGEg9HlmrSEi0pYDqBYQFNo2i5AvKTigrcznYZ74NtBft2Y5s8hGMsoZvjQ2UGoUYI4xlvtdyxW_I012H5vBOMDBGTBkuOy7ZZd8JlWKb8KgpWupeLqko3etkLMT_P-mdDuLHWsqm2FjcofNvPxB7QdtgaNMaXsHSaunL368CVSAn5JMb-1j8nkH5144hvS1Q3gQNn4M9Hx2Q2bHkm53bQP9zPW-ZoUXsqx10np83I2xcqm8AwI7-QT0xdT2idlx-glhPRgSPH_w6TQesyMmNYnsyImKa2htyR4nqN5D87kGVhZfosDsIRZVbIaFeFK009JXN-cobnF_ldKOQYY4TboYsOvV6jU7P_4xkk8RUDwGhcSLybdxFbLHAFyNyTzXQ")
 _LB_1FTLB = ('1FTlb.eyJmb3JtYXQiOiAiMWZ0dW5uZWwtbG9hZC1iYWxhbmNlIiwgInZlcnNpb24iOiAxLCAibmFtZSI6ICJMQiBwcnVlYmEiLCAic3RyYXRlZ3kiOiAiUk9VTkRfUk9CSU4iLCAicHJpbWFyeSI6ICIxRlRubC5Bd0VCQUFBQkFnTUVCUVlIQ0FrS0N3d05EZzhRRVJJVEZCVVdGeGdaR2hzQUFBQjZBQUFCTVFNQUVtTnZiUzV2Ym1WbWRIVnVibVZzTG1Gd2NBQkFaRFZrTmpZMk5UZzJPREkwTkRrNE1XRTNZMlV6WlRsbFlUVTBNell4TUdGbU9ETmxaRE5pT1dNd01ETXlNbVl3WVRkbVptVmtPRGhrTXpJM1pEVTRPUUFBQUFFQUFBQUFBQUFBQUFBQUFBQUFBQUdoTzRZQUFQX19fX19fX19fX0FnQUFiLWZneDY1VEVyYTh5eXcyWW9WekM5aDlYLWwzdFNlSUlBT2JWbEY5a2d3eE1ZOXc3b241dlFXbUF3VUpCNlZKQ1hVaHd0WUFJbWNYNWZNU3hMS0t5eFhjUVpZSG40MnduaW9ZdDBLVVFja24zeUlESXhIUjlHMXlYUjBPSVB2Vi1nREZLU2pHTXJNZHVNcmhSdm1saTg3MEZrcjNoSnJ5THZGSzhfR3JOWlNHcFJBSUNVNHRVX1lwRGhXQ00tdjBvNzk5aU9MdlRXcjI1ZVlBTDZDQmpZNm9PVjV3NWtXZFZxUXo2WGhjZS11SEM2MkNCa3UtcjlCUmZzWmdpbXhOVGVKYXNqcWp4bHRmVmNuMUszc2pCVVdHalFmRnFWQVBkZHUwTW5tQlpNa2ptQ1V0cnNLZkRHakswdEhIQi1QTUdudXB1aTVsckN4djZJWjBUdU5lZm9Cb2JaVkN2ZG05cldSVU5zb0IxbnhDQlNvam4xVm5fM09xUDNjM1JtU3hLYTQ1RUZoVjJTUjZuUGxQaEpwYnhuYyIsICJzZWNvbmRhcnkiOiAiMUZUbmwuQXdFQkFBQUJBZ01FQlFZSENBa0tDd3dORGc4UUVSSVRGQlVXRnhnWkdoc0FBQUI2QUFBQXJRTUFFbU52YlM1dmJtVm1kSFZ1Ym1Wc0xtRndjQUJBWkRWa05qWTJOVGcyT0RJME5EazRNV0UzWTJVelpUbGxZVFUwTXpZeE1HRm1PRE5sWkROaU9XTXdNRE15TW1Zd1lUZG1abVZrT0Roa016STNaRFU0T1FBQUFBRUFBQUFBQUFBQUFBQUFBQUFBQUFHaE80WUFBUF9fX19fX19fX19BZ0FBYi1mZ3g2dFRFcmE4eXl3MllvVnpDOWg5WC1sMHRTZUlPd09ZVlVrWmloTlVCcmxRbnZvdDQtSEhBd1VJcHBxblpobV9QU24tVEdjWDVmSVN3YktLMld2QVJad1kzb20teExpWEpOSkZ5bE9yVk4zODNWVXVDNUpYUEh4dlJxdWFxa19aWlh1a1VKNTU0NGU2UmFYdjE2dlljeS1TN1pyOUx2bGYtdnZndmc0S0xoQUk5d3JTckFueXdOdE1fU1U2YlhHdlJTOGlnTGpGS1NyTV9hZ3prVjBicEZzMnFqazZSWURSbDQwIn0')
@@ -671,6 +684,20 @@ def _self_test() -> bool:
               and v6["config"]["inject"]["mode"] == "SLOWDNS"
               and v6["metadata"]["authenticated"] is True)
         check("lockMode v6 = 0", lock_mode(_V6_1FTNL) == 0)
+        v7 = decode(_V7_1FTNL)
+        check("1FT1 v7 CFG1 (SlowDNS)", v7["config"]["payloadVersion"] == 7
+              and v7["config"]["name"] == "SlowDNS v7"
+              and v7["config"]["slowDns"]["resolver"] == "ns.ejemplo.test"
+              and v7["config"]["slowDns"]["recordType"] == "A"
+              and v7["config"]["inject"]["mode"] == "SLOWDNS"
+              and v7["metadata"]["authenticated"] is True)
+        v8 = decode(_V8_1FTNL)
+        check("1FT1 v8 CFG1 (XRAY_HEADERS)", v8["config"]["payloadVersion"] == 8
+              and v8["config"]["name"] == "XRAY_HEADERS v8"
+              and v8["config"]["inject"]["mode"] == "XRAY_HEADERS"
+              and v8["config"]["inject"]["payload"] == "User-Agent: Test\r\nX-1FTunnel-Demo: 1"
+              and v8["config"]["slowDns"] is None
+              and v8["metadata"]["authenticated"] is True)
         v3 = decode(_V3_1FTNL)
         check("1FT1 v3 CFG1 (sin SlowDNS)", v3["config"]["payloadVersion"] == 3
               and v3["config"]["name"] == "Solo VLESS"

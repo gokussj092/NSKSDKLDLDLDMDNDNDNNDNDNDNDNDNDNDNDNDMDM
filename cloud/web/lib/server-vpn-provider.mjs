@@ -237,6 +237,13 @@ const PROVIDERS = Object.freeze({
   // redirects manually (max 6), so this id stays OUT of the no-redirect
   // list below: the generic path allows up to 3 same-origin hops.
   "custom": {url:"https://cdn.jsdelivr.net/gh/arjienx/imports@main/custom",agent:"Mozilla/5.0"},
+  // Live catalog validated 2026-11-30 (Version 11.142, 32 free servers,
+  // 1712 payloads; 0 encoded values remain). Plain GET, no headers, no
+  // auth - exactly like the app (Volley StringRequest via
+  // HttpURLConnection); the Dalvik UA is REQUIRED - Cloudflare answers
+  // 403 to a bare Python-urllib UA. The app follows redirects, so this
+  // id stays OUT of the no-redirect list below.
+  "tss-tunnel": {url:"https://habibipro.xyz/api/app?json=3ec1d9e370d9e45a9748",agent:"Dalvik/2.1.0 (Linux; U; Android 14)"},
   "xhypher-tunnel-pro": {url:"https://raw.githubusercontent.com/XyrussProject/infinite88/refs/heads/main/xhyphertunnelpro888.hs",agent:"Xhypher Tunnel Pro/43"},
   "turbomx-vpn": {url:TURBOMX_SOURCES.servers,agent:"TurboMX VPN/143.1.26"},
   "superflash-vpn": {url:SUPERFLASH_SOURCES.servers,agent:"SuperFlash VPN/184.0.1"},
