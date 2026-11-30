@@ -217,6 +217,13 @@ _C8_FILE_ENGINES = {
     # added to _C8_GENERIC_FALLBACK (the new decoder is a superset for
     # no-password files and the only correct one for protected files).
     "st": ("decoders/Python/apps/Sentinel_Tunnel/file_decoder.py", "Sentinel Tunnel 4.0.0"),
+    # C8 (2026-11-30 integration, CAT 106): Surya Tunnel 1.6 .sa files.
+    # Byte-identical format to the .st V3 files (SPN1 + 0x03 + salt +
+    # nonce + AES-256-GCM, same key); only the suffix is new, so the
+    # existing Surya file_decoder.py is reused with no new crypto.
+    # Unlike .st there is no collision: .sa has no C0 route and no
+    # other app claims it, so no content dispatch is needed here.
+    "sa": ("decoders/Python/apps/Surya_Tunnel/file_decoder.py", "Surya Tunnel 1.6"),
     "reese": ("decoders/Python/apps/REESE_TUNNEL/reese_tunnel.py", "REESE TUNNEL 3.23.28"),
     # C8 (2026-11-28 integration): SNI Tunnel 1.3.7 (.v2rc sealed links)
     # and V2Ray Injector 1.4.2 (.v2k / Xray JSON). Both engines are thin
@@ -688,7 +695,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "v2rc", "eyj", "dgm") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
@@ -713,6 +720,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
     protected_ucs = suffix == "ucs"
     protected_dgm = suffix in ("eyj", "dgm")
     protected_st = suffix == "st"
+    protected_sa = suffix == "sa"
     protected_rt = suffix in ("rt", "reese")
     from cloud.workers.python.supplied_bridge import FILE_ROUTES
     supplied_file = suffix in FILE_ROUTES
@@ -730,7 +738,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # New-format blobs go to the supplied EUT reader; everything else
         # stays on the frozen eut.py route selected above.
         supplied_file = is_eut_new
-    credential_input = supplied_file or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_rt or protected_v2rc or protected_dgm or is_hex_custom
+    credential_input = supplied_file or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or is_hex_custom
     source = engine["source"]
     if suffix == "dark":
         source = str(Path(__file__).with_name("dark_bridge.py"))

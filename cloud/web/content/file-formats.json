@@ -2420,6 +2420,16 @@
       "credentialFields": []
     },
     {
+      "suffix": "sa",
+      "name": "Surya Tunnel 1.6",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": [
+        "password"
+      ]
+    },
+    {
       "suffix": "sn",
       "name": "SN VPN 5.0.7",
       "kind": "file",

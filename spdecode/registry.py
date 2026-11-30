@@ -358,6 +358,18 @@ def load_decoder_registry(path: Path = DECODERS_PATH) -> dict[str, DecoderSpec]:
             script="decoders/Python/apps/DGM_Tunnel/file_decoder.py", runtime="python"
         )
 
+    # CAT 106 (2026-11-30): Surya Tunnel 1.6 (.sa). New suffix, no
+    # collision: config_batch_registry owns .st (Sentinel), nothing
+    # owns .sa. Same SPN1 V3 format and same file_decoder.py as the
+    # .st Surya route; the engine needs no content dispatch for .sa.
+    if path.resolve() == DECODERS_PATH.resolve():
+        if "sa" in registry:
+            raise ValueError("Surya Tunnel decoder conflicts with an existing route")
+        registry["sa"] = DecoderSpec(
+            extension="sa", name="Surya Tunnel 1.6",
+            script="decoders/Python/apps/Surya_Tunnel/file_decoder.py", runtime="python"
+        )
+
     return registry
 
 

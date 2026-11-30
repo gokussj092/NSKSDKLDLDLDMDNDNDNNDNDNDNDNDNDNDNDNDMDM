@@ -5,6 +5,7 @@
 | Target | Status | Evidence |
 |---|---|---|
 | `.st` file (V3) | **VERIFIED_REAL** | Real sample `Robi_Airtel_Fre_Internet_Slow_Dns_V4_2_261w.st` (2,301 B) fully decrypted: 1 profile, LOCK_ALL, modeIndex 0 (SSH), SlowDNS on |
+| `.sa` file (V3) | **VERIFIED_REAL** | Real sample `sample.sa` (3,817 B, SHA-256 `8b65a5d8…93345bd`) fully decrypted: 1 profile, LOCK_ALL, modeIndex 0 (SSH), SlowDNS on; byte-identical format to `.st` V3, same decoder — see `SA_FORMAT.md` (CAT 106) |
 | `.st` file (V1, V2, SPW1) | **VERIFIED_SYNTHETIC** | Round-trip with synthetic files; no real V1/V2/SPW1 sample yet |
 | SVPN1–SVPN4 links | **VERIFIED_SYNTHETIC** | Round-trip with synthetic links; no real link sample yet |
 | Catalog | **VERIFIED_ABSENT** | No built-in catalog; Cloud Sync URL is user-pasted, empty by default |

@@ -13,7 +13,7 @@ class CloudC8VpnRegistry(unittest.TestCase):
         self.assertEqual(len(canonical),240)
         self.assertEqual(canonical["hxt"]["source"],str((ROOT/"decoders/Python/xor_family.py").resolve()))
         extended=load_runtime_file_engines()
-        self.assertEqual(len(extended),303) # sixty-three new suffixes; existing suffix overrides stay separate from C0.
+        self.assertEqual(len(extended),305) # sixty-five new suffixes; existing suffix overrides stay separate from C0.
         self.assertIn("/apps/HX_Tunnel_VPN/HX_Tunnel_VPN_archivos.py",extended["hxt"]["source"])
         self.assertNotEqual(canonical["hxt"]["source"],extended["hxt"]["source"])
         self.assertIn("/apps/Royal_Tunnel_VPN/file_decoder.py",extended["roy"]["source"])
@@ -48,6 +48,11 @@ class CloudC8VpnRegistry(unittest.TestCase):
         # content dispatch inside decode_file(), not a new suffix.
         self.assertIn("/apps/Sentinel_Tunnel/file_decoder.py",extended["st"]["source"])
         self.assertEqual(extended["st"]["phase"],"C8")
+        # .sa is Surya's own suffix (CAT 106): same SPN1 V3 format and
+        # same file_decoder.py as the .st Surya route, no dispatch.
+        self.assertIn("/apps/Surya_Tunnel/file_decoder.py",extended["sa"]["source"])
+        self.assertEqual(extended["sa"]["phase"],"C8")
+        self.assertEqual(extended["sa"]["name"],"Surya Tunnel 1.6")
         self.assertIn("/apps/CREEB_VPN/file_decoder.py",extended["crev"]["source"])
         self.assertEqual(extended["cer"],canonical["cer"])
         self.assertEqual(extended["cerv"],canonical["cerv"])

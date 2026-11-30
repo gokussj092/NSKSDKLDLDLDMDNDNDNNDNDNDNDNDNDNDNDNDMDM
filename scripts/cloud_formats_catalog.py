@@ -43,6 +43,9 @@ CREDENTIAL_FIELDS = {
     # Sentinel Tunnel .st files are password-locked (the C8 decoder
     # implements the engine exit-3 PASSWORD_REQUIRED contract).
     "st": ["password"],
+    # Surya Tunnel .sa files are the same SPN1/SPW1 format as .st
+    # (SPW1 password-protected variant); the worker accepts a password.
+    "sa": ["password"],
     # REESE TUNNEL .rt / .reese files are password- and HWID-locked
     # (RSE5 0xC6); the worker accepts both credentials.
     "rt": ["password", "hwid"],
