@@ -84,6 +84,17 @@ class HTTPInjectorLiteConstants:
     CUSTOM_ALPHABET = (
         "t6uxKcTwhBn3UvRkLC2QaVM1o5A4f7Hr0Zp8OyjqzDb9e+dSFXsEIimPYgGJW/lN"
     )
+    # Bot-default custom base64 alphabet (first 64 chars of the reference
+    # bot's default charset; its 65th char "?" is the padding marker, which
+    # _custom_b64_decode already strips). It is a different permutation of
+    # the same 64 characters as CUSTOM_ALPHABET. Used for the inner-field
+    # XOR layer when configVersionCode <= 10000; see _inner_alphabet.
+    CUSTOM_ALPHABET_LEGACY = (
+        "RkLC2QaVMPYgGJW/A4f7qzDb9e+t6Hr0Zp8OlNyjuxKcTw1o5EIimhBn3UvdSFXs"
+    )
+    # Raw-payload start offsets tried when the strict "ehil" envelope is
+    # absent (same order as the reference bot implementation).
+    FALLBACK_OFFSETS = (40, 41, 32, 48, 0, 16, 24, 56)
     LAYER_ONE_KEYS = (
         bytes.fromhex(
             "7e1210f7aab956f7a668bda6e57feddb7f84ad840aef8d27b1b969959be3ab6c"
@@ -151,23 +162,27 @@ class HTTPInjectorLiteDecryptor:
     """Motor exclusivo del formato .ehil; no depende de HTTPINJECTOR.py."""
 
     @staticmethod
-    def _custom_b64_decode(encoded: str) -> bytes:
+    def _custom_b64_decode(
+        encoded: str, alphabet: Optional[str] = None
+    ) -> bytes:
         clean = encoded.replace("?", "")
         if remainder := len(clean) % 4:
             clean += "=" * (4 - remainder)
         translation = str.maketrans(
-            HTTPInjectorLiteConstants.CUSTOM_ALPHABET,
+            alphabet or HTTPInjectorLiteConstants.CUSTOM_ALPHABET,
             HTTPInjectorLiteConstants.STANDARD_ALPHABET,
         )
         return base64.b64decode(clean.translate(translation), validate=True)
 
     @staticmethod
-    def _decrypt_xor_layer(ciphertext: str, key: str) -> Optional[str]:
+    def _decrypt_xor_layer(
+        ciphertext: str, key: str, alphabet: Optional[str] = None
+    ) -> Optional[str]:
         if not ciphertext or not ciphertext.strip():
             return ciphertext
         with contextlib.suppress(Exception):
             hexadecimal = HTTPInjectorLiteDecryptor._custom_b64_decode(
-                ciphertext[::-1]
+                ciphertext[::-1], alphabet
             ).decode("ascii")
             if len(hexadecimal) % 2:
                 hexadecimal = f"0{hexadecimal}"
@@ -219,13 +234,14 @@ class HTTPInjectorLiteDecryptor:
         cls,
         parsed_json: Dict[str, Any],
         salt_key: str,
+        alphabet: Optional[str] = None,
     ) -> Dict[str, Any]:
         cleaned = dict(parsed_json)
         for key in HTTPInjectorLiteConstants.INNER_FIELDS:
             value = cleaned.get(key)
             if not isinstance(value, str) or not value.strip():
                 continue
-            decrypted = cls._decrypt_xor_layer(value, salt_key)
+            decrypted = cls._decrypt_xor_layer(value, salt_key, alphabet)
             if decrypted is not None:
                 cleaned[key] = decrypted
 
@@ -233,6 +249,25 @@ class HTTPInjectorLiteDecryptor:
         if isinstance(config_message, str) and config_message.strip():
             cleaned["configMessage"] = cls._decode_config_message(config_message)
         return cleaned
+
+    @staticmethod
+    def _inner_alphabet(parsed_json: Dict[str, Any]) -> str:
+        """Pick the inner-field base64 alphabet by configVersionCode.
+
+        Mirrors the reference bot: configVersionCode > 10000 uses the
+        current CUSTOM_ALPHABET; anything else (missing, zero or
+        non-numeric version) uses the bot-default (legacy) alphabet.
+        No real-world evidence exists for which configVersionCode Lite
+        5.4.0 exports carry; the gate follows the bot as the working
+        reference implementation.
+        """
+        try:
+            version_code = int(parsed_json.get("configVersionCode") or 0)
+        except (TypeError, ValueError):
+            version_code = 0
+        if version_code > 10000:
+            return HTTPInjectorLiteConstants.CUSTOM_ALPHABET
+        return HTTPInjectorLiteConstants.CUSTOM_ALPHABET_LEGACY
 
     @staticmethod
     def _parse_container(file_bytes: bytes) -> Optional[bytes]:
@@ -290,11 +325,13 @@ class HTTPInjectorLiteDecryptor:
         return None
 
     @classmethod
-    def decode_profile(cls, file_bytes: bytes) -> Optional[Dict[str, Any]]:
-        payload = cls._parse_container(file_bytes)
-        if not payload:
-            return None
+    def _try_payload(cls, payload: bytes) -> Optional[Dict[str, Any]]:
+        """Run the layer-1/layer-2 key/IV brute force on one payload blob.
 
+        Returns the decoded profile dict (inner fields decoded) or None.
+        The acceptance test is unchanged: _repair_json must yield a dict
+        containing configSalt.
+        """
         for layer_one_key in HTTPInjectorLiteConstants.LAYER_ONE_KEYS:
             for layer_one_iv in HTTPInjectorLiteConstants.IVS:
                 with contextlib.suppress(Exception):
@@ -324,7 +361,31 @@ class HTTPInjectorLiteDecryptor:
                                 if parsed is None:
                                     continue
                                 salt = str(parsed.get("configSalt") or "EVZJNI")
-                                return cls._decode_inner_fields(parsed, salt)
+                                return cls._decode_inner_fields(
+                                    parsed, salt, cls._inner_alphabet(parsed)
+                                )
+        return None
+
+    @classmethod
+    def decode_profile(cls, file_bytes: bytes) -> Optional[Dict[str, Any]]:
+        payload = cls._parse_container(file_bytes)
+        if payload is not None:
+            # Strict envelope path first: well-formed files behave exactly
+            # as before, including failure (no fallback on a bad payload).
+            return cls._try_payload(payload)
+
+        # Container fallback: no "ehil" magic at the start. Try the raw
+        # payload at the offsets used by the reference bot, skipping empty
+        # chunks and chunks whose length is not a multiple of the AES
+        # block size. Same key/IV brute force and same configSalt
+        # acceptance test as the strict path.
+        for offset in HTTPInjectorLiteConstants.FALLBACK_OFFSETS:
+            chunk = file_bytes[offset:]
+            if not chunk or len(chunk) % 16:
+                continue
+            parsed = cls._try_payload(chunk)
+            if parsed is not None:
+                return parsed
         return None
 
     @classmethod
