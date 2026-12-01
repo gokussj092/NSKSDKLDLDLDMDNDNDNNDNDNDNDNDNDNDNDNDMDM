@@ -1,6 +1,7 @@
 """Short-lived Telegram credential prompts tied to the original message."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from threading import Lock, Timer
 from typing import Callable
@@ -25,6 +26,9 @@ _TTL_SECONDS = 180
 _MAX_ATTEMPTS = 3
 _MAX_PENDING = 16
 _MAX_PENDING_BYTES = 32 * 1024 * 1024
+# A leading "password"/"contraseña" keyword plus its space/colon separator.
+_KEYWORD_RE = re.compile(r"(?i)^(password|contraseña|contrasena)(?:\s+:\s*|:\s*|\s+)")
+_AUTH_FAILED_CODES = {"AUTH_FAILED", "INVALID_CREDENTIALS"}
 
 
 @dataclass(slots=True)
@@ -67,6 +71,36 @@ def _remove(key: _SessionKey, marker: object | None = None) -> bool:
             pending.timer.cancel()
         pending.credentials.clear()
         return True
+
+
+def _extract_credential(text: str, field: str) -> str:
+    """Value the user meant to send for one credential field.
+
+    Only the password field strips a leading ``password``/``contraseña``
+    keyword (plus its space or colon separator); any other field — and a
+    password with no keyword — is just the trimmed message. The value is
+    never normalized: internal spaces and colons survive intact, and a
+    password that merely starts with "password" (``password123``) is kept
+    whole because there is no separator after the keyword.
+    """
+    value = (text or "").strip()
+    if field != "password":
+        return value
+    match = _KEYWORD_RE.match(value)
+    return value[match.end():] if match else value
+
+
+def _notify(message, text: str) -> None:
+    """Best-effort standalone notice; never breaks the credential state machine."""
+    try:
+        bot.send_message(chat_id=message.chat.id, text=text, **thread_options(message))
+    except Exception:
+        pass
+
+
+def _wrong_password_text(remaining: int) -> str:
+    word = "attempt" if remaining == 1 else "attempts"
+    return f"Incorrect password. Try again — you have {remaining} {word} left."
 
 
 def _find_reply(actor: _Actor, reply_id: int) -> tuple[_SessionKey, _Pending] | None:
@@ -126,12 +160,13 @@ def _prompt(key: _SessionKey, pending: _Pending) -> None:
             pending.busy = False
 
 
-def _begin_prompt(
+def _register_pending(
     message, payload: bytes, suffix: str | None, deliver: Callable[[DecodeResult], None], code: str,
-) -> None:
+) -> tuple[_SessionKey, _Pending] | None:
+    """Create the pending request and start its TTL timer; None if refused."""
     actor = _actor(message)
     if actor is None:
-        return
+        return None
 
     key = (actor, message.message_id)
     pending = _Pending(payload, suffix, deliver, _REQUIRED[code], message, busy=True)
@@ -150,8 +185,63 @@ def _begin_prompt(
             _pending[key] = pending
             pending.timer.start()
 
-    if accepted:
-        _prompt(key, pending)
+    return (key, pending) if accepted else None
+
+
+def _begin_prompt(
+    message, payload: bytes, suffix: str | None, deliver: Callable[[DecodeResult], None], code: str,
+) -> None:
+    registered = _register_pending(message, payload, suffix, deliver, code)
+    if registered is not None:
+        _prompt(*registered)
+
+
+def _try_caption(message, payload: bytes, suffix: str | None, deliver: Callable[[DecodeResult], None]) -> bool:
+    """Try the document caption as the password before prompting.
+
+    Returns True when the caption was tried (delivered, or the user was
+    prompted afterwards); False when there is no usable caption, so the
+    caller prompts as usual. Only runs on PASSWORD_REQUIRED: a caption is
+    a password, never a HWID, and a file that decodes without one never
+    reaches this code. The caption value is never logged.
+    """
+    caption = getattr(message, "caption", None)
+    if not isinstance(caption, str):
+        return False
+    value = _extract_credential(caption, "password")
+    if not value or len(value.encode("utf-8")) > 4096:
+        return False
+    registered = _register_pending(message, payload, suffix, deliver, "PASSWORD_REQUIRED")
+    if registered is None:
+        return False
+    key, pending = registered
+    try:
+        result = decode(payload, suffix=suffix, timeout_seconds=settings.decoder_timeout_seconds,
+                        credentials={"password": value})
+    except DecodeFailure as error:
+        required = _REQUIRED.get(error.code)
+        if error.code in _AUTH_FAILED_CODES:
+            # The caption password was wrong: it counts as one attempt.
+            with _lock:
+                pending.attempts = 1
+            _prompt(key, pending)
+            _notify(message, _wrong_password_text(_MAX_ATTEMPTS - pending.attempts))
+        elif required is not None and any(field not in {"password"} for field in required):
+            # The caption password was accepted; a new field is required.
+            with _lock:
+                pending.credentials["password"] = value
+                pending.required = tuple(dict.fromkeys((*pending.required, *required)))
+            _prompt(key, pending)
+        else:
+            # DECODE_FAILED or PASSWORD_REQUIRED again: the failure cannot
+            # be blamed on the caption, so prompt as usual without
+            # counting an attempt — and stay silent (only a wrong
+            # password ever gets a message).
+            _prompt(key, pending)
+    else:
+        if _remove(key, pending.marker):
+            pending.deliver(result)
+    return True
 
 
 def decode_and_reply(
@@ -163,7 +253,8 @@ def decode_and_reply(
         result = decode(payload, suffix=suffix, timeout_seconds=settings.decoder_timeout_seconds)
     except DecodeFailure as error:
         if error.code in _REQUIRED:
-            _begin_prompt(message, payload, suffix, deliver, error.code)
+            if error.code != "PASSWORD_REQUIRED" or not _try_caption(message, payload, suffix, deliver):
+                _begin_prompt(message, payload, suffix, deliver, error.code)
         elif legacy_text_fallback and error.code == "DECODE_FAILED":
             return False
     else:
@@ -203,6 +294,7 @@ def handle_credential_reply(message) -> None:
     actor = _actor(message)
     value = getattr(message, "text", None) or ""
     reply = getattr(message, "reply_to_message", None)
+    valid = False
     with _lock:
         if actor is None:
             target = None
@@ -217,6 +309,7 @@ def handle_credential_reply(message) -> None:
                 target = None
             else:
                 missing = next(field for field in pending.required if field not in pending.credentials)
+                value = _extract_credential(value, missing)
                 valid = bool(value) and len(value.encode("utf-8")) <= (128 if missing == "hwid" else 4096)
                 if valid:
                     pending.credentials[missing] = value
@@ -227,6 +320,8 @@ def handle_credential_reply(message) -> None:
                         credentials = pending.credentials.copy()
 
     if target is None or not valid:
+        # Silent, as today: an empty value consumes no attempt and the
+        # request stays pending, so the user can send the real password.
         return
     if more:
         _prompt(key, pending)
@@ -241,7 +336,7 @@ def handle_credential_reply(message) -> None:
         with _lock:
             active = _pending.get(key) is pending
             retry = active and pending.attempts < _MAX_ATTEMPTS and (
-                required is not None or error.code in {"AUTH_FAILED", "INVALID_CREDENTIALS"}
+                required is not None or error.code in _AUTH_FAILED_CODES
             )
             if retry:
                 if required and any(field not in pending.credentials for field in required):
@@ -253,8 +348,18 @@ def handle_credential_reply(message) -> None:
                     pending.busy = False
         if needs_prompt:
             _prompt(key, pending)
+        elif retry and error.code in _AUTH_FAILED_CODES:
+            # Wrong password, attempts left: say so. The only failure
+            # that ever gets a message.
+            _notify(message, _wrong_password_text(_MAX_ATTEMPTS - pending.attempts))
         elif active and not retry:
-            _remove(key, pending.marker)
+            if error.code in _AUTH_FAILED_CODES:
+                # Wrong password on the last attempt.
+                _remove(key, pending.marker)
+                _notify(message, "Incorrect password. No attempts left. Send the file or link again to try again.")
+            else:
+                # Any other failure (e.g. DECODE_FAILED): silent, as today.
+                _remove(key, pending.marker)
     else:
         from spdecode.runtime import settings as current_settings
 
