@@ -42,7 +42,7 @@ BOT_COMMANDS = [
     BotCommand("help", "Learn how to use the bot"),
     BotCommand("formats", "Show supported file formats"),
     BotCommand("texts", "Show supported text and links"),
-    BotCommand("fileicon", "Attach a thumbnail to a file"),
+    BotCommand("fileicon", "Attach a thumbnail to a file or app"),
     BotCommand("session", "Show the current multipart session"),
     BotCommand("ssc", "Show the active SSC session"),
     BotCommand("dark", "Show the active Dark Tunnel session"),
@@ -183,7 +183,7 @@ def show_help(message):
         "<b>Commands</b>\n"
         "/formats — supported file formats\n"
         "/texts — supported text and links\n"
-        "/fileicon — attach a thumbnail image to a file\n"
+        "/fileicon — attach a thumbnail image to a file or app\n"
         "/id — user and chat IDs\n"
         "/allowgroup — authorize a group (administrators)\n"
         "/revokegroup — remove a group from the allowlist (administrators)\n"

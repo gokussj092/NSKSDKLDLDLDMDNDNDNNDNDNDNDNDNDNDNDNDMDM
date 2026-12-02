@@ -1,6 +1,6 @@
-"""Attach a thumbnail image to a file: the /fileicon flow.
+"""Attach a thumbnail image to a file or app: the /fileicon flow.
 
-The user sends /fileicon, then the file, then the thumbnail image. The bot
+The user sends /fileicon, then the file or app, then the thumbnail image. The bot
 re-uploads the file bytes with the thumbnail and the SP-DECODE caption
 (Design 2). The bytes must be re-uploaded: Telegram ignores the thumbnail
 when a document is re-sent by file_id (the thumbnail is bound to the file's
@@ -183,7 +183,7 @@ def _begin_session(message) -> bool:
 @require_authorized
 def start_fileicon(message) -> None:
     if _begin_session(message):
-        _reply(message, "Send the file you want to attach a thumbnail to.")
+        _reply(message, "Send the file or app you want to attach a thumbnail to.")
     else:
         _reply(message, "The bot is busy. Try /fileicon again in a moment.")
 
@@ -210,6 +210,16 @@ def handle_fileicon_document(message) -> None:
     if pending.stage == "document":
         if (getattr(document, "file_size", 0) or 0) > settings.max_file_size_bytes:
             _reply(message, "That file is too large. Send a smaller file.")
+            return
+        if (getattr(document, "file_size", 0) or 0) > _BOT_DOWNLOAD_MAX_BYTES:
+            # Fail fast: the Bot API only lets a bot download files up to
+            # 20 MB, so a bigger file could never be re-uploaded with a
+            # thumbnail — reject it here instead of after the thumbnail.
+            _reply(
+                message,
+                "That file is too large to attach a thumbnail to: Telegram only lets "
+                "the bot download files up to 20 MB. Try /fileicon again with a smaller file.",
+            )
             return
         with _lock:
             pending.file_id = document.file_id
@@ -248,7 +258,7 @@ def handle_fileicon_photo(message) -> None:
     if pending is None:
         return
     if pending.stage == "document":
-        _reply(message, "Send the file you want to attach a thumbnail to.")
+        _reply(message, "Send the file or app you want to attach a thumbnail to.")
         return
     photos = message.photo or []
     if not photos:
@@ -276,7 +286,7 @@ def handle_fileicon_text(message) -> None:
     if pending is None:
         return
     if pending.stage == "document":
-        _reply(message, "Send the file you want to attach a thumbnail to.")
+        _reply(message, "Send the file or app you want to attach a thumbnail to.")
     else:
         _reply(message, "Send the thumbnail image.")
 

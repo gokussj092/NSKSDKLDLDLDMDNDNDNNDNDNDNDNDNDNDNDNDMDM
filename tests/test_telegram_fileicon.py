@@ -253,7 +253,7 @@ class FileiconFlowTests(_RuntimePatchedCase):
 
     def _start_flow(self, **kwargs):
         self.fileicon.start_fileicon(self._message(text="/fileicon", **kwargs))
-        self.assertIn("Send the file you want to attach a thumbnail to.", self.replies)
+        self.assertIn("Send the file or app you want to attach a thumbnail to.", self.replies)
 
     def test_full_flow_reuploads_the_document_with_thumbnail_and_caption(self):
         self._start_flow()
@@ -348,13 +348,13 @@ class FileiconFlowTests(_RuntimePatchedCase):
     def test_photo_before_the_file_reprompts_for_the_file(self):
         self._start_flow()
         self.fileicon.handle_fileicon_photo(self._message(photo=self._photo(), message_id=2))
-        self.assertIn("Send the file you want to attach a thumbnail to.", self.replies)
+        self.assertIn("Send the file or app you want to attach a thumbnail to.", self.replies)
         self.assertEqual(self.bot.send_document.call_count, 0)
 
     def test_text_before_the_file_reprompts_for_the_file(self):
         self._start_flow()
         self.fileicon.handle_fileicon_text(self._message(text="hello", message_id=2))
-        self.assertIn("Send the file you want to attach a thumbnail to.", self.replies)
+        self.assertIn("Send the file or app you want to attach a thumbnail to.", self.replies)
 
     def test_file_too_large_is_rejected_and_flow_keeps_waiting(self):
         self._start_flow()
@@ -375,19 +375,94 @@ class FileiconFlowTests(_RuntimePatchedCase):
         self.assertEqual(self.bot.send_document.call_count, 0)
         self.assertEqual(len(self.fileicon._pending), 1)
 
-    def test_document_over_the_bot_download_limit_is_rejected(self):
+    def test_document_over_the_bot_download_limit_is_rejected_at_intake(self):
         # The Bot API only lets a bot download files up to 20 MB, so a bigger
-        # file cannot be re-uploaded with a thumbnail.
+        # file cannot be re-uploaded with a thumbnail. It is rejected as soon
+        # as it arrives — before any thumbnail is requested — instead of
+        # failing at delivery after the user already sent the thumbnail.
         self.settings.max_file_size_bytes = 25 * 1024 * 1024
         self._start_flow()
         self.fileicon.handle_fileicon_document(
             self._message(document=self._document(file_size=21 * 1024 * 1024), message_id=2)
         )
+        self.assertIn(
+            "That file is too large to attach a thumbnail to: Telegram only lets "
+            "the bot download files up to 20 MB. Try /fileicon again with a smaller file.",
+            self.replies,
+        )
+        self.assertNotIn("File received. Now send the thumbnail image.", self.replies)
+        self.assertEqual(self.bot.send_document.call_count, 0)
+        self.assertEqual(self.bot.download_file.call_count, 0)
+        # The flow is still waiting at the document stage: a photo now just
+        # reprompts for the file instead of delivering anything.
+        self.assertEqual(len(self.fileicon._pending), 1)
+        self.fileicon.handle_fileicon_photo(self._message(photo=self._photo(), message_id=3))
+        self.assertIn("Send the file or app you want to attach a thumbnail to.", self.replies)
+        self.assertEqual(self.bot.send_document.call_count, 0)
+
+    def test_apk_document_goes_through_the_full_flow(self):
+        # An APK (application/vnd.android.package-archive) goes through the
+        # same /fileicon flow as any file: no icon is extracted from the APK,
+        # the user-supplied thumbnail is attached and the Design 2 caption
+        # shows the APK extension.
+        self._start_flow()
+        self.fileicon.handle_fileicon_document(
+            self._message(
+                document=self._document(
+                    file_name="app-release.apk", file_id="apk-123",
+                    file_size=5 * 1024 * 1024,
+                    mime="application/vnd.android.package-archive",
+                ),
+                message_id=2,
+            )
+        )
         self.assertIn("File received. Now send the thumbnail image.", self.replies)
         self.fileicon.handle_fileicon_photo(self._message(photo=self._photo(), message_id=3))
+        self.assertEqual(self.bot.send_document.call_count, 1)
+        sent = self.bot.send_document.call_args.kwargs
+        document = sent["document"]
+        self.assertEqual(document.name, "app-release.apk")
+        self.assertEqual(document.read(), self.document_bytes)
+        self.assertEqual(sent["parse_mode"], "HTML")
+        self.assertEqual(sent["caption"], (
+            "══════════════════\n"
+            "<b>📄 app-release.apk</b>\n"
+            "✦ 5 MB · APK\n"
+            "✦ 25 Nov 2026\n"
+            "══════════════════\n"
+            "✦ Decode by @GhostDeve"
+        ))
+        thumbnail = sent["thumbnail"]
+        self.assertEqual(thumbnail.name, "thumbnail.jpg")
+        raw = thumbnail.read()
+        self.assertLessEqual(len(raw), 200 * 1024)
+        with Image.open(io.BytesIO(raw)) as image:
+            self.assertEqual(image.format, "JPEG")
+            self.assertLessEqual(image.size[0], 320)
+            self.assertLessEqual(image.size[1], 320)
+        self.assertFalse(self.fileicon._pending)
+
+    def test_apk_over_the_bot_download_limit_is_rejected_at_intake(self):
+        # A 20–25 MB APK passes the 25 MB intake limit but can never be
+        # downloaded by the bot, so it is rejected at intake — before any
+        # thumbnail is requested.
+        self.settings.max_file_size_bytes = 25 * 1024 * 1024
+        self._start_flow()
+        self.fileicon.handle_fileicon_document(
+            self._message(
+                document=self._document(
+                    file_name="big-app.apk", file_id="apk-big",
+                    file_size=21 * 1024 * 1024,
+                    mime="application/vnd.android.package-archive",
+                ),
+                message_id=2,
+            )
+        )
         self.assertIn("20 MB", self.replies[-1])
+        self.assertNotIn("File received. Now send the thumbnail image.", self.replies)
         self.assertEqual(self.bot.send_document.call_count, 0)
-        self.assertEqual(len(self.fileicon._pending), 0)
+        self.assertEqual(self.bot.download_file.call_count, 0)
+        self.assertEqual(len(self.fileicon._pending), 1)
 
     def test_cancel_discards_the_flow(self):
         self._start_flow()
@@ -668,9 +743,13 @@ class GroupCommandsTests(_RuntimePatchedCase):
 
     def test_command_menu_lists_new_commands(self):
         commands = {command.command: command.description for command in self.commands.BOT_COMMANDS}
-        self.assertEqual(commands["fileicon"], "Attach a thumbnail to a file")
+        self.assertEqual(commands["fileicon"], "Attach a thumbnail to a file or app")
         self.assertEqual(commands["groups"], "List the groups where the bot is (administrators)")
         self.assertEqual(commands["allowallgroups"], "Allow all groups (administrators)")
+
+    def test_help_lists_fileicon_for_files_and_apps(self):
+        self.commands.show_help(self._message(20, 20, "/help"))
+        self.assertIn("/fileicon — attach a thumbnail image to a file or app", self._reply_text())
 
 
 class MainImportOrderTests(unittest.TestCase):
