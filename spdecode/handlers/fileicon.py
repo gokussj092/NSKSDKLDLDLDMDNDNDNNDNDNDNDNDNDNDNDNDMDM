@@ -35,6 +35,10 @@ _CAPTION_MAX = 1024
 _DIVIDER = "═" * 18
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 _IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp", "gif", "bmp"}
+# MIME declared for APK uploads: the upload name carries no .apk suffix
+# (that is what keeps the custom thumbnail), while this content type tells
+# the client the file is an app so it offers to install it.
+_APK_MIME = "application/vnd.android.package-archive"
 
 try:
     _TIJUANA = ZoneInfo("America/Tijuana")
@@ -336,12 +340,26 @@ def _deliver(message, pending: _Pending, image_file_id: str) -> None:
     # did NOT stop it on the live bot (confirmed 2026-12-02: updated bot, raw
     # .apk, still no thumbnail). A file uploaded without the suffix is
     # treated as a generic file and keeps the thumbnail — proven by the
-    # 09:17 live test ("MSY VPN LITE 155"). The caption still shows the
-    # original .apk name; only the upload name changes.
+    # 09:17 live test ("MSY VPN LITE 155") and the 10:47 live test with the
+    # no-suffix patch. The caption still shows the original .apk name;
+    # only the upload name changes. The file is still declared an APK by
+    # its MIME type (see document_arg below), so the client offers to
+    # install it.
     upload_name = pending.file_name or "file"
-    if upload_name.lower().endswith(".apk") and len(upload_name) > len(".apk"):
+    is_apk = upload_name.lower().endswith(".apk") and len(upload_name) > len(".apk")
+    if is_apk:
         upload_name = upload_name[: -len(".apk")]
     document.name = upload_name
+    # For APKs the upload is a (name, file, content-type) tuple: the name
+    # carries no .apk suffix (that is what keeps the thumbnail) while the
+    # declared MIME is application/vnd.android.package-archive, so the
+    # client still recognises the file as an app. pyTelegramBotAPI passes
+    # a 3-tuple through to requests untouched (send_data only rewrites
+    # InputFile values; visible_file_name is NOT passed — it would wrap
+    # the tuple into a 2-tuple and drop the MIME). Undocumented use of the
+    # library; the live test decides whether the server keeps the
+    # thumbnail when the MIME says APK.
+    document_arg = (upload_name, document, _APK_MIME) if is_apk else document
     thumbnail = io.BytesIO(thumbnail_bytes)
     thumbnail.name = "thumbnail.jpg"
     if actor is not None:
@@ -357,7 +375,7 @@ def _deliver(message, pending: _Pending, image_file_id: str) -> None:
             send_kwargs["disable_content_type_detection"] = True
         bot.send_document(
             chat_id=message.chat.id,
-            document=document,
+            document=document_arg,
             thumbnail=thumbnail,
             caption=caption,
             parse_mode="HTML",

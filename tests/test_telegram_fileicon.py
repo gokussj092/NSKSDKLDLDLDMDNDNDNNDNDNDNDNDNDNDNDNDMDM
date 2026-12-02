@@ -425,11 +425,15 @@ class FileiconFlowTests(_RuntimePatchedCase):
         # otherwise — tdlib/telegram-bot-api #630).
         self.assertIs(sent.get("disable_content_type_detection"), True)
         document = sent["document"]
-        # The upload name drops the .apk suffix (Telegram then treats the
-        # file as generic and keeps the thumbnail); the caption below still
-        # shows the original .apk name and the APK label.
-        self.assertEqual(document.name, "app-release")
-        self.assertEqual(document.read(), self.document_bytes)
+        # The upload is a (name, file, content-type) tuple: the name drops
+        # the .apk suffix (Telegram then treats the file as generic and
+        # keeps the thumbnail) while the declared MIME is the APK one, so
+        # the client still recognises the file as an app. The caption below
+        # still shows the original .apk name and the APK label.
+        self.assertIsInstance(document, tuple)
+        self.assertEqual(document[0], "app-release")
+        self.assertEqual(document[1].read(), self.document_bytes)
+        self.assertEqual(document[2], "application/vnd.android.package-archive")
         self.assertEqual(sent["parse_mode"], "HTML")
         self.assertEqual(sent["caption"], (
             "══════════════════\n"
@@ -467,7 +471,8 @@ class FileiconFlowTests(_RuntimePatchedCase):
         self.assertEqual(self.bot.send_document.call_count, 1)
         sent = self.bot.send_document.call_args.kwargs
         self.assertIs(sent.get("disable_content_type_detection"), True)
-        self.assertEqual(sent["document"].name, "APP-RELEASE")
+        self.assertEqual(sent["document"][0], "APP-RELEASE")
+        self.assertEqual(sent["document"][2], "application/vnd.android.package-archive")
         self.assertFalse(self.fileicon._pending)
 
     def test_apk_upload_name_has_no_apk_suffix_but_caption_keeps_it(self):
@@ -489,7 +494,10 @@ class FileiconFlowTests(_RuntimePatchedCase):
         self.assertEqual(self.bot.send_document.call_count, 1)
         sent = self.bot.send_document.call_args.kwargs
         self.assertIs(sent.get("disable_content_type_detection"), True)
-        self.assertEqual(sent["document"].name, "MSY-VPN-LITE-155")
+        document = sent["document"]
+        self.assertIsInstance(document, tuple)
+        self.assertEqual(document[0], "MSY-VPN-LITE-155")
+        self.assertEqual(document[2], "application/vnd.android.package-archive")
         self.assertEqual(sent["caption"], (
             "══════════════════\n"
             "<b>📄 MSY-VPN-LITE-155.apk</b>\n"
@@ -513,6 +521,8 @@ class FileiconFlowTests(_RuntimePatchedCase):
         self.assertEqual(self.bot.send_document.call_count, 1)
         sent = self.bot.send_document.call_args.kwargs
         self.assertNotIn("disable_content_type_detection", sent)
+        # Non-APK files keep the bare BytesIO upload: no tuple, no MIME.
+        self.assertFalse(isinstance(sent["document"], tuple))
         self.assertEqual(sent["document"].name, "report.json")
 
     def test_apk_over_the_bot_download_limit_is_rejected_at_intake(self):
@@ -560,6 +570,39 @@ class FileiconFlowTests(_RuntimePatchedCase):
         self.fileicon.start_fileicon(message)
         self.assertEqual(self.bot.reply_to.call_count, 0)
         self.assertFalse(self.fileicon._pending)
+
+
+class ApkMimeMultipartTests(unittest.TestCase):
+    def test_apk_tuple_encodes_extensionless_name_with_apk_content_type(self):
+        # The 3-tuple the bot passes for APKs must reach the wire as an
+        # extensionless filename with the APK content type: verify with
+        # requests' own multipart encoding, without sending anything.
+        # The mocked send_document tests above only assert the tuple
+        # itself; this test asserts the mechanism the live test depends
+        # on. The thumbnail part is unchanged (same BytesIO as today).
+        import requests
+
+        document = io.BytesIO(b"PK\x03\x04fake-apk-bytes")
+        thumbnail = io.BytesIO(b"\xff\xd8\xff\xe0fake-jpeg")
+        thumbnail.name = "thumbnail.jpg"
+        req = requests.Request(
+            "POST",
+            "https://api.telegram.org/botX/sendDocument",
+            files={
+                "document": (
+                    "MSY-VPN-LITE-155",
+                    document,
+                    "application/vnd.android.package-archive",
+                ),
+                "thumbnail": thumbnail,
+            },
+        )
+        body = req.prepare().body
+        self.assertIsInstance(body, bytes)
+        self.assertIn(b'filename="MSY-VPN-LITE-155"', body)
+        self.assertNotIn(b'filename="MSY-VPN-LITE-155.apk"', body)
+        self.assertIn(b"Content-Type: application/vnd.android.package-archive", body)
+        self.assertIn(b'filename="thumbnail.jpg"', body)
 
 
 class GroupPasswordFixTests(_RuntimePatchedCase):
