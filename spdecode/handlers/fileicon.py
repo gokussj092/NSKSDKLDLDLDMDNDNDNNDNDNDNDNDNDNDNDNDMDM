@@ -330,17 +330,28 @@ def _deliver(message, pending: _Pending, image_file_id: str) -> None:
         pending.file_name or "file", pending.file_size, pending.document_date
     )
     document = io.BytesIO(document_bytes)
-    document.name = pending.file_name or "file"
+    # APKs are uploaded WITHOUT the .apk suffix in the file name: Telegram's
+    # server drops the custom thumbnail on APK documents
+    # (tdlib/telegram-bot-api #630), and disable_content_type_detection alone
+    # did NOT stop it on the live bot (confirmed 2026-12-02: updated bot, raw
+    # .apk, still no thumbnail). A file uploaded without the suffix is
+    # treated as a generic file and keeps the thumbnail — proven by the
+    # 09:17 live test ("MSY VPN LITE 155"). The caption still shows the
+    # original .apk name; only the upload name changes.
+    upload_name = pending.file_name or "file"
+    if upload_name.lower().endswith(".apk") and len(upload_name) > len(".apk"):
+        upload_name = upload_name[: -len(".apk")]
+    document.name = upload_name
     thumbnail = io.BytesIO(thumbnail_bytes)
     thumbnail.name = "thumbnail.jpg"
     if actor is not None:
         _remove(actor, pending.marker)
     try:
-        # APKs: Telegram's server drops the custom thumbnail on APK
-        # documents (tdlib/telegram-bot-api #630) — the identical call
-        # delivers the thumbnail for other files. Ask the server not to
-        # sniff the content type; whether it then keeps the thumbnail is
-        # decided server-side and only a live test can confirm it.
+        # APKs: Telegram's server drops the custom thumbnail on APK documents
+        # (tdlib/telegram-bot-api #630). disable_content_type_detection alone
+        # did NOT stop it on the live bot (confirmed 2026-12-02), so the
+        # upload name carries no .apk suffix (see above) and detection is
+        # still disabled for the upload.
         send_kwargs = {}
         if (pending.file_name or "").lower().endswith(".apk"):
             send_kwargs["disable_content_type_detection"] = True
