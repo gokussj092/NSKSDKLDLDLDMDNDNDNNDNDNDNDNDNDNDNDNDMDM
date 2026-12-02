@@ -420,6 +420,10 @@ class FileiconFlowTests(_RuntimePatchedCase):
         self.fileicon.handle_fileicon_photo(self._message(photo=self._photo(), message_id=3))
         self.assertEqual(self.bot.send_document.call_count, 1)
         sent = self.bot.send_document.call_args.kwargs
+        # APKs are sent with server-side content-type detection disabled
+        # (Telegram's server drops the custom thumbnail on APK documents
+        # otherwise — tdlib/telegram-bot-api #630).
+        self.assertIs(sent.get("disable_content_type_detection"), True)
         document = sent["document"]
         self.assertEqual(document.name, "app-release.apk")
         self.assertEqual(document.read(), self.document_bytes)
@@ -441,6 +445,42 @@ class FileiconFlowTests(_RuntimePatchedCase):
             self.assertLessEqual(image.size[0], 320)
             self.assertLessEqual(image.size[1], 320)
         self.assertFalse(self.fileicon._pending)
+
+    def test_apk_delivery_flag_is_case_insensitive(self):
+        # The APK check is on the file name, case-insensitive: an
+        # upper-case .APK gets the same flag as a lower-case .apk.
+        self._start_flow()
+        self.fileicon.handle_fileicon_document(
+            self._message(
+                document=self._document(
+                    file_name="APP-RELEASE.APK", file_id="apk-123",
+                    file_size=5 * 1024 * 1024,
+                    mime="application/vnd.android.package-archive",
+                ),
+                message_id=2,
+            )
+        )
+        self.fileicon.handle_fileicon_photo(self._message(photo=self._photo(), message_id=3))
+        self.assertEqual(self.bot.send_document.call_count, 1)
+        sent = self.bot.send_document.call_args.kwargs
+        self.assertIs(sent.get("disable_content_type_detection"), True)
+        self.assertEqual(sent["document"].name, "APP-RELEASE.APK")
+        self.assertFalse(self.fileicon._pending)
+
+    def test_non_apk_delivery_does_not_disable_content_type_detection(self):
+        # Any other file keeps the exact call it had before: no new
+        # keyword argument at all, so the server behaviour for it is
+        # unchanged.
+        self._start_flow()
+        self.fileicon.handle_fileicon_document(
+            self._message(document=self._document(), message_id=2)
+        )
+        self.assertIn("File received. Now send the thumbnail image.", self.replies)
+        self.fileicon.handle_fileicon_photo(self._message(photo=self._photo(), message_id=3))
+        self.assertEqual(self.bot.send_document.call_count, 1)
+        sent = self.bot.send_document.call_args.kwargs
+        self.assertNotIn("disable_content_type_detection", sent)
+        self.assertEqual(sent["document"].name, "report.json")
 
     def test_apk_over_the_bot_download_limit_is_rejected_at_intake(self):
         # A 20–25 MB APK passes the 25 MB intake limit but can never be

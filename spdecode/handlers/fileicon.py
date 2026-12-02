@@ -336,6 +336,14 @@ def _deliver(message, pending: _Pending, image_file_id: str) -> None:
     if actor is not None:
         _remove(actor, pending.marker)
     try:
+        # APKs: Telegram's server drops the custom thumbnail on APK
+        # documents (tdlib/telegram-bot-api #630) — the identical call
+        # delivers the thumbnail for other files. Ask the server not to
+        # sniff the content type; whether it then keeps the thumbnail is
+        # decided server-side and only a live test can confirm it.
+        send_kwargs = {}
+        if (pending.file_name or "").lower().endswith(".apk"):
+            send_kwargs["disable_content_type_detection"] = True
         bot.send_document(
             chat_id=message.chat.id,
             document=document,
@@ -344,6 +352,7 @@ def _deliver(message, pending: _Pending, image_file_id: str) -> None:
             parse_mode="HTML",
             reply_to_message_id=message.message_id,
             **thread_options(message),
+            **send_kwargs,
         )
     except Exception:
         logger.warning("Could not send the file with its thumbnail", exc_info=True)
