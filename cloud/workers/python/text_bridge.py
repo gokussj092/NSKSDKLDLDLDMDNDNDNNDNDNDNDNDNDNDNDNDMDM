@@ -255,6 +255,26 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         except ValueError:
             return None
         return json.dumps(result, ensure_ascii=False, indent=2)
+    if lowered.startswith("hexsecure://"):
+        # TeamHz Plus 16.1: explicit dispatch to the text decoder
+        # (ChaCha20-Poly1305 IETF, nonce 12 + tag 16, Base64url body;
+        # key = 32-byte blob at libhexsecure.so 0x17e5e). The scheme is
+        # unambiguous: a None result is final, never a fallback to
+        # another format. No password layer exists on these links.
+        # VERIFIED_SYNTHETIC (codec): all 6 embedded sample links in
+        # libhexsecure.so decode; no real link sample from the app yet.
+        module = importlib.import_module("decoders.Python.apps.TeamHz_Plus.text_decoder")
+        return module.decode_text(value)
+    if lowered.startswith("longx2://"):
+        # LONGX2 VPN 4.1: explicit dispatch to the file decoder
+        # (Fuji envelope FJC1: SHA-256 KDF iterated 16000x, MAC
+        # verified before decryption, SHA-256 counter keystream).
+        # The scheme is unambiguous: a None result is final, never a
+        # fallback to another format. No password layer exists on
+        # these links. VERIFIED_REAL: a real link supplied by the
+        # owner decodes, MAC verifies (SSH profile APPLE-GREEN).
+        module = importlib.import_module("decoders.Python.apps.LONGX2_VPN.file_decoder")
+        return module.decode_text(value)
     # C8 isolated original application codecs. These prefixes are unambiguous.
     c8_links = (
         ("bdnet://", "decoders.Python.apps.BD_NET_VPN.file_decoder"),

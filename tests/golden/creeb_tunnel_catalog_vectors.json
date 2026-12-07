@@ -1,0 +1,26 @@
+{
+ "catalog": "{\"FileName\": \"MtkNEw\", \"Version\": \"1.0.2\", \"ReleaseNotes\": \"synthetic fixture\", \"contactSupport\": \"test.invalid\", \"config_url\": \"https://test.invalid/config\", \"account_api\": \"https://test.invalid/account\", \"cloud_get_api\": \"https://test.invalid/get\", \"cloud_post_api\": \"https://test.invalid/post\", \"Servers\": [{\"Name\": \"SG-TEST\", \"serverType\": \"OpenVPN\", \"ServerIP\": \"test.invalid\", \"ServerPort\": 443, \"Username\": \"synthetic-user\", \"Password\": \"synthetic-pass\"}], \"HTTPNetworks\": [{\"PayloadName\": \"TEST\", \"Payload\": \"GET / HTTP/1.1\", \"ServerIP\": \"test.invalid\"}]}",
+ "expected": {
+  "FileName": "MtkNEw",
+  "Version": "1.0.2",
+  "ReleaseNotes": "synthetic fixture",
+  "contactSupport": "test.invalid",
+  "Servers": [
+   {
+    "Name": "SG-TEST",
+    "serverType": "OpenVPN",
+    "ServerIP": "test.invalid",
+    "ServerPort": 443,
+    "Username": "synthetic-user",
+    "Password": "synthetic-pass"
+   }
+  ],
+  "HTTPNetworks": [
+   {
+    "PayloadName": "TEST",
+    "Payload": "GET / HTTP/1.1",
+    "ServerIP": "test.invalid"
+   }
+  ]
+ }
+}

@@ -1202,3 +1202,115 @@ Integración 2026-11-25, solo server-side, sin tocar `android/`. CATALOG_VERSION
 `tests/test_cat100_providers.py` (round-trips sintéticos con los propios helpers de cifrado de cada script: MSY, AlsaherFree, PULSE archivo + contraseña, IRFAN catálogo + archivo, Katiba catálogo + archivo + parcial honesto, DTunnel sobre sintético, Tx catálogo + archivo + enlace `v2rayng://`, AR PRO archivo + catálogo, Mehaf enlace + JSON, DarkTunnel enlace sintético, conteos del registro). `cloud/web/tests/dtunnel-vpn-remote.test.mjs` (http2 simulado: secreto ausente/inválido → `REMOTE_NOT_CONFIGURED`; con UUID válido devuelve el campo `data`, con pinning IPv4 y framing verificados). Pins actualizados: registro 287, supplied 86, text-format 287, `providerIds()` +6, 6 tests de tarjeta + icono Mehaf. Sin despliegue, fusión ni cambios Android.
 
 Pendiente fuera de esta entrega: muestras reales `.fat`, `.vlx`, `.irfan`, `.katiba`, `.txtunnel` + enlace `v2rayng://` real, `.mehaf` + enlace `vless://` real; confirmar cuántos servidores Katiba son gratis y si el UUID marcador de Mehaf se sustituye en ejecución; descarga gRPC real de DTunnel en el VPS tras fijar el secreto (y confirmar la colisión de variable con dtunnel-mod).
+
+## CAT 107 — batch 28 + LONGX2 (CreebTunnel, TeamHz Plus, GTK VPN, LONGX2, Fx fix, Bee v6.23) — 2026-12-06
+
+Integración 2026-12-06, solo server-side, sin tocar `android/`,
+`switches.json`, `C0_FORMAT_MATRIX.csv` ni `decoders.json`.
+CATALOG_VERSION 106 → 107 (un solo bump). Conteos: file-formats
+305 → 307 (+`.cret`, `.fj`), text-formats 111 → 113
+(+`hexsecure://`, `longx2://`), PROVIDERS +3 (creeb-tunnel,
+teamhz-plus, gtk-vpn), motores C8 53 → 55, BASE_ITEMS +3, Zynet
+EXCLUIDO por decisión de Pedro (en vivo bloqueado por Play
+Integrity, sin archivo ni texto). Lotes 29 (AustroPlus) y 30
+(Hamara): EXCLUIDOS.
+
+### Nuevas por vía B (broker)
+
+**CreebTunnel 2.6** (`dev.creebtunnel.app`, code 16). GET
+`https://box5gspeedpro.mvpn-tunnel.click/uploads/json/7ff3f67a7d2caa8e38e2.json`
+(UA Mozilla, Accept-Language en-US,en;q=0.8, Referer google.com);
+respuesta JSON crudo o una capa Z5 (hex invisible → Base64 →
+AES-256-CBC, clave SHA-256 del hex en MAYÚSCULAS de "shan", IV 0).
+Bundled verificado: `creebtun.hs` (shanz 1.1, 1 servidor + 1 red
+placeholder) y `mtk.hs` (MtkNEw 1.0.2, 12 servidores reales + 10
+networks, 0 failed_fields). URL en vivo verificada por
+construcción; descarga en vivo NO confirmada desde una red normal
+(sandbox: TLS completa, "Empty reply"). 10 campos "shanz" sellados
+(clave no en el APK). El bridge elimina los 4 endpoints del vendor
+del resultado. Archivos `.cret` (una capa Z5 + watermark opcional;
+VERIFIED_SYNTHETIC). Sin esquema de texto. Dossier:
+`analysis/dev.creebtunnel.app/16/`. Dos bugs del script del lote 28
+corregidos en la integración (ver RESULTS.md del dossier):
+`parse_remote` llamaba a `_json_strict` (inexistente) y `strip()`
+comía caracteres nibble Z5.
+
+**TeamHz Plus 16.1** (`rx.teamhz.plus`, code 161; sugerido por
+Walter Sanson). Fuentes paired por Firebase Remote Config
+(proyecto `teamhzpro`): `Servers30Oct` →
+`.../alisaww.json` (**Version 393, 42 servidores**) y
+`teamusers30Oct` → `.../archivo.json` (**Version 406, 1 usuario
+"miami"**). Contenedor: custom-hex (alfabeto `@#$_&-+()/*"!:;?`)
+→ Base64 → AES-256-CBC (clave SHA-256 del hex en MAYÚSCULAS de
+"#HzPRO@WWMTP+apps!!", IV 16 ceros). **PARCIAL: 98 valores AEAD
+sellados** en el vivo (capa de campos ChaCha20-Poly1305, clave =
+substr de un string sin identificar); el bridge los reporta en
+`decryptionStatus` y el resultado lleva `ENCRYPTED_FIELDS_PENDING`
+(mismo patrón que MM Tunnel / Katiba VPN). Texto `hexsecure://`
+(ChaCha20-Poly1305, clave en `libhexsecure.so` 0x17e5e, verificado
+6/6 con muestras embebidas; sin muestra real de link). Sin
+archivos. Dossier: `analysis/rx.teamhz.plus/161/`.
+
+**GTK VPN 1.0.1708** (`com.getkvpn`, code 177735647; sugerido por
+Chinito Sipak). GET `https://gtkpro.xyz/api/servers` (header
+`X-App-Version: 1.0.1708`) → `{"ok": true, "count": 80,
+"servers": [...]}`. **80 servidores: 50 free + 30 premium**, todos
+los campos en claro; dos fetches byte-idénticos. Sin campo de
+versión en la API (la fecha del fetch es el marcador).
+`/api/servers/{id}/connect` está protegido por Play Integrity (403
+en vivo) y NO hace falta. Ruta GTKX verificada (ECDH + HKDF +
+AES-256-GCM) pero no usada por el broker (solo lista lazy). Sin
+archivos ni textos. Dossier: `analysis/com.getkvpn/177735647/`.
+
+### Solo archivos + texto (sin catálogo en vivo)
+
+**LONGX2 VPN 4.1** (`com.long2x.vpn`, code 25). Sobre "Fuji": KDF
+SHA-256 iterada + MAC verificado antes de descifrar + keystream de
+contadores SHA-256. Texto `longx2://` (FJC1) **VERIFIED_REAL** (link
+real del propietario, perfil SSH APPLE-GREEN) y `.fj` (FJF1)
+**VERIFIED_REAL** (3 archivos reales del historial de git:
+trojan/vmess/wireguard SG). Catálogo en vivo MUERTO (repo
+`hahacrunchyrollls/fujivpn` vacío desde 2026-09-04): NO registrado;
+`catalog.py` documenta endpoints y descifra blobs fuera de banda
+sin fetch. **Icono: MISSING** (no se entregó PNG; no se encontró
+icono usable en Play; no se inventó ninguno). Dossier:
+`analysis/com.long2x.vpn/25/`.
+
+### Actualizaciones
+
+**Fx Tunnel 4.8** (`com.fx.tunnel`): fix tanginaka — el
+`Username`/`Password` de nivel superior (blob Base64 XXTEA de 16
+bytes) ahora descifra a `tanginaka`/`tanginaka`. Verificado contra
+`base.apk` (Version 10288, 29 free, 1353 payloads). El mecanismo
+para servir `bundled.json` sigue siendo decisión abierta de Pedro.
+Addendum: `analysis/com.fx.tunnel/39/ADDENDUM_2026-12-06.md`.
+
+**BeeVPN 1.10.11.2** (`co.strongteam.beevpn`): catálogo en vivo
+**v6.23** (59 servidores, 671 redes; 4.477 sobres, 2 fallidos, los
+mismos 2). 9 valores sellados (2 sobres 1ª capa + 7 blobs 2ª capa;
+~500+ derivaciones intentadas 2026-12-06, 0 abrieron). Nuevo
+`manifest.json` (antes faltaba). Colisión `.bee`: RESUELTA en el
+repo por el discriminador `_is_beevpn_bee` en `engine.py` (la nota
+"SIN RESOLVER" del lote 28 estaba desactualizada). Addendum:
+`analysis/co.strongteam.beevpn/65/ADDENDUM_2026-12-06.md`.
+
+### Tests
+
+`tests/test_creeb_tunnel.py` (7), `tests/test_teamhz_plus.py` (9),
+`tests/test_gtk_vpn.py` (5), `tests/test_longx2_vpn.py` (7) —
+fixtures sintéticos con los inversos propios de cada codec (hosts
+test.invalid); el material real (link LONGX2, `.fj` reales, doc
+GTK en vivo) solo se verificó localmente, nunca se commitea.
+`cloud/web/tests/{creeb-tunnel,teamhz-plus,gtk-vpn}-remote.test.mjs`
+(6 cada uno: DNS/TLS/ruta fija, rechazo de redirect, rechazo de
+DNS privado, broker al worker, fuente no disponible → 502,
+validación del resultado del worker) + golden fixtures en
+`tests/golden/`. Pins actualizados: file-formats 307, text-formats
+113, `textCount` 113 (el pin 107 ya estaba desactualizado en el
+head: 111 formatos en disco), `providerIds()` +3, motores C8 55,
+extendidos 272. Sin despliegue, fusión ni cambios Android.
+
+Pendiente fuera de esta entrega: descarga en vivo de CreebTunnel
+desde una red normal; 10 campos "shanz" sellados; capa de campos
+TeamHz (98 valores AEAD); muestra real de link `hexsecure://`;
+`.cret` real exportado en teléfono; icono LONGX2.

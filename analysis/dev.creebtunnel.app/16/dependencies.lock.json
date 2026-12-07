@@ -1,0 +1,1 @@
+{"dependencies":[{"license":"PSF","name":"Python","version":"3.12.3"}],"generated":"2026-12-06","note":"Standard library only at runtime; PyCryptodome 4.4.0 is analysis/test-only. See DEPENDENCIES.md."}

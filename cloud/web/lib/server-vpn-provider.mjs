@@ -66,7 +66,11 @@ const STLRAY_SOURCES=Object.freeze({
   modes:"https://stallionray.my.id/sray_v2x6w9c4/modes.json",
   policy:"https://stallionray.my.id/sray_v2x6w9c4/policy.json",
 });
-const PAIRED_SOURCES=Object.freeze({"speicers-turbo-vpn":SPEICERS_TURBO_SOURCES,"jyfast-vpn-ultra":JYFAST_SOURCES,"abowaged-vpn":ABOWAGED_SOURCES,"turbomx-vpn":TURBOMX_SOURCES,"superflash-vpn":SUPERFLASH_SOURCES,"onspace-vpn":ONSPACE_SOURCES,"http-socketclay":SOCKETCLAY_SOURCES,"http-wakko":WAKKO_SOURCES,"v2ray-tunnel-plus":V2PLUS_SOURCES,"stlray-vpn":STLRAY_SOURCES});
+const TEAMHZ_SOURCES=Object.freeze({
+  servers:"https://raw.githubusercontent.com/alisa-gits/All-in-One/refs/heads/main/alisaww.json",
+  users:"https://raw.githubusercontent.com/alisa-gits/All-in-One/refs/heads/main/archivo.json",
+});
+const PAIRED_SOURCES=Object.freeze({"speicers-turbo-vpn":SPEICERS_TURBO_SOURCES,"jyfast-vpn-ultra":JYFAST_SOURCES,"abowaged-vpn":ABOWAGED_SOURCES,"turbomx-vpn":TURBOMX_SOURCES,"superflash-vpn":SUPERFLASH_SOURCES,"onspace-vpn":ONSPACE_SOURCES,"http-socketclay":SOCKETCLAY_SOURCES,"http-wakko":WAKKO_SOURCES,"v2ray-tunnel-plus":V2PLUS_SOURCES,"stlray-vpn":STLRAY_SOURCES,"teamhz-plus":TEAMHZ_SOURCES});
 const PROVIDERS = Object.freeze({
   "thailand-vpn": {agent:"okhttp/4.12.0"},
   "kham-vpn": {url:"https://pukangvpn.xyz/khamvpn/Config.json",agent:"okhttp/4.12.0"},
@@ -244,6 +248,25 @@ const PROVIDERS = Object.freeze({
   // 403 to a bare Python-urllib UA. The app follows redirects, so this
   // id stays OUT of the no-redirect list below.
   "tss-tunnel": {url:"https://habibipro.xyz/api/app?json=3ec1d9e370d9e45a9748",agent:"Dalvik/2.1.0 (Linux; U; Android 14)"},
+  // Live catalog validated 2026-12-03 (bundled MtkNEw 1.0.2: 12 servers,
+  // 10 networks; live MTK URL verified by construction - live download not
+  // yet confirmed from a normal network). Plain GET with the app's exact
+  // headers (OpenVPNClient checkUpdateShan); response raw JSON or one Z5
+  // layer. No redirects, ever - this id is in the no-redirect list below.
+  "creeb-tunnel": {url:"https://box5gspeedpro.mvpn-tunnel.click/uploads/json/7ff3f67a7d2caa8e38e2.json",agent:"Mozilla",headers:{"Accept-Language":"en-US,en;q=0.8","Referer":"google.com"}},
+  // Live catalog validated 2026-12-03 (servers Version 393, 42 servers +
+  // users Version 406, 1 user; PARTIAL: 98 sealed AEAD field values).
+  // Plain GET, no headers, no auth - exactly like the app (Firebase
+  // Remote Config resolves both URLs). Two paired sources
+  // (servers/users); this url is the "servers" source. No redirects,
+  // ever - this id is in the no-redirect list below.
+  "teamhz-plus": {url:TEAMHZ_SOURCES.servers,agent:"SP-DECODE/1.0 (+https://spdecode.xyz)"},
+  // Live catalog validated 2026-12-03 (80 servers, 50 free + 30 premium;
+  // all fields plaintext). Plain GET with the app's exact X-App-Version
+  // header; the app's own UA is unknown, so the SP-DECODE UA is used
+  // (same precedent as exoticfast/asl-tunnel). No redirects, ever - this
+  // id is in the no-redirect list below.
+  "gtk-vpn": {url:"https://gtkpro.xyz/api/servers",agent:"SP-DECODE/1.0 (+https://spdecode.xyz)",headers:{"X-App-Version":"1.0.1708"}},
   "xhypher-tunnel-pro": {url:"https://raw.githubusercontent.com/XyrussProject/infinite88/refs/heads/main/xhyphertunnelpro888.hs",agent:"Xhypher Tunnel Pro/43"},
   "turbomx-vpn": {url:TURBOMX_SOURCES.servers,agent:"TurboMX VPN/143.1.26"},
   "superflash-vpn": {url:SUPERFLASH_SOURCES.servers,agent:"SuperFlash VPN/184.0.1"},
@@ -987,7 +1010,7 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
         continue;
       }
       if(answer.redirect!==undefined){
-        if(["kham-vpn","opentunnel-ssh","md-proxy-vpn","xxpicore-tunnel","speigo-vpn-configs","speigo-vpn-ssh","litron-vpn","litron-pro-vpn","genis-vpn","http-conexion","namo-vpn","fnf-tunnel-bd","alsaher-vip","ha-tunnel-plus","ultra-tunnel","mm-tunnel","zig-tunnel","enaa-tunnel","izph-vpn-pro","vip-snipher-pro","netcol-vpn","wolf-custom-vpn","tunneldoom-vpn","mtm-tunnel-lite","mnr-tunnel-plus","bd-net-vpn","aura-net-vpn","apna-vpn","any-vpn","speicers-pro-vpn","7net-vpn","gcp-vpn","netflux-vpn","maya-tun-pro","pm-tunnel-lite","am-tunnel-lite","xhypher-tunnel-pro","focus-vpn-cloud","freedom-vpn","http-internet-infinito","megatunnel","mx-tunnel-pro","rjc-tunnel-pro","rmp-tunnel-pro","rmp-tunnel-lite","http-jireh","winzap-vpn","bshield-net","ways-tunnel","alsaherfree","pulse-tunnel","irfan-vpn","katiba-vpn","stlray-vpn","thaivpn-connect","exoticfast-vpn","asl-tunnel","sentinel-tunnel","v2ray-injector","dgm-tunnel"].includes(id)||Object.hasOwn(PAIRED_SOURCES,id))fail("REMOTE_NETWORK_DENIED");
+        if(["kham-vpn","opentunnel-ssh","md-proxy-vpn","xxpicore-tunnel","speigo-vpn-configs","speigo-vpn-ssh","litron-vpn","litron-pro-vpn","genis-vpn","http-conexion","namo-vpn","fnf-tunnel-bd","alsaher-vip","ha-tunnel-plus","ultra-tunnel","mm-tunnel","zig-tunnel","enaa-tunnel","izph-vpn-pro","vip-snipher-pro","netcol-vpn","wolf-custom-vpn","tunneldoom-vpn","mtm-tunnel-lite","mnr-tunnel-plus","bd-net-vpn","aura-net-vpn","apna-vpn","any-vpn","speicers-pro-vpn","7net-vpn","gcp-vpn","netflux-vpn","maya-tun-pro","pm-tunnel-lite","am-tunnel-lite","xhypher-tunnel-pro","focus-vpn-cloud","freedom-vpn","http-internet-infinito","megatunnel","mx-tunnel-pro","rjc-tunnel-pro","rmp-tunnel-pro","rmp-tunnel-lite","http-jireh","winzap-vpn","bshield-net","ways-tunnel","alsaherfree","pulse-tunnel","irfan-vpn","katiba-vpn","stlray-vpn","thaivpn-connect","exoticfast-vpn","asl-tunnel","sentinel-tunnel","v2ray-injector","dgm-tunnel","creeb-tunnel","teamhz-plus","gtk-vpn"].includes(id)||Object.hasOwn(PAIRED_SOURCES,id))fail("REMOTE_NETWORK_DENIED");
         const next=answer.redirect;
         if(typeof next!=="string"||next.length>2048)fail("REMOTE_NETWORK_DENIED");
         target=new URL(next,dest).href;

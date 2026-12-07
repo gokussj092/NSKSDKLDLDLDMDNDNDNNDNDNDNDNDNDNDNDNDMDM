@@ -226,7 +226,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
       decoded.structuredJson.sources.some(x=>x?.status==="error") &&
       Array.isArray(decoded.warnings) && decoded.warnings.includes("PARTIAL_SOURCE_FAILURE");
     const partialHc=allowsHcPartial(kind,payload,decoded);
-    const partialDocnet=kind==="server-vpn"&&["docnet-vpn","mm-tunnel","katiba-vpn"].includes(payload?.providerId)&&
+    const partialDocnet=kind==="server-vpn"&&["docnet-vpn","mm-tunnel","katiba-vpn","teamhz-plus"].includes(payload?.providerId)&&
       decoded.providerId===payload.providerId&&decoded.kind==="vpn_catalog"&&decoded.isPartial===true&&
       (payload.providerId==="docnet-vpn"?Array.isArray(decoded.structuredJson?.configs):
         decoded.structuredJson?.decryptionStatus?.complete===false&&
@@ -265,6 +265,46 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
          !Array.isArray(parsed.servers) || parsed.count!==parsed.servers.length ||
          parsed.servers.some(x=>!isRecord(x) || typeof x.hostname!=="string" || !x.hostname) ||
          !isDeepStrictEqual(parsed,decoded.structuredJson))throw Error("INVALID_WORKER_RESULT");
+    }
+    if(kind==="server-vpn" && payload?.providerId==="creeb-tunnel"){
+      let parsed;
+      try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
+      if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId || decoded.isPartial!==false ||
+         !isRecord(parsed) || !isDeepStrictEqual(parsed,decoded.structuredJson) ||
+         typeof parsed.FileName!=="string" || !parsed.FileName ||
+         typeof parsed.Version!=="string" || !parsed.Version ||
+         !Array.isArray(parsed.Servers) || !parsed.Servers.length ||
+         parsed.Servers.some(row=>!isRecord(row)) ||
+         !Array.isArray(parsed.HTTPNetworks))throw Error("INVALID_WORKER_RESULT");
+    }
+    if(kind==="server-vpn" && payload?.providerId==="teamhz-plus"){
+      let parsed;
+      try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
+      const partialOk=isRecord(parsed.decryptionStatus)&&parsed.decryptionStatus.complete===false&&
+        Number.isSafeInteger(parsed.decryptionStatus.unresolvedFields)&&parsed.decryptionStatus.unresolvedFields>0&&
+        decoded.isPartial===true&&Array.isArray(decoded.warnings)&&decoded.warnings.length===1&&
+        decoded.warnings[0]==="ENCRYPTED_FIELDS_PENDING";
+      const completeOk=parsed.decryptionStatus===undefined&&decoded.isPartial===false&&
+        Array.isArray(decoded.warnings)&&decoded.warnings.length===0;
+      if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId ||
+         !isRecord(parsed) || !isDeepStrictEqual(parsed,decoded.structuredJson) ||
+         parsed.provider!=="teamhz-plus" || parsed.complete!==true ||
+         !isRecord(parsed.catalogs) || !isRecord(parsed.catalogs.servers) ||
+         !isRecord(parsed.catalogs.users) ||
+         typeof parsed.catalogs.servers.Version!=="string" || !parsed.catalogs.servers.Version ||
+         !Array.isArray(parsed.catalogs.servers.Servers) || !parsed.catalogs.servers.Servers.length ||
+         parsed.catalogs.servers.Servers.some(row=>!isRecord(row)) ||
+         !Array.isArray(parsed.catalogs.users.Usuarios) ||
+         !(partialOk||completeOk))throw Error("INVALID_WORKER_RESULT");
+    }
+    if(kind==="server-vpn" && payload?.providerId==="gtk-vpn"){
+      let parsed;
+      try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
+      if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId || decoded.isPartial!==false ||
+         !isRecord(parsed) || !isDeepStrictEqual(parsed,decoded.structuredJson) ||
+         parsed.ok!==true || !Number.isSafeInteger(parsed.count) || parsed.count<0 ||
+         !Array.isArray(parsed.servers) || parsed.count!==parsed.servers.length ||
+         parsed.servers.some(x=>!isRecord(x) || !Number.isSafeInteger(x.id) || typeof x.name!=="string" || !x.name))throw Error("INVALID_WORKER_RESULT");
     }
     if(kind==="server-vpn" && payload?.providerId==="catnet-vpn"){
       let parsed;

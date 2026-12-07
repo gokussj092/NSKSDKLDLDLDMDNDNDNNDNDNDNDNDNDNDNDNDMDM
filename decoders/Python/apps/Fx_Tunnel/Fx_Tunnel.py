@@ -196,9 +196,28 @@ def _catalog_json(data) -> dict:
     return doc
 
 
+def _shared_credential(value):
+    """Top-level Username/Password: one XXTEA block each (same blob, same key).
+
+    All free servers carry empty username/password, so these two fields
+    ARE the shared credentials. A value that does not open as an XXTEA
+    block is left untouched (a future catalog may carry them in clear).
+    """
+    if not isinstance(value, str) or not value:
+        return value
+    try:
+        return decrypt_catalog_bytes(value).decode("utf-8")
+    except (DecodeError, UnicodeError):
+        return value
+
+
 def decode(data: bytes | str) -> dict:
     """Offline API: decrypt the complete catalog without merging local profiles."""
-    return _catalog_json(decrypt_catalog_bytes(data))
+    doc = _catalog_json(decrypt_catalog_bytes(data))
+    for field in ("Username", "Password"):
+        if field in doc:
+            doc[field] = _shared_credential(doc[field])
+    return doc
 
 
 def run(file_bytes: bytes | str) -> str | None:

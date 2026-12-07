@@ -108,6 +108,9 @@ PROVIDERS = {
     "dgm-tunnel": "decoders.Python.apps.DGM_Tunnel.server_catalog_decoder",
     "custom": "decoders.Python.apps.Custom.server_catalog_decoder",
     "tss-tunnel": "decoders.Python.apps.TSS_Tunnel.server_catalog_decoder",
+    "creeb-tunnel": "decoders.Python.apps.Creeb_Tunnel.server_catalog_decoder",
+    "teamhz-plus": "decoders.Python.apps.TeamHz_Plus.server_catalog_decoder",
+    "gtk-vpn": "decoders.Python.apps.GTK_VPN.server_catalog_decoder",
 }
 
 def decode(provider_id: str, payload: bytes) -> str:

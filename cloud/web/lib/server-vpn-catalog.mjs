@@ -7,7 +7,7 @@ import {providerEnabled} from "./server-vpn-provider.mjs";
 import {SUPPLIED_CATALOG_ITEMS,suppliedProviderConfigured} from "./supplied-integrations.mjs";
 import {catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 
-export const CATALOG_VERSION = 106; // CAT 106 (2026-11-30): Surya Tunnel 1.6 .sa file support (new suffix; same SPN1 V3 format as .st, same decoder, file-only, no catalog). CAT 105 (2026-11-30): 1F Tunnel 0.7.18 build 144 (update; CFG1 v7/v8 added, v1-v6 untouched) + TSS Tunnel TS 1.2090 (new catalog; live Version 11.142, 32 free servers, 1712 payloads; server auto-fills shared catalog credentials into empty per-server username/password). CAT 104 (2026-11-28): Custom 1.4 (new catalog; plain-text jsDelivr feed, no catalog version, no snapshot timestamp; 7 arjienx:// links, 1 real profile + 6 backend templates). CAT 103 (2026-11-28): V2Ray Injector 1.4.2 + DGM Tunnel 15.11.2026 (new catalogs; DGM is a rotating public feed, no catalog version, no snapshot timestamp), Peru VPN 4.1.2 (catalog host web.tunneldoom.space -> free.tunneldoom.space, Version 532, 390 servers) + VLX Tunnel VPN v1.11.24.2 (update from v14, Version 23.794, 16 servers, 731 networks, 4,549/4,549 fields; new configfile.json / api/vlx/ / api/vlxnew/ NOT decrypted).
+export const CATALOG_VERSION = 107; // CAT 107 (2026-12-06): CreebTunnel 2.6 (new catalog; live MTK URL verified by construction, bundled MtkNEw 1.0.2, 12 servers + 10 networks; live download not yet confirmed from a normal network; 10 shanz fields stay sealed) + TeamHz Plus 16.1 (new catalog, partial fields; live v393, 42 servers + users v406, 1 user; hexsecure:// codec verified 6/6; 98 sealed AEAD field values) + GTK VPN 1.0.1708 (new catalog; live, 80 servers, 50 free + 30 premium, all fields plaintext) + LONGX2 VPN 4.1 (file .fj + text longx2:// only, no live catalog - repo empty since 2026-09-04; 3 real .fj + 1 real longx2:// verified; no icon found on Play) + Fx Tunnel 4.8 fix (Username/Password XXTEA blob now decrypted to tanginaka/tanginaka) + BeeVPN 1.10.11.2 live catalog v6.23 (59 servers, 671 networks; 9 values stay sealed; .bee collision already resolved by the engine.py _is_beevpn_bee discriminator). CAT 106 (2026-11-30): Surya Tunnel 1.6 .sa file support (new suffix; same SPN1 V3 format as .st, same decoder, file-only, no catalog). CAT 105 (2026-11-30): 1F Tunnel 0.7.18 build 144 (update; CFG1 v7/v8 added, v1-v6 untouched) + TSS Tunnel TS 1.2090 (new catalog; live Version 11.142, 32 free servers, 1712 payloads; server auto-fills shared catalog credentials into empty per-server username/password). CAT 104 (2026-11-28): Custom 1.4 (new catalog; plain-text jsDelivr feed, no catalog version, no snapshot timestamp; 7 arjienx:// links, 1 real profile + 6 backend templates). CAT 103 (2026-11-28): V2Ray Injector 1.4.2 + DGM Tunnel 15.11.2026 (new catalogs; DGM is a rotating public feed, no catalog version, no snapshot timestamp), Peru VPN 4.1.2 (catalog host web.tunneldoom.space -> free.tunneldoom.space, Version 532, 390 servers) + VLX Tunnel VPN v1.11.24.2 (update from v14, Version 23.794, 16 servers, 731 networks, 4,549/4,549 fields; new configfile.json / api/vlx/ / api/vlxnew/ NOT decrypted).
 export const RECHECK_SECONDS = 15 * 60; // Version-only recovery; full download occurs on version change.
 
 /** Monotonic deployment version. Bump this override for ANY metadata, icon
@@ -135,6 +135,16 @@ const BASE_ITEMS = [
   // Username/Password by the server decoder - Pedro's decision
   // 2026-11-29; per-server credentials already set are preserved).
   {id:"tss-tunnel", name:"TSS TUNNEL", icon:"tss-tunnel.png", remote:"tss-tunnel"},
+  // Live catalog validated 2026-12-03 (bundled MtkNEw 1.0.2: 12 servers,
+  // 10 networks; live MTK URL verified by construction - live download not
+  // yet confirmed from a normal network; 10 shanz fields stay sealed).
+  {id:"creeb-tunnel", name:"CreebTunnel", icon:"creeb-tunnel.png", remote:"creeb-tunnel"},
+  // Live catalog validated 2026-12-03 (v393, 42 servers + users v406, 1 user;
+  // PARTIAL: 98 sealed AEAD field values - ENCRYPTED_FIELDS_PENDING).
+  {id:"teamhz-plus", name:"TeamHz Plus", icon:"teamhz-plus.png", remote:"teamhz-plus"},
+  // Live catalog validated 2026-12-03 (80 servers, 50 free + 30 premium;
+  // all fields plaintext; no catalog version field, fetch date is the marker).
+  {id:"gtk-vpn", name:"GTK VPN", icon:"gtk-vpn.png", remote:"gtk-vpn"},
   {id:"xhypher-tunnel-pro", name:"Xhypher Tunnel Pro", icon:"xhypher-tunnel-pro.png", remote:"xhypher-tunnel-pro"},
   // Official endpoint returns HTML; a valid signed OTA response is still required.
   {id:"ut-loop-pro-vpn", name:"UT Loop Pro VPN", icon:"ut-loop-pro-vpn.png", remote:null},

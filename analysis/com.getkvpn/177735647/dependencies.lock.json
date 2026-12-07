@@ -1,0 +1,1 @@
+{"dependencies":[{"license":"PSF","name":"Python","version":"3.12.3"},{"license":"BSD-2-Clause / Apache-2.0","name":"PyCryptodome","version":"4.4.0"}],"generated":"2026-12-06","note":"PyCryptodome is required at runtime (GTKX handshake path). The plain-list catalog path needs stdlib only. See DEPENDENCIES.md."}

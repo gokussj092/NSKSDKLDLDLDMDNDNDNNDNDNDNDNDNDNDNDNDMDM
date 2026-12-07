@@ -1,2521 +1,2541 @@
 {
-  "schemaVersion": 1,
-  "detection": {
-    "rule": "longest-filename-suffix",
-    "caseInsensitive": true,
-    "separator": "."
+ "schemaVersion": 1,
+ "detection": {
+  "rule": "longest-filename-suffix",
+  "caseInsensitive": true,
+  "separator": "."
+ },
+ "formats": [
+  {
+   "suffix": "hamotunnelplus",
+   "name": "RENZ / HAMOTUNNELPLUS",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
   },
-  "formats": [
-    {
-      "suffix": "hamotunnelplus",
-      "name": "RENZ / HAMOTUNNELPLUS",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "deshtunnelvpn",
-      "name": "RENZ / DESHTUNNELVPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "vipsnipherpro",
-      "name": "RENZ / VIPSNIPHERPRO",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "actunnelvpn",
-      "name": "RENZ / ACTUNNELVPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cranetunnel",
-      "name": "RENZ / CRANETUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ultratunnel",
-      "name": "ULTRA TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "aloplusvpn",
-      "name": "RENZ / ALOPLUSVPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "juanscript",
-      "name": "JuanScript",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mtv2raypro",
-      "name": "MT V2RAY PRO",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "safetunnel",
-      "name": "RENZ / SAFETUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "wolftunnel",
-      "name": "WOLF TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "wyrvpnlite",
-      "name": "WyrLite",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "flynetvpn",
-      "name": "FLY NET VPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "fnnetwork",
-      "name": "FN Network",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hamaratnl",
-      "name": "HAMARA TUNNEL LITE 2.9",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ignix_vpn",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "letsvpngo",
-      "name": "RENZ / LETSVPNGO",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mhrtunnel",
-      "name": "RENZ / MHRTUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "nurtunnel",
-      "name": "NUR TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sksrv.png",
-      "name": "SKS Server",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sshbrasil",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tiktunnel",
-      "name": "TIK TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "apnalite",
-      "name": "XOR VPN family",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "txtunnel",
-      "name": "Tx Tunnel v1.10.11.3",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "apnatnl",
-      "name": "XOR VPN family",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "apnavpn",
-      "name": "APNA VPN 3.9",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "bshield",
-      "name": "RENZ / BSHIELD",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "flexnet",
-      "name": "FlexNet",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mdproxy",
-      "name": "MD PROXY VPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mtv2ray",
-      "name": "MT V2RAY",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "netflux",
-      "name": "RENZ / NETFLUX",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "omanova",
-      "name": "XOR VPN family",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "rmplite",
-      "name": "RMP TUNNEL LITE",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sksplus",
-      "name": "SocksIP Plus",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "slipnet",
-      "name": "SlipNet",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "vpnlite",
-      "name": "VPN Lite",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "wyrlite",
-      "name": "WyrLite",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "xhypher",
-      "name": "RENZ / XHYPHER",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "4ulite",
-      "name": "4U TUNNEL LITE",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "bccnet",
-      "name": "JetRoi v1.9.28.1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cloudy",
-      "name": "Cloudy Inject",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "custom",
-      "name": "Rev Hunter 48",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "flynet",
-      "name": "FLY NET VPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "garuda",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "gcpvpn",
-      "name": "RENZ / GCPVPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "katiba",
-      "name": "Katiba VPN v1.11.06.1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "purple",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "skvoid",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "wsuiou",
-      "name": "Click Tunnel 1.0",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "1ftnl",
-      "name": "1FTunnel 0.7.18",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "actun",
-      "name": "AC TUNNEL VPN 1.4",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "atnet",
-      "name": "AT NET VPN v1.9.28.1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "bbtun",
-      "name": "Marvs V2Ray RHV1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "bdnet",
-      "name": "BD NET VPN PrinceBuild111",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "creeb",
-      "name": "CREEB INJECTOR 38.0",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cyber",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "dkarl",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "glory",
-      "name": "GLORY TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "great",
-      "name": "GREAT TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "green",
-      "name": "24clan VPN Green",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hexcm",
-      "name": "Hex Tunnel / HexVPN 1.7.3-Rev",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "hsome",
-      "name": "Handsome Fast 2.2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "insan",
-      "name": "STLRAY 1.1.36",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "irfan",
-      "name": "IRFAN VPN V3",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "lucky",
-      "name": "LUCKY PROXY",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "marvs",
-      "name": "MARVS TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mdvpn",
-      "name": "MD VPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mehaf",
-      "name": "Mehaf VPN 1.0.9.20",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "nvpnc",
-      "name": "Neutro VPN",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "pausa",
-      "name": "PausaVPN (M Light) 3.1.55",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "pdtv2",
-      "name": "AM Tunnel Lite",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "pulse",
-      "name": "PULSE TUNNEL VPN 1.7",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "reese",
-      "name": "REESE TUNNEL 3.23.28",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password",
-        "hwid"
-      ]
-    },
-    {
-      "suffix": "sksrv",
-      "name": "SKS Server",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "solid",
-      "name": "NUR TUNNEL VPN (.solid)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ultra",
-      "name": "ULTRA TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "v2box",
-      "name": "V2Box 6.2.3",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "xscks",
-      "name": "X-Socks",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "xveon",
-      "name": "XVEON Tunnel Pro 8.1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": ["password"]
-    },
-    {
-      "suffix": "1300",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "7net",
-      "name": "RENZ / 7NET",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "aipr",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "aura",
-      "name": "Aura Net VPN AuraNet_v9",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cerv",
-      "name": "CREV",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "clay",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cnet",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "crev",
-      "name": "CREEB VPN 50.0",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "dark",
-      "name": "Dark Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": [],
-      "unlockedExport": {
-        "targetAppId": "dark-tunnel",
-        "name": "Dark Tunnel",
-        "banner": "none"
-      }
-    },
-    {
-      "suffix": "deep",
-      "name": "DEEP TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "edan",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ehil",
-      "name": "HTTP Injector Lite",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "enaa",
-      "name": "Enaa Tunnel Enna-1.07",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "epro",
-      "name": "ePro Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "etun",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "flex",
-      "name": "FlexNet",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "fnet",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "fthp",
-      "name": "FTHP",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "gibs",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "gold",
-      "name": "Gold Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "izph",
-      "name": "IZPH VPN Pro",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "juan",
-      "name": "JuanScript",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "maya",
-      "name": "Maya Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mina",
-      "name": "MinaProNet",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mobi",
-      "name": "JuanScript",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "npv2",
-      "name": "NPV Tunnel v2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "npv4",
-      "name": "NPV Tunnel v4",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "npvs",
-      "name": "NPV Tunnel NPVS v5",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password",
-        "publicKey",
-        "recipientKey"
-      ],
-      "unlockedExport": {
-        "targetAppId": "npv-tunnel",
-        "name": "NPV Tunnel",
-        "banner": "none"
-      }
-    },
-    {
-      "suffix": "npvt",
-      "name": "NPV Tunnel v4",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "rezl",
-      "name": "Rez Tunnel Lite",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sksx",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sray",
-      "name": "STLRAY 1.1.36",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tcv2",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "temt",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "test",
-      "name": "STLRAY 1.1.36",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tito",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ulti",
-      "name": "ULTI TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ursa",
-      "name": "XOR VPN family",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "v2rc",
-      "name": "SNI Tunnel 1.3.7",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "wolf",
-      "name": "Wolf Custom VPN v2.8.1.2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "wrld",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "wyrl",
-      "name": "WyrLite",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "xsks",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "zoba",
-      "name": "Zoba VPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ace",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "acm",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "act",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "agn",
-      "name": "AGN Injector",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "aip",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "aro",
-      "name": "AustroPlus VPN 13.0.1",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "asl",
-      "name": "ASL TUNNEL 3.0",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "awg",
-      "name": "AboWaged VPN 1.0",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "bbb",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "bcl",
-      "name": "BCL TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "bdi",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "bee",
-      "name": "Bee VPN 1.10.11.2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "btv",
-      "name": "BTV TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "bvv",
-      "name": "Binke Volt 1.1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cbp",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ccc",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cer",
-      "name": "CREV",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cks",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cln",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cly",
-      "name": "Cloudy",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cst",
-      "name": "Custom 1.4",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "cyh",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "dak",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ddd",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "dev",
-      "name": "DEV VPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "dgm",
-      "name": "DGM Tunnel 15.11.2026",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "dtk",
-      "name": "ANY VPN build 40",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "dvd",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "dzd",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "eee",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ehi",
-      "name": "HTTP Injector",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": [],
-      "unlockedExport": {
-        "targetAppId": "http-injector",
-        "name": "HTTP Injector",
-        "banner": "spdecode-html"
-      }
-    },
-    {
-      "suffix": "ena",
-      "name": "ENA TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "eta",
-      "name": "ETA TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "eug",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "eut",
-      "name": "EUT VPN 2.4.1",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "eyj",
-      "name": "DGM Tunnel 15.11.2026",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "ezi",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "fat",
-      "name": "Fat Tunnel Lite Fat V1.12",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "fix",
-      "name": "FIX TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "fks",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "fnf",
-      "name": "XOR VPN family",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ftp",
-      "name": "FTHP",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ftr",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "fxt",
-      "name": "Fx Tunnel 4.8",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "gol",
-      "name": "VPN PLUS PERÚ",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "gpx",
-      "name": "STLRAY 1.1.36",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "grd",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hat",
-      "name": "HA Tunnel Plus",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": [],
-      "unlockedExport": {
-        "targetAppId": "ha-tunnel-plus",
-        "name": "HA Tunnel Plus",
-        "banner": "none"
-      }
-    },
-    {
-      "suffix": "hbd",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hdb",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hqp",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hrt",
-      "name": "HRT Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hta",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "htb",
-      "name": "HTTP Tweak",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "htp",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hub",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hxt",
-      "name": "HX Tunnel VPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "int",
-      "name": "IntVPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ipt",
-      "name": "WeTunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "isc",
-      "name": "STR VIP Proxy 1.42.5",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "itv",
-      "name": "ITV Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "jez",
-      "name": "JEZ Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "jph",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "jvc",
-      "name": "JVC Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "jvi",
-      "name": "JVI Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ktr",
-      "name": "KTR",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "kyz",
-      "name": "HTTP Door 5.0",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "lnk",
-      "name": "LinkLayer VPN 3.11.2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ltm",
-      "name": "LTM Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "max",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mdp",
-      "name": "MD PROXY VPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mij",
-      "name": "MIJ Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mmt",
-      "name": "MM Tunnel v1.11.06.1",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mrc",
-      "name": "MRC Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "msy",
-      "name": "AR Pro / MSY",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mtl",
-      "name": "MTL Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mtp",
-      "name": "My Tunnel Proxy",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "nac",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "nad",
-      "name": "NadiaVPN 1.4.6",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password",
-        "hwid"
-      ]
-    },
-    {
-      "suffix": "nd4",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "net",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "nhi",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ntr",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "nur",
-      "name": "NUR TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "nxp",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "opq",
-      "name": "STLRAY 1.1.36",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "osp",
-      "name": "OSP Tunnel 3.7",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ost",
-      "name": "Shield Tunnel / One Shield Tunnel v1.11.06.1",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "osv",
-      "name": "OSV TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "pcx",
-      "name": "PCX Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "phc",
-      "name": "PHC Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "pin",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "pir",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "pkm",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "pxp",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "reg",
-      "name": "REG Tunnel VPN v1.9.28.1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "rev",
-      "name": "Rev Hunter 48",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "rez",
-      "name": "Rez Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "rjc",
-      "name": "RJC Tunnel VPN RJC-19",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "rnv",
-      "name": "RNV Tunnel VPN v1.9.28.1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "roy",
-      "name": "Royal Tunnel VPN 7.0",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sbr",
-      "name": "SBR Injector",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sds",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sip",
-      "name": "SocksIP Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sks",
-      "name": "HTTP FenixVPN 19.4 / HTTP Jireh 2.0 / HTTP SocketClay 3.4.0 / TunnelDOOM VPN 4.2.4–4.3.0",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sky",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "spd",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ssc",
-      "name": "SSC Custom",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ssh",
-      "name": "SSH Injector",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ssi",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "stk",
-      "name": "Stark VPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "stp",
-      "name": "MNR TUNNEL PLUS 3.1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sup",
-      "name": "Click Tunnel 1.0",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sut",
-      "name": "SUT Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "t10",
-      "name": "T10 TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "t20",
-      "name": "Marvs SSH / T20-VPN v1.10.5.3",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tcx",
-      "name": "TCx Tunnel Plus 1.0.15",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tgv",
-      "name": "TunelGuard VPN 12.8",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tik",
-      "name": "TIK TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tls",
-      "name": "TLS Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tmt",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tnl",
-      "name": "OpenTunnel 1.1.1 / Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tpc",
-      "name": "TOP-PLUG-SA VPN 0.29.26",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "tpp",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tsd",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tsm",
-      "name": "TSM TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tut",
-      "name": "Tunneltweak 6.2.1",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "tvc",
-      "name": "STLRAY 1.1.36",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "tvt",
-      "name": "TV Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ucs",
-      "name": "Ultra Custom 15.7",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "utn",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "uwu",
-      "name": "UWU Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "v2i",
-      "name": "V2Ray Injector",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "v2k",
-      "name": "V2Ray Injector 1.4.2",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "vcv",
-      "name": "VC VPN 8.0",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "vel",
-      "name": "VEL TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "vlx",
-      "name": "VLX TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "vmx",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "vn7",
-      "name": "VN7",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "vpc",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "wcm",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "wyr",
-      "name": "WyrVPN 2.6.9",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "xtp",
-      "name": "XTProy",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "xui",
-      "name": "XUI Tunnel VPN 6.0",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "xvn",
-      "name": "XVEON Tunnel Pro 8.1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": ["password"]
-    },
-    {
-      "suffix": "ziv",
-      "name": "ZIVPN",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "zvn",
-      "name": "Zam VIP NET / Free VIP Net 42.0",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ai",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ar",
-      "name": "AR PRO VPN 2.0",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "at",
-      "name": "ASH tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ec",
-      "name": "EC Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "fɴ",
-      "name": "FN Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "gv",
-      "name": "STLRAY 1.1.36 / Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hc",
-      "name": "HTTP Custom",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password",
-        "hwid"
-      ],
-      "unlockedExport": {
-        "targetAppId": "http-custom",
-        "name": "HTTP Custom",
-        "banner": "spdecode-html"
-      }
-    },
-    {
-      "suffix": "hq",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "hs",
-      "name": "RH Tunnel Lite 39.0.1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ht",
-      "name": "HTTP Tweak",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "it",
-      "name": "Generic DES-ECB (AES-GCM fallback)",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "kt",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "lt",
-      "name": "LTM Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mc",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "md",
-      "name": "MD TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "mm",
-      "name": "MM TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "n4",
-      "name": "N4 VPN Pro",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "nm",
-      "name": "NetMod",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "nt",
-      "name": "Net Tunnel",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "nx",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "pb",
-      "name": "XrayPB",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "rj",
-      "name": "ExoticFast VIP Rk1",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "rt",
-      "name": "REESE TUNNEL",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password",
-        "hwid"
-      ]
-    },
-    {
-      "suffix": "ry",
-      "name": "RY TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "sa",
-      "name": "Surya Tunnel 1.6",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "sn",
-      "name": "SN VPN 5.0.7",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password",
-        "hwid"
-      ]
-    },
-    {
-      "suffix": "st",
-      "name": "Sentinel Tunnel 4.0.0",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "tx",
-      "name": "Tx Tunnel v2.17",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "ua",
-      "name": "Ultra Custom 15.7",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
-    },
-    {
-      "suffix": "ut",
-      "name": "ULTRA TUNNEL",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "uv",
-      "name": "STLRAY 1.1.36",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "v2",
-      "name": "e-V2Ray / MTM Tunnel Lite",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "wt",
-      "name": "Generic AES-GCM / PBKDF2",
-      "kind": "file",
-      "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "xj",
-      "name": "XJ VPN 1.9.7",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "xu",
-      "name": "XU Tunnel VPN 6.0",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": []
-    }
-  ],
-  "unlockedRevision": 1
+  {
+   "suffix": "deshtunnelvpn",
+   "name": "RENZ / DESHTUNNELVPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "vipsnipherpro",
+   "name": "RENZ / VIPSNIPHERPRO",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "actunnelvpn",
+   "name": "RENZ / ACTUNNELVPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cranetunnel",
+   "name": "RENZ / CRANETUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ultratunnel",
+   "name": "ULTRA TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "aloplusvpn",
+   "name": "RENZ / ALOPLUSVPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "juanscript",
+   "name": "JuanScript",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mtv2raypro",
+   "name": "MT V2RAY PRO",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "safetunnel",
+   "name": "RENZ / SAFETUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "wolftunnel",
+   "name": "WOLF TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "wyrvpnlite",
+   "name": "WyrLite",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "flynetvpn",
+   "name": "FLY NET VPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "fnnetwork",
+   "name": "FN Network",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hamaratnl",
+   "name": "HAMARA TUNNEL LITE 2.9",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ignix_vpn",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "letsvpngo",
+   "name": "RENZ / LETSVPNGO",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mhrtunnel",
+   "name": "RENZ / MHRTUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "nurtunnel",
+   "name": "NUR TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sksrv.png",
+   "name": "SKS Server",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sshbrasil",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tiktunnel",
+   "name": "TIK TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "apnalite",
+   "name": "XOR VPN family",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "txtunnel",
+   "name": "Tx Tunnel v1.10.11.3",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "apnatnl",
+   "name": "XOR VPN family",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "apnavpn",
+   "name": "APNA VPN 3.9",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "bshield",
+   "name": "RENZ / BSHIELD",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "flexnet",
+   "name": "FlexNet",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mdproxy",
+   "name": "MD PROXY VPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mtv2ray",
+   "name": "MT V2RAY",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "netflux",
+   "name": "RENZ / NETFLUX",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "omanova",
+   "name": "XOR VPN family",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "rmplite",
+   "name": "RMP TUNNEL LITE",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sksplus",
+   "name": "SocksIP Plus",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "slipnet",
+   "name": "SlipNet",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "vpnlite",
+   "name": "VPN Lite",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "wyrlite",
+   "name": "WyrLite",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "xhypher",
+   "name": "RENZ / XHYPHER",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "4ulite",
+   "name": "4U TUNNEL LITE",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "bccnet",
+   "name": "JetRoi v1.9.28.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cloudy",
+   "name": "Cloudy Inject",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "custom",
+   "name": "Rev Hunter 48",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "flynet",
+   "name": "FLY NET VPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "garuda",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "gcpvpn",
+   "name": "RENZ / GCPVPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "katiba",
+   "name": "Katiba VPN v1.11.06.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "purple",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "skvoid",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "wsuiou",
+   "name": "Click Tunnel 1.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "1ftnl",
+   "name": "1FTunnel 0.7.18",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "actun",
+   "name": "AC TUNNEL VPN 1.4",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "atnet",
+   "name": "AT NET VPN v1.9.28.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "bbtun",
+   "name": "Marvs V2Ray RHV1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "bdnet",
+   "name": "BD NET VPN PrinceBuild111",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "creeb",
+   "name": "CREEB INJECTOR 38.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cyber",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "dkarl",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "glory",
+   "name": "GLORY TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "great",
+   "name": "GREAT TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "green",
+   "name": "24clan VPN Green",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hexcm",
+   "name": "Hex Tunnel / HexVPN 1.7.3-Rev",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "hsome",
+   "name": "Handsome Fast 2.2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "insan",
+   "name": "STLRAY 1.1.36",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "irfan",
+   "name": "IRFAN VPN V3",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "lucky",
+   "name": "LUCKY PROXY",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "marvs",
+   "name": "MARVS TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mdvpn",
+   "name": "MD VPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mehaf",
+   "name": "Mehaf VPN 1.0.9.20",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "nvpnc",
+   "name": "Neutro VPN",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "pausa",
+   "name": "PausaVPN (M Light) 3.1.55",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "pdtv2",
+   "name": "AM Tunnel Lite",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "pulse",
+   "name": "PULSE TUNNEL VPN 1.7",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "reese",
+   "name": "REESE TUNNEL 3.23.28",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password",
+    "hwid"
+   ]
+  },
+  {
+   "suffix": "sksrv",
+   "name": "SKS Server",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "solid",
+   "name": "NUR TUNNEL VPN (.solid)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ultra",
+   "name": "ULTRA TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "v2box",
+   "name": "V2Box 6.2.3",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "xscks",
+   "name": "X-Socks",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "xveon",
+   "name": "XVEON Tunnel Pro 8.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "1300",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "7net",
+   "name": "RENZ / 7NET",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "aipr",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "aura",
+   "name": "Aura Net VPN AuraNet_v9",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cerv",
+   "name": "CREV",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "clay",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cnet",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cret",
+   "name": "CreebTunnel 2.6",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "crev",
+   "name": "CREEB VPN 50.0",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "dark",
+   "name": "Dark Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": [],
+   "unlockedExport": {
+    "targetAppId": "dark-tunnel",
+    "name": "Dark Tunnel",
+    "banner": "none"
+   }
+  },
+  {
+   "suffix": "deep",
+   "name": "DEEP TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "edan",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ehil",
+   "name": "HTTP Injector Lite",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "enaa",
+   "name": "Enaa Tunnel Enna-1.07",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "epro",
+   "name": "ePro Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "etun",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "flex",
+   "name": "FlexNet",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "fnet",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "fthp",
+   "name": "FTHP",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "gibs",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "gold",
+   "name": "Gold Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "izph",
+   "name": "IZPH VPN Pro",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "juan",
+   "name": "JuanScript",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "maya",
+   "name": "Maya Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mina",
+   "name": "MinaProNet",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mobi",
+   "name": "JuanScript",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "npv2",
+   "name": "NPV Tunnel v2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "npv4",
+   "name": "NPV Tunnel v4",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "npvs",
+   "name": "NPV Tunnel NPVS v5",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password",
+    "publicKey",
+    "recipientKey"
+   ],
+   "unlockedExport": {
+    "targetAppId": "npv-tunnel",
+    "name": "NPV Tunnel",
+    "banner": "none"
+   }
+  },
+  {
+   "suffix": "npvt",
+   "name": "NPV Tunnel v4",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "rezl",
+   "name": "Rez Tunnel Lite",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sksx",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sray",
+   "name": "STLRAY 1.1.36",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tcv2",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "temt",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "test",
+   "name": "STLRAY 1.1.36",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tito",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ulti",
+   "name": "ULTI TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ursa",
+   "name": "XOR VPN family",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "v2rc",
+   "name": "SNI Tunnel 1.3.7",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "wolf",
+   "name": "Wolf Custom VPN v2.8.1.2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "wrld",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "wyrl",
+   "name": "WyrLite",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "xsks",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "zoba",
+   "name": "Zoba VPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ace",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "acm",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "act",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "agn",
+   "name": "AGN Injector",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "aip",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "aro",
+   "name": "AustroPlus VPN 13.0.1",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "asl",
+   "name": "ASL TUNNEL 3.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "awg",
+   "name": "AboWaged VPN 1.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "bbb",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "bcl",
+   "name": "BCL TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "bdi",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "bee",
+   "name": "Bee VPN 1.10.11.2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "btv",
+   "name": "BTV TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "bvv",
+   "name": "Binke Volt 1.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cbp",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ccc",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cer",
+   "name": "CREV",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cks",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cln",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cly",
+   "name": "Cloudy",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cst",
+   "name": "Custom 1.4",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cyh",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "dak",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ddd",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "dev",
+   "name": "DEV VPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "dgm",
+   "name": "DGM Tunnel 15.11.2026",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "dtk",
+   "name": "ANY VPN build 40",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "dvd",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "dzd",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "eee",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ehi",
+   "name": "HTTP Injector",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": [],
+   "unlockedExport": {
+    "targetAppId": "http-injector",
+    "name": "HTTP Injector",
+    "banner": "spdecode-html"
+   }
+  },
+  {
+   "suffix": "ena",
+   "name": "ENA TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "eta",
+   "name": "ETA TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "eug",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "eut",
+   "name": "EUT VPN 2.4.1",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "eyj",
+   "name": "DGM Tunnel 15.11.2026",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "ezi",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "fat",
+   "name": "Fat Tunnel Lite Fat V1.12",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "fix",
+   "name": "FIX TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "fks",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "fnf",
+   "name": "XOR VPN family",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ftp",
+   "name": "FTHP",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ftr",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "fxt",
+   "name": "Fx Tunnel 4.8",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "gol",
+   "name": "VPN PLUS PERÚ",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "gpx",
+   "name": "STLRAY 1.1.36",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "grd",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hat",
+   "name": "HA Tunnel Plus",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": [],
+   "unlockedExport": {
+    "targetAppId": "ha-tunnel-plus",
+    "name": "HA Tunnel Plus",
+    "banner": "none"
+   }
+  },
+  {
+   "suffix": "hbd",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hdb",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hqp",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hrt",
+   "name": "HRT Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hta",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "htb",
+   "name": "HTTP Tweak",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "htp",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hub",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hxt",
+   "name": "HX Tunnel VPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "int",
+   "name": "IntVPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ipt",
+   "name": "WeTunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "isc",
+   "name": "STR VIP Proxy 1.42.5",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "itv",
+   "name": "ITV Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "jez",
+   "name": "JEZ Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "jph",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "jvc",
+   "name": "JVC Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "jvi",
+   "name": "JVI Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ktr",
+   "name": "KTR",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "kyz",
+   "name": "HTTP Door 5.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "lnk",
+   "name": "LinkLayer VPN 3.11.2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ltm",
+   "name": "LTM Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "max",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mdp",
+   "name": "MD PROXY VPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mij",
+   "name": "MIJ Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mmt",
+   "name": "MM Tunnel v1.11.06.1",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mrc",
+   "name": "MRC Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "msy",
+   "name": "AR Pro / MSY",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mtl",
+   "name": "MTL Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mtp",
+   "name": "My Tunnel Proxy",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "nac",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "nad",
+   "name": "NadiaVPN 1.4.6",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password",
+    "hwid"
+   ]
+  },
+  {
+   "suffix": "nd4",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "net",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "nhi",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ntr",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "nur",
+   "name": "NUR TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "nxp",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "opq",
+   "name": "STLRAY 1.1.36",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "osp",
+   "name": "OSP Tunnel 3.7",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ost",
+   "name": "Shield Tunnel / One Shield Tunnel v1.11.06.1",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "osv",
+   "name": "OSV TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "pcx",
+   "name": "PCX Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "phc",
+   "name": "PHC Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "pin",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "pir",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "pkm",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "pxp",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "reg",
+   "name": "REG Tunnel VPN v1.9.28.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "rev",
+   "name": "Rev Hunter 48",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "rez",
+   "name": "Rez Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "rjc",
+   "name": "RJC Tunnel VPN RJC-19",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "rnv",
+   "name": "RNV Tunnel VPN v1.9.28.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "roy",
+   "name": "Royal Tunnel VPN 7.0",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sbr",
+   "name": "SBR Injector",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sds",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sip",
+   "name": "SocksIP Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sks",
+   "name": "HTTP FenixVPN 19.4 / HTTP Jireh 2.0 / HTTP SocketClay 3.4.0 / TunnelDOOM VPN 4.2.4–4.3.0",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sky",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "spd",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ssc",
+   "name": "SSC Custom",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ssh",
+   "name": "SSH Injector",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ssi",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "stk",
+   "name": "Stark VPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "stp",
+   "name": "MNR TUNNEL PLUS 3.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sup",
+   "name": "Click Tunnel 1.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sut",
+   "name": "SUT Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "t10",
+   "name": "T10 TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "t20",
+   "name": "Marvs SSH / T20-VPN v1.10.5.3",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tcx",
+   "name": "TCx Tunnel Plus 1.0.15",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tgv",
+   "name": "TunelGuard VPN 12.8",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tik",
+   "name": "TIK TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tls",
+   "name": "TLS Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tmt",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tnl",
+   "name": "OpenTunnel 1.1.1 / Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tpc",
+   "name": "TOP-PLUG-SA VPN 0.29.26",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "tpp",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tsd",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tsm",
+   "name": "TSM TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tut",
+   "name": "Tunneltweak 6.2.1",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "tvc",
+   "name": "STLRAY 1.1.36",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "tvt",
+   "name": "TV Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ucs",
+   "name": "Ultra Custom 15.7",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "utn",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "uwu",
+   "name": "UWU Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "v2i",
+   "name": "V2Ray Injector",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "v2k",
+   "name": "V2Ray Injector 1.4.2",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "vcv",
+   "name": "VC VPN 8.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "vel",
+   "name": "VEL TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "vlx",
+   "name": "VLX TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "vmx",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "vn7",
+   "name": "VN7",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "vpc",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "wcm",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "wyr",
+   "name": "WyrVPN 2.6.9",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "xtp",
+   "name": "XTProy",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "xui",
+   "name": "XUI Tunnel VPN 6.0",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "xvn",
+   "name": "XVEON Tunnel Pro 8.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "ziv",
+   "name": "ZIVPN",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "zvn",
+   "name": "Zam VIP NET / Free VIP Net 42.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ai",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ar",
+   "name": "AR PRO VPN 2.0",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "at",
+   "name": "ASH tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ec",
+   "name": "EC Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "fj",
+   "name": "LONGX2 VPN 4.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "fɴ",
+   "name": "FN Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "gv",
+   "name": "STLRAY 1.1.36 / Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hc",
+   "name": "HTTP Custom",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password",
+    "hwid"
+   ],
+   "unlockedExport": {
+    "targetAppId": "http-custom",
+    "name": "HTTP Custom",
+    "banner": "spdecode-html"
+   }
+  },
+  {
+   "suffix": "hq",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "hs",
+   "name": "RH Tunnel Lite 39.0.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ht",
+   "name": "HTTP Tweak",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "it",
+   "name": "Generic DES-ECB (AES-GCM fallback)",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "kt",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "lt",
+   "name": "LTM Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mc",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "md",
+   "name": "MD TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "mm",
+   "name": "MM TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "n4",
+   "name": "N4 VPN Pro",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "nm",
+   "name": "NetMod",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "nt",
+   "name": "Net Tunnel",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "nx",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "pb",
+   "name": "XrayPB",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "rj",
+   "name": "ExoticFast VIP Rk1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "rt",
+   "name": "REESE TUNNEL",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password",
+    "hwid"
+   ]
+  },
+  {
+   "suffix": "ry",
+   "name": "RY TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "sa",
+   "name": "Surya Tunnel 1.6",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "sn",
+   "name": "SN VPN 5.0.7",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password",
+    "hwid"
+   ]
+  },
+  {
+   "suffix": "st",
+   "name": "Sentinel Tunnel 4.0.0",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "tx",
+   "name": "Tx Tunnel v2.17",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "ua",
+   "name": "Ultra Custom 15.7",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
+   "suffix": "ut",
+   "name": "ULTRA TUNNEL",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "uv",
+   "name": "STLRAY 1.1.36",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "v2",
+   "name": "e-V2Ray / MTM Tunnel Lite",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "wt",
+   "name": "Generic AES-GCM / PBKDF2",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "xj",
+   "name": "XJ VPN 1.9.7",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "xu",
+   "name": "XU Tunnel VPN 6.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  }
+ ],
+ "unlockedRevision": 1
 }
