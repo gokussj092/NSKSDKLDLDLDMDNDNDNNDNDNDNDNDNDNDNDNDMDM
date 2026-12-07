@@ -1,0 +1,1 @@
+{"BlockRoot":false,"Bug":"test.invalid","CPort":"80","CustomProxy":false,"Direct":false,"ExpireDate":0,"HWID":"","MobileData":false,"Name":"SYNTHETIC","Note":"test","Payload":"GET / HTTP/1.1[crlf]Host: [ws][crlf][crlf]","ProxyHost":"","ProxyPort":"","Websocket":true}

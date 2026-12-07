@@ -3,8 +3,9 @@
 
 Python 3.10+, standard library only: Argon2id (RFC 9106) and AES-256-GCM
 are implemented in pure Python in this file (verified against argon2-cffi
-and PyCryptodome). One envelope decryption takes ~15-20 s in pure stdlib;
-the 4,549 field envelopes need the fast path (argon2-cffi +
+and PyCryptodome). One envelope decryption takes ~2-3 s in pure stdlib
+at the current memory=1024 KiB (was ~15-20 s at the old 8192 KiB); the
+1,315 field envelopes still need the fast path (argon2-cffi +
 PyCryptodome). Regla SP-DECODE (2026-11-15): el JSON de resultado
 lleva solo los datos del catalogo, todo descifrado, asi que por
 defecto tambien se decodifican los sobres de campo cuando la via
@@ -25,57 +26,60 @@ WITHOUT the random marker letter Marvs inserts at Base64 index 3:
     GET https://strongteam.co/api/vlx/v1/
     User-Agent: VLX Tunnel VPN
 
-No auth, no cookies, no extra headers. The User-Agent is REQUIRED: the
-server answers HTTP 404 to Go-http-client/1.1 and to curl's default UA,
-and HTTP 200 only with "VLX Tunnel VPN" (verified 2026-11-15). The
-server answers HTTP 200, Content-Type text/html; charset=UTF-8. The body
-is a single line of Base64 (1,082,108 bytes on 2026-11-15). It is one
-Argon2id + AES-256-GCM envelope (the same envelope the app's Encrypt()
-produces), with NO marker letter (body length is 0 mod 4):
+is SUPERSEDED (2026-12-07, batch 32): the live endpoint is now
+
+    POST https://strongteam.co/api/vlxnew/
+    Content-Type: application/x-www-form-urlencoded
+    User-Agent: Go-http-client/1.1
+    Body: hash=xsandokUpdatex
+
+No auth, no cookies, no extra headers. The response body is a
+scheme-3 transport string: base64 with ONE random letter inserted
+at index 3 (length 1 mod 4). Drop the letter, base64-decode, then
+open the DO envelope below with the transport password. It is one
+Argon2id + AES-256-GCM envelope (the same envelope the app's
+Encrypt() produces):
 
     Base64( salt[16] || nonce[12] || AES-256-GCM(key, nonce, AAD=salt) )
-    key = Argon2id(password, salt, time=3, memory=8192 KiB, threads=1, 32 B)
+    key = Argon2id(password, salt, time=3, memory=1024 KiB, threads=1, 32 B)
 
-Two format passwords live in THIS APK's libgojni.so .rodata (format
-constants, not account credentials), recovered by disassembly of
-decrypt()/Encrypt()/EO()/DO() of this APK and verified by opening the
-real envelopes. Their literal values live ONLY in the KEY_* constants
-below, never in documentation: KEY_LIVE (22 B, "II") opens the live
-catalog; KEY_BUNDLED (20 B, "FIELD") opens the bundled asset
-assets/configfile.json and the 4,549 field envelopes. This decoder tries
-II first, then FIELD, and reports which key opened the envelope. The
-decrypted JSON is the Sandok/Ultra-family schema: Version (str),
-ReleaseNotes, Telegram, WhatsApp, Facebook, DefOVPNUser, DefOVPNPass,
-HysteriaUser, HysteriaOBFS, DefaultOVPNCert, isTimerOn, timetoadd,
-Servers[] and Networks[] (NOT the XXTEA-family Free_servers/Payloads
-schema of the other providers).
+Three format passwords / key materials live in THIS APK's
+libgojni.so .rodata (format constants, not account credentials),
+recovered by disassembly of decrypt()/Encrypt()/EO()/DO() of the
+v1.11.24.2 APK and verified by opening the real envelopes. Their
+literal values live ONLY in the KEY_* constants below, never in
+documentation: KEY_DO opens the catalog blob and most field
+envelopes; KEY_TRANSPORT opens the live transport body; SHA_KEY
+(SHA-256 of a fixed material string) opens the ServerIPHost /
+V2rayUUID / V2raySNI / V2rayAddress fields (blob = nonce(12) + ct +
+tag(16), no AAD). This decoder tries DO first, then TRANSPORT, then
+the legacy keys. The decrypted JSON is the Sandok/Ultra-family
+schema: Version (str), ReleaseNotes, Telegram, WhatsApp, Facebook,
+DefOVPNUser, DefOVPNPass, HysteriaUser, HysteriaOBFS,
+DefaultOVPNCert, isTimerOn, timetoadd, Servers[] and Networks[]
+(NOT the XXTEA-family Free_servers/Payloads schema of the other
+providers).
 
-Bundled asset assets/configfile.json opens with FIELD (verified: GCM tag
-authenticates, JSON parses, Version "1.01", 1 Server, 1 Network).
+Bundled asset assets/configfile.json (680,700 B, Version 1.01, 16
+servers, 731 networks) opens with KEY_DO + SHA fields (verified:
+GCM tags authenticate, JSON parses).
 
-LIVE STATUS (2026-11-28, v1.11.24.2): the endpoint above answers HTTP
-200 and the live body OPENS with KEY_LIVE -- Version "23.794", 16 Servers,
-731 Networks (verified with this script, --url). Field envelopes
-(--fields): 4,549/4,549 open with FIELD, 0 failures. If the server
-rotates the live key, this script reports the live download honestly
-instead of pretending it opened.
+LIVE STATUS (2026-12-07, v1.11.24.2, batch 32): the endpoint above
+answers HTTP 200 and the live body OPENS with KEY_TRANSPORT --
+Version "1.54", 31 Servers, 715 Networks. Field envelopes:
+1,142 DO + 173 SHA open, 0 failures. If the server rotates the
+live key, this script reports the live download honestly instead
+of pretending it opened.
 
-v1.11.24.2 NOTES (2026-11-28): the old endpoint above is STILL the live
-one and still opens with the same keys (II / FIELD) -- nothing changed
-in the working path. The new APK also ships a much larger bundled asset
-(assets/configfile.json, 680,700 B vs 5,788 B in v14) and the Go core
-references a new endpoint https://strongteam.co/api/vlxnew/ (a POST
-endpoint that answers {"success":false,"message":"Invalid hash"} without
-a valid hash, and a landing page on GET) plus GET
-https://strongteam.co/api/vlx/ (HTTP 200, Base64 blob). NEITHER the new
-asset NOR the /api/vlx/ blob opens with II or FIELD, and the new keys
-were NOT recovered: the literal key strings are gone from the new
-libgojni.so .rodata, 121 + 51x10 brute-force candidates failed, and the
-dynamic route (running the real Go decryptor under qemu-user) is blocked
-because the Go cgo runtime's inittls TLS scan faults under qemu-user
-(bionic vs glibc TLS layout for Go-created threads). Those two blobs
-are therefore reported as NOT decrypted, not invented. The bundled
-asset in v14 opened with FIELD; the v1.11.24.2 asset does not.
+SUPERSEDED (2026-11-28 and earlier): GET
+https://strongteam.co/api/vlx/v1/ with User-Agent "VLX Tunnel
+VPN", Argon2id memory=8192 KiB, keys KEY_LIVE ("II",
+22 B) and KEY_BUNDLED ("FIELD", 20 B), no marker letter (body
+length 0 mod 4). Live then: Version "23.794", 16 Servers, 731
+Networks; 4,549/4,549 field envelopes opened with FIELD. The old
+endpoint and keys are still tried as a fallback (decrypt_envelope
+tries DO, TRANSPORT, II, FIELD) so old blobs still open, but the
+live catalog now comes from /api/vlxnew/.
 
 Network Icon values (icon_wifi.png, ...) are local asset file names,
 not URLs; there is no download API anywhere in the catalog (root keys
@@ -106,25 +110,49 @@ MAX_NODES = 1_000_000
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
-CATALOG_URL = "https://strongteam.co/api/vlx/v1/"
-# The app sends a plain GET (no body, no form field, no Content-Type).
-# Exact header the app sends (CU sets it explicitly); the server 404s
-# without it (verified: Go-http-client/1.1 -> 404, this UA -> 200).
-USER_AGENT = "VLX Tunnel VPN"
+CATALOG_URL = "https://strongteam.co/api/vlxnew/"
+# The app POSTs exactly like this (CU): form body hash=xsandokUpdatex,
+# Content-Type application/x-www-form-urlencoded, Go default User-Agent.
+CATALOG_METHOD = "POST"
+CATALOG_BODY = b"hash=xsandokUpdatex"
+CATALOG_CONTENT_TYPE = "application/x-www-form-urlencoded"
+USER_AGENT = "Go-http-client/1.1"
+# Superseded live endpoint (2026-11-28 and earlier; still tried as a
+# fallback only in the sense that old blobs still open -- the broker
+# no longer fetches it): GET https://strongteam.co/api/vlx/v1/ with
+# User-Agent "VLX Tunnel VPN".
+OLD_CATALOG_URL = "https://strongteam.co/api/vlx/v1/"
+OLD_USER_AGENT = "VLX Tunnel VPN"
 # Argon2id parameters, fixed in the Go core (decrypt/DO/Encrypt).
+# Current generation (batch 32, 2026-12-07): memory=1024 KiB.
 ARGON_TIME = 3
-ARGON_MEMORY_KIB = 8192
+ARGON_MEMORY_KIB = 1024
 ARGON_THREADS = 1
 ARGON_KEY_LEN = 32
-# The two format passwords, recovered from the v14 libgojni.so .rodata
-# by disassembly of decrypt()/Encrypt()/EO()/DO(). They are app format
-# constants, not account credentials. In v1.11.24.2 the literal strings
-# are NO LONGER in the new libgojni.so .rodata, but the keys are still
-# the live ones: verified 2026-11-28 opening the live catalog (II) and
-# all 4,549 field envelopes (FIELD) of v1.11.24.2.
+# The current format passwords / key material, recovered from the
+# v1.11.24.2 libgojni.so .rodata by disassembly of
+# decrypt()/Encrypt()/EO()/DO() and verified by opening the real
+# envelopes (batch 32, 2026-12-07). They are app format constants,
+# not account credentials. Their literal values live ONLY in the
+# KEY_* constants below, never in documentation (see the dossier
+# for derivation + SHA-256 fingerprints).
+KEY_DO = b"s4AV2zu5j2lqd7Xww7XETlCP//qSrMuZ"  # 32 B: EO()/DO()
+KEY_TRANSPORT = b"SAwfmAJ2o8Lvws7fk4VqHyAbvv10qLr/"  # 32 B: decrypt()/Encrypt()
+SHA_KEY = hashlib.sha256(b"omOi5jZj6EGtbFNxTj04qRWJ3PrmdVC8").digest()
+# Legacy format passwords (v14 .rodata; live until 2026-11-28,
+# Argon2id memory=8192 KiB). Kept so old blobs still open:
+# KEY_LIVE ("II") opened the old live catalog, KEY_BUNDLED ("FIELD")
+# opened the old bundled asset and the old field envelopes.
+LEGACY_ARGON_MEMORY_KIB = 8192
 KEY_LIVE = b"VLXTeamTunnelVPNP@SSII"  # 22 B: decrypt()/Encrypt() (v14 .rodata 0x3a0e2d)
 KEY_BUNDLED = b"VLXTeamTunnelVPNP@SS"  # 20 B: EO()/DO() (v14 .rodata 0x39da53)
 LIST_FIELDS = ("Servers", "Networks")
+
+# Fields opened with the SHA scheme (not DO): ServerIPHost, V2rayUUID
+# (servers) and V2raySNI, V2rayAddress (networks). Every other field
+# envelope uses DO. Both are tried for every candidate; the GCM tag
+# decides which one opens.
+SHA_FIELDS = ("ServerIPHost", "V2rayUUID", "V2raySNI", "V2rayAddress")
 
 # Fast path for field decoding (argon2-cffi + PyCryptodome). The pure
 # stdlib Argon2id below needs ~15-20 s per envelope, so decoding the
@@ -520,9 +548,36 @@ def _aes_gcm_encrypt(key, nonce, plaintext, aad=b""):
     return bytes(ct), tag
 
 
-def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes) -> str:
+def _derive_key(password, salt, memory_kib):
+    """Argon2id (time=3, threads=1, 32 B): fast path (argon2-cffi)
+    when available, else the pure-stdlib implementation below.
+    Only called at runtime, after the whole module is loaded."""
+    if _FAST_CRYPTO:
+        return _argon2_fast(password, salt, time_cost=ARGON_TIME,
+                            memory_cost=memory_kib,
+                            parallelism=ARGON_THREADS,
+                            hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID,
+                            version=19)
+    return _argon2id(password, salt, time_cost=ARGON_TIME,
+                     memory_kib=memory_kib, parallelism=ARGON_THREADS,
+                     tag_len=ARGON_KEY_LEN)
+
+
+def _gcm_decrypt(key, nonce, ciphertext, tag, aad=b""):
+    """AES-256-GCM decrypt-and-verify: fast path when available,
+    else the pure-stdlib implementation below."""
+    if _FAST_CRYPTO:
+        cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
+        if aad:
+            cipher.update(aad)
+        return cipher.decrypt_and_verify(ciphertext, tag)
+    return _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=aad)
+
+
+def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes,
+                  memory_kib: int = ARGON_MEMORY_KIB) -> str:
     """Inverse of decrypt_catalog_bytes (mirrors AndroidLibXrayLite.Encrypt)."""
-    key = _argon2id(password, salt, time_cost=3, memory_kib=8192,
+    key = _argon2id(password, salt, time_cost=3, memory_kib=memory_kib,
                     parallelism=1, tag_len=32)
     ciphertext, tag = _aes_gcm_encrypt(key, nonce, plaintext, aad=salt)
     return base64.b64encode(salt + nonce + ciphertext + tag).decode("ascii")
@@ -530,45 +585,74 @@ def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes) 
 
 def decrypt_envelope(blob: bytes) -> tuple[bytes, str]:
     """Open one Argon2id + AES-256-GCM envelope. Returns (plaintext, key name).
-    Tries the live key ("II") then the field key ("FIELD"). Pure stdlib crypto."""
+    Tries the current keys ("DO", then "TRANSPORT") first, then the legacy
+    keys ("II", "FIELD") so old blobs still open. Fast path when available,
+    else pure stdlib crypto."""
     if len(blob) < 44:
         raise DecodeError("TRUNCATED", "El sobre cifrado es demasiado corto (mínimo 44 bytes).")
     salt, nonce, rest = blob[:16], blob[16:28], blob[28:]
     ciphertext, tag = rest[:-16], rest[-16:]
-    for password, name in ((KEY_LIVE, "II"), (KEY_BUNDLED, "FIELD")):
-        key = _argon2id(password, salt, time_cost=ARGON_TIME,
-                        memory_kib=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
-                        tag_len=ARGON_KEY_LEN)
+    for password, memory_kib, name in (
+            (KEY_DO, ARGON_MEMORY_KIB, "DO"),
+            (KEY_TRANSPORT, ARGON_MEMORY_KIB, "TRANSPORT"),
+            (KEY_LIVE, LEGACY_ARGON_MEMORY_KIB, "II"),
+            (KEY_BUNDLED, LEGACY_ARGON_MEMORY_KIB, "FIELD")):
+        key = _derive_key(password, salt, memory_kib)
         try:
-            return _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=salt), name
+            return _gcm_decrypt(key, nonce, ciphertext, tag, aad=salt), name
         except ValueError:
             continue
     raise DecodeError(
         "LIVE_DECRYPT_FAILED",
-        "El cuerpo remoto no verifica con la clave en vivo ni con la "
-        "clave de campos. El servidor parece haber rotado la clave del "
-        "catálogo en vivo.",
+        "El cuerpo remoto no verifica con la clave DO, la de transporte "
+        "ni las claves en vivo / de campos heredadas. El servidor parece "
+        "haber rotado la clave del catálogo en vivo.",
     )
 
 
 
 def _is_field_envelope(value) -> bool:
+    # DO envelopes are >= 44 bytes (>= 59 base64 chars stripped);
+    # SHA envelopes are >= 28 bytes (>= 38 base64 chars stripped --
+    # a 28-byte blob is 38 chars + '=='). The SHA fields use URL-safe
+    # base64 (with '-'/'_' and stripped '=' padding), so the alphabet
+    # must accept both variants. Plaintext values in these fields
+    # (hostnames, "[host]" placeholders, vmess:// URIs, PEM certs)
+    # contain characters outside either base64 alphabet, so the
+    # alphabet check keeps them out.
     if not isinstance(value, str):
         return False
     normalized = value.replace("\r", "").replace("\n", "")
-    return len(normalized) >= 60 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized) is not None
+    return len(normalized) >= 38 and re.fullmatch(r"[A-Za-z0-9+/=_-]*={0,2}", normalized) is not None
+
+
+def _b64decode_field(value: str) -> bytes:
+    """Base64 (standard or URL-safe, padding kept or stripped) -> bytes."""
+    compact = value.replace("\r", "").replace("\n", "")
+    return base64.urlsafe_b64decode(compact + "=" * (-len(compact) % 4))
 
 
 def _open_field_fast(value: str) -> str:
-    """Open one EO field envelope (field key). Fast path only."""
-    raw = base64.b64decode(value.replace("\r", "").replace("\n", ""), validate=True)
-    salt, nonce = raw[:16], raw[16:28]
-    key = _argon2_fast(KEY_BUNDLED, salt, time_cost=ARGON_TIME,
-                       memory_cost=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
-                       hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
-    cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
-    cipher.update(salt)
-    return cipher.decrypt_and_verify(raw[28:-16], raw[-16:]).decode("utf-8")
+    """Open one field envelope: DO first, then SHA. Fast path only."""
+    raw = _b64decode_field(value)
+    if len(raw) >= 44:
+        salt, nonce = raw[:16], raw[16:28]
+        try:
+            key = _argon2_fast(KEY_DO, salt, time_cost=ARGON_TIME,
+                               memory_cost=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                               hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
+            cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
+            cipher.update(salt)
+            return cipher.decrypt_and_verify(raw[28:-16], raw[-16:]).decode("utf-8")
+        except Exception:
+            pass
+    if len(raw) >= 28:
+        try:
+            cipher = _AES_FAST.new(SHA_KEY, _AES_FAST.MODE_GCM, nonce=raw[:12])
+            return cipher.decrypt_and_verify(raw[12:-16], raw[-16:]).decode("utf-8")
+        except Exception:
+            pass
+    raise ValueError("field envelope opens under neither DO nor SHA")
 
 
 def _decode_one_field(value: str) -> tuple[bool, str | None]:
@@ -581,19 +665,21 @@ def _decode_one_field(value: str) -> tuple[bool, str | None]:
 
 def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dict, dict]:
     """Decode every protected field envelope in a catalog document.
-    Requires argon2-cffi + PyCryptodome: 4,549 envelopes x ~15-20 s in
+    Requires argon2-cffi + PyCryptodome: 1,315 envelopes x ~2-3 s in
     pure stdlib is not viable. In strict mode (default, --fields) it
     fails closed: a single bad tag aborts the whole document instead of
     returning partial credentials. In lenient mode (--fields-partial)
     it decodes every envelope that opens, leaves the ones that fail
     encoded as-is, and reports them by location in the stats. Returns
     (decoded document, stats); never returns credential values here,
-    only counts and locations."""
+    only counts and locations. Each envelope is tried as DO first,
+    then SHA (ServerIPHost / V2rayUUID / V2raySNI / V2rayAddress use
+    SHA); the GCM tag decides which one opens."""
     if not _FAST_CRYPTO:
         raise DecodeError(
             "FAST_CRYPTO_REQUIRED",
             "Decodificar los campos protegidos requiere argon2-cffi y "
-            "PyCryptodome (1,496 sobres x ~15-20 s en stdlib puro no es "
+            "PyCryptodome (1,315 sobres x ~2-3 s en stdlib puro no es "
             "viable). Instálalos y repite con --fields.",
         )
     order: list[str] = []
@@ -791,12 +877,13 @@ def _proxy_for(host: str):
 
 
 def fetch_catalog(url: str = CATALOG_URL, retries: int = 8) -> bytes:
-    """GET exactly as the app does (CU): no body, User-Agent
-    "VLX Tunnel VPN", no auth. The User-Agent is REQUIRED: the server
-    answers HTTP 404 to any other UA. The response is a static file,
-    byte-identical across requests. Implemented with http.client (not
-    urllib) for the same proxy handling as the other Marvs scripts; the
-    whole GET is retried until a complete body arrives."""
+    """POST exactly as the app does (CU): form body hash=xsandokUpdatex,
+    Content-Type application/x-www-form-urlencoded, User-Agent
+    Go-http-client/1.1, no auth. The response is the scheme-3
+    transport string (base64 with one random letter at index 3).
+    Implemented with http.client (not urllib) for the same proxy
+    handling as the other Marvs scripts; the whole POST is retried
+    until a complete body arrives."""
     parsed = _https_url(url)
     host = parsed.hostname
     path = parsed.path or "/"
@@ -817,11 +904,13 @@ def fetch_catalog(url: str = CATALOG_URL, retries: int = 8) -> bytes:
             else:
                 conn = _http.HTTPSConnection(host, 443, timeout=30)
             try:
-                conn.putrequest("GET", path, skip_host=False, skip_accept_encoding=False)
+                conn.putrequest("POST", path, skip_host=False, skip_accept_encoding=False)
                 conn.putheader("Host", host)
                 conn.putheader("User-Agent", USER_AGENT)
+                conn.putheader("Content-Type", CATALOG_CONTENT_TYPE)
+                conn.putheader("Content-Length", str(len(CATALOG_BODY)))
                 conn.putheader("Accept-Encoding", "gzip")
-                conn.endheaders()
+                conn.endheaders(CATALOG_BODY)
                 resp = conn.getresponse()
                 if resp.status != 200:
                     raise OSError("unexpected HTTP status")
@@ -859,7 +948,7 @@ def main(argv=None) -> int:
     source.add_argument("file", nargs="?", type=Path,
                         help="Respuesta del catálogo guardada localmente (también acepta el asset configfile.json)")
     source.add_argument("--url", nargs="?", const=CATALOG_URL,
-                        help="Descarga explícita; por defecto usa el endpoint original")
+                        help="Descarga explícita (POST /api/vlxnew/ por defecto)")
     source.add_argument("--stdin", action="store_true", help="Leer la respuesta cifrada desde stdin")
     parser.add_argument("-o", "--output", type=Path, help="Guardar JSON completo; por defecto stdout")
     parser.add_argument("--fields", action="store_true",
@@ -878,10 +967,9 @@ def main(argv=None) -> int:
             asset = Path(__file__).with_name("configfile.json")
             doc = None
             if not asset.exists():
-                # v1.11.24.2: the ZIP ships no configfile.json (the new
-                # asset does not open with these keys anyway). Warn and
-                # still run the synthetic round-trips, which verify the
-                # crypto without any fixture.
+                # The ZIP ships no configfile.json. Warn and still run
+                # the synthetic round-trips, which verify the crypto
+                # without any fixture.
                 print(json.dumps({"warning": "SELF_TEST_NO_ASSET",
                                   "message": "configfile.json no está junto al script; se omite la comprobación del asset."},
                                  ensure_ascii=False), file=sys.stderr)
@@ -890,17 +978,25 @@ def main(argv=None) -> int:
                 print(json.dumps({"self_test": "OK", "key": key, "version": doc.get("Version"),
                                   "servers": len(doc.get("Servers", [])),
                                   "networks": len(doc.get("Networks", []))}, ensure_ascii=False))
-            # Round-trip: seal a small catalog JSON with the live key
-            # exactly as Encrypt() does (plain Base64, no marker letter:
-            # this app has no randomLetter) and open it again.
+            # Round-trip: seal a small catalog JSON with the DO key
+            # exactly as EO() does (plain Base64, no marker letter on
+            # the envelope itself) and open it again.
             import os as _os
             _sample = {"Version": "9.99", "Servers": [{"Name": "Test"}],
                        "Networks": [{"Name": "TestNet"}]}
             _plain = json.dumps(_sample, ensure_ascii=False).encode("utf-8")
-            _blob = _encrypt_blob(_plain, KEY_LIVE, _os.urandom(16), _os.urandom(12))
+            _blob = _encrypt_blob(_plain, KEY_DO, _os.urandom(16), _os.urandom(12))
             _doc, _k = decode_with_key(_blob)
-            assert _k == "II" and _doc == _sample, "round-trip failed"
+            assert _k == "DO" and _doc == _sample, "round-trip failed"
             print(json.dumps({"round_trip": "OK", "key": _k, "marker": False}, ensure_ascii=False))
+            # Transport round-trip: the live body is the same envelope
+            # (transport password) with one random letter inserted at
+            # index 3 of its Base64.
+            _inner = _encrypt_blob(_plain, KEY_TRANSPORT, _os.urandom(16), _os.urandom(12))
+            _transport = _inner[:3] + "Q" + _inner[3:]
+            _doc2, _k2 = decode_with_key(_transport)
+            assert _k2 == "TRANSPORT" and _doc2 == _sample, "transport round-trip failed"
+            print(json.dumps({"transport_round_trip": "OK", "key": _k2, "marker": True}, ensure_ascii=False))
             # Field sample from the asset (fast path only; skipped when
             # there is no asset next to the script).
             if doc is None:

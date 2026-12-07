@@ -10,46 +10,49 @@ sando--k, +500,000 descargas; actualizada 7 nov 2026).
 
 Formato .vlx (importación declarada en el manifest:
 application/x-vlx, pathPattern .*\\.vlx, activity
-com.v2ray.ang.ui.ConfigFileParser). Al importar, la app lee el archivo
-como texto y prueba el sobre Argon2id + AES-256-GCM con la clave en vivo
-y, si falla, con la clave de campos. Al EXPORTAR/compartir un perfil, la
-app cifra el JSON del perfil con la clave en vivo y lo guarda como
-<nombre>.vlx. Este script prueba AMBAS claves (en vivo primero, luego
-campos) y reporta cuál abrió el sobre:
+com.v2ray.ang.ui.ConfigFileParser). Dos formas (batch 32,
+2026-12-07, Libv2ray.parseConfig / Hometab.a):
+  Forma A (parseConfig): el texto del archivo es base64 -> decode
+  -> transport-decrypt (esquema 3) -> JSON del perfil/config.
+  Forma B (fallback): el texto es un JSON de un solo perfil de red
+  (Name, TunnelType, Payload, SNI, ...) cifrado con el esquema 1
+  (o en claro). Este script prueba AMBAS formas y reporta cuál abrió
+  el sobre:
 
-    Base64( salt[16] || nonce[12] || AES-256-GCM(key, nonce, AAD=salt) )
-    key = Argon2id(password, salt, time=3, memory=8192 KiB, threads=1, 32 B)
+    Forma A: Base64( Base64-con-letra( salt[16] || nonce[12] ||
+             AES-256-GCM(key, nonce, AAD=salt) ) )   [clave TRANSPORT]
+    Forma B: Base64( salt[16] || nonce[12] ||
+             AES-256-GCM(key, nonce, AAD=salt) )     [clave DO]
+    key = Argon2id(password, salt, time=3, memory=1024 KiB, threads=1, 32 B)
 
-SIN letra marcadora: a diferencia de Marvs V2Ray, este núcleo no inserta
-ninguna letra ASCII en el Base64 (el cuerpo mide 0 mod 4, verificado en
-el catálogo vivo y en el asset). Las dos contraseñas de formato
-viven en libgojni.so .rodata de ESTE APK (constantes de formato, no
-credenciales de cuenta) y sus valores literales viven SOLO en las
-constantes KEY_FILE (22 B, "II") y KEY_ALT (20 B, "FIELD") de este
-archivo, nunca en la documentación. El texto descifrado es el perfil en
-JSON (el JSON Gson de un NetworkList: Name, TunnelType, Payload, SNI,
-V2rayConfig, etc.). Las protecciones (contraseña, HWID, bloqueo de red)
-viven DENTRO del JSON descifrado y se verifican después del descifrado,
-no forman parte de la derivación de la clave.
+CON letra marcadora en la Forma A: el núcleo inserta UNA letra
+ASCII aleatoria en el índice 3 del Base64 interior (el cuerpo mide
+1 mod 4); al descifrar se descarta. La Forma B no lleva letra.
+Las contraseñas de formato viven en libgojni.so .rodata de ESTE
+APK (constantes de formato, no credenciales de cuenta) y sus
+valores literales viven SOLO en las constantes KEY_DO (32 B) y
+KEY_TRANSPORT (32 B) de este archivo, nunca en la documentación.
+El texto descifrado es el perfil en JSON (el JSON Gson de un
+NetworkList: Name, TunnelType, Payload, SNI, V2rayConfig, etc.).
+Las protecciones (contraseña, HWID, bloqueo de red) viven DENTRO
+del JSON descifrado y se verifican después del descifrado, no
+forman parte de la derivación de la clave. Como respaldo se siguen
+probando las claves heredadas II/FIELD (Argon2id memory=8192 KiB)
+de v14, por si un .vlx antiguo las usa.
 
-ESTADO DE VERIFICACIÓN (v1.11.24.2, 2026-11-28): el sobre está
-VERIFICADO contra la propia librería de la app en v14 y re-verificado
-en v1.11.24.2: la muestra muestra.vlx (sellada con el método de
-exportación, clave en vivo, sin letra) abre con la clave en vivo y es
-idéntica al original (re-probada 2026-11-28 contra el decoder de
-v1.11.24.2). El round-trip cifrar/descifrar es exacto con AMBAS
-claves, y la criptografía en Python puro reproduce byte a byte la de
-argon2-cffi / PyCryptodome. NOTA v1.11.24.2: el asset
-assets/configfile.json nuevo (680,700 B) YA NO abre con la clave de
-campos (en v14 sí abría: Version "1.01", 1 Server, 1 Network); usa una
-clave nueva no recuperada. Eso afecta solo al asset empaquetado, no a
-los .vlx: los .vlx siguen usando las claves II/FIELD y la muestra
-abre. Lo que FALTA es la confirmación de extremo a extremo con un
-archivo .vlx real exportado por la app v1.11.24.2 en un teléfono; si
-un .vlx real no abre con este script, el bloqueador es que el archivo
-no usa este sobre o usa otra clave, y habría que contrastarlo con ese
-archivo concreto. Los archivos .sks están EXCLUIDOS por indicación del
-usuario y no se implementan aquí (esta app tampoco los usa).
+ESTADO DE VERIFICACIÓN (v1.11.24.2, batch 32, 2026-12-07): el sobre
+está VERIFICADO por round-trip con las propias construcciones
+EO/Encrypt de la app (un perfil de muestra cifrado con cada forma
+vuelve a abrirse por ambas vías), más los esquemas DO/SHA de campo
+y el transporte en vivo. Lo que FALTA es la confirmación de extremo
+a extremo con un archivo .vlx real exportado por la app v1.11.24.2
+en un teléfono; si un .vlx real no abre con este script, el
+bloqueador es que el archivo no usa este sobre o usa otra clave, y
+habría que contrastarlo con ese archivo concreto. (La muestra
+muestra.vlx de v14 abría con la clave en vivo II; esa generación
+queda cubierta por el respaldo legacy.) Los archivos .sks están
+EXCLUIDOS por indicación del usuario y no se implementan aquí (esta
+app tampoco los usa).
 """
 from __future__ import annotations
 
@@ -71,16 +74,22 @@ MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
 # Argon2id parameters, fixed in the Go core (DO/Encrypt).
+# Current generation (batch 32, 2026-12-07): memory=1024 KiB.
 ARGON_TIME = 3
-ARGON_MEMORY_KIB = 8192
+ARGON_MEMORY_KIB = 1024
 ARGON_THREADS = 1
 ARGON_KEY_LEN = 32
-# The .vlx/export key (Encrypt()/decrypt()), libgojni.so .rodata 0x3a0e2d.
-# App format constant, not an account credential.
-KEY_FILE = b"VLXTeamTunnelVPNP@SSII"
-# The import fallback key (DO()/do_()) is also accepted; the bundled
-# asset configfile.json opens with it. The envelope is identical.
-KEY_ALT = b"VLXTeamTunnelVPNP@SS"
+# The current .vlx/export keys (Encrypt()/decrypt()/EO()/DO()),
+# libgojni.so .rodata of v1.11.24.2. App format constants, not
+# account credentials. Their literal values live ONLY here.
+KEY_DO = b"s4AV2zu5j2lqd7Xww7XETlCP//qSrMuZ"  # 32 B: EO()/DO() (Form B)
+KEY_TRANSPORT = b"SAwfmAJ2o8Lvws7fk4VqHyAbvv10qLr/"  # 32 B: decrypt()/Encrypt() (Form A)
+SHA_KEY = hashlib.sha256(b"omOi5jZj6EGtbFNxTj04qRWJ3PrmdVC8").digest()
+# Legacy keys (v14 .rodata; Argon2id memory=8192 KiB). Kept so old
+# .vlx files still open.
+LEGACY_ARGON_MEMORY_KIB = 8192
+KEY_FILE = b"VLXTeamTunnelVPNP@SSII"  # 22 B: "II"
+KEY_ALT = b"VLXTeamTunnelVPNP@SS"  # 20 B: "FIELD"
 
 # Fast path for field envelopes (argon2-cffi + PyCryptodome). The pure
 # stdlib Argon2id below needs ~15-20 s per envelope; a .bbtun profile
@@ -462,55 +471,132 @@ def _aes_gcm_encrypt(key, nonce, plaintext, aad=b""):
     return bytes(ct), tag
 
 
-def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes) -> str:
+def _derive_key(password, salt, memory_kib):
+    """Argon2id (time=3, threads=1, 32 B): fast path (argon2-cffi)
+    when available, else the pure-stdlib implementation below.
+    Only called at runtime, after the whole module is loaded."""
+    if _FAST_CRYPTO:
+        return _argon2_fast(password, salt, time_cost=ARGON_TIME,
+                            memory_cost=memory_kib,
+                            parallelism=ARGON_THREADS,
+                            hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID,
+                            version=19)
+    return _argon2id(password, salt, time_cost=ARGON_TIME,
+                     memory_kib=memory_kib, parallelism=ARGON_THREADS,
+                     tag_len=ARGON_KEY_LEN)
+
+
+def _gcm_decrypt(key, nonce, ciphertext, tag, aad=b""):
+    """AES-256-GCM decrypt-and-verify: fast path when available,
+    else the pure-stdlib implementation below."""
+    if _FAST_CRYPTO:
+        cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
+        if aad:
+            cipher.update(aad)
+        return cipher.decrypt_and_verify(ciphertext, tag)
+    return _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=aad)
+
+
+def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes,
+                  memory_kib: int = ARGON_MEMORY_KIB) -> str:
     """Inverse of decrypt_catalog_bytes (mirrors AndroidLibXrayLite.Encrypt)."""
-    key = _argon2id(password, salt, time_cost=3, memory_kib=8192,
+    key = _argon2id(password, salt, time_cost=3, memory_kib=memory_kib,
                     parallelism=1, tag_len=32)
     ciphertext, tag = _aes_gcm_encrypt(key, nonce, plaintext, aad=salt)
     return base64.b64encode(salt + nonce + ciphertext + tag).decode("ascii")
 
 
+def _encrypt_transport(plaintext: bytes, salt: bytes, nonce: bytes) -> str:
+    """Inverse of the Form A transport: Encrypt() output (base64 with
+    one random letter inserted at index 3), outer-base64 encoded --
+    exactly the bytes of a Form A .vlx file."""
+    import secrets
+    inner = _encrypt_blob(plaintext, KEY_TRANSPORT, salt, nonce)
+    letter = secrets.choice("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    return base64.b64encode((inner[:3] + letter + inner[3:]).encode()).decode("ascii")
+
+
 def decrypt_envelope(blob: bytes) -> tuple[bytes, str]:
     """Open one Argon2id + AES-256-GCM envelope. Returns (plaintext, key name).
-    Tries the live key ("II") first, then the field key ("FIELD").
-    Pure stdlib crypto."""
+    Tries the current keys ("DO", then "TRANSPORT") first, then the legacy
+    keys ("II", "FIELD") so old .vlx files still open."""
     if len(blob) < 44:
         raise DecodeError("TRUNCATED", "El sobre cifrado es demasiado corto (mínimo 44 bytes).")
     salt, nonce, rest = blob[:16], blob[16:28], blob[28:]
     ciphertext, tag = rest[:-16], rest[-16:]
-    for password, name in ((KEY_FILE, "II"), (KEY_ALT, "FIELD")):
-        key = _argon2id(password, salt, time_cost=ARGON_TIME,
-                        memory_kib=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
-                        tag_len=ARGON_KEY_LEN)
+    for password, memory_kib, name in (
+            (KEY_DO, ARGON_MEMORY_KIB, "DO"),
+            (KEY_TRANSPORT, ARGON_MEMORY_KIB, "TRANSPORT"),
+            (KEY_FILE, LEGACY_ARGON_MEMORY_KIB, "II"),
+            (KEY_ALT, LEGACY_ARGON_MEMORY_KIB, "FIELD")):
+        key = _derive_key(password, salt, memory_kib)
         try:
-            return _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=salt), name
+            return _gcm_decrypt(key, nonce, ciphertext, tag, aad=salt), name
         except ValueError:
             continue
-    raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con la clave en vivo ni con la de campos.")
+    raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con la clave DO, la de transporte ni las heredadas en vivo / de campos.")
+
+
+def _transport_decode(text: str) -> tuple[bytes, str] | None:
+    """Form A: file text is base64 -> decode -> transport string
+    (one random letter at index 3) -> drop it, base64-decode, open
+    the envelope. Returns (plaintext, key name) or None when the
+    text is not a Form A file."""
+    try:
+        inner = base64.b64decode(text).decode("ascii")
+    except Exception:
+        return None
+    t = inner.strip()
+    if len(t) > 3:
+        t = t[:3] + t[4:]
+    try:
+        blob = base64.b64decode(t)
+    except Exception:
+        return None
+    try:
+        return decrypt_envelope(blob)
+    except DecodeError:
+        return None
 
 
 def _is_field_envelope(value) -> bool:
+    # DO envelopes are >= 44 bytes (>= 59 base64 chars stripped);
+    # SHA envelopes are >= 28 bytes (>= 38 base64 chars stripped --
+    # a 28-byte blob is 38 chars + '=='). The SHA fields use URL-safe
+    # base64 (with '-'/'_' and stripped '=' padding), so the alphabet
+    # must accept both variants. Plaintext values in these fields
+    # contain characters outside either base64 alphabet.
     if not isinstance(value, str):
         return False
     normalized = value.replace("\r", "").replace("\n", "")
-    return len(normalized) >= 60 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized) is not None
+    return len(normalized) >= 38 and re.fullmatch(r"[A-Za-z0-9+/=_-]*={0,2}", normalized) is not None
+
+
+def _b64decode_field(value: str) -> bytes:
+    """Base64 (standard or URL-safe, padding kept or stripped) -> bytes."""
+    compact = value.replace("\r", "").replace("\n", "")
+    return base64.urlsafe_b64decode(compact + "=" * (-len(compact) % 4))
 
 
 def _open_field(value: str) -> str:
-    """Open one EO field envelope (field key). Fast path if available, else pure stdlib."""
-    raw = base64.b64decode(value.replace("\r", "").replace("\n", ""), validate=True)
-    salt, nonce = raw[:16], raw[16:28]
-    if _FAST_CRYPTO:
-        key = _argon2_fast(KEY_ALT, salt, time_cost=ARGON_TIME,
-                           memory_cost=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
-                           hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
-        cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
-        cipher.update(salt)
-        return cipher.decrypt_and_verify(raw[28:-16], raw[-16:]).decode("utf-8")
-    key = _argon2id(KEY_ALT, salt, time_cost=ARGON_TIME,
-                    memory_kib=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
-                    tag_len=ARGON_KEY_LEN)
-    return _aes_gcm_decrypt(key, nonce, raw[28:-16], raw[-16:], aad=salt).decode("utf-8")
+    """Open one field envelope inside a profile: DO first, then SHA.
+    Fast path if available, else pure stdlib."""
+    raw = _b64decode_field(value)
+    if len(raw) >= 44:
+        salt, nonce = raw[:16], raw[16:28]
+        try:
+            key = _derive_key(KEY_DO, salt, ARGON_MEMORY_KIB)
+            return _gcm_decrypt(key, nonce, raw[28:-16], raw[-16:],
+                                aad=salt).decode("utf-8")
+        except Exception:
+            pass
+    if len(raw) >= 28:
+        try:
+            return _gcm_decrypt(SHA_KEY, raw[:12], raw[12:-16],
+                                raw[-16:]).decode("utf-8")
+        except Exception:
+            pass
+    raise ValueError("field envelope opens under neither DO nor SHA")
 
 
 def _decode_profile_fields(doc: dict) -> dict:
@@ -580,13 +666,19 @@ def _json(data):
 
 
 def decode(data: bytes | str) -> dict:
-    """Offline API: decrypt a .vlx file (Base64 envelope) and return the dict.
-    Also accepts the bundled asset configfile.json (same envelope, FIELD).
-    The returned profile JSON has its field envelopes decoded (regla
-    SP-DECODE 2026-11-15: solo datos, todo descifrado)."""
+    """Offline API: decrypt a .vlx file and return the dict.
+    Tries Form A (transport) first, then Form B (direct DO envelope),
+    then plain JSON. Also accepts the bundled asset configfile.json
+    (same envelope, DO). The returned profile JSON has its field
+    envelopes decoded (regla SP-DECODE 2026-11-15: solo datos, todo
+    descifrado)."""
     text = _text(data)
     if text.startswith("{"):
         return _decode_profile_fields(_json(text.encode("utf-8")))
+    transport = _transport_decode(text)
+    if transport is not None:
+        plain, _key = transport
+        return _decode_profile_fields(_json(plain))
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
@@ -600,10 +692,15 @@ def decode(data: bytes | str) -> dict:
 
 
 def decode_with_key(data: bytes | str) -> tuple[dict, str]:
-    """Like decode(), but also returns which key opened the envelope ("II"/"FIELD")."""
+    """Like decode(), but also returns which key opened the envelope
+    ("DO"/"TRANSPORT"/"II"/"FIELD"/"plain")."""
     text = _text(data)
     if text.startswith("{"):
         return _decode_profile_fields(_json(text.encode("utf-8"))), "plain"
+    transport = _transport_decode(text)
+    if transport is not None:
+        plain, key = transport
+        return _decode_profile_fields(_json(plain)), key
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
@@ -643,10 +740,9 @@ def main(argv=None) -> int:
         if args.self_test:
             asset = Path(__file__).with_name("configfile.json")
             if not asset.exists():
-                # v1.11.24.2: the ZIP ships no configfile.json (the new
-                # asset does not open with these keys anyway). Warn and
-                # still run the synthetic round-trips, which verify the
-                # crypto without any fixture.
+                # The ZIP ships no configfile.json. Warn and still run
+                # the synthetic round-trips, which verify the crypto
+                # without any fixture.
                 print(json.dumps({"warning": "SELF_TEST_NO_ASSET",
                                   "message": "configfile.json no está junto al script; se omite la comprobación del asset."},
                                  ensure_ascii=False), file=sys.stderr)
@@ -656,28 +752,31 @@ def main(argv=None) -> int:
                                   "servers": len(doc.get("Servers", [])),
                                   "networks": len(doc.get("Networks", []))}, ensure_ascii=False))
             # Synthetic round-trip: a NetworkList profile JSON, encrypted
-            # exactly as the app's export does (Encrypt/live key) and as the
-            # import fallback does (DO/field key); decode() must open both.
-            # No marker letter: this app's core has no randomLetter.
+            # exactly as the app's export does (Form A transport, and
+            # Form B DO); decode() must open both. Form A carries the
+            # random letter at index 3 of the inner Base64.
             import os as _os
             profile = {"Name": "Test", "TunnelType": "SSH",
                        "Payload": "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
                        "SNI": "example.com"}
             plain = json.dumps(profile, ensure_ascii=False).encode("utf-8")
-            for _pw, _name in ((KEY_FILE, "II"), (KEY_ALT, "FIELD")):
-                _blob = _encrypt_blob(plain, _pw, _os.urandom(16), _os.urandom(12))
-                _doc, _k = decode_with_key(_blob)
-                assert _k == _name and _doc == profile, f"round-trip {_name} failed"
-                print(json.dumps({"round_trip": "OK", "key": _k, "marker": False}, ensure_ascii=False))
-            # A profile whose Payload is itself a FIELD envelope must come
+            _blob_a = _encrypt_transport(plain, _os.urandom(16), _os.urandom(12))
+            _doc_a, _k_a = decode_with_key(_blob_a)
+            assert _k_a == "TRANSPORT" and _doc_a == profile, "round-trip Form A failed"
+            print(json.dumps({"round_trip": "OK", "form": "A", "key": _k_a, "marker": True}, ensure_ascii=False))
+            _blob_b = _encrypt_blob(plain, KEY_DO, _os.urandom(16), _os.urandom(12))
+            _doc_b, _k_b = decode_with_key(_blob_b)
+            assert _k_b == "DO" and _doc_b == profile, "round-trip Form B failed"
+            print(json.dumps({"round_trip": "OK", "form": "B", "key": _k_b, "marker": False}, ensure_ascii=False))
+            # A profile whose Payload is itself a DO envelope must come
             # back fully decoded (regla SP-DECODE: todo descifrado).
             _inner = _encrypt_blob(b"GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
-                                   KEY_ALT, _os.urandom(16), _os.urandom(12))
+                                   KEY_DO, _os.urandom(16), _os.urandom(12))
             _profile2 = dict(profile, Payload=_inner)
             _plain2 = json.dumps(_profile2, ensure_ascii=False).encode("utf-8")
-            _blob2 = _encrypt_blob(_plain2, KEY_FILE, _os.urandom(16), _os.urandom(12))
+            _blob2 = _encrypt_transport(_plain2, _os.urandom(16), _os.urandom(12))
             _doc2, _k2 = decode_with_key(_blob2)
-            assert _k2 == "II" and _doc2["Payload"] == profile["Payload"], "field-in-profile failed"
+            assert _k2 == "TRANSPORT" and _doc2["Payload"] == profile["Payload"], "field-in-profile failed"
             print(json.dumps({"field_in_profile": "OK", "key": _k2}, ensure_ascii=False))
             return 0
         if args.file is None:

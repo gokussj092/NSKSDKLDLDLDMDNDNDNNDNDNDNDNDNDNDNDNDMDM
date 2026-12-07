@@ -267,6 +267,32 @@
       "catalogState": "CONNECTED"
     },
     {
+      "id": "edoz-injector",
+      "appDir": "Edoz_Injector",
+      "name": "Edoz Injector",
+      "package": "net.androidtechvilla.edozinjector",
+      "versionCode": 4,
+      "versionName": "Edoz Injector Reloaded",
+      "catalogModule": "EdozInjector.py",
+      "extensions": [
+        "zoba"
+      ],
+      "textPrefixes": [],
+      "fileModule": "EdozInjector_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://raw.githubusercontent.com/chrisrepair/Updates/refs/heads/main/Chizzy%20Tribe%20VPN%20V1",
+          "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "EdozInjector.png",
+      "icon": "edoz-injector.png",
+      "catalogState": "CONNECTED"
+    },
+    {
       "id": "e-san-vpn",
       "appDir": "E_SAN_VPN",
       "name": "E-SAN VPN",
@@ -1775,16 +1801,21 @@
       "versionCode": 19,
       "versionName": "v1.11.24.2",
       "catalogModule": "VLX_Tunnel_VPN.py",
-      "extensions": [],
+      "extensions": [
+        "vlx"
+      ],
       "textPrefixes": [],
       "fileModule": "VLX_Tunnel_VPN_archivos.py",
       "requests": [
         {
           "name": "servers",
-          "url": "https://strongteam.co/api/vlx/v1/",
-          "agent": "VLX Tunnel VPN",
-          "method": "GET",
-          "headers": {}
+          "url": "https://strongteam.co/api/vlxnew/",
+          "agent": "Go-http-client/1.1",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "hash=xsandokUpdatex"
         }
       ],
       "sourceIcon": "VLX_Tunnel_VPN.png",

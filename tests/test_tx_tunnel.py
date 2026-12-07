@@ -89,4 +89,31 @@ class TxTunnelTests(unittest.TestCase):
         self.assertFalse(hasattr(server_catalog_decoder,'download'))
         self.assertFalse(hasattr(server_catalog_decoder,'build_opener'))
 
+    def test_v2rayng_install_sub_hostname_and_path_forms(self):
+        # CAT 109 (VLX Tunnel VPN): v2rayng://install-sub?url=<subscription>
+        # arrives in hostname form (netloc == "install-sub"); the parser
+        # only checked parsed.path, so dispatch returned None. Both forms
+        # must yield kind "subscription" with the subscription URL.
+        import urllib.parse
+        from decoders.Python.apps.Tx_Tunnel import txtunnel
+        sub = "https://example.invalid/sub"
+        host_form = "v2rayng://install-sub?url=" + urllib.parse.quote(sub)
+        parsed = txtunnel.parse_v2rayng_link(host_form)
+        self.assertEqual(parsed["kind"], "subscription")
+        self.assertEqual(parsed["url"], sub)
+        path_form = "v2rayng://host.invalid/install-sub?url=" + urllib.parse.quote(sub)
+        parsed2 = txtunnel.parse_v2rayng_link(path_form)
+        self.assertEqual(parsed2["kind"], "subscription")
+        self.assertEqual(parsed2["url"], sub)
+        # install-config (hostname form) still decodes the carried vmess.
+        vmess = "vmess://" + base64.urlsafe_b64encode(json.dumps(
+            {"v": "2", "ps": "SYNTH", "add": "203.0.113.7", "port": "443",
+             "id": "00000000-0000-0000-0000-000000000000", "aid": "0",
+             "net": "ws", "type": "none", "host": "", "path": "",
+             "tls": ""}).encode()).decode().rstrip("=")
+        parsed3 = txtunnel.parse_v2rayng_link(
+            "v2rayng://install-config?url=" + urllib.parse.quote(vmess))
+        self.assertEqual(parsed3["kind"], "vmess")
+        self.assertEqual(parsed3["config"]["ps"], "SYNTH")
+
 if __name__=='__main__':unittest.main()

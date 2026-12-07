@@ -622,7 +622,9 @@ def parse_v2rayng_link(text: str) -> dict:
         parsed = urllib.parse.urlparse(text)
         query = urllib.parse.parse_qs(parsed.query)
         url = query.get("url", [None])[0]
-        if parsed.path.strip("/") == "install-sub" or "sub" in query:
+        # install-sub en forma de host (v2rayng://install-sub?url=...) o de
+        # ruta (v2rayng://host/install-sub?url=...): suscripcion, no config.
+        if parsed.path.strip("/") == "install-sub" or parsed.netloc == "install-sub" or "sub" in query:
             out["kind"] = "subscription"
             out["url"] = url or parsed.path
             return out
@@ -755,6 +757,13 @@ def self_test() -> int:
             "vless://00000000-0000-0000-0000-000000000000@203.0.113.7:443"
             "?encryption=none&security=tls&sni=example.com&type=ws#SYNTH-VLESS")
         assert parsed2["kind"] == "vless" and parsed2["host"] == "203.0.113.7"
+        # install-sub en forma de host (VLX Tunnel VPN) y de ruta.
+        parsed3 = parse_v2rayng_link(
+            "v2rayng://install-sub?url=" + urllib.parse.quote("https://example.invalid/sub"))
+        assert parsed3["kind"] == "subscription" and parsed3["url"] == "https://example.invalid/sub"
+        parsed4 = parse_v2rayng_link(
+            "v2rayng://host.invalid/install-sub?url=" + urllib.parse.quote("https://example.invalid/sub"))
+        assert parsed4["kind"] == "subscription" and parsed4["url"] == "https://example.invalid/sub"
 
     def t_versions():
         assert compare_versions("66.87", "2.0") == 1

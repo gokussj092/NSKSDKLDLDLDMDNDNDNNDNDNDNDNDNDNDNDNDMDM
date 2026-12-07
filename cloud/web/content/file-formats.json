@@ -1029,7 +1029,7 @@
   },
   {
    "suffix": "zoba",
-   "name": "Zoba VPN",
+   "name": "Edoz Injector",
    "kind": "file",
    "offlineSupported": true,
    "cloudSupported": true,
@@ -2148,7 +2148,7 @@
   },
   {
    "suffix": "vlx",
-   "name": "VLX TUNNEL",
+   "name": "VLX Tunnel VPN",
    "kind": "file",
    "offlineSupported": true,
    "cloudSupported": true,
