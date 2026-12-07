@@ -26,10 +26,10 @@ class C8WorkerIntegrationTests(unittest.TestCase):
         base=load_file_engines()
         extended=load_runtime_file_engines()
         self.assertEqual(len(base),240)
-        self.assertEqual(len(extended),307)
+        self.assertEqual(len(extended),308)
         from engine import _C8_FILE_ENGINES
         overlays=set(_C8_FILE_ENGINES)
-        self.assertEqual(len(overlays),93)
+        self.assertEqual(len(overlays),94)
         from cloud.workers.python.supplied_bridge import FILE_ROUTES
         overlays.update(FILE_ROUTES)
         self.assertIn('hexcm',overlays)

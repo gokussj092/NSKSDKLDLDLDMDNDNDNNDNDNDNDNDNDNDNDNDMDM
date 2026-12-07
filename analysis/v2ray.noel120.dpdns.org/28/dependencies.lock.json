@@ -1,0 +1,1 @@
+{"dependencies":[{"license":"PSF","name":"Python","version":"3.12.3"},{"license":"BSD-2-Clause / public domain portions","name":"pycryptodome","note":"Repo pin 3.23.0 in requirements.txt; verification env had 4.4.0","version":"3.23.0"}],"generated":"2026-12-07","note":"AES-256-GCM only; stdlib otherwise. See DEPENDENCIES.md."}

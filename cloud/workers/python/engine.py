@@ -259,6 +259,12 @@ _C8_FILE_ENGINES = {
     # before decryption; 3 real .fj verified).
     "cret": ("decoders/Python/apps/Creeb_Tunnel/Creeb_Tunnel_archivos.py", "CreebTunnel 2.6"),
     "fj": ("decoders/Python/apps/LONGX2_VPN/file_decoder.py", "LONGX2 VPN 4.1"),
+    # C8 (2026-12-07 integration, CAT 108): Amber V2Ray 1.8.0
+    # .amberv2ray files (locked JSON, AES-256-GCM, fixed app key,
+    # tag verified before decryption; 2 real files verified). File-only,
+    # no live catalog (the GitHub repo the app polls returned 404/403),
+    # no text scheme (amberv2ray:// does not exist).
+    "amberv2ray": ("decoders/Python/apps/Amber_V2Ray/file_decoder.py", "Amber V2Ray 1.8.0"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:

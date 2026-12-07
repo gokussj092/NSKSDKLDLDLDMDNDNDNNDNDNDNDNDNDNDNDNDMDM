@@ -63,6 +63,14 @@
    "credentialFields": []
   },
   {
+   "suffix": "amberv2ray",
+   "name": "Amber V2Ray 1.8.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
    "suffix": "juanscript",
    "name": "JuanScript",
    "kind": "file",
