@@ -69,9 +69,10 @@
   `trojan://`, `ss://`. No new text module: `text_bridge.py` already
   routes `v2rayng://` to Tx Tunnel's `parse_v2rayng_link`, verified
   2026-12-07 with a synthetic VLX-style install-config link (decodes
-  correctly); install-sub returns None there today (the Tx parser
-  only handles install-config) — see STAGING-NOTA.md. No text_bridge
-  change is needed for install-config.
+  correctly); install-sub works too since CAT 109 fixed the Tx parser
+  to accept the install-sub hostname form (verified end to end with
+  decode_text). No text_bridge change is needed for install-config
+  or install-sub.
 - **Decoders:** `VLX_Tunnel_VPN.py` (catalog: `decode()`,
   `decode_with_key()`, `run()`, `decode_fields(workers=4)`,
   `fetch_catalog()` POST; pure-stdlib Argon2id + AES-GCM with

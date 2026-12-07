@@ -1,35 +1,54 @@
 #!/usr/bin/env python3
-"""Ultra Custom 15.7 (hz.custom.vpn) — .ua files, ua:// links, bundles, .ucs subscriptions.
+"""Ultra Custom 15.18 (hz.custom.vpn) — .ua files, ua:// links, bundles, .ucs subscriptions.
 
 Offline standalone reader. Password-protected UAP1 profiles require the
 original password. No APK, native library, Android runtime or network needed
 except for --url (fetch a UCS subscription document over HTTPS).
 
-Reversed from Ultra_Custom_15.7_1_9qyw.apks (versionCode 157, versionName
-15.7, package hz.custom.vpn — the same package as Ultra Custom 5.2):
+Reversed from Ultra_Custom_15.18_1_r4w8.apks (versionCode 168, versionName
+15.18, package hz.custom.vpn — the same package as Ultra Custom 15.7/5.2):
   * classes.dex: com.ultra.custom.config.ConfigParser (import/export flow),
     ProfilePayloadCodec (EXA1/UAB1 raw-DEFLATE + dictionary), ProfilePasswordCodec
     (UAP1), ProfileBundleCodec (UA-BUNDLE-1), com.ultra.custom.profile
     .ConnectionProfileLinkCodec ("ua://"), com.ultra.custom.subscription
     .UcsCodec/UcsDownload/UcsDocument (CSS1 subscription documents).
+    UAX1 binary profile container: android.support.v4.media.session.a
+    .L (magic check, int 1430345777 = "UAX1"), .R (length-prefixed UTF-8
+    string), .m (encoder: magic + version byte + count + per-profile
+    property count + key/value pairs).
   * libhysteria-v2.so (arm64 split): Java_com_ultra_custom_util_NativeProtection
-    _decodeProfile (0x15e1c) / _encodeProfile (0x14770), helper 0x17834.
-  * libx.so (arm64 split): Java_ooO0oo0_xdevz_o0oooo00 (0x641f8) /
+    _decodeProfile (0x2a1b8) / _encodeProfile (0x28adc), GCM wrapper 0x2d310,
+    key helper 0x2e310, descriptor table at .data.rel.ro 0x7c5a8 (UAF2) and
+    0x7c5e0 (UAF3). Each 56-byte descriptor: AAD pointer (8), AAD length (8),
+    32 raw key bytes, 32-bit w1 (4). Key derivation (helper 0x2e310, i = 0..31):
+      key[i] = raw[i] ^ ((i*0x3d + w1*0x71) ^ 0xa7 ^ ((i+w1)*0x15))  (low byte)
+    Verified: with w1=3 this reproduces the known 15.7 UAF2 key exactly.
+  * libx.so (arm64 split): byte-identical to 15.7 (md5
+    661770f517eb5fd8cabf8982492889d8); Java_ooO0oo0_xdevz_o0oooo00 (0x641f8) /
     o0oooOoO (0x63e1c), shared transform 0x63ee0.
 
-FILE FORMAT (ConfigParser.decodeInput — UAF2 first, legacy fallback)
+FILE FORMAT (ConfigParser.decodeInput — UAF3/UAF2 first, legacy fallback)
 -------------------------------------------------------------------
   .ua file / ua:// link text (after stripping an optional "ua://" prefix):
     1. NativeProtection.decodeProfile(text):
-         - "!UAF2=:" + base64url(nonce[12] || AES-256-GCM ciphertext || tag[16])
-           Key: 32 bytes derived in libhysteria-v2.so helper 0x17834 from 32
-           obfuscated bytes at file offset 0xad3b and a 32-bit seed at 0xad5c
-           (see _uaf2_key(); verified against the real sample below).
-           AAD is the literal 7 bytes b"!UAF2=:" (libsodium
-           crypto_aead_aes256gcm_decrypt, called with ad="!UAF2=:", adlen=7;
+         - "!UAF3=:" + base64url(nonce[12] || AES-256-GCM ciphertext || tag[16])
+           Key: 32 bytes derived in libhysteria-v2.so helper 0x2e310 from the
+           UAF3 descriptor at .data.rel.ro 0x7c5e0: 32 raw bytes
+           c6411fbb533ae0e470cb190edd4459342efe94e253accea541ec6aaad7b7195e
+           and w1 = 4 (see _uaf3_key(); verified against the real sample below).
+           Derived key:
+           f18ef8f4e4d5a7cb8794bef18a5b9e4bb931f3ed84c3490ad6934db5a0089e01
+           AAD is the literal 7 bytes b"!UAF3=:" (libsodium
+           crypto_aead_aes256gcm_decrypt, called with ad="!UAF3=:", adlen=7;
            if libsodium AES-GCM is unavailable the native code falls back to
            Java NativeProtection.platformGcm with the same key/nonce/AAD).
            Decoded length must be >= 28 (12 nonce + 16 tag).
+         - "!UAF2=:" + base64url(nonce[12] || AES-256-GCM ciphertext || tag[16])
+           Same layout, UAF2 descriptor at .data.rel.ro 0x7c5a8: raw key
+           4b98de072402d89c2c2f59caa0375761fc30c8fa1288093ea4655f3d9319d07f,
+           w1 = 3, AAD b"!UAF2=:". Derived key:
+           80fbddd457890317570c5ab913ac3c5af7534b49418332753fc61c2e4022bba4
+           (identical to the 15.7 key).
          - anything else without ':' returns NULL -> legacy path below;
            anything else containing ':' throws "Formato de archivo de perfil
            incompatible" (the Java side then fails the import).
@@ -42,19 +61,27 @@ FILE FORMAT (ConfigParser.decodeInput — UAF2 first, legacy fallback)
     3. UAP1 password layer (ProfilePasswordCodec): "UAP1" + salt[16] +
        nonce[12] + AES-256-GCM ciphertext+tag, key = PBKDF2-HMAC-SHA256
        (password, salt, 210000 iterations, 32 bytes), AAD = the 32-byte header.
-    4. Payload layer (ProfilePayloadCodec): "EXA1"/"UAB1" + raw DEFLATE with
-       the fixed dictionary (LINK_DICTIONARY_KEYS_V1), or plain XML.
+    4. Payload layer: if the bytes start with the UAX1 magic (first
+       big-endian int 1430345777), the binary container is parsed:
+         "UAX1" + version byte (1 = single profile, 2 = bundle of 1..100)
+         + int32 count + per profile: int32 property count (<= 1024)
+         + (int32 length + UTF-8 key + int32 length + UTF-8 value)*
+       Version 1 yields one Properties XML (comment "Perfil Ultra Custom");
+       version 2 yields a UA-BUNDLE-1 bundle XML. Otherwise
+       ProfilePayloadCodec applies: "EXA1"/"UAB1" + raw DEFLATE with the
+       fixed dictionary (LINK_DICTIONARY_KEYS_V1), or plain XML.
 
   Export is the exact reverse (ConfigParser.convertDataToFile /
-  convertDataToLink / writeBundleFile): XML -> UAP1 (if password) -> UAF2
-  (files and bundles) or legacy Base64URL (links only). Bundles are a
-  Properties XML with file.bundleFormat=UA-BUNDLE-1 and profile.<i> members
-  (1..100); a password-protected member is wrapped as
-  file.profilePasswordFormat=1 + file.passwordPayload (Base64 UAP1).
+  convertDataToLink / writeBundleFile): XML -> UAX1 (a.m, version 1 for a
+  single profile, 2 for bundles) -> UAP1 (if password) -> UAF3 (files and
+  bundles) or legacy Base64URL (links only). Bundles are a Properties XML
+  with file.bundleFormat=UA-BUNDLE-1 and profile.<i> members (1..100);
+  a password-protected member is wrapped as file.profilePasswordFormat=1
+  + file.passwordPayload (Base64 UAP1).
 
 UCS SUBSCRIPTION CATALOG (UcsCodec / UcsDownload — no vendor catalog URL)
 -------------------------------------------------------------------------
-  Ultra Custom 15.7 has NO built-in catalog URL. A catalog is a subscription
+  Ultra Custom 15.18 has NO built-in catalog URL. A catalog is a subscription
   the user adds by pasting an HTTPS URL or importing a .ucs/.ultra/.ultraopen
   file (UcsProjectStore). The app downloads it with a plain GET
   (UcsDownload.fetch): User-Agent "UltraCustom-UCS/1",
@@ -73,13 +100,21 @@ UCS SUBSCRIPTION CATALOG (UcsCodec / UcsDownload — no vendor catalog URL)
   Each server's profile_payload decodes with the .ua decoder above.
   Use --url <https://...> to fetch, verify and decode a subscription.
 
-VERIFIED (2026-11-28, real sample)
+VERIFIED (2026-12-07, real samples)
 ----------------------------------
-  ~/workspace/user/files/Guatemala_Tigo__1__7_fy55.ua (6,287 bytes,
-  "!UAF2=:" + base64url) decrypts to a 4,682-byte Java Properties XML:
-  profile "Guatemala Tigo", file.appVersionCode 157, file.profileFormat 2,
-  tunnelType 12, dnsForward 1. UAF2 encode->decode round-trip is byte-identical
-  (fresh nonce), and a wrong AAD is rejected by the GCM tag.
+  ~/workspace/batch34-ultra-custom-1518/SSH___Payload___SSL_TLS_test_0_rkjh.ua
+  (2,859 bytes, "!UAF3=:" + base64url) decrypts to a 2,110-byte UAX1 v1
+  container: profile "SSH + Payload + SSL/TLS test", file.appVersionCode 168,
+  file.profileFormat 2, tunnelType 4 (SSH + Payload + SSL/TLS), sshServer
+  123.456.789.00, sshPort 443, sshUser/sshPass "test", customSNI "test.com".
+  All 86 properties recovered, container bytes consumed exactly. UAF3
+  encode->decode round-trip is byte-identical (fresh nonce), a wrong AAD is
+  rejected by the GCM tag, and re-encoding the decoded properties as UAX1
+  and decoding again yields the same 86 properties.
+  The 15.7 sample ~/workspace/user/files/Guatemala_Tigo__1__7_fy55.ua
+  (6,287 bytes, "!UAF2=:" + base64url) still decodes: profile "Guatemala
+  Tigo", file.appVersionCode 157, file.profileFormat 2, tunnelType 12,
+  dnsForward 1. UAF2 encode->decode round-trip is byte-identical.
 """
 from __future__ import annotations
 
@@ -108,27 +143,46 @@ MAX_BYTES = 16 * 1024 * 1024
 MAX_TOTAL_XML_BYTES = 32 * 1024 * 1024
 MAX_PROFILES = 100
 
-# --- UAF2 (libhysteria-v2.so helper 0x17834) --------------------------------
+# --- UAF2 / UAF3 (libhysteria-v2.so key helper 0x2e310) -----------------------
+# Each 56-byte descriptor in .data.rel.ro holds: AAD pointer (8), AAD length
+# (8), 32 raw key bytes, 32-bit w1 (4). The helper derives the 32-byte AES key
+# with: key[i] = raw[i] ^ ((i*0x3d + w1*0x71) ^ 0xa7 ^ ((i+w1)*0x15)) (low byte),
+# i = 0..31. With w1=3 this reproduces the 15.7 UAF2 key exactly, cross-checked
+# against the 15.7 per-pair formula (a = 0x90 + 0x7a*i, b = 0x54 + 0x2a*i):
+#   key[2i]   = raw[2i]   ^ ((a - 0x3d) ^ (b - 0x15) ^ 0xa7)
+#   key[2i+1] = raw[2i+1] ^ ((a ^ b) ^ 0xa7)                 (all mod 256)
+# UAF2 descriptor at .data.rel.ro 0x7c5a8, derived key (cross-checked):
+#   80fbddd457890317570c5ab913ac3c5af7534b49418332753fc61c2e4022bba4
+# UAF3 descriptor at .data.rel.ro 0x7c5e0, derived key:
+#   f18ef8f4e4d5a7cb8794bef18a5b9e4bb931f3ed84c3490ad6934db5a0089e01
 UAF2_PREFIX = "!UAF2=:"
 UAF2_AAD = b"!UAF2=:"
-# 32 obfuscated key bytes at libhysteria-v2.so file offset 0xad3b, and the
-# 32-bit little-endian seed at offset 0xad5c (0xa7). The helper derives the
-# 32-byte AES key with: a = 0x90 + 0x7a*i, b = 0x54 + 0x2a*i (i = 0..15),
-#   key[2i]   = raw[2i]   ^ ((a - 0x3d) ^ (b - 0x15) ^ seed)
-#   key[2i+1] = raw[2i+1] ^ ((a ^ b) ^ seed)          (all mod 256)
-# Derived key (cross-checked): 80fbddd457890317570c5ab913ac3c5af7534b49418332753fc61c2e4022bba4
 _UAF2_RAW_KEY = bytes.fromhex("4b98de072402d89c2c2f59caa0375761fc30c8fa1288093ea4655f3d9319d07f")
-_UAF2_SEED = 0xA7
+_UAF2_W1 = 3
+UAF3_PREFIX = "!UAF3=:"
+UAF3_AAD = b"!UAF3=:"
+_UAF3_RAW_KEY = bytes.fromhex("c6411fbb533ae0e470cb190edd4459342efe94e253accea541ec6aaad7b7195e")
+_UAF3_W1 = 4
+
+
+def _derive_key(raw: bytes, w1: int) -> bytes:
+    """libhysteria-v2.so helper 0x2e310: derive the 32-byte AES key."""
+    key = bytearray(32)
+    w13 = (w1 * 0x71) & 0xFFFFFFFF
+    for i in range(32):
+        value = (i * 0x3D + w13) & 0xFFFFFFFFFFFFFFFF
+        value ^= 0xA7
+        value ^= ((i + w1) * 0x15) & 0xFFFFFFFFFFFFFFFF
+        key[i] = raw[i] ^ (value & 0xFF)
+    return bytes(key)
 
 
 def _uaf2_key() -> bytes:
-    key = bytearray(32)
-    for i in range(16):
-        a = 0x90 + 0x7A * i
-        b = 0x54 + 0x2A * i
-        key[2 * i] = (_UAF2_RAW_KEY[2 * i] ^ ((a - 0x3D) ^ (b - 0x15) ^ _UAF2_SEED)) & 0xFF
-        key[2 * i + 1] = (_UAF2_RAW_KEY[2 * i + 1] ^ ((a ^ b) ^ _UAF2_SEED)) & 0xFF
-    return bytes(key)
+    return _derive_key(_UAF2_RAW_KEY, _UAF2_W1)
+
+
+def _uaf3_key() -> bytes:
+    return _derive_key(_UAF3_RAW_KEY, _UAF3_W1)
 
 
 # --- Legacy libx.so 0x63ee0 byte transform (identical to Ultra Custom 5.2) ---
@@ -214,44 +268,66 @@ def mask(data: bytes) -> bytes:
     return bytes(out)
 
 
-def _uaf2_decrypt(blob: bytes) -> bytes:
-    """AES-256-GCM open of a UAF2 body (nonce[12] || ct || tag[16]), AAD '!UAF2=: '."""
+def _gcm_decrypt(blob: bytes, key: bytes, aad: bytes, label: str) -> bytes:
+    """AES-256-GCM open of a UAF body (nonce[12] || ct || tag[16])."""
     if len(blob) < 28:
-        raise DecodeError("FORMAT_ERROR", "UAF2 payload too short (needs nonce + tag).")
+        raise DecodeError("FORMAT_ERROR", "%s payload too short (needs nonce + tag)." % label)
     nonce, rest = blob[:12], blob[12:]
-    cipher = AES.new(_uaf2_key(), AES.MODE_GCM, nonce=nonce)
-    cipher.update(UAF2_AAD)
+    cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
+    cipher.update(aad)
     try:
         return cipher.decrypt_and_verify(rest[:-16], rest[-16:])
     except ValueError:
-        raise DecodeError("AUTH_FAILED", "UAF2 authentication failed (wrong key or damaged file).") from None
+        raise DecodeError("AUTH_FAILED", "%s authentication failed (wrong key or damaged file)." % label) from None
+
+
+def _uaf2_decrypt(blob: bytes) -> bytes:
+    return _gcm_decrypt(blob, _uaf2_key(), UAF2_AAD, "UAF2")
+
+
+def _uaf3_decrypt(blob: bytes) -> bytes:
+    return _gcm_decrypt(blob, _uaf3_key(), UAF3_AAD, "UAF3")
+
+
+def _gcm_encode(plain: bytes, key: bytes, aad: bytes, prefix: str) -> str:
+    """Encode bytes as a UAF profile string (fresh random 12-byte nonce)."""
+    if len(plain) > MAX_BYTES - 28:
+        raise DecodeError("SIZE_LIMIT", "Profile exceeds 16 MiB.")
+    nonce = secrets.token_bytes(12)
+    cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
+    cipher.update(aad)
+    ciphertext, tag = cipher.encrypt_and_digest(plain)
+    return prefix + base64.urlsafe_b64encode(nonce + ciphertext + tag).decode("ascii").rstrip("=")
 
 
 def uaf2_encode(plain: bytes) -> str:
     """Encode bytes as a UAF2 profile string (fresh random 12-byte nonce)."""
-    if len(plain) > MAX_BYTES - 28:
-        raise DecodeError("SIZE_LIMIT", "Profile exceeds 16 MiB.")
-    nonce = secrets.token_bytes(12)
-    cipher = AES.new(_uaf2_key(), AES.MODE_GCM, nonce=nonce)
-    cipher.update(UAF2_AAD)
-    ciphertext, tag = cipher.encrypt_and_digest(plain)
-    return UAF2_PREFIX + base64.urlsafe_b64encode(nonce + ciphertext + tag).decode("ascii").rstrip("=")
+    return _gcm_encode(plain, _uaf2_key(), UAF2_AAD, UAF2_PREFIX)
+
+
+def uaf3_encode(plain: bytes) -> str:
+    """Encode bytes as a UAF3 profile string (fresh random 12-byte nonce)."""
+    return _gcm_encode(plain, _uaf3_key(), UAF3_AAD, UAF3_PREFIX)
+
+
+def _uaf_body(text: str, prefix: str, label: str) -> bytes:
+    """Base64URL-decode a UAF body (the native decoder stops at the first '=')."""
+    body = text[len(prefix):]
+    body = body.split("=", 1)[0]
+    if len(body) % 4 == 1:
+        raise DecodeError("FORMAT_ERROR", "Invalid %s Base64URL length." % label)
+    try:
+        return base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
+    except (ValueError, binascii.Error):
+        raise DecodeError("FORMAT_ERROR", "Invalid %s Base64URL." % label) from None
 
 
 def _outer_decode(text: str) -> bytes:
     """NativeProtection.decodeProfile + legacy fallback (ConfigParser.decodeInput)."""
+    if text.startswith(UAF3_PREFIX):
+        return _uaf3_decrypt(_uaf_body(text, UAF3_PREFIX, "UAF3"))
     if text.startswith(UAF2_PREFIX):
-        body = text[len(UAF2_PREFIX):]
-        # The native decoder stops at the first '=' (padding) and validates
-        # the base64url length (len % 4 != 1).
-        body = body.split("=", 1)[0]
-        if len(body) % 4 == 1:
-            raise DecodeError("FORMAT_ERROR", "Invalid UAF2 Base64URL length.")
-        try:
-            blob = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
-        except (ValueError, binascii.Error):
-            raise DecodeError("FORMAT_ERROR", "Invalid UAF2 Base64URL.") from None
-        return _uaf2_decrypt(blob)
+        return _uaf2_decrypt(_uaf_body(text, UAF2_PREFIX, "UAF2"))
     if ":" in text:
         # The native decoder throws "Formato de archivo de perfil
         # incompatible" for any other ':'-containing input.
@@ -281,9 +357,101 @@ def _decrypt_password(data: bytes, password: str | None) -> bytes:
         raise DecodeError("AUTH_FAILED", "Wrong password or damaged UAP1 profile.") from None
 
 
+UAX1_MAGIC = 1430345777  # b"UAX1" as a big-endian int32
+UAX1_MAX_PROPERTIES = 1024
+
+
+def _uax1_string(data: bytes, pos: int) -> tuple[str, int]:
+    """android.support.v4.media.session.a.R: int32 length + UTF-8 bytes."""
+    if pos + 4 > len(data):
+        raise DecodeError("FORMAT_ERROR", "Truncated UAX1 profile.")
+    length = int.from_bytes(data[pos:pos + 4], "big", signed=True)
+    pos += 4
+    if length < 0 or length > len(data) - pos:
+        raise DecodeError("FORMAT_ERROR", "Invalid UAX1 string length.")
+    try:
+        return data[pos:pos + length].decode("utf-8"), pos + length
+    except UnicodeError:
+        raise DecodeError("FORMAT_ERROR", "Invalid UAX1 UTF-8 string.") from None
+
+
+def _xml_escape(text: str) -> str:
+    """Java Properties.storeToXML escaping for a key or value."""
+    out = []
+    for char in text:
+        code = ord(char)
+        if char == "&":
+            out.append("&amp;")
+        elif char == "<":
+            out.append("&lt;")
+        elif char == ">":
+            out.append("&gt;")
+        elif code < 0x20 or code > 0x7E:
+            out.append("&#%d;" % code)
+        else:
+            out.append(char)
+    return "".join(out)
+
+
+def _properties_xml(properties: dict[str, str], comment: str) -> bytes:
+    """Java Properties.storeToXML bytes for one profile (sorted keys)."""
+    parts = ['<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n',
+             '<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">\n',
+             "<properties>\n",
+             "<comment>%s</comment>\n" % _xml_escape(comment)]
+    for key in sorted(properties):
+        parts.append('<entry key="%s">%s</entry>\n'
+                     % (_xml_escape(key), _xml_escape(properties[key])))
+    parts.append("</properties>\n")
+    return "".join(parts).encode("utf-8")
+
+
+def _uax1_parse(data: bytes) -> tuple[bytes, str]:
+    """Parse a UAX1 binary container (a.L / a.R / ConfigParser.decodeInput).
+
+    Version 1: one profile -> its Properties XML. Version 2: 1..100 profiles
+    -> a UA-BUNDLE-1 bundle XML (ProfileBundleCodec.encode)."""
+    if len(data) < 9:
+        raise DecodeError("FORMAT_ERROR", "Truncated UAX1 profile.")
+    pos = 4  # magic already checked
+    version = data[pos]
+    pos += 1
+    count = int.from_bytes(data[pos:pos + 4], "big", signed=True)
+    pos += 4
+    if version not in (1, 2) or (version == 1 and count != 1) or not 1 <= count <= MAX_PROFILES:
+        raise DecodeError("FORMAT_ERROR", "Invalid UAX1 version or profile count.")
+    members: list[bytes] = []
+    for _ in range(count):
+        if pos + 4 > len(data):
+            raise DecodeError("FORMAT_ERROR", "Truncated UAX1 profile.")
+        nprops = int.from_bytes(data[pos:pos + 4], "big", signed=True)
+        pos += 4
+        if nprops < 0 or nprops > UAX1_MAX_PROPERTIES:
+            raise DecodeError("FORMAT_ERROR", "Invalid UAX1 property count.")
+        properties: dict[str, str] = {}
+        for _ in range(nprops):
+            key, pos = _uax1_string(data, pos)
+            value, pos = _uax1_string(data, pos)
+            if key in properties:
+                raise DecodeError("FORMAT_ERROR", "Duplicate UAX1 property.")
+            properties[key] = value
+        members.append(_properties_xml(properties, "Perfil Ultra Custom"))
+    if pos != len(data):
+        raise DecodeError("FORMAT_ERROR", "Trailing bytes after UAX1 profile.")
+    if version == 1:
+        return members[0], "UAX1"
+    bundle: dict[str, str] = {"file.bundleFormat": "UA-BUNDLE-1",
+                              "file.profileCount": str(count)}
+    for i, member in enumerate(members):
+        bundle["profile.%d" % i] = member.decode("utf-8")
+    return _properties_xml(bundle, "Perfil Ultra Custom"), "UAX1"
+
+
 def _payload(data: bytes) -> tuple[bytes, str]:
     if len(data) > MAX_BYTES:
         raise DecodeError("SIZE_LIMIT", "Profile exceeds 16 MiB.")
+    if len(data) >= 4 and int.from_bytes(data[:4], "big", signed=True) == UAX1_MAGIC:
+        return _uax1_parse(data)
     if data[:4] in (b"EXA1", b"UAB1"):
         inflater = zlib.decompressobj(-15, zdict=LINK_DICTIONARY)
         try:
@@ -297,7 +465,7 @@ def _payload(data: bytes) -> tuple[bytes, str]:
         return xml, data[:4].decode("ascii")
     if data.lstrip().startswith((b"<?xml", b"<properties")):
         return data, "XML"
-    raise DecodeError("FORMAT_ERROR", "Expected XML, EXA1 or UAB1 after decoding.")
+    raise DecodeError("FORMAT_ERROR", "Expected XML, EXA1, UAB1 or UAX1 after decoding.")
 
 
 def _normalize_java_surrogate_references(text: str) -> str:
@@ -448,12 +616,13 @@ def _decode_xml(xml: bytes, password: str | None, budget: list[int], *,
 
 
 def decode(data: bytes | str, *, password: str | None = None) -> dict[str, Any]:
-    """Decode a .ua file, a ua:// link, or a UAF2/legacy profile string.
+    """Decode a .ua file, a ua:// link, or a UAF3/UAF2/legacy profile string.
 
-    Mirrors ConfigParser.decodeInput: UAF2 (native AES-256-GCM) first, legacy
-    libx unmask fallback, then UAP1 password layer, then EXA1/UAB1/XML payload.
-    Failure in any bundle member aborts the whole result. Import-policy flags
-    remain visible but are not executed. Unpassworded files are not authenticated.
+    Mirrors ConfigParser.decodeInput: UAF3/UAF2 (native AES-256-GCM) first,
+    legacy libx unmask fallback, then UAP1 password layer, then UAX1 binary
+    container or EXA1/UAB1/XML payload. Failure in any bundle member aborts
+    the whole result. Import-policy flags remain visible but are not executed.
+    Unpassworded files are not authenticated.
     """
     if not isinstance(data, (bytes, str)):
         raise DecodeError("FORMAT_ERROR", "Expected .ua bytes or ua:// text.")
@@ -474,7 +643,13 @@ def decode(data: bytes | str, *, password: str | None = None) -> dict[str, Any]:
     protected = outer.startswith(b"UAP1")
     xml, payload_format = _payload(_decrypt_password(outer, password))
     result = _decode_xml(xml, password, [MAX_TOTAL_XML_BYTES])
-    result["encoding"] = {"transport": "ua-base64url" if not text.startswith(UAF2_PREFIX) else "uaf2",
+    if text.startswith(UAF3_PREFIX):
+        transport = "uaf3"
+    elif text.startswith(UAF2_PREFIX):
+        transport = "uaf2"
+    else:
+        transport = "ua-base64url"
+    result["encoding"] = {"transport": transport,
                           "payload": payload_format,
                           "passwordProtected": protected}
     return result
@@ -860,17 +1035,69 @@ def _self_test() -> int:
             failures.append(name)
             print("FAIL: %s: %s" % (name, error))
 
-    sample = Path(__file__).with_name("Guatemala_Tigo__1__7_fy55.ua")
+    sample = Path(__file__).with_name("SSH___Payload___SSL_TLS_test_0_rkjh.ua")
     if sample.exists():
         def _sample() -> None:
             result = decode(sample.read_bytes())
             props = result["properties"]
+            assert props["file.profileName"] == "SSH + Payload + SSL/TLS test", props.get("file.profileName")
+            assert props["file.appVersionCode"] == "168"
+            assert props["tunnelType"] == "4"
+            assert len(props) == 86, len(props)
+            assert result["encoding"]["transport"] == "uaf3"
+            assert result["encoding"]["payload"] == "UAX1"
+        check("real sample SSH + Payload + SSL/TLS test decodes (UAF3 + UAX1)", _sample)
+    else:
+        print("skip: real 15.18 sample not next to the script")
+
+    old_sample = Path(__file__).with_name("Guatemala_Tigo__1__7_fy55.ua")
+    if old_sample.exists():
+        def _old_sample() -> None:
+            result = decode(old_sample.read_bytes())
+            props = result["properties"]
             assert props["file.profileName"] == "Guatemala Tigo", props.get("file.profileName")
             assert props["file.appVersionCode"] == "157"
             assert result["encoding"]["payload"] == "XML"
-        check("real sample Guatemala_Tigo decodes (UAF2)", _sample)
+        check("real sample Guatemala_Tigo decodes (UAF2)", _old_sample)
     else:
-        print("skip: real sample not next to the script")
+        print("skip: real 15.7 sample not next to the script")
+
+    def _uaf3_roundtrip() -> None:
+        xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<properties>\n'
+               '<entry key="file.profileName">Test</entry>\n'
+               '<entry key="sshServer">example.invalid</entry>\n</properties>\n').encode()
+        assert decode(uaf3_encode(xml))["properties"]["file.profileName"] == "Test"
+        assert decode(uaf3_encode(xml))["properties"]["sshServer"] == "example.invalid"
+        try:
+            decode(uaf2_encode(xml).replace("!UAF2=:", "!UAF3=:", 1))
+            raise AssertionError("UAF2 body with UAF3 prefix was accepted")
+        except DecodeError as error:
+            assert error.code == "AUTH_FAILED", error.code
+    check("UAF3 encode -> decode round-trip (+ cross-prefix rejection)", _uaf3_roundtrip)
+
+    def _uax1_roundtrip() -> None:
+        # Real 15.18 sample: UAF3 plaintext -> re-encode as UAF3 -> same bytes.
+        sample_path = Path(__file__).with_name("SSH___Payload___SSL_TLS_test_0_rkjh.ua")
+        if not sample_path.exists():
+            print("skip: real 15.18 sample not next to the script")
+            return
+        text = sample_path.read_text().strip()
+        plain = _uaf3_decrypt(_uaf_body(text, UAF3_PREFIX, "UAF3"))
+        assert decode(uaf3_encode(plain))["properties"]["file.profileName"] == "SSH + Payload + SSL/TLS test"
+        # Properties -> UAX1 container -> UAF3 -> same 86 properties.
+        props = decode(sample_path.read_bytes())["properties"]
+        container = bytearray()
+        container += (1430345777).to_bytes(4, "big")
+        container.append(1)
+        container += (1).to_bytes(4, "big")
+        container += len(props).to_bytes(4, "big")
+        for key in sorted(props):
+            kb, vb = key.encode(), props[key].encode()
+            container += len(kb).to_bytes(4, "big") + kb
+            container += len(vb).to_bytes(4, "big") + vb
+        again = decode(uaf3_encode(bytes(container)))["properties"]
+        assert again == props, "UAX1 re-encode changed the properties"
+    check("UAX1 + UAF3 round-trip on the real 15.18 sample", _uax1_roundtrip)
 
     def _uaf2_roundtrip() -> None:
         xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<properties>\n'
@@ -949,7 +1176,7 @@ def _self_test() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Decode Ultra Custom 15.7 .ua files, ua:// links, bundles and .ucs subscriptions offline.")
+        description="Decode Ultra Custom 15.18 .ua files, ua:// links, bundles and .ucs subscriptions offline.")
     parser.add_argument("file", nargs="?", type=Path,
                         help=".ua file, .ucs subscription file, or text file containing ua://...")
     parser.add_argument("--url", help="Fetch, verify and decode a UCS subscription URL (HTTPS)")

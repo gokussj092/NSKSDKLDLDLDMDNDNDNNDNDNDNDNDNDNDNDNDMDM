@@ -27,12 +27,19 @@ Catalog (live, "Arjienx Imports", MainActivity.B + o/z90.java + o/u90.java):
   Headers (exact): User-Agent: Mozilla/5.0   (no other header, no auth)
   Connect/read timeout 10 s, redirects followed manually (max 6),
   HTTPS only, body truncated to 1 MiB, read as UTF-8.
-  Response is PLAIN TEXT: one `arjienx://z<nivel><base64url>` link per line
-  (blank lines between them). No version field, no server list: the file
-  holds config templates + real profiles, and changes when the GitHub repo
+  Response is PLAIN TEXT: one proprietary link per line (blank lines
+  between them). No version field, no server list: the file holds
+  config templates + real profiles, and changes when the GitHub repo
   arjienx/imports (branch main, path `custom`) changes.
   Live 2026-11-28: 7 links -- 6 backend templates (custom/dnstt/slipstream
   x gtm/pisowifi) + 1 real OVPN profile ("[JP] TNT No Load").
+  FEED MIGRATED (CAT 110, verified 2026-12-07): the links are now
+  `arjienx://C1...` (CST1 envelopes, build 475; see cst1_decoder.py):
+  12 lines, 11 decode, 1 sealed (line 8, HMAC tag mismatch with every
+  known cert -- excluded from the result, never investigated further).
+  Old `arjienx://z<nivel>...` links still decode. The feed rotates
+  (re-checked 2026-12-07 ~02:20: 13 lines, none opening with the
+  release cert); undecodable lines are skipped, never fatal.
   NOTE: on SSLException the importer retries with TLS verification DISABLED
   (trust-all TrustManager + permissive HostnameVerifier, o/vb.java case 3).
   The decoder below does NOT do that; it fails closed on TLS errors.
@@ -65,6 +72,17 @@ Proprietary link format (o/wb0.java s()/h()/D()/p()):
   Plain-text files are also accepted on import (wb.f() falls back to text).
   Import is truncated to 4 MiB. Export writes <remarks>.cst, one file per
   config ("SEPARATE .CST FILES") or one file for several ("ONE .CST FILE").
+
+  CST1 (build 475, CAT 110 -- see cst1_decoder.py; decoded by
+  decrypt_cst_bytes()/decode_link() below alongside the old format):
+    magic ASCII "CST1", salt 16 B + IV 16 B (36 B header), AES-256-CTR
+    (no padding) + HMAC-SHA256 tag (last 32 B), minimum length 68 B,
+    no padding to a multiple of 64. Plaintext is the import text as-is
+    (no length prefix, no DEFLATE). A .cst holds one CST1 envelope whose
+    text is usually one arjienx://C1... link; the link is itself a CST1
+    envelope whose text is the JSON v5 profile. The 475 APK no longer
+    reads the old format, but this decoder keeps it: old .cst files
+    still open.
   Master key: STATIC and embedded in the code (no device salt, no user
   password) -- any .cst decrypts with the derivation below:
     1. Three 1,024 B streams from wb.d() -- a ChaCha-like generator
@@ -123,6 +141,22 @@ import re
 import struct
 import sys
 import zlib
+
+# CST1 (build 475) lives in the sibling cst1_decoder.py, delivered
+# verbatim (batch 31). Imported relatively when this module loads as
+# part of the package, plainly when it runs standalone / from the
+# script dir (engine adapters, CLI). No import cycle: cst1_decoder
+# imports nothing from this module.
+try:
+    from .cst1_decoder import decode_link as _decode_c1_link
+    from .cst1_decoder import decrypt_cst_bytes as _decrypt_cst1_bytes
+    from .cst1_decoder import CST1_MAGIC as _CST1_MAGIC
+    from .cst1_decoder import CST1_MIN_LEN as _CST1_MIN_LEN
+except ImportError:  # standalone: no parent package
+    from cst1_decoder import decode_link as _decode_c1_link
+    from cst1_decoder import decrypt_cst_bytes as _decrypt_cst1_bytes
+    from cst1_decoder import CST1_MAGIC as _CST1_MAGIC
+    from cst1_decoder import CST1_MIN_LEN as _CST1_MIN_LEN
 
 # ---------------------------------------------------------------- constants
 
@@ -255,7 +289,13 @@ def decrypt_cst_bytes(data):
 
     Bytes variant of decrypt_cst() for the engine adapter (the engine
     hands the file decoder bytes, not a path). Same checks, same errors.
+    CST1 envelopes (build 475, magic "CST1", >= 68 bytes) dispatch to
+    cst1_decoder; the old CC 5A E1 07 format (build 455) is unchanged
+    below. A short file starting with the letters "CST1" is not an
+    envelope and keeps the plain-text fallback.
     """
+    if len(data) >= _CST1_MIN_LEN and data[:4] == _CST1_MAGIC:
+        return _decrypt_cst1_bytes(data)
     if len(data) < 49 + 16 or data[:4] != CST_MAGIC:
         # Plain-text fallback (o/wb.java f()): a non-.cst file is read as text.
         return data.decode("utf-8", "replace")
@@ -305,12 +345,22 @@ def _b64url_dec(s):
 
 
 def decode_link(link):
-    """Decode an arjienx:// / custom:// / dnstt:// / slipstream:// link -> dict."""
+    """Decode an arjienx:// / custom:// / dnstt:// / slipstream:// link -> dict.
+
+    CST1 links (build 475) carry the envelope magic inside their
+    base64url: base64("CST1...") always starts "Q1NUM", so the
+    discriminator is the literal prefix "C1Q1NUM" -- an old bare-base64
+    payload can never match it (old JSON starts with "{"), and a
+    "C1..." payload that is not a CST1 envelope falls through to the
+    old forms below instead of raising.
+    """
     link = link.strip()
     m = re.match(r"(?i)(arjienx|custom|dnstt|slipstream)://(.*)$", link, re.S)
     if not m:
         raise ValueError("not a proprietary Custom link: %s" % link[:40])
     payload = m.group(2).strip()
+    if payload.startswith("C1Q1NUM"):
+        return _decode_c1_link(link)
     if payload.startswith("z") and len(payload) > 1 and payload[1].isdigit():
         level = int(payload[1])
         raw = bytes(b ^ level for b in _b64url_dec(payload[2:]))
@@ -356,7 +406,13 @@ def decode_catalog_bytes(data):
 
     Same parsing as the live fetch, without network: the catalog is
     plain text, one proprietary link per line. Raises ValueError on
-    empty/oversize input or undecodable text.
+    empty/oversize input or undecodable text. A link that does not
+    open (sealed line: HMAC tag mismatch, unknown cert, corrupt
+    envelope) is SKIPPED and counted in "unresolved" instead of
+    aborting the whole catalog -- the feed rotates and carries sealed
+    lines (CAT 110: line 8 sealed on 2026-12-07); the result holds
+    only the profiles that opened. Callers that need at least one
+    profile raise on an empty "profiles" (see server_catalog_decoder).
     """
     if not isinstance(data, (bytes, bytearray)) or not data:
         raise ValueError("empty Custom catalog")
@@ -364,8 +420,15 @@ def decode_catalog_bytes(data):
         raise ValueError("Custom catalog exceeds 1 MiB")
     body = bytes(data).decode("utf-8", "replace")
     links = re.findall(r"(?:arjienx|custom|dnstt|slipstream)://\S+", body)
-    profiles = [decode_link(l) for l in links]
-    return {"raw_text": body, "links": links, "profiles": profiles}
+    profiles = []
+    unresolved = 0
+    for link in links:
+        try:
+            profiles.append(decode_link(link))
+        except (ValueError, UnicodeError):
+            unresolved += 1
+    return {"raw_text": body, "links": links, "profiles": profiles,
+            "unresolved": unresolved}
 
 
 def fetch_catalog(url=CATALOG_URL):
@@ -474,8 +537,9 @@ def main(argv):
         print("selftest link round-trip: OK")
         # 3. live catalog
         cat = fetch_catalog()
-        assert len(cat["profiles"]) == len(cat["links"]) and cat["profiles"]
-        print("selftest live catalog: OK (%d profiles)" % len(cat["profiles"]))
+        assert cat["profiles"] and len(cat["profiles"]) <= len(cat["links"])
+        print("selftest live catalog: OK (%d profiles, %d unresolved of %d links)"
+              % (len(cat["profiles"]), cat["unresolved"], len(cat["links"])))
         print("selftest: ALL OK" if ok else "selftest: FAILED")
         return 0 if ok else 1
 

@@ -103,7 +103,11 @@ class BDNetTests(unittest.TestCase):
         self.assertEqual(len(base), 240); self.assertEqual(len(runtime), 308)
         self.assertTrue(base["bdnet"]["source"].endswith("/xor_family.py"))
         self.assertIn("/BD_NET_VPN/", runtime["bdnet"]["source"])
-        self.assertEqual(runtime["fnf"], base["fnf"])
+        # CAT 110: .fnf is now a supplied override (FNF VPN Pro); the
+        # frozen C0 xor_family route stays as the base engine and as the
+        # fallback retry (engine.py _C8_GENERIC_FALLBACK).
+        self.assertTrue(base["fnf"]["source"].endswith("/xor_family.py"))
+        self.assertIn("/FNF_VPN_Pro/", runtime["fnf"]["source"])
 
     def test_bot_file_text_and_legacy_generic_json(self):
         self.assertEqual(json.loads(xor_family.decode_text("bdnet://"+self.profile_wire)), self.expected_profile)

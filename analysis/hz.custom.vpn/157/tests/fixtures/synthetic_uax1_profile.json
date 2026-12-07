@@ -1,0 +1,1 @@
+{"configlineinput":"test.invalid:443@synthetic-user:synthetic-pass","dnsForward":"1","file.appVersionCode":"168","file.profileFormat":"2","file.profileName":"SYNTHETIC TEST","file.proteger":"1","protegerPayload":"1","protegerServer":"1","sshServer":"test.invalid","tlsAllowInsecure":"1","tunnelType":"4"}

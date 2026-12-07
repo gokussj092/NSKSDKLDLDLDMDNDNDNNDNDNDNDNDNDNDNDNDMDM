@@ -2193,6 +2193,32 @@
       "sourceIcon": "NadiaVPN.png",
       "icon": "nadiavpn.png",
       "catalogState": "FILE_ONLY"
+    },
+    {
+      "id": "fnf-vpn-pro",
+      "appDir": "FNF_VPN_Pro",
+      "name": "FNF VPN Pro",
+      "package": "noob.fnfvpn.pro",
+      "versionCode": 2,
+      "versionName": "2.0",
+      "catalogModule": "FNFVPNPro.py",
+      "extensions": [
+        "fnf"
+      ],
+      "textPrefixes": [],
+      "fileModule": "FNFVPNPro_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://juanscript.codes/api/json/iAna6qqv8bJaoeyZHSGPu5DzX1oaWhvFHSMzujkhUsFxaKebnGYzEf0uCcxpAP4T",
+          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "FNF_VPN_Pro.png",
+      "icon": "fnf-vpn-pro.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }
