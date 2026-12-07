@@ -2,6 +2,7 @@ import struct
 import base64
 import json
 import hashlib
+import zlib
 import io
 import contextlib
 from typing import Optional, Dict, Any
@@ -21,6 +22,40 @@ try:
     ARGON2_AVAILABLE = True
 except ImportError:
     ARGON2_AVAILABLE = False
+
+# HTTP Injector 7.0.0 (.ehi v2) pure-Python route (see
+# decoders/Python/httpinjector_v2.py). The v2 code is stdlib-only, so
+# it must stay importable even where argon2/pycryptodome are absent.
+# The worker runs this file as a script with the repo root on
+# PYTHONPATH (absolute import); a direct run from decoders/Python/
+# falls back to the sibling import. If both fail, the v2 route is
+# simply unavailable and execute() returns None for v2 files.
+try:
+    from decoders.Python.httpinjector_v2 import (
+        EHIv2DecryptError as _V2Error,
+        PUBLISHER_CERT_B64 as _V2_PUBLISHER_CERT_B64,
+        V2_PROFILE_FIELDS as _V2_PROFILE_FIELDS,
+        decrypt_config_shell as _v2_decrypt_config_shell,
+        decrypt_outer as _v2_decrypt_outer,
+    )
+    _V2_AVAILABLE = True
+except ImportError:
+    try:
+        from httpinjector_v2 import (
+            EHIv2DecryptError as _V2Error,
+            PUBLISHER_CERT_B64 as _V2_PUBLISHER_CERT_B64,
+            V2_PROFILE_FIELDS as _V2_PROFILE_FIELDS,
+            decrypt_config_shell as _v2_decrypt_config_shell,
+            decrypt_outer as _v2_decrypt_outer,
+        )
+        _V2_AVAILABLE = True
+    except ImportError:
+        _V2Error = ValueError  # type: ignore[assignment,misc]
+        _V2_PUBLISHER_CERT_B64 = b""
+        _V2_PROFILE_FIELDS = frozenset()
+        _v2_decrypt_outer = None  # type: ignore[assignment]
+        _v2_decrypt_config_shell = None  # type: ignore[assignment]
+        _V2_AVAILABLE = False
 
 
 def _unpad_pkcs7(data: bytes) -> bytes:
@@ -274,6 +309,88 @@ class EHIDecryptor:
             return None
 
     @staticmethod
+    def _parse_ehi_v2_header(file_bytes: bytes) -> Optional[tuple]:
+        """Header of an .ehi file: (version, ver_str, payload) or None.
+
+        Layout: u16BE magic-len + magic ("ehi"), u32BE version +
+        u32BE app_ver_code, u16BE ver_str-len + ver_str, u64 timestamp,
+        u32BE payload-len, u64 adler32, payload. Version 2 is the
+        7.0.0 beta (configVersionCode 248); older files carry
+        version 0 (e.g. ver_str "244").
+        """
+        try:
+            if len(file_bytes) < 2:
+                return None
+            magic_len = struct.unpack_from('>H', file_bytes, 0)[0]
+            pos = 2
+            if pos + magic_len + 8 + 2 > len(file_bytes):
+                return None
+            magic = file_bytes[pos:pos + magic_len]
+            pos += magic_len
+            if magic != b"ehi":
+                return None
+            version, _app_ver_code = struct.unpack_from('>II', file_bytes, pos)
+            pos += 8
+            ver_str_len = struct.unpack_from('>H', file_bytes, pos)[0]
+            pos += 2
+            if pos + ver_str_len + 20 > len(file_bytes):
+                return None
+            ver_str = file_bytes[pos:pos + ver_str_len].decode('utf-8', errors='ignore')
+            pos += ver_str_len
+            _timestamp, payload_len, adler = struct.unpack_from('>QIQ', file_bytes, pos)
+            pos += 20
+            payload = file_bytes[pos:pos + payload_len]
+            if len(payload) != payload_len:
+                return None
+            if (zlib.adler32(payload) & 0xFFFFFFFF) != adler:
+                return None
+            return version, ver_str, payload
+        except struct.error:
+            return None
+
+    @classmethod
+    def _execute_v2(cls, file_bytes: bytes) -> Optional[str]:
+        """HTTP Injector 7.0.0 beta (.ehi v2) route, pure Python.
+
+        Outer envelope + config shell (see httpinjector_v2.py), then
+        the shared field layer below. Returns the same formatted text
+        as the old route, or None on any failure. The old decoder is
+        never touched by this path.
+        """
+        if not _V2_AVAILABLE:
+            return None
+        parsed = cls._parse_ehi_v2_header(file_bytes)
+        if not parsed:
+            return None
+        _version, _ver_str, payload = parsed
+        try:
+            key_id = struct.unpack_from('>H', payload, 4)[0]
+            outer = json.loads(
+                _v2_decrypt_outer(payload, _V2_PUBLISHER_CERT_B64).decode('utf-8'))
+            if not isinstance(outer, dict):
+                return None
+            # The chunked shell route (unverified) needs the publisher
+            # certificate; it is public certificate material, not a
+            # user credential.
+            outer = dict(outer)
+            outer["_publisher_cert_b64"] = _V2_PUBLISHER_CERT_B64.decode('ascii')
+            prof = json.loads(
+                _v2_decrypt_config_shell(outer, key_id).decode('utf-8'))
+            if not isinstance(prof, dict):
+                return None
+        except (_V2Error, ValueError, UnicodeDecodeError):
+            return None
+        salt = prof.get('configSalt') or outer.get('configSalt', "EVZJNI")
+        cleaned_final_json = cls._decode_inner_fields(prof, salt)
+        final_json = {k: v for k, v in cleaned_final_json.items()
+                      if k in _V2_PROFILE_FIELDS}
+        return (
+            f"┌───────────────\n│𝗦𝗣 - 𝗗𝗘𝗖𝗢𝗗𝗘 (.ehi)\n│𝗗𝗘𝗩𝗘𝗟𝗢𝗣𝗘𝗥 : https://bit.ly/3TOrZEu\n├───────────────\n"
+            f"{_format_top_level_json(final_json)}\n\n"
+            f"├───────────────\n│[۞] 𝗚𝗥𝗢𝗨𝗣 : @CodeBreakersHub\n│[۞] 𝗖𝗛𝗔𝗡𝗡𝗘𝗟 : @GhostDeve\n└───────────────\n"
+        )
+
+    @staticmethod
     def _generate_master_key(config: Dict[str, Any]) -> bytes:
         payload = "".join(str(p) for p in (
             config.get("configAesKey", ""),           
@@ -290,6 +407,13 @@ class EHIDecryptor:
 
     @classmethod
     def execute(cls, file_bytes: bytes) -> Optional[str]:
+        # .ehi v2 (HTTP Injector 7.0.0 beta, header version 2) takes the
+        # pure-Python v2 route; every older version keeps the path below
+        # untouched. The dispatch inspects the header only.
+        _header = cls._parse_ehi_v2_header(file_bytes)
+        if _header is not None and _header[0] == 2:
+            return cls._execute_v2(file_bytes)
+
         if not ARGON2_AVAILABLE:
             return None
 

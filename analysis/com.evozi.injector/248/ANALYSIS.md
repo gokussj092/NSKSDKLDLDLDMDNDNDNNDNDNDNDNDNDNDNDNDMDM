@@ -9,18 +9,23 @@
   versiones viejas. El decoder actual del repo
   (`decoders/Python/HTTPINJECTOR.py`, 421 líneas) sigue siendo el
   camino para v1–v6 y NO se modifica en esta entrega.
-- **Veredicto: PENDING — la ruta v2 NO es integrable en Python
-  puro con la evidencia actual (ver §4). El decoder viejo queda
-  intacto y verificado por regresión. La capa de campos v2 SÍ es
-  Python puro y está probada (ver §3), pero es inútil sin el sobre
-  exterior y el shell, que son cripto nativa sin reimplementar.**
+- **Veredicto: RESOLVED — la ruta v2 ESTÁ reimplementada en
+  Python puro (stdlib únicamente) y verificada 3/3 archivos reales,
+  132/132 campos, 0 diferencias contra el resultado del lote 31
+  (ver §4). El decoder viejo queda intacto y verificado por
+  regresión. La capa de campos v2 ya era Python puro (§3); el sobre
+  exterior 0x3DB30 y el shell 0x378B8 se resolvieron por RE nativa
+  completa autorizada por Pedro 2026-12-06 ~21:24 (opción 3 de §5).
+  La opción 2 (embeber Unicorn + libevozi.so) quedó BLOQUEADA
+  2026-12-06 ~21:21 y NO se usó.**
 
 ## 1. Estado actual del repo (verificado)
 
-- `decoders/Python/HTTPINJECTOR.py` (ChaCha20-Poly1305 / XXTEA /
-  XOR / salt, b64 propio) devuelve `None` con los 3 `.ehi` nuevos
-  (verificado por Yamada, lote 31; re-verificado en esta entrega
-  vía `engine.decode_file("ehi", …)` → `DECODE_FAILED` en los 3).
+- `decoders/Python/HTTPINJECTOR.py` ahora despacha por cabecera:
+  versión 2 → ruta v2 pura (`decoders/Python/httpinjector_v2.py`,
+  stdlib únicamente); versiones viejas siguen el camino de siempre,
+  intacto. Verificado vía `engine.decode_file("ehi", …)` →
+  `success` en los 3 `.ehi` 7.0.0 y en `EFvcmv34.ehi` (regresión).
 - Regresión de versiones viejas: `engine.decode_file("ehi",
   EFvcmv34.ehi)` → `success` antes y después de esta entrega
   (muestra del lote anterior, mismo patrón de claves fusionadas).
@@ -121,29 +126,48 @@ REPRODUCE.md):
   de padding; `configData` contiene `_` además de `+/` (65
   caracteres distintos) y NO pasa el b64 propio del decoder viejo
   ni con ni sin invertir.
-- **Conclusión:** reimplementar v2 en puro Python exige
-  ingeniería inversa completa de ~10 funciones nativas
-  (0x3d7c8, 0x3cff8, 0x3c4b0, 0x3c5e4, 0x3be6c, 0x3c07c, 0x39974,
-  0x3e1d4 + helpers del shell 0x376fc/0x38928/0x1b1ec/0x1b790/
-  0x457c0), con esfuerzo grande y resultado incierto. NO se hizo
-  en esta entrega; NO se forzó ninguna aproximación.
+- **Conclusión (actualizado 2026-12-07): la RE nativa completa SE
+  HIZO y la ruta v2 quedó reimplementada en Python puro.** Sobre
+  exterior 0x3DB30: KDF HKDF-SHA256 con 7 etiquetas (estructura
+  0x88 B: clave XXTEA, clave/IV etapa 2, clave/IV etapa 1, clave
+  HMAC del tag, delta XXTEA LE u32, permutación Fisher-Yates de
+  [0,1,2,3]); tag HMAC-SHA256 de 32 B verificado antes de
+  descifrar; etapa 1 = CTR AES-like de 18 rondas (S-box por
+  key_id, schedule de 76 palabras; AES-256 estándar NO coincide);
+  etapa 2 = CTR ARX/S-box de 32 rondas; XXTEA con delta y
+  permutación de clave por archivo; deflate PERSONALIZADO con 4
+  desviaciones de RFC 1951 (cabecera de 3 bits XOR 5; orden de la
+  tabla de longitudes de código permutado; bloque stored con
+  LEN ^ NLEN == 0xa53c; tablas base/extra de longitud/distancia
+  permutadas). Shell 0x378B8: alfabeto b64 propio derivado por
+  key_id+salt (HKDF-Expand 64 B + Fisher-Yates del alfabeto
+  estándar; carácter de relleno de `;_~!`); claves96 (K0/K1/K2)
+  vía etiquetas 0x3e08c; MAC de contexto
+  HMAC-SHA256(K0, chunk_count||BE16(9)||Σ(BE16(len)||s)); clave
+  del sobre = HMAC-SHA256(K2, ctx_mac); mismo sobre 0x3DB30;
+  JSON interior. Verificación: sobre byte-idéntico al oráculo
+  3/3 (2112/2792/2249 B), shell byte-idéntico 3/3 (1616/2652/
+  2217 B), perfiles 39+41+52 = 132/132 campos, 0 diferencias;
+  ~0,06–0,09 s/archivo (cap del worker: 20 s). Evidencia:
+  `~/workspace/batch31-integration/v2-native-re/` (outer/,
+  shell/, merged/ con NOTAS.md y scripts de verificación).
 
 ## 5. Decisión registrada (para Pedro)
 
-Opciones para la ruta v2 (ninguna ejecutada sin su sí):
+Opciones para la ruta v2:
 
-1. **Dejar v2 en PENDING** (estado actual de esta entrega):
-   `.ehi` 7.0.0 sigue sin abrir en el servidor; v1–v6 intactas.
-2. **Embeber Unicorn + `libevozi.so`** (el script de Pedro tal
-   cual): funciona (~0,3 s/archivo, dentro del cap de 20 s del
-   worker) pero exige (a) redistribuir la `libevozi.so`
-   propietaria de Evozi (327 KB) en el repo, (b) Unicorn 2.1.4
-   como dependencia del servidor (NO está en
-   `requirements.txt`), (c) adaptar el modelo de ejecución del
-   worker (subproceso Python con Unicorn). Decisión de Pedro
-   (legal + dependencias) antes de intentarlo.
-3. **RE nativa completa** hasta reimplementación pura (opción de
-   esfuerzo grande, sin garantía de éxito).
+1. **Dejar v2 en PENDING** — no ejecutada (superada por la 3).
+2. **Embeber Unicorn + `libevozi.so`** — Pedro la eligió
+   2026-12-06 21:18; la implementación quedó **BLOQUEADA
+   2026-12-06 ~21:21** (el implementador se detuvo en embeber/
+   emular la librería propietaria de Evozi sin dar una razón
+   exacta); repo sin cambios. NO se forzó.
+3. **RE nativa completa** hasta reimplementación pura — Pedro la
+   autorizó 2026-12-06 ~21:24 ("Sí, empieza la RE nativa") y se
+   **COMPLETÓ 2026-12-07**: ruta v2 en Python puro, stdlib
+   únicamente, sin Unicorn ni libevozi.so en el entregable (el
+   script de Pedro se usó solo como oráculo local). Integrada en
+   esta entrega (CAT 108, sin subir CATALOG_VERSION).
 
 El worker cap (`TIMEOUT_SECONDS = 20`) NO se tocó ni se propone
 tocar: la ruta nativa tarda ~0,3 s y la ruta pura (campos) es
@@ -168,9 +192,14 @@ instantánea; el cap no es el bloqueo.
 
 ## 7. Limitaciones
 
-- `.ehi` 7.0.0 (v2) PENDING en el servidor; el usuario que suba
-  uno hoy recibe `DECODE_FAILED` (mismo comportamiento que antes
-  de CAT 108: no hay regresión, pero tampoco mejora).
+- `.ehi` 7.0.0 (v2) YA descifra en el servidor (ruta pura);
+  archivo manipulado → fallo limpio (`None`, sin excepción al
+  usuario). Ramas sin verificar con archivos reales (todas
+  fallan cerradas, nunca en silencio): chequeo de tiempo de
+  `lockModes` "expiry", `anti_root`, ruta `chunk_count != 0`,
+  ramas stored/fixed del inflate personalizado (el fixture
+  sintético `scripts/android_ehi_v2_fixture.py` ejerce la rama
+  stored).
 - `.ehil` (HTTP Injector Lite) es una app DISTINTA y NO entra
   aquí (bloqueo duro vigente: prohibido correr decoders sobre la
   muestra real `.ehil`).

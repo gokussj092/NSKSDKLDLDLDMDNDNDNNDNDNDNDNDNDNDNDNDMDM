@@ -21,3 +21,13 @@
 `dependencies.lock.json` pins Python 3.12.3 + pycryptodome 3.23.0 /
 argon2-cffi 25.1.0 (runtime, old decoder) and Unicorn 2.1.4 +
 Capstone 5.0.7 (analysis-only).
+
+## Runtime (v2 route, this delivery)
+
+| Dependency | Version | Use | License |
+|---|---|---|---|
+| Python stdlib only | 3.12.3 | `decoders/Python/httpinjector_v2.py` (outer 0x3DB30 + shell 0x378B8) | PSF |
+
+The v2 route adds NO new runtime dependency: no Unicorn, no
+`libevozi.so`, no argon2, no pycryptodome for the v2 path. The old
+decoder keeps its pycryptodome/argon2-cffi pins for v1–v6.

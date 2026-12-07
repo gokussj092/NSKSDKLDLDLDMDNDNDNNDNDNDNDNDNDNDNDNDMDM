@@ -118,3 +118,30 @@ for ins in md.disasm(so[0x3DB30:0x3DE80], 0x3DB30):
 PY
 # Expected BL targets: 0x3d7c8 (KDF), 0x3cff8 (tag), 0x3c4b0/0x3c5e4/0x3c5b4 (stage 1), 0x3be6c/0x3c07c/0x3bf6c (stage 2), 0x39974, 0x3e1d4 (decompress, 2 MB cap).
 ```
+
+## 7. Pure-Python v2 route (RESOLVED 2026-12-07, no Unicorn, no libevozi.so)
+
+```bash
+cd ~/workspace/batch31-integration/overlay
+python3 -c "
+import sys; sys.path.insert(0, '.')
+from cloud.workers.python import engine
+for f in ['5_3_a734.ehi','BILOLA_injector_1_fipb.ehi','bilola_7_o14v.ehi']:
+    print(f, engine.decode_file('ehi', open('/home/hatch/workspace/batch31-ehi-amber-custom/ehi/'+f,'rb').read())['status'])
+print('old', engine.decode_file('ehi', open('/home/hatch/workspace/http-injector-ehi/EFvcmv34.ehi','rb').read())['status'])
+"
+# Expected: success x3 (v2, pure Python, ~0.06-0.09 s/file) + success (old).
+# Full formatted text == expected text built from the lote-31 result JSON
+# (HTTPInjector_7.0.0_beta_result.json), 132/132 fields, 0 diffs.
+# Tampered v2 file -> None; garbage -> None.
+
+# Synthetic fixture (inverse pipeline, exercises the custom-inflate
+# stored branch, which no real file uses):
+python3 -m scripts.android_ehi_v2_fixture --output-dir /tmp/ehi-v2-fixture-out
+# Expected: "Verified synthetic .ehi v2 against the pure-Python v2 decoder"
+python3 -m unittest tests.test_android_ehi_v2 -v
+# Expected: 4 tests OK (round-trip, 1-char plaintext fields, tamper, truncate).
+
+# Stage-by-stage verification vs the oracle (local only):
+# ~/workspace/batch31-integration/v2-native-re/outer/verify_outer.py (33 checks)
+# ~/workspace/batch31-integration/v2-native-re/shell/verify_shell.py (byte-identical 3/3)
