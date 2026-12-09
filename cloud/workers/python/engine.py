@@ -134,7 +134,7 @@ _C8_FILE_ENGINES = {
     "xj": ("decoders/Python/apps/XJ_VPN/XJ_VPN_archivos.py", "XJ VPN 1.9.7"),
     "xui": ("decoders/Python/apps/XUI_Tunnel/XUI_Tunnel_archivos.py", "XUI Tunnel VPN 6.0"),
     "xu": ("decoders/Python/apps/XU_Tunnel/xutunnel_archivos.py", "XU Tunnel VPN 6.0"),
-    "sn": ("decoders/Python/apps/SN_VPN/SN_VPN_archivos.py", "SN VPN 5.0.7"),
+    "sn": ("decoders/Python/apps/SN_VPN/snvpn_snx1_decoder.py", "SN VPN 5.4.5"),
     "vcv": ("decoders/Python/apps/VC_VPN/VC_VPN_archivos.py", "VC VPN 8.0"),
     # C8 (2026-11-15 integration): new suffixes of the 20-app batch. The
     # supplied FILE_ROUTES override these in load_runtime_file_engines();
@@ -265,6 +265,17 @@ _C8_FILE_ENGINES = {
     # no live catalog (the GitHub repo the app polls returned 404/403),
     # no text scheme (amberv2ray:// does not exist).
     "amberv2ray": ("decoders/Python/apps/Amber_V2Ray/file_decoder.py", "Amber V2Ray 1.8.0"),
+    # C8 (2026-12-09 wiring, CAT 111): CONTINENT VPN 1.1.6 .cont files,
+    # ACE Injector 20261203 .acei files and Geny 1.4.0 .conf files
+    # (batch 37). The supplied FILE_ROUTES override the "cont" and
+    # "acei" entries in load_runtime_file_engines(); the entries below
+    # keep the C0/C8 inventory test (file-formats vs _C8_FILE_ENGINES)
+    # consistent. "conf" has no supplied entry: Geny is not a VPN
+    # provider (local WireGuard sharing only), so its .conf reader is
+    # wired here as a file decoder only, with no catalog card.
+    "cont": ("decoders/Python/apps/CONTINENT_VPN/ContinentVPN_archivos.py", "CONTINENT VPN 1.1.6"),
+    "acei": ("decoders/Python/apps/ACE_Injector/ace_injector.py", "ACE Injector 20261203"),
+    "conf": ("decoders/Python/apps/Geny/geny_wireguard_conf.py", "Geny 1.4.0"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -709,7 +720,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):

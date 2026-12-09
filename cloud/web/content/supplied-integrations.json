@@ -27,6 +27,36 @@
       "catalogState": "CONNECTED"
     },
     {
+      "id": "ace-injector",
+      "appDir": "ACE_Injector",
+      "name": "ACE Injector",
+      "package": "vpn.aceinjector.by.toxicdeemodder",
+      "versionCode": 20261203,
+      "versionName": "20261203",
+      "catalogModule": "ace_injector.py",
+      "extensions": [
+        "acei"
+      ],
+      "textPrefixes": [],
+      "fileModule": "ace_injector.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://oukmmlkobspzmkbjxect.supabase.co/rest/v1/servers?select=*&active=eq.true&order=sort_order.asc,id.asc&limit=100",
+          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+          "method": "GET",
+          "headers": {
+            "apikey": "sb_publishable_urIq5VDcwCsCPsJs33NzpQ_hf0nJT7x",
+            "Authorization": "Bearer sb_publishable_urIq5VDcwCsCPsJs33NzpQ_hf0nJT7x",
+            "Accept": "application/json"
+          }
+        }
+      ],
+      "sourceIcon": "ACE_Injector.png",
+      "icon": "ace-injector.png",
+      "catalogState": "CONNECTED"
+    },
+    {
       "id": "apna-tunnel-lite",
       "appDir": "APNA_Tunnel_Lite",
       "name": "APNA Tunnel Lite",
@@ -151,6 +181,32 @@
       "icon": "catnet-vpn.png",
       "catalogState": "CONNECTED",
       "existingBroker": true
+    },
+    {
+      "id": "continent-vpn",
+      "appDir": "CONTINENT_VPN",
+      "name": "CONTINENT VPN",
+      "package": "com.socksfast.vpn",
+      "versionCode": 16,
+      "versionName": "1.1.6",
+      "catalogModule": "ContinentVPN.py",
+      "extensions": [
+        "cont"
+      ],
+      "textPrefixes": [],
+      "fileModule": "ContinentVPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://raw.githubusercontent.com/freecont/freesurf/main/free237.json",
+          "agent": "ContinentVPN-App",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "CONTINENT_VPN.png",
+      "icon": "continent-vpn.png",
+      "catalogState": "CONNECTED"
     },
     {
       "id": "dtunnel-mod",
@@ -1073,33 +1129,18 @@
       "appDir": "SN_VPN",
       "name": "SN VPN",
       "package": "com.snnombre.snvpn",
-      "versionCode": 507,
-      "versionName": "5.0.7",
-      "catalogModule": "SN_VPN.py",
+      "versionCode": 545,
+      "versionName": "5.4.5",
+      "catalogModule": "snvpn_snx1_decoder.py",
       "extensions": [
         "sn"
       ],
       "textPrefixes": [],
-      "fileModule": "SN_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/SINNOMBRE22/Fallas/main/online.json",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
-          "method": "GET",
-          "headers": {}
-        },
-        {
-          "name": "v2",
-          "url": "https://raw.githubusercontent.com/SINNOMBRE22/Fallas/main/online_v2.json",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
+      "fileModule": "snvpn_snx1_decoder.py",
+      "requests": [],
       "sourceIcon": "SN_VPN.png",
       "icon": "sn-vpn.png",
-      "catalogState": "CONNECTED"
+      "catalogState": "FILE_ONLY"
     },
     {
       "id": "s-tunnel",

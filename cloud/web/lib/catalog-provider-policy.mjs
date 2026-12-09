@@ -9,5 +9,6 @@ export const PENDING_CATALOGS=Object.freeze({
   "xj-vpn":"Requiere una captura autorizada con la app de Play y su identidad real.",
   "vertexsnipher":"Requiere una captura autorizada con la app de Play y su identidad real.",
   "docnet-vpn":"Clave de los campos de configuración pendiente; el resultado sigue siendo parcial.",
+  "sn-vpn":"Catálogo en vivo v2.0.28 (SNX1) pendiente: el intercambio de clave con el worker de autoridad necesita red y el worker de catálogos es offline; los archivos .sn siguen disponibles.",
 });
 export const catalogDefaultEnabled=id=>!Object.hasOwn(PENDING_CATALOGS,id);

@@ -270,6 +270,14 @@ def decode_one(item, raw):
         # MinaConfig stays unwired: the vendor updater is 404 and the
         # site answers update_required.
         return document(module.decode_public_servers(raw))
+    if app == "CONTINENT_VPN":
+        # Live catalog: the broker downloads the pinned freeNNN.json file;
+        # decrypt the obfuscated .cont text (offline, AES-CBC).
+        return document(module.decrypt_catalog_text(raw.decode("utf-8-sig")))
+    if app == "ACE_Injector":
+        # Live catalog arrives in clear text (Supabase rows); return the
+        # rows as the catalog document (no download APIs in the result).
+        return document(json.loads(raw.decode("utf-8-sig")))
     result = module.decode(raw.decode("utf-8-sig"))
     if app == "MM_Tunnel":
         result,stats=module.decode_fields(result,workers=2,strict=False)
@@ -512,6 +520,59 @@ def file_decode(provider, raw, credentials=None):
             return document(module.decrypt_full_catalog(module.decrypt_catalog(text)))
         except Exception as exc:
             raise IntegrationError("DECODE_FAILED") from exc
+    if app == "SN_VPN":
+        # .sn files: SNX1 (5.4.5) via the new decoder; old SNX2 files fall
+        # back to the frozen 5.0.7 reader (same pattern as WyrVPN/TCx).
+        password = (credentials or {}).get("password", "") or ""
+        device = (credentials or {}).get("hwid", "") or ""
+        try:
+            buf = module.load_envelope(raw)
+        except Exception:
+            buf = None
+        if buf is not None and buf[:4] == b"SNX1":
+            try:
+                parsed = module.parse(buf)
+            except Exception as exc:
+                raise IntegrationError("DECODE_FAILED") from exc
+            if parsed["flags"] & module.FLAG_PASSWORD and not password:
+                raise IntegrationError("PASSWORD_REQUIRED")
+            if parsed["flags"] & module.FLAG_DEVICE and not device:
+                raise IntegrationError("HWID_REQUIRED")
+            try:
+                return document(module.open_offline(buf, password, device))
+            except Exception as exc:
+                raise IntegrationError("AUTH_FAILED") from exc
+        from decoders.Python.apps.SN_VPN.SN_VPN_archivos import decode as _legacy_sn_decode
+        try:
+            return document(_legacy_sn_decode(raw, password=password, hwid=device or None))
+        except Exception as exc:
+            code = getattr(exc, "code", None) or (exc.args[0] if exc.args else None)
+            mapping = {"PASSWORD_REQUIRED": "PASSWORD_REQUIRED", "HWID_REQUIRED": "HWID_REQUIRED",
+                       "WRONG_PASSWORD": "AUTH_FAILED", "WRONG_HWID": "AUTH_FAILED",
+                       "UNSUPPORTED_VERSION": "UNSUPPORTED_VERSION"}
+            raise IntegrationError(mapping.get(code, "DECODE_FAILED")) from exc
+    if app == "CONTINENT_VPN":
+        # .cont files: obfuscated text -> catalog dict (offline, AES-CBC).
+        try:
+            return document(module.decode_cont(raw.decode("utf-8-sig")))
+        except Exception as exc:
+            raise IntegrationError("DECODE_FAILED") from exc
+    if app == "ACE_Injector":
+        # .acei files: decode_file() needs a path; the bridge only has bytes.
+        import tempfile
+        password = (credentials or {}).get("password")
+        with tempfile.NamedTemporaryFile(suffix=".acei", delete=True) as tmp:
+            tmp.write(raw)
+            tmp.flush()
+            try:
+                return document(module.decode_file(tmp.name, password))
+            except ValueError as exc:
+                msg = str(exc)
+                if "password required" in msg.lower():
+                    raise IntegrationError("PASSWORD_REQUIRED") from exc
+                if "MAC check failed" in msg:
+                    raise IntegrationError("AUTH_FAILED") from exc
+                raise IntegrationError("DECODE_FAILED") from exc
     fn = module.decode
     allowed = inspect.signature(fn).parameters
     kwargs = {key: value for key, value in (credentials or {}).items() if key in allowed}

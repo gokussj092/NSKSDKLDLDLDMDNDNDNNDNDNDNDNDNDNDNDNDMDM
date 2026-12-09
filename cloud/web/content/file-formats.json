@@ -676,6 +676,16 @@
    "credentialFields": []
   },
   {
+   "suffix": "acei",
+   "name": "ACE Injector 20261203",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
    "suffix": "aipr",
    "name": "Generic AES-GCM / PBKDF2",
    "kind": "file",
@@ -712,6 +722,22 @@
    "name": "Generic AES-GCM / PBKDF2",
    "kind": "file",
    "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "conf",
+   "name": "Geny 1.4.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "cont",
+   "name": "CONTINENT VPN 1.1.6",
+   "kind": "file",
+   "offlineSupported": false,
    "cloudSupported": true,
    "credentialFields": []
   },
@@ -2459,7 +2485,7 @@
   },
   {
    "suffix": "sn",
-   "name": "SN VPN 5.0.7",
+   "name": "SN VPN 5.4.5",
    "kind": "file",
    "offlineSupported": false,
    "cloudSupported": true,
