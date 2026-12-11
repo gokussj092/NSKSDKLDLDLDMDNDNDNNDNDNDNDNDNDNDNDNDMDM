@@ -201,3 +201,41 @@ class TelegramPermissionCommandTests(TestCase):
         self.commands.restrict_group_access(self._message(20, 20, "/restrictgroups"))
         self.assertTrue(self.runtime.settings.allow_all_groups)
         self.assertIn("Could not save", self.bot.reply_to.call_args.args[1])
+
+    def test_groups_lists_invite_links_and_marks_unavailable(self):
+        from types import SimpleNamespace as NS
+
+        self.runtime.settings = replace(self.runtime.settings, known_groups={
+            -40: "Alpha Group", -50: "Beta Group", -60: "Gamma Group",
+        })
+        chats = {
+            -40: NS(invite_link="https://t.me/+AAAAAAAAAAAAAAAAAAAAAA", username=None),
+            -50: NS(invite_link=None, username="betagroup"),
+        }
+
+        def get_chat(chat_id):
+            if chat_id in chats:
+                return chats[chat_id]
+            raise Exception("bot is not a member of the chat")
+
+        self.bot.get_chat.side_effect = get_chat
+        self.commands.list_groups(self._message(20, 20, "/groups"))
+        text = self.bot.reply_to.call_args.args[1]
+        self.assertIn("Alpha Group", text)
+        self.assertIn("Beta Group", text)
+        self.assertIn("Gamma Group", text)
+        self.assertIn("https://t.me/+AAAAAAAAAAAAAAAAAAAAAA", text)
+        self.assertIn("https://t.me/betagroup", text)
+        self.assertIn("Invite link unavailable", text)
+        self.assertEqual(
+            {call.args[0] for call in self.bot.get_chat.call_args_list}, {-40, -50, -60})
+
+    def test_groups_empty_and_non_admin(self):
+        self.runtime.settings = replace(self.runtime.settings, known_groups={})
+        self.commands.list_groups(self._message(20, 20, "/groups"))
+        self.assertIn("not in any group yet", self.bot.reply_to.call_args.args[1])
+        self.bot.get_chat.assert_not_called()
+        self.runtime.settings = replace(self.runtime.settings, known_groups={-40: "Alpha Group"})
+        self.commands.list_groups(self._message(22, 22, "/groups"))
+        self.assertIn("administrators only", self.bot.reply_to.call_args.args[1])
+        self.bot.get_chat.assert_not_called()

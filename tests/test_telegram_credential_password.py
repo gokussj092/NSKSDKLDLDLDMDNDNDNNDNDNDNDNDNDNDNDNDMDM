@@ -171,6 +171,89 @@ class CredentialPasswordTests(unittest.TestCase):
         self.assertEqual(mock_decode.call_args.kwargs["credentials"], {"password": "secret-pw"})
         self.assertEqual(len(delivered), 1)
 
+    # -- only the user who sent the file/link can answer ---------------
+
+    def test_other_user_plain_message_cannot_consume_group_request(self):
+        original = self._message(user=20, group=True, thread=50)
+        prompt, delivered = self._pending_password_required(original)
+        stranger = self._message(user=21, group=True, thread=50, password="secret-pw", message_id=2)
+        self.assertFalse(self.credentials._is_credential_reply(stranger))
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ) as mock_decode:
+            self.credentials.handle_credential_reply(stranger)
+        self.assertFalse(mock_decode.called)
+        self.assertFalse(delivered)
+        self.assertTrue(self.credentials._pending)
+        pending = next(iter(self.credentials._pending.values()))
+        self.assertEqual(pending.attempts, 0)
+        # The owner can still answer afterwards.
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ) as mock_decode:
+            self.credentials.handle_credential_reply(
+                self._message(user=20, group=True, thread=50, password="secret-pw", reply=prompt, message_id=3))
+        self.assertEqual(mock_decode.call_args.kwargs["credentials"], {"password": "secret-pw"})
+        self.assertEqual(len(delivered), 1)
+        self.assertFalse(self.credentials._pending)
+
+    def test_other_user_reply_to_prompt_cannot_consume_group_request(self):
+        original = self._message(user=20, group=True, thread=50)
+        prompt, delivered = self._pending_password_required(original)
+        stranger = self._message(user=21, group=True, thread=50, password="secret-pw", reply=prompt, message_id=2)
+        # The filter still routes a reply to a bot prompt to the handler
+        # (late/foreign replies must bypass generic text handlers); the
+        # handler itself must ignore it.
+        self.assertTrue(self.credentials._is_credential_reply(stranger))
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ) as mock_decode:
+            self.credentials.handle_credential_reply(stranger)
+        self.assertFalse(mock_decode.called)
+        self.assertFalse(delivered)
+        self.assertTrue(self.credentials._pending)
+        # Even a wrong password from the stranger burns no attempt and
+        # produces no notice.
+        with patch.object(
+            self.credentials, "decode", side_effect=DecodeFailure("AUTH_FAILED"),
+        ) as mock_decode:
+            self.credentials.handle_credential_reply(
+                self._message(user=21, group=True, thread=50, password="wrong-pw", reply=prompt, message_id=3))
+        self.assertFalse(mock_decode.called)
+        self.assertEqual(next(iter(self.credentials._pending.values())).attempts, 0)
+        self.bot.send_message.assert_not_called()
+        # The owner can still answer afterwards.
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ):
+            self.credentials.handle_credential_reply(
+                self._message(user=20, group=True, thread=50, password="secret-pw", reply=prompt, message_id=4))
+        self.assertEqual(len(delivered), 1)
+        self.assertFalse(self.credentials._pending)
+
+    def test_other_user_cannot_answer_hwid_request(self):
+        original = self._message(user=20, group=True, thread=50)
+        delivered = []
+        with patch.object(self.credentials, "decode", side_effect=DecodeFailure("HWID_REQUIRED")):
+            self.credentials.decode_and_reply(original, b"fixture-payload", suffix=None, deliver=delivered.append)
+        prompt = self.prompts[-1]
+        stranger = self._message(user=21, group=True, thread=50, password="some-hwid", reply=prompt, message_id=2)
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ) as mock_decode:
+            self.credentials.handle_credential_reply(stranger)
+        self.assertFalse(mock_decode.called)
+        self.assertFalse(delivered)
+        self.assertTrue(self.credentials._pending)
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ) as mock_decode:
+            self.credentials.handle_credential_reply(
+                self._message(user=20, group=True, thread=50, password="owner-hwid", reply=prompt, message_id=3))
+        self.assertEqual(mock_decode.call_args.kwargs["credentials"], {"hwid": "owner-hwid"})
+        self.assertEqual(len(delivered), 1)
+        self.assertFalse(self.credentials._pending)
+
     # -- wrong password: the ONLY failure that gets a message -----------
 
     def test_wrong_password_replies_with_attempts_left(self):

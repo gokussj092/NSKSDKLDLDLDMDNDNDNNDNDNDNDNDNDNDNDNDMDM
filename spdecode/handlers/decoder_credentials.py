@@ -1,4 +1,10 @@
-"""Short-lived Telegram credential prompts tied to the original message."""
+"""Short-lived Telegram credential prompts tied to the original message.
+
+Only the user who sent the original file or link (the pending request's
+owner) can answer the prompt: replies and plain messages from any other
+user are ignored silently — they consume no attempt, clear nothing, and
+decode nothing.
+"""
 from __future__ import annotations
 
 import re
@@ -38,6 +44,7 @@ class _Pending:
     deliver: Callable[[DecodeResult], None]
     required: tuple[str, ...]
     original: object
+    owner_id: int
     marker: object = field(default_factory=object)
     credentials: dict[str, str] = field(default_factory=dict)
     attempts: int = 0
@@ -169,7 +176,7 @@ def _register_pending(
         return None
 
     key = (actor, message.message_id)
-    pending = _Pending(payload, suffix, deliver, _REQUIRED[code], message, busy=True)
+    pending = _Pending(payload, suffix, deliver, _REQUIRED[code], message, actor[2], busy=True)
     with _lock:
         old = _pending.get(key)
         count = len(_pending) - (old is not None)
@@ -305,7 +312,10 @@ def handle_credential_reply(message) -> None:
             target = _pending_for_actor(actor)
         if target is not None:
             key, pending = target
-            if pending.busy:
+            if pending.busy or pending.owner_id != actor[2]:
+                # The request belongs to another user (or is being
+                # processed): a foreign message must not consume an
+                # attempt, clear the request, or decode anything.
                 target = None
             else:
                 missing = next(field for field in pending.required if field not in pending.credentials)

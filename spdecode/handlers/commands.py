@@ -413,7 +413,35 @@ def list_groups(message):
     for chat_id, title in sorted(groups.items(), key=lambda item: (item[1].lower(), item[0])):
         label = html.escape(title) if title else "Untitled group"
         lines.append(f"• {label} — <code>{chat_id}</code>")
+        link = _group_invite_link(chat_id)
+        if link:
+            lines.append(f"  <a href=\"{html.escape(link, quote=True)}\">Join group</a>")
+        else:
+            lines.append("  Invite link unavailable")
     bot.reply_to(message, "\n".join(lines), parse_mode="HTML", **thread_options(message))
+
+
+def _group_invite_link(chat_id: int) -> str | None:
+    """Read-only invite link for a group (or its public t.me link).
+
+    Uses getChat, which never revokes or creates links: export_chat_invite_link
+    would revoke the group's primary link, and create_chat_invite_link would
+    spawn a new link on every call. Returns None when the bot cannot see a
+    link (not an admin, no permission, or the group has none), so the caller
+    can list the group without one.
+    """
+    try:
+        chat = bot.get_chat(chat_id)
+    except Exception as error:
+        logger.warning("Could not read group %s for its invite link (%s)", chat_id, type(error).__name__)
+        return None
+    link = getattr(chat, "invite_link", None)
+    if isinstance(link, str) and link:
+        return link
+    username = getattr(chat, "username", None)
+    if isinstance(username, str) and username:
+        return f"https://t.me/{username}"
+    return None
 
 
 @bot.message_handler(commands=["private", "privados"])
