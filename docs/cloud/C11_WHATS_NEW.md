@@ -2,6 +2,14 @@
 
 > [Procedimiento obligatorio de futuras actualizaciones: Server VPN y novedades](CATALOGS_UPDATE_RUNBOOK.md)
 
+## Publicación V2 v9 — 11 de diciembre de 2026
+
+- **Solo V2:** `cloud/web/content/whats-new.json` actualizado de 8 a **9** (`publishedAt: 2026-12-11`) en los 14 idiomas `en,es,ar,fa,fr,id,ru,de,pt-BR,tr,vi,hi,ja,it`. La versión editorial 6 se reserva al documento **V1**, que permanece en `cloud/web/content/whats-new-v1.json` **sin cambios**.
+- **Contenido nuevo:** SP-DECODE **1.1.37 ya está en Google Play** para todos, sin necesidad de beta, con el enlace de descarga en texto simple (`https://play.google.com/store/apps/details?id=com.ghostdeveloper.spdecode`) y una invitación a dejar una reseña y un buen comentario. El subtítulo agradece el apoyo durante todo el recorrido y las sugerencias y reportes que ayudan a seguir mejorando.
+- **Rutas V1/V2:** sin cambios; `POST /api/v1/whats-new` sin un contexto verificado devuelve únicamente novedades V1. La operación interna autenticada V2 (14) usa la nueva v9.
+- **Override:** `CLOUD_WHATS_NEW_JSON` dentro de `/etc/spdecode/cloud.env` reemplaza por completo la publicación V2 empaquetada; comprobar si existe y actualizarlo a la v9 o retirarlo antes de desplegar, o los clientes seguirán recibiendo la v8. No tocar `CLOUD_WHATS_NEW_V1_JSON`, el aviso de actualización V1 ni ningún secreto.
+- **Pruebas:** `cloud/web/tests/whats-new.test.mjs` actualizado a la v9 (versión 9, fecha 2026-12-11, 2 ítems) y valida idiomas, textos V2 y aislamiento V1. El cambio de rama no constituye por sí solo evidencia de ejecución de esas pruebas ni de CI.
+
 ## Publicación V2 v7 — 1 de noviembre de 2026
 
 - **Solo V2:** `cloud/web/content/whats-new.json` actualizado de 5 a **7** (`publishedAt: 2026-11-01`) en los 14 idiomas `en,es,ar,fa,fr,id,ru,de,pt-BR,tr,vi,hi,ja,it`. La versión editorial 6 se reserva al documento **V1**, que permanece en `cloud/web/content/whats-new-v1.json` **sin cambios**.
