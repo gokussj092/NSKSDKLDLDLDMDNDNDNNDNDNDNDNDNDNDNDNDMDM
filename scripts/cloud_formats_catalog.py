@@ -62,6 +62,10 @@ CREDENTIAL_FIELDS = {
     # HXS3 .hexcm files are password-locked; old Hex Tunnel files need none.
     "hexcm": ["password"],
     "sn": ["password", "hwid"],
+    # HERODNSTT .hdt files are password-locked (herodnstt-secure:// v2,
+    # PBKDF2 + AES-256-GCM, password chosen by the exporter; the worker
+    # accepts a password for hdt and answers PASSWORD_REQUIRED without it).
+    "hdt": ["password"],
 }
 
 

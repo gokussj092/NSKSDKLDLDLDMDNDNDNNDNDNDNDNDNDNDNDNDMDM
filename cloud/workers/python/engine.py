@@ -276,6 +276,11 @@ _C8_FILE_ENGINES = {
     "cont": ("decoders/Python/apps/CONTINENT_VPN/ContinentVPN_archivos.py", "CONTINENT VPN 1.1.6"),
     "acei": ("decoders/Python/apps/ACE_Injector/ace_injector.py", "ACE Injector 20261203"),
     "conf": ("decoders/Python/apps/Geny/geny_wireguard_conf.py", "Geny 1.4.0"),
+    # CAT 112 (2026-12-11, batch 39): AMBER CUSTOM 1.2.7 (.rr file only,
+    # real .rr verified) + HERODNSTT 7.95 (.hdt file only; real .hdt
+    # sealed by exporter password, synthetic round-trip verified).
+    "rr": ("decoders/Python/apps/Amber_Custom/amber_custom_archivos.py", "AMBER CUSTOM 1.2.7"),
+    "hdt": ("decoders/Python/apps/HERODNSTT/herodnstt_archivos.py", "HERODNSTT 7.95"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -720,7 +725,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
@@ -744,6 +749,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
     protected_v2rc = suffix == "v2rc"
     protected_ucs = suffix == "ucs"
     protected_dgm = suffix in ("eyj", "dgm")
+    protected_hdt = suffix == "hdt"
     protected_st = suffix == "st"
     protected_sa = suffix == "sa"
     protected_rt = suffix in ("rt", "reese")
@@ -763,13 +769,13 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # New-format blobs go to the supplied EUT reader; everything else
         # stays on the frozen eut.py route selected above.
         supplied_file = is_eut_new
-    credential_input = supplied_file or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or is_hex_custom
+    credential_input = supplied_file or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or protected_hdt or is_hex_custom
     source = engine["source"]
     if suffix == "dark":
         source = str(Path(__file__).with_name("dark_bridge.py"))
     elif protected_hc:
         source = str(Path(__file__).with_name("hc_bridge.py"))
-    elif protected_tut or (protected_onef and not supplied_file):
+    elif protected_tut or protected_hdt or (protected_onef and not supplied_file):
         source = str(Path(source).with_name("worker_bridge.py"))
     elif protected_ua:
         source = str(Path(__file__).with_name("ultra_custom_bridge.py"))

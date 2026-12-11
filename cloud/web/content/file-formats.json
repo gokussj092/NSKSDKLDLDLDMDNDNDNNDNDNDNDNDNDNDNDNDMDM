@@ -1476,6 +1476,16 @@
    "credentialFields": []
   },
   {
+   "suffix": "hdt",
+   "name": "HERODNSTT 7.95",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
    "suffix": "hqp",
    "name": "Generic AES-GCM / PBKDF2",
    "kind": "file",
@@ -2449,6 +2459,14 @@
   {
    "suffix": "rj",
    "name": "ExoticFast VIP Rk1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "rr",
+   "name": "AMBER CUSTOM 1.2.7",
    "kind": "file",
    "offlineSupported": false,
    "cloudSupported": true,
