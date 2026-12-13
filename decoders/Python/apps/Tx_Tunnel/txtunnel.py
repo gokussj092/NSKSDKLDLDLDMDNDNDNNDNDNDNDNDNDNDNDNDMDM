@@ -257,7 +257,10 @@ def _looks_like_envelope(value) -> bool:
         raw = base64.b64decode(value, validate=True)
     except (binascii.Error, ValueError):
         return False
-    return len(raw) >= 28
+    # Minimum envelope: salt16 + nonce12 + tag16 = 44 raw bytes
+    # (empty plaintext). Shorter Base64 cannot be an envelope
+    # (CAT 114: the old >=28 threshold flagged impossible values).
+    return len(raw) >= 44
 
 
 def _is_hex_value(value) -> bool:
@@ -348,8 +351,17 @@ def decrypt_catalog_fields(catalog: dict, workers: int = 0) -> tuple[dict, dict]
                 else:
                     collect(value)
         elif isinstance(node, list):
-            for item in node:
-                collect(item)
+            # CAT 114: envelope strings inside lists count too (the
+            # audit already saw them; collect used to skip them, so a
+            # sealed list entry could survive decrypt_catalog_fields).
+            for index, item in enumerate(node):
+                if isinstance(item, str) and item:
+                    if _looks_like_envelope(item):
+                        locations.append((node, index, item))
+                    else:
+                        stats["kept"] += 1
+                else:
+                    collect(item)
 
     collect(out)
     if not locations:
@@ -389,7 +401,7 @@ def decrypt_catalog_fields(catalog: dict, workers: int = 0) -> tuple[dict, dict]
 def audit_decrypted_catalog(catalog: dict) -> dict:
     """Audita un catalogo ya descifrado, campo por campo.
 
-    - ``remaining``: valores con forma de sobre Base64 (crudo >=28 B)
+    - ``remaining``: valores con forma de sobre Base64 (crudo >=44 B)
       que NO son hex puro: si la lista no esta vacia, queda cifrado
       real sin descifrar (o un campo con otro esquema).
     - ``hex_values``: valores hex puros (SlowDNSKey 64, OVPN 32):
@@ -419,7 +431,7 @@ def audit_decrypted_catalog(catalog: dict) -> dict:
                     raw = base64.b64decode(node, validate=True)
                 except (binascii.Error, ValueError):
                     return
-                if len(raw) >= 28:
+                if len(raw) >= 44:
                     remaining.append((path, node[:80]))
 
     walk(catalog, "$")
@@ -575,12 +587,35 @@ def fetch_live_catalog(retries: int = 3, timeout: int = 60) -> dict:
 # Archivos .txtunnel y textos v2rayng://
 # ---------------------------------------------------------------------------
 
+def _decrypt_profile_fields(data: dict) -> dict:
+    """Descifra los campos internos de un perfil .txtunnel y audita.
+
+    Muestra real verificada 2026-12-13
+    (___Ethiopia__Free_Unlimited_2_hnro.txtunnel, 2,040 B): el sobre
+    exterior abre con P32 y dentro quedan 6 campos-sobre P17
+    (Payload, SNI, V2rayAddress, V2rayConfig, V2rayHost, V2raySNI);
+    V2rayConfig resulta un vmess:// estandar. Sin esto la ruta de
+    archivo devolvia esos 6 campos cifrados (la de catalogo ya
+    descifraba). Pasadas repetidas hasta auditoria 0 (doble
+    envoltorio); falla cerrado si un sobre no abre o queda cifrado."""
+    for _pass in range(4):
+        data, stats = decrypt_catalog_fields(data)
+        audit = audit_decrypted_catalog(data)
+        if stats["failed"]:
+            raise ValueError(
+                "quedan valores cifrados: %s" % audit["remaining"])
+        if audit["ok"]:
+            return data
+    raise ValueError("quedan valores cifrados: %s" % audit["remaining"])
+
+
 def import_txtunnel_content(content: str) -> tuple[dict, str]:
     """Importa el contenido de un .txtunnel como hace ConfigFileParser.
 
     Ruta A (parseConfig): sobre P32 -> JSON. Ruta B (DO): sobre P17 ->
     JSON. Si es JSON plano, se acepta tal cual. Exige Name/TunnelType.
-    Devuelve (network_dict, ruta_usada)."""
+    En las tres rutas los campos internos se descifran y auditan
+    (_decrypt_profile_fields, CAT 114). Devuelve (network, ruta)."""
     if len(content.encode("utf-8")) > MAX_FILE_BYTES:
         raise ValueError("archivo mayor de 2 MB (limite de la app)")
     text = content.strip()
@@ -594,14 +629,14 @@ def import_txtunnel_content(content: str) -> tuple[dict, str]:
             data = json.loads(decoded)
             if not isinstance(data, dict) or "Name" not in data:
                 raise ValueError("JSON sin 'Name'")
-            return data, label
+            return _decrypt_profile_fields(data), label
         except Exception as exc:  # noqa: BLE001 - se prueban ambas rutas
             errors.append(f"{label}: {exc}")
     try:
         data = json.loads(text)
         if not isinstance(data, dict) or "Name" not in data:
             raise ValueError("JSON sin 'Name'")
-        return data, "plano-JSON"
+        return _decrypt_profile_fields(data), "plano-JSON"
     except Exception as exc:  # noqa: BLE001
         errors.append(f"plano-JSON: {exc}")
     raise ValueError("no se pudo importar: " + "; ".join(errors))
@@ -744,6 +779,40 @@ def self_test() -> int:
         data_b, route_b = import_txtunnel_content(blob_b)
         assert data_b == net and route_b == "B/DO-P17", (data_b, route_b)
 
+    def t_txtunnel_inner_fields():
+        # Perfil como la muestra real: exterior P32, campos P17 dentro.
+        net = {"Name": "SYNTH-ETH", "TunnelType": "V2ray",
+               "Payload": encrypt_eo(b"GET / HTTP/1.1"),
+               "SNI": encrypt_eo(b"sni.example"),
+               "V2rayConfig": encrypt_eo(b"vmess://eyJhZGQiOiIxMjcuMC4wLjEifQ=="),
+               "tags": [encrypt_eo(b"tag.example")],
+               "SlowDNSKey": "a1b2c3d4" * 8}
+        expected = {"Name": "SYNTH-ETH", "TunnelType": "V2ray",
+                    "Payload": "GET / HTTP/1.1", "SNI": "sni.example",
+                    "V2rayConfig": "vmess://eyJhZGQiOiIxMjcuMC4wLjEifQ==",
+                    "tags": ["tag.example"],
+                    "SlowDNSKey": "a1b2c3d4" * 8}
+        # Ruta A (P32), ruta B (P17) y JSON plano: mismo resultado.
+        for blob, route in (
+                (export_txtunnel(net), "A/parseConfig-P32"),
+                (encrypt_eo(json.dumps(net).encode()), "B/DO-P17"),
+                (json.dumps(net), "plano-JSON")):
+            data, used = import_txtunnel_content(blob)
+            assert used == route, (used, route)
+            assert data == expected, data
+            assert audit_decrypted_catalog(data)["ok"], data
+        # Sobre interno corrupto: falla cerrado, nunca entrega cifrado.
+        bad = dict(net)
+        raw = bytearray(base64.b64decode(net["Payload"]))
+        raw[-1] ^= 1
+        bad["Payload"] = base64.b64encode(raw).decode()
+        try:
+            import_txtunnel_content(export_txtunnel(bad))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("sobre interno corrupto debe fallar")
+
     def t_v2rayng():
         vmess = "vmess://" + base64.urlsafe_b64encode(
             json.dumps({"v": "2", "ps": "SYNTH", "add": "203.0.113.7",
@@ -836,6 +905,7 @@ def self_test() -> int:
         ("round-trip EO/DO (P17)", t_roundtrip_p17),
         ("round-trip Encrypt/decrypt (P32)", t_roundtrip_p32),
         (".txtunnel export/import (P32 y P17)", t_txtunnel_roundtrip),
+        (".txtunnel campos internos P17 (3 rutas, muestra real)", t_txtunnel_inner_fields),
         ("v2rayng:// sintetico", t_v2rayng),
         ("compare_versions", t_versions),
         ("redact_catalog", t_redact),

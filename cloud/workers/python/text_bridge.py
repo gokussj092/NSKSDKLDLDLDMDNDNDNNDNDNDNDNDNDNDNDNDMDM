@@ -226,6 +226,26 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         # has been supplied yet.
         module = importlib.import_module("decoders.Python.apps.Ways_Tunnel.text_decoder")
         return module.decode_text(value, password=password)
+    if lowered.startswith("vextunnel://"):
+        # Vex Tunnel 0.0.24 (CAT 114): vextunnel://2:|3:|4: codes.
+        # The supplied TEXT_ROUTES serve this scheme first; this block
+        # is the explicit fallback, matching the xveon/nad pattern.
+        # vextunnel://cloud/<code> never reaches the worker: the c3
+        # gateway broker resolves it (network stays out of the
+        # worker). Variant 4 without/with wrong password keeps the
+        # PASSWORD_REQUIRED / AUTH_FAILED contract.
+        module = importlib.import_module("decoders.Python.apps.Vex_Tunnel.vex_tunnel")
+        try:
+            result = module.decode_vextunnel_code(value, password)
+        except module.PasswordRequired:
+            raise
+        except Exception as exc:
+            if password:
+                err = ValueError("AUTH_FAILED")
+                err.code = "AUTH_FAILED"
+                raise err from exc
+            return None
+        return json.dumps(result, ensure_ascii=False, indent=2)
     if lowered.startswith("v2rayng://"):
         # Tx Tunnel v1.10.11.3: explicit dispatch to the v2rayNG link
         # parser (install-config / install-sub, plus the direct
@@ -332,7 +352,7 @@ def main() -> int:
         if password is not None and (not isinstance(password, str) or
                 not 0 < len(password.encode("utf-8")) <= 4096):
             return 2
-        if password is not None and not (text.strip().lower().startswith(("ua://", "v2box://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/")) or
+        if password is not None and not (text.strip().lower().startswith(("ua://", "v2box://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://")) or
                 onef or npv):
             return 2
         output = dispatch(text, password=password)

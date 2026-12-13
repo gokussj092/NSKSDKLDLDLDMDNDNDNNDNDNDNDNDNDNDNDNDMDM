@@ -7,7 +7,8 @@
   "engine": "python",
   "entrypoint": "txtunnel_file_decoder.py",
   "extensions": [
-    "tx"
+    "tx",
+    "txtunnel"
   ],
   "formats": [
     "argon2id-aes256-gcm-eo-doo",
@@ -41,7 +42,16 @@
   },
   "proprietaryTextSchemeIdentified": false,
   "cloudUserProfileSharingIdentified": false,
-  "realFileSampleVerified": false,
+  "realFileSampleVerified": true,
   "syntheticDocumentsVerified": 4,
-  "deployment": "pending"
+  "deployment": "pending",
+  "files": {
+    "entrypoint": "txtunnel_file_decoder.py",
+    "extensions": [
+      "txtunnel",
+      "tx"
+    ],
+    "method": ".txtunnel: Base64 Argon2id+AES-256-GCM envelope (P32 parseConfig route, P17 DO fallback, plain JSON accepted); inner envelope fields (Payload/SNI/V2rayAddress/V2rayConfig/V2rayHost/V2raySNI, P17) decrypted generically with audit 0 on all three routes (CAT 114). .tx keeps the codec.py P17 route with an authenticated txtunnel fallback for P32 profiles.",
+    "notes": "VERIFIED_REAL 2026-12-13: ___Ethiopia__Free_Unlimited_2_hnro.txtunnel (2040 B, 24 fields, 6 inner P17 envelopes) opens complete, audit 0; V2rayConfig is a standard vmess:// link. Suffix txtunnel registered in engine C8 + file-formats; tx stays on file_decoder.py."
+  }
 }

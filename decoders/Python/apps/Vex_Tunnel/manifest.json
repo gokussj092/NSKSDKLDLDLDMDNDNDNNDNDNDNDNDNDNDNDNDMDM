@@ -1,0 +1,52 @@
+{
+  "id": "vex-tunnel",
+  "name": "Vex Tunnel",
+  "package": "codes.juanscript.vextunnel",
+  "versionCode": 24,
+  "versionName": "0.0.24",
+  "engine": "python",
+  "entrypoint": "vex_tunnel.py",
+  "deployment": "pending",
+  "realSampleVerified": true,
+  "textPrefixes": [
+    "vextunnel://"
+  ],
+  "catalog": {
+    "entrypoint": "vex_tunnel.py",
+    "status": "play_integrity_required",
+    "liveVerified": false,
+    "url": "https://www.juanscript.codes/api/catalog?users=92&xray_payload_proxy=1",
+    "method": "Plain JSON response, but requires a Play Integrity session bound to the device (POST /api/integrity/challenge -> integrity_required=true; token exchanged at /api/integrity/verify for a session_token, default 432000 s; session bound to android_id + installation_id).",
+    "notes": "NOT integrated as a catalog card: cannot be downloaded server-to-server without a real Android device attesting (verified live 2026-12-13: 403 device_identity_required without identity, 403 device_identity_mismatch with another device's session). Root-capture catalog: 1 server + 70 prebuilt + 8 xray templates (placeholder [host], no credentials) + 4 third-party sealed (AndroidKeyStore). fetch_catalog() only works with an already-valid session.",
+    "validatedOn": "2026-12-13"
+  },
+  "files": {
+    "entrypoint": "vex_tunnel.py",
+    "extensions": [
+      "vextunnel"
+    ],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "The app has no own file extension (no file intent-filter). .vextunnel is the SP-DECODE carrier (precedent .tut/.stp): it holds a vextunnel:// code text, the cloud wrapper {ok,data} downloaded by the broker, or the bare profile object. decode_profile_bytes() opens all three; variant 4 needs the share password.",
+    "notes": "Carrier only; not an app export format. Real vextunnel://3: codes verified as text (below)."
+  },
+  "texts": {
+    "prefixes": [
+      "vextunnel://"
+    ],
+    "method": "vextunnel://<2|3|4>:<base64url>.<checksum16>; binary int32BE(16)||salt||int32BE(12)||iv||AES-256-GCM(GZIP(JSON)); key PBKDF2-HmacSHA256(password, salt, 120000, 32); passwords: 2 fixed app secret, 3 secret+|device-lock-v3, 4 share password+|payload-password-v4. Checksum = SHA-256(base64url) hex[:16].",
+    "notes": "VERIFIED_REAL 2026-12-13: two real vextunnel://3: codes open complete without Android ID (kind payload v2). Variant 3 is not cryptographically device-bound. Variant 4 synthetic round-trip only (no real sample yet)."
+  },
+  "cloud": {
+    "method": "GET https://www.juanscript.codes/api/transport/load?code=<[A-Za-z0-9]{8}>&access_password=<fixed app secret> + device identity headers, no Play Integrity. Verified live: unknown code -> {ok:false,message:'No saved config'}.",
+    "discriminator": "vextunnel://cloud/<CODIGO8> (bare 8-char code is ambiguous with HTTP Injector Cloud keys; explicit provider 'vex' also accepts the bare code in the unified cloud endpoint). Broker c35 kind vex, fixed host www.juanscript.codes, exact query validation, vex-cloud operator switch."
+  },
+  "icon": {
+    "file": "Vex_Tunnel.png",
+    "sha256": "dd7ccd5af74a294a5f934c378d62a8dd17a676f4125962848cee2e5ee28c1dea",
+    "source": "200x200 extract of the adaptive-icon foreground @drawable/vex_tunnel_logo (1254x1254 original) from the genuine 0.0.24 APK"
+  },
+  "dependencies": [
+    "Python >=3.10; cryptography (AES-256-GCM)"
+  ]
+}

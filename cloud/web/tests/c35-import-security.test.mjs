@@ -10,6 +10,7 @@ import {
   importEhiReference, downloadNur, ehiConfigured, nurConfigured, EHI_ENDPOINT,
   parseTunneltweakReference, isTunneltweakReference, tunneltweakReferenceUrl,
   importTunneltweakReference,
+  parseVexReference, isVexReference, vexReferenceUrl, importVexReference,
 } from "../lib/c35-provider.mjs";
 import { externalImportRequest } from "../lib/c35-gateway.mjs";
 import { classifyWorkerOutcome, safeErrorCode } from "../lib/c6-ops-store.mjs";
@@ -153,6 +154,51 @@ test("Tunneltweak UUID broker accepts only canonical fixed-host references",asyn
     {resolve:async()=>[{address:"8.8.8.8",family:4}],
       request:fakeTransport(302,Buffer.alloc(0),{location:"https://evil.example/secret"})}),
     {code:"REMOTE_PROVIDER_UNAVAILABLE"});
+});
+
+test("Vex Tunnel cloud broker accepts only vextunnel://cloud/<CODE8> fixed-host references",async()=>{
+  const code="AbC123xY";
+  assert.equal(parseVexReference("vextunnel://cloud/"+code),code);
+  assert.equal(parseVexReference(code),code); // bare only via explicit provider
+  assert.equal(isVexReference("vextunnel://cloud/"+code),true);
+  assert.equal(isVexReference(code),false); // bare is ambiguous (EHI keys)
+  assert.equal(isVexReference("vextunnel://3:abc.def"),false);
+  const url=vexReferenceUrl(code);
+  assert.ok(url.startsWith("https://www.juanscript.codes/api/transport/load?code="+code+"&access_password="));
+  assert.equal(approvedUrl(url,"vex").href,url);
+  assert.deepEqual(await pinnedAddresses("www.juanscript.codes",
+    async()=>[{address:"8.8.8.8",family:4}]),["8.8.8.8"]);
+  for(const value of ["vextunnel://cloud/short","vextunnel://cloud/"+code+"/extra",
+    "vextunnel://2:abc.def","https://www.juanscript.codes/api/transport/load?code="+code,
+    "../etc/passwd",code+"?x=1"]){
+    assert.throws(()=>parseVexReference(value),{code:"INVALID_REFERENCE"},value);
+  }
+  for(const bad of [url.replace("https://","http://"),
+    url.replace("access_password=","access_password=wrong"),
+    "https://www.juanscript.codes/api/transport/load?code="+code,
+    "https://www.juanscript.codes.evil.example/api/transport/load?code="+code]){
+    assert.throws(()=>approvedUrl(bad,"vex"),{code:"REMOTE_NETWORK_DENIED"},bad);
+  }
+  let called=0;
+  const bytes=Buffer.from(JSON.stringify({ok:true,data:{remarks:"synthetic"}}));
+  const download=async req=>{
+    called++;
+    assert.equal(req.kind,"vex");
+    assert.equal(req.method,"GET");
+    assert.equal(req.url,url);
+    assert.equal(req.headers["X-App-Package"],"codes.juanscript.vextunnel");
+    return bytes;
+  };
+  assert.deepEqual(await importVexReference("vextunnel://cloud/"+code,{download}),bytes);
+  assert.equal(called,1);
+  await assert.rejects(()=>importVexReference(code,
+    {download:async()=>Buffer.from('{"ok":false,"message":"No saved config"}')}),
+    {code:"REMOTE_CONFIG_UNAVAILABLE"});
+  await assert.rejects(()=>importVexReference(code,
+    {download:async()=>Buffer.from("<html>")}),{code:"REMOTE_RESPONSE_INVALID"});
+  await assert.rejects(()=>downloadApproved({url,kind:"vex",method:"POST",body:"evil"},
+    {resolve:async()=>[{address:"8.8.8.8",family:4}],request:fakeTransport()}),
+    {code:"REMOTE_NETWORK_DENIED"});
 });
 
 test("signed Tunneltweak Cloud UUID downloads once, dispatches a .tut worker, and handoffs protected configs",async()=>{

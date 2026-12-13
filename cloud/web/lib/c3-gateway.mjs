@@ -6,7 +6,7 @@ import { store, reserveSlot, releaseSlot } from "./c3-store.mjs";
 import { createChallenge, issueSession, issueQaSession, requireSession } from "./c3-session.mjs";
 import { jsonReply, unavailable } from "./responses.mjs";
 import { legacyCredentialError } from "./decoder-client-compat.mjs";
-import { ehiConfigured, nurConfigured, importMnrReference, importHttpCustomReference, isHttpCustomReference, isHttpCustomLegacyReference, parseHttpCustomLegacyReference, isExternalImportError } from "./c35-provider.mjs";
+import { ehiConfigured, nurConfigured, importMnrReference, importHttpCustomReference, isHttpCustomReference, isHttpCustomLegacyReference, parseHttpCustomLegacyReference, isExternalImportError, isVexReference, importVexReference } from "./c35-provider.mjs";
 import {providerAllowed} from "./c12-provider-controls.mjs";
 import { maintenanceEnabled, serviceMaintenanceEnabled, recordWorkerResult } from "./c6-ops-store.mjs";
 import {admissionPolicy} from "./c11-play-admission.mjs";
@@ -678,6 +678,16 @@ export async function decodeRequest(request,kind,options={}) {
       telemetry={kind:"file",format:"hc",bytes:data.length};
       outcome=await fetchWorker("file",{format:"hc",dataBase64:data.toString("base64"),
         ...(payload.credentials?{credentials:payload.credentials}:{})},cfg,options);
+    }else if(kind==="text" && isVexReference(payload.text)){
+      if(process.env.CLOUD_SERVER_VPN_ENABLED!=="true" || !await providerAllowed("vex-cloud"))
+        return failure("REMOTE_NOT_CONFIGURED",503);
+      // Vex Tunnel cloud code with its explicit discriminator
+      // vextunnel://cloud/<CODE8> (a bare code is ambiguous with HTTP
+      // Injector Cloud). Fixed-host broker download, then the
+      // isolated .vextunnel carrier worker; no worker egress.
+      const data=await importVexReference(payload.text,options.vendor || {});
+      telemetry={kind:"file",format:"vextunnel",bytes:data.length};
+      outcome=await fetchWorker("file",{format:"vextunnel",dataBase64:data.toString("base64")},cfg,options);
     }else if(kind==="text" && payload.text.trim().startsWith("mnrtunneludp://")){
       if(process.env.CLOUD_SERVER_VPN_ENABLED!=="true" || !await providerAllowed("mnr-tunnel-plus"))
         return failure("REMOTE_NOT_CONFIGURED",503);

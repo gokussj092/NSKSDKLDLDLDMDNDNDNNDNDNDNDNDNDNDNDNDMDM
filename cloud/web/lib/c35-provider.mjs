@@ -18,6 +18,9 @@ export const EHI_ALLOWED_HOST = "www.ehi.tools";
 export const MNR_ALLOWED_HOST = "firebasestorage.googleapis.com";
 export const HEXCUSTOM_ALLOWED_HOST = "firestore.googleapis.com";
 export const TUNNELTWEAK_ALLOWED_HOST = "tunneltweak.com";
+export const VEX_ALLOWED_HOST = "www.juanscript.codes";
+const VEX_CLOUD_PATH = "/api/transport/load";
+const VEX_ACCESS_PASSWORD = "rdxiNA3WXwfRAjdm@092898yue"; // fixed app secret (vex_tunnel.py)
 const TUNNELTWEAK_CLOUD_PATH = "/api/cloudconfig/";
 const TUNNELTWEAK_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const HEXCUSTOM_PROJECT = "hexcustom-d3bc9";
@@ -261,7 +264,66 @@ export async function importTunneltweakReference(reference,options={}) {
     fail("REMOTE_RESPONSE_INVALID");
   return bytes;
 }
+/** Vex Tunnel cloud: 8-char code, no Play Integrity on this endpoint.
+ * A bare code is ambiguous with HTTP Injector Cloud keys, so the
+ * public discriminator is vextunnel://cloud/<CODE8>; the bare code is
+ * accepted only when the unified endpoint carries provider "vex"
+ * (parseVexReference is then called explicitly, never for detection). */
+export function parseVexReference(value) {
+  if(typeof value!=="string" || value.length>64)fail("INVALID_REFERENCE");
+  const match=/^(?:vextunnel:\/\/cloud\/)?([A-Za-z0-9]{8})$/i.exec(value.trim());
+  if(!match)fail("INVALID_REFERENCE");
+  return match[1];
+}
+export function isVexReference(value) {
+  return typeof value==="string" && /^vextunnel:\/\/cloud\/[A-Za-z0-9]{8}$/i.test(value.trim());
+}
+export function vexReferenceUrl(value) {
+  return "https://"+VEX_ALLOWED_HOST+VEX_CLOUD_PATH+"?code="+
+    parseVexReference(value)+"&access_password="+
+    encodeURIComponent(VEX_ACCESS_PASSWORD);
+}
+export async function importVexReference(reference,options={}) {
+  const url=vexReferenceUrl(reference);
+  const bytes=await (options.download||downloadApproved)({
+    url,kind:"vex",method:"GET",maxBytes:MAX_REMOTE_BYTES,
+    headers:{"Accept":"application/json","User-Agent":"VexTunnel/0.0.24",
+      "X-App-Package":"codes.juanscript.vextunnel",
+      "X-App-Version-Code":"24","X-App-Version-Name":"0.0.24",
+      "X-App-Variant":"denjie",
+      "X-Report-Device-Id":randomUUID().replaceAll("-",""),
+      "X-Report-Installation-Id":randomUUID()},
+  },options);
+  if(!Buffer.isBuffer(bytes) || !bytes.length || bytes.length>MAX_REMOTE_BYTES)
+    fail("REMOTE_RESPONSE_INVALID");
+  // Validate the fixed-source response shape before handing the clear
+  // profile to the worker: {ok:true,data:{...}} or the honest
+  // {ok:false,message:"No saved config"} for an unknown code.
+  let obj;
+  try{obj=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));}
+  catch{fail("REMOTE_RESPONSE_INVALID");}
+  if(!obj || typeof obj!=="object" || Array.isArray(obj) || typeof obj.ok!=="boolean")
+    fail("REMOTE_RESPONSE_INVALID");
+  if(!obj.ok)fail("REMOTE_CONFIG_UNAVAILABLE");
+  if(!obj.data || typeof obj.data!=="object" || Array.isArray(obj.data) ||
+     !Object.keys(obj.data).length)
+    fail("REMOTE_RESPONSE_INVALID");
+  return bytes;
+}
+
 export function approvedUrl(address, kind, env=process.env) {
+  if(kind==="vex") {
+    // Exact fixed-host URL only: /api/transport/load with exactly
+    // ?code=<8 alnum>&access_password=<fixed app secret>.
+    let result;
+    try{
+      const match=/^https:\/\/www\.juanscript\.codes\/api\/transport\/load\?code=([A-Za-z0-9]{8})&access_password=rdxiNA3WXwfRAjdm%40092898yue$/.exec(address);
+      if(!match)fail("REMOTE_NETWORK_DENIED");
+      result=vexReferenceUrl(match[1]);
+    }catch{fail("REMOTE_NETWORK_DENIED");}
+    if(result!==address)fail("REMOTE_NETWORK_DENIED");
+    return new URL(result);
+  }
   if(kind==="tunneltweak") {
     let parsed;
     try{parsed=new URL(address);}catch{fail("REMOTE_NETWORK_DENIED");}
@@ -329,7 +391,7 @@ export function publicIpv4(address) {
 export async function pinnedAddresses(host, resolver = dns.lookup) {
   // The only legal hosts come from approvedUrl; never accept raw user host.
   if (![EHI_ALLOWED_HOST, NUR_ALLOWED_HOST, MNR_ALLOWED_HOST, HEXCUSTOM_ALLOWED_HOST,
-    TUNNELTWEAK_ALLOWED_HOST, HC_HOST, HC_SHORT_HOST].includes(host)) fail("REMOTE_NETWORK_DENIED");
+    TUNNELTWEAK_ALLOWED_HOST, VEX_ALLOWED_HOST, HC_HOST, HC_SHORT_HOST].includes(host)) fail("REMOTE_NETWORK_DENIED");
   let answers;
   try { answers = await resolver(host, {all:true, family:4, verbatim:true}); }
   catch { fail("REMOTE_NETWORK_DENIED"); }
@@ -349,7 +411,7 @@ export async function downloadApproved({url,kind,method="GET",body,headers={},ma
   const initial=approvedUrl(url,kind,env);
   const upperLimit=kind==="nur" ? MAX_NUR_BYTES : MAX_REMOTE_BYTES;
   if (!Number.isSafeInteger(maxBytes) || maxBytes<1 || maxBytes>upperLimit ||
-      (!["GET","POST"].includes(method) || ["hc","hexcustom","tunneltweak"].includes(kind) && (method!=="GET" || body!==undefined)))
+      (!["GET","POST"].includes(method) || ["hc","hexcustom","tunneltweak","vex"].includes(kind) && (method!=="GET" || body!==undefined)))
     fail("REMOTE_NETWORK_DENIED");
 
   const timeout=kind==="nur" ? NUR_TIMEOUT_MS : CONNECT_TIMEOUT_MS;
@@ -440,7 +502,7 @@ export async function downloadApproved({url,kind,method="GET",body,headers={},ma
             }
             if(kind==="hexcustom" && status===403)
               return reject("REMOTE_FORBIDDEN");
-            if(["ehi","mnr","hc","hexcustom","tunneltweak"].includes(kind) && [404,410].includes(status))
+            if(["ehi","mnr","hc","hexcustom","tunneltweak","vex"].includes(kind) && [404,410].includes(status))
               return reject("REMOTE_CONFIG_UNAVAILABLE");
             return reject("REMOTE_PROVIDER_UNAVAILABLE","HTTP_"+String(status));
           }

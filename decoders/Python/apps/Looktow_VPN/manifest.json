@@ -1,0 +1,40 @@
+{
+  "id": "looktow-vpn",
+  "name": "Looktow VPN",
+  "package": "com.vpn.looktow",
+  "versionCode": 9,
+  "versionName": "1.0.9",
+  "engine": "python",
+  "entrypoint": "looktow.py",
+  "deployment": "pending",
+  "realSampleVerified": true,
+  "textPrefixes": [],
+  "catalog": {
+    "entrypoint": "looktow.py",
+    "status": "live_verified",
+    "liveVerified": true,
+    "liveConfigVersion": "339",
+    "liveServers": 11,
+    "liveNetworks": 17,
+    "url": "https://ball-vpnproxy.online/Looktow/update.php",
+    "method": "POST form params of the app (array telemetry JSON, AndroidID, Sdkversion, integrityApi=655442442128, userAgent, versionCode=9, versionFile, packageName, CheckSign, isUpdate=true). Response {config: base64, isUpdate, PlayIntegrity}; config = AES-256-CBC/PKCS7, zero IV, key SHA-256(CheckSign), CheckSign = SHA-1 of the Play signing certificate in hex with ':' after every byte pair. GET without params returns a different config that does not decrypt with ':'; the broker must POST. Play Integrity only if the server asks (current response PlayIntegrity=false). Server sometimes truncates the chunked body: retry transient failures.",
+    "notes": "Live catalog ConfigVersion 339 (11 servers, 17 networks, 0 sealed; Base64 audit clean) fetched and decrypted live 2026-12-13 from the genuine Play build (cert SHA-256 fcb5d628...6517). Result JSON excludes the App update link and any download-API/ad-ID keys via catalog_output().",
+    "validatedOn": "2026-12-13"
+  },
+  "files": {
+    "supported": false,
+    "extensions": [],
+    "notes": "No file format: no import/export in the manifest."
+  },
+  "texts": {
+    "note": "No own text scheme and no cloud code: live catalog only."
+  },
+  "icon": {
+    "file": "Looktow_VPN.png",
+    "sha256": "31dbaf23458f905dfc54af9b206f0602d81897a156ffdcf6f59690ec232a7c19",
+    "source": "512x512 PNG from the genuine Looktow VPN 1.0.9 XAPK"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES included in the script)"
+  ]
+}

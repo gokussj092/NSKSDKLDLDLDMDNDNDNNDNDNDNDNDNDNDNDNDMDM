@@ -2286,6 +2286,53 @@
       "sourceIcon": "HANA_PRO_VPN.png",
       "icon": "hana-pro-vpn.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "looktow-vpn",
+      "appDir": "Looktow_VPN",
+      "name": "Looktow VPN",
+      "package": "com.vpn.looktow",
+      "versionCode": 9,
+      "versionName": "1.0.9",
+      "catalogModule": "looktow.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": null,
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://ball-vpnproxy.online/Looktow/update.php",
+          "agent": "Dalvik/2.1.0 (Linux; U; Android 15; 2409BRN2CL Build/AP3A.240905.015.A2)",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "array=%7B%22limitTime%22%3A+0%2C+%22Bonus%22%3A+0%2C+%22date%22%3A+%22date%22%2C+%22time%22%3A+0%2C+%22install%22%3A+%22com.android.vending%22%2C+%22size%22%3A+16034184%2C+%22sizecls%22%3A+7588996%2C+%22md5cls%22%3A+%227a1dba9cce6c6abeec32fa535d9c174d%22%7D&AndroidID=a1b2c3d4e5f60718&Sdkversion=35&integrityApi=655442442128&userAgent=Dalvik%2F2.1.0+%28Linux%3B+U%3B+Android+15%3B+2409BRN2CL+Build%2FAP3A.240905.015.A2%29&versionCode=9&versionFile=0&packageName=com.vpn.looktow&CheckSign=bf%3A23%3A10%3Ab5%3A5c%3A5b%3A21%3A76%3A9d%3Ace%3A1b%3Ab0%3A4f%3Ab3%3A34%3A80%3A63%3A4b%3A06%3A48&isUpdate=true"
+        }
+      ],
+      "sourceIcon": "Looktow_VPN.png",
+      "icon": "looktow-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "vex-tunnel",
+      "appDir": "Vex_Tunnel",
+      "name": "Vex Tunnel",
+      "package": "codes.juanscript.vextunnel",
+      "versionCode": 24,
+      "versionName": "0.0.24",
+      "catalogModule": "vex_tunnel.py",
+      "extensions": [
+        "vextunnel"
+      ],
+      "textPrefixes": [
+        "vextunnel://"
+      ],
+      "fileModule": "vex_tunnel.py",
+      "requests": [],
+      "sourceIcon": "Vex_Tunnel.png",
+      "icon": "vex-tunnel.png",
+      "catalogState": "PLAY_INTEGRITY_REQUIRED"
     }
   ]
 }

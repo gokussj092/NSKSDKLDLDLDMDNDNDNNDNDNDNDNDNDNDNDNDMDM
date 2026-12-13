@@ -63,7 +63,17 @@ un cloud de perfiles por token. La base V2Ray contiene VMess, VLESS,
 Shadowsocks y Trojan; no se inventan rutas propietarias a partir de esos nombres.
 El CLI puede leer el contenido cifrado desde stdin.
 
-**Pendiente una exportación `.tx` real.** Los catálogos son reales; los perfiles
+**`.txtunnel` real verificado (CAT 114, 2026-12-13):** muestra
+`___Ethiopia__Free_Unlimited_2_hnro.txtunnel` (2,040 B): exterior P32,
+6 campos internos P17 (Payload, SNI, V2rayAddress, V2rayConfig,
+V2rayHost, V2raySNI) que la ruta de archivo dejaba cifrados;
+`import_txtunnel_content` ahora descifra los campos internos y audita
+(0 sellados) en las tres rutas (P32, P17, JSON plano), con pasadas
+hasta auditoría 0 y fallo cerrado. El sufijo `txtunnel` está
+registrado en el motor C8 (`txtunnel_file_decoder.py`) y en
+file-formats; el manifest registra `tx` y `txtunnel`. La ruta `.tx`
+(`codec.py`, solo P17) cae al importador autenticado para perfiles
+P32 renombrados. **Pendiente una exportación `.tx` real.** Los catálogos son reales; los perfiles
 de prueba son sintéticos, generados con una implementación independiente. No
 se certifica una importación en teléfono. Herramientas y referencias guardadas
 en `scripts/apk_analysis/` y `tests/golden/`; ver ANALYSIS, TESTING y RESTORE.

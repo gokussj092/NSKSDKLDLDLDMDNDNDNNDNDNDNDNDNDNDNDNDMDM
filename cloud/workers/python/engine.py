@@ -288,6 +288,14 @@ _C8_FILE_ENGINES = {
     # the entry below keeps the C0/C8 inventory test (file-formats vs
     # _C8_FILE_ENGINES) consistent.
     "hana": ("decoders/Python/apps/HANA_PRO_VPN/hana_pro.py", "HANA PRO VPN 5.0"),
+    # CAT 114 (2026-12-13): Vex Tunnel 0.0.24. The app has no own file
+    # extension; "vextunnel" is the SP-DECODE carrier for a saved
+    # vextunnel:// code and for the cloud profile the c35 broker
+    # downloads (precedent .tut/.stp). The supplied FILE_ROUTES
+    # override this entry in load_runtime_file_engines(); the entry
+    # below keeps the C0/C8 inventory test consistent. No catalog
+    # card: the live catalog requires Play Integrity.
+    "vextunnel": ("decoders/Python/apps/Vex_Tunnel/vex_tunnel.py", "Vex Tunnel 0.0.24"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -732,7 +740,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
@@ -999,7 +1007,7 @@ def decode_text(text: str, *, timeout: int = TIMEOUT_SECONDS, credentials: dict 
         raise DecodeFailure("INVALID_REQUEST")
     if credentials is not None:
         if (not isinstance(credentials, dict) or set(credentials) != {"password"} or
-                not (text.strip().lower().startswith(("ua://", "v2box://", "1ftunnel://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/")) or text.strip().startswith(
+                not (text.strip().lower().startswith(("ua://", "v2box://", "1ftunnel://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://")) or text.strip().startswith(
                     ("1FTnl.", "1FT1.", "1FTlb.", "1ftunnel://1FTnl/", "1ftunnel://1FT1/")) or
                     any(text.strip().lower().startswith(prefix) and
                         len(text.strip()) > len(prefix) for prefix in

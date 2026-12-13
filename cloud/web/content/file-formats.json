@@ -191,6 +191,16 @@
    "credentialFields": []
   },
   {
+   "suffix": "vextunnel",
+   "name": "Vex Tunnel 0.0.24",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
    "suffix": "apnalite",
    "name": "XOR VPN family",
    "kind": "file",

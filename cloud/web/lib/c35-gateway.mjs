@@ -18,6 +18,7 @@ import {
   isHttpCustomReference, parseHexCustomReference, importHexCustomReference,
   hexCustomConfigured, isHexCustomReference, isMnrReference,
   isTunneltweakReference, parseTunneltweakReference, importTunneltweakReference,
+  isVexReference, parseVexReference, importVexReference,
 } from "./c35-provider.mjs";
 const ownKeys=(value,expected)=> value && typeof value==="object" && !Array.isArray(value)
   && Object.keys(value).length===expected.length && expected.every(key=>Object.hasOwn(value,key));
@@ -62,25 +63,26 @@ export async function externalImportRequest(request,kind,opts={}) {
       // another app adds UUID imports, require explicit provider selection.
       // The original MNR/EHI/HC/Hex Custom reference routes stay unchanged.
       const detected=isHexCustomReference(body.reference)?"hexcustom"
+        :isVexReference(body.reference)?"vex"
         :isMnrReference(body.reference)?"mnr"
         :isHttpCustomReference(body.reference)?"hc"
         :isTunneltweakReference(body.reference)?"tunneltweak"
         :(()=>{try{parseEhiReference(body.reference);return "ehi";}catch{return null;}})();
-      if(hasProvider && !["ehi","hc","hexcustom","mnr","tunneltweak"].includes(body.provider))
+      if(hasProvider && !["ehi","hc","hexcustom","mnr","tunneltweak","vex"].includes(body.provider))
         return failure("INVALID_REQUEST",400);
       kind=detected||(hasProvider?body.provider:"ehi");
       delete body.provider;
       if(kind==="ehi"&&!ehiConfigured())return failure("REMOTE_NOT_CONFIGURED",503);
       if(kind==="hexcustom"&&!hexCustomConfigured())return failure("REMOTE_NOT_CONFIGURED",503);
-      if(kind==="tunneltweak"&&process.env.CLOUD_SERVER_VPN_ENABLED!=="true")
+      if((kind==="tunneltweak"||kind==="vex")&&process.env.CLOUD_SERVER_VPN_ENABLED!=="true")
         return failure("REMOTE_NOT_CONFIGURED",503);
       if(await serviceMaintenanceEnabled(redis,
-        kind==="hc"||kind==="hexcustom"||kind==="tunneltweak"?"files":kind==="mnr"?"serverVpn":"httpInjector"))
+        kind==="hc"||kind==="hexcustom"||kind==="tunneltweak"||kind==="vex"?"files":kind==="mnr"?"serverVpn":"httpInjector"))
         return failure("SERVICE_MAINTENANCE",503);
-      if(!await providerAllowed(kind==="hc"?"hc-cloud":kind==="hexcustom"?"hexcustom-cloud":kind==="mnr"?"mnr-tunnel-plus":kind==="tunneltweak"?"tunneltweak":"ehi-cloud"))
+      if(!await providerAllowed(kind==="hc"?"hc-cloud":kind==="hexcustom"?"hexcustom-cloud":kind==="mnr"?"mnr-tunnel-plus":kind==="tunneltweak"?"tunneltweak":kind==="vex"?"vex-cloud":"ehi-cloud"))
         return failure("REMOTE_NOT_CONFIGURED",503);
     }
-    if(kind==="ehi" || kind==="mnr" || kind==="hc" || kind==="hexcustom" || kind==="tunneltweak") {
+    if(kind==="ehi" || kind==="mnr" || kind==="hc" || kind==="hexcustom" || kind==="tunneltweak" || kind==="vex") {
       const combined=(kind==="hc"||kind==="hexcustom")&&body?.decode===true;
       if(!ownKeys(body,combined?["reference","consent","decode"]:["reference","consent"])||body.consent!==true)
         return failure("USER_CONSENT_REQUIRED",400);
@@ -88,6 +90,7 @@ export async function externalImportRequest(request,kind,opts={}) {
       else if(kind==="mnr")parseMnrReference(body.reference);
       else if(kind==="hexcustom")parseHexCustomReference(body.reference);
       else if(kind==="tunneltweak")parseTunneltweakReference(body.reference);
+      else if(kind==="vex")parseVexReference(body.reference);
       else parseEhiReference(body.reference);
     }else if(kind==="nur") {
       if(!ownKeys(body,["consent"])||body.consent!==true)
@@ -184,6 +187,25 @@ export async function externalImportRequest(request,kind,opts={}) {
         return await withDecodeStreak(result,claims,streakToken,{...opts,tester:testerFields});
       }finally{bytes.fill(0);}
     }
+    if(kind==="vex") {
+      // One fixed-host download (no Play Integrity on this endpoint),
+      // then the isolated .vextunnel carrier worker. The bare code is
+      // only accepted with explicit provider "vex"; the public form
+      // is vextunnel://cloud/<CODE8> (see c35-provider).
+      const bytes=Buffer.from(await importVexReference(body.reference,vendor));
+      try {
+        const result=await fetchWorker("file",{format:"vextunnel",
+          dataBase64:bytes.toString("base64")},settings(),opts);
+        let errorCode="";
+        if(!result.ok){try{errorCode=(await result.clone().json()).error?.code||"";}catch{}}
+        try{await recordWorkerResult(redis,result.ok?"success":"failed",{
+          kind:"file",format:"vextunnel",bytes:bytes.length,errorCode,
+          latencyMs:performance.now()-started,
+          appVersion:request.headers.get("x-spdecode-app-version"),
+        });}catch{}
+        return await withDecodeStreak(result,claims,streakToken,{...opts,tester:testerFields});
+      }finally{bytes.fill(0);}
+    }
     if(kind==="mnr"){
       const bytes=await importMnrReference(body.reference,vendor);
       const result=await fetchWorker("file",{format:"stp",dataBase64:bytes.toString("base64")},settings(),opts);
@@ -211,7 +233,7 @@ export async function externalImportRequest(request,kind,opts={}) {
     // Count provider/download failures after authorization, without storing URLs.
     if(redis && lease){
       try{await recordWorkerResult(redis,"failed",{
-        kind:kind==="nur"?"catalog":["mnr","hc","hexcustom","tunneltweak"].includes(kind)?"file":"ehi",format:kind==="hc"?"hc":kind==="mnr"?"stp":kind==="hexcustom"?"hexcm":kind==="tunneltweak"?"tut":undefined,bytes:0,
+        kind:kind==="nur"?"catalog":["mnr","hc","hexcustom","tunneltweak","vex"].includes(kind)?"file":"ehi",format:kind==="hc"?"hc":kind==="mnr"?"stp":kind==="hexcustom"?"hexcm":kind==="tunneltweak"?"tut":kind==="vex"?"vextunnel":undefined,bytes:0,
         errorCode:typeof error?.code==="string"?error.code:"SERVICE_UNAVAILABLE",
         latencyMs:started===null?null:performance.now()-started,
         appVersion:request.headers.get("x-spdecode-app-version"),

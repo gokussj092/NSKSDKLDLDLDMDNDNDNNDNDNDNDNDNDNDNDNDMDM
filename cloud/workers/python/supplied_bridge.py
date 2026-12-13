@@ -261,6 +261,16 @@ def decode_one(item, raw):
         # the result JSON carries only decrypted catalog data.
         doc, _stats = module.decode_catalog(raw)
         return document(module.catalog_output(doc))
+    if app == "Looktow_VPN":
+        # Looktow VPN 1.0.9 (CAT 114): broker POSTs the app params to
+        # update.php; decode_catalog() opens the AES-256-CBC config
+        # envelope offline and catalog_output() drops the App update
+        # link / any download APIs, so the result JSON carries only
+        # decrypted catalog data (11 servers, 17 networks, 0 sealed).
+        try:
+            return document(module.catalog_output(module.decode_catalog(raw)))
+        except Exception as exc:
+            raise IntegrationError("DECODE_FAILED") from exc
     if app == "Click_Tunnel":
         # decode() devuelve el documento CON DefUpdateURL/updater;
         # solo main() las quita. Sin esta rama el resultado llevaria
@@ -314,6 +324,11 @@ def decode_one(item, raw):
 
 def catalog(provider, payload):
     item = BY_ID[provider]
+    if not item["requests"]:
+        # FILE_ONLY / text-only supplied entries (e.g. sn-vpn,
+        # vex-tunnel) have no catalog to decode: fail with the
+        # contract error instead of AttributeError on module.decode.
+        raise IntegrationError("UNSUPPORTED_FORMAT")
     # Multi-source catalogs preserve every source; never silently return one.
     if len(item["requests"]) > 1:
         bundle = json.loads(payload)
@@ -516,6 +531,21 @@ def file_decode(provider, raw, credentials=None):
         # de-obfuscates NOOB_ UUIDs. Verified against a real exported
         # .hana (35 fields, 0 sealed).
         return document(module.decode_hana(raw))
+    if app == "Vex_Tunnel":
+        # Vex Tunnel 0.0.24 (CAT 114): vextunnel:// text (variants
+        # 2/3 fixed secret, 4 share password) and the .vextunnel
+        # carrier (saved code, cloud wrapper {ok,data} from the c35
+        # broker, or bare profile). Variant 3 verified against real
+        # codes; it is not device-bound. No live catalog (Play
+        # Integrity), so this branch is text/file only.
+        password = (credentials or {}).get("password")
+        try:
+            return document(module.decode_profile_bytes(raw, password))
+        except module.PasswordRequired as exc:
+            raise IntegrationError("PASSWORD_REQUIRED") from exc
+        except Exception as exc:
+            raise IntegrationError(
+                "AUTH_FAILED" if password else "DECODE_FAILED") from exc
     if app == "MehafVPN":
         # .mehaf holds a standard v2ray config (a vless:// link or a
         # plain JSON), NOT a proprietary-encrypted format. Parse the
