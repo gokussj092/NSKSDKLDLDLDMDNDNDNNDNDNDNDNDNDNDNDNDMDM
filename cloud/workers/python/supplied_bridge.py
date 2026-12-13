@@ -254,6 +254,13 @@ def decode_one(item, raw):
         # too), so it is NOT attached as decryptionStatus.
         doc, _stats = module.decode_catalog(raw)
         return document(doc)
+    if app == "HANA_PRO_VPN":
+        # HANA PRO VPN 5.0 (CAT 113): hana_pro.py decode_catalog()
+        # returns (doc, stats) like AR PRO; catalog_output() drops the
+        # download APIs (DefUpdateURL/updater/cardLink) and ad IDs, so
+        # the result JSON carries only decrypted catalog data.
+        doc, _stats = module.decode_catalog(raw)
+        return document(module.catalog_output(doc))
     if app == "Click_Tunnel":
         # decode() devuelve el documento CON DefUpdateURL/updater;
         # solo main() las quita. Sin esta rama el resultado llevaria
@@ -502,6 +509,13 @@ def file_decode(provider, raw, credentials=None):
         # files; the engine's _C8_GENERIC_FALLBACK then retries the
         # frozen C0 AR_PRO_VPN_archivos.py engine for those.
         return document(module.decode_ar(raw))
+    if app == "HANA_PRO_VPN":
+        # .hana files: Base64(IV + AES-256-CBC mode 1 of
+        # "HANA PRO VPN" + profile JSON); decode_hana also decrypts
+        # inner mode-0 fields (Payload in the real sample) and
+        # de-obfuscates NOOB_ UUIDs. Verified against a real exported
+        # .hana (35 fields, 0 sealed).
+        return document(module.decode_hana(raw))
     if app == "MehafVPN":
         # .mehaf holds a standard v2ray config (a vless:// link or a
         # plain JSON), NOT a proprietary-encrypted format. Parse the

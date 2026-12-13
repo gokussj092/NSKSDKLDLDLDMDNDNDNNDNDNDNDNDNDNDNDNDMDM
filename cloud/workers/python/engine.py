@@ -281,6 +281,13 @@ _C8_FILE_ENGINES = {
     # sealed by exporter password, synthetic round-trip verified).
     "rr": ("decoders/Python/apps/Amber_Custom/amber_custom_archivos.py", "AMBER CUSTOM 1.2.7"),
     "hdt": ("decoders/Python/apps/HERODNSTT/herodnstt_archivos.py", "HERODNSTT 7.95"),
+    # CAT 113 (2026-12-12): HANA PRO VPN 5.0 .hana files (NoobDev
+    # family, same crypto as AR PRO VPN 2.0; real .hana verified,
+    # 35 fields, inner mode-0 Payload decrypted). The supplied
+    # FILE_ROUTES override this entry in load_runtime_file_engines();
+    # the entry below keeps the C0/C8 inventory test (file-formats vs
+    # _C8_FILE_ENGINES) consistent.
+    "hana": ("decoders/Python/apps/HANA_PRO_VPN/hana_pro.py", "HANA PRO VPN 5.0"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:

@@ -859,6 +859,14 @@
    "credentialFields": []
   },
   {
+   "suffix": "hana",
+   "name": "HANA PRO VPN 5.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
    "suffix": "izph",
    "name": "IZPH VPN Pro",
    "kind": "file",

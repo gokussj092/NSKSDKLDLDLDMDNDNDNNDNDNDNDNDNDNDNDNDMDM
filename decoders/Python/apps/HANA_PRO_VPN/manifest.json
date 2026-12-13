@@ -1,0 +1,45 @@
+{
+  "id": "hana-pro-vpn",
+  "name": "HANA PRO VPN",
+  "package": "noob.hanapro.vpntunnel",
+  "versionCode": 5,
+  "versionName": "5.0",
+  "engine": "python",
+  "entrypoint": "hana_pro.py",
+  "deployment": "pending",
+  "realSampleVerified": true,
+  "textPrefixes": [],
+  "catalog": {
+    "entrypoint": "hana_pro.py",
+    "status": "live_verified",
+    "liveVerified": true,
+    "liveVersion": "7.6.3",
+    "liveServers": 34,
+    "liveTweaks": 426,
+    "url": "https://arprovpn.win/api/app?json=a35a4dd8838fc4c6dd16",
+    "method": "Plain GET (HttpURLConnection, no custom headers, no auth; broker sends the Dalvik User-Agent, verified the endpoint returns the same body for several UAs). Body: one-line Base64 -> NoobCrypt mode 5 AES-256-XTS (64-byte key, tweak = first 16 bytes, CTS) -> JSON; server/top-level fields mode 0 AES-256-GCM, tweak fields mode 1 AES-256-CBC/PKCS7. KEY32/KEY64 and modes 0-5 identical to AR PRO VPN 2.0 (same NoobDev family, libovpn3.so).",
+    "notes": "Live catalog v7.6.3 (34 servers, 426 tweaks, 0 sealed; 406 GCM + 1860 CBC fields decrypted) fetched and decrypted live 2026-12-12/13, re-fetched 2026-12-12 for staging (same Version and counts). Root capture cross-check: 397/397 servers.db fields decrypt and match the live catalog exactly. jezvpn.xyz (previous family domain, still in the catalog DefUpdateURL) no longer serves the catalog (302 to a video); the real URL is hardcoded in the APK (arprovpn.win). Result JSON excludes download APIs (DefUpdateURL, updater, cardLink) and ad IDs via catalog_output().",
+    "validatedOn": "2026-12-12"
+  },
+  "files": {
+    "entrypoint": "hana_pro.py",
+    "extensions": [
+      "hana"
+    ],
+    "supported": true,
+    "realFileSampleVerified": true,
+    "method": ".hana: Base64(IV 16 B + AES-256-CBC NoobCrypt mode 1 of UTF-8('HANA PRO VPN' + profile JSON), KEY32). Inner string values may be mode-0-encrypted (verified: Payload in the real sample); decode_hana recursively tries mode 0 then mode 1 and de-obfuscates NOOB_ UUIDs, keeping plaintext values as-is. Standard library only.",
+    "notes": "VERIFIED_REAL 2026-12-12 against a real exported sample (v2ray_Activated_0_xowx.hana, 960 B, SHA-256 25e4a6f98975fbd54a294d0308718ae7e8a6d4ebea22f09d4b494aa03082520a): opens complete, 35 fields, 0 sealed, Payload decrypted from its inner mode-0 envelope. No .sks."
+  },
+  "texts": {
+    "note": "hana:// verified against a real link 2026-12-12: mode 3 opens to the 16-hex cloud file name only; the config itself lives on the vendor cloud (uploaded via NoobCrypt.c/pythoncloud) and the native download (NoobCrypt.d, endpoint obfuscated in libovpn3.so) is not reproduced, so the link cannot be fully decoded offline. NOT registered as a text prefix. Standard vmess/vless/ss/trojan/wireguard links are already covered by SP-DECODE generics."
+  },
+  "icon": {
+    "file": "HANA_PRO_VPN.png",
+    "sha256": "a0274ae3a8cb59ea5dce0abb1846355b30f1de2c4289725b5efa308278ce31b2",
+    "source": "mipmap-xxxhdpi/ic_launcher.png extracted from the real HANA PRO VPN 5.0 APK (192x192, 39,939 B); byte-identical to the FNF VPN Pro icon (same NoobDev JEZ PROXY template), verified by extracting from the Hana APK itself"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES included in the script)"
+  ]
+}

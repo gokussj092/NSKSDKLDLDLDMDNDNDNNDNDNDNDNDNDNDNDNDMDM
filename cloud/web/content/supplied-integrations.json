@@ -2260,6 +2260,32 @@
       "sourceIcon": "FNF_VPN_Pro.png",
       "icon": "fnf-vpn-pro.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "hana-pro-vpn",
+      "appDir": "HANA_PRO_VPN",
+      "name": "HANA PRO VPN",
+      "package": "noob.hanapro.vpntunnel",
+      "versionCode": 5,
+      "versionName": "5.0",
+      "catalogModule": "hana_pro.py",
+      "extensions": [
+        "hana"
+      ],
+      "textPrefixes": [],
+      "fileModule": "hana_pro.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://arprovpn.win/api/app?json=a35a4dd8838fc4c6dd16",
+          "agent": "Dalvik/2.1.0",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "HANA_PRO_VPN.png",
+      "icon": "hana-pro-vpn.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }
