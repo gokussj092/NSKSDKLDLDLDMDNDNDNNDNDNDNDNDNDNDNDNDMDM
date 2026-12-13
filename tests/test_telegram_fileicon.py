@@ -119,7 +119,9 @@ class FileiconCaptionTests(_RuntimePatchedCase):
             "✦ 569.6 KB · JSON\n"
             "✦ 25 Nov 2026\n"
             "══════════════════\n"
-            "✦ Decode by @GhostDeve"
+            "✦ Decode by @GhostDeve\n"
+            '✦ <a href="https://play.google.com/store/apps/details?id=com.ghostdeveloper.spdecode">'
+            "SP-DECODE</a> DECODE FILES VPN AND CATALOG"
         ))
 
     def test_caption_date_uses_tijuana_time_not_utc(self):
@@ -163,7 +165,7 @@ class FileiconCaptionTests(_RuntimePatchedCase):
         self.assertLessEqual(len(caption), 1024)
         self.assertIn("…</b>", caption)
         self.assertTrue(caption.startswith("═" * 18 + "\n<b>📄 "))
-        self.assertTrue(caption.endswith("✦ Decode by @GhostDeve"))
+        self.assertTrue(caption.endswith("DECODE FILES VPN AND CATALOG"))
 
     def test_long_escapable_filename_still_fits(self):
         caption = self.fileicon.build_fileicon_caption("&" * 900 + ".json", 10, FILEICON_DATE)
@@ -277,7 +279,9 @@ class FileiconFlowTests(_RuntimePatchedCase):
             "✦ 569.6 KB · JSON\n"
             "✦ 25 Nov 2026\n"
             "══════════════════\n"
-            "✦ Decode by @GhostDeve"
+            "✦ Decode by @GhostDeve\n"
+            '✦ <a href="https://play.google.com/store/apps/details?id=com.ghostdeveloper.spdecode">'
+            "SP-DECODE</a> DECODE FILES VPN AND CATALOG"
         ))
         thumbnail = sent["thumbnail"]
         self.assertEqual(thumbnail.name, "thumbnail.jpg")
@@ -441,7 +445,9 @@ class FileiconFlowTests(_RuntimePatchedCase):
             "✦ 5 MB · APK\n"
             "✦ 25 Nov 2026\n"
             "══════════════════\n"
-            "✦ Decode by @GhostDeve"
+            "✦ Decode by @GhostDeve\n"
+            '✦ <a href="https://play.google.com/store/apps/details?id=com.ghostdeveloper.spdecode">'
+            "SP-DECODE</a> DECODE FILES VPN AND CATALOG"
         ))
         thumbnail = sent["thumbnail"]
         self.assertEqual(thumbnail.name, "thumbnail.jpg")
@@ -504,7 +510,9 @@ class FileiconFlowTests(_RuntimePatchedCase):
             "✦ 5 MB · APK\n"
             "✦ 25 Nov 2026\n"
             "══════════════════\n"
-            "✦ Decode by @GhostDeve"
+            "✦ Decode by @GhostDeve\n"
+            '✦ <a href="https://play.google.com/store/apps/details?id=com.ghostdeveloper.spdecode">'
+            "SP-DECODE</a> DECODE FILES VPN AND CATALOG"
         ))
         self.assertFalse(self.fileicon._pending)
 

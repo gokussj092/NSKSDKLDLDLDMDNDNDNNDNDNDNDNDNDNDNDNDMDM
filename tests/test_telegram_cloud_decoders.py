@@ -460,6 +460,12 @@ class TelegramHandlersTests(unittest.TestCase):
         sent = self.bot.send_document.call_args.kwargs
         self.assertEqual((sent["chat_id"], sent["message_thread_id"], sent["reply_to_message_id"]), (-40, 50, 1))
         self.assertIn("Partial result", sent["caption"])
+        self.assertEqual(sent["parse_mode"], "Markdown")
+        self.assertIn(r"Sent by: @test\_sender", sent["caption"])
+        self.assertTrue(sent["caption"].endswith(
+            "[SP-DECODE](https://play.google.com/store/apps/details?id=com.ghostdeveloper.spdecode)"
+            " DECODE FILES VPN AND CATALOG"
+        ))
         self.assertEqual(
             [(button.text, button.url) for row in sent["reply_markup"].keyboard for button in row],
             [

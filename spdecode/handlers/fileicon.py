@@ -20,7 +20,7 @@ from PIL import Image, ImageOps
 
 from spdecode.access import require_authorized
 from spdecode.runtime import bot, settings
-from spdecode.utils import clean_filename, thread_options
+from spdecode.utils import APP_PROMO_HTML, clean_filename, thread_options
 
 logger = logging.getLogger("sp-decode")
 
@@ -83,7 +83,8 @@ def build_fileicon_caption(filename: str, size_bytes: int, timestamp: int | None
     head = f"{_DIVIDER}\n<b>📄 "
     tail = (
         f"</b>\n✦ {_human_size(size_bytes)} · {_extension(name)}\n"
-        f"✦ {_format_date(timestamp)}\n{_DIVIDER}\n✦ Decode by @GhostDeve"
+        f"✦ {_format_date(timestamp)}\n{_DIVIDER}\n✦ Decode by @GhostDeve\n"
+        f"✦ {APP_PROMO_HTML}"
     )
     escaped = html.escape(name)
     if len(head) + len(escaped) + len(tail) <= _CAPTION_MAX:

@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 from telebot.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from spdecode.format_names import public_result_data
-from spdecode.utils import split_copy_suffix, thread_options
+from spdecode.utils import APP_PROMO_MARKDOWN, split_copy_suffix, thread_options
 
 _RESULT_LINKS = (
     ("Channel", "https://t.me/GhostDeve"),
@@ -197,9 +197,17 @@ def send_markdown_result(
     markdown = "\n\n".join((*metadata, links, _json_block(output, application))) + "\n"
     keyboard = InlineKeyboardMarkup(row_width=3)
     keyboard.add(*(InlineKeyboardButton(label, url=url) for label, url in _RESULT_LINKS))
-    caption = f"SP-DECODE\nApplication: {application}\nSent by: {author}\nSent at: {sent_at}"
+    # The caption is sent with legacy Markdown so the promotion line links
+    # to the Play Store; escape the dynamic fields so names with _, * or [
+    # cannot break the formatting.
+    escape = lambda value: re.sub(r"([_*`\[])", r"\\\1", value)
+    caption = (
+        f"SP-DECODE\nApplication: {escape(application)}\n"
+        f"Sent by: {escape(author)}\nSent at: {sent_at}"
+    )
     if partial:
         caption += f"\nPartial result. {_PARTIAL_NOTICE}"
+    caption += f"\n{APP_PROMO_MARKDOWN}"
 
     if source_file:
         base_name, copy_suffix = split_copy_suffix(source_file)
@@ -213,6 +221,7 @@ def send_markdown_result(
             chat_id=message.chat.id,
             document=document,
             caption=caption,
+            parse_mode="Markdown",
             reply_to_message_id=message.message_id,
             reply_markup=keyboard,
             **thread_options(message),
