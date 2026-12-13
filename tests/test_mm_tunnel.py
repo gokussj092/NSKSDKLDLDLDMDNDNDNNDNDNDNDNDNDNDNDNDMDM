@@ -70,13 +70,52 @@ class MMTunnelTests(unittest.TestCase):
         profile["Payload"]="plain.example.invalid"
         self.assertEqual(codec.decode_file(json.dumps(profile).encode()),profile)
 
-    def test_metadata_and_unknown_field_contexts_never_enter_the_kdf(self):
-        profile={"Name":"synthetic","TunnelType":"SSH","Info":"A"*64,"URI":False,
+    def test_envelope_shaped_values_anywhere_must_open_or_fail_closed(self):
+        # A shaped value that does not authenticate is never left encrypted
+        # silently, whatever the field name or nesting context; the error
+        # names the field path, never the value.
+        profile={"Name":"synthetic","TunnelType":"SSH","Info":"A"*64,"URI":False}
+        with self.assertRaisesRegex(ValueError,r"FIELD_DECRYPT_FAILED:/Info"):
+            codec.decode_file(json.dumps(profile).encode())
+        profile={"Name":"synthetic","TunnelType":"SSH",
                  "future":{"Payload":"A"*64,"ServerIPHost":"B"*64}}
-        self.assertEqual(codec.decode_file(json.dumps(profile).encode()),profile)
+        with self.assertRaisesRegex(ValueError,r"FIELD_DECRYPT_FAILED:/future/Payload"):
+            codec.decode_file(json.dumps(profile).encode())
         catalog={"Version":"synthetic","Servers":[{"Name":"s","Payload":"A"*64}],
-                 "Networks":[profile],"future":{"OVPNPass":"B"*64}}
-        self.assertEqual(codec.decode_catalog(json.dumps(catalog).encode()),catalog)
+                 "Networks":[],"future":{"OVPNPass":"B"*64}}
+        with self.assertRaisesRegex(ValueError,r"FIELD_DECRYPT_FAILED:/Servers\[0\]/Payload"):
+            codec.decode_catalog(json.dumps(catalog).encode())
+        # Non-shaped plaintext metadata is preserved exactly, keys included.
+        profile={"Name":"synthetic","TunnelType":"SSH","Info":"plain info","URI":False,
+                 "future":{"note":"keep","count":3}}
+        self.assertEqual(codec.decode_file(json.dumps(profile).encode()),profile)
+
+    def test_profile_decrypts_top_server_network_and_unknown_fields(self):
+        # Regression: the .mmt profile record merges top, server and network
+        # fields; decrypting only NETWORK_FIELDS left the rest encrypted.
+        # Golden outer/expected already cover nested future envelopes; here
+        # every protected group plus an unknown field must come out clear
+        # with every key preserved.
+        from argon2.low_level import Type, hash_secret_raw
+        from Crypto.Cipher import AES
+        import os
+        def seal(clear):
+            salt,nonce=os.urandom(16),os.urandom(12)
+            key=hash_secret_raw(codec.FIELD_SECRET,salt,3,16384,1,32,Type.ID,19)
+            cipher=AES.new(key,AES.MODE_GCM,nonce=nonce);cipher.update(salt)
+            ct,tag=cipher.encrypt_and_digest(clear.encode())
+            return base64.b64encode(salt+nonce+ct+tag).decode()
+        plain={"Name":"synthetic","TunnelType":"SSH","ProxyPort":8080}
+        for name in sorted(codec.PROTECTED_FIELDS):
+            plain[name]=f"clear-{name}"
+        plain["FutureField"]="clear-future"
+        plain["nested"]={"DeepField":"clear-deep"}
+        outer={key:(seal(value) if isinstance(value,str) and key not in ("Name","TunnelType") else value)
+               for key,value in plain.items() if key!="nested"}
+        outer["nested"]={"DeepField":seal("clear-deep")}
+        result=codec.decode_file(json.dumps(outer).encode())
+        self.assertEqual(result,plain)
+        self.assertEqual(list(result),list(outer))
 
     def test_historical_mmt_both_aad_variants_and_other_suffixes_unchanged(self):
         from decoders.Python import ultra

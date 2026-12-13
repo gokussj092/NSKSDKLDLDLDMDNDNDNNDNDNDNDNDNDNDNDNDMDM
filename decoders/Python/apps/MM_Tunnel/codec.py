@@ -85,19 +85,13 @@ def _base64(text: str) -> bytes:
     return raw
 
 
-def open_envelope(text: str, *, exported: bool = False) -> str:
+def _open_with_secret(text: str, secret: bytes) -> str:
     if not isinstance(text, str) or len(text) > MAX_BYTES:
         raise DecodeError("INVALID_INPUT")
-    if exported:
-        # Encrypt inserts one random ASCII letter at byte index 3 AFTER Base64.
-        if len(text) < 4 or text[3] not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ":
-            raise DecodeError("INVALID_EXPORT_MARKER")
-        text = text[:3] + text[4:]
     raw = _base64(text)
     salt, nonce = raw[:16], raw[16:28]
-    key = hash_secret_raw(FILE_SECRET if exported else FIELD_SECRET, salt,
-                          time_cost=3, memory_cost=16384, parallelism=1,
-                          hash_len=32, type=Type.ID, version=19)
+    key = hash_secret_raw(secret, salt, time_cost=3, memory_cost=16384,
+                          parallelism=1, hash_len=32, type=Type.ID, version=19)
     cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
     cipher.update(salt)
     try:
@@ -106,7 +100,40 @@ def open_envelope(text: str, *, exported: bool = False) -> str:
         raise DecodeError("AUTHENTICATION_FAILED") from exc
 
 
+def open_envelope(text: str, *, exported: bool = False) -> str:
+    if not isinstance(text, str) or len(text) > MAX_BYTES:
+        raise DecodeError("INVALID_INPUT")
+    if exported:
+        # Encrypt inserts one random ASCII letter at byte index 3 AFTER Base64.
+        if len(text) < 4 or text[3] not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ":
+            raise DecodeError("INVALID_EXPORT_MARKER")
+        text = text[:3] + text[4:]
+    return _open_with_secret(text, FILE_SECRET if exported else FIELD_SECRET)
+
+
+def _envelope_shaped(value) -> bool:
+    # Plaintext is permitted by Hometab.Companion.a, but only values without
+    # envelope shape stay plaintext. A shaped Base64 value anywhere in the
+    # document is an EO field envelope and must open; see decode_fields.
+    if not isinstance(value, str):
+        return False
+    normalized = value.replace("\r", "").replace("\n", "")
+    return (len(normalized) >= 60
+            and bool(re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized)))
+
+
 def decode_fields(obj, *, profile=False):
+    """Decrypt every field envelope in the document, preserving all keys.
+
+    The profile (.mmt) route merges top, server and network fields into one
+    record, so restricting decryption to NETWORK_FIELDS left server/top
+    values encrypted. Instead, every envelope-shaped string anywhere in the
+    structure (TOP_FIELDS | SERVER_FIELDS | NETWORK_FIELDS and any other
+    field, nested or not) is opened. No key is dropped, added or reordered.
+    A shaped value that does not authenticate fails closed with its field
+    path (never its value): no encrypted field is left in the result
+    silently, and no partial document is returned.
+    """
     # Cache is private to this document. No decoded credentials survive a request.
     cache = {}
     nodes = 0
@@ -125,31 +152,79 @@ def decode_fields(obj, *, profile=False):
         if isinstance(value, float) and not math.isfinite(value):
             raise DecodeError("INVALID_JSON")
 
-    def fields(record, names):
-        result = record.copy()
-        for name in names:
-            value = record.get(name)
-            if not isinstance(value, str):
-                continue
-            # Plaintext is permitted by Hometab.Companion.a. Only shaped Base64
-            # envelopes enter the KDF; damaged tags never become partial output.
-            normalized = value.replace("\r", "").replace("\n", "")
-            if len(normalized) < 60 or not re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized):
-                continue
-            if normalized not in cache:
-                if len(cache) >= MAX_FIELDS:
-                    raise DecodeError("FIELD_LIMIT")
+    def open_cached(value, path):
+        normalized = value.replace("\r", "").replace("\n", "")
+        if normalized not in cache:
+            if len(cache) >= MAX_FIELDS:
+                raise DecodeError("FIELD_LIMIT")
+            try:
                 cache[normalized] = open_envelope(value)
-            result[name] = cache[normalized]
-        return result
+            except DecodeError as exc:
+                raise DecodeError(f"FIELD_DECRYPT_FAILED:{path}") from exc
+        return cache[normalized]
+
+    def walk(value, path):
+        if isinstance(value, dict):
+            return {key: walk(item, f"{path}/{key}") for key, item in value.items()}
+        if isinstance(value, list):
+            return [walk(item, f"{path}[{index}]") for index, item in enumerate(value)]
+        if _envelope_shaped(value):
+            clear = open_cached(value, path)
+            # A decrypted value may itself be a nested envelope; open it too.
+            # Decrypted plaintext that merely looks like Base64 (for example a
+            # certificate body) does not authenticate and is kept as clear.
+            for _ in range(4):
+                if not _envelope_shaped(clear):
+                    break
+                try:
+                    clear = open_cached(clear, path)
+                except DecodeError:
+                    break
+            return clear
+        return value
 
     validate(obj)
-    if profile:
-        return fields(obj, NETWORK_FIELDS)
-    result = fields(obj, TOP_FIELDS)
-    for key, names in (("Servers", SERVER_FIELDS), ("Networks", NETWORK_FIELDS)):
-        result[key] = [fields(record, names) for record in obj[key]]
+    result = walk(obj, "")
+    # Final audit: no envelope-shaped value from the source document may
+    # remain. walk() either opened it or raised, so this only guards
+    # against future edits weakening that contract.
+    def audit(source, decoded, path):
+        if isinstance(source, dict):
+            if list(source) != list(decoded):
+                raise DecodeError(f"FIELD_AUDIT_FAILED:{path}")
+            for key in source:
+                audit(source[key], decoded[key], f"{path}/{key}")
+        elif isinstance(source, list):
+            if len(source) != len(decoded):
+                raise DecodeError(f"FIELD_AUDIT_FAILED:{path}")
+            for index, item in enumerate(source):
+                audit(item, decoded[index], f"{path}[{index}]")
+        elif _envelope_shaped(source) and decoded == source:
+            raise DecodeError(f"FIELD_AUDIT_FAILED:{path}")
+
+    audit(obj, result, "")
     return result
+
+
+def _open_document(text: str) -> str:
+    # Exported .mmt: Encrypt (FILE_SECRET) plus the marker letter. The app
+    # import path also accepts EO/DO (FIELD_SECRET) without a marker, and
+    # catalog-shaped documents use either secret without a marker. Try every
+    # authenticated combination; the GCM tag decides, never a guess.
+    attempts = (
+        lambda: open_envelope(text, exported=True),
+        lambda: open_envelope(text),
+        lambda: _open_with_secret(text, FILE_SECRET),
+        lambda: _open_with_secret(text[:3] + text[4:], FIELD_SECRET)
+        if len(text) > 3 else (_ for _ in ()).throw(DecodeError("INVALID_INPUT")),
+    )
+    last_error = None
+    for attempt in attempts:
+        try:
+            return attempt()
+        except DecodeError as exc:
+            last_error = exc
+    raise last_error
 
 
 def decode_file(data: bytes):
@@ -158,11 +233,7 @@ def decode_file(data: bytes):
         obj = _json(text)
     else:
         # ConfigFileParser first calls parseConfig (Encrypt) then DO (EO).
-        try:
-            clear = open_envelope(text, exported=True)
-        except DecodeError:
-            clear = open_envelope(text)
-        obj = _json(clear)
+        obj = _json(_open_document(text))
     if (not isinstance(obj, dict) or not isinstance(obj.get("Name"), str)
             or not isinstance(obj.get("TunnelType"), str)):
         raise DecodeError("INVALID_MM_PROFILE")
@@ -175,11 +246,7 @@ def decode_catalog(data: bytes):
         obj = _json(text)
     else:
         # Bundled catalog uses EO/DO; the fixed updater uses Encrypt/decrypt.
-        try:
-            clear = open_envelope(text, exported=True)
-        except DecodeError:
-            clear = open_envelope(text)
-        obj = _json(clear)
+        obj = _json(_open_document(text))
     if (not isinstance(obj, dict) or not isinstance(obj.get("Version"), str)
             or not all(isinstance(obj.get(k), list) for k in ("Servers", "Networks"))
             or not all(isinstance(v, dict) for k in ("Servers", "Networks") for v in obj[k])):

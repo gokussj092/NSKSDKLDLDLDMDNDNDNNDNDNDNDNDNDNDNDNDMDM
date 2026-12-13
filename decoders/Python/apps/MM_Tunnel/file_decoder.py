@@ -16,6 +16,10 @@ def run(data: bytes) -> str:
     try:
         config = codec.decode_file(data)
     except codec.DecodeError as error:
+        # A recognized MM profile with a sealed field fails closed honestly:
+        # report the field path instead of masking it as a legacy file.
+        if str(error).startswith(("FIELD_DECRYPT_FAILED:", "FIELD_AUDIT_FAILED:")):
+            raise
         # The frozen C0 .mmt route also accepts historical Ultra/Sandok files.
         # Reuse it, including its output contract; do not change other suffixes.
         from decoders.Python import ultra

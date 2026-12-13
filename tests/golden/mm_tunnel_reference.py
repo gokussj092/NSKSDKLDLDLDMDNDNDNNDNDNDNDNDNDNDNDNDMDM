@@ -66,10 +66,14 @@ def generate():
     address=seal("vpn.example.invalid",counter=4)
     profile={"Name":"Prueba 日本語","TunnelType":"SSH","Payload":inner,
              "SNI":"plain.example.invalid","URI":None,"ProxyPort":"8080","Enabled":False,
-             "Info":"A"*64,
+             "Info":"synthetic info",
              "future":{"list":[0,False,None,"keep"],"passwordHash":"synthetic metadata",
                        "Payload":inner,"ServerIPHost":address}}
-    expected=dict(profile,Payload="GET /日本 HTTP/1.1\r\nHost: example.invalid\r\n\r\n")
+    # Every envelope anywhere decrypts, including nested future fields;
+    # no key is dropped and no shaped value stays encrypted.
+    future=dict(profile["future"],Payload="GET /日本 HTTP/1.1\r\nHost: example.invalid\r\n\r\n",
+                ServerIPHost="vpn.example.invalid")
+    expected=dict(profile,Payload="GET /日本 HTTP/1.1\r\nHost: example.invalid\r\n\r\n",future=future)
     catalog={"Version":"test.45","Servers":[{"Name":"synthetic","ServerIPHost":address,"SSH_Port":"22"}],
              "Networks":[profile],"ReleaseNotes":"Prueba","DefOVPNPass":seal("",counter=8)}
     expected_catalog=dict(catalog,Servers=[dict(catalog['Servers'][0],ServerIPHost="vpn.example.invalid")],
