@@ -121,7 +121,9 @@ const PROVIDERS = Object.freeze({
   "apna-vpn": {url:"https://paperonboard.com/updater/3c3c4c58d864ca394da16656b4d0c4",agent:"Dalvik/2.1.0"},
   "any-vpn": {url:"https://free-panel.myprotectionservices.com/uploads/json/1e760370dff563b8fa00.json",agent:"okhttp/5.0.0-alpha.12"},
   "speicers-pro-vpn": {url:"https://raw.githubusercontent.com/satanas66666/Aplicaciones/refs/heads/main/speicerspro/servidores_pro",agent:"Speicers Pro/104.1.17"},
-  "tx-tunnel": {url:"https://strongteam.co/api/txtunnel/v1/?appcode=27.0",agent:"Tx Tunnel"},
+  "tx-tunnel": {url:"https://strongteam.co/api/txtunnelnew/",agent:"Go-http-client/1.1",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    method:"POST",body:Buffer.from("hash=xsandokUpdatex")},
   "abowaged-vpn": {url:ABOWAGED_SOURCES.servers,agent:"AboWaged VPN/1.0"},
   "7net-vpn": {url:"https://raw.githubusercontent.com/MAKE-MONEY-MILLION-DOLLAR-PER-DAY/7net-Team/refs/heads/main/7net%2BAll_Team.js",agent:"7NET VPN/5.6"},
   // Live catalog validated 2026-11-19 (Version 3304, 90 servers, 334 networks).

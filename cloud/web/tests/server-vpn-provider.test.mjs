@@ -17,7 +17,7 @@ for(const provider of [
   {id:"apna-vpn",host:"paperonboard.com",path:"/updater/3c3c4c58d864ca394da16656b4d0c4",query:"",agent:"Dalvik/2.1.0"},
   {id:"any-vpn",host:"free-panel.myprotectionservices.com",path:"/uploads/json/1e760370dff563b8fa00.json",query:"",agent:"okhttp/5.0.0-alpha.12"},
   {id:"speicers-pro-vpn",host:"raw.githubusercontent.com",path:"/satanas66666/Aplicaciones/refs/heads/main/speicerspro/servidores_pro",query:"",agent:"Speicers Pro/104.1.17"},
-  {id:"tx-tunnel",host:"strongteam.co",path:"/api/txtunnel/v1/",query:"?appcode=27.0",agent:"Tx Tunnel"},
+  {id:"tx-tunnel",host:"strongteam.co",path:"/api/txtunnelnew/",query:"",agent:"Go-http-client/1.1",headers:{"Content-Type":"application/x-www-form-urlencoded"},method:"POST",body:"hash=xsandokUpdatex"},
   {id:"abowaged-vpn",host:"raw.githubusercontent.com",path:"/th3fre/Testing/refs/heads/main/Elk.txt",query:"",agent:"AboWaged VPN/1.0"},
   {id:"http-socketclay",host:"dl.dropboxusercontent.com",path:"/scl/fi/vh319xyu0ck84ks0wdqw8/ServersSC",query:"?rlkey=b9g57byy0igz2jitqix31t4i4&st=evmzpf11&dl=1",agent:"HTTP SocketClay/3.4.0"},
   {id:"tunneltweak",host:"tunneltweak.com",path:"/api/servers",query:"",agent:"TunnelTweak/1.0 (Android)",headers:{"ngrok-skip-browser-warning":"true","x-app-version":"53","x-cfg-keyed":"1"}},
@@ -59,12 +59,13 @@ for(const provider of [
     assert.equal(options.headers["User-Agent"],provider.agent);
     for(const [key,value] of Object.entries(provider.headers||{}))assert.equal(options.headers[key],value);
     assert.equal(options.headers["x-api-key"],undefined);
+    if(provider.method)assert.equal(options.method,provider.method);
     options.lookup(provider.host,{},(error,ip,family)=>{
       assert.equal(error,null);assert.equal(ip,dnsAddress);assert.equal(family,4);
     });
     const request=new EventEmitter();
     request.destroy=()=>{};
-    request.end=()=>queueMicrotask(()=>{
+    request.end=body=>{if(provider.body)assert.equal(Buffer.from(body).toString(),provider.body);queueMicrotask(()=>{
       const response=new EventEmitter();response.resume=()=>{};
       response.statusCode=mode==="success"?200:302;
       response.headers=mode==="success"?{}:{location:mode};
@@ -72,7 +73,7 @@ for(const provider of [
       if(mode==="success"){
         response.emit("data",Buffer.from(bytes));response.emit("end");
       }
-    });
+    });};
     return request;
   });
   assert.equal((await downloadVpnCatalog(provider.id)).toString(),bytes);
