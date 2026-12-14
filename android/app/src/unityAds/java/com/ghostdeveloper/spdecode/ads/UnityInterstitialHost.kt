@@ -187,6 +187,9 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
 
     override fun onSavedResult(activity:Activity,operationId:String,saved:Boolean) {
         if(adsSuppressed()){clearDeferred();return}
+        // If consent/init failed earlier (e.g. no network at startup), retry
+        // initialization on a real decode instead of staying dark all session.
+        if(!enabled&&!consentRequested)initialize(activity)
         // QA is triggered by a successful file decode even if history persistence failed.
         showOrContinue(activity,operationId,success=(saved||qaEveryFile),partial=false,
             killSwitchEnabled=consentInformation.canRequestAds(),onContinue={})
