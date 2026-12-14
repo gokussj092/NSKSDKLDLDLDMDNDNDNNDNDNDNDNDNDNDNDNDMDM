@@ -256,8 +256,7 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         val stored = prefs.getString("preflight", null)?.let {
             runCatching { JSONObject(decrypt(it)) }.getOrNull()
         }?.takeIf { it.text("owner") == account &&
-            (System.currentTimeMillis()-it.optLong("cachedAt",0L))
-                in 0..PREFLIGHT_CACHE_TTL_MS }
+            (System.currentTimeMillis()-it.optLong("cachedAt",0L)) in 0..PREFLIGHT_CACHE_TTL_MS }
         val preflight = stored?.let {
             Preflight(it.optInt("creditsAvailable"), it.optInt("balance"),
                 it.optInt("held"), it.optInt("creditPriceCents"),
