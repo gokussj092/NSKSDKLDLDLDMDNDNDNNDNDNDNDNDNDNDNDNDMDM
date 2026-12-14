@@ -13,12 +13,15 @@ class TestPlayUpdateDistribution(unittest.TestCase):
         self.assertIn('if (enablePlayUpdates) {\n            implementation("com.google.android.play:app-update:2.1.0")', gradle)
         self.assertIn('if (enablePlayUpdates) from("src/playUpdate/assets/', gradle)
 
-    def test_android17_play_update_isolation(self):
+    def test_play_update_enabled_in_signed_aab(self):
         gradle = (ROOT / "android/app/build.gradle.kts").read_text()
         workflow = (ROOT / ".github/workflows/android-online-play-aab-signed.yml").read_text()
-        self.assertIn('-PspdecodePlayAab=true -PspdecodePlayUpdates=false', workflow)
+        self.assertIn('-PspdecodePlayAab=true -PspdecodePlayUpdates=true', workflow)
         self.assertIn("SPDECODE_PLAY_UPDATES\", enablePlayUpdates.toString()", gradle)
-        self.assertIn("Play In-App Updates must be disabled for Android 17 diagnostic", workflow)
+        self.assertIn("native Play updater must ship in the Play AAB", workflow)
+        self.assertIn("Play In-App Updates: enabled (native Play window)", workflow)
+        self.assertNotIn("spdecodePlayUpdates=false", workflow)
+        self.assertNotIn("updater disabled", workflow)
 
     def test_play_only_workflow(self):
         w = (ROOT / ".github/workflows/play-beta-artifacts.yml").read_text()
@@ -38,6 +41,10 @@ class TestPlayUpdateDistribution(unittest.TestCase):
         g = (ROOT / "android/app/build.gradle.kts").read_text()
         self.assertIn('activity=replaceOnce(activity,\n                "                availableAppUpdate=availableAppUpdate,"', g)
         self.assertNotIn("CLOUD_GOOGLE_SERVICE_ACCOUNT_JSON", host)
+        # Native Play window only: no custom update dialog/UI anywhere.
+        for forbidden in ("PlayUpdateDialog", "androidx.compose.ui.window.Dialog",
+                          "AlertDialog", "playUpdatePhrases"):
+            self.assertNotIn(forbidden, host)
 
 if __name__ == "__main__":
     unittest.main()

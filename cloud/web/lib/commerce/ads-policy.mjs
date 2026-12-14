@@ -10,8 +10,14 @@
  * skipped/failed back over V2 op 31; reports are idempotent.
  *
  * Enforcement is deliberately soft and fail-open:
- *  - The whole policy is OFF unless SPDECODE_ADS_SERVER_POLICY_ENABLED=true
- *    and only applies to clients at/above SPDECODE_ADS_MIN_VERSION_CODE
+ *  - Mode SPDECODE_ADS_SERVER_POLICY_MODE=off|shadow|enforce, default
+ *    shadow (Pedro 2026-12-13, arranque suave): directives and reports are
+ *    measured for 7-14 days but the gate NEVER blocks. Only enforce blocks,
+ *    after debt SPDECODE_ADS_MISSED_LIMIT (default 10) unreported required
+ *    ads, pausing free decoding SPDECODE_ADS_COOLDOWN_SECONDS (default
+ *    3600 = 1 hour). Legacy SPDECODE_ADS_SERVER_POLICY_ENABLED=false forces
+ *    off and =true means enforce when no mode is set.
+ *  - Only applies to clients at/above SPDECODE_ADS_MIN_VERSION_CODE
  *    (default 53, the first build that understands op 31). Old APKs and
  *    direct V1 callers never see a directive and are never blocked; they
  *    keep the legacy client-side pacing until V1 retires.
@@ -47,15 +53,20 @@ const intEnv=(env,name,fallback,min,max)=>{
  return Number.isSafeInteger(raw)&&raw>=min&&raw<=max?raw:fallback;
 };
 export function adsPolicyConfig(env=process.env){
+ const rawMode=String(env?.SPDECODE_ADS_SERVER_POLICY_MODE||'').toLowerCase();
+ const mode=['off','shadow','enforce'].includes(rawMode)?rawMode
+  :env?.SPDECODE_ADS_SERVER_POLICY_ENABLED==='false'?'off'
+  :env?.SPDECODE_ADS_SERVER_POLICY_ENABLED==='true'?'enforce':'shadow';
  return Object.freeze({
-  enabled:env?.SPDECODE_ADS_SERVER_POLICY_ENABLED==='true',
+  mode,
+  enabled:mode!=='off',
   minVersionCode:intEnv(env,'SPDECODE_ADS_MIN_VERSION_CODE',53,1,2147483647),
   graceDecodes:intEnv(env,'SPDECODE_ADS_GRACE_DECODES',3,0,1000),
   pacingSeconds:intEnv(env,'SPDECODE_ADS_PACING_SECONDS',240,0,86400),
   dailyCap:intEnv(env,'SPDECODE_ADS_DAILY_CAP',12,0,1000),
   tokenTtlSeconds:intEnv(env,'SPDECODE_ADS_TOKEN_TTL_SECONDS',900,60,86400),
-  missedLimit:intEnv(env,'SPDECODE_ADS_MISSED_LIMIT',3,1,100),
-  cooldownSeconds:intEnv(env,'SPDECODE_ADS_COOLDOWN_SECONDS',1800,60,604800),
+  missedLimit:intEnv(env,'SPDECODE_ADS_MISSED_LIMIT',10,1,100),
+  cooldownSeconds:intEnv(env,'SPDECODE_ADS_COOLDOWN_SECONDS',3600,60,604800),
   live:env?.SPDECODE_PAYMENTS_LIVE==='true',
  });
 }
@@ -181,6 +192,12 @@ export async function checkAdsGate(ctx){
        WHERE device_hash=$1 RETURNING *`,[ctx.deviceHash,newlyMissed])).rows[0];
    }
    if(state.missed>=ctx.cfg.missedLimit){
+    if(ctx.cfg.mode!=='enforce'){
+     // Shadow (default): measure the debt that WOULD pause decoding,
+     // never block and never arm a cooldown.
+     return {blocked:false,shadow:true,wouldBlock:true,
+      missed:state.missed,retryAfterSeconds:ctx.cfg.cooldownSeconds};
+    }
     const blockedUntil=state.blocked_until?new Date(state.blocked_until)
      :new Date(now.getTime()+ctx.cfg.cooldownSeconds*1000);
     if(!state.blocked_until)await client.query(

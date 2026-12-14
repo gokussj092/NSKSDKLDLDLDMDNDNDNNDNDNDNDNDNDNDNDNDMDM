@@ -186,14 +186,19 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
                 initializeIfPermitted(activity)
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
                     if(error!=null)Log.w(LOG_TAG,"ump_form_error")
+                    // Consent still not ready after the form: allow a retry
+                    // on the next real decode instead of staying dark.
+                    if(!consentInformation.canRequestAds())consentRequested=false
                     initializeIfPermitted(activity)
                 }
             },{
                 Log.w(LOG_TAG,"ump_update_error")
+                if(!consentInformation.canRequestAds())consentRequested=false
                 initializeIfPermitted(activity) // Prior-session status, if still valid.
             })
         }catch(_:RuntimeException){
             Log.w(LOG_TAG,"ump_exception")
+            consentRequested=false // retry initialization on a later decode
         }
     }
 
@@ -228,6 +233,27 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
         }
     }
 
+    /** Saved premium session never verified at startup (account() pending
+     * or failed): revalidate on a real decode and initialize ads if the
+     * ad-free subscription expired. Premium vigente stays ad-free because
+     * adsSuppressed() remains true after a successful check. */
+    private fun revalidateEntitlement(activity:Activity){
+        if(CommerceSession.shouldHideAds||nativeAuth.sessionToken()==null||
+            CommerceSession.entitlementChecked||
+            !entitlementRevalidating.compareAndSet(false,true))return
+        Log.i(LOG_TAG,"entitlement_revalidate_on_decode")
+        CoroutineScope(Dispatchers.IO).launch{
+            try{runCatching{nativeAuth.account()}}finally{
+                entitlementRevalidating.set(false)
+            }
+            withContext(Dispatchers.Main){
+                if(!stopped&&!activity.isFinishing&&!activity.isDestroyed&&
+                    !adsSuppressed()&&!enabled&&!consentRequested)
+                    initialize(activity)
+            }
+        }
+    }
+
     override fun onSavedResult(activity:Activity,operationId:String,saved:Boolean,
         directive:AdsDirective?) {
         flushReports()
@@ -236,6 +262,7 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
             // pacing, daily cap and the verified ads-free entitlement.
             when(AdsDirectivePolicy.action(directive,CommerceSession.shouldHideAds)){
                 AdsDirectivePolicy.Action.SKIP->{
+                    if(adsSuppressed())revalidateEntitlement(activity)
                     requestLoadWhenReady() // be ready for the next required ad
                     return
                 }
@@ -245,6 +272,14 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
                 }
                 AdsDirectivePolicy.Action.SHOW->{
                     val token=directive.token!!
+                    if(adsSuppressed()){
+                        // Server already decided this user is not premium,
+                        // but the local saved session is still unverified:
+                        // revalidate + initialize for the next decode and
+                        // report this slot benignly (never a user miss).
+                        revalidateEntitlement(activity)
+                        report(token,"skipped","not_ready");return
+                    }
                     if(!enabled&&!consentRequested)initialize(activity)
                 if(!consentInformation.canRequestAds()){
                     report(token,"skipped","consent");return
@@ -267,25 +302,7 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
         }
         if(adsSuppressed()){
             clearDeferred()
-            // A saved session whose entitlement was never verified (account()
-            // failed or is still in flight at startup) must not suppress ads
-            // forever: revalidate on a real decode, then initialize if the
-            // ad-free subscription is expired or absent.
-            if(!CommerceSession.shouldHideAds&&nativeAuth.sessionToken()!=null&&
-                !CommerceSession.entitlementChecked&&
-                entitlementRevalidating.compareAndSet(false,true)){
-                Log.i(LOG_TAG,"entitlement_revalidate_on_decode")
-                CoroutineScope(Dispatchers.IO).launch{
-                    try{runCatching{nativeAuth.account()}}finally{
-                        entitlementRevalidating.set(false)
-                    }
-                    withContext(Dispatchers.Main){
-                        if(!stopped&&!activity.isFinishing&&!activity.isDestroyed&&
-                            !adsSuppressed()&&!enabled&&!consentRequested)
-                            initialize(activity)
-                    }
-                }
-            }
+            revalidateEntitlement(activity)
             return
         }
         // If consent/init failed earlier (e.g. no network at startup), retry

@@ -1,8 +1,8 @@
 -- Server-linked ads policy (2026-12-13): the server, not the APK, decides
 -- whether a successful free decode must show an interstitial, and keeps the
--- counters in PostgreSQL. Additive only; the policy stays OFF until
--- SPDECODE_ADS_SERVER_POLICY_ENABLED=true is set on the server, so applying
--- this migration changes no user-visible behaviour by itself.
+-- counters in PostgreSQL. Additive only; the policy defaults to shadow
+-- mode (measure, never block; debt 10, pause 1 hour only in enforce), so
+-- applying this migration alone blocks nobody.
 --
 -- Identity is the device key hash sha256(claims.key) from the bound V2
 -- session (never a client-supplied id). account_id is recorded when the

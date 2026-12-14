@@ -48,14 +48,20 @@ before(async()=>{
 });
 after(async()=>{await pg?.close();});
 
-test('defaults are conservative and the policy ships disabled',()=>{
+test('defaults are suave: shadow mode, debt 10, pause 1 hour',()=>{
  const defaults=adsPolicyConfig({});
- assert.equal(defaults.enabled,false);
+ assert.equal(defaults.mode,'shadow'); // measure first, never block
+ assert.equal(defaults.enabled,true);
  assert.equal(defaults.minVersionCode,53);
  assert.equal(defaults.graceDecodes,3);
  assert.equal(defaults.pacingSeconds,240);
  assert.equal(defaults.dailyCap,12);
- assert.equal(defaults.missedLimit,3);
+ assert.equal(defaults.missedLimit,10);
+ assert.equal(defaults.cooldownSeconds,3600);
+ assert.equal(adsPolicyConfig({SPDECODE_ADS_SERVER_POLICY_MODE:'off'}).mode,'off');
+ assert.equal(adsPolicyConfig({SPDECODE_ADS_SERVER_POLICY_ENABLED:'false'}).mode,'off');
+ assert.equal(adsPolicyConfig({SPDECODE_ADS_SERVER_POLICY_ENABLED:'true'}).mode,'enforce');
+ assert.equal(adsPolicyConfig({SPDECODE_ADS_SERVER_POLICY_MODE:'bogus'}).mode,'shadow');
  assert.equal(routes[31],'ads/report');
  assert.equal(metadata.has(31),true); // never spends decode quota
  assert.equal(decodeWork.has(31),false);
@@ -74,9 +80,10 @@ test('decideAds: premium, grace, cap, pending and pacing win over required',()=>
  assert.deepEqual(decideAds(base,c),{required:true,reason:'decode'});
 });
 
-test('disabled policy and old clients get no context and no directive',async()=>{
+test('off policy and old clients get no context and no directive',async()=>{
  assert.equal(await prepareAds(claims(),null,
-  {adsConfig:adsPolicyConfig({}),adsDb:db}),null);
+  {adsConfig:adsPolicyConfig({SPDECODE_ADS_SERVER_POLICY_MODE:'off'}),
+   adsDb:db}),null);
  assert.equal(await ctxFor('old-client-key-0123456789abcdef',
   {versionCode:52}),null);
  const response=await withAdsDirective(success(),null);
@@ -167,7 +174,7 @@ test('skipped load_failed never misses; wrong device and bad events reject',asyn
 test('repeated unreported required ads soft-block, then cooldown forgives',async()=>{
  const key='missed-device-key-0123456789abcde';
  const config=cfg({graceDecodes:0,pacingSeconds:0,tokenTtlSeconds:60,
-  missedLimit:2,cooldownSeconds:1800});
+  missedLimit:2,cooldownSeconds:3600});
  const first=await decode(await ctxFor(key,{config,now:at(0)}));
  assert.equal(first.required,true);
  // First expiry: one miss, still allowed, next required token issued.
@@ -179,7 +186,7 @@ test('repeated unreported required ads soft-block, then cooldown forgives',async
  const gate=await checkAdsGate(await ctxFor(key,{config,now:at(122)}));
  assert.equal(gate.blocked,true);
  assert.equal(gate.reason,'ad_required');
- assert.ok(gate.retryAfterSeconds>0&&gate.retryAfterSeconds<=1800);
+ assert.ok(gate.retryAfterSeconds>0&&gate.retryAfterSeconds<=3600);
  // A late displayed report from the client outbox un-counts the miss.
  const late=await recordAdsReport(claims(key),
   {token:second.token,event:'displayed'},
@@ -187,4 +194,38 @@ test('repeated unreported required ads soft-block, then cooldown forgives',async
  assert.equal(late.ok,true);
  assert.equal((await checkAdsGate(
   await ctxFor(key,{config,now:at(201)}))).blocked,false);
+});
+
+test('shadow mode measures debt 10 but never blocks; no_fill fulfils',async()=>{
+ const key='shadow-device-key-0123456789abcde';
+ const config=cfg({mode:'shadow',graceDecodes:0,pacingSeconds:0,
+  tokenTtlSeconds:60,missedLimit:2,cooldownSeconds:3600});
+ const first=await decode(await ctxFor(key,{config,now:at(0)}));
+ assert.equal(first.required,true);
+ // No-fill is an honest report: it fulfils, never counts as missed.
+ assert.equal((await recordAdsReport(claims(key),
+  {token:first.token,event:'skipped',reason:'no_fill'},
+  {adsConfig:config,adsDb:db,adsAuthenticate:authenticate,adsNow:at(5)})).state,
+  'skipped');
+ let gate=await checkAdsGate(await ctxFor(key,{config,now:at(100000)}));
+ assert.equal(gate.blocked,false);
+ // Two unreported required ads reach the (test) debt limit: shadow
+ // reports wouldBlock but the decode gate stays open, no cooldown armed.
+ const second=await decode(await ctxFor(key,{config,now:at(100000)}));
+ assert.equal(second.required,true);
+ await checkAdsGate(await ctxFor(key,{config,now:at(100061)}));
+ const third=await decode(await ctxFor(key,{config,now:at(100061)}));
+ assert.equal(third.required,true);
+ gate=await checkAdsGate(await ctxFor(key,{config,now:at(100122)}));
+ assert.deepEqual([gate.blocked,gate.shadow,gate.wouldBlock,
+  gate.retryAfterSeconds],[false,true,true,3600]);
+ const state=(await db.query(
+  'SELECT * FROM spdecode_shop.ads_state WHERE device_hash=$1',
+  [deviceHashOf(claims(key))])).rows[0];
+ assert.equal(state.blocked_until,null);
+ // Same debt in enforce mode does pause for the configured hour.
+ const enforced=await checkAdsGate(await ctxFor(key,
+  {config:cfg({...config,mode:'enforce'}),now:at(100123)}));
+ assert.equal(enforced.blocked,true);
+ assert.ok(enforced.retryAfterSeconds>3500&&enforced.retryAfterSeconds<=3600);
 });

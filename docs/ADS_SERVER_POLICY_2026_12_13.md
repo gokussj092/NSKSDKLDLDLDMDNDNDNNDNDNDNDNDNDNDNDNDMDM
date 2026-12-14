@@ -1,7 +1,10 @@
 # Anuncios ligados al servidor + cuenta/créditos servidor (2026-12-13)
 
-Estado: implementado en rama, **sin merge y sin desplegar**. La política
-nace **apagada**; nada cambia para el usuario hasta que Pedro la active.
+Estado: implementado en rama, **sin merge y sin desplegar**. Reconciliado
+2026-12-13 a la decisión de Pedro (arranque suave): la política nace en
+**modo sombra** — mide directiva/reportes/deuda sin bloquear a nadie — y
+solo bloquea si Pedro la pasa a `enforce` tras medir 7-14 días. Una sola
+implementación: `feat/ads-server-linked-policy`.
 
 ## Qué hace (opción 3)
 
@@ -21,10 +24,14 @@ nace **apagada**; nada cambia para el usuario hasta que Pedro la active.
   ningún reporte**. `skipped/failed` con motivo benigno (`load_failed`,
   `display_failed`, `not_ready`, `no_fill`, `consent`, `premium_local`)
   nunca castiga: el fill bajo no es culpa del usuario.
-- Tras `SPDECODE_ADS_MISSED_LIMIT` misses seguidos, los decodes gratuitos
-  siguientes esperan un cooldown suave y reciben `AD_REQUIRED` (429) con
-  `retryAfterSeconds`, interpretable por la app. Servido el cooldown, los
-  misses se perdonan. Un `displayed` también resetea el contador.
+- Tras `SPDECODE_ADS_MISSED_LIMIT` misses seguidos (default **10**, la
+  deuda suave elegida por Pedro), en modo `enforce` los decodes gratuitos
+  siguientes esperan la pausa de `SPDECODE_ADS_COOLDOWN_SECONDS` (default
+  **3600 s = 1 hora**) y reciben `AD_REQUIRED` (429) con
+  `retryAfterSeconds`, interpretable por la app. En modo sombra (default)
+  esa misma deuda solo se mide (`wouldBlock`), nunca bloquea ni arma
+  cooldown. Servida la pausa, los misses se perdonan. Un `displayed`
+  también resetea el contador. `no_fill` cuenta como cumplido.
 - Premium (ads-free) verificado en servidor queda exento; se decide desde
   `entitlements`, nunca desde un flag del cliente. Email sin verificar no
   es premium.
@@ -41,8 +48,11 @@ nace **apagada**; nada cambia para el usuario hasta que Pedro la active.
 
 ## Compatibilidad (no romper APK viejos)
 
-- Apagado por defecto: `SPDECODE_ADS_SERVER_POLICY_ENABLED` debe ser
-  `true` para que exista directiva o bloqueo.
+- Modo por defecto **sombra**: `SPDECODE_ADS_SERVER_POLICY_MODE=shadow`
+  (directiva y reportes activos, bloqueo nunca). `=enforce` activa la
+  pausa deuda 10 / 1 hora; `=off` apaga todo. Compatibilidad:
+  `SPDECODE_ADS_SERVER_POLICY_ENABLED=false` fuerza `off` y `=true`
+  equivale a `enforce` si no hay modo explícito.
 - Gate por versión: solo clientes con `versionCode >=
   SPDECODE_ADS_MIN_VERSION_CODE` (default **53**, primer build que conoce
   la op 31). APK viejos y llamantes V1 directos no reciben directiva ni
@@ -62,14 +72,14 @@ nace **apagada**; nada cambia para el usuario hasta que Pedro la active.
 
 | Env | Default | Significado |
 |---|---|---|
-| `SPDECODE_ADS_SERVER_POLICY_ENABLED` | `false` | interruptor general |
+| `SPDECODE_ADS_SERVER_POLICY_MODE` | `shadow` | `off`\|`shadow`\|`enforce` |
 | `SPDECODE_ADS_MIN_VERSION_CODE` | `53` | primer cliente obligado |
 | `SPDECODE_ADS_GRACE_DECODES` | `3` | decodes gratis iniciales sin anuncio |
 | `SPDECODE_ADS_PACING_SECONDS` | `240` | mínimo entre anuncios requeridos |
 | `SPDECODE_ADS_DAILY_CAP` | `12` | máximo de requeridos por día UTC |
 | `SPDECODE_ADS_TOKEN_TTL_SECONDS` | `900` | ventana para reportar |
-| `SPDECODE_ADS_MISSED_LIMIT` | `3` | misses seguidos antes del cooldown |
-| `SPDECODE_ADS_COOLDOWN_SECONDS` | `1800` | espera suave tras los misses |
+| `SPDECODE_ADS_MISSED_LIMIT` | `10` | deuda: misses seguidos antes de la pausa |
+| `SPDECODE_ADS_COOLDOWN_SECONDS` | `3600` | pausa suave (1 hora) tras la deuda |
 
 Los defaults replican el pacing local actual (240 s / 12) para que
 activar esto no aumente la carga de anuncios; la gracia de 3 es nueva.
@@ -105,9 +115,11 @@ webhook/gift/racha, reserva/completa/libera del análisis, premium desde
 
 ## Decisiones pendientes de Pedro
 
-1. Activar o no la política (`SPDECODE_ADS_SERVER_POLICY_ENABLED`) y cuándo.
-2. Confirmar umbrales: gracia 3, pacing 240 s, cap 12/día, misses 3,
-   cooldown 30 min, TTL de token 15 min.
+1. Cuándo pasar de sombra a `enforce`
+   (`SPDECODE_ADS_SERVER_POLICY_MODE=enforce`), tras medir 7-14 días.
+2. Umbrales ya decididos por Pedro: deuda 10, pausa 1 hora, sombra
+   primero. Gracia 3, pacing 240 s, cap 12/día y TTL 15 min quedan como
+   defaults de pacing, ajustables por env.
 3. Confirmar que el primer build obligado es versionCode 53.
 4. Si los catálogos (Nur/server-vpn) deben contar en una v2.
 5. Si se quiere SSV de LevelPlay/Unity o Play Integrity en op 31 para
