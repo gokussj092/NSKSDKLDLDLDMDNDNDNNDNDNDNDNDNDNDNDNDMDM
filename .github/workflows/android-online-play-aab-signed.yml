@@ -106,7 +106,7 @@ jobs:
           SPDECODE_RELEASE_KEY_ALIAS: ${{ secrets.SPDECODE_SIGNING_KEY_ALIAS }}
           SPDECODE_RELEASE_KEY_PASSWORD: ${{ secrets.SPDECODE_SIGNING_KEY_PASSWORD }}
         run: |
-          gradle --no-daemon --max-workers=2 -PspdecodeUnityAds=true -PspdecodePlayAab=true -PspdecodePlayUpdates=false -PspdecodeAdsEveryFileQa=false :app:testReleaseUnitTest :app:bundleRelease
+          gradle --no-daemon --max-workers=2 -PspdecodeUnityAds=true -PspdecodePlayAab=true -PspdecodePlayUpdates=true -PspdecodeAdsEveryFileQa=false :app:testReleaseUnitTest :app:bundleRelease
       - name: Verify AAB signature, locales, updater exclusion, R8 and native alignment
         run: |
           set -euo pipefail
