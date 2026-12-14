@@ -106,8 +106,9 @@ export async function isAdsFree(accountId,{db=database(),live=false,now=new Date
  const row=(await db.query(
   `SELECT 1 FROM spdecode_shop.entitlements
     WHERE account_id=$1 AND product_id='ads-free' AND status='active'
-      AND payment_live=$2 AND expires_at IS NOT NULL AND expires_at>$3
-    LIMIT 1`,[accountId,live,now])).rows[0];
+      AND payment_live=$2 AND expires_at IS NOT NULL
+      AND expires_at>$3::timestamptz
+    LIMIT 1`,[accountId,live,new Date(now).toISOString()])).rows[0];
  return !!row;
 }
 
