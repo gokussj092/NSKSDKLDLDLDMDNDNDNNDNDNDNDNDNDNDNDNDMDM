@@ -139,7 +139,7 @@ test('failures and PASSWORD_REQUIRED never count or get a directive',async()=>{
 test('verified ads-free is exempt; an unverified token is not premium',async()=>{
  await db.query(`INSERT INTO spdecode_shop.entitlements
   VALUES($1,'ads-free','active',false,$2)`,[accountId,at(86400)]);
- const premium=await decode(await ctxFor('premium-device-key-0123456789ab',
+ const premium=await decode(await ctxFor('premium-device-key-0123456789abcd',
   {token:'good-token',config:cfg({graceDecodes:0})}));
  assert.deepEqual([premium.required,premium.reason],[false,'premium']);
  const unverified=await decode(await ctxFor('unverified-device-key-0123456789',

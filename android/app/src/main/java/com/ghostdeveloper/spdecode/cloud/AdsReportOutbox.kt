@@ -35,7 +35,7 @@ internal class AdsReportOutbox(context:Context) {
     }
 
     @Synchronized
-    fun pending():List<Entry>=read()
+    fun pending():List<Entry> = read()
 
     @Synchronized
     fun remove(entry:Entry) {
