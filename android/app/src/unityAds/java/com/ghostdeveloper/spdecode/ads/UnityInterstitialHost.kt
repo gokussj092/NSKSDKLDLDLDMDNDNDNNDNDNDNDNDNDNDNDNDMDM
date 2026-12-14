@@ -17,6 +17,10 @@ import com.unity3d.mediation.interstitial.LevelPlayInterstitialAd
 import com.unity3d.mediation.interstitial.LevelPlayInterstitialAdListener
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Online-only UMP consent and Unity LevelPlay host.
  * No file, decoded data, email, account identifier or API key enters the SDK.
@@ -40,6 +44,7 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
     private var lastLoadRequestedElapsed=Long.MIN_VALUE
     private val qaEveryFile=BuildConfig.SPDECODE_ADS_EVERY_FILE_QA
     private var lastAdErrorCode:Int?=null
+    private val entitlementRevalidating=AtomicBoolean(false)
     private data class DeferredAdAttempt(
         val operationId:String,
         val success:Boolean,
@@ -186,7 +191,29 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
     }
 
     override fun onSavedResult(activity:Activity,operationId:String,saved:Boolean) {
-        if(adsSuppressed()){clearDeferred();return}
+        if(adsSuppressed()){
+            clearDeferred()
+            // A saved session whose entitlement was never verified (account()
+            // failed or is still in flight at startup) must not suppress ads
+            // forever: revalidate on a real decode, then initialize if the
+            // ad-free subscription is expired or absent.
+            if(!CommerceSession.shouldHideAds&&nativeAuth.sessionToken()!=null&&
+                !CommerceSession.entitlementChecked&&
+                entitlementRevalidating.compareAndSet(false,true)){
+                Log.i(LOG_TAG,"entitlement_revalidate_on_decode")
+                CoroutineScope(Dispatchers.IO).launch{
+                    try{runCatching{nativeAuth.account()}}finally{
+                        entitlementRevalidating.set(false)
+                    }
+                    withContext(Dispatchers.Main){
+                        if(!stopped&&!activity.isFinishing&&!activity.isDestroyed&&
+                            !adsSuppressed()&&!enabled&&!consentRequested)
+                            initialize(activity)
+                    }
+                }
+            }
+            return
+        }
         // If consent/init failed earlier (e.g. no network at startup), retry
         // initialization on a real decode instead of staying dark all session.
         if(!enabled&&!consentRequested)initialize(activity)
