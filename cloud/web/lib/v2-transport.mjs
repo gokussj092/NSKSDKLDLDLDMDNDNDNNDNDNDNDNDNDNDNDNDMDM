@@ -103,6 +103,12 @@ async function dispatch(operation,request) {
     const {appAnalysisRequest}=await import("../lib/app-analysis-v2.mjs");
     return appAnalysisRequest(request,operation);
   }
+  // Op 31: server-linked ads impression report. Bound claims only, like
+  // app analysis; it never spends decode quota (metadata rate class).
+  if(operation===31){
+    const {adsReportRequest}=await import("../lib/commerce/ads-policy.mjs");
+    return adsReportRequest(request);
+  }
   // Explicit imports let Next trace standalone dependencies.
   const handlers={
     4:()=>import("../app/api/v1/npvs/identity/route.js"),
@@ -142,7 +148,7 @@ async function jsonTransportCore(request,options={}) {
     deviceRevision:devicePolicy.revision};
   if(!cfg.configured)return fail("SERVICE_UNAVAILABLE",503);
   const url=new URL(request.url),header=request.headers.get("x-sp-operation")||"";
-  if(request.method!=="POST" || url.search || !/^(1|2|[4-9]|1[0-9]|2[0-9]|30)$/.test(header))
+  if(request.method!=="POST" || url.search || !/^(1|2|[4-9]|1[0-9]|2[0-9]|3[01])$/.test(header))
     return fail("INVALID_REQUEST",400); // No QA/beta or arbitrary proxy.
   const op=Number(header);
   try {
@@ -405,7 +411,7 @@ export async function transportRequest(request,options={}) {
   }
   if(!isHpkeEnabled(env))return fail("SERVICE_UNAVAILABLE",503);
   const url=new URL(request.url),name=request.headers.get("x-sp-operation")||"";
-  if(request.method!=="POST"||url.search||!/^(1|2|[4-9]|1[0-9]|2[0-9]|30)$/.test(name))
+  if(request.method!=="POST"||url.search||!/^(1|2|[4-9]|1[0-9]|2[0-9]|3[01])$/.test(name))
     return fail("INVALID_REQUEST",400);
   const op=Number(name);
   if(op>=4 && !(request.headers.get("authorization")||"").startsWith("Bearer "))

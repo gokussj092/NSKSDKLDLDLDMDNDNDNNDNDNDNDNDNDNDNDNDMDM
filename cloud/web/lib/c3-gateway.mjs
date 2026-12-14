@@ -14,6 +14,7 @@ import {publicFormats} from "./file-format-catalog.mjs";
 import {publicTextFormats} from "./text-format-catalog.mjs";
 import {allowsHcPartial} from "./hc-partial-result.mjs";
 import {takeStreakAccountToken,withDecodeStreak} from "./commerce/decode-account-streak.mjs";
+import {prepareAds,checkAdsGate,withAdsDirective} from "./commerce/ads-policy.mjs";
 import {takePlayTesterFields} from "./commerce/play-testers.mjs";
 import {SUPPLIED_CATALOG_ITEMS} from "./supplied-integrations.mjs";
 const suppliedCatalogIds=new Set(SUPPLIED_CATALOG_ITEMS.map(x=>x.id));
@@ -25,6 +26,7 @@ const ERROR_MESSAGES = Object.freeze({
   EXPORT_CLIENT_UNSUPPORTED:"Actualiza SP-DECODE para utilizar la exportación compatible.",
   UNAUTHORIZED:"Sesión no autorizada o caducada.",
   RATE_LIMITED:"Límite de solicitudes alcanzado.",
+  AD_REQUIRED:"Espera un momento antes de seguir descifrando gratis, o activa sin anuncios.",
   INPUT_TOO_LARGE:"Archivo o texto demasiado grande.",
   UNSUPPORTED_FORMAT:"Formato no reconocido por el servidor.",
   UNSUPPORTED_VERSION:"La versión de este archivo aún no está integrada.",
@@ -62,10 +64,13 @@ const ERROR_MESSAGES = Object.freeze({
   REMOTE_TOO_LARGE:"El contenido remoto excede el límite.",
   REMOTE_DECODER_FAILED:"No se pudo descifrar la configuración remota.",
 });
-export function failure(code,status=400) {
+export function failure(code,status=400,details=null) {
   const message = ERROR_MESSAGES[code] || ERROR_MESSAGES.SERVICE_UNAVAILABLE;
-  return jsonReply({apiVersion:"v1",status:"error",error:{code,message}},status,
-    status===429?{"Retry-After":"60"}:{});
+  const retryAfter=details?.retryAfterSeconds;
+  return jsonReply({apiVersion:"v1",status:"error",
+    error:{code,message,...(details||{})}},status,
+    status===429?{"Retry-After":String(
+      Number.isSafeInteger(retryAfter)&&retryAfter>0?retryAfter:60)}:{});
 }
 export function enabled() { return settings().configured; }
 export function notEnabled() { return unavailable(); }
@@ -636,7 +641,15 @@ export async function decodeRequest(request,kind,options={}) {
     const payload=await boundedBody(request,max);
     const streakToken=takeStreakAccountToken(payload,claims);
     const testerFields=takePlayTesterFields(payload,claims);
+    // Server-linked ads: policy lives in the handler (not only transport)
+    // so every decode entrypoint shares it. Disabled/old-client/V1 calls
+    // get adsCtx=null and behave exactly as before.
     validatePayload(kind,payload);
+    const adsCtx=await prepareAds(claims,streakToken,options);
+    const adsGate=await checkAdsGate(adsCtx);
+    if(adsGate.blocked)return failure("AD_REQUIRED",429,
+      {retryAfterSeconds:adsGate.retryAfterSeconds,
+       retryAfterMillis:adsGate.retryAfterSeconds*1000});
     const requestedExport=kind==="file"&&payload.compatibleExport!==undefined;
     let workerPayload=payload,exportUnavailable=null;
     if(requestedExport){
@@ -719,7 +732,9 @@ export async function decodeRequest(request,kind,options={}) {
     recorded=true;
     // The transport key is not the account's biometric/deletion key. Resolve
     // ownership from the authenticated account session inside HPKE instead.
-    return await withDecodeStreak(clientOutcome,claims,streakToken,{...options,tester:testerFields});
+    return await withAdsDirective(
+      await withDecodeStreak(clientOutcome,claims,streakToken,{...options,tester:testerFields}),
+      adsCtx);
   }catch(error){
     if(telemetry && !recorded && redis && lease){
       try{await recordWorkerResult(redis,"failed",{...telemetry,errorCode:isExternalImportError(error)?error.code:"ENGINE_UNAVAILABLE",

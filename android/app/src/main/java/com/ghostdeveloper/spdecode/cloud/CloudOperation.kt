@@ -30,4 +30,5 @@ internal object CloudOperation {
     const val APP_ANALYSIS_FINISH = 28
     const val APP_ANALYSIS_STATUS = 29
     const val APP_ANALYSIS_HISTORY = 30
+    const val ADS_REPORT = 31
 }

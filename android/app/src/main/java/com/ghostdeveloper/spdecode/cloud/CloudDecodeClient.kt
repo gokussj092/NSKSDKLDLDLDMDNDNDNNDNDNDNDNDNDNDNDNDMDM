@@ -6,6 +6,7 @@ import android.util.Base64
 import com.ghostdeveloper.spdecode.BuildConfig
 import com.ghostdeveloper.spdecode.ReleaseIntegrity
 import com.ghostdeveloper.spdecode.NativeCommerceAuth
+import com.ghostdeveloper.spdecode.AdsDirective
 import com.ghostdeveloper.spdecode.parity.HcHccfgPort
 import com.google.android.play.core.integrity.IntegrityManagerFactory
 import com.google.android.play.core.integrity.IntegrityTokenRequest
@@ -54,7 +55,28 @@ internal class CloudDecodeClient(context: Context) {
         private set
     fun clearLastDiagnostic(){lastDiagnostic=null}
 
-    data class Decoded(val rawText: String, val sourceBytes: Int? = null, val compatibleExport:JSONObject?=null)
+    data class Decoded(val rawText: String, val sourceBytes: Int? = null,
+        val compatibleExport:JSONObject?=null, val ads:AdsDirective?=null)
+
+    // Latest server ads directive. Several decode APIs return only the raw
+    // text (String) for historical reasons, so the directive is also kept
+    // here for the caller to consume once after a successful decode.
+    @Volatile private var lastAdsDirective:AdsDirective?=null
+    fun consumeAdsDirective():AdsDirective? {
+        val directive=lastAdsDirective; lastAdsDirective=null; return directive
+    }
+    private fun parseAdsDirective(response:JSONObject):AdsDirective? {
+        val ads=response.optJSONObject("ads")?:return null
+        if(!ads.has("required"))return null
+        val token=ads.optString("token").takeIf {
+            it.matches(Regex("[A-Za-z0-9_-]{32,128}")) }
+        return AdsDirective(
+            required=ads.optBoolean("required",false),
+            token=token,
+            expiresAt=ads.optString("expiresAt").takeIf { it.isNotBlank() },
+            reason=ads.optString("reason").takeIf { it.isNotBlank() },
+        )
+    }
 
     /** Presentation-only milestones: backend request details stay in native transport. */
     enum class TransferPhase { SENDING, PROCESSING, DOWNLOADING_RESULTS }
@@ -75,7 +97,7 @@ internal class CloudDecodeClient(context: Context) {
         if (reply.status !in 200..299) {
             val code = reply.body.optJSONObject("error")?.optString("code")
                 ?.takeIf { it.matches(Regex("[A-Z_]{3,50}")) } ?: "SERVICE_UNAVAILABLE"
-            val retryAfter=reply.body.optJSONObject("error")?.optLong("retryAfterMillis",0L)?.coerceIn(0L,60_000L)?:0L
+            val retryAfter=reply.body.optJSONObject("error")?.optLong("retryAfterMillis",0L)?.coerceIn(0L,3_600_000L)?:0L
             throw Failure(code, reply.status,retryAfterMillis=retryAfter)
         }
         return reply.body
@@ -258,7 +280,12 @@ internal class CloudDecodeClient(context: Context) {
         val streakAuth=NativeCommerceAuth(app)
         val streakAccount=streakAuth.cachedAccountId()
         val requestPayload=JSONObject(payload.toString())
-        if(operation in setOf(CloudOperation.FILE,CloudOperation.TEXT,CloudOperation.IMPORT_CLOUD))
+        // Catalog decodes (Nur/server) carry the account token too; the
+        // server strips it and never attaches a per-device directive to a
+        // shared-cache catalog response.
+        if(operation in setOf(CloudOperation.FILE,CloudOperation.TEXT,
+                CloudOperation.IMPORT_CLOUD,CloudOperation.IMPORT_CATALOG,
+                CloudOperation.DECODE_SERVER))
             streakAuth.sessionToken()?.let{requestPayload.put("accountToken",it)}
         // Tester detection (optional for the server): install origin plus the
         // app version, on the same decode requests that carry the account
@@ -330,7 +357,10 @@ internal class CloudDecodeClient(context: Context) {
                 response.optJSONObject("structuredJson")?.optString("provider")!="mkk-hyper")
                 throw IOException("CLOUD_INVALID_JSON")
         }
-        return Decoded(text,response.optInt("sourceBytes",0).takeIf { it > 0 },response.optJSONObject("compatibleExport"))
+        val ads=parseAdsDirective(response)
+        lastAdsDirective=ads
+        return Decoded(text,response.optInt("sourceBytes",0).takeIf { it > 0 },
+            response.optJSONObject("compatibleExport"),ads)
     }
 
     /**
@@ -812,6 +842,23 @@ internal class CloudDecodeClient(context: Context) {
                        operation==CloudOperation.APP_ANALYSIS_FINISH)
                 protectedPost(operation,payload,bearer,attachment)
             else CloudNativeTransport.post(operation,payload,bearer,attachment=attachment))
+        }
+    }
+
+    /**
+     * Op 31: report one server-required ad event. Idempotent on the server,
+     * so the persistent outbox may retry safely. The account token rides
+     * inside the HPKE envelope like every other decode operation.
+     */
+    suspend fun reportAdsEvent(token:String,event:String,reason:String?=null) {
+        require(token.matches(Regex("[A-Za-z0-9_-]{32,128}")))
+        require(event in setOf("displayed","closed","skipped","failed"))
+        requireLegalConsent()
+        val payload=JSONObject().put("token",token).put("event",event)
+        if(reason!=null)payload.put("reason",reason)
+        NativeCommerceAuth(app).sessionToken()?.let{payload.put("accountToken",it)}
+        withContext(Dispatchers.IO){
+            extract(CloudNativeTransport.post(CloudOperation.ADS_REPORT,payload,session()))
         }
     }
 

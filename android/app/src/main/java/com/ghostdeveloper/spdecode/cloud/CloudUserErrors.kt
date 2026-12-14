@@ -31,6 +31,7 @@ internal object CloudUserErrors {
                 "INTEGRITY_UNAVAILABLE" -> R.string.cloud_failure_unavailable
                 "UNAUTHORIZED","EXPIRED_CHALLENGE" -> R.string.cloud_failure_session
                 "RATE_LIMITED" -> R.string.cloud_failure_rate
+                "AD_REQUIRED" -> R.string.cloud_failure_ad_required
                 "INPUT_TOO_LARGE","OUTPUT_TOO_LARGE","REMOTE_TOO_LARGE" -> R.string.cloud_failure_large
                 "INVALID_INPUT","INVALID_BASE64","INVALID_REQUEST","INVALID_REFERENCE" -> R.string.cloud_failure_invalid
                 "UNSUPPORTED_FORMAT" -> R.string.cloud_failure_unsupported

@@ -8,6 +8,7 @@ import { settings } from "./c3-config.mjs";
 import { store, reserveSlot, releaseSlot } from "./c3-store.mjs";
 import { requireSession } from "./c3-session.mjs";
 import {takeStreakAccountToken,withDecodeStreak} from "./commerce/decode-account-streak.mjs";
+import {prepareAds,checkAdsGate,withAdsDirective} from "./commerce/ads-policy.mjs";
 import {takePlayTesterFields} from "./commerce/play-testers.mjs";
 import { enabled, notEnabled, failure, boundedBody, fetchWorker } from "./c3-gateway.mjs";
 import { maintenanceEnabled, serviceMaintenanceEnabled, recordWorkerResult } from "./c6-ops-store.mjs";
@@ -47,6 +48,14 @@ export async function externalImportRequest(request,kind,opts={}) {
     const body=await boundedBody(request,4096);
     const streakToken=takeStreakAccountToken(body,claims);
     const testerFields=takePlayTesterFields(body,claims);
+    // Server-linked ads context, resolved once the kind is known below.
+    // Catalog kinds (nur) and download-only imports never get a directive:
+    // their responses come from a shared cache and must not carry a
+    // per-device token. The account token is still stripped above.
+    let adsCtx=null;
+    const finish=async response=>withAdsDirective(
+      await withDecodeStreak(response,claims,streakToken,{...opts,tester:testerFields}),
+      adsCtx);
     if(kind==="cloud") {
       // Old APKs omit provider and are always HTTP Injector.
       const hasProvider=Object.hasOwn(body||{},"provider");
@@ -96,6 +105,13 @@ export async function externalImportRequest(request,kind,opts={}) {
       if(!ownKeys(body,["consent"])||body.consent!==true)
         return failure("USER_CONSENT_REQUIRED",400);
     }else return failure("INVALID_REQUEST",400);
+    if(kind!=="nur"&&!(kind==="hc"&&body.decode!==true)){
+      adsCtx=await prepareAds(claims,streakToken,opts);
+      const adsGate=await checkAdsGate(adsCtx);
+      if(adsGate.blocked)return failure("AD_REQUIRED",429,
+        {retryAfterSeconds:adsGate.retryAfterSeconds,
+         retryAfterMillis:adsGate.retryAfterSeconds*1000});
+    }
     if(kind==="nur"){
       const load=async()=>{
         const requestId=randomUUID();
@@ -128,7 +144,7 @@ export async function externalImportRequest(request,kind,opts={}) {
           try{await recordWorkerResult(redis,response.ok?"success":"failed",{kind:"file",format:"hc",bytes:bytes.length,
             errorCode:code,latencyMs:performance.now()-started,appVersion:request.headers.get("x-spdecode-app-version")});}catch{}
           if(!["PASSWORD_REQUIRED","HWID_REQUIRED","HWID_PASSWORD_REQUIRED"].includes(code))
-            return await withDecodeStreak(response,claims,streakToken,{...opts,tester:testerFields});
+            return await finish(response);
           return jsonReply({apiVersion:"v1",status:"credentials_required",kind:"encrypted_file",format:"hc",code,
             sourceBytes:bytes.length,dataBase64:bytes.toString("base64")},200);
         }
@@ -160,7 +176,7 @@ export async function externalImportRequest(request,kind,opts={}) {
             kind:"encrypted_file",format:"hexcm",code:"PASSWORD_REQUIRED",
             sourceBytes:bytes.length,dataBase64:bytes.toString("base64")},200);
         }
-        return await withDecodeStreak(result,claims,streakToken,{...opts,tester:testerFields});
+        return await finish(result);
       } finally { bytes.fill(0); }
     }
     if(kind==="tunneltweak") {
@@ -184,7 +200,7 @@ export async function externalImportRequest(request,kind,opts={}) {
             kind:"encrypted_file",format:"tut",code:"PASSWORD_REQUIRED",
             sourceBytes:bytes.length,dataBase64:bytes.toString("base64")},200);
         }
-        return await withDecodeStreak(result,claims,streakToken,{...opts,tester:testerFields});
+        return await finish(result);
       }finally{bytes.fill(0);}
     }
     if(kind==="vex") {
@@ -203,7 +219,7 @@ export async function externalImportRequest(request,kind,opts={}) {
           latencyMs:performance.now()-started,
           appVersion:request.headers.get("x-spdecode-app-version"),
         });}catch{}
-        return await withDecodeStreak(result,claims,streakToken,{...opts,tester:testerFields});
+        return await finish(result);
       }finally{bytes.fill(0);}
     }
     if(kind==="mnr"){
@@ -215,7 +231,7 @@ export async function externalImportRequest(request,kind,opts={}) {
         kind:"file",format:"stp",bytes:bytes.length,errorCode,latencyMs:performance.now()-started,
         appVersion:request.headers.get("x-spdecode-app-version"),
       });}catch{}
-      return await withDecodeStreak(result,claims,streakToken,{...opts,tester:testerFields});
+      return await finish(result);
     }
     if(kind==="ehi"){
       const ehi=await importEhiReference(body.reference,vendor);
@@ -226,7 +242,7 @@ export async function externalImportRequest(request,kind,opts={}) {
         kind:"ehi",bytes:ehi.length,errorCode,latencyMs:performance.now()-started,
         appVersion:request.headers.get("x-spdecode-app-version"),
       });}catch{}
-      return await withDecodeStreak(result,claims,streakToken,{...opts,tester:testerFields});
+      return await finish(result);
     }
     return failure("INVALID_REQUEST",400);
   }catch(error) {

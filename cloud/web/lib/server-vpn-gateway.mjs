@@ -23,7 +23,13 @@ export async function decodeServerVpn(request,opts={}){
     claims=await requireSession(redis,request,settings());
     if(!claims)return failure("UNAUTHORIZED",401);
     if(claims.rateLimited)return failure("RATE_LIMITED",429);
-    const payload=await boundedBody(request,1024);
+    const payload=await boundedBody(request,4096);
+    // New clients send their account token on catalog decodes too (inside
+    // HPKE). Strip it before shape validation and never forward it: catalog
+    // responses come from a shared cache, so they carry no per-device ads
+    // directive and do not count toward the ads policy (documented).
+    if(payload&&typeof payload==="object"&&!Array.isArray(payload))
+      delete payload.accountToken;
     if(!payload||typeof payload!=="object"||Array.isArray(payload)||
        typeof payload.id!=="string"||payload.consent!==true)return failure("INVALID_REQUEST",400);
     // Variant B (OpenTunnel): the app may send its own device_id so the
