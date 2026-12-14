@@ -18,7 +18,7 @@ class TestPlayUpdateDistribution(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/android-online-play-aab-signed.yml").read_text()
         self.assertIn('-PspdecodePlayAab=true -PspdecodePlayUpdates=true', workflow)
         self.assertIn("SPDECODE_PLAY_UPDATES\", enablePlayUpdates.toString()", gradle)
-        self.assertIn("native Play updater must ship in the Play AAB", workflow)
+        self.assertIn("native updater must ship in the Play AAB", workflow)
         self.assertIn("Play In-App Updates: enabled (native Play window)", workflow)
         self.assertNotIn("spdecodePlayUpdates=false", workflow)
         self.assertNotIn("updater disabled", workflow)
