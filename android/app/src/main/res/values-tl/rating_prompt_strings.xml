@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ Gusto mo ba ang SP-DECODE?</string>
+    <string name="rating_prompt_body">Malaki ang naitutulong ng rating mo para patuloy kaming gumanda at para mas maraming tao ang makatuklas ng app. Susuportahan mo ba kami ng iyong mga bituin? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ I-rate ngayon</string>
+    <string name="rating_prompt_not_now">Hindi muna</string>
+</resources>

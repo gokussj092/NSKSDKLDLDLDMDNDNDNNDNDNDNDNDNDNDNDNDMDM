@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ SP-DECODE কি আপনার ভালো লেগেছে?</string>
+    <string name="rating_prompt_body">আপনার রেটিং আমাদের ক্রমাগত উন্নতি করতে এবং আরও বেশি মানুষকে অ্যাপটি খুঁজে পেতে অনেক সাহায্য করে। আপনার তারকা দিয়ে আমাদের সমর্থন করবেন? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ এখনই রেট করুন</string>
+    <string name="rating_prompt_not_now">এখন নয়</string>
+</resources>

@@ -804,8 +804,8 @@ android {
         if(nativeOffline) applicationId = "com.ghostdeveloper.spdecode" + ".offline"
         minSdk = 24
         targetSdk = 36
-        versionCode = 52
-        versionName = "1.1.37"
+        versionCode = 53
+        versionName = "1.1.38"
         if(nativeOffline) versionName = listOf("1.1.27", "offline.alpha1").joinToString("-")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A public API origin is not a secret; all server secrets stay in the VPS.
@@ -953,6 +953,8 @@ dependencies {
         }
         // Classic Play Integrity nonce flow; the verdict is verified in C3 server-side.
         implementation("com.google.android.play:integrity:1.6.0")
+        // Official Google Play In-App Review window for the rating prompt.
+        implementation("com.google.android.play:review:2.0.2")
         implementation("androidx.work:work-runtime-ktx:2.10.4")
         // Legacy decoders require BC; Cloud HPKE uses pinned native Mbed TLS.
         if (!enableCloud) implementation("org.bouncycastle:bcprov-jdk18on:1.86")

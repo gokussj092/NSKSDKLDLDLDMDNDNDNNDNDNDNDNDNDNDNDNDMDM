@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ Îți place SP-DECODE?</string>
+    <string name="rating_prompt_body">Evaluarea ta ne ajută foarte mult să continuăm să ne îmbunătățim și ajută mai mulți oameni să descopere aplicația. Ne susții cu stelele tale? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ Evaluează acum</string>
+    <string name="rating_prompt_not_now">Nu acum</string>
+</resources>

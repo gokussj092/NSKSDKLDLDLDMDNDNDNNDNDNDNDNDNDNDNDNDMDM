@@ -12,15 +12,16 @@ const query=(knownVersion=0,locale="en")=>new Request("https://api.spdecode.xyz/
 });
 const src=path=>readFileSync(new URL("../../../"+path,import.meta.url),"utf8");
 
-const locales=["en","es","ar","fa","fr","id","ru","de","pt-BR","tr","vi","hi","ja","it"];
-test("V2 v9 news announces 1.1.37 on Google Play in 14 locales",()=>{
+const locales=["en","es","ar","fa","fr","id","ru","de","pt-BR","tr","vi","hi","ja","it","tl","ur","bn","th","am","uk","ko","zh-CN","ms","pl","ro","sw","ha","ta","my","km","ne","uz","sr","el","cs","hu"];
+const v1Locales=["en","es","ar","fa","fr","id","ru","de","pt-BR","tr","vi","hi","ja","it"];
+test("V2 v9 news announces 1.1.37 on Google Play in 36 locales",()=>{
  const news=validateNews(fixture);
  assert.equal(news.version,9);
  assert.equal(news.publishedAt,"2026-12-11");
  assert.deepEqual(news.items.map(x=>x.id),[
   "play-store-download","leave-a-review"]);
  assert.deepEqual(news.items.map(x=>x.type),["feature","support"]);
- assert(Buffer.byteLength(readFileSync(new URL("../content/whats-new.json",import.meta.url)))<=16384);
+ assert(Buffer.byteLength(readFileSync(new URL("../content/whats-new.json",import.meta.url)))<=65536);
  assert.deepEqual(Object.keys(news.subtitle).sort(),[...locales].sort());
  for(const locale of locales){
   const translated=localizeNews(news,locale);
@@ -50,8 +51,8 @@ test("V1-only v6 notice covers all 14 locales, update, Play status and tester co
   ["update-1125-v1","google-play-1125-pending-v1","join-play-testers-v1"]);
  assert.deepEqual(catalog.items.map(x=>x.type),["support","support","support"]);
  assert(Buffer.byteLength(readFileSync(new URL("../content/whats-new-v1.json",import.meta.url)))<=16384);
- assert.deepEqual(Object.keys(catalog.title).sort(),[...locales].sort());
- for(const locale of locales){
+ assert.deepEqual(Object.keys(catalog.title).sort(),[...v1Locales].sort());
+ for(const locale of v1Locales){
   assert(catalog.subtitle[locale].includes("1.1.25"),locale);
   assert(catalog.items[0].title[locale].includes("1.1.25"),locale);
   assert(catalog.items[0].description[locale].includes("https://t.me/GhostDeve"),locale);
@@ -133,9 +134,9 @@ test("invalid controls, unsafe HTML and oversized data fail closed; list newline
  const oversized=structuredClone(fixture);
  oversized.items[0].description.en="a".repeat(321);
  assert.throws(()=>validateNews(oversized),/INVALID_RELEASE_NOTES/);
- assert.throws(()=>loadNews({CLOUD_WHATS_NEW_JSON:"x".repeat(20000)}));
+ assert.throws(()=>loadNews({CLOUD_WHATS_NEW_JSON:"x".repeat(70000)}));
 });
-test("Android caches, localizes 14 supported languages and records seen news separately from APK version",()=>{
+test("Android caches, localizes 36 supported languages and records seen news separately from APK version",()=>{
  const client=src("android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/CloudDecodeClient.kt");
  const kotlin=src("android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/CloudWhatsNewRepository.kt");
  const activity=src("android/app/src/main/java/com/ghostdeveloper/spdecode/MainActivity.kt");

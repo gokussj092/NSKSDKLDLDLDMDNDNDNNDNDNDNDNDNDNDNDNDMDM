@@ -2,6 +2,12 @@
 
 > [Procedimiento obligatorio de futuras actualizaciones: Server VPN y novedades](CATALOGS_UPDATE_RUNBOOK.md)
 
+## Expansión a 36 idiomas — 14 de diciembre de 2026
+
+- **Solo V2:** la publicación v9 de `cloud/web/content/whats-new.json` suma los 22 idiomas restantes de la app (`tl,ur,bn,th,am,uk,ko,zh-CN,ms,pl,ro,sw,ha,ta,my,km,ne,uz,sr,el,cs,hu`), para los **36 idiomas** soportados. La versión editorial sigue en **9** para no volver a mostrar la tarjeta a quien ya la vio; el documento V1 v6 queda **sin cambios** para clientes antiguos.
+- **Compatibilidad:** la app 1.1.37 (code 52) en Play solo pide sus 14 idiomas y recibe la respuesta localizada de siempre; el servidor debe desplegarse **junto** con este documento (allowlist de 36 idiomas y límite de documento de 64 KiB en `lib/whats-new.mjs`), nunca el documento solo sobre un servidor anterior, que lo rechazaría. La app 1.1.38 (code 53) pide los 36 idiomas y acepta caché de hasta 64 KiB.
+- **Override:** si `CLOUD_WHATS_NEW_JSON` existe en el VPS con la v9 de 14 idiomas, retirarlo o actualizarlo al desplegar, o los idiomas nuevos seguirán en inglés.
+
 ## Publicación V2 v9 — 11 de diciembre de 2026
 
 - **Solo V2:** `cloud/web/content/whats-new.json` actualizado de 8 a **9** (`publishedAt: 2026-12-11`) en los 14 idiomas `en,es,ar,fa,fr,id,ru,de,pt-BR,tr,vi,hi,ja,it`. La versión editorial 6 se reserva al documento **V1**, que permanece en `cloud/web/content/whats-new-v1.json` **sin cambios**.

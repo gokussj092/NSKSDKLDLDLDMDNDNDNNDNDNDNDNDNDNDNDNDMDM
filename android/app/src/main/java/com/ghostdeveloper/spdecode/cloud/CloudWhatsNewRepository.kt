@@ -18,8 +18,7 @@ internal class CloudWhatsNewRepository(context:Context,private val client:CloudD
     private val vault=ServerVpnSecureCache(context)
     private val schedule=context.applicationContext.getSharedPreferences("spdecode-news-schedule",Context.MODE_PRIVATE)
     companion object { private val mutex=Mutex() }
-    private val supported=setOf("en","es","ar","fa","fr","id","ru","de","pt-BR",
-        "tr","vi","hi","ja","it")
+    private val supported=setOf("en","es","ar","fa","fr","id","ru","de","pt-BR","tr","vi","hi","ja","it","tl","ur","bn","th","am","uk","ko","zh-CN","ms","pl","ro","sw","ha","ta","my","km","ne","uz","sr","el","cs","hu")
 
     fun language(selected:String):String {
         val raw=if(selected=="system") Locale.getDefault().toLanguageTag() else selected
@@ -92,14 +91,14 @@ internal class CloudWhatsNewRepository(context:Context,private val client:CloudD
                         // App releases may change independently of the news version.
                         remote.optJSONObject("appUpdate")?.let { cached.put("appUpdate",it) }
                         val raw=cached.toString().toByteArray(Charsets.UTF_8)
-                        if(raw.size<=16384)vault.write("whats-new",raw)
+                        if(raw.size<=65536)vault.write("whats-new",raw)
                     }
                     if(!remote.optBoolean("unchanged",false)){
                         val incoming=parse(remote)
                         if(incoming!=null && incoming.version==remoteVersion &&
                             remote.optString("locale")==locale){
                             val raw=remote.toString().toByteArray(Charsets.UTF_8)
-                            if(raw.size<=16384){
+                            if(raw.size<=65536){
                                 vault.write("whats-new",raw)
                                 latest=incoming
                             }

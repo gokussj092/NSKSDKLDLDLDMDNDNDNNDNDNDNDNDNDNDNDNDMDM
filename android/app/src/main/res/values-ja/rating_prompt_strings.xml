@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ SP-DECODEは気に入りましたか？</string>
+    <string name="rating_prompt_body">あなたの評価は、私たちが改善を続け、より多くの人にアプリを知ってもらうためにとても役立ちます。星で応援していただけますか？ 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ 今すぐ評価する</string>
+    <string name="rating_prompt_not_now">今はしない</string>
+</resources>

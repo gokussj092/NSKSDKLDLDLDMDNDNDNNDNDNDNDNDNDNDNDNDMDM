@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ តើអ្នកចូលចិត្ត SP-DECODE ទេ?</string>
+    <string name="rating_prompt_body">ការវាយតម្លៃរបស់អ្នកជួយយើងយ៉ាងខ្លាំងឱ្យបន្តកែលម្អ និងជួយមនុស្សកាន់តែច្រើនឱ្យស្គាល់កម្មវិធី។ តើអ្នកគាំទ្រយើងដោយផ្កាយរបស់អ្នកទេ? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ វាយតម្លៃឥឡូវនេះ</string>
+    <string name="rating_prompt_not_now">មិនមែនឥឡូវនេះ</string>
+</resources>
