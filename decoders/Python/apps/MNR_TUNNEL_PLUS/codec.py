@@ -126,7 +126,10 @@ def decode_catalog(data: bytes) -> dict:
                     raise DecodeError('Perfil sin nombre.')
                 # Como el script verificado: se descifra cualquier valor
                 # con portador U+2000, no solo los campos conocidos.
+                known = SERVER_FIELDS if name == 'Servers' else NETWORK_FIELDS
                 for field, value in list(row.items()):
+                    if field in known and not isinstance(value, str):
+                        raise DecodeError('Campo de catálogo inválido.')
                     if _is_field_carrier(value):
                         row[field] = decrypt_layer(value, FIELD_SECRET, FIELD_ALPHABET)
         return _validate(obj)

@@ -21,7 +21,8 @@ class SuppliedIntegrationTests(unittest.TestCase):
         self.assertEqual(len(ITEMS), 94)
         for item in ITEMS:
             with self.subTest(provider=item["id"]):
-                module = load(item)
+                role = "catalogModule" if item.get("catalogModule") else "fileModule"
+                module = load(item, role)
                 self.assertTrue(any(callable(getattr(module, name, None)) for name in
                                     ("decode", "decode_json_bytes", "decode_blob_text", "run")))
                 if item["fileModule"]:

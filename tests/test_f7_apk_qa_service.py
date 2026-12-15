@@ -151,10 +151,10 @@ class APKQAServiceTests(unittest.TestCase):
         for forbidden in ("jadx","ghidra","script","algorithm","bruteforce","secret"):
             self.assertNotIn(forbidden,public)
 
-    def test_exact_100_megabyte_cap_is_only_qa(self):
+    def test_exact_150_megabyte_cap_is_only_qa(self):
         self.assertEqual(qa.MAX_APK,150_000_000)  # 150 MB analysis limit
         with self.assertRaises(qa.ApiError) as cm:
-            self.start(totalBytes=100_000_001)
+            self.start(totalBytes=150_000_001)
         self.assertEqual(cm.exception.code,"INPUT_TOO_LARGE")
 
     def test_missing_consent_denied_without_creating_a_job(self):

@@ -6,3 +6,4 @@ msgpack==1.2.4
 requests==2.33.1
 cryptography==50.0.2
 Pillow==13.0.0
+PyNaCl==1.6.2
