@@ -1,0 +1,40 @@
+/* Página promocional SP-DECODE: AMOLED negro/blanco, sin verde dominante.
+   El único verde es el del icono oficial de Google Play. */
+.sp-promo{background:#000;color:#f7f7f7;line-height:1.6}
+.sp-promo-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.sp-promo-hero{text-align:center;padding:52px 0 30px}
+.sp-promo-hero-icon{color:#fff}
+.sp-promo-badge{display:inline-flex;gap:8px;align-items:center;border:1px solid #555;border-radius:999px;padding:6px 16px;font-size:14px;margin-top:14px}
+.sp-promo-hero h1{font-size:clamp(34px,6vw,60px);line-height:1.08;margin:20px 0 14px}
+.sp-promo-sub{color:#c9c9c9;font-size:clamp(16px,2.4vw,20px);max-width:760px;margin:0 auto 28px}
+.sp-promo-play{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#000;text-decoration:none;font-weight:800;border-radius:16px;padding:14px 30px;font-size:19px}
+.sp-promo-play small{display:block;font-weight:400;font-size:12px;text-align:start}
+.sp-promo-play:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sp-promo-note{color:#9a9a9a;font-size:14px;margin-top:14px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.sp-promo-note span{display:inline-flex;gap:6px;align-items:center}
+.sp-promo-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:30px 0 6px}
+.sp-promo-stat{background:#161616;border:1px solid #2c2c2c;border-radius:18px;padding:20px;text-align:center}
+.sp-promo-stat b{font-size:30px;display:block}
+.sp-promo-stat span{color:#aaa;font-size:14px}
+.sp-promo-section h2{text-align:center;font-size:clamp(25px,4vw,36px);margin:52px 0 8px;display:flex;gap:12px;justify-content:center;align-items:center}
+.sp-promo-lead{text-align:center;color:#c9c9c9;max-width:740px;margin:0 auto}
+.sp-promo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:30px 0 6px}
+.sp-promo-card{background:#1b1b1b;border:1px solid #303030;border-radius:20px;padding:24px}
+.sp-promo-card h3{margin:12px 0 8px;font-size:19px}
+.sp-promo-card p{color:#c4c4c4;margin:0}
+.sp-promo-chips{text-align:center;padding:24px 0 14px}
+.sp-promo-chip{display:inline-block;background:#242424;border:1px solid #3a3a3a;border-radius:999px;padding:7px 15px;margin:4px}
+.sp-promo-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:26px 0 4px}
+.sp-promo-field{background:#111;border:1px solid #2c2c2c;border-radius:16px;padding:16px;text-align:center}
+.sp-promo-field svg{display:block;margin:0 auto 8px}
+.sp-promo-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:30px 0 6px}
+.sp-promo-step{background:#fff;color:#000;border-radius:20px;padding:24px}
+.sp-promo-step h3{margin:10px 0 6px}
+.sp-promo-step p{color:#333;margin:0}
+.sp-promo-faq{max-width:820px;margin:26px auto 0}
+.sp-promo-faq details{background:#1b1b1b;border:1px solid #303030;border-radius:16px;padding:18px 22px;margin-bottom:12px}
+.sp-promo-faq summary{font-weight:700;cursor:pointer;font-size:17px}
+.sp-promo-faq p{color:#c4c4c4;margin:10px 0 0}
+.sp-promo-cta{text-align:center;background:#161616;border:1px solid #333;border-radius:24px;padding:46px 22px;margin:52px 0}
+.sp-promo-cta h2{font-size:clamp(25px,4vw,36px);margin:16px 0 8px}
+.sp-promo-cta .sp-promo-lead{margin-bottom:24px}

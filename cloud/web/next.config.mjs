@@ -4,6 +4,13 @@ export default {
   skipTrailingSlashRedirect:true,
   skipProxyUrlNormalize:true,
   reactStrictMode:true,
+  // Sitio público solo promocional: tienda/login/cuenta ya no se ofrecen en
+  // la web (las cuentas y créditos dentro de la app no se tocan).
+  async redirects(){
+    return ["/login","/store","/credits","/account","/orders","/receipts","/products","/docs"]
+      .map(source=>({source,destination:"/",permanent:false}))
+      .concat([{source:"/features",destination:"/#funciones",permanent:false}]);
+  },
   async headers(){
     return [
       {source:"/(.*)",headers:[
