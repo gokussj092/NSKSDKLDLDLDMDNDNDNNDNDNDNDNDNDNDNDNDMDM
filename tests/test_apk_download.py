@@ -1,0 +1,221 @@
+"""Tests for the bot APK -> /apk-descarga/<token> temporary download link."""
+from __future__ import annotations
+
+import hashlib
+import importlib
+import io
+import json
+import sys
+import types
+import unittest
+import zipfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+from spdecode.apk_download import (
+    DEFAULT_TTL_SECONDS,
+    MAX_APK_BYTES,
+    TOKEN_RE,
+    ApkDownloadError,
+    cleanup_expired,
+    download_url,
+    read_entry,
+    regenerate,
+    store_apk,
+    validate_apk,
+)
+
+NOW = 1_800_000_000
+
+
+def apk_bytes(marker: bytes = b"payload") -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+        archive.writestr("classes.dex", marker)
+    return buffer.getvalue()
+
+
+class StoreTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def test_store_creates_token_pair_with_metadata(self):
+        payload = apk_bytes()
+        entry = store_apk(self.root, payload, "Mi App.apk", now=NOW)
+        self.assertRegex(entry["token"], TOKEN_RE)
+        self.assertEqual(entry["fileName"], "Mi App.apk")
+        self.assertEqual(entry["size"], len(payload))
+        self.assertEqual(entry["sha256"], hashlib.sha256(payload).hexdigest())
+        self.assertEqual(entry["createdAt"], NOW)
+        self.assertEqual(entry["expiresAt"], NOW + DEFAULT_TTL_SECONDS)
+        self.assertEqual((self.root / f"{entry['token']}.apk").read_bytes(), payload)
+        stored = json.loads((self.root / f"{entry['token']}.json").read_text())
+        self.assertNotIn("token", stored)
+        self.assertEqual(
+            download_url("https://spdecode.xyz/", entry["token"]),
+            f"https://spdecode.xyz/apk-descarga/{entry['token']}",
+        )
+
+    def test_tokens_are_unique_and_long(self):
+        tokens = {store_apk(self.root, apk_bytes(bytes([i])), "a.apk", now=NOW)["token"]
+                  for i in range(5)}
+        self.assertEqual(len(tokens), 5)
+        self.assertTrue(all(len(token) == 43 for token in tokens))
+
+    def test_rejects_non_apk(self):
+        for payload, name in [
+            (apk_bytes(), "app.zip"),
+            (apk_bytes(), "app"),
+            (b"not a zip", "app.apk"),
+            (b"", "app.apk"),
+        ]:
+            with self.assertRaises(ApkDownloadError):
+                validate_apk(payload, name)
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            archive.writestr("readme.txt", "no manifest")
+        with self.assertRaises(ApkDownloadError) as ctx:
+            validate_apk(buffer.getvalue(), "renamed.apk")
+        self.assertEqual(ctx.exception.code, "NOT_APK")
+
+    def test_size_cap_is_the_existing_150mb(self):
+        self.assertEqual(MAX_APK_BYTES, 150 * 1000 * 1000)
+        with self.assertRaises(ApkDownloadError) as ctx:
+            validate_apk(apk_bytes(), "a.apk", max_bytes=10)
+        self.assertEqual(ctx.exception.code, "TOO_LARGE")
+
+    def test_filename_is_basename_only(self):
+        entry = store_apk(self.root, apk_bytes(), "../../etc/evil.apk", now=NOW)
+        self.assertEqual(entry["fileName"], "evil.apk")
+
+    def test_cleanup_removes_only_expired(self):
+        old = store_apk(self.root, apk_bytes(b"old"), "old.apk",
+                        now=NOW - DEFAULT_TTL_SECONDS - 1)
+        fresh = store_apk(self.root, apk_bytes(b"new"), "new.apk", now=NOW)
+        # store_apk already cleaned the expired one before writing fresh.
+        self.assertFalse((self.root / f"{old['token']}.apk").exists())
+        self.assertTrue((self.root / f"{fresh['token']}.apk").exists())
+        self.assertEqual(cleanup_expired(self.root, now=NOW), 0)
+        self.assertEqual(
+            cleanup_expired(self.root, now=NOW + DEFAULT_TTL_SECONDS + 1), 1)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_regenerate_invalidates_old_token_and_restarts_expiry(self):
+        entry = store_apk(self.root, apk_bytes(), "a.apk", now=NOW)
+        later = NOW + 3600
+        renewed = regenerate(self.root, entry["token"], now=later)
+        self.assertNotEqual(renewed["token"], entry["token"])
+        self.assertEqual(renewed["expiresAt"], later + DEFAULT_TTL_SECONDS)
+        self.assertIsNone(read_entry(self.root, entry["token"]))
+        self.assertFalse((self.root / f"{entry['token']}.apk").exists())
+        self.assertTrue((self.root / f"{renewed['token']}.apk").exists())
+
+    def test_regenerate_rejects_unknown_expired_and_traversal(self):
+        entry = store_apk(self.root, apk_bytes(), "a.apk", now=NOW)
+        with self.assertRaises(ApkDownloadError):
+            regenerate(self.root, "A" * 43, now=NOW)
+        with self.assertRaises(ApkDownloadError):
+            regenerate(self.root, entry["token"],
+                       now=NOW + DEFAULT_TTL_SECONDS + 1)
+        with self.assertRaises(ApkDownloadError):
+            regenerate(self.root, "../" + "A" * 40, now=NOW)
+        self.assertIsNone(read_entry(self.root, "../../etc/passwd"))
+
+
+class HandlerTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.bot = Mock()
+        self.bot.message_handler.side_effect = lambda **kwargs: (lambda fn: fn)
+        self.settings = SimpleNamespace(
+            admins={20}, apk_download_dir=self.root,
+            apk_download_base_url="https://spdecode.xyz",
+            apk_download_ttl_days=7,
+        )
+        runtime = types.SimpleNamespace(bot=self.bot, settings=self.settings)
+        patcher = patch.dict(sys.modules, {"spdecode.runtime": runtime})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        sys.modules.pop("spdecode.handlers.apk_download", None)
+        self.handler = importlib.import_module("spdecode.handlers.apk_download")
+        self.payload = apk_bytes()
+        self.bot.get_file.return_value = SimpleNamespace(file_path="documents/a.apk")
+        self.bot.download_file.return_value = self.payload
+
+    def message(self, user_id=20, name="app.apk", size=None, reply_to=None):
+        return SimpleNamespace(
+            chat=SimpleNamespace(id=99, type="private"),
+            from_user=SimpleNamespace(id=user_id),
+            message_thread_id=None,
+            document=SimpleNamespace(
+                file_id="file-1", file_name=name,
+                file_size=len(self.payload) if size is None else size),
+            reply_to_message=reply_to,
+        )
+
+    def replies(self):
+        return [call.args[1] for call in self.bot.reply_to.call_args_list]
+
+    def test_admin_apk_gets_exclusive_link(self):
+        self.handler.handle_apk_document(self.message())
+        (reply,) = self.replies()
+        self.assertIn("https://spdecode.xyz/apk-descarga/", reply)
+        token = reply.split("/apk-descarga/")[1].split()[0].strip()
+        self.assertRegex(token, TOKEN_RE)
+        self.assertEqual((self.root / f"{token}.apk").read_bytes(), self.payload)
+
+    def test_non_admin_apk_is_ignored(self):
+        self.handler.handle_apk_document(self.message(user_id=7))
+        self.bot.reply_to.assert_not_called()
+        self.bot.download_file.assert_not_called()
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_oversized_declared_apk_is_rejected_before_download(self):
+        self.handler.handle_apk_document(
+            self.message(size=MAX_APK_BYTES + 1))
+        self.bot.download_file.assert_not_called()
+        self.assertIn("150 MB", self.replies()[0])
+
+    def test_invalid_apk_is_rejected(self):
+        self.bot.download_file.return_value = b"not a zip"
+        self.handler.handle_apk_document(self.message())
+        self.assertIn("no es un APK válido", self.replies()[0])
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_link_command_regenerates_and_kills_old_token(self):
+        self.handler.handle_apk_document(self.message())
+        first = self.replies()[0].split("/apk-descarga/")[1].split()[0]
+        command = self.message()
+        command.document = None
+        self.handler.handle_link_command(command)
+        second = self.replies()[1].split("/apk-descarga/")[1].split()[0]
+        self.assertNotEqual(first, second)
+        self.assertFalse((self.root / f"{first}.apk").exists())
+        self.assertTrue((self.root / f"{second}.apk").exists())
+
+    def test_link_command_replying_to_apk_stores_it(self):
+        command = self.message(reply_to=self.message())
+        command.document = None
+        self.handler.handle_link_command(command)
+        self.assertIn("/apk-descarga/", self.replies()[0])
+
+    def test_link_command_non_admin_and_without_apk(self):
+        command = self.message(user_id=7)
+        command.document = None
+        self.handler.handle_link_command(command)
+        self.assertIn("administradores", self.replies()[0])
+        command = self.message()
+        command.document = None
+        self.handler.handle_link_command(command)
+        self.assertIn("Envía un APK", self.replies()[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

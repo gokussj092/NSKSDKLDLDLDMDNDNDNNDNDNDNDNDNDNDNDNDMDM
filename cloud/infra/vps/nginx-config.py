@@ -149,6 +149,13 @@ def generate(domain: str, api: str, panel: str, www: bool) -> str:
 {common_headers()}
     }}
     location /api/v2/ {{ return 404; }}
+    # Exclusive temporary APK downloads from the Telegram bot. The token in
+    # the URL is the credential, so never log it; long timeouts let a slow
+    # client finish a large APK. Only on the public domain host.
+    location ^~ /apk-descarga/ {{
+        access_log off;
+{common_headers().replace("proxy_read_timeout 35s;", "proxy_read_timeout 600s;").replace("proxy_send_timeout 25s;", "proxy_send_timeout 600s;")}
+    }}
     location / {{
 {common_headers()}
     }}

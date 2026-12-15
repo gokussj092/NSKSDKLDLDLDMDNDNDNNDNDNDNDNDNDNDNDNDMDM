@@ -43,6 +43,7 @@ BOT_COMMANDS = [
     BotCommand("formats", "Show supported file formats"),
     BotCommand("texts", "Show supported text and links"),
     BotCommand("fileicon", "Attach a thumbnail to a file or app"),
+    BotCommand("link", "Regenerate the APK download link (administrators)"),
     BotCommand("session", "Show the current multipart session"),
     BotCommand("ssc", "Show the active SSC session"),
     BotCommand("dark", "Show the active Dark Tunnel session"),

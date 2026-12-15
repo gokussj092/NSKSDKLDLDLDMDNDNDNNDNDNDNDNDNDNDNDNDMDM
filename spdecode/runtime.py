@@ -17,6 +17,12 @@ except Exception as exc:
 
 settings.downloads_dir.mkdir(parents=True, exist_ok=True)
 settings.results_dir.mkdir(parents=True, exist_ok=True)
+try:
+    settings.apk_download_dir.mkdir(parents=True, exist_ok=True)
+except OSError:
+    # A shared host directory the operator has not created yet must not
+    # stop the bot; APK links fail with a clear reply until it exists.
+    logger.warning("APK download directory is not writable yet.")
 
 bot = telebot.TeleBot(settings.token)
 

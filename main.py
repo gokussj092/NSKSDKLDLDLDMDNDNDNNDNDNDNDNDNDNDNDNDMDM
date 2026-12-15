@@ -16,6 +16,9 @@ from spdecode.handlers import extra_text_protocols as _extra_text_protocols  # n
 from spdecode.handlers import text_protocols as _text_protocols  # noqa: F401
 from spdecode.handlers import config_batch_texts as _config_batch_texts  # noqa: F401
 from spdecode.handlers import fileicon as _fileicon  # noqa: F401
+# apk_download before documents: an admin's .apk becomes a temporary
+# /apk-descarga/<token> link instead of reaching the generic decoder.
+from spdecode.handlers import apk_download as _apk_download  # noqa: F401
 from spdecode.handlers import documents as _documents  # noqa: F401
 from spdecode.handlers import fallback as _fallback  # noqa: F401
 from spdecode.decoder_runtime import FILE_FORMATS

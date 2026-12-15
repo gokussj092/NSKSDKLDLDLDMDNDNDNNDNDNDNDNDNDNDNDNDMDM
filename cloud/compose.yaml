@@ -84,6 +84,9 @@ services:
       SPDECODE_OFFLINE_TIMED_LICENSE_READY: ${SPDECODE_OFFLINE_TIMED_LICENSE_READY:-false}
       SPDECODE_ANALYSIS_CREDITS_READY: ${SPDECODE_ANALYSIS_CREDITS_READY:-false}
       # APK analysis bot (SP-DECODE Arnés): values come only from protected VPS env.
+      # Exclusive bot APK downloads (/apk-descarga/<token>): the Telegram
+      # bot writes the host directory, this container only reads it.
+      SPDECODE_APK_DOWNLOAD_ROOT: /app/apk-descarga
       SPDECODE_APP_ANALYSIS_ENABLED: ${SPDECODE_APP_ANALYSIS_ENABLED:-false}
       SPDECODE_APP_ANALYSIS_ROOT: ${SPDECODE_APP_ANALYSIS_ROOT:-/var/lib/spdecode/app-analysis}
       SPDECODE_APP_ANALYSIS_MAX_CONCURRENT: ${SPDECODE_APP_ANALYSIS_MAX_CONCURRENT:-1}
@@ -145,6 +148,9 @@ services:
       - app-analysis-jobs:/var/lib/spdecode/app-analysis:rw
       # Signed public APKs are host-published, atomic and read-only to Next.js.
       - ${SPDECODE_PUBLIC_APK_DIR:-/opt/spdecode/public-apks}:/app/public-apks:ro
+      # Bot APK download links: same host dir the bot writes (its
+      # SPDECODE_APK_DOWNLOAD_DIR / runtime.apk_download_dir), read-only here.
+      - ${SPDECODE_APK_DOWNLOAD_DIR:-/opt/spdecode/apk-descarga}:/app/apk-descarga:ro
     ports:
       # Bound to host loopback only; public HTTPS reverse proxy is a later phase.
       - "127.0.0.1:3000:3000"

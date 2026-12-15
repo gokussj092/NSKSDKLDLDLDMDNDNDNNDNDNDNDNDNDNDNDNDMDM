@@ -26,6 +26,11 @@ class AppConfig:
     text_session_timeout_seconds: int
     text_session_max_chars: int
     allowed_private_users: frozenset[int] = frozenset()
+    # Temporary APK download links (/apk-descarga/<token>): the bot writes
+    # here, the web service mounts the same host directory read-only.
+    apk_download_dir: Path = PROJECT_DIR / "ApkDescargas"
+    apk_download_base_url: str = "https://spdecode.xyz"
+    apk_download_ttl_days: int = 7
     # Groups the bot is in (id -> title), remembered from received activity.
     known_groups: dict[int, str] = field(default_factory=dict)
 
@@ -161,6 +166,7 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
                 runtime_config.get("ssc_session_timeout_seconds", 600),
             )
         )
+        apk_download_ttl_days = int(runtime_config.get("apk_download_ttl_days", 7))
         text_session_max_chars = int(
             runtime_config.get(
                 "text_session_max_chars",
@@ -176,6 +182,19 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
         raise ValueError("'runtime.max_file_size_mb' must be greater than zero.")
     if text_session_timeout_seconds < 30:
         raise ValueError("'runtime.text_session_timeout_seconds' must be at least 30.")
+    if not 1 <= apk_download_ttl_days <= 30:
+        raise ValueError("'runtime.apk_download_ttl_days' must be between 1 and 30.")
+    apk_download_base_url = str(
+        os.getenv("SPDECODE_APK_DOWNLOAD_BASE_URL")
+        or runtime_config.get("apk_download_base_url")
+        or "https://spdecode.xyz"
+    ).strip().rstrip("/")
+    if not (apk_download_base_url.startswith("https://")
+            or apk_download_base_url.startswith("http://127.0.0.1")
+            or apk_download_base_url.startswith("http://localhost")):
+        raise ValueError(
+            "'runtime.apk_download_base_url' must be an https:// origin."
+        )
     if text_session_max_chars < 4096:
         raise ValueError("'runtime.text_session_max_chars' must be at least 4096.")
 
@@ -192,6 +211,13 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
         max_file_size_bytes=max_file_size_mb * 1024 * 1024,
         text_session_timeout_seconds=text_session_timeout_seconds,
         text_session_max_chars=text_session_max_chars,
+        apk_download_dir=_resolve_project_path(
+            os.getenv("SPDECODE_APK_DOWNLOAD_DIR")
+            or runtime_config.get("apk_download_dir"),
+            "ApkDescargas",
+        ),
+        apk_download_base_url=apk_download_base_url,
+        apk_download_ttl_days=apk_download_ttl_days,
     )
 
 

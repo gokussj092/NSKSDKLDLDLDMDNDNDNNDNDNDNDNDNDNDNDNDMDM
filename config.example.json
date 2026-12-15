@@ -19,6 +19,9 @@
         "decoder_timeout_seconds": 90,
         "max_file_size_mb": 25,
         "text_session_timeout_seconds": 600,
-        "text_session_max_chars": 250000
+        "text_session_max_chars": 250000,
+        "apk_download_dir": "ApkDescargas",
+        "apk_download_base_url": "https://spdecode.xyz",
+        "apk_download_ttl_days": 7
     }
 }
