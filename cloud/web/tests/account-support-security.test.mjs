@@ -598,3 +598,31 @@ test('image messages: optional text, encrypted storage, owner+all-support ACL',a
  await assert.rejects(getSupportAttachment(thread.attachment.id,
   {kind:'user',id:user},{db,env}),/SUPPORT_ATTACHMENT_UNAVAILABLE/);
 });
+test('inbox still lists when migration 019 has not been applied yet',async()=>{
+ // Production incident 2026-12-15: `spdecode update all` deployed code
+ // whose listing LEFT JOINs support_attachments, but the updater never
+ // runs commerce migrations, so the table did not exist and both inboxes
+ // failed with 42P01. Listing must degrade to text-only, never break.
+ const user=await mkUser();
+ const thread=await createSupportThread(user,{subject:'No attachments table',
+  category:'technical',message:'Text only please'},{db,env});
+ await db.query('DROP TABLE spdecode_shop.support_attachments');
+ try{
+  const admin=await listAdminSupport({db,env});
+  const adminThread=admin.threads.find(t=>t.id===thread.id);
+  assert.ok(adminThread);
+  assert.equal(adminThread.messages[0].text,'Text only please');
+  assert.equal(adminThread.messages[0].attachment,undefined);
+  const listing=await listUserSupport(user,{db,env});
+  const userThread=listing.threads.find(t=>t.id===thread.id);
+  assert.ok(userThread);
+  assert.equal(userThread.messages[0].text,'Text only please');
+  assert.equal(userThread.messages[0].attachment,undefined);
+  await assert.rejects(getSupportAttachment(randomUUID(),
+   {kind:'user',id:user},{db,env}),/SUPPORT_NOT_FOUND/);
+ }finally{
+  const sql=await readFile(new URL('../sql/019_support_attachments.sql',
+   import.meta.url),'utf8');
+  await pg.exec(sql);
+ }
+});

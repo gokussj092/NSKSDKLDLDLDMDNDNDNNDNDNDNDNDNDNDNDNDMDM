@@ -57,16 +57,29 @@ function messageRow(row,env,viewer='user'){
 async function supportMessageRows(db,threadId){
   // Resolve the current photo by immutable author id. Keep the stored
   // name/role/avatar snapshots intact for audit and deleted staff accounts.
-  return (await db.query(`SELECT m.id,m.thread_id,m.sender_kind,m.ciphertext,m.created_at,
-    m.agent_name,m.agent_role,
-    att.id AS attachment_id,att.mime_type AS attachment_mime_type,
-    att.byte_size AS attachment_byte_size,att.width AS attachment_width,
-    att.height AS attachment_height,
+  const head=`SELECT m.id,m.thread_id,m.sender_kind,m.ciphertext,m.created_at,
+    m.agent_name,m.agent_role,`;
+  const tail=`
     CASE WHEN a.id IS NOT NULL THEN a.avatar ELSE m.agent_avatar END AS agent_avatar
     FROM spdecode_shop.support_messages m
-    LEFT JOIN spdecode_shop.staff_accounts a ON a.id::text=m.agent_id
-    LEFT JOIN spdecode_shop.support_attachments att ON att.message_id=m.id
-    WHERE m.thread_id=$1 ORDER BY m.created_at ASC,m.id ASC LIMIT 150`,[threadId])).rows;
+    LEFT JOIN spdecode_shop.staff_accounts a ON a.id::text=m.agent_id`;
+  const order=`
+    WHERE m.thread_id=$1 ORDER BY m.created_at ASC,m.id ASC LIMIT 150`;
+  try{
+    return (await db.query(head+`
+    att.id AS attachment_id,att.mime_type AS attachment_mime_type,
+    att.byte_size AS attachment_byte_size,att.width AS attachment_width,
+    att.height AS attachment_height,`+tail+`
+    LEFT JOIN spdecode_shop.support_attachments att ON att.message_id=m.id`+
+    order,[threadId])).rows;
+  }catch(e){
+    // Migration 019 not applied yet (the VPS updater deploys code without
+    // running commerce migrations): degrade to the pre-019 text-only
+    // listing instead of breaking both inboxes with 42P01. Any other
+    // missing relation still fails on the retry and propagates.
+    if(e?.code!=='42P01'||!/support_attachments/.test(e.message||''))throw e;
+    return (await db.query(head+tail+order,[threadId])).rows;
+  }
 }
 function shareSupportAvatars(inbox){
   // Opt-in wire format: send each image once, rather than repeating a
@@ -229,12 +242,19 @@ export async function getSupportAttachment(attachmentId,reader,{db=database(),en
   if(!UUID.test(attachmentId)||!reader||typeof reader.id!=='string'||!reader.id||
      !['user','staff'].includes(reader.kind))fail('SUPPORT_NOT_FOUND',404);
   if(reader.kind==='staff'&&reader.canRead!==true)fail('FORBIDDEN',403);
-  const row=(await db.query(`SELECT att.id,att.message_id,att.thread_id,att.mime_type,
+  let row;
+  try{
+    row=(await db.query(`SELECT att.id,att.message_id,att.thread_id,att.mime_type,
       att.byte_size,att.width,att.height,att.sha256,att.nonce,att.auth_tag,att.ciphertext,
       t.account_id
     FROM spdecode_shop.support_attachments att
     JOIN spdecode_shop.support_threads t ON t.id=att.thread_id
     WHERE att.id=$1`,[attachmentId])).rows[0];
+  }catch(e){
+    // Pre-019 database: no attachment can exist, so this is a plain 404.
+    if(e?.code!=='42P01'||!/support_attachments/.test(e.message||''))throw e;
+    fail('SUPPORT_NOT_FOUND',404);
+  }
   if(!row||(reader.kind==='user'&&row.account_id!==reader.id))
     fail('SUPPORT_NOT_FOUND',404);
   return {id:row.id,mimeType:row.mime_type,byteSize:row.byte_size,
