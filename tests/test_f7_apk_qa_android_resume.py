@@ -30,7 +30,7 @@ class APKQAAndroidResumeContracts(unittest.TestCase):
         host=content("MainActivity.kt")
         for required in ("clientStartId","nextChunk","receivedBytes",
                          "APK_QA_FILE_CHANGED","takePersistableUriPermission",
-                         "checkpoint.save","MAX_BYTES=100L*1000L*1000L"):
+                         "checkpoint.save","MAX_BYTES=150L*1000L*1000L"):
             self.assertIn(required,client)
         self.assertIn("enabled=authorized&&!active",ui)
         self.assertIn("apk_qa_one_at_time",ui)

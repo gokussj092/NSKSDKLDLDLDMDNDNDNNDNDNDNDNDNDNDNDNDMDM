@@ -165,7 +165,7 @@ class XUTunnelTests(unittest.TestCase):
         self.assertEqual(extended["xu"]["phase"], "C8")
         entries = json.loads((ROOT / "cloud/web/content/file-formats.json").read_text())["formats"]
         entry = next(x for x in entries if x["suffix"] == "xu")
-        self.assertEqual(entry, {"suffix": "xu", "name": "XU Tunnel VPN 6.0", "kind": "file",
+        self.assertEqual(entry, {"suffix": "xu", "name": "XU Tunnel 6.0", "kind": "file",
                                  "offlineSupported": False, "cloudSupported": True,
                                  "credentialFields": []})
         supplied = json.loads((ROOT / "cloud/web/content/supplied-integrations.json").read_text())

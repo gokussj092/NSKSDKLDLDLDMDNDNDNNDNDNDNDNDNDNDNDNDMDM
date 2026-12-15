@@ -82,14 +82,19 @@ def _xor_utf16(text: str) -> str:
 
 
 def _looks_clean(text: str) -> bool:
+    # Obfuscated values decode to mostly-CJK/private-use soup; a genuine
+    # plaintext may still carry an emoji or a CJK character or two
+    # (e.g. a catalog message), so only reject CJK-heavy candidates.
+    cjk = 0
     for ch in text:
         code = ord(ch)
         if code < 0x20 and ch not in "\t\n\r":
             return False
-        for low, high in _CJK:
-            if low <= code <= high:
-                return False
-    return True
+        if 0xE000 <= code <= 0xF8FF:
+            return False
+        if any(low <= code <= high for low, high in _CJK):
+            cjk += 1
+    return cjk <= max(2, len(text) // 4)
 
 
 def _decrypt_envelope(wire: str, version: int) -> bytes:
@@ -181,10 +186,15 @@ def decode_catalog(data: bytes) -> dict:
         result = _deep_fields(obj)
         # The result JSON carries catalog data only, never the download API.
         result.pop("url_updater", None)
-        for group in ("Servers", "Tweaks"):
+        for group, names in (("Servers", NAMES["servers"]), ("Tweaks", NAMES["tweaks"])):
             items = obj.get(group)
             if not isinstance(items, list) or any(not isinstance(e, dict) or not isinstance(e.get("Name"), str) for e in items):
                 raise DecodeError("Lista de catálogo inválida.")
+            # Known protected fields are text (or null); a structured value
+            # there is a malformed document, never passed through silently.
+            if any(name in e and e[name] is not None and not isinstance(e[name], str)
+                   for e in items for name in names):
+                raise DecodeError("Campo de catálogo inválido.")
         shared._validate(result)
         return result
     except (ValueError, UnicodeError, RecursionError, TypeError) as exc:

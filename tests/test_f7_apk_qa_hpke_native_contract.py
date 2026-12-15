@@ -21,7 +21,7 @@ class F7NativeHpkeAttachmentContract(unittest.TestCase):
     def test_real_native_preparation_uses_allowlist_size_rule(self):
         self.assertIn("!hpkeAttachmentAllowed(operation,attachment.size())",SOURCE)
         self.assertIn("qaPost(CloudOperation.APK_QA_CHUNK,payload,piece)",ANDROID)
-        self.assertIn("if(op===5 || op===22)",SERVER)
+        self.assertIn("if(op===5 || op===22 || op===27)",SERVER)
 
     def test_cxx17_compiled_limits_prevent_first_chunk_failure(self):
         source=r"""

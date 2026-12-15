@@ -30,7 +30,7 @@ class RtBannerImageTests(unittest.TestCase):
     def test_exact_name_only(self):
         obj={"profileName":"test","sshHost":"host","bannerImage":"large",
              "BannerImage":"unchanged","bannerImageUrl":"unchanged"}
-        result=reese.decode(json.dumps(obj).encode())
+        result=reese.decode(json.dumps(obj).encode())["config"]
         self.assertEqual(result["BannerImage"],"unchanged")
         self.assertEqual(result["bannerImageUrl"],"unchanged")
         self.assertNotIn("bannerImage",result)

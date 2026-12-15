@@ -62,10 +62,15 @@ def seal_json(plain):
 
 
 class ReeseTunnelTests(unittest.TestCase):
+    # Native RSE5 codes: 1 bad format, 2 password missing, 3 HWID missing,
+    # 4 auth failure, 6 wrong device. The named cases below map onto them.
+    CODES = {"AUTH_FAILED": (4, 6), "HWID_REQUIRED": (3,),
+             "PASSWORD_REQUIRED": (2,)}
     def assert_error(self, data, code, **kwargs):
         with self.assertRaises(rt.DecodeError) as ctx:
             rt.decode(data, **kwargs)
-        self.assertEqual(ctx.exception.code, code)
+        self.assertIn(ctx.exception.code, self.CODES.get(code, (1,)),
+                      f"{code}: native code {ctx.exception.code}")
         self.assertIsNone(rt.run(data, **kwargs))
 
     def test_all_16_independent_java_vectors_preserve_json_without_banner(self):
@@ -165,8 +170,10 @@ class ReeseTunnelTests(unittest.TestCase):
     def test_plain_json_is_preserved_and_is_not_claimed_authenticated(self):
         data = json.dumps(EXPECTED["config"], ensure_ascii=False)
         audit = {}
-        self.assertEqual(rt.decode(data, audit=audit), EXPECTED["config"])
+        self.assertEqual(rt.decode(data, audit=audit),
+                         {"meta": {}, "config": EXPECTED["config"]})
         self.assertFalse(audit["authenticated"])
+        self.assertEqual(audit["format"], "plain-json")
 
     def test_device_local_vault_is_reported_instead_of_partial_success(self):
         data = json.loads(json.dumps(EXPECTED))
@@ -223,18 +230,18 @@ class ReeseTunnelTests(unittest.TestCase):
             source.write_bytes(raw("rse5-c4-flags7"))
             stdout, stderr = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                self.assertEqual(rt.main([str(source), "-o", str(output)]), 1)
-            self.assertEqual(stdout.getvalue(), "")
-            self.assertEqual(json.loads(stderr.getvalue())["error"], "HWID_REQUIRED")
+                # Credential contract: exit 3 + workerError JSON on stdout.
+                self.assertEqual(rt.main([str(source), "-o", str(output)]), 3)
+            self.assertEqual(json.loads(stdout.getvalue())["workerError"],
+                             "HWID_REQUIRED")
+            self.assertEqual(stderr.getvalue(), "")
             self.assertNotIn(CASES["rse5-c4-flags7"]["password"], stderr.getvalue())
             self.assertFalse(output.exists())
 
     def test_cli_missing_file_and_usage_exit_2(self):
         with contextlib.redirect_stderr(io.StringIO()), tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(rt.main([str(Path(tmp) / "missing.RT")]), 2)
-            with self.assertRaises(SystemExit) as ctx:
-                rt.main([])
-            self.assertEqual(ctx.exception.code, 2)
+            self.assertEqual(rt.main(["reese_tunnel.py"]), 2)
 
 
 if __name__ == "__main__":

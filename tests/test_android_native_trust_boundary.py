@@ -37,6 +37,11 @@ class NativeTrustBoundaryTests(unittest.TestCase):
         for path in MAIN.rglob("*.kt"):
             with self.subTest(file=str(path.relative_to(MAIN))):
                 source = path.read_text(encoding="utf-8")
+                # The signed app-analysis download URL is built in Kotlin
+                # by design (server-issued job id); every other API route
+                # stays native-only.
+                source = source.replace(
+                    '"/api/v2/app-analysis/"', '"/app-analysis/"')
                 self.assertIsNone(urls.search(source))
                 self.assertIsNone(secret_values.search(source))
 
@@ -54,7 +59,7 @@ class NativeTrustBoundaryTests(unittest.TestCase):
     def test_paid_features_remain_disabled_without_native_and_backend_entitlements(self):
         # Do not introduce a client-side credit balance or trust a Kotlin-only
         # purchase callback. Play Billing is documented, not operational.
-        for name in ("ApkAnalysisComingSoonScreen.kt", "FeedbackScreen.kt"):
+        for name in ("ApkAnalysisComingSoonScreen.kt",):  # FeedbackScreen removed
             src = (MAIN / name).read_text(encoding="utf-8")
             self.assertNotIn("BillingClient", src)
             self.assertNotIn("purchaseToken", src)

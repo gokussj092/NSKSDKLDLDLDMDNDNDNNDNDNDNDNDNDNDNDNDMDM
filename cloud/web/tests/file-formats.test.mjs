@@ -148,7 +148,7 @@ test("Hex Tunnel and supplied HXS3 share .hexcm with an optional password and re
 test("XU Tunnel publishes its .xu file route without adding a server provider",async()=>{
   const format=publicFormats().find(f=>f.suffix==="xu");
   assert.deepEqual(format,{
-    suffix:"xu",name:"XU Tunnel VPN 6.0",kind:"file",
+    suffix:"xu",name:"XU Tunnel 6.0",kind:"file",
     offlineSupported:false,cloudSupported:true,credentialFields:[],
   });
   const response=await endpoint(request(60));
@@ -163,7 +163,7 @@ test("XU Tunnel publishes its .xu file route without adding a server provider",a
 test("TOP-PLUG-SA publishes its .tpc file route without adding a server provider",async()=>{
   const format=publicFormats().find(f=>f.suffix==="tpc");
   assert.deepEqual(format,{
-    suffix:"tpc",name:"TOP-PLUG-SA VPN 0.29.26",kind:"file",
+    suffix:"tpc",name:"TOP-PLUG-SA 0.29.26",kind:"file",
     offlineSupported:false,cloudSupported:true,credentialFields:["password"],
   });
   const response=await endpoint(request(60));

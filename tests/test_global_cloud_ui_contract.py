@@ -56,16 +56,14 @@ class GlobalCloudUiContracts(unittest.TestCase):
             self.assertTrue(strings["private_screen_detail"])
 
     def test_cloud_provider_picker_is_vertical_accessible_and_keeps_routes(self):
+        # The manual provider picker was removed: the reference is
+        # auto-detected server-side, so the panel only collects it.
         ui=text("android/app/src/main/java/com/ghostdeveloper/spdecode/GlobalCloudImportPanel.kt")
         self.assertNotIn("horizontalScroll",ui)
         self.assertNotIn("FilterChip(",ui)
-        self.assertIn("Role.RadioButton",ui)
-        self.assertIn(".selectable(",ui)
-        self.assertIn('selected=="auto"',ui)
-        self.assertIn('onSelect={selected="auto"}',ui)
-        self.assertIn("providers.forEach",ui)
-        self.assertIn("CloudOnlineReference.options(routes)",ui)
-        self.assertIn("onDecode(selected,reference)",ui)
+        self.assertNotIn("Role.RadioButton",ui)
+        self.assertIn("onDecode:(String)->Unit",ui)
+        self.assertIn("onClick={onDecode(reference)}",ui)
 
     def test_private_screen_uses_full_settings_card_and_secure_flag(self):
         ui=text("android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/PrivateScreenSettings.kt")
@@ -110,8 +108,8 @@ class GlobalCloudUiContracts(unittest.TestCase):
         self.assertIn('Provider("ehi","HTTP Injector Cloud")',cloud)
         self.assertIn('Provider("hc","HTTP Custom Cloud")',cloud)
         gateway=text("cloud/web/lib/c35-gateway.mjs")
-        self.assertIn('kind=hasProvider?body.provider:"ehi"',gateway)
-        self.assertIn('["ehi","hc"].includes(kind)',gateway)
+        self.assertIn('kind=detected||(hasProvider?body.provider:"ehi")',gateway)
+        self.assertIn('["ehi","hc","hexcustom","mnr","tunneltweak","vex"].includes(body.provider)',gateway)
         self.assertIn('delete body.provider',gateway)
         self.assertIn("requireSession(redis,request,settings())",gateway)
 

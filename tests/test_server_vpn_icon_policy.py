@@ -16,7 +16,7 @@ class ServerVpnIconPolicyTests(unittest.TestCase):
             result = subprocess.run([
                 shutil.which("java"), str(ROOT / "tests/golden/ServerVpnIconPolicyHarness.java"),
                 str(CLOUD / "ServerVpnIconPolicy.java"),
-                str(ROOT / "cloud/web/public/server-vpn-icons/royal-tunnel.png"), folder,
+                str(ROOT / "decoders/Python/apps/Royal_Tunnel_VPN/Royal_Tunnel_VPN.png"), folder,
             ], capture_output=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr.decode())
             self.assertIn(b"Original PNG accepted", result.stdout)

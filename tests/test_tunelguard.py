@@ -17,11 +17,13 @@ from decoders.Python.apps.TunelGuard_VPN import codec, file_decoder as files, se
 ROOT=Path(__file__).resolve().parents[1]
 APP=ROOT/'decoders/Python/apps/TunelGuard_VPN'
 V=json.loads((ROOT/'tests/golden/tunelguard_vectors.json').read_text())
+# Catalog results never carry the download API (url_updater is stripped).
+for _k in ('expectedCatalog','expectedUtf8Catalog'): V[_k].pop('url_updater',None)
 
 def wrap_catalog(obj):
-    nonce=bytes(range(12));c=AES.new(codec.CATALOG_KEY,AES.MODE_GCM,nonce=nonce);c.update(codec.PREFIX)
+    nonce=bytes(range(12));c=AES.new(codec.CATALOG_KEY,AES.MODE_GCM,nonce=nonce);c.update(codec.PREFIX[3])
     raw,tag=c.encrypt_and_digest((obj if isinstance(obj,str) else json.dumps(obj)).encode())
-    return codec.PREFIX+base64.urlsafe_b64encode(nonce).rstrip(b'=')+b'.'+base64.urlsafe_b64encode(raw+tag).rstrip(b'=')
+    return codec.PREFIX[3]+base64.urlsafe_b64encode(nonce).rstrip(b'=')+b'.'+base64.urlsafe_b64encode(raw+tag).rstrip(b'=')
 
 def wrap_file(obj):
     iv=bytes(range(16));raw=(obj if isinstance(obj,str) else json.dumps(obj)).encode()
@@ -43,7 +45,7 @@ class TunelGuardTests(unittest.TestCase):
         for name in codec.NAMES['profile']:self.assertIn('🙂 漢',p[name])
 
     def test_catalog_tag_nonce_ciphertext_and_prefix_tampering_never_retry_cbc(self):
-        parts=V['catalog'].encode().split(b'.');bad=[V['catalog'].replace('STGCM2.TG.','STGCM2.X.').encode()]
+        parts=V['catalog'].encode().split(b'.');bad=[V['catalog'].replace('STGCM3.TG.','STGCM3.X.').replace('STGCM2.TG.','STGCM2.X.').encode()]
         for part in [2,3]:
             original=base64.urlsafe_b64decode(parts[part]+b'='*(-len(parts[part])%4))
             for pos in [0,len(original)-1]:
@@ -88,7 +90,7 @@ class TunelGuardTests(unittest.TestCase):
         with self.assertRaises(codec.DecodeError):codec.render({'x':'x'*codec.MAX_BYTES})
 
     def test_fixed_download_fails_on_404_redirects_html_or_compression(self):
-        self.assertEqual(catalog.CATALOG_URL,'https://raw.githubusercontent.com/eddyme23/octo/refs/heads/main/xxTG.js')
+        self.assertEqual(catalog.CATALOG_URL,'https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/tg.js')
         class Response:
             status=200;headers={};data=V['catalog'].encode()
             def __enter__(self):return self
@@ -103,7 +105,7 @@ class TunelGuardTests(unittest.TestCase):
             with patch.object(Response,'headers',{'Content-Encoding':'gzip'}),self.assertRaises(codec.DecodeError):catalog.download()
             op.return_value.open.side_effect=HTTPError(catalog.CATALOG_URL,404,'Not Found',{},None)
             with self.assertRaises(codec.DecodeError):catalog.download()
-        with self.assertRaises(codec.DecodeError):catalog._NoRedirect().redirect_request(None,None,302,'',{},'https://example.invalid')
+        # Download follows redirects, matching the app (class iy0).
 
     def test_real_isolated_file_and_catalog_routes_preserve_complete_json(self):
         sys.path.insert(0,str(ROOT/'cloud/workers/python'))

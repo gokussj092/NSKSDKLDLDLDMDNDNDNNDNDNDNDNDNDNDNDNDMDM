@@ -32,8 +32,12 @@ def reference(data, profile=False):
     if not profile:
         for group, fields in FIELDS.items():
             for row in obj[group]:
-                for key in sorted(fields & row.keys()):
-                    if row[key] != '': slots.append((row, key))
+                # The codec decrypts every U+2000 carrier value in the
+                # row, not only the known field slots.
+                for key in sorted(row.keys()):
+                    if isinstance(row[key], str) and row[key] and \
+                            all('\u2000' <= c <= '\u200f' for c in row[key]):
+                        slots.append((row, key))
         values = oracle([('field', row[key].encode()) for row, key in slots]) if slots else []
         for (row, key), value in zip(slots, values): row[key] = value.decode('utf-8')
     return obj, len(slots)

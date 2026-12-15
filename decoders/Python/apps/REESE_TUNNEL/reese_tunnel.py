@@ -113,6 +113,12 @@ PAD_MAX_TOTAL = 327679
 # keytool -printcert on REESE_TUNNEL_3.23.28_1_s3ua.apk). The old value
 # D834BF8D... did not match any 3.23.28 export. RSE5 0xC6 is unaffected.
 APK_SIGNER_SHA256 = "C76626950DCAFBE0DF30C8646D881FC6466DC0EA4E6316E1895AAF1CB9D2919D"
+# Signer of the 3.23.12 APK: signer-bound C4 exports from that build only
+# open with this hash, so it stays as a legacy fallback (see decode()).
+LEGACY_APK_SIGNER_SHA256 = "D834BF8D60BFEA09A80A51CCD1A77DE3EF966E7833EBB2D0B8DC1F750E38BBA7"
+MAX_INPUT_BYTES = 16 * 1024 * 1024
+MAX_DEPTH = 64
+MAX_NODES = 200000
 MAX_JSON_BYTES = 32 * 1024 * 1024
 MAX_LEGACY_BODY = 2 * 1024 * 1024
 
@@ -135,6 +141,10 @@ class RSE5Error(Exception):
         super().__init__(message)
         self.code = code
         self.message = message
+
+
+# Stable public name for the same failure type.
+DecodeError = RSE5Error
 
 
 # ---------------------------------------------------------------------------
@@ -521,7 +531,7 @@ def _legacy_unshuffle(body, seed):
     return bytes(body[index] for index in indices)
 
 
-def _legacy_cbc(key, iv, body):
+def _cbc(key, iv, body):
     if _AES is None:
         raise RSE5Error(ERR_BAD_FORMAT, "legacy CBC needs PyCryptodome")
     from Crypto.Util.Padding import unpad as _pkcs7_unpad
@@ -574,24 +584,57 @@ def _legacy_open(blob, hwid="", password=""):
             raise RSE5Error(ERR_AUTH, "legacy: HMAC failed")
         body = blob[header_size:-32]
         if version != b"RSE1":
-            body = _legacy_cbc(keys[128:160], blob[48:64],
+            body = _cbc(keys[128:160], blob[48:64],
                                _legacy_unshuffle(body, keys[160:192]))
         body = bytes(a ^ b for a, b in zip(body, _legacy_stream(keys[64:96], len(body))))
         clear = _legacy_gcm(keys[:32], blob[20:32],
-                            _legacy_cbc(keys[32:64], blob[32:48], body))
+                            _cbc(keys[32:64], blob[32:48], body))
         packed = _legacy_unpad(clear, False) if version != b"RSE1" else clear
     return _legacy_inflate(packed)
+
+
+def _strict_json(raw):
+    """Parse inner JSON rejecting duplicate keys, NaN/Infinity, lone
+    surrogates and oversized structures (fail closed, never partial)."""
+    def pairs(items):
+        out = {}
+        for key, value in items:
+            if key in out:
+                raise RSE5Error(ERR_BAD_FORMAT, "legacy: duplicate JSON key")
+            out[key] = value
+        return out
+    def constant(_value):
+        raise RSE5Error(ERR_BAD_FORMAT, "legacy: non-finite JSON number")
+    try:
+        text = raw.decode("utf-8")
+        env = json.loads(text, object_pairs_hook=pairs,
+                         parse_constant=constant)
+        # Reject lone surrogates / non-finite floats anywhere.
+        json.dumps(env, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except RSE5Error:
+        raise
+    except (ValueError, UnicodeError, RecursionError) as exc:
+        raise RSE5Error(ERR_BAD_FORMAT, "legacy: inner JSON unreadable") from exc
+    nodes = 0
+    stack = [(env, 0)]
+    while stack:
+        node, depth = stack.pop()
+        nodes += 1
+        if depth > MAX_DEPTH or nodes > MAX_NODES:
+            raise RSE5Error(ERR_BAD_FORMAT, "legacy: JSON structure too large")
+        if isinstance(node, dict):
+            stack.extend((v, depth + 1) for v in node.values())
+        elif isinstance(node, list):
+            stack.extend((v, depth + 1) for v in node)
+    return env
 
 
 def _legacy_envelope(raw, hwid=""):
     """Parse an opened legacy envelope into (meta, config) with the Kotlin
     import checks applied. `raw` is the inflated Envelope JSON bytes."""
-    try:
-        env = json.loads(raw.decode("utf-8"))
-    except (ValueError, UnicodeDecodeError) as exc:
-        raise RSE5Error(ERR_BAD_FORMAT, "legacy: inner JSON unreadable") from exc
+    env = _strict_json(raw)
     if not isinstance(env, dict) or not isinstance(env.get("meta"), dict) \
-            or not isinstance(env.get("config"), dict):
+            or not isinstance(env.get("config"), dict) or not env["config"]:
         raise RSE5Error(ERR_BAD_FORMAT, "legacy: expected meta/config envelope")
     meta, config = env["meta"], env["config"]
     # CAT 103 (2026-11-28): drop the Base64 banner image from the output
@@ -1036,13 +1079,26 @@ def _parse_plain_json(raw):
 def decode(data, *, hwid="", password="", signer_sha256=APK_SIGNER_SHA256,
            audit=None):
     """Return the Envelope document {"meta": ..., "config": ...}."""
+    if not isinstance(hwid, str) or not isinstance(password, str) \
+            or len(hwid) > 4096 or len(password) > 4096:
+        raise RSE5Error(ERR_BAD_FORMAT, "credential format invalid")
+    if isinstance(data, (bytes, str)) and len(data) > MAX_INPUT_BYTES:
+        raise RSE5Error(ERR_BAD_FORMAT, "input exceeds size limit")
     h = _trim(hwid).upper()
     p = _trim(password)
     blob = _decode_input(data)
     info = {}
     if blob.startswith(MAGIC) and len(blob) > 4 and blob[4] in (0xC3, 0xC4):
-        meta, config = _legacy_envelope(
-            _legacy_modern(blob, h, p, signer_sha256), h)
+        try:
+            packed = _legacy_modern(blob, h, p, signer_sha256)
+        except RSE5Error as exc:
+            # Signer-bound exports from the previous APK signer only open
+            # with the legacy hash; retry once when the caller used the
+            # current default signer.
+            if exc.code != ERR_AUTH or (signer_sha256 or '').upper() != APK_SIGNER_SHA256:
+                raise
+            packed = _legacy_modern(blob, h, p, LEGACY_APK_SIGNER_SHA256)
+        meta, config = _legacy_envelope(packed, h)
         info.update(format="RSE5-%02X" % blob[4], authenticated=True)
     elif blob[:4] in (b"RSE1", b"RSE2", b"RSE3", b"RSE4"):
         meta, config = _legacy_envelope(_legacy_open(blob, h, p), h)
@@ -1060,6 +1116,8 @@ def decode(data, *, hwid="", password="", signer_sha256=APK_SIGNER_SHA256,
         else:
             config = doc
             meta = {}
+        if not config:
+            raise RSE5Error(ERR_BAD_FORMAT, "expected a REESE config object")
         info.update(format="plain-json", authenticated=False)
     else:
         raise RSE5Error(ERR_BAD_FORMAT, "unrecognized REESE file header")
@@ -1075,6 +1133,8 @@ def decode(data, *, hwid="", password="", signer_sha256=APK_SIGNER_SHA256,
 
 
 def run(file_bytes, **kwargs):
+    if not isinstance(file_bytes, (bytes, str)):
+        return None
     try:
         return json.dumps(decode(file_bytes, **kwargs),
                           ensure_ascii=False, indent=2) + "\n"
@@ -1150,7 +1210,13 @@ def _worker_error_name(error):
     }.get(error.code)
 
 
-def main(argv):
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv
+    # Accept both the process form [script, file, ...] and the bare
+    # argument form [file, ...] used by embedders/tests.
+    if argv and not str(argv[0]).endswith(".py"):
+        argv = ["reese_tunnel.py", *argv]
     if len(argv) < 2:
         return _usage()
     cmd = argv[1]

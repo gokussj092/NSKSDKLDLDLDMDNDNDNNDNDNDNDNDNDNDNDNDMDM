@@ -152,7 +152,7 @@ class APKQAServiceTests(unittest.TestCase):
             self.assertNotIn(forbidden,public)
 
     def test_exact_100_megabyte_cap_is_only_qa(self):
-        self.assertEqual(qa.MAX_APK,100_000_000)
+        self.assertEqual(qa.MAX_APK,150_000_000)  # 150 MB analysis limit
         with self.assertRaises(qa.ApiError) as cm:
             self.start(totalBytes=100_000_001)
         self.assertEqual(cm.exception.code,"INPUT_TOO_LARGE")

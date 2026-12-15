@@ -71,7 +71,7 @@ class PhaseViPrivacySecurityTests(unittest.TestCase):
         self.assertIn("chown node:node /app/provider-control /app/notices /app/catalog-snapshots",dockerfile)
         self.assertIn("chmod 0700 /app/provider-control /app/notices /app/catalog-snapshots",dockerfile)
         self.assertIn("- catalog-snapshots:/app/catalog-snapshots:rw",compose)
-        self.assertIn("CLOUD_CATALOG_CHUNKS_ENABLED: ${CLOUD_CATALOG_CHUNKS_ENABLED:-false}",compose)
+        self.assertIn("CLOUD_CATALOG_CHUNKS_ENABLED: ${CLOUD_CATALOG_CHUNKS_ENABLED:-true}",compose)
 
     def test_monotonic_self_hosted_catalog_versions(self):
         code=src(ROOT/"cloud/web/lib/server-vpn-catalog.mjs")

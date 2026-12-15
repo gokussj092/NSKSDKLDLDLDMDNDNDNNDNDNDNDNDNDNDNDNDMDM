@@ -39,7 +39,7 @@ class CloudHistoryActionsTest(unittest.TestCase):
         self.assertIn('BuildConfig.SPDECODE_CLOUD_ENABLED && progressStage==1',GRADLE)
         self.assertIn('cloud_decode_progress_message',GRADLE)
         self.assertIn('BuildConfig.SPDECODE_CLOUD_ENABLED && stored',GRADLE)
-        self.assertIn('entry.extension=="nurservers" || entry.extension=="vpnservers" ||',GRADLE)
+        self.assertIn('val catalog=entry.extension=="nurservers" || entry.extension=="vpnservers"',GRADLE)
         self.assertIn('val previewDeferred=presentDecodedRecord',GRADLE)
         self.assertIn('updateResultBlock("    private fun decodeServerVpnProvider(id:String) {"',GRADLE)
         self.assertIn('onDismissLargeResultWarning',GRADLE)

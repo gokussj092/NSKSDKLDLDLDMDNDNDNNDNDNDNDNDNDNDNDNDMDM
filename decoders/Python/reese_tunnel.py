@@ -13,5 +13,5 @@ if _root not in sys.path:
     sys.path.insert(0, _root)
 _module = import_module("decoders.Python.apps.REESE_TUNNEL.reese_tunnel")
 if __name__ == "__main__":
-    raise SystemExit(_module.main())
+    raise SystemExit(_module.main(sys.argv))
 sys.modules[__name__] = _module

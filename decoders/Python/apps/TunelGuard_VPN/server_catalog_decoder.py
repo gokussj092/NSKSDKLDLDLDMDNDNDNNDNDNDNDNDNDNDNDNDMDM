@@ -37,6 +37,8 @@ def download() -> bytes:
         with build_opener().open(request, timeout=20) as response:
             if response.status != 200:
                 raise DecodeError("Respuesta remota inválida.")
+            if response.headers.get("Content-Encoding", "identity") != "identity":
+                raise DecodeError("Respuesta remota inválida.")
             data = response.read(MAX_BYTES + 1)
     except OSError as exc:
         raise DecodeError("No se pudo descargar el catálogo de TunelGuard.") from exc

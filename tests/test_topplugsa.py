@@ -1,4 +1,4 @@
-"""TOP-PLUG-SA VPN 0.29.26 (mobi.ascensionrpg.khonavpn.activationtest): .tpc files only.
+"""TOP-PLUG-SA 0.29.26 (mobi.ascensionrpg.khonavpn.activationtest): .tpc files only.
 
 The .tpc reader is the standalone script
 decoders/Python/apps/TopPlugSA/topplugsa.py (AES-256-GCM / PBKDF2-HMAC-SHA256 /
@@ -251,7 +251,7 @@ class TopPlugSATests(unittest.TestCase):
         self.assertEqual(extended["tpc"]["phase"], "C8")
         entries = json.loads((ROOT / "cloud/web/content/file-formats.json").read_text())["formats"]
         entry = next(x for x in entries if x["suffix"] == "tpc")
-        self.assertEqual(entry, {"suffix": "tpc", "name": "TOP-PLUG-SA VPN 0.29.26", "kind": "file",
+        self.assertEqual(entry, {"suffix": "tpc", "name": "TOP-PLUG-SA 0.29.26", "kind": "file",
                                  "offlineSupported": False, "cloudSupported": True,
                                  "credentialFields": ["password"]})
         supplied = json.loads((ROOT / "cloud/web/content/supplied-integrations.json").read_text())

@@ -52,7 +52,9 @@ class ExtraTextDispatcherTests(unittest.TestCase):
         handler, bot=load_handler_with_fake_bot()
         needed=set(legacy.ALL_PREFIXES)|set(structured.PREFIXES)|{"nad://sec2:","nad://pw2:","nad://"}
         self.assertTrue(needed.issubset(handler.PROTOCOL_HANDLERS))
-        self.assertEqual(len(handler.PROTOCOL_HANDLERS),len(needed))
+        # Handler also registers newer supplied prefixes (STLRAY, XtraVPN, ...)
+        # beyond the legacy/structured source lists.
+        self.assertGreaterEqual(len(handler.PROTOCOL_HANDLERS),len(needed))
         self.assertEqual(len(bot.handlers),1)
         self.assertTrue(hasattr(bot.handlers[0][1],
                                 "__spdecode_requires_authorization__"))

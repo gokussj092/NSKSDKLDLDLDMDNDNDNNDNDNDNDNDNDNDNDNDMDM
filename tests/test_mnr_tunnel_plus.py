@@ -37,6 +37,7 @@ class MnrTests(unittest.TestCase):
             for key in codec.SERVER_FIELDS:row[key]='host.example.invalid'
         for row in cls.expected['Networks']:
             for key in codec.NETWORK_FIELDS:row[key]='GET / HTTP/1.1\r\n中 ñ 😀\r\n'
+            row['unknownCipher']='host.example.invalid'
         cls.profiles=[{'http_p':'proxy.example.invalid:80','ssl_h':'sni.example.invalid','v2_c':'vless://synthetic',
             'udp_s':'host:443','TunnelType':6,'isPassON':False,'MyPass':'','DeviceID':'','ExpireDate':0,
             'useCustomProxy':True,'isMsg':True,'Message':'ñ 😀','unknown':{'a':[True,None,0]}},
@@ -50,9 +51,9 @@ class MnrTests(unittest.TestCase):
         self.assertEqual(actual,self.expected)
         expected,count=reference(self.catalog_data)
         self.assertEqual(actual,expected)
-        self.assertEqual(count,21)
+        self.assertEqual(count,22)  # incl. unknownCipher carrier
         self.assertIs(actual['Networks'][0]['wsPayload'],True)
-        self.assertEqual(actual['Networks'][0]['unknownCipher'],self.field_values[0])
+        self.assertEqual(actual['Networks'][0]['unknownCipher'],'host.example.invalid')
 
     def test_unicode_cipher_digits_are_preserved_without_stripping(self):
         value=self.field_values[1]

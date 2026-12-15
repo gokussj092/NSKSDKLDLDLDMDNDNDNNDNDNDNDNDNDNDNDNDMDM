@@ -9,6 +9,7 @@ import {createHash,generateKeyPairSync} from "node:crypto";
 import {decodeRequest,challengeRequest,sessionRequest,capabilitiesRequest,readinessRequest}
   from "../web/lib/c3-gateway.mjs";
 import {verifySignature} from "../web/lib/c3-session.mjs";
+import {limits} from "../web/lib/c3-config.mjs";
 
 const ROOT=process.cwd(),PYTHON=process.env.PYTHON||"python";
 const WORKER_TOKEN="c7-worker-synthetic-"+("w".repeat(40));
@@ -184,7 +185,7 @@ test("C7 real worker returns sanitized errors to API and Android",async()=>{
  for(const secret of [WORKER_TOKEN,"Traceback","decoders/"])
   assert.equal(body.includes(secret),false);
 });
-test("C7 per-token minute throttle rejects request eleven",async()=>{
+test("C7 per-token minute throttle rejects past the session limit",async()=>{
  const redis=new RedisFake(),token=await bearer(redis);
  const fake={storeProvider:async()=>redis,fetchImpl:async()=>({
   status:200,text:async()=>JSON.stringify({
@@ -192,7 +193,7 @@ test("C7 per-token minute throttle rejects request eleven",async()=>{
   }),
  })};
  const body={format:"v2",dataBase64:"YWJj"};
- for(let i=0;i<10;i++){
+ for(let i=0;i<limits.requestsPerSessionMinute;i++){
   const r=await decodeRequest(send("/api/v1/decode/file",body,token),"file",fake);
   assert.equal(r.status,200,"request "+i);
  }

@@ -196,7 +196,7 @@ class TelegramHandlersTests(unittest.TestCase):
         self.assertEqual(json.loads(payload.removesuffix("```\n"))["config"][0]["host"], "example.org")
         sent = self.bot.send_document.call_args.kwargs
         self.assertEqual((sent["chat_id"], sent["message_thread_id"], sent["reply_to_message_id"]), (-40, 50, 1))
-        self.assertIn("Application: HTTP Custom\nSent by: @file_author\nSent at: 2025-11-23 11:30:00 UTC", sent["caption"])
+        self.assertIn("SP-DECODE\nApplication: HTTP Custom\nSent by: @file\\_author\nSent at: 2025-11-23 11:30:00 UTC", sent["caption"])
         self.assertFalse(self.credentials._pending)
         self.bot.send_message.assert_not_called()
         displayed = [call.args[1] for call in self.bot.reply_to.call_args_list]

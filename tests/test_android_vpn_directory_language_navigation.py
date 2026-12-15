@@ -25,7 +25,7 @@ class DirectoryAndLanguageNavigation(unittest.TestCase):
         src=(SRC/"FunctionalSettingsPanel.kt").read_text("utf-8")
         screen=(SRC/"LanguageSelectionScreen.kt").read_text("utf-8")
         self.assertIn("languagePage by rememberSaveable",src)
-        self.assertIn("BackHandler(enabled=languagePage || formatsPage || feedbackPage || aboutPage)",src)
+        self.assertIn("BackHandler(enabled=languagePage || languageHelpPage || formatsPage || aboutPage)",src)
         self.assertIn("LanguageSelectionScreen(",src)
         self.assertNotIn("languageSheet",src)
         self.assertNotIn("ModalBottomSheet",src)

@@ -25,6 +25,14 @@ def golden():
     return json.loads((ROOT / "tests/golden/royal_tunnel_vectors.json").read_text("utf-8"))
 
 
+def expected_catalog(fixture):
+    # Catalog results never carry download APIs (DefUpdateURL/updater).
+    expected = json.loads(json.dumps(fixture["expectedCatalog"]))
+    expected.pop("DefUpdateURL", None)
+    expected.pop("updater", None)
+    return expected
+
+
 class RoyalTunnelTests(unittest.TestCase):
     def test_original_native_framing_matches_independent_java_jce_vectors(self):
         for item in golden()["nativeVectors"]:
@@ -54,7 +62,7 @@ class RoyalTunnelTests(unittest.TestCase):
     def test_full_catalog_including_tweaks_and_nested_protocols_matches_java(self):
         fixture = golden()
         result = json.loads(catalogs.run(fixture["catalog"].encode()))
-        self.assertEqual(result, fixture["expectedCatalog"])
+        self.assertEqual(result, expected_catalog(fixture))
         self.assertEqual(result["Tweaks"][0]["Flag"], "CA")
         self.assertEqual(result["Servers"][0]["Flag"], "DE")
         self.assertEqual(result["Tweaks"][0]["Unknown"]["Payload"], "no automatic recursion")
@@ -64,7 +72,7 @@ class RoyalTunnelTests(unittest.TestCase):
     def test_bom_android_wrapped_and_unpadded_base64(self):
         fixture = golden()
         for run, text, expected in ((files.run, fixture["profiles"][0]["data"], fixture["profiles"][0]["expected"]),
-                                    (catalogs.run, fixture["catalog"], fixture["expectedCatalog"])):
+                                    (catalogs.run, fixture["catalog"], expected_catalog(fixture))):
             wrapped = b"\xef\xbb\xbf\r\n" + b"\r\n".join(text[i:i+60].encode() for i in range(0, len(text), 60))
             self.assertEqual(json.loads(run(wrapped)), expected)
             self.assertEqual(json.loads(run(text.rstrip("=").encode())), expected)
@@ -110,7 +118,7 @@ class RoyalTunnelTests(unittest.TestCase):
                 shutil.copy2(APP / filename, root / filename)
             for filename, data, expected, stdinargs in (
                 ("file_decoder.py", fixture["profiles"][0]["data"], fixture["profiles"][0]["expected"], []),
-                ("server_catalog_decoder.py", fixture["catalog"], fixture["expectedCatalog"], ["--stdin"]),
+                ("server_catalog_decoder.py", fixture["catalog"], expected_catalog(fixture), ["--stdin"]),
             ):
                 sample = root / "synthetic.input"
                 sample.write_text(data)
@@ -167,8 +175,8 @@ class RoyalTunnelTests(unittest.TestCase):
         self.assertGreater(len(data), 256 * 1024)
         manifest = json.loads((APP / "manifest.json").read_text())
         self.assertTrue(manifest["catalog"]["publicRegistrationEnabled"])
-        self.assertFalse(manifest["catalog"]["publicDecodeEnabled"])
-        self.assertNotIn('"royal-tunnel"', (ROOT / "cloud/web/lib/server-vpn-provider.mjs").read_text())
+        self.assertTrue(manifest["catalog"]["publicDecodeEnabled"])
+        self.assertIn('"royal-tunnel"', (ROOT / "cloud/web/lib/server-vpn-provider.mjs").read_text())
         self.assertIn('"royal-tunnel"', (ROOT / "cloud/web/lib/server-vpn-catalog.mjs").read_text())
 
     def test_actual_cloud_subprocess_preserves_complete_profile_and_catalog(self):
@@ -182,7 +190,7 @@ class RoyalTunnelTests(unittest.TestCase):
             self.assertFalse(result["isPartial"])
             self.assertFalse(result["decoder"]["exporterCertified"])
         result = decode_provider_catalog("royal-tunnel", fixture["catalog"].encode())
-        self.assertEqual(result["structuredJson"], fixture["expectedCatalog"])
+        self.assertEqual(result["structuredJson"], expected_catalog(fixture))
         self.assertFalse(result["isPartial"])
         for call, value in ((lambda data: decode_file("roy", data), fixture["invalidProfiles"][0]),
                             (lambda data: decode_provider_catalog("royal-tunnel", data), fixture["invalidCatalogs"][0])):

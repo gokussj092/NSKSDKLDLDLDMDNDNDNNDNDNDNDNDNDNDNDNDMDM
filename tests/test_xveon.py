@@ -20,11 +20,24 @@ APP_DIR = os.path.join(ROOT, "decoders", "Python", "apps",
                        "XVEON_Tunnel_Pro")
 sys.path.insert(0, APP_DIR)
 
-import xveon  # noqa: E402
-import file_decoder  # noqa: E402
-from file_decoder import XveonDecodeError  # noqa: E402
-from xveon import NeedsPassword, XveonError, decrypt_text, summarize  # noqa: E402
-from xveon import deobfuscated_constants, encrypt_envelope  # noqa: E402
+# Load under unique names: a bare `file_decoder` import collides with
+# other apps' file_decoder modules when the full suite runs together.
+import importlib.util as _ilu  # noqa: E402
+
+def _load(name, filename):
+    spec = _ilu.spec_from_file_location(name, os.path.join(APP_DIR, filename))
+    module = _ilu.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+xveon = _load("xveon_tunnel_pro_codec", "xveon.py")
+file_decoder = _load("xveon_tunnel_pro_file_decoder", "file_decoder.py")
+XveonDecodeError = file_decoder.XveonDecodeError
+NeedsPassword, XveonError = xveon.NeedsPassword, xveon.XveonError
+decrypt_text, summarize = xveon.decrypt_text, xveon.summarize
+deobfuscated_constants = xveon.deobfuscated_constants
+encrypt_envelope = xveon.encrypt_envelope
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VECTORS = os.path.join(HERE, "golden", "xveon_vectors.json")
