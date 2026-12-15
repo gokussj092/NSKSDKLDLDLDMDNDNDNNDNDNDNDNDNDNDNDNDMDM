@@ -2,11 +2,13 @@ name: SP-DECODE Play AAB-only In-App Updates compile check
 # Unsigned branch QA; no signing secrets, Google Play publishing, or VPS changes.
 on:
   push:
-    branches: [fix/http-jireh-current-method]
+    branches: [fix/http-jireh-current-method, feat/ads-server-linked-policy]
     paths:
       - .github/workflows/android-play-update-aab-compile.yml
       - android/app/build.gradle.kts
       - android/app/src/playUpdate/**
+      - android/app/src/unityAds/**
+      - android/app/src/main/java/com/ghostdeveloper/spdecode/OnlineAds.kt
       - scripts/ci/verify_play_update_artifacts.py
       - tests/test_android_play_update_artifact_contract.py
   workflow_dispatch:
@@ -20,7 +22,10 @@ concurrency:
 
 jobs:
   build-play-isolation:
-    if: github.repository_owner == 'gokussj092' && github.ref == 'refs/heads/fix/http-jireh-current-method'
+    if: >-
+      github.repository_owner == 'gokussj092' &&
+      (github.ref == 'refs/heads/fix/http-jireh-current-method' ||
+       github.ref == 'refs/heads/feat/ads-server-linked-policy')
     runs-on: ubuntu-latest
     timeout-minutes: 70
     env:
@@ -54,7 +59,7 @@ jobs:
         run: gradle --no-daemon --max-workers=2 :app:assembleRelease
       - name: Build Google Play AAB separately with official Play Core
         working-directory: android
-        run: gradle --no-daemon --max-workers=2 -PspdecodePlayAab=true :app:bundleRelease
+        run: gradle --no-daemon --max-workers=2 -PspdecodePlayAab=true -PspdecodePlayUpdates=true :app:testReleaseUnitTest :app:bundleRelease
       - name: Assert binary distribution and language resources
         run: |
           set -euo pipefail

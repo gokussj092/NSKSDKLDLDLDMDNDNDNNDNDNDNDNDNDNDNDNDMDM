@@ -11,6 +11,7 @@
     <string name="cloud_failure_qa">QA access is invalid, disabled or expired. Request a new private code.</string>
     <string name="cloud_failure_consent">Accept the current terms and privacy notice to use Cloud decoding.</string>
     <string name="cloud_failure_rate">Too many requests. Please wait before retrying.</string>
+    <string name="cloud_failure_ad_required">Please wait a moment before decoding more for free, or activate ad-free.</string>
     <string name="cloud_failure_large">The file or result exceeds the permitted size.</string>
     <string name="cloud_failure_invalid">This file or request could not be accepted. Check the format.</string>
     <string name="cloud_failure_unsupported">This file format is not available on the server.</string>

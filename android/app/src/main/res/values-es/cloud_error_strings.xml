@@ -11,6 +11,7 @@
     <string name="cloud_failure_qa">El acceso QA no es válido, está desactivado o caducó. Solicita otro código privado.</string>
     <string name="cloud_failure_consent">Acepta los términos y el aviso de privacidad vigentes para utilizar el descifrado Cloud.</string>
     <string name="cloud_failure_rate">Demasiadas solicitudes. Espera un momento antes de reintentar.</string>
+    <string name="cloud_failure_ad_required">Espera un momento antes de seguir descifrando gratis, o activa sin anuncios.</string>
     <string name="cloud_failure_large">El archivo o el resultado supera el tamaño permitido.</string>
     <string name="cloud_failure_invalid">El archivo o la solicitud no son válidos. Comprueba el formato.</string>
     <string name="cloud_failure_unsupported">Este formato todavía no está disponible en el servidor.</string>

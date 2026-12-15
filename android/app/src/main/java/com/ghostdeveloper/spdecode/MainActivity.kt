@@ -1447,7 +1447,7 @@ class MainActivity : ComponentActivity() {
                 catch(_:Exception){toast(R.string.history_storage_error)}
                 tab=0
                 if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)
-                    onlineAds?.onSavedResult(this@MainActivity,record.id,stored)
+                    onlineAds?.onSavedResult(this@MainActivity,record.id,stored,cloudClient.consumeAdsDirective())
                     PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}
             catch(error:Exception){if(generation==importGeneration) {
@@ -1549,7 +1549,7 @@ class MainActivity : ComponentActivity() {
                 catch(_:Exception){toast(R.string.history_storage_error)}
                 tab=0
                 if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)
-                    onlineAds?.onSavedResult(this@MainActivity,record.id,stored)
+                    onlineAds?.onSavedResult(this@MainActivity,record.id,stored,cloudClient.consumeAdsDirective())
                     PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}
             catch(e:CloudDecodeClient.Failure) {
@@ -1638,7 +1638,7 @@ class MainActivity : ComponentActivity() {
                 catch(_:Exception){toast(R.string.history_storage_error)}
                 tab=0
                 if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)
-                    onlineAds?.onSavedResult(this@MainActivity,record.id,saved)
+                    onlineAds?.onSavedResult(this@MainActivity,record.id,saved,cloudClient.consumeAdsDirective())
                     PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}
             catch(error:Exception) {
@@ -1726,7 +1726,7 @@ class MainActivity : ComponentActivity() {
                 catch(_:Exception){toast(R.string.history_storage_error)}
                 tab=0
                 if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)
-                    onlineAds?.onSavedResult(this@MainActivity,record.id,saved)
+                    onlineAds?.onSavedResult(this@MainActivity,record.id,saved,cloudClient.consumeAdsDirective())
                     PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(error:CancellationException){throw error}
              catch(error:Exception) {
@@ -1985,7 +1985,7 @@ class MainActivity : ComponentActivity() {
                     catch(_:Exception){toast(R.string.history_storage_error)}
                     tab=0
                     if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)
-                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved)
+                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved,cloudClient.consumeAdsDirective())
                         PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
                 }
                 if(generation==importGeneration && report.failures>0 &&

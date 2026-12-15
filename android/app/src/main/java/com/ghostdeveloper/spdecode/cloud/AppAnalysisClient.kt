@@ -95,6 +95,9 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         private const val ORIGIN = "https://spdecode.xyz"
         private const val KEY_ALIAS = "spdecode_app_analysis_v1"
         private const val PREFS = "spdecode-app-analysis"
+        // Cached preflight (balance/price/creditsPerAnalysis) is only a
+        // display hint; the server re-decides at start. Never show it stale.
+        private const val PREFLIGHT_CACHE_TTL_MS = 5L * 60L * 1000L
     }
 
     private val app = context.applicationContext
@@ -232,6 +235,7 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
             .put("currency", preflight.currency)
             .put("creditsPerAnalysis", preflight.creditsPerAnalysis)
             .put("agentAvatar", preflight.agentAvatar)
+            .put("cachedAt", System.currentTimeMillis())
         prefs.edit().putString("preflight", encrypt(cache.toString())).commit()
         preflight
     }
@@ -251,7 +255,8 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         val job = state.optJSONObject("job")?.let { runCatching { jobViewOf(it) }.getOrNull() }
         val stored = prefs.getString("preflight", null)?.let {
             runCatching { JSONObject(decrypt(it)) }.getOrNull()
-        }?.takeIf { it.text("owner") == account }
+        }?.takeIf { it.text("owner") == account &&
+            (System.currentTimeMillis()-it.optLong("cachedAt",0L)) in 0..PREFLIGHT_CACHE_TTL_MS }
         val preflight = stored?.let {
             Preflight(it.optInt("creditsAvailable"), it.optInt("balance"),
                 it.optInt("held"), it.optInt("creditPriceCents"),
