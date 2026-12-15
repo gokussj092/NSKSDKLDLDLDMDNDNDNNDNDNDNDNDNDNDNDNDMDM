@@ -554,8 +554,8 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
         batch=replaceOnce(batch,"historyPreferences.setSelectedId(processed.id)",
             "historyPreferences.setSelectedId(if(previewDeferred) null else processed.id)")
         batch=replaceOnce(batch,
-            "                    tab=0\n                    if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved)\n                }\n                if(generation==importGeneration",
-            "                    tab=if(previewDeferred)1 else 0\n                    if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && (!previewDeferred || BuildConfig.SPDECODE_ADS_EVERY_FILE_QA))\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved)\n                }\n                if(generation==importGeneration")
+            "                    tab=0\n                    if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved)\n                        PlayRatingPrompt.onDecodeSuccess(this@MainActivity)\n                }\n                if(generation==importGeneration",
+            "                    tab=if(previewDeferred)1 else 0\n                    if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && (!previewDeferred || BuildConfig.SPDECODE_ADS_EVERY_FILE_QA))\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved)\n                        PlayRatingPrompt.onDecodeSuccess(this@MainActivity)\n                }\n                if(generation==importGeneration")
         activity=activity.substring(0,batchStart)+batch+activity.substring(batchEnd)
 
         // Compatible export changes only the generated Cloud menu; C0 source
