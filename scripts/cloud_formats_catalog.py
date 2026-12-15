@@ -66,6 +66,10 @@ CREDENTIAL_FIELDS = {
     # PBKDF2 + AES-256-GCM, password chosen by the exporter; the worker
     # accepts a password for hdt and answers PASSWORD_REQUIRED without it).
     "hdt": ["password"],
+    # ACE Injector .acei and Vex Tunnel .vextunnel files are
+    # password-locked (worker accepts a password for both).
+    "acei": ["password"],
+    "vextunnel": ["password"],
 }
 
 

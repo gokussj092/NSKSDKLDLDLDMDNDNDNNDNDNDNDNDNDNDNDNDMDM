@@ -83,8 +83,13 @@ def build():
         lambda s:wyrlite.run(s.encode()))
     add("wyrl://","batch","wyrl://"+samples["wyrlite.py"].decode(),
         lambda s:wyrlite.run(s.encode()))
+    # Supplied WyrVPN decoder returns the profiles list; the historical
+    # wyrvpn.py returns the single profile object. Content parity is the
+    # same profile, wrapped in the list the current decoder emits.
     add("wyrvpn://","batch",samples["wyrvpn.py"].decode(),
-        lambda s:wyrvpn.run(s.encode()))
+        lambda s:wyrvpn.run(s.encode()),
+        expected=[expect_obj(samples["wyrvpn.py"].decode(),
+                             lambda s:wyrvpn.run(s.encode()))])
     add("intvpn://","batch",samples["intvpn.py"].decode(),
         lambda s:intvpn.run(s.encode()))
     add("slipnet-enc://","batch",samples["slipnet.py"].decode(),
