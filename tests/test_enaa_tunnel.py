@@ -29,14 +29,15 @@ class EnaaTests(unittest.TestCase):
   for raw in (b'',b'<html/>',b'{"Version":"1","Version":"2"}',b'x'*(codec.MAX_BYTES+1),b'{"Version":"x","Servers":[],"Networks":[]}',b'{"Version":NaN}'):
    with self.assertRaises(ValueError):catalog.run(raw)
  def test_worker_catalog_file_and_inventory_are_complete(self):
-  from cloud.workers.python.engine import decode_provider_catalog,decode_file,load_file_engines,load_runtime_file_engines
+  from cloud.workers.python.engine import _C8_FILE_ENGINES,decode_provider_catalog,decode_file,load_file_engines,load_runtime_file_engines
+  from cloud.workers.python.supplied_bridge import FILE_ROUTES
   for kind in ('catalog','file'):
    case=next(x for x in V['documents'] if x['kind']==kind and x['mode']=='export')
    result=decode_provider_catalog('enaa-tunnel',case['wire'].encode()) if kind=='catalog' else decode_file('enaa',case['wire'].encode())
    expected=case['expected'] if kind=='catalog' else {'application':'Enaa Tunnel','extension':'.enaa','config':case['expected']}
    self.assertEqual(result['structuredJson'],expected);self.assertEqual(json.loads(result['rawText']),expected);self.assertFalse(result['isPartial'])
    if kind=='catalog':self.assertFalse(result['exporterCertified'])
-  self.assertEqual(len(load_file_engines()),240);self.assertEqual(len(load_runtime_file_engines()),270)
+  self.assertEqual(len(load_file_engines()),240);self.assertTrue(set(load_runtime_file_engines())==set(load_file_engines())|set(_C8_FILE_ENGINES)|set(FILE_ROUTES))
  def test_cli_runs_outside_checkout_and_errors_are_sanitized(self):
   case=V['documents'][0];r=subprocess.run([sys.executable,str(APP/'file_decoder.py'),'-'],input=case['wire'].encode(),capture_output=True,cwd='/tmp',timeout=20)
   self.assertEqual(r.returncode,0);self.assertEqual(json.loads(r.stdout)['config'],case['expected']);self.assertEqual(r.stderr,b'')

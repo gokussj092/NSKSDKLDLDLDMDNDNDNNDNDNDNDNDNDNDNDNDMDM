@@ -40,46 +40,44 @@ class CatnetCatalogTests(unittest.TestCase):
         for bad in [None,False,0,-1,'1',1.0,9007199254740992]:
             doc=copy.deepcopy(self.expected);doc['servers'][0]['id']=bad
             with self.assertRaises(ValueError):codec.run(json.dumps(doc).encode())
-    def mock_opener(self,answers):
+    def mock_get(self,answers):
+        # download() now goes through cli._get(url, headers, deadline);
+        # PREFLIGHT/SOURCE were renamed PREFLIGHT_URL/SERVERS_URL and the
+        # urllib opener was replaced by a direct http.client GET.
         calls=[]
-        class Reply:
-            status=200;headers={}
-            def __init__(s,data):s.data=data
-            def __enter__(s):return s
-            def __exit__(s,*a):pass
-            def read(s,size):return s.data
-        class Opener:
-            def open(s,request,timeout):
-                calls.append(request);return Reply(answers[len(calls)-1])
-        return Opener(),calls
+        def fake_get(url,headers,deadline):
+            calls.append((url,dict(headers)));return answers[len(calls)-1]
+        return fake_get,calls
     def test_original_preflight_then_fixed_servers_same_installation_headers(self):
-        opener,calls=self.mock_opener([self.preflight,self.data])
-        with patch.object(cli,'build_opener',return_value=opener):self.assertEqual(cli.download(),self.data)
-        self.assertEqual([r.full_url for r in calls],[cli.PREFLIGHT,cli.SOURCE])
-        self.assertEqual(calls[0].get_header('X-xj-installation-id'),calls[1].get_header('X-xj-installation-id'))
-        for r in calls:
-            self.assertEqual(r.get_method(),'GET');self.assertEqual(r.get_header('User-agent'),'okhttp/4.12.0')
-            self.assertEqual(r.get_header('X-app-key'),'pussy_vpn');self.assertEqual(r.get_header('X-xj-version-code'),'29')
-            self.assertIsNone(r.get_header('X-xj-integrity-token'));self.assertIsNone(r.get_header('Authorization'))
+        fake_get,calls=self.mock_get([self.preflight,self.data])
+        with patch.object(cli,'_get',side_effect=fake_get):self.assertEqual(cli.download(),self.data)
+        self.assertEqual([url for url,_ in calls],[cli.PREFLIGHT_URL,cli.SERVERS_URL])
+        self.assertEqual(calls[0][1]['X-XJ-Installation-Id'],calls[1][1]['X-XJ-Installation-Id'])
+        for _,headers in calls:
+            self.assertEqual(headers['User-Agent'],'okhttp/4.12.0')
+            self.assertEqual(headers['X-App-Key'],'pussy_vpn');self.assertEqual(headers['X-XJ-Version-Code'],'29')
+            self.assertNotIn('X-XJ-Integrity-Token',headers);self.assertNotIn('Authorization',headers)
     def test_preflight_stops_if_integrity_required_or_unknown(self):
         for value in [True,None,0,'false']:
             meta=json.dumps({'success':True,'data':{'integrity_required':value}}).encode()
-            opener,calls=self.mock_opener([meta])
-            with patch.object(cli,'build_opener',return_value=opener),self.assertRaises(ValueError):cli.download()
+            fake_get,calls=self.mock_get([meta])
+            with patch.object(cli,'_get',side_effect=fake_get),self.assertRaises(ValueError):cli.download()
             self.assertEqual(len(calls),1)
     def test_preflight_maintenance_html_invalid_fail_closed(self):
         for data in [b'<html>maintenance</html>',b'{}',b'[]',b'bad',
             b'{"success":true,"data":{"maintenance":true,"integrity_required":false}}']:
-            opener,calls=self.mock_opener([data])
-            with patch.object(cli,'build_opener',return_value=opener),self.assertRaises(ValueError):cli.download()
+            fake_get,calls=self.mock_get([data])
+            with patch.object(cli,'_get',side_effect=fake_get),self.assertRaises(ValueError):cli.download()
             self.assertEqual(len(calls),1)
     def test_bad_server_after_valid_preflight(self):
-        opener,calls=self.mock_opener([self.preflight,b'<html>Site Unavailable</html>'])
-        with patch.object(cli,'build_opener',return_value=opener),self.assertRaises(ValueError):cli.download()
+        fake_get,calls=self.mock_get([self.preflight,b'<html>Site Unavailable</html>'])
+        with patch.object(cli,'_get',side_effect=fake_get),self.assertRaises(ValueError):cli.download()
         self.assertEqual(len(calls),2)
     def test_network_redirect_and_cli_no_leak(self):
-        with self.assertRaises(ValueError):cli._NoRedirect().redirect_request(None,None,302,'',{},cli.SOURCE)
-        with patch.object(cli,'build_opener',side_effect=OSError('private-marker')),self.assertRaises(ValueError):cli.download()
+        # Redirect rejection and OSError wrapping live inside cli._get
+        # (covered at the http.client level in test_catnet_retry); here a
+        # transport failure surfaces as CatalogError, a ValueError.
+        with patch.object(cli,'_get',side_effect=cli.CatalogError('private-marker')),self.assertRaises(ValueError):cli.download()
         r=subprocess.run([sys.executable,str(ROOT/'decoders/Python/apps/CATNET_VPN/server_catalog_decoder.py'),'--stdin'],
             input=b'<html>private-marker</html>',capture_output=True)
         self.assertEqual(r.returncode,1);self.assertEqual(r.stdout,b'');self.assertNotIn(b'private-marker',r.stderr)

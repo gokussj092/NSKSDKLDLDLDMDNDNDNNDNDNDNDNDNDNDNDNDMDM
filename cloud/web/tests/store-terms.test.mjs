@@ -28,12 +28,12 @@ test('purchase term is validated and tied to the IP-bound product',()=>{
  assert.equal(validatePurchase({...base,term:'12m'}).term,'12m');
  assert.equal(validatePurchase(base).term,'base');
  assert.throws(()=>validatePurchase({...base,term:'20m'}),/INVALID_REQUEST/);
- assert.throws(()=>validatePurchase({...base,allowedIp:'127.0.0.1'}),/PUBLIC_IP_REQUIRED/);
+ assert.throws(()=>validatePurchase({...base,allowedIp:'127.0.0.1'}),/INVALID_PUBLIC_IP/);
 });
 test('timed Offline remains disabled until APK compatibility is explicitly approved',()=>{
  const offline={id:'offline-3',enabled:true,prices:{USD:499},termPrices:{'1m':{USD:499}},maxDevices:3};
  const env={SPDECODE_STORE_ENABLED:'true',SPDECODE_OFFLINE_LICENSE_READY:'true',SPDECODE_OFFLINE_TIMED_LICENSE_READY:'false'};
- assert.equal(planAvailable(offline,'base',env),true);
+ assert.equal(planAvailable(offline,'base',env),false); // offline-3 hard-disabled for public sale
  assert.equal(planAvailable(offline,'1m',env),false);
  const presented=publicProduct({settings:offline,version:3},{...env,STRIPE_SECRET_KEY:'sk_test_dummy',STRIPE_WEBHOOK_SECRET:'whsec_dummy',SPDECODE_PAYMENTS_LIVE:'false',SPDECODE_ACCOUNTS_ENABLED:'true',BETTER_AUTH_SECRET:'long-test-secret'.repeat(3),SPDECODE_DATABASE_URL:'synthetic',GOOGLE_CLIENT_ID:'test',GOOGLE_CLIENT_SECRET:'test'});
  assert.equal(presented.plans.find(p=>p.id==='1m').available,false);

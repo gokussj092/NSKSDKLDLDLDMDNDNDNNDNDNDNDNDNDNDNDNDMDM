@@ -156,11 +156,14 @@ class AustroPlusCloudTests(unittest.TestCase):
         with self.assertRaises(DecodeFailure): decode_file("aro", base64.b64encode(damaged))
 
     def test_historical_aro_keeps_frozen_result_and_runtime_inventory(self):
-        from cloud.workers.python.engine import decode_file, load_runtime_file_engines, load_file_engines
+        from cloud.workers.python.engine import _C8_FILE_ENGINES, decode_file, load_runtime_file_engines, load_file_engines
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         from tests.golden.a23_batch3 import aro_json_bytes
         result = decode_file("aro", aro_json_bytes())
         self.assertEqual(result["rawText"], (ROOT / "tests/golden/expected/aro-minus18.txt").read_text())
-        self.assertEqual(len(load_file_engines()), 240); self.assertEqual(len(load_runtime_file_engines()), 270)
+        self.assertEqual(len(load_file_engines()), 240)
+        self.assertEqual(set(load_runtime_file_engines()),
+                         set(load_file_engines()) | set(_C8_FILE_ENGINES) | set(FILE_ROUTES))
         self.assertTrue(load_file_engines()["aro"]["source"].endswith("/aro.py"))
         self.assertTrue(load_runtime_file_engines()["aro"]["source"].endswith("/AustroPlus_VPN/file_decoder.py"))
 

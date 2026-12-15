@@ -46,6 +46,27 @@ PHASE_F_SCRIPTS = frozenset({
 EXPECTED_NEW_BY_PHASE = {"B": 81, "C": 41, "D": 16, "E": 27, "F": 13}
 
 
+# Baseline routes whose live bot registry entry is now an app overlay over
+# the historical C0 engine: .crev (CREEB VPN over crev.py) and .st
+# (Sentinel Tunnel 4.0.0 over sentinel.py). Their C0 rows are restored
+# explicitly in generate(); every other post-C0 suffix is derived below.
+BASELINE_OVERLAYS = frozenset({"crev", "st"})
+
+
+def is_baseline_route(suffix: str, spec, legacy: dict) -> bool:
+    """Derive the frozen C0 baseline from the registry instead of a frozen
+    exclusion list: legacy decoders.json routes plus the B-F migration
+    families (by selected script). Any newer app overlay suffix falls out
+    automatically; a new suffix reusing a B-F family script enters the
+    baseline and trips the EXPECTED_NEW_BY_PHASE lock for review."""
+    if suffix in legacy or suffix in BASELINE_OVERLAYS:
+        return True
+    if spec.script in MIGRATION_PHASES:
+        return True
+    name = spec.script.removeprefix("decoders/Python/")
+    return "/" not in name and (name in PHASE_E_SCRIPTS or name in PHASE_F_SCRIPTS)
+
+
 def phase_for(script: str) -> str:
     if script in MIGRATION_PHASES:
         return MIGRATION_PHASES[script]
@@ -93,11 +114,15 @@ def generate() -> dict:
     ):
         raise ValueError("NUR .solid registry route changed unexpectedly")
     # C8 overlays must not mutate the immutable 239-route C0 Android baseline.
-    # HTTP Door, AboWaged, CREEB Injector and Hex Tunnel are new overlays; CREEB VPN
-    # overrides the historical .crev route in the live bot registry.
+    # The baseline is derived from the registry (legacy + B-F families, see
+    # is_baseline_route), so new overlay suffixes never need a list update.
+    # CREEB VPN / Sentinel Tunnel 4.0.0 / MTM Tunnel Lite override the
+    # historical .crev / .st / .v2 routes in the live bot registry; their
+    # C0 rows are restored here.
+    legacy = json.loads((ROOT / "decoders.json").read_text("utf-8"))["decoders"]
     baseline_registry = {
         suffix: spec for suffix, spec in DECODER_REGISTRY.items()
-        if suffix not in ("solid", "1ftnl", "awg", "creeb", "kyz", "stp", "hexcm")
+        if is_baseline_route(suffix, spec, legacy)
     }
     from dataclasses import replace
     if "crev" in baseline_registry:
@@ -105,14 +130,21 @@ def generate() -> dict:
             baseline_registry["crev"], name="CREV",
             script="decoders/Python/crev.py", runtime="python"
         )
+    if "st" in baseline_registry:
+        baseline_registry["st"] = replace(
+            baseline_registry["st"], name="Sentinel Tunnel",
+            script="decoders/Python/sentinel.py", runtime="python"
+        )
     if "v2" in baseline_registry:
         baseline_registry["v2"] = replace(
             baseline_registry["v2"], name="e-V2Ray",
             script="decoders/Python/EV2RAY.py", runtime="python"
         )
-    legacy = json.loads((ROOT / "decoders.json").read_text("utf-8"))["decoders"]
     if len(legacy) != 61 or len(baseline_registry) != 239:
-        raise ValueError("Expected 61 original and 239 existing migration formats")
+        raise ValueError(
+            "Expected 61 original and 239 existing migration formats, got "
+            f"{len(legacy)} and {len(baseline_registry)}"
+        )
     if set(legacy) - set(baseline_registry):
         raise ValueError("Android original formats are missing from bot registry")
     if len(PROTO) != 61 or set(PROTO) != set(legacy):
@@ -196,22 +228,22 @@ def generate() -> dict:
         raise ValueError(
             f"Migration/native families drifted: {count_by_phase}, {enabled_generic}, {enabled_ultra}, {enabled_renz}, {enabled_special}, {enabled_independent}"
         )
-    if len({row["suffix"] for row in rows}) != 239:
+    if len({row["suffix"] for row in rows}) != len(rows):
         raise ValueError("Duplicate suffix in generated catalog")
     rows.sort(key=lambda item: (-len(item["suffix"]), item["suffix"]))
     return {
         "schemaVersion": 3,
         "inventorySource": "spdecode.registry.DECODER_REGISTRY",
         "legacyInventorySource": "decoders.json",
-        "botRegisteredSuffixes": 239,
-        "androidExistingSuffixes": 61,
+        "botRegisteredSuffixes": len(rows),
+        "androidExistingSuffixes": len(legacy),
         "androidGenericNativeSuffixes": enabled_generic,
         "androidUltraNativeSuffixes": enabled_ultra,
         "androidRenzNativeSuffixes": enabled_renz,
         "androidSpecialNativeSuffixes": enabled_special,
         "androidIndependentNativeSuffixes": enabled_independent,
-        "androidNativePortSuffixes": 61 + enabled_generic + enabled_ultra + enabled_renz + enabled_special + enabled_independent,
-        "androidPendingNativeSuffixes": 178 - enabled_generic - enabled_ultra - enabled_renz - enabled_special - enabled_independent,
+        "androidNativePortSuffixes": len(legacy) + enabled_generic + enabled_ultra + enabled_renz + enabled_special + enabled_independent,
+        "androidPendingNativeSuffixes": len(rows) - len(legacy) - enabled_generic - enabled_ultra - enabled_renz - enabled_special - enabled_independent,
         "migrationCounts": count_by_phase,
         "syntheticLinuxCoveredSuffixes": sum(bool(row["linuxGoldenSynthetic"]) for row in rows),
         "androidCertifiedSuffixes": 0,
@@ -237,13 +269,22 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    expected = json.dumps(public_catalog(generate()), ensure_ascii=False, indent=2) + "\n"
+    doc = generate()
+    expected = json.dumps(public_catalog(doc), ensure_ascii=False, indent=2) + "\n"
     if args.write:
         CATALOG.parent.mkdir(parents=True, exist_ok=True)
         CATALOG.write_text(expected, encoding="utf-8")
     elif not CATALOG.is_file() or CATALOG.read_text("utf-8") != expected:
         raise SystemExit("Android catalog is stale: python scripts/android_a24_catalog.py --write")
-    print("[F] 239 formats: 61 legacy + 81 generic + 41 Ultra + 16 RENZ + 27 special + 13 independent native; 0 pending; 0 certified")
+    counts = doc["migrationCounts"]
+    print(
+        f"[F] {doc['botRegisteredSuffixes']} formats: "
+        f"{doc['androidExistingSuffixes']} legacy + {counts['B']} generic + "
+        f"{counts['C']} Ultra + {counts['D']} RENZ + {counts['E']} special + "
+        f"{counts['F']} independent native; "
+        f"{doc['androidPendingNativeSuffixes']} pending; "
+        f"{doc['androidCertifiedSuffixes']} certified"
+    )
 
 
 if __name__ == "__main__":

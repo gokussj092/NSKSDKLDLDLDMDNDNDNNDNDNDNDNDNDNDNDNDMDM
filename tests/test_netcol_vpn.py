@@ -41,13 +41,14 @@ class NetcolTests(unittest.TestCase):
         self.assertEqual(d['unknown'], V['expected']['unknown'])
 
     def test_real_worker_keeps_complete_document_without_new_file_inventory(self):
-        from cloud.workers.python.engine import decode_provider_catalog, load_runtime_file_engines
+        from cloud.workers.python.engine import _C8_FILE_ENGINES, decode_provider_catalog, load_file_engines, load_runtime_file_engines
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         result = decode_provider_catalog('netcol-vpn', V['catalog'].encode())
         self.assertEqual(result['structuredJson'], V['expected'])
         self.assertEqual(json.loads(result['rawText']), V['expected'])
         self.assertFalse(result['isPartial'])
         inventory = load_runtime_file_engines()
-        self.assertEqual(len(inventory), 270);self.assertNotIn('netcol', inventory)
+        self.assertEqual(set(inventory),set(load_file_engines())|set(_C8_FILE_ENGINES)|set(FILE_ROUTES));self.assertNotIn('netcol', inventory)
 
     def test_bad_symbols_lengths_padding_and_json_are_rejected_without_input_echo(self):
         for data in (b'private-sentinel', b'<html/>', '▙'.encode(), '▙▙'.encode(), V['catalog'][:-12].encode()):

@@ -104,10 +104,11 @@ def validate_multipart_text_integration(project_dir: Path) -> list[str]:
     source = text_handler.read_text(encoding="utf-8")
     required_fragments = {
         "importa el mismo método SSC": "from decoders.Python.SSCCUSTOM import run as decode_ssc_payload",
-        "importa el mismo método Dark Tunnel": "from decoders.Python.DARKTUNNEL import run as decode_dark_payload",
+        "usa el motor compartido decoder_runtime para Dark Tunnel": "from spdecode.decoder_runtime import decode",
         "detecta ssc://": '_SSC_PREFIX = "ssc://"',
         "procesa SSC directamente": 'decode_ssc_payload(session.payload.encode("utf-8"))',
-        "procesa Dark Tunnel directamente": 'decode_dark_payload(session.payload.encode("utf-8"))',
+        "procesa Dark Tunnel con el motor compartido (suffix dark)": 'decode(token.encode("utf-8"), suffix="dark"',
+        "propaga partial=result.partial en Dark Tunnel": "partial=result.partial",
         "acepta fragmentos posteriores": "append_to_session(",
         "usa sesiones genéricas": "from spdecode.text_sessions import (",
     }

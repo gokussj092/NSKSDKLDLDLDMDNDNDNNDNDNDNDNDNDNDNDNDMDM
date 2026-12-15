@@ -35,7 +35,14 @@ class AndroidA24CatalogTests(unittest.TestCase):
         self.assertEqual(self.doc["androidNativePortSuffixes"], 239)
         self.assertEqual(self.doc["androidPendingNativeSuffixes"], 0)
         self.assertEqual(len(self.doc["entries"]), 239)
-        self.assertEqual(set(self.rows), set(DECODER_REGISTRY) - {"solid","1ftnl","awg","creeb","kyz","stp",'hexcm'})
+        # Every registry suffix outside the frozen baseline is a post-C0
+        # overlay: .solid plus app decoders under decoders/Python/apps/.
+        overlays = set(DECODER_REGISTRY) - set(self.rows)
+        self.assertIn("solid", overlays)
+        self.assertTrue(all(
+            DECODER_REGISTRY[suffix].script.startswith("decoders/Python/apps/")
+            for suffix in overlays - {"solid"}
+        ))
         self.assertEqual(len(self.rows), 239)
         self.assertEqual(len(ORIGINAL), 61)
         self.assertEqual(set(PROTO), set(ORIGINAL))
@@ -96,6 +103,8 @@ class AndroidA24CatalogTests(unittest.TestCase):
                 self.assertEqual((row["name"], row["script"], row["originalRuntime"]),
                                  ("CREV", "decoders/Python/crev.py", "python")
                                  if suffix=="crev" else
+                                 ("Sentinel Tunnel", "decoders/Python/sentinel.py", "python")
+                                 if suffix=="st" else
                                  ("e-V2Ray", "decoders/Python/EV2RAY.py", "python")
                                  if suffix=="v2" else
                                  (spec.name, spec.script, spec.runtime))

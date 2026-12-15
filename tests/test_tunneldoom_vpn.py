@@ -102,9 +102,11 @@ class TunnelDoomTests(unittest.TestCase):
         broken = bytearray(gcm); broken[-4] = ord("A") if broken[-4] != ord("A") else ord("B")
         with patch.object(sks.DES, "new", side_effect=AssertionError("GCM never retries DES")):
             with self.assertRaises(sks.DecodeError): file_decoder.run(bytes(broken))
-        from cloud.workers.python.engine import load_file_engines, load_runtime_file_engines
+        from cloud.workers.python.engine import _C8_FILE_ENGINES, load_file_engines, load_runtime_file_engines
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         self.assertEqual(len(load_file_engines()), 240)
-        self.assertEqual(len(load_runtime_file_engines()), 270)
+        self.assertEqual(set(load_runtime_file_engines()),
+                         set(load_file_engines()) | set(_C8_FILE_ENGINES) | set(FILE_ROUTES))
         self.assertTrue(load_file_engines()["sks"]["source"].endswith("/sks.js"))
 
     def test_fixed_cli_download_and_redirect_rejection(self):

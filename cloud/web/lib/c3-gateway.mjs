@@ -153,10 +153,19 @@ function validatePayload(kind,payload) {
       // rejected here even though the catalog lists them as text formats.
       // Cloud references (kind "cloud") are not decodable text payloads and
       // keep their own branches; only kind "text" entries match.
+      // A catalog prefix that carries uppercase is a source-exact tag, not a
+      // case-insensitive URI scheme (1FTnl./1FT1., 1ftunnel://1FTnl/,
+      // SabDev://, SVPN3:): only the exact spelling may carry a password,
+      // matching the worker dispatchers, which reject e.g. 1ftnl. outright.
+      // All-lowercase prefixes keep the historical case-insensitive scheme
+      // matching (UA://, V2BOX://, 1ftunnel://locked-v2/ retries included).
       const lower=value.toLowerCase();
       const passwordFormat=!["vmess://","vless://","trojan://"].some(prefix=>lower.startsWith(prefix)) &&
         publicTextFormats().some(entry=>entry.kind==="text" &&
-          lower.startsWith(entry.prefix.toLowerCase()) && value.length>entry.prefix.length);
+          value.length>entry.prefix.length &&
+          (/[A-Z]/.test(entry.prefix)
+            ? value.startsWith(entry.prefix)
+            : lower.startsWith(entry.prefix)));
       if(!passwordFormat ||
          !isRecord(payload.credentials) || Object.keys(payload.credentials).length!==1 ||
          typeof pass!=="string" || !pass.length || Buffer.byteLength(pass,"utf8")>4096)

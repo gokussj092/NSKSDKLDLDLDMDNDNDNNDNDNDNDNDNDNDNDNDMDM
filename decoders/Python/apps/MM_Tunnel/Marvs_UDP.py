@@ -674,14 +674,20 @@ def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dic
                 seen.add(value)
                 order.append(value)
 
-    for name in TOP_FIELDS:
-        collect(doc.get(name), f"top.{name}")
-    for index, record in enumerate(doc.get("Servers", [])):
-        for name in SERVER_FIELDS:
-            collect(record.get(name), f"server[{index}].{name}")
-    for index, record in enumerate(doc.get("Networks", [])):
-        for name in NETWORK_FIELDS:
-            collect(record.get(name), f"network[{index}].{name}")
+    # Every envelope-shaped string anywhere (known top/server/network
+    # fields and any nested/future field) must be attempted; restricting
+    # collection to the known field lists left nested envelopes encrypted
+    # in the result without any partial marker.
+    def collect_all(value, where):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                collect_all(item, f"{where}.{key}" if where else str(key))
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                collect_all(item, f"{where}[{index}]")
+        else:
+            collect(value, where)
+    collect_all(doc, "")
     if not order:
         return doc, {"unique": 0, "decoded": 0, "failed": 0, "failed_fields": []}
     if workers and workers > 1:
@@ -701,17 +707,16 @@ def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dic
         )
     plain = {value: text for value, (ok, text) in zip(order, results) if ok}
 
-    def apply(record, names):
-        out = record.copy()
-        for name in names:
-            value = record.get(name)
-            if isinstance(value, str) and value in plain:
-                out[name] = plain[value]
-        return out
+    def apply_all(value):
+        if isinstance(value, dict):
+            return {key: apply_all(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [apply_all(item) for item in value]
+        if isinstance(value, str) and value in plain:
+            return plain[value]
+        return value
 
-    result = apply(doc, TOP_FIELDS)
-    result["Servers"] = [apply(record, SERVER_FIELDS) for record in doc.get("Servers", [])]
-    result["Networks"] = [apply(record, NETWORK_FIELDS) for record in doc.get("Networks", [])]
+    result = apply_all(doc)
     return result, {"unique": len(order), "decoded": len(plain), "failed": len(failed),
                     "failed_fields": failed_fields}
 

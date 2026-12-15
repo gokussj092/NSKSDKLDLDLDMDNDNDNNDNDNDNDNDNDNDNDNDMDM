@@ -73,9 +73,12 @@ class AuraNetTests(unittest.TestCase):
         self.assertEqual(ultra.EXT_TO_KEY[".bcl"], "beevpn")
 
     def test_actual_worker_catalog_file_and_inventory(self):
-        from cloud.workers.python.engine import decode_file, decode_provider_catalog, load_file_engines, load_runtime_file_engines
+        from cloud.workers.python.engine import _C8_FILE_ENGINES, decode_file, decode_provider_catalog, load_file_engines, load_runtime_file_engines
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         canonical = load_file_engines(); runtime = load_runtime_file_engines()
-        self.assertEqual(len(canonical), 240); self.assertEqual(len(runtime), 270)
+        # Runtime inventory is derived, not frozen: C0 + C8 + supplied routes.
+        self.assertEqual(len(canonical), 240)
+        self.assertEqual(set(runtime), set(canonical) | set(_C8_FILE_ENGINES) | set(FILE_ROUTES))
         self.assertTrue(canonical["aura"]["source"].endswith("/ultra.py"))
         self.assertTrue(runtime["aura"]["source"].endswith("/Aura_Net_VPN/file_decoder.py"))
         self.assertEqual(runtime["bcl"], canonical["bcl"])

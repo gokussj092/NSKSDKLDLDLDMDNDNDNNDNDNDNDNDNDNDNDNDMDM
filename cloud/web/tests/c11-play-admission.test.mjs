@@ -121,9 +121,11 @@ test("private signed artifacts cannot run in public repositories or wait for vis
  const workflow=read(".github/workflows/cloud-private-preproduction-apk.yml");
  const caller=read(".github/workflows/validate.yml");
  const playBeta=read(".github/workflows/play-beta-artifacts.yml");
- const signedJob=playBeta.match(/signed-artifacts:\s+if:\s+>-[\s\S]*?runs-on:/)?.[0];
+ const signedJob=playBeta.match(/signed-artifacts:[\s\S]*?runs-on:/)?.[0];
  assert.ok(signedJob, "Play beta signed-artifacts job must exist");
- assert.match(signedJob, /github\.event\.repository\.private == true/);
+ assert.match(signedJob, /github\.repository == 'gokussj092\//);
+ assert.match(signedJob, /refs\/heads\/ci\/unity-ads-online-qa/);
+ assert.match(signedJob, /github\.event_name != 'pull_request'/);
  const publicValidation=read(".github/workflows/cloud-c6.yml");
  assert.match(publicValidation, /workflow_dispatch:/);
  assert.doesNotMatch(publicValidation, /github\.event\.repository\.private == true/);

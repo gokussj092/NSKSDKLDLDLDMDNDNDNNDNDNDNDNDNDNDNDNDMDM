@@ -58,9 +58,10 @@ class TxTunnelTests(unittest.TestCase):
         with self.assertRaises(ValueError):server_catalog_decoder.run(VECTORS['documents'][0]['wire'].encode())
 
     def test_worker_documents_registry_and_public_credentials(self):
-        from cloud.workers.python.engine import decode_file,decode_provider_catalog,load_file_engines,load_runtime_file_engines
+        from cloud.workers.python.engine import _C8_FILE_ENGINES,decode_file,decode_provider_catalog,load_file_engines,load_runtime_file_engines
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         base=load_file_engines();runtime=load_runtime_file_engines()
-        self.assertEqual(len(base),240);self.assertEqual(len(runtime),315)
+        self.assertEqual(len(base),240);self.assertEqual(set(runtime),set(base)|set(_C8_FILE_ENGINES)|set(FILE_ROUTES))
         self.assertIn('/apps/Tx_Tunnel/',runtime['tx']['source'])
         self.assertEqual(runtime['mm'],base['mm'])
         for v in VECTORS['documents']:

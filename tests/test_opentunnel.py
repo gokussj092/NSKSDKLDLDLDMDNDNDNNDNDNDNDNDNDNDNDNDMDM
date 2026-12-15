@@ -37,8 +37,11 @@ class OpenTunnelTests(unittest.TestCase):
         from tests.golden.a23_batch5 import tnl_bytes
         self.assertEqual(codec.decode_file(tnl_bytes()),{'Host':'example.org','Port':'443'})
     def test_worker_inventory_is_frozen_and_overlay_is_explicit(self):
-        from cloud.workers.python.engine import load_file_engines,load_runtime_file_engines,decode_file
-        self.assertEqual(len(load_file_engines()),240);self.assertEqual(len(load_runtime_file_engines()),270)
+        from cloud.workers.python.engine import _C8_FILE_ENGINES,load_file_engines,load_runtime_file_engines,decode_file
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
+        self.assertEqual(len(load_file_engines()),240)
+        self.assertEqual(set(load_runtime_file_engines()),
+                         set(load_file_engines())|set(_C8_FILE_ENGINES)|set(FILE_ROUTES))
         self.assertIn('/OpenTunnel/file_decoder.py',load_runtime_file_engines()['tnl']['source'])
         for case in V['documents']:
             result=decode_file('tnl',base64.b64decode(case['base64']));self.assertEqual(result['structuredJson'],V['expected'])

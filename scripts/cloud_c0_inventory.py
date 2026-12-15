@@ -92,13 +92,20 @@ def validate_reference_mapping(doc: dict) -> None:
         sys.path.insert(0, str(ROOT))
     from spdecode.registry import DECODER_REGISTRY
 
-    expected = {row["suffix"] for row in doc["entries"]} | {"solid"}
+    catalog_suffixes = {row["suffix"] for row in doc["entries"]}
     # New file suffixes are C8 overlays, never mutations of the frozen C0 set.
+    # Derive them from the registry: every non-catalog suffix except .solid
+    # must be an app overlay decoder, so new catalogs need no list update.
+    overlays = set(DECODER_REGISTRY) - catalog_suffixes - {"solid"}
+    if not catalog_suffixes <= set(DECODER_REGISTRY) or any(
+        not DECODER_REGISTRY[suffix].script.startswith("decoders/Python/apps/")
+        for suffix in overlays
+    ):
+        fail("Android and bot registry suffix sets differ")
     extra = DECODER_REGISTRY.get("1ftnl")
     door = DECODER_REGISTRY.get("kyz")
     hexcm = DECODER_REGISTRY.get("hexcm")
-    if (set(DECODER_REGISTRY) - {"1ftnl", "awg", "creeb", "kyz", "stp", "hexcm"} != expected or
-        (extra is not None and (extra.script != "decoders/Python/apps/OneFTunnel/file_decoder.py"
+    if ((extra is not None and (extra.script != "decoders/Python/apps/OneFTunnel/file_decoder.py"
                                 or extra.runtime != "python")) or
         (door is not None and (door.script != "decoders/Python/apps/HTTP_Door/file_decoder.py"
                               or door.runtime != "python")) or
@@ -118,6 +125,12 @@ def validate_reference_mapping(doc: dict) -> None:
             if (row["name"], row["script"], row["originalRuntime"]) != (
                     "CREV", "decoders/Python/crev.py", "python"):
                 fail("historical .crev C0 engine drift")
+            continue
+        # .st is likewise a Sentinel Tunnel 4.0.0 overlay over sentinel.py.
+        if suffix == "st":
+            if (row["name"], row["script"], row["originalRuntime"]) != (
+                    "Sentinel Tunnel", "decoders/Python/sentinel.py", "python"):
+                fail("historical .st C0 engine drift")
             continue
         if (row["name"], row["script"], row["originalRuntime"]) != (
             spec.name, spec.script, spec.runtime
@@ -220,10 +233,10 @@ def audit(*, write: bool = False) -> dict[str, int]:
     elif MATRIX.read_text(encoding="utf-8") != actual:
         fail("format matrix drift; run python scripts/cloud_c0_inventory.py --write only after reviewing mapping")
     return {
-        "catalog_routes": 239,
+        "catalog_routes": len(rows) - 1,
         "special_routes": 1,
         "source_scripts": len({row[2] for row in rows}),
-        "experimental_or_prototype": 240,
+        "experimental_or_prototype": len(rows),
         "android_certified": 0,
         "ui_files_checked": ui_count,
         "extra_android_surfaces": len(EXTRA_SURFACES),

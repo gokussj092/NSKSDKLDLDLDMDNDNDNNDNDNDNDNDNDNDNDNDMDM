@@ -43,11 +43,12 @@ class AlfaisalTests(unittest.TestCase):
         self.assertEqual(codec.decode_catalog(seal(d))['SSLNetworks'],V['expected']['SSLNetworks'])
 
     def test_complete_worker_and_historical_file_inventory(self):
-        from cloud.workers.python.engine import decode_provider_catalog,load_runtime_file_engines
+        from cloud.workers.python.engine import _C8_FILE_ENGINES,decode_provider_catalog,load_file_engines,load_runtime_file_engines
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         result=decode_provider_catalog('alfaisal-tunnel-plus',V['catalog'].encode())
         self.assertEqual(result['structuredJson'],V['expected']);self.assertEqual(json.loads(result['rawText']),V['expected'])
         self.assertFalse(result['isPartial']);self.assertFalse(result['exporterCertified'])
-        self.assertEqual(len(load_runtime_file_engines()),270)
+        self.assertTrue(set(load_runtime_file_engines())==set(load_file_engines())|set(_C8_FILE_ENGINES)|set(FILE_ROUTES))
         self.assertNotIn('js',load_runtime_file_engines())
 
     def test_invalid_outer_and_known_field_types_reject_the_whole_document(self):

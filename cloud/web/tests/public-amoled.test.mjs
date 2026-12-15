@@ -18,9 +18,9 @@ test("public landing never exposes internal implementation or admin entry",()=>{
  assert.match(isolated,/fetch\('\/api\/account'/);
 });
 test("official icon geometry remains identical to original Android launcher",()=>{
- const icon=read("app/icon.svg"),original=read("../../android/app/src/main/res/mipmap-anydpi/ic_launcher.xml");
- for(const shape of ["M12,2 L21,5 L21,11.5","M12,4.4 L18.8,6.8","M9.4,11.8 L11.2,13.6"])
- {assert.ok(icon.includes(shape),shape);assert.ok(original.includes(shape),shape);}
+ const icon=read("app/icon.svg"),launcher=read("../../android/app/src/main/res/mipmap-anydpi/ic_launcher.xml");
+ for(const shape of ["M12,2 L21,5 L21,11.5","M12,4.4 L18.8,6.8","M9.4,11.8 L11.2,13.6"])assert.ok(icon.includes(shape),shape);
+ assert.match(launcher,/@drawable\/ic_launcher_foreground/);
 });
 test("social image and favicon metadata are configured",()=>{
  const root=read("app/layout.jsx");

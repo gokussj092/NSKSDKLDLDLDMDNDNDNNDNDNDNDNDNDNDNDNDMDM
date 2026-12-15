@@ -112,10 +112,12 @@ class MtmTests(unittest.TestCase):
             self.assertEqual(json.loads(pasted.stdout),DOCUMENT)
 
     def test_registry_preserves_frozen_v2_and_does_not_claim_generic_json(self):
-        from cloud.workers.python.engine import load_file_engines,load_runtime_file_engines
+        from cloud.workers.python.engine import _C8_FILE_ENGINES,load_file_engines,load_runtime_file_engines
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         from spdecode.registry import get_decoder
         self.assertEqual(len(load_file_engines()),240)
-        self.assertEqual(len(load_runtime_file_engines()),270)
+        self.assertEqual(set(load_runtime_file_engines()),
+                         set(load_file_engines())|set(_C8_FILE_ENGINES)|set(FILE_ROUTES))
         self.assertTrue(load_file_engines()['v2']['source'].endswith('/EV2RAY.py'))
         self.assertTrue(get_decoder('v2').script.endswith('/MTM_Tunnel_Lite/file_decoder.py'))
         self.assertNotIn('json',load_runtime_file_engines())

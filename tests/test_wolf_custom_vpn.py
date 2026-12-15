@@ -80,9 +80,11 @@ class WolfTests(unittest.TestCase):
         raw = base64.b64encode(salt + nonce + body + tag)
         for result in (file_decoder.run(raw), ultra.run(raw, '.wolftunnel')):
             parsed = json.loads(result);self.assertEqual(parsed['config']['Name'], 'synthetic historical')
-        from cloud.workers.python.engine import load_file_engines, load_runtime_file_engines
+        from cloud.workers.python.engine import _C8_FILE_ENGINES, load_file_engines, load_runtime_file_engines
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         before, after = load_file_engines(), load_runtime_file_engines()
-        self.assertEqual((len(before), len(after)), (240, 270))
+        self.assertEqual(len(before), 240)
+        self.assertEqual(set(after), set(before) | set(_C8_FILE_ENGINES) | set(FILE_ROUTES))
         self.assertEqual(before['wolftunnel'], after['wolftunnel'])
         self.assertNotEqual(before['wolf']['source'], after['wolf']['source'])
 

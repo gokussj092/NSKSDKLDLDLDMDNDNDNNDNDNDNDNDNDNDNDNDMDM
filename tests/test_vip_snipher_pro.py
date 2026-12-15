@@ -40,15 +40,16 @@ class VipSnipherTests(unittest.TestCase):
         self.assertEqual(doc['unknown'], V['expected']['unknown'])
 
     def test_isolated_worker_and_historical_format_inventory(self):
-        from cloud.workers.python.engine import decode_provider_catalog, load_runtime_file_engines
+        from cloud.workers.python.engine import _C8_FILE_ENGINES, decode_provider_catalog, load_file_engines, load_runtime_file_engines
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         result = decode_provider_catalog('vip-snipher-pro', V['catalog'].encode())
         self.assertEqual(result['structuredJson'], V['expected'])
         self.assertEqual(json.loads(result['rawText']), V['expected'])
         self.assertFalse(result['isPartial']);self.assertFalse(result['exporterCertified'])
         inventory = load_runtime_file_engines()
-        self.assertEqual(len(inventory), 270)
+        self.assertEqual(set(inventory),set(load_file_engines())|set(_C8_FILE_ENGINES)|set(FILE_ROUTES))
         self.assertTrue(inventory['vipsnipherpro']['source'].endswith('/renz.py'))
-        self.assertNotIn('js', inventory);self.assertNotIn('rj', inventory)
+        self.assertNotIn('js', inventory);self.assertIn('rj', inventory)
 
     def test_rejects_bad_encoding_padding_duplicate_keys_and_partial_documents(self):
         for data in (b'private-sentinel', b'<html/>', b'', V['catalog'][:-8].encode()):

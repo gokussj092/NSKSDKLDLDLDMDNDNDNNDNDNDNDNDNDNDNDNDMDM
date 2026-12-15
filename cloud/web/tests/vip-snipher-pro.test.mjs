@@ -32,7 +32,7 @@ test("VIP Snipher original icon and download follow secret configuration and ava
   assert.equal(iconFor(card.id).bytes.length,25374);
   assert(!JSON.stringify(card).includes("https://"));
   assert.equal(doc.formats.length,315);
-  assert(!doc.formats.some(x=>x.suffix==="js"||x.suffix==="rj"));
+  assert(!doc.formats.some(x=>x.suffix==="js"));assert(doc.formats.some(x=>x.suffix==="rj"));
   assert.equal(catalog({availability:{"vip-snipher-pro":false}}).apps.find(x=>x.id===card.id).decodeEnabled,false);
   delete process.env.SPDECODE_VIP_SNIPHER_AUTHORIZATION;
   assert.equal(catalog({availability:{"vip-snipher-pro":true}}).apps.find(x=>x.id===card.id).decodeEnabled,false);

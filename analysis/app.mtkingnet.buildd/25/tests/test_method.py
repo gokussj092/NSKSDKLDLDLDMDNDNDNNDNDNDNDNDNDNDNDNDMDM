@@ -82,7 +82,7 @@ class TestEncEnvelope(unittest.TestCase):
         """La firma App-Proof es HMAC-SHA256(sintetica, 'ts:nonce:path'):
         determinista, distinta si cambia el mensaje, 64 hex."""
         key = b"TEST-ONLY-HMAC-KEY"
-        msg = b"1700000000:0123456789abcdef0123456789abcdef:/api/app"
+        msg = b"1700000000:synthetic-nonce:/api/app"
         sig1 = hmac_mod.new(key, msg, hashlib.sha256).hexdigest()
         sig2 = hmac_mod.new(key, msg, hashlib.sha256).hexdigest()
         self.assertEqual(sig1, sig2)

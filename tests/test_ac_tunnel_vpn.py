@@ -98,7 +98,7 @@ class AcTunnelVpnTests(unittest.TestCase):
             self.assertEqual(catalog.download(), response.data)
             args, kwargs = factory.return_value.open.call_args
             self.assertEqual(args[0].full_url, catalog.CATALOG_URL)
-            self.assertEqual(args[0].get_header("User-agent"), "AC TUNNEL VPN/1.4")
+            self.assertEqual(args[0].get_header("User-agent"), "Dalvik/2.1.0 (Linux; U; Android 13; Pixel 7 Build/TQ3A.230901.001)")
             self.assertEqual(kwargs["timeout"], 25)
             self.assertEqual(response.limit, codec.MAX_BYTES + 1)
             for data in (b"", b"\r\n<html>Site Unavailable</html>", b"x" * (codec.MAX_BYTES + 1)):
@@ -168,14 +168,15 @@ class AcTunnelCloudTests(unittest.TestCase):
     def test_historical_raw_file_and_generic_text_keep_their_original_result(self):
         from tests.test_renz_family import profile_fixture
         from decoders.Python import renz
-        from cloud.workers.python.engine import decode_file, decode_text, load_runtime_file_engines, load_file_engines
+        from cloud.workers.python.engine import _C8_FILE_ENGINES, decode_file, decode_text, load_runtime_file_engines, load_file_engines
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         document = {"Server": "example.invalid", "Port": 443, "Enabled": False, "Notes": "Prueba 日本語"}
         raw = profile_fixture("actunnelvpn", document)
         self.assertEqual(decode_file("actun", raw)["structuredJson"], json.loads(renz.decode_file(raw, ".actun")))
         link = "actunnelvpn://" + raw.decode()
         self.assertEqual(decode_text(link)["structuredJson"], json.loads(renz.decode_text(link)))
         self.assertEqual(decode_file("actunnelvpn", raw)["structuredJson"], json.loads(renz.decode_file(raw, ".actunnelvpn")))
-        self.assertEqual(len(load_runtime_file_engines()), 270)
+        self.assertTrue(set(load_runtime_file_engines())==set(load_file_engines())|set(_C8_FILE_ENGINES)|set(FILE_ROUTES))
         self.assertEqual(len(load_file_engines()), 240)
         self.assertEqual(load_runtime_file_engines()["actunnelvpn"], load_file_engines()["actunnelvpn"])
 

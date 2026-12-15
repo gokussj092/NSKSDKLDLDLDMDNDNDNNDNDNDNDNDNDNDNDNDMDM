@@ -270,5 +270,5 @@ test("catalog version marks the variant B contract",()=>{
   // catalog (gcp-vpn) without changing variant B; 93 is the PausaVPN
   // (M Light) public naming + Tunneltweak Cloud UUID batch; 94 adds the
   // NetFlux VPN cloud catalog (netflux-vpn) without changing variant B.
-  assert.equal(CATALOG_VERSION,94);
+  assert.equal(CATALOG_VERSION,114);
 });

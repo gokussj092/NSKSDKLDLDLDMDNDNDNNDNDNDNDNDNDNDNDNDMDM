@@ -152,7 +152,8 @@ class TRVTunnelTests(unittest.TestCase):
         self.assertFalse(manifest["files"]["exporterCertified"])
 
     def test_actual_cloud_catalog_and_shared_hxt_route_preserve_complete_json(self):
-        from cloud.workers.python.engine import decode_file, decode_provider_catalog, load_runtime_file_engines, DecodeFailure
+        from cloud.workers.python.engine import _C8_FILE_ENGINES, decode_file, decode_provider_catalog, load_file_engines, load_runtime_file_engines, DecodeFailure
+        from cloud.workers.python.supplied_bridge import FILE_ROUTES
         fixture = golden()
         for profile in fixture["profiles"]:
             result = decode_file("hxt", profile["data"].encode())
@@ -163,7 +164,7 @@ class TRVTunnelTests(unittest.TestCase):
         result = decode_provider_catalog("trv-tunnel", fixture["catalog"].encode())
         self.assertEqual(result["structuredJson"], fixture["expectedCatalog"])
         self.assertFalse(result["isPartial"])
-        self.assertEqual(len(load_runtime_file_engines()), 270)
+        self.assertTrue(set(load_runtime_file_engines())==set(load_file_engines())|set(_C8_FILE_ENGINES)|set(FILE_ROUTES))
         self.assertIn("/HX_Tunnel_VPN/HX_Tunnel_VPN_archivos.py", load_runtime_file_engines()["hxt"]["source"])
         with self.assertRaises(DecodeFailure): decode_provider_catalog("trv-tunnel", fixture["invalidCatalogs"][0].encode())
 

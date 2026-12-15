@@ -23,7 +23,7 @@ class IndependentFamilyRegistryTests(unittest.TestCase):
     def test_nine_engines_thirteen_extensions(self):
         self.assertEqual(len(INDEPENDENT_DECODERS), 9)
         self.assertEqual(len(independent_file_decoder_specs()), 13)
-        self.assertEqual(len(set(DECODER_REGISTRY) - {'solid','1ftnl','awg','creeb','kyz','stp','hexcm','nad'}), 239)
+        self.assertEqual(len({s for s,sp in DECODER_REGISTRY.items() if s!='solid' and (not sp.script.startswith('decoders/Python/apps/') or s in {'crev','st','v2'})}), 239)
         self.assertEqual(validate_decoder_files(), [])
         original = json.loads((ROOT / "decoders.json").read_text(encoding="utf-8"))
         self.assertEqual(len(original["decoders"]), 61)
@@ -52,7 +52,9 @@ class IndependentFamilyRegistryTests(unittest.TestCase):
             "flex": "decoders/Python/flex.py",
             "npvs": "decoders/Python/npvs.py",
             "lnk": "decoders/Python/linklayer.py",
-            "st": "decoders/Python/sentinel.py",
+            # .st is overlaid by Sentinel Tunnel 4.0.0 (apps/); historical
+            # sentinel.py engine remains the C0 baseline row.
+            "st": "decoders/Python/apps/Sentinel_Tunnel/file_decoder.py",
         }.items():
             with self.subTest(suffix=suffix):
                 self.assertEqual(DECODER_REGISTRY[suffix].script, script)

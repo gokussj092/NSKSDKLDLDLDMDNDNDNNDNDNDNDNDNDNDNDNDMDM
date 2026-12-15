@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "decoders/Python/apps/OneFTunnel"
 VECTORS = json.loads((ROOT / "tests/golden/oneftunnel_vectors.json").read_text())
 sys.path.insert(0, str(ROOT / "cloud/workers/python"))
-from engine import decode_file, decode_text, DecodeFailure, load_file_engines, load_runtime_file_engines
+from engine import _C8_FILE_ENGINES, decode_file, decode_text, DecodeFailure, load_file_engines, load_runtime_file_engines
+from cloud.workers.python.supplied_bridge import FILE_ROUTES
 
 
 def reseal(raw, *, plaintext=None, aad=None):
@@ -105,10 +106,12 @@ class OneFTunnelTests(unittest.TestCase):
 
     def test_complete_isolated_file_text_routes_and_bot_registration(self):
         self.assertEqual(len(load_file_engines()),240)
-        # Two new audited Cloud-only routes (.awg and .creeb) extend the
-        # runtime registry without modifying the frozen 240 C0 file routes.
+        # Audited Cloud-only routes (.awg, .creeb, ...) extend the runtime
+        # registry without modifying the frozen 240 C0 file routes; the
+        # runtime inventory is derived from C0 + C8 + supplied routes.
         routes=load_runtime_file_engines()
-        self.assertEqual(len(routes),270)
+        self.assertEqual(set(routes),
+                         set(load_file_engines())|set(_C8_FILE_ENGINES)|set(FILE_ROUTES))
         self.assertIn("awg",routes)
         self.assertIn("creeb",routes)
         from spdecode.registry import get_decoder,get_supported_extension

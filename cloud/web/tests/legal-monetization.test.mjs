@@ -39,7 +39,8 @@ test("terms, privacy and support are served under existing bilingual routes",()=
 
 test("permissions and HWID explanation match main Android manifest",()=>{
  const permissions=[...manifest.matchAll(/<uses-permission\s+android:name="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(permissions,["android.permission.INTERNET"]);
+ assert.deepEqual(permissions,["android.permission.USE_BIOMETRIC","android.permission.INTERNET"]);
+ assert.match(legal,/USE_BIOMETRIC/);assert.match(legal,/no recibe ni almacena tus datos biométricos/);assert.match(legal,/does not receive or store your biometric data/);
  assert.match(legal,/IMEI/);
  assert.match(legal,/Android ID/);
  assert.match(legal,/HWID/);
