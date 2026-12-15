@@ -372,6 +372,9 @@ services:
     security_opt:
       - no-new-privileges:true
     cap_drop: ["ALL"]
+    # Entrypoint chowns its data dir and drops to its service user;
+    # without these caps it dies: chown: Operation not permitted.
+    cap_add: ["CHOWN", "SETUID", "SETGID"]
     mem_limit: 512m
     pids_limit: 64
     cpus: 1.0

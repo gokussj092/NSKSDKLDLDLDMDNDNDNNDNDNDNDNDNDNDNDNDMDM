@@ -76,3 +76,14 @@ Requisitos y despliegue (solo con autorización, en ventana tranquila):
 Recursos estimados en la VPS de 12 GB: contenedor limitado a 512 MB RAM y
 1 CPU; el coste real es disco (APK descargado + copia en apk-descarga) y
 ancho de banda. Sin servidor local, todo sigue igual hasta 20 MB.
+
+## Restaurar sin bajar servicios
+
+Nunca `docker compose down` para este perfil: baja también web, redis y
+worker. Para (re)crear solo el servidor local y restaurar el stack:
+
+```bash
+docker compose --project-name spdecode --env-file /etc/spdecode/cloud.env -f /opt/spdecode/repo/cloud/compose.yaml up -d
+docker compose --project-name spdecode --env-file /etc/spdecode/cloud.env -f /opt/spdecode/repo/cloud/compose.yaml --profile telegram-local up -d telegram-bot-api
+systemctl restart spdecode-telegram
+```
