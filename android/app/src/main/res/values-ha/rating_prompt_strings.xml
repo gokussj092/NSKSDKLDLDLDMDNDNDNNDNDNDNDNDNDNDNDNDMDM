@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ Kana son SP-DECODE?</string>
+    <string name="rating_prompt_body">Ƙimar ka tana taimaka mana sosai mu ci gaba da ingantawa kuma tana taimaka wa mutane da yawa su gano manhajar. Za ka goyi bayan mu da taurarinka? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ Yi ƙima yanzu</string>
+    <string name="rating_prompt_not_now">Ba yanzu ba</string>
+</resources>

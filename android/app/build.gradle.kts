@@ -953,6 +953,8 @@ dependencies {
         }
         // Classic Play Integrity nonce flow; the verdict is verified in C3 server-side.
         implementation("com.google.android.play:integrity:1.6.0")
+        // Official Google Play In-App Review window for the rating prompt.
+        implementation("com.google.android.play:review:2.0.2")
         implementation("androidx.work:work-runtime-ktx:2.10.4")
         // Legacy decoders require BC; Cloud HPKE uses pinned native Mbed TLS.
         if (!enableCloud) implementation("org.bouncycastle:bcprov-jdk18on:1.86")

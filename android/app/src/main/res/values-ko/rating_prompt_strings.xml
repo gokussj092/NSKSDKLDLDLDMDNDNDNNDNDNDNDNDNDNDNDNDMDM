@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ SP-DECODE가 마음에 드시나요?</string>
+    <string name="rating_prompt_body">여러분의 평점은 저희가 계속 개선하고 더 많은 사람이 앱을 발견하는 데 큰 도움이 됩니다. 별점으로 응원해 주시겠어요? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ 지금 평가하기</string>
+    <string name="rating_prompt_not_now">나중에</string>
+</resources>

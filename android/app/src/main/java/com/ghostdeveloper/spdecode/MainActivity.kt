@@ -1073,6 +1073,12 @@ class MainActivity : ComponentActivity() {
                     tab=0
                 },
             )
+            PlayRatingPrompt.Host(
+                enabled=!busy && !showBrandedSplash && !showWhatsNew &&
+                    !showCloudLegal && message==null &&
+                    pendingCloudPasswordFile==null && pendingCloudPasswordText==null &&
+                    pendingCredentialImport==null && guideStep==null,
+            )
             if(!showBrandedSplash && showCloudLegal && !showWhatsNew) {
                 CloudLegalConsentDialog(
                     onTerms={openLegalPage(CloudLegalConsent.TERMS)},
@@ -1442,6 +1448,7 @@ class MainActivity : ComponentActivity() {
                 tab=0
                 if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)
                     onlineAds?.onSavedResult(this@MainActivity,record.id,stored)
+                    PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}
             catch(error:Exception){if(generation==importGeneration) {
                 if(BuildConfig.SPDECODE_CLOUD_ENABLED && password==null &&
@@ -1543,6 +1550,7 @@ class MainActivity : ComponentActivity() {
                 tab=0
                 if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)
                     onlineAds?.onSavedResult(this@MainActivity,record.id,stored)
+                    PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}
             catch(e:CloudDecodeClient.Failure) {
                 if(generation==importGeneration) {
@@ -1631,6 +1639,7 @@ class MainActivity : ComponentActivity() {
                 tab=0
                 if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)
                     onlineAds?.onSavedResult(this@MainActivity,record.id,saved)
+                    PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}
             catch(error:Exception) {
                 if(generation==importGeneration) {
@@ -1718,6 +1727,7 @@ class MainActivity : ComponentActivity() {
                 tab=0
                 if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)
                     onlineAds?.onSavedResult(this@MainActivity,record.id,saved)
+                    PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(error:CancellationException){throw error}
              catch(error:Exception) {
                 if(generation==importGeneration) {
@@ -1976,6 +1986,7 @@ class MainActivity : ComponentActivity() {
                     tab=0
                     if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)
                         onlineAds?.onSavedResult(this@MainActivity,processed.id,saved)
+                        PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
                 }
                 if(generation==importGeneration && report.failures>0 &&
                     pendingCloudPasswordFile==null) {

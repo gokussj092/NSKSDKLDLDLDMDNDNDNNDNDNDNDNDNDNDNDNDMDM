@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ SP-DECODE ወድደሃል?</string>
+    <string name="rating_prompt_body">ደረጃህ እንድንሻሻል እና ብዙ ሰዎች መተግበሪያውን እንዲያገኙ በጣም ይረዳናል። በኮከቦችህ ትደግፈናለህ? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ አሁን ደረጃ ስጥ</string>
+    <string name="rating_prompt_not_now">አሁን አይደለም</string>
+</resources>

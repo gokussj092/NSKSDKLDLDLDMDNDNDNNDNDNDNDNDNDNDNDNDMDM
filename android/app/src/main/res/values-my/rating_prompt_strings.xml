@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ SP-DECODE ကို ကြိုက်ပါသလား?</string>
+    <string name="rating_prompt_body">သင့်အဆင့်သတ်မှတ်ချက်က ကျွန်ုပ်တို့ ဆက်လက်တိုးတက်ရန်နှင့် လူအများ အက်ပ်ကို ရှာဖွေတွေ့ရှိနိုင်ရန် အများကြီး ကူညီပေးပါသည်။ သင့်ကြယ်များဖြင့် ကျွန်ုပ်တို့ကို ထောက်ခံပေးပါသလား? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ ယခုပင် အဆင့်သတ်မှတ်ပါ</string>
+    <string name="rating_prompt_not_now">ယခု မဟုတ်ပါ</string>
+</resources>

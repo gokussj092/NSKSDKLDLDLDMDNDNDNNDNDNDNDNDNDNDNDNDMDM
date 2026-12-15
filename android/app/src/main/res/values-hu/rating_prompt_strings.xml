@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ Tetszik a SP-DECODE?</string>
+    <string name="rating_prompt_body">Az értékelésed sokat segít nekünk a folyamatos fejlődésben, és segít, hogy többen felfedezzék az alkalmazást. Támogatsz minket a csillagaiddal? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ Értékelés most</string>
+    <string name="rating_prompt_not_now">Most nem</string>
+</resources>

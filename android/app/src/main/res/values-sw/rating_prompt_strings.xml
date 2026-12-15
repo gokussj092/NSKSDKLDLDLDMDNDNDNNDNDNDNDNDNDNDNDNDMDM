@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ Unaipenda SP-DECODE?</string>
+    <string name="rating_prompt_body">Ukadiriaji wako unatusaidia sana kuendelea kuboresha na huwasaidia watu wengi zaidi kuigundua programu. Utatuunga mkono kwa nyota zako? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ Kadiria sasa</string>
+    <string name="rating_prompt_not_now">Si sasa</string>
+</resources>

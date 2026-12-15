@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ 你喜欢 SP-DECODE 吗？</string>
+    <string name="rating_prompt_body">你的评分对我们持续改进帮助很大，也能让更多人发现这款应用。你愿意用星星支持我们吗？🙏</string>
+    <string name="rating_prompt_rate_now">⭐ 立即评分</string>
+    <string name="rating_prompt_not_now">暂不</string>
+</resources>

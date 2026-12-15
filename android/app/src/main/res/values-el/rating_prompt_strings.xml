@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ Σας αρέσει το SP-DECODE;</string>
+    <string name="rating_prompt_body">Η αξιολόγησή σας μας βοηθά πολύ να συνεχίσουμε να βελτιωνόμαστε και βοηθά περισσότερους ανθρώπους να ανακαλύψουν την εφαρμογή. Θα μας στηρίξετε με τα αστέρια σας; 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ Αξιολογήστε τώρα</string>
+    <string name="rating_prompt_not_now">Όχι τώρα</string>
+</resources>

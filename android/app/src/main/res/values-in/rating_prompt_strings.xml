@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_prompt_title">⭐ Suka SP-DECODE?</string>
+    <string name="rating_prompt_body">Penilaianmu sangat membantu kami untuk terus berkembang dan membantu lebih banyak orang menemukan aplikasi ini. Maukah kamu mendukung kami dengan bintangmu? 🙏</string>
+    <string name="rating_prompt_rate_now">⭐ Nilai sekarang</string>
+    <string name="rating_prompt_not_now">Nanti saja</string>
+</resources>
