@@ -51,7 +51,7 @@ class MnrTests(unittest.TestCase):
         self.assertEqual(actual,self.expected)
         expected,count=reference(self.catalog_data)
         self.assertEqual(actual,expected)
-        self.assertEqual(count,22)  # incl. unknownCipher carrier
+        self.assertEqual(count,18)  # 11 server + 6 network + unknownCipher carrier
         self.assertIs(actual['Networks'][0]['wsPayload'],True)
         self.assertEqual(actual['Networks'][0]['unknownCipher'],'host.example.invalid')
 
