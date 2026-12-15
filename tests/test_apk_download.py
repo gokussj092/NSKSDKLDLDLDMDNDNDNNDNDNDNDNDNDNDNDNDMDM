@@ -217,5 +217,14 @@ class HandlerTests(unittest.TestCase):
         self.assertIn("Envía un APK", self.replies()[1])
 
 
+    def test_local_bot_api_absolute_path_streams_from_disk(self):
+        source = self.root.parent / "telegram-local.apk"
+        source.write_bytes(self.payload)
+        self.bot.get_file.return_value = SimpleNamespace(file_path=str(source))
+        self.handler.handle_apk_document(self.message(size=60 * 1000 * 1000))
+        self.bot.download_file.assert_not_called()
+        self.assertIn("/apk-descarga/", self.replies()[0])
+
+
 if __name__ == "__main__":
     unittest.main()

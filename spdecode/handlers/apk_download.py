@@ -30,6 +30,7 @@ from spdecode.apk_download import (
     download_url,
     regenerate,
     store_apk,
+    store_apk_file,
 )
 from spdecode.runtime import bot, settings
 from spdecode.utils import clean_filename, thread_options
@@ -115,15 +116,33 @@ def _store_document(message, document) -> None:
         return
     try:
         file_info = bot.get_file(document.file_id)
-        payload = bot.download_file(file_info.file_path)
+        file_path = str(getattr(file_info, "file_path", "") or "")
+        if file_path.startswith("/"):
+            # Local Bot API server (--local): getFile already downloaded it
+            # to this host; stream from disk, no 20 MB cloud cap, no RAM copy.
+            entry = store_apk_file(_root(), Path(file_path),
+                                   getattr(document, "file_name", None),
+                                   ttl_seconds=_ttl_seconds())
+            logger.info("APK download link created (%d bytes)", entry["size"])
+            _send_link(message, entry)
+            return
+        payload = bot.download_file(file_path)
+    except ApkDownloadError as error:
+        if error.code == "TOO_LARGE":
+            _reply(message, "Ese APK supera el límite de 150 MB.")
+        elif error.code in {"NOT_APK", "EMPTY"}:
+            _reply(message, "Ese archivo no es un APK válido.")
+        else:
+            _reply(message, "No pude guardar ese APK en el servidor.")
+        return
     except Exception as error:
         logger.warning("Could not download the Telegram APK (%s)",
                        type(error).__name__)
         if declared > _BOT_API_DOWNLOAD_HINT_BYTES:
             _reply(
                 message,
-                "Telegram no dejó descargar ese APK: la Bot API estándar "
-                "solo permite bajar archivos de hasta 20 MB al bot.",
+                "Telegram no dejó descargar ese APK (más de 20 MB): falta "
+                "activar el servidor local de Bot API en el VPS.",
             )
         else:
             _reply(message, "No pude descargar ese APK de Telegram. "

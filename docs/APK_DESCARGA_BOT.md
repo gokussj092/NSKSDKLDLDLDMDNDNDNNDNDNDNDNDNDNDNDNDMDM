@@ -46,3 +46,33 @@ sudo chmod 755 /opt/spdecode/apk-descarga
 - Nginx: regenerar con `cloud/infra/vps/nginx-config.py`; el host público
   gana `location ^~ /apk-descarga/` con `access_log off` (el token es la
   credencial y no debe quedar en logs) y timeouts largos para APKs grandes.
+
+
+## APKs de más de 20 MB: servidor local de Bot API
+
+La Bot API en la nube limita la descarga del bot a 20 MB. Con un servidor
+local `telegram-bot-api --local` en el mismo VPS, `getFile` descarga sin ese
+límite (el tope de SP-DECODE sigue siendo 150 MB) y devuelve la ruta absoluta
+en disco; el bot la copia en streaming, sin cargarla en RAM.
+
+Requisitos y despliegue (solo con autorización, en ventana tranquila):
+
+1. `api_id` y `api_hash` propios desde my.telegram.org → API development
+   tools (credenciales de la cuenta de Pedro, no del bot; nunca en el repo).
+2. En el entorno protegido del VPS: `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`
+   y `SPDECODE_TELEGRAM_API_BASE_URL=http://127.0.0.1:8081`.
+3. Crear `/opt/spdecode/telegram-bot-api` (el servidor guarda ahí los
+   archivos descargados; vigilar disco: la VPS iba al 72 % y cada APK deja
+   copia hasta limpiarla) y arrancar:
+   `docker compose --profile telegram-local up -d telegram-bot-api`
+   (escucha solo en 127.0.0.1:8081; nunca exponerlo: las peticiones llevan
+   el token del bot en la URL).
+4. Una sola vez, antes de cambiar: llamar `logOut` en la Bot API de la nube
+   y reiniciar el bot ya apuntando al servidor local. Tras `logOut` no se
+   puede volver a la nube durante ~10 minutos; planear la ventana.
+5. Limpieza periódica de archivos viejos en el directorio del servidor
+   local (no se borran solos) y actualizar la imagen de vez en cuando.
+
+Recursos estimados en la VPS de 12 GB: contenedor limitado a 512 MB RAM y
+1 CPU; el coste real es disco (APK descargado + copia en apk-descarga) y
+ancho de banda. Sin servidor local, todo sigue igual hasta 20 MB.

@@ -245,3 +245,65 @@ def download_url(base_url: str, token: str) -> str:
     if not is_valid_token(token):
         raise ApkDownloadError("INVALID_TOKEN")
     return f"{str(base_url).rstrip('/')}/apk-descarga/{token}"
+
+
+def store_apk_file(root: Path, source: Path, filename: str | None, *,
+                   now: int | None = None,
+                   ttl_seconds: int = DEFAULT_TTL_SECONDS,
+                   max_bytes: int = MAX_APK_BYTES) -> dict:
+    """Store an APK already on disk (local Bot API getFile path), streaming.
+
+    Never loads the whole APK into RAM: validates the ZIP directory, then
+    copies in 1 MiB chunks while hashing. Source must be a regular file
+    within the cap; symlinks are refused.
+    """
+    root = Path(root); source = Path(source)
+    name = safe_apk_filename(filename)
+    if source.is_symlink() or not source.is_file():
+        raise ApkDownloadError("NOT_APK")
+    size = source.stat().st_size
+    if not size:
+        raise ApkDownloadError("EMPTY")
+    if size > max_bytes:
+        raise ApkDownloadError("TOO_LARGE")
+    try:
+        with zipfile.ZipFile(source) as archive:
+            if "AndroidManifest.xml" not in archive.namelist():
+                raise ApkDownloadError("NOT_APK")
+    except (zipfile.BadZipFile, OSError, EOFError) as exc:
+        raise ApkDownloadError("NOT_APK") from exc
+    created = int(time.time()) if now is None else int(now)
+    cleanup_expired(root, now=created)
+    for _ in range(8):
+        token = secrets.token_urlsafe(32)
+        apk_path, metadata_path = _paths(root, token)
+        if not apk_path.exists() and not metadata_path.exists():
+            break
+    else:
+        raise ApkDownloadError("TOKEN_COLLISION")
+    root.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(); written = 0; temporary = None
+    try:
+        with NamedTemporaryFile("wb", dir=root, prefix=".tmp-", delete=False) as out:
+            temporary = Path(out.name)
+            with source.open("rb") as inp:
+                while chunk := inp.read(1024 * 1024):
+                    written += len(chunk)
+                    if written > max_bytes:
+                        raise ApkDownloadError("TOO_LARGE")
+                    digest.update(chunk); out.write(chunk)
+            out.flush(); os.fsync(out.fileno())
+        os.chmod(temporary, 0o644); os.replace(temporary, apk_path); temporary = None
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    entry = {"token": token, "fileName": name, "size": written,
+             "sha256": digest.hexdigest(), "createdAt": created,
+             "expiresAt": created + int(ttl_seconds)}
+    try:
+        _write_atomic(metadata_path, json.dumps(
+            {k: entry[k] for k in ("fileName","size","sha256","createdAt","expiresAt")},
+            ensure_ascii=False).encode("utf-8"))
+    except Exception:
+        apk_path.unlink(missing_ok=True); raise
+    return entry

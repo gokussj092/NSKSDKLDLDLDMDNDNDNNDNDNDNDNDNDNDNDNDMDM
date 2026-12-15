@@ -351,6 +351,31 @@ services:
       retries: 6
       start_period: 30s
 
+  # Optional local Telegram Bot API server (--local): removes the 20 MB
+  # cloud download cap so admin APKs up to 150 MB can be stored. Loopback
+  # only; credentials come from protected VPS env, never the repo.
+  # Start: docker compose --profile telegram-local up -d telegram-bot-api
+  telegram-bot-api:
+    profiles: ["telegram-local"]
+    image: aiogram/telegram-bot-api:latest
+    restart: unless-stopped
+    init: true
+    environment:
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:?set TELEGRAM_API_ID in protected VPS env}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:?set TELEGRAM_API_HASH in protected VPS env}
+      TELEGRAM_LOCAL: "1"
+    command: ["--local", "--http-ip-address=127.0.0.1", "--http-port=8081", "--dir=/var/lib/telegram-bot-api"]
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - ${SPDECODE_TELEGRAM_BOT_API_DIR:-/opt/spdecode/telegram-bot-api}:/var/lib/telegram-bot-api
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
+    mem_limit: 512m
+    pids_limit: 64
+    cpus: 1.0
+
 volumes:
   shop-database: {}
   provider-control: {}

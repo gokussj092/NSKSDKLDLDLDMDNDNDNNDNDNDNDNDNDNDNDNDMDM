@@ -31,6 +31,7 @@ class AppConfig:
     apk_download_dir: Path = PROJECT_DIR / "ApkDescargas"
     apk_download_base_url: str = "https://spdecode.xyz"
     apk_download_ttl_days: int = 7
+    telegram_api_base_url: str = "https://api.telegram.org"
     # Groups the bot is in (id -> title), remembered from received activity.
     known_groups: dict[int, str] = field(default_factory=dict)
 
@@ -195,6 +196,17 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
         raise ValueError(
             "'runtime.apk_download_base_url' must be an https:// origin."
         )
+    telegram_api_base_url = str(
+        os.getenv("SPDECODE_TELEGRAM_API_BASE_URL")
+        or bot_config.get("api_base_url")
+        or "https://api.telegram.org"
+    ).strip().rstrip("/")
+    if not (telegram_api_base_url == "https://api.telegram.org"
+            or telegram_api_base_url.startswith("http://127.0.0.1")
+            or telegram_api_base_url.startswith("http://localhost")):
+        raise ValueError(
+            "'bot.api_base_url' must be Telegram cloud or a loopback local Bot API server."
+        )
     if text_session_max_chars < 4096:
         raise ValueError("'runtime.text_session_max_chars' must be at least 4096.")
 
@@ -218,6 +230,7 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
         ),
         apk_download_base_url=apk_download_base_url,
         apk_download_ttl_days=apk_download_ttl_days,
+        telegram_api_base_url=telegram_api_base_url,
     )
 
 

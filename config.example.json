@@ -1,6 +1,7 @@
 {
     "bot": {
-        "token": "PUT_YOUR_TELEGRAM_BOT_TOKEN_HERE"
+        "token": "PUT_YOUR_TELEGRAM_BOT_TOKEN_HERE",
+        "api_base_url": "https://api.telegram.org"
     },
     "access": {
         "admins": [

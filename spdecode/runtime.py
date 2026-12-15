@@ -24,6 +24,13 @@ except OSError:
     # stop the bot; APK links fail with a clear reply until it exists.
     logger.warning("APK download directory is not writable yet.")
 
+if settings.telegram_api_base_url != "https://api.telegram.org":
+    # Local Bot API server (--local): downloads have no 20 MB cloud cap and
+    # getFile returns an absolute path on this host. Loopback only, enforced
+    # in config, so the bot token in request URLs never leaves the VPS.
+    telebot.apihelper.API_URL = settings.telegram_api_base_url + "/bot{0}/{1}"
+    telebot.apihelper.FILE_URL = settings.telegram_api_base_url + "/file/bot{0}/{1}"
+    logger.info("Using local Telegram Bot API server.")
 bot = telebot.TeleBot(settings.token)
 
 group_mode = "all" if settings.allow_all_groups else str(len(settings.allowed_groups))
