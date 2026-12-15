@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">此 NPVS 文件使用接收方公钥/私钥保护。此方法暂不受支持，支持即将推出。</string>
     <string name="cloud_failure_recipient">此 NPVS 文件使用的接收方密钥方法暂不受支持。支持即将推出。</string>
     <string name="cloud_failure_npvs_unsupported">此 NPVS 版本或保护方法暂不受支持。支持即将推出。</string>
+    <string name="cloud_failure_ad_required">请稍等片刻再继续免费解码，或启用无广告模式。</string>
 </resources>

@@ -81,8 +81,8 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertEqual(activity.count("&& !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA"), 2)
         self.assertEqual(activity.count("onlineAds?.onSavedResult("), 5)
         self.assertIn("val qaEveryFile=BuildConfig.SPDECODE_ADS_EVERY_FILE_QA", host)
-        self.assertIn("val blockedByPacing=!qaEveryFile", host)
-        self.assertIn("val blockedByDailyCap=!qaEveryFile", host)
+        self.assertIn("val blockedByPacing=serverToken==null&&!qaEveryFile&&now-preferences.getLong(\"last\",0)<MIN_INTERVAL_MS", host)
+        self.assertIn("val blockedByDailyCap=serverToken==null&&!qaEveryFile&&count>=MAX_DAILY_ADS", host)
         self.assertIn("showQaFeedback(activity,feedback)", host)
         self.assertIn("LevelPlay no inicializado", host)
         self.assertIn("UMP no permite anuncios", host)
@@ -108,7 +108,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
             ("    private fun decodeServerVpnProvider(id:String) {","    private fun importFiles(uris:List<Uri>,"),
         ):
             part = activity.split(start,1)[1].split(end,1)[0]
-            self.assertIn("onlineAds?.onSavedResult(this@MainActivity,record.id,saved)", part)
+            self.assertIn("onlineAds?.onSavedResult(this@MainActivity,record.id,saved,cloudClient.consumeAdsDirective())", part)
             self.assertIn("if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)", part)
             self.assertNotIn("&& !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA", part)
         self.assertIn("NativeResultEngine.open(source)", viewer)
@@ -122,7 +122,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("override fun onWindowFocusChanged(hasFocus:Boolean)", activity)
         self.assertIn("onlineAds?.onWindowFocusChanged(this,hasFocus)", activity)
         self.assertIn('Log.i(LOG_TAG,"ad_deferred_$reason")', host)
-        self.assertIn("deferAd(activity,operationId,success,\"window_focus\")", host)
+        self.assertIn("deferAd(activity,operationId,success,\"window_focus\",serverToken)", host)
         self.assertIn("activity.window.decorView.postDelayed({flushDeferred(activity)},150L)", host)
         self.assertIn("DEFERRED_AD_TTL_MS=30_000L", host)
         self.assertIn("if(!activity.hasWindowFocus())return", host)

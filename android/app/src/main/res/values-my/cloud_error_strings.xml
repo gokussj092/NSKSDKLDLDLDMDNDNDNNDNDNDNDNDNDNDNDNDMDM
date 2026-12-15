@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">ဤ NPVS ဖိုင်သည် လက်ခံသူ၏ အများသုံး/သီးသန့်သော့ ကာကွယ်မှုကို အသုံးပြုသည်။ ဤနည်းလမ်းကို မထောက်ပံ့သေးပါ၊ မကြာမီ ထောက်ပံ့ပါမည်။</string>
     <string name="cloud_failure_recipient">ဤ NPVS ဖိုင်သည် မထောက်ပံ့သေးသော လက်ခံသူသော့ နည်းလမ်းကို အသုံးပြုသည်။ မကြာမီ ထောက်ပံ့ပါမည်။</string>
     <string name="cloud_failure_npvs_unsupported">ဤ NPVS ဗားရှင်း သို့မဟုတ် ကာကွယ်မှု နည်းလမ်းကို မထောက်ပံ့သေးပါ။ မကြာမီ ထောက်ပံ့ပါမည်။</string>
+    <string name="cloud_failure_ad_required">အခမဲ့ ဆက်လက် ဒီကုဒ်လုပ်ရန် ခဏစောင့်ပါ၊ သို့မဟုတ် ကြော်ငြာမဲ့ကို ဖွင့်ပါ။</string>
 </resources>

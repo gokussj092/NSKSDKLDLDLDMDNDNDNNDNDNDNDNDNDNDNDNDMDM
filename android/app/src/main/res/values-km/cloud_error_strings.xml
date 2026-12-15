@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">ឯកសារ NPVS នេះប្រើការការពារសោសាធារណៈ/ឯកជនរបស់អ្នកទទួល។ វិធីសាស្រ្តនេះមិនត្រូវបានគាំទ្រនៅឡើយទេ; ការគាំទ្រនឹងមកដល់ឆាប់ៗនេះ។</string>
     <string name="cloud_failure_recipient">ឯកសារ NPVS នេះប្រើវិធីសាស្ត្រគន្លឹះអ្នកទទួល ដែលមិនទាន់អាចប្រើបាន។ ការគាំទ្រនឹងមកដល់ឆាប់ៗនេះ។</string>
     <string name="cloud_failure_npvs_unsupported">កំណែ NPVS ឬវិធីការពារនេះមិនទាន់ត្រូវបានគាំទ្រនៅឡើយទេ។ ការគាំទ្រនឹងមកដល់ឆាប់ៗនេះ។</string>
+    <string name="cloud_failure_ad_required">សូមរង់ចាំបន្តិចមុននឹងបន្តឌិកូដដោយឥតគិតថ្លៃ ឬបើកមុខងារគ្មានការផ្សាយពាណិជ្ជកម្ម។</string>
 </resources>

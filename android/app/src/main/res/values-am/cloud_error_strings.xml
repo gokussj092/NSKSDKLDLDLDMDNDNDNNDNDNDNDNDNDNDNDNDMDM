@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">ይህ የNPVS ፋይል የተቀባይ የህዝብ/የግል ቁልፍ ጥበቃን ይጠቀማል። ይህ ዘዴ ገና አይደገፍም፤ ድጋፍ በቅርቡ ይመጣል።</string>
     <string name="cloud_failure_recipient">ይህ የNPVS ፋይል ገና ያልተደገፈ የተቀባይ ቁልፍ ዘዴን ይጠቀማል። ድጋፍ በቅርቡ ይመጣል።</string>
     <string name="cloud_failure_npvs_unsupported">ይህ የNPVS ስሪት ወይም የጥበቃ ዘዴ ገና አይደገፍም። ድጋፍ በቅርቡ ይመጣል።</string>
+    <string name="cloud_failure_ad_required">እባክዎ ለነጻ ተጨማሪ ከመፍታትዎ በፊት ትንሽ ይጠብቁ፣ ወይም ያለ ማስታወቂያ ያግብሩ።</string>
 </resources>

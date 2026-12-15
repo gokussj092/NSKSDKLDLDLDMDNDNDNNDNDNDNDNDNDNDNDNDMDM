@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">File NPVS ini menggunakan perlindungan kunci publik dan privat penerima. Metode ini belum didukung dan akan segera tersedia.</string>
     <string name="cloud_failure_recipient">File NPVS ini menggunakan metode kunci penerima yang belum didukung. Segera hadir.</string>
     <string name="cloud_failure_npvs_unsupported">Versi atau metode perlindungan NPVS ini belum didukung. Segera hadir.</string>
+    <string name="cloud_failure_ad_required">Harap tunggu sebentar sebelum mendekode lebih lanjut secara gratis, atau aktifkan bebas iklan.</string>
 </resources>

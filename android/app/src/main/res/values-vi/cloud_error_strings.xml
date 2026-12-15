@@ -35,4 +35,5 @@
     <string name="cloud_failure_private_key">Tệp NPVS này dùng cơ chế bảo vệ bằng khóa công khai và khóa riêng của người nhận. Phương thức này chưa được hỗ trợ và sẽ sớm được bổ sung.</string>
     <string name="cloud_failure_recipient">Tệp NPVS này dùng phương thức khóa người nhận chưa được hỗ trợ. Sắp ra mắt.</string>
     <string name="cloud_failure_npvs_unsupported">Phiên bản hoặc phương thức bảo vệ NPVS này chưa được hỗ trợ. Sắp ra mắt.</string>
+    <string name="cloud_failure_ad_required">Vui lòng đợi một lát trước khi giải mã thêm miễn phí, hoặc kích hoạt chế độ không quảng cáo.</string>
 </resources>

@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">यो NPVS फाइलले प्राप्तकर्ता सार्वजनिक/निजी कुञ्जी सुरक्षा प्रयोग गर्दछ। यो विधि अहिलेसम्म समर्थित छैन; सहयोग चाँडै आउँदैछ।</string>
     <string name="cloud_failure_recipient">यो NPVS फाइलले अहिलेसम्म समर्थित नभएको प्राप्तकर्ता कुञ्जी विधि प्रयोग गर्दछ। सहयोग चाँडै आउँदैछ।</string>
     <string name="cloud_failure_npvs_unsupported">यो NPVS संस्करण वा सुरक्षा विधि अहिलेसम्म समर्थित छैन। सहयोग चाँडै आउँदैछ।</string>
+    <string name="cloud_failure_ad_required">कृपया निःशुल्क थप डिकोड गर्नुअघि केही बेर पर्खनुहोस्, वा विज्ञापन-मुक्त सक्रिय गर्नुहोस्।</string>
 </resources>

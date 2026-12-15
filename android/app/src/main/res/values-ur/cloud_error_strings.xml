@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">یہ NPVS فائل وصول کنندہ کے پبلک/پرائیویٹ کی تحفظ کا استعمال کرتی ہے۔ یہ طریقہ ابھی سپورٹ نہیں ہوتا؛ سپورٹ جلد آ رہی ہے۔</string>
     <string name="cloud_failure_recipient">یہ NPVS فائل وصول کنندہ کے کی کا طریقہ استعمال کرتی ہے جو ابھی سپورٹ نہیں ہوتا۔ سپورٹ جلد آ رہی ہے۔</string>
     <string name="cloud_failure_npvs_unsupported">یہ NPVS ورژن یا تحفظ کا طریقہ ابھی سپورٹ نہیں ہوتا۔ سپورٹ جلد آ رہی ہے۔</string>
+    <string name="cloud_failure_ad_required">براہ کرم مفت میں مزید ڈی کوڈ کرنے سے پہلے تھوڑا انتظار کریں، یا اشتہارات کے بغیر فعال کریں۔</string>
 </resources>

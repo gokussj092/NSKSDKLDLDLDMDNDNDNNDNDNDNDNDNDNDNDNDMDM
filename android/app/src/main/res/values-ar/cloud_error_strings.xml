@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">يستخدم ملف NPVS هذا حماية بالمفتاحين العام والخاص للمستلم. هذه الطريقة غير مدعومة بعد، وستتوفر قريبًا.</string>
     <string name="cloud_failure_recipient">يستخدم ملف NPVS هذا طريقة مفتاح مستلم غير مدعومة حاليًا. ستتوفر قريبًا.</string>
     <string name="cloud_failure_npvs_unsupported">إصدار NPVS هذا أو طريقة الحماية هذه غير مدعومة بعد. ستتوفر قريبًا.</string>
+    <string name="cloud_failure_ad_required">يرجى الانتظار لحظة قبل فك المزيد مجانًا، أو تفعيل الوضع بدون إعلانات.</string>
 </resources>

@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">Faili hii ya NPVS hutumia ulinzi wa ufunguo wa umma/binafsi wa mpokeaji. Mbinu hii haijaungwa mkono bado; usaidizi unakuja hivi karibuni.</string>
     <string name="cloud_failure_recipient">Faili hii ya NPVS hutumia mbinu ya ufunguo wa mpokeaji ambayo haijaungwa mkono bado. Usaidizi unakuja hivi karibuni.</string>
     <string name="cloud_failure_npvs_unsupported">Toleo hili la NPVS au mbinu ya ulinzi haijaungwa mkono bado. Usaidizi unakuja hivi karibuni.</string>
+    <string name="cloud_failure_ad_required">Tafadhali subiri kidogo kabla ya kuendelea kusimbua bure, au washa hali isiyo na matangazo.</string>
 </resources>

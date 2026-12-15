@@ -35,4 +35,5 @@
     <string name="cloud_failure_private_key">Questo file NPVS usa la protezione con chiave pubblica e privata del destinatario. Il metodo non è ancora supportato; il supporto arriverà presto.</string>
     <string name="cloud_failure_recipient">Questo file NPVS usa un metodo con chiave del destinatario non ancora supportato. Disponibile prossimamente.</string>
     <string name="cloud_failure_npvs_unsupported">Questa versione o metodo di protezione NPVS non è ancora supportato. Disponibile prossimamente.</string>
+    <string name="cloud_failure_ad_required">Attendi un momento prima di continuare a decodificare gratis, oppure attiva la modalità senza pubblicità.</string>
 </resources>

@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">Ten plik NPVS korzysta z ochrony kluczem publicznym/prywatnym odbiorcy. Ta metoda nie jest jeszcze obsługiwana; obsługa pojawi się wkrótce.</string>
     <string name="cloud_failure_recipient">Ten plik NPVS korzysta z metody klucza odbiorcy, która nie jest jeszcze obsługiwana. Obsługa pojawi się wkrótce.</string>
     <string name="cloud_failure_npvs_unsupported">Ta wersja NPVS lub metoda ochrony nie jest jeszcze obsługiwana. Obsługa pojawi się wkrótce.</string>
+    <string name="cloud_failure_ad_required">Poczekaj chwilę, zanim będziesz dalej dekodować za darmo, albo aktywuj tryb bez reklam.</string>
 </resources>

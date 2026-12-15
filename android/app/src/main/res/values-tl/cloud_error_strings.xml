@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">Gumagamit ang NPVS file na ito ng proteksyon gamit ang recipient public/private key. Hindi pa suportado ang method na ito; malapit na itong suportahan.</string>
     <string name="cloud_failure_recipient">Gumagamit ang NPVS file na ito ng recipient key method na hindi pa suportado. Malapit na itong suportahan.</string>
     <string name="cloud_failure_npvs_unsupported">Hindi pa suportado ang bersyon o protection method ng NPVS na ito. Malapit na itong suportahan.</string>
+    <string name="cloud_failure_ad_required">Mangyaring maghintay sandali bago mag-decode pa nang libre, o i-activate ang walang ads.</string>
 </resources>

@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">Ez az NPVS-fájl címzett nyilvános/privát kulcsos védelmet használ. Ez a módszer még nem támogatott; a támogatás hamarosan érkezik.</string>
     <string name="cloud_failure_recipient">Ez az NPVS-fájl olyan címzettkulcsos módszert használ, amely még nem támogatott. A támogatás hamarosan érkezik.</string>
     <string name="cloud_failure_npvs_unsupported">Ez az NPVS-verzió vagy védelmi módszer még nem támogatott. A támogatás hamarosan érkezik.</string>
+    <string name="cloud_failure_ad_required">Kérjük, várjon egy kicsit, mielőtt ingyen tovább dekódolna, vagy aktiválja a hirdetésmentes módot.</string>
 </resources>

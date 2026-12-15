@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">این فایل NPVS از حفاظت با کلید عمومی و خصوصی گیرنده استفاده می‌کند. این روش هنوز پشتیبانی نمی‌شود و به‌زودی اضافه خواهد شد.</string>
     <string name="cloud_failure_recipient">این فایل NPVS از روش کلید گیرنده استفاده می‌کند که هنوز پشتیبانی نمی‌شود. به‌زودی اضافه می‌شود.</string>
     <string name="cloud_failure_npvs_unsupported">این نسخه یا روش حفاظت NPVS هنوز پشتیبانی نمی‌شود. به‌زودی اضافه خواهد شد.</string>
+    <string name="cloud_failure_ad_required">لطفاً پیش از ادامه رمزگشایی رایگان کمی صبر کنید یا حالت بدون تبلیغات را فعال کنید.</string>
 </resources>

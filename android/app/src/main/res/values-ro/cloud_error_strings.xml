@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">Acest fișier NPVS folosește protecție cu cheie publică/privată a destinatarului. Această metodă nu este încă acceptată; asistența va veni în curând.</string>
     <string name="cloud_failure_recipient">Acest fișier NPVS folosește o metodă cu cheie de destinatar care nu este încă acceptată. Asistența va veni în curând.</string>
     <string name="cloud_failure_npvs_unsupported">Această versiune sau metodă de protecție NPVS nu este încă acceptată. Asistența va veni în curând.</string>
+    <string name="cloud_failure_ad_required">Așteaptă un moment înainte de a continua decodarea gratuită sau activează modul fără reclame.</string>
 </resources>

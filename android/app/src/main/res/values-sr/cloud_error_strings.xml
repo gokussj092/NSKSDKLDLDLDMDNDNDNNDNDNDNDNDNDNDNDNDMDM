@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">Ова NPVS датотека користи заштиту јавним/приватним кључем примаоца. Ова метода још није подржана; подршка стиже ускоро.</string>
     <string name="cloud_failure_recipient">Ова NPVS датотека користи методу кључа примаоца која још није подржана. Подршка стиже ускоро.</string>
     <string name="cloud_failure_npvs_unsupported">Ова NPVS верзија или метода заштите још није подржана. Подршка стиже ускоро.</string>
+    <string name="cloud_failure_ad_required">Сачекајте тренутак пре него што наставите бесплатно декодирање или активирајте режим без реклама.</string>
 </resources>

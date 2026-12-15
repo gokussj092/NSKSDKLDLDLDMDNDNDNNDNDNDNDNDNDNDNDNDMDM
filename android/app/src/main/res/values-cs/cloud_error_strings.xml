@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">Tento soubor NPVS používá ochranu veřejným/soukromým klíčem příjemce. Tato metoda zatím není podporována; podpora brzy přijde.</string>
     <string name="cloud_failure_recipient">Tento soubor NPVS používá metodu klíče příjemce, která zatím není podporována. Podpora brzy přijde.</string>
     <string name="cloud_failure_npvs_unsupported">Tato verze nebo metoda ochrany NPVS zatím není podporována. Podpora brzy přijde.</string>
+    <string name="cloud_failure_ad_required">Počkejte prosím chvíli, než budete dál dekódovat zdarma, nebo aktivujte režim bez reklam.</string>
 </resources>

@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">이 NPVS 파일은 수신자 공개/개인 키 보호를 사용합니다. 이 방식은 아직 지원되지 않으며 곧 지원될 예정입니다.</string>
     <string name="cloud_failure_recipient">이 NPVS 파일은 아직 지원되지 않는 수신자 키 방식을 사용합니다. 곧 지원될 예정입니다.</string>
     <string name="cloud_failure_npvs_unsupported">이 NPVS 버전 또는 보호 방식은 아직 지원되지 않습니다. 곧 지원될 예정입니다.</string>
+    <string name="cloud_failure_ad_required">무료로 계속 디코딩하기 전에 잠시 기다리거나 광고 없음을 활성화하세요.</string>
 </resources>

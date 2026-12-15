@@ -34,4 +34,5 @@
     <string name="cloud_failure_private_key">Этот файл NPVS защищён открытым и закрытым ключами получателя. Метод пока не поддерживается; поддержка появится позже.</string>
     <string name="cloud_failure_recipient">Этот файл NPVS использует пока неподдерживаемый метод ключа получателя. Поддержка скоро появится.</string>
     <string name="cloud_failure_npvs_unsupported">Эта версия NPVS или метод защиты пока не поддерживается. Поддержка скоро появится.</string>
+    <string name="cloud_failure_ad_required">Подождите немного, прежде чем продолжать бесплатное декодирование, или активируйте режим без рекламы.</string>
 </resources>

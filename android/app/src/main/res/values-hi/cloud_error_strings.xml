@@ -35,4 +35,5 @@
     <string name="cloud_failure_private_key">यह NPVS फ़ाइल प्राप्तकर्ता की सार्वजनिक और निजी कुंजी से सुरक्षित है। यह विधि अभी समर्थित नहीं है; समर्थन जल्द आएगा।</string>
     <string name="cloud_failure_recipient">यह NPVS फ़ाइल प्राप्तकर्ता की ऐसी कुंजी विधि उपयोग करती है जो अभी समर्थित नहीं है। जल्द उपलब्ध होगी।</string>
     <string name="cloud_failure_npvs_unsupported">यह NPVS संस्करण या सुरक्षा विधि अभी समर्थित नहीं है। जल्द उपलब्ध होगी।</string>
+    <string name="cloud_failure_ad_required">कृपया मुफ़्त में आगे डिकोड करने से पहले कुछ देर प्रतीक्षा करें, या विज्ञापन-मुक्त सक्रिय करें।</string>
 </resources>
