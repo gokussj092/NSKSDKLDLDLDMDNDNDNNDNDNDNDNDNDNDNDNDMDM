@@ -3,9 +3,8 @@ import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {boundRequestClaims} from "./v2-bound-request.mjs";
 
-const MAX_JSON=16384,MAX_ITEMS=12;
-const languages=new Set(["en","es","ar","fa","fr","id","ru","de","pt-BR",
-  "tr","vi","hi","ja","it"]);
+const MAX_JSON=65536,MAX_ITEMS=12;
+const languages=new Set(["en","es","ar","fa","fr","id","ru","de","pt-BR","tr","vi","hi","ja","it","tl","ur","bn","th","am","uk","ko","zh-CN","ms","pl","ro","sw","ha","ta","my","km","ne","uz","sr","el","cs","hu"]);
 const formats=new Set(["feature","support","improvement","fix"]);
 // Line breaks are supported only in item descriptions, for readable lists.
 // Reject every other control character, HTML delimiters and long text.
