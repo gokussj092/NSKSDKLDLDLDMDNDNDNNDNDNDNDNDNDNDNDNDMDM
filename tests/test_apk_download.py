@@ -23,7 +23,9 @@ from spdecode.apk_download import (
     download_url,
     read_entry,
     regenerate,
+    resolve_local_bot_api_path,
     store_apk,
+    store_apk_file,
     validate_apk,
 )
 
@@ -138,6 +140,7 @@ class HandlerTests(unittest.TestCase):
             admins={20, 21}, owner_telegram_id=20, apk_download_dir=self.root,
             apk_download_base_url="https://spdecode.xyz",
             apk_download_ttl_days=7,
+            telegram_bot_api_dir=self.root / "telegram-bot-api",
         )
         runtime = types.SimpleNamespace(bot=self.bot, settings=self.settings)
         patcher = patch.dict(sys.modules, {"spdecode.runtime": runtime})
@@ -226,6 +229,60 @@ class HandlerTests(unittest.TestCase):
         self.handler.handle_apk_document(self.message(size=60 * 1000 * 1000))
         self.bot.download_file.assert_not_called()
         self.assertIn("/apk-descarga/", self.replies()[0])
+
+    def test_local_bot_api_container_path_maps_to_host_mount(self):
+        # Regression (2026-12-15): forwarded 38/71 MB APKs were rejected as
+        # "no es un APK válido" because getFile returned the in-container
+        # path /var/lib/telegram-bot-api/<token>/documents/... and the bot,
+        # running on the host, opened it verbatim and found nothing.
+        host_file = (self.settings.telegram_bot_api_dir
+                     / "123456:fake-token" / "documents" / "file_7.apk")
+        host_file.parent.mkdir(parents=True)
+        host_file.write_bytes(self.payload)
+        self.bot.get_file.return_value = SimpleNamespace(
+            file_path="/var/lib/telegram-bot-api/123456:fake-token"
+                      "/documents/file_7.apk")
+        self.handler.handle_apk_document(
+            self.message(name="com.swiftunnel.apk", size=71_900_000))
+        self.bot.download_file.assert_not_called()
+        reply = self.replies()[0]
+        self.assertIn("/apk-descarga/", reply)
+        token = reply.split("/apk-descarga/")[1].split()[0].strip()
+        self.assertEqual((self.root / f"{token}.apk").read_bytes(), self.payload)
+
+    def test_local_bot_api_missing_file_is_not_called_invalid_apk(self):
+        self.bot.get_file.return_value = SimpleNamespace(
+            file_path="/var/lib/telegram-bot-api/123456:fake-token"
+                      "/documents/missing.apk")
+        self.handler.handle_apk_document(self.message(size=38_100_000))
+        reply = self.replies()[0]
+        self.assertNotIn("no es un APK válido", reply)
+        self.assertIn("servidor local", reply)
+
+
+class LocalBotApiPathTests(unittest.TestCase):
+    def test_resolver_maps_container_prefix_and_rejects_traversal(self):
+        with TemporaryDirectory() as tmp:
+            host = Path(tmp)
+            self.assertEqual(
+                resolve_local_bot_api_path(
+                    "/var/lib/telegram-bot-api/tok/documents/a.apk",
+                    host_dir=host),
+                host / "tok" / "documents" / "a.apk")
+            self.assertIsNone(resolve_local_bot_api_path(
+                "/var/lib/telegram-bot-api/../etc/passwd", host_dir=host))
+            self.assertIsNone(resolve_local_bot_api_path(
+                "documents/a.apk", host_dir=host))
+            # Non-container absolute paths pass through unchanged.
+            self.assertEqual(
+                resolve_local_bot_api_path("/tmp/a.apk", host_dir=host),
+                Path("/tmp/a.apk"))
+
+    def test_store_apk_file_missing_source_has_distinct_code(self):
+        with TemporaryDirectory() as tmp:
+            with self.assertRaises(ApkDownloadError) as ctx:
+                store_apk_file(Path(tmp), Path(tmp) / "missing.apk", "a.apk")
+            self.assertEqual(ctx.exception.code, "SOURCE_NOT_FOUND")
 
 
 if __name__ == "__main__":

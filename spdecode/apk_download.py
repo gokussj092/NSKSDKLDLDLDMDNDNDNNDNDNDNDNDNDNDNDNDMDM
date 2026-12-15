@@ -37,6 +37,11 @@ DEFAULT_TTL_SECONDS = 7 * 24 * 3600
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{43}$")
 _APK_MIME = "application/vnd.android.package-archive"
 _MAX_FILENAME_CHARS = 180
+# Local Bot API server (--local) runs in Docker (cloud/compose.yaml): getFile
+# returns an absolute path *inside the container*, while the bot process runs
+# on the host and sees the same directory bind-mounted at the host path.
+LOCAL_BOT_API_CONTAINER_DIR = Path("/var/lib/telegram-bot-api")
+LOCAL_BOT_API_HOST_DIR = Path("/opt/spdecode/telegram-bot-api")
 
 
 class ApkDownloadError(ValueError):
@@ -241,6 +246,47 @@ def cleanup_expired(root: Path, *, now: int | None = None) -> int:
     return removed
 
 
+def resolve_local_bot_api_path(
+        file_path: str,
+        host_dir: Path | str | None = None,
+        container_dir: Path | str = LOCAL_BOT_API_CONTAINER_DIR) -> Path | None:
+    """Map a local Bot API getFile path to the file as the bot sees it.
+
+    With ``--local`` the server already downloaded the file and getFile
+    returns an absolute path. That path is inside the Docker container
+    (``/var/lib/telegram-bot-api/<bot-token>/documents/...``); on the host
+    the same bytes live under the bind mount (``/opt/spdecode/
+    telegram-bot-api/...`` by default, ``SPDECODE_TELEGRAM_BOT_API_DIR`` in
+    compose). Opening the container path verbatim on the host finds nothing,
+    which used to be misreported as "not a valid APK" for every large APK.
+
+    Returns the host path (which may not exist yet), or None when
+    ``file_path`` is not an absolute local path or would escape the mount.
+    Never log the returned path: it contains the bot token.
+    """
+    if not file_path or not file_path.startswith("/"):
+        return None
+    candidate = Path(file_path)
+    container_root = Path(container_dir)
+    try:
+        relative = candidate.relative_to(container_root)
+    except ValueError:
+        # Already a host path (server not containerised, or a test fixture).
+        return candidate
+    if not relative.parts or ".." in relative.parts:
+        return None
+    host_root = Path(host_dir) if host_dir else Path(
+        os.getenv("SPDECODE_TELEGRAM_BOT_API_DIR")
+        or LOCAL_BOT_API_HOST_DIR)
+    resolved = host_root.joinpath(*relative.parts)
+    # Defence in depth: the mapped path must stay inside the mount.
+    try:
+        resolved.resolve().relative_to(host_root.resolve())
+    except (OSError, ValueError):
+        return None
+    return resolved
+
+
 def download_url(base_url: str, token: str) -> str:
     if not is_valid_token(token):
         raise ApkDownloadError("INVALID_TOKEN")
@@ -260,7 +306,11 @@ def store_apk_file(root: Path, source: Path, filename: str | None, *,
     root = Path(root); source = Path(source)
     name = safe_apk_filename(filename)
     if source.is_symlink() or not source.is_file():
-        raise ApkDownloadError("NOT_APK")
+        # A missing source is a path/deployment problem (e.g. the local Bot
+        # API container path was not mapped to the host mount), not proof
+        # that the user's file is not an APK: keep the codes distinct so
+        # the reply and the logs say so.
+        raise ApkDownloadError("SOURCE_NOT_FOUND")
     size = source.stat().st_size
     if not size:
         raise ApkDownloadError("EMPTY")

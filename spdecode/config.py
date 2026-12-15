@@ -32,6 +32,10 @@ class AppConfig:
     apk_download_base_url: str = "https://spdecode.xyz"
     apk_download_ttl_days: int = 7
     telegram_api_base_url: str = "https://api.telegram.org"
+    # Host side of the local Bot API container's data dir bind mount
+    # (/var/lib/telegram-bot-api in cloud/compose.yaml). getFile paths from
+    # the container are mapped under here before opening them.
+    telegram_bot_api_dir: Path = Path("/opt/spdecode/telegram-bot-api")
     owner_telegram_id: int = DEFAULT_ADMIN_ID
     # Groups the bot is in (id -> title), remembered from received activity.
     known_groups: dict[int, str] = field(default_factory=dict)
@@ -240,6 +244,11 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
         apk_download_base_url=apk_download_base_url,
         apk_download_ttl_days=apk_download_ttl_days,
         telegram_api_base_url=telegram_api_base_url,
+        telegram_bot_api_dir=_resolve_project_path(
+            os.getenv("SPDECODE_TELEGRAM_BOT_API_DIR")
+            or runtime_config.get("telegram_bot_api_dir"),
+            "/opt/spdecode/telegram-bot-api",
+        ),
         owner_telegram_id=owner_telegram_id,
     )
 

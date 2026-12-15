@@ -28,6 +28,7 @@ from spdecode.apk_download import (
     ApkDownloadError,
     download_url,
     regenerate,
+    resolve_local_bot_api_path,
     store_apk,
     store_apk_file,
 )
@@ -125,9 +126,17 @@ def _store_document(message, document) -> None:
         file_info = bot.get_file(document.file_id)
         file_path = str(getattr(file_info, "file_path", "") or "")
         if file_path.startswith("/"):
-            # Local Bot API server (--local): getFile already downloaded it
-            # to this host; stream from disk, no 20 MB cloud cap, no RAM copy.
-            entry = store_apk_file(_root(), Path(file_path),
+            # Local Bot API server (--local): getFile already downloaded it,
+            # but the returned path is inside the Docker container
+            # (/var/lib/telegram-bot-api/...); map it to the host bind mount
+            # before opening, then stream from disk (no 20 MB cloud cap,
+            # no RAM copy). Never log file_path: it contains the bot token.
+            local_path = resolve_local_bot_api_path(
+                file_path,
+                host_dir=getattr(settings, "telegram_bot_api_dir", None))
+            if local_path is None:
+                raise ApkDownloadError("SOURCE_NOT_FOUND")
+            entry = store_apk_file(_root(), local_path,
                                    getattr(document, "file_name", None),
                                    ttl_seconds=_ttl_seconds())
             logger.info("APK download link created (%d bytes)", entry["size"])
@@ -139,6 +148,13 @@ def _store_document(message, document) -> None:
             _reply(message, "Ese APK supera el límite de 150 MB.")
         elif error.code in {"NOT_APK", "EMPTY"}:
             _reply(message, "Ese archivo no es un APK válido.")
+        elif error.code == "SOURCE_NOT_FOUND":
+            # Local Bot API path not visible on the host: deployment/path
+            # problem, not an invalid APK. Do not log the path (bot token).
+            logger.warning("Local Bot API APK file not found on host mount")
+            _reply(message, "No pude leer ese APK desde el servidor local "
+                            "de Telegram. Revisa el montaje de "
+                            "/opt/spdecode/telegram-bot-api.")
         else:
             _reply(message, "No pude guardar ese APK en el servidor.")
         return

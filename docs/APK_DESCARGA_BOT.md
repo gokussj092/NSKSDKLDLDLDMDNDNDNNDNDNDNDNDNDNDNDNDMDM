@@ -53,7 +53,12 @@ sudo chmod 755 /opt/spdecode/apk-descarga
 La Bot API en la nube limita la descarga del bot a 20 MB. Con un servidor
 local `telegram-bot-api --local` en el mismo VPS, `getFile` descarga sin ese
 límite (el tope de SP-DECODE sigue siendo 150 MB) y devuelve la ruta absoluta
-en disco; el bot la copia en streaming, sin cargarla en RAM.
+en disco; el bot la copia en streaming, sin cargarla en RAM. Ojo: esa ruta es
+la de dentro del contenedor (`/var/lib/telegram-bot-api/...`); el bot corre
+en el host y la traduce al montaje `/opt/spdecode/telegram-bot-api`
+(`SPDECODE_TELEGRAM_BOT_API_DIR` si se cambia el montaje en compose) antes de
+abrirla. Sin esa traducción el archivo «no existe» en el host y los APK
+grandes se rechazaban como no válidos (corregido el 2026-12-15).
 
 Requisitos y despliegue (solo con autorización, en ventana tranquila):
 
