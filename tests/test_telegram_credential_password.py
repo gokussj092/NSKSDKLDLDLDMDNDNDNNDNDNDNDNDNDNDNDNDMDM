@@ -4,12 +4,19 @@ Covers the bot password fix: the password keyword is stripped before the
 value is tried, the bot answers ONLY when the password is incorrect (every
 other failure stays silent), plain messages work in private and group, and
 a file caption is tried as the password before prompting.
+
+Also covers the no-ForceReply fix: the prompt is a normal message, and the
+owner can answer with a plain message or a reply to any message in the
+chat (prompt, original file, other bot/user message), from any thread,
+while the per-chat/user pending request is alive; other users, other
+chats, commands and expired requests never capture a password.
 """
 from __future__ import annotations
 
 import importlib
 import json
 import sys
+import time
 import types
 import unittest
 from pathlib import Path
@@ -24,8 +31,9 @@ class CredentialPasswordTests(unittest.TestCase):
     def setUp(self):
         self.bot = Mock()
         self.bot.message_handler.side_effect = lambda **kwargs: lambda fn: fn
-        self.bot.reply_to.side_effect = self._reply_to
+        self.bot.send_message.side_effect = self._send_message
         self.prompts = []
+        self._sent_count = 0
         self.bot.get_file.return_value = types.SimpleNamespace(file_path="synthetic-input.xveon")
         self.sent = []
         self.bot.send_document.side_effect = lambda **kwargs: self.sent.append(
@@ -50,17 +58,19 @@ class CredentialPasswordTests(unittest.TestCase):
         self.addCleanup(documents_patch.stop)
         self.addCleanup(lambda: [self.credentials._remove(key) for key in list(self.credentials._pending)])
 
-    def _reply_to(self, original, text, **kwargs):
-        reply = types.SimpleNamespace(
-            message_id=100 + len(self.prompts), text=text,
-            chat=original.chat, message_thread_id=kwargs.get("message_thread_id"),
+    def _send_message(self, **kwargs):
+        self._sent_count += 1
+        sent = types.SimpleNamespace(
+            message_id=100 + self._sent_count, text=kwargs["text"],
+            chat=types.SimpleNamespace(id=kwargs["chat_id"]),
+            message_thread_id=kwargs.get("message_thread_id"),
             from_user=types.SimpleNamespace(id=99, is_bot=True),
         )
-        if text.startswith(self.credentials._PROMPT):
-            self.prompts.append(reply)
-            self.assertEqual(original.chat.id, reply.chat.id)
-            self.assertEqual(getattr(original, "message_thread_id", None), reply.message_thread_id)
-        return reply
+        if kwargs["text"].startswith(self.credentials._PROMPT):
+            # Normal message: no forced reply, no reply markup at all.
+            self.assertNotIn("reply_markup", kwargs)
+            self.prompts.append(sent)
+        return sent
 
     def _message(self, *, user=20, group=False, password="", reply=None, thread=None, message_id=1, caption=None):
         return types.SimpleNamespace(
@@ -87,7 +97,8 @@ class CredentialPasswordTests(unittest.TestCase):
         return self.prompts[-1], delivered
 
     def _notice_texts(self):
-        return [call.kwargs["text"] for call in self.bot.send_message.call_args_list]
+        return [call.kwargs["text"] for call in self.bot.send_message.call_args_list
+                if not call.kwargs["text"].startswith(self.credentials._PROMPT)]
 
     # -- extractor ------------------------------------------------------
 
@@ -221,7 +232,7 @@ class CredentialPasswordTests(unittest.TestCase):
                 self._message(user=21, group=True, thread=50, password="wrong-pw", reply=prompt, message_id=3))
         self.assertFalse(mock_decode.called)
         self.assertEqual(next(iter(self.credentials._pending.values())).attempts, 0)
-        self.bot.send_message.assert_not_called()
+        self.assertEqual(self._notice_texts(), [])
         # The owner can still answer afterwards.
         with patch.object(
             self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
@@ -268,7 +279,8 @@ class CredentialPasswordTests(unittest.TestCase):
             self.credentials.handle_credential_reply(
                 self._message(password="password wrong-pw", reply=prompt, message_id=2))
             self.assertFalse(delivered)
-            self.bot.reply_to.assert_called_once()
+            self.assertEqual(len(self.prompts), 1)
+            self.bot.reply_to.assert_not_called()
             self.assertEqual(
                 self._notice_texts(), ["Incorrect password. Try again — you have 2 attempts left."])
             self.assertTrue(self.credentials._pending)
@@ -304,7 +316,7 @@ class CredentialPasswordTests(unittest.TestCase):
                 self._message(password="secret-pw", reply=prompt, message_id=2))
         self.assertFalse(delivered)
         self.assertFalse(self.credentials._pending)
-        self.bot.send_message.assert_not_called()
+        self.assertEqual(self._notice_texts(), [])
 
     def test_expiry_and_late_reply_stay_silent(self):
         original = self._message()
@@ -313,10 +325,10 @@ class CredentialPasswordTests(unittest.TestCase):
         timer = pending.timer
         timer.function(*timer.args)  # simulate the 180 s Timer firing
         self.assertFalse(self.credentials._pending)
-        self.bot.send_message.assert_not_called()
+        self.assertEqual(self._notice_texts(), [])
         self.credentials.handle_credential_reply(
             self._message(password="secret-pw", reply=prompt, message_id=2))
-        self.bot.send_message.assert_not_called()
+        self.assertEqual(self._notice_texts(), [])
         self.assertFalse(delivered)
 
     def test_empty_value_after_keyword_stays_silent_and_keeps_pending(self):
@@ -329,11 +341,123 @@ class CredentialPasswordTests(unittest.TestCase):
             self.credentials.handle_credential_reply(
                 self._message(password="password:", reply=prompt, message_id=2))
             self.assertEqual(mock_decode.call_count, 1)  # no decode attempted
-            self.bot.send_message.assert_not_called()
+            self.assertEqual(self._notice_texts(), [])
             self.assertTrue(self.credentials._pending)
             self.credentials.handle_credential_reply(
                 self._message(password="secret-pw", reply=prompt, message_id=3))
         self.assertEqual(len(delivered), 1)
+        self.assertFalse(self.credentials._pending)
+
+    # -- no ForceReply: normal prompt, any answer form ------------------
+
+    def test_prompt_is_normal_message_without_force_reply(self):
+        original = self._message(group=True, thread=50)
+        prompt, _ = self._pending_password_required(original)
+        self.bot.reply_to.assert_not_called()
+        call = self.bot.send_message.call_args
+        self.assertNotIn("reply_markup", call.kwargs)
+        self.assertEqual(call.kwargs["chat_id"], -40)
+        self.assertEqual(call.kwargs["message_thread_id"], 50)
+        self.assertIn("normal message", prompt.text)
+        pending = next(iter(self.credentials._pending.values()))
+        self.assertEqual(pending.prompt_id, prompt.message_id)
+        self.assertGreater(pending.expires_at, time.monotonic())
+
+    def test_reply_to_original_file_and_to_any_message(self):
+        bot_notice = types.SimpleNamespace(
+            message_id=777, text="Incorrect password. Try again.",
+            from_user=types.SimpleNamespace(id=99, is_bot=True))
+        own_message = types.SimpleNamespace(
+            message_id=778, text="here it is",
+            from_user=types.SimpleNamespace(id=20, is_bot=False))
+        for target_name, make_reply in (
+            ("original file", lambda original, prompt: original),
+            ("bot prompt", lambda original, prompt: prompt),
+            ("other bot message", lambda original, prompt: bot_notice),
+            ("own message", lambda original, prompt: own_message),
+        ):
+            with self.subTest(reply_to=target_name):
+                original = self._message(group=True, thread=50, message_id=1)
+                prompt, delivered = self._pending_password_required(original)
+                answer = self._message(
+                    group=True, thread=50, password="secret-pw", message_id=2,
+                    reply=make_reply(original, prompt))
+                self.assertTrue(self.credentials._is_credential_reply(answer))
+                with patch.object(
+                    self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+                ) as mock_decode:
+                    self.credentials.handle_credential_reply(answer)
+                self.assertEqual(
+                    mock_decode.call_args.kwargs["credentials"], {"password": "secret-pw"})
+                self.assertEqual(len(delivered), 1)
+                self.assertFalse(self.credentials._pending)
+
+    def test_answer_from_other_thread_or_without_thread(self):
+        for thread in (None, 51):
+            with self.subTest(thread=thread):
+                original = self._message(group=True, thread=50, message_id=1)
+                prompt, delivered = self._pending_password_required(original)
+                plain = self._message(
+                    group=True, thread=thread, password="secret-pw", message_id=2)
+                self.assertTrue(self.credentials._is_credential_reply(plain))
+                with patch.object(
+                    self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+                ):
+                    self.credentials.handle_credential_reply(plain)
+                self.assertEqual(len(delivered), 1)
+                self.assertFalse(self.credentials._pending)
+
+    def test_other_chat_and_commands_never_capture(self):
+        original = self._message(group=True, thread=50, message_id=1)
+        prompt, delivered = self._pending_password_required(original)
+        # Same user, different chat (private): not this request's password.
+        elsewhere = self._message(password="secret-pw", message_id=2)
+        self.assertFalse(self.credentials._is_credential_reply(elsewhere))
+        # Commands are never credentials, plain or as a reply to the prompt.
+        for text, reply in (("/start", None), ("/cancel", prompt), ("/help", prompt)):
+            command = self._message(
+                group=True, thread=50, password=text, message_id=3, reply=reply)
+            self.assertFalse(self.credentials._is_credential_reply(command))
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ) as mock_decode:
+            self.credentials.handle_credential_reply(elsewhere)
+        self.assertFalse(mock_decode.called)
+        self.assertFalse(delivered)
+        self.assertTrue(self.credentials._pending)
+        # /cancel from another thread still discards the pending request.
+        self.assertTrue(self.credentials.cancel_pending_credentials(
+            self._message(group=True, thread=None, password="/cancel", message_id=4)))
+        self.assertFalse(self.credentials._pending)
+
+    def test_expired_pending_never_captures(self):
+        original = self._message()
+        prompt, delivered = self._pending_password_required(original)
+        pending = next(iter(self.credentials._pending.values()))
+        pending.expires_at = time.monotonic() - 1  # TTL elapsed, timer not fired
+        plain = self._message(password="secret-pw", message_id=2)
+        self.assertFalse(self.credentials._is_credential_reply(plain))
+        self.assertFalse(self.credentials._pending)
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ) as mock_decode:
+            self.credentials.handle_credential_reply(plain)
+        self.assertFalse(mock_decode.called)
+        self.assertFalse(delivered)
+
+    def test_new_file_replaces_pending_for_same_chat_user(self):
+        first, first_delivered = self._pending_password_required(
+            self._message(group=True, thread=50, message_id=1))
+        second, second_delivered = self._pending_password_required(
+            self._message(group=True, thread=50, message_id=2))
+        self.assertEqual(len(self.credentials._pending), 1)
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ):
+            self.credentials.handle_credential_reply(self._message(
+                group=True, thread=50, password="secret-pw", message_id=3))
+        self.assertFalse(first_delivered)
+        self.assertEqual(len(second_delivered), 1)
         self.assertFalse(self.credentials._pending)
 
     # -- caption as password (files) ------------------------------------
@@ -348,7 +472,7 @@ class CredentialPasswordTests(unittest.TestCase):
         self.assertEqual(len(self.sent), 1)
         _, _, out = self.sent[0][1].partition("\n```json\n")
         self.assertEqual(json.loads(out.removesuffix("```\n"))["config"], expected)
-        self.bot.send_message.assert_not_called()
+        self.assertEqual(self._notice_texts(), [])
 
     def test_caption_bare_value_and_spanish_keyword_decode(self):
         for caption in ("caption-pw-1", "contraseña: caption-pw-1"):
@@ -361,7 +485,7 @@ class CredentialPasswordTests(unittest.TestCase):
                 self.assertEqual(len(self.prompts), 0)
                 _, _, out = self.sent[-1][1].partition("\n```json\n")
                 self.assertEqual(json.loads(out.removesuffix("```\n"))["config"], expected)
-        self.bot.send_message.assert_not_called()
+        self.assertEqual(self._notice_texts(), [])
 
     def test_caption_wrong_password_prompts_with_two_attempts_left(self):
         payload, _ = self._xveon_payload(password="caption-pw-1")
@@ -387,7 +511,7 @@ class CredentialPasswordTests(unittest.TestCase):
         self.documents.process_received_file(original)
         self.assertEqual(len(self.prompts), 1)
         self.assertEqual(len(self.sent), 0)
-        self.bot.send_message.assert_not_called()
+        self.assertEqual(self._notice_texts(), [])
 
     def test_file_without_password_never_tries_caption(self):
         payload, expected = self._xveon_payload()

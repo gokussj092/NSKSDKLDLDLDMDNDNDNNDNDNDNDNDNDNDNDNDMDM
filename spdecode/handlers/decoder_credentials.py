@@ -1,18 +1,21 @@
-"""Short-lived Telegram credential prompts tied to the original message.
+"""Short-lived Telegram credential prompts, one per chat and user.
 
-Only the user who sent the original file or link (the pending request's
-owner) can answer the prompt: replies and plain messages from any other
-user are ignored silently — they consume no attempt, clear nothing, and
-decode nothing.
+The prompt is a normal message — never a forced reply. While a request is
+pending (until it expires), its owner can answer with a plain message in
+the same chat or by replying to any message there: the bot's prompt, the
+original file or link, or any other bot/user message. The thread/topic is
+not part of the pending key, so answering from another topic (or with no
+thread id, as some clients send) still counts. Only the user who sent the
+original file or link can answer: messages from any other user are ignored
+silently — they consume no attempt, clear nothing, and decode nothing.
 """
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass, field
-from threading import Lock, Timer
+from threading import RLock, Timer
 from typing import Callable
-
-from telebot.types import ForceReply
 
 from cloud.workers.python.engine import DecodeFailure
 from spdecode.access import is_authorized, require_authorized
@@ -45,6 +48,7 @@ class _Pending:
     required: tuple[str, ...]
     original: object
     owner_id: int
+    expires_at: float
     marker: object = field(default_factory=object)
     credentials: dict[str, str] = field(default_factory=dict)
     attempts: int = 0
@@ -53,10 +57,12 @@ class _Pending:
     timer: Timer | None = None
 
 
-_Actor = tuple[int, int | None, int]
-_SessionKey = tuple[_Actor, int]
+# Pending state is keyed by (chat_id, user_id) only: one request per user
+# per chat, replaced by that user's next protected file or link.
+_Actor = tuple[int, int]
+_SessionKey = _Actor
 _pending: dict[_SessionKey, _Pending] = {}
-_lock = Lock()
+_lock = RLock()
 
 
 def _actor(message) -> _Actor | None:
@@ -65,7 +71,7 @@ def _actor(message) -> _Actor | None:
     if (getattr(chat, "type", None) not in {"private", "group", "supergroup"} or
             user_id is None or getattr(message, "sender_chat", None) is not None):
         return None
-    return chat.id, getattr(message, "message_thread_id", None), user_id
+    return chat.id, user_id
 
 
 def _remove(key: _SessionKey, marker: object | None = None) -> bool:
@@ -78,6 +84,20 @@ def _remove(key: _SessionKey, marker: object | None = None) -> bool:
             pending.timer.cancel()
         pending.credentials.clear()
         return True
+
+
+def _live_pending(key: _SessionKey) -> _Pending | None:
+    """Pending request for a chat/user, lazily dropping it once expired.
+
+    Called under _lock (an RLock, so _remove can re-acquire it). The TTL
+    Timer is the primary expiry; this check covers a delayed timer and
+    guarantees an expired request never captures a later message.
+    """
+    pending = _pending.get(key)
+    if pending is not None and time.monotonic() >= pending.expires_at:
+        _remove(key, pending.marker)
+        return None
+    return pending
 
 
 def _extract_credential(text: str, field: str) -> str:
@@ -110,61 +130,45 @@ def _wrong_password_text(remaining: int) -> str:
     return f"Incorrect password. Try again — you have {remaining} {word} left."
 
 
-def _find_reply(actor: _Actor, reply_id: int) -> tuple[_SessionKey, _Pending] | None:
-    # Called under _lock. Telegram message IDs are local to each chat.
-    return next(
-        ((key, pending) for key, pending in _pending.items()
-         if key[0] == actor and reply_id in (key[1], pending.prompt_id)),
-        None,
-    )
-
-
-def _pending_for_actor(actor: _Actor) -> tuple[_SessionKey, _Pending] | None:
-    """Most recent pending request of an actor (the one the user just saw)."""
-    # Called under _lock.
-    found = [(key, pending) for key, pending in _pending.items() if key[0] == actor]
-    return found[-1] if found else None
-
-
 def cancel_pending_credentials(message) -> bool:
     actor = _actor(message)
     if actor is None:
         return False
-    reply = getattr(message, "reply_to_message", None)
     with _lock:
-        if reply is None:
-            targets = [(key, pending.marker) for key, pending in _pending.items() if key[0] == actor]
-        else:
-            target = _find_reply(actor, reply.message_id)
-            targets = [(target[0], target[1].marker)] if target is not None else []
-    removed = [_remove(key, marker) for key, marker in targets]
-    return any(removed)
-
-
-def _reply(message, text: str, **kwargs):
-    return bot.reply_to(message, text, **thread_options(message), **kwargs)
+        pending = _live_pending(actor)
+        return pending is not None and _remove(actor, pending.marker)
 
 
 def _prompt(key: _SessionKey, pending: _Pending) -> None:
     with _lock:
-        if _pending.get(key) is not pending:
+        if _live_pending(key) is not pending:
             return
         missing = next(field for field in pending.required if field not in pending.credentials)
         pending.prompt_id = None
+        # Accept answers from now on, even while the prompt is being sent:
+        # a plain message (or a reply to anything) must not be dropped just
+        # because prompt_id is not stored yet.
+        pending.busy = False
     try:
-        reply = _reply(
-            pending.original,
-            f"{_PROMPT}\nReply here with {_LABELS[missing]}. "
-            "The request expires in 3 minutes and allows up to 3 attempts. Use /cancel to discard it.",
-            reply_markup=ForceReply(selective=True),
+        # Normal message, no ForceReply: the user answers however they
+        # like — plain message in this chat, or a reply to this prompt,
+        # to the file/link, or to any other message in the chat.
+        sent = bot.send_message(
+            chat_id=pending.original.chat.id,
+            text=(
+                f"{_PROMPT}\nThis file or link requires {_LABELS[missing]}. "
+                f"Send it as a normal message in this chat, or reply to this message "
+                f"or to the file. The request expires in {_TTL_SECONDS // 60} minutes "
+                f"and allows up to {_MAX_ATTEMPTS} attempts. Use /cancel to discard it."
+            ),
+            **thread_options(pending.original),
         )
     except Exception:
         _remove(key, pending.marker)
         raise
     with _lock:
         if _pending.get(key) is pending:
-            pending.prompt_id = reply.message_id
-            pending.busy = False
+            pending.prompt_id = getattr(sent, "message_id", None)
 
 
 def _register_pending(
@@ -175,9 +179,14 @@ def _register_pending(
     if actor is None:
         return None
 
-    key = (actor, message.message_id)
-    pending = _Pending(payload, suffix, deliver, _REQUIRED[code], message, actor[2], busy=True)
+    key = actor
+    pending = _Pending(
+        payload, suffix, deliver, _REQUIRED[code], message, actor[1],
+        expires_at=time.monotonic() + _TTL_SECONDS,
+    )
     with _lock:
+        for other in list(_pending):
+            _live_pending(other)
         old = _pending.get(key)
         count = len(_pending) - (old is not None)
         size = len(payload) + sum(len(item.payload) for item in _pending.values() if item is not old)
@@ -222,6 +231,8 @@ def _try_caption(message, payload: bytes, suffix: str | None, deliver: Callable[
     if registered is None:
         return False
     key, pending = registered
+    with _lock:
+        pending.busy = True
     try:
         result = decode(payload, suffix=suffix, timeout_seconds=settings.decoder_timeout_seconds,
                         credentials={"password": value})
@@ -271,28 +282,23 @@ def decode_and_reply(
 
 def _is_credential_reply(message) -> bool:
     actor = _actor(message)
-    reply = getattr(message, "reply_to_message", None)
     text = getattr(message, "text", None)
-    if actor is None or not isinstance(text, str):
+    if actor is None or not isinstance(text, str) or not text.strip():
         return False
-    command = text.split(None, 1)[0].split("@", 1)[0].lower() if text.strip() else ""
-    if command in {"/cancel", "/cancelar", "/restrictgroups"}:
-        return False
+    if text.strip().startswith("/"):
+        return False  # commands (/cancel, /start, ...) are never credentials
+    with _lock:
+        if _live_pending(actor) is not None:
+            # Owner answering while a request is pending in this chat:
+            # plain message, or a reply to the prompt, the original
+            # file/link, or any other bot/user message — all count.
+            return True
+    reply = getattr(message, "reply_to_message", None)
     if reply is not None:
-        with _lock:
-            if _find_reply(actor, reply.message_id) is not None:
-                return True
         # Late or foreign replies to a bot prompt must bypass generic text handlers.
         return ((getattr(reply, "text", "") or "").startswith((_PROMPT + "\n", "SP-DECODE · Credencial pendiente\n")) and
                 getattr(getattr(reply, "from_user", None), "is_bot", False))
-    # No reply: in groups users type the password as a plain message instead
-    # of replying to the prompt, and the old code dropped those messages
-    # silently. Accept a plain message only while this same chat/thread/user
-    # already has a credential request pending.
-    if not text.strip() or text.startswith("/"):
-        return False
-    with _lock:
-        return _pending_for_actor(actor) is not None
+    return False
 
 
 @bot.message_handler(func=_is_credential_reply)
@@ -300,19 +306,15 @@ def _is_credential_reply(message) -> bool:
 def handle_credential_reply(message) -> None:
     actor = _actor(message)
     value = getattr(message, "text", None) or ""
-    reply = getattr(message, "reply_to_message", None)
     valid = False
     with _lock:
-        if actor is None:
-            target = None
-        elif reply is not None:
-            target = _find_reply(actor, reply.message_id)
-        else:
-            # Plain message in a group: the pending request of this actor.
-            target = _pending_for_actor(actor)
+        # Plain message or reply to anything: the pending request of this
+        # chat/user is the target; the replied-to message id is irrelevant.
+        pending = _live_pending(actor) if actor is not None else None
+        target = (actor, pending) if pending is not None else None
         if target is not None:
             key, pending = target
-            if pending.busy or pending.owner_id != actor[2]:
+            if pending.busy or pending.owner_id != actor[1]:
                 # The request belongs to another user (or is being
                 # processed): a foreign message must not consume an
                 # attempt, clear the request, or decode anything.

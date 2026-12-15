@@ -619,7 +619,7 @@ class GroupPasswordFixTests(_RuntimePatchedCase):
         self.bot.get_file.return_value = SimpleNamespace(file_path="synthetic-input.hc")
         self.bot.download_file.return_value = hccfg_hwid_file(password=S4_SYNTHETIC_PASSWORD)
         self.prompts = []
-        self.bot.reply_to.side_effect = self._reply_to
+        self.bot.send_message.side_effect = self._send_message
         self.sent = []
         self.bot.send_document.side_effect = lambda **kwargs: self.sent.append(
             (kwargs["document"].name, kwargs["document"].read().decode("utf-8"))
@@ -632,15 +632,18 @@ class GroupPasswordFixTests(_RuntimePatchedCase):
             self.addCleanup(patcher.stop)
         self.addCleanup(lambda: self._clear_sessions(self.credentials))
 
-    def _reply_to(self, original, text, **kwargs):
-        reply = SimpleNamespace(
-            message_id=100 + len(self.prompts), text=text,
-            chat=original.chat, message_thread_id=kwargs.get("message_thread_id"),
+    def _send_message(self, **kwargs):
+        sent = SimpleNamespace(
+            message_id=100 + len(self.prompts), text=kwargs["text"],
+            chat=SimpleNamespace(id=kwargs["chat_id"]),
+            message_thread_id=kwargs.get("message_thread_id"),
             from_user=SimpleNamespace(id=99, is_bot=True),
         )
-        if text.startswith(self.credentials._PROMPT):
-            self.prompts.append(reply)
-        return reply
+        if kwargs["text"].startswith(self.credentials._PROMPT):
+            # Normal message prompt: never a forced reply.
+            self.assertNotIn("reply_markup", kwargs)
+            self.prompts.append(sent)
+        return sent
 
     def _message(self, *, user=20, group=False, password="", reply=None, thread=None, message_id=1):
         return SimpleNamespace(
@@ -681,10 +684,11 @@ class GroupPasswordFixTests(_RuntimePatchedCase):
         foreign = self._message(user=21, group=True, thread=50, password=SYNTHETIC_HWID)
         self.assertFalse(self.credentials._is_credential_reply(foreign))
 
-    def test_plain_password_from_another_thread_is_still_ignored(self):
+    def test_plain_password_from_another_thread_is_accepted(self):
+        # Pending state is per chat/user, not per topic.
         self._send_group_file()
         other_thread = self._message(user=22, group=True, thread=51, password=SYNTHETIC_HWID)
-        self.assertFalse(self.credentials._is_credential_reply(other_thread))
+        self.assertTrue(self.credentials._is_credential_reply(other_thread))
 
     def test_plain_text_without_pending_is_not_a_credential(self):
         message = self._message(user=22, group=True, thread=50, password=SYNTHETIC_HWID)

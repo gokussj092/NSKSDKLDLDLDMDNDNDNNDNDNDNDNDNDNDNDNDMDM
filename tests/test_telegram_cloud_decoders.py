@@ -100,7 +100,7 @@ class TelegramHandlersTests(unittest.TestCase):
     def setUp(self):
         self.bot = Mock()
         self.bot.message_handler.side_effect = lambda **kwargs: lambda fn: fn
-        self.bot.reply_to.side_effect = self._reply_to
+        self.bot.send_message.side_effect = self._send_message
         self.prompts = []
         self.bot.get_file.return_value = types.SimpleNamespace(file_path="synthetic-input.hc")
         self.bot.download_file.return_value = hccfg_hwid_file(password=S4_SYNTHETIC_PASSWORD)
@@ -128,17 +128,18 @@ class TelegramHandlersTests(unittest.TestCase):
         self.addCleanup(documents_patch.stop)
         self.addCleanup(lambda: [self.credentials._remove(key) for key in list(self.credentials._pending)])
 
-    def _reply_to(self, original, text, **kwargs):
-        reply = types.SimpleNamespace(
-            message_id=100 + len(self.prompts), text=text,
-            chat=original.chat, message_thread_id=kwargs.get("message_thread_id"),
+    def _send_message(self, **kwargs):
+        sent = types.SimpleNamespace(
+            message_id=100 + len(self.prompts), text=kwargs["text"],
+            chat=types.SimpleNamespace(id=kwargs["chat_id"]),
+            message_thread_id=kwargs.get("message_thread_id"),
             from_user=types.SimpleNamespace(id=99, is_bot=True),
         )
-        if text.startswith(self.credentials._PROMPT):
-            self.prompts.append(reply)
-            self.assertEqual(original.chat.id, reply.chat.id)
-            self.assertEqual(getattr(original, "message_thread_id", None), reply.message_thread_id)
-        return reply
+        if kwargs["text"].startswith(self.credentials._PROMPT):
+            # Normal message prompt: never a forced reply.
+            self.assertNotIn("reply_markup", kwargs)
+            self.prompts.append(sent)
+        return sent
 
     def _message(self, *, user=20, group=False, password="", reply=None, thread=None, message_id=1):
         return types.SimpleNamespace(
@@ -149,26 +150,32 @@ class TelegramHandlersTests(unittest.TestCase):
             document=types.SimpleNamespace(file_name="synthetic.HC", file_id="test", file_size=200),
         )
 
-    def test_group_credentials_are_bound_to_author_chat_and_topic(self):
+    def test_group_credentials_are_bound_to_author_and_chat(self):
         original = self._message(user=22, group=True, thread=50)
         self.documents.process_received_file(original)
         prompt = self.prompts[-1]
-        self.assertIs(self.bot.reply_to.call_args.args[0], original)
-        self.assertTrue(self.bot.reply_to.call_args.kwargs["reply_markup"].selective)
+        self.assertEqual(self.bot.send_message.call_args.kwargs["chat_id"], -40)
+        self.assertEqual(self.bot.send_message.call_args.kwargs["message_thread_id"], 50)
+        self.assertNotIn("reply_markup", self.bot.send_message.call_args.kwargs)
+        self.bot.reply_to.assert_not_called()
         self.credentials.handle_credential_reply(
             self._message(user=21, group=True, thread=50, password=SYNTHETIC_HWID, reply=prompt)
         )
-        same_chat_replies = self.bot.reply_to.call_count
+        self.assertEqual(len(self.prompts), 1)  # other user consumed nothing
         self.credentials.handle_credential_reply(
             self._message(user=22, group=True, thread=51, password=SYNTHETIC_HWID, reply=prompt)
         )
         self.credentials.handle_credential_reply(
             self._message(user=20, password=SYNTHETIC_HWID, reply=prompt)
         )
-        self.assertEqual(self.bot.reply_to.call_count, same_chat_replies)
+        # Owner answering from another topic counts (pending is per
+        # chat/user); the private-chat answer above did not.
         self.assertFalse(self.sent)
-        self.assertEqual(len(self.prompts), 1)
-        self.bot.send_message.assert_not_called()
+        self.assertEqual(len(self.prompts), 2)
+        self.assertIn("password", self.prompts[-1].text)
+        self.assertTrue(all(
+            call.kwargs["text"].startswith(self.credentials._PROMPT)
+            for call in self.bot.send_message.call_args_list))
 
     def test_dual_http_custom_delivers_on_original_group_document_without_echoing_credentials(self):
         original = self._message(user=22, group=True, thread=50)
@@ -181,7 +188,7 @@ class TelegramHandlersTests(unittest.TestCase):
         self.assertTrue(self.credentials._is_credential_reply(reply))
         self.credentials.handle_credential_reply(reply)
         self.assertIn("password", self.prompts[-1].text)
-        self.assertIs(self.bot.reply_to.call_args.args[0], original)
+        self.bot.reply_to.assert_not_called()
         self.credentials.handle_credential_reply(
             self._message(user=22, group=True, thread=50, password=S4_SYNTHETIC_PASSWORD, reply=original)
         )
@@ -198,8 +205,7 @@ class TelegramHandlersTests(unittest.TestCase):
         self.assertEqual((sent["chat_id"], sent["message_thread_id"], sent["reply_to_message_id"]), (-40, 50, 1))
         self.assertIn("SP-DECODE\nApplication: HTTP Custom\nSent by: @file\\_author\nSent at: 2025-11-23 11:30:00 UTC", sent["caption"])
         self.assertFalse(self.credentials._pending)
-        self.bot.send_message.assert_not_called()
-        displayed = [call.args[1] for call in self.bot.reply_to.call_args_list]
+        displayed = [call.kwargs["text"] for call in self.bot.send_message.call_args_list]
         self.assertTrue(all(SYNTHETIC_HWID not in text and S4_SYNTHETIC_PASSWORD not in text for text in displayed))
 
     def test_numbered_http_custom_files_preserve_the_copy_number(self):
@@ -382,7 +388,8 @@ class TelegramHandlersTests(unittest.TestCase):
             prompt = self.prompts[0]
             self.credentials.handle_credential_reply(self._message(password="wrong", reply=prompt))
             self.assertFalse(self.sent)
-            self.bot.reply_to.assert_called_once()
+            self.assertEqual(len(self.prompts), 1)
+            self.bot.reply_to.assert_not_called()
             self.credentials.handle_credential_reply(self._message(password="right", reply=prompt))
         self.assertEqual(len(self.sent), 1)
         self.assertFalse(self.credentials._pending)
@@ -416,22 +423,24 @@ class TelegramHandlersTests(unittest.TestCase):
                 self.assertIsNone(get_session(first, 600))
         self.bot.reply_to.assert_not_called()
 
-    def test_multiple_pending_files_are_independent(self):
+    def test_new_pending_file_replaces_previous_for_same_chat_user(self):
         first = self._message(group=True, message_id=1)
         second = self._message(group=True, message_id=2)
         self.documents.process_received_file(first)
         self.documents.process_received_file(second)
-        self.assertEqual(len(self.credentials._pending), 2)
+        # One pending request per chat/user: the second file replaces the first.
+        self.assertEqual(len(self.credentials._pending), 1)
         cancel = self._message(group=True, password="/cancel", reply=first)
         self.assertFalse(self.credentials._is_credential_reply(cancel))
         restrict = self._message(group=True, password="/restrictgroups@SampleBot", reply=first)
         self.assertFalse(self.credentials._is_credential_reply(restrict))
-        self.assertTrue(self.credentials.cancel_pending_credentials(cancel))
         reply = self._message(group=True, password=SYNTHETIC_HWID, reply=second)
         self.assertTrue(self.credentials._is_credential_reply(reply))
         self.credentials.handle_credential_reply(reply)
         self.assertIn("password", self.prompts[-1].text)
         self.assertEqual(len(self.credentials._pending), 1)
+        self.assertTrue(self.credentials.cancel_pending_credentials(cancel))
+        self.assertFalse(self.credentials._pending)
 
     def test_new_text_handler_and_existing_fallback(self):
         from telebot.handler_backends import ContinueHandling
