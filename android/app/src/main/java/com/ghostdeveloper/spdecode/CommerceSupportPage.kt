@@ -1,7 +1,22 @@
 package com.ghostdeveloper.spdecode
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.media.ExifInterface
+import android.net.Uri
+import android.util.Base64
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -21,7 +36,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -35,10 +57,15 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import kotlin.math.max
+import kotlin.math.roundToInt
 import java.text.DateFormat
 import java.time.Instant
 import java.util.Date
@@ -121,7 +148,153 @@ private fun linkified(text:String):AnnotatedString{
 }
 
 private data class PendingMsg(val key:String,val text:String,val atMs:Long,
-    val failed:Boolean=false)
+    val failed:Boolean=false,val image:Bitmap?=null,
+    val attachment:SupportImageAttachment?=null,val imageSizeBytes:Int=0)
+
+/** Captura elegida y ya comprimida, lista para previsualizar y enviar. */
+private data class PreparedImage(val bitmap:Bitmap,
+    val attachment:SupportImageAttachment,val sizeBytes:Int)
+
+/** Metadatos del adjunto tal como los devuelve el listado del servidor:
+ * attachment {id,mimeType,size,width,height,url} con url relativa. */
+private data class AttachmentMeta(val id:String,val mimeType:String,
+    val size:Long,val width:Int,val height:Int,val url:String){
+    val cacheKey:String get()=id.ifBlank{url}
+}
+
+private fun attachmentMeta(row:JSONObject):AttachmentMeta?{
+    val attachment=row.optJSONObject("attachment")?:return null
+    val url=attachment.optString("url").trim()
+    if(url.isBlank()||url=="null")return null
+    return AttachmentMeta(
+        id=attachment.optString("id").trim(),
+        mimeType=attachment.optString("mimeType").trim(),
+        size=attachment.optLong("size",attachment.optLong("byteSize",0L)),
+        width=attachment.optInt("width",0),
+        height=attachment.optInt("height",0),
+        url=url)
+}
+
+private const val SUPPORT_IMAGE_MAX_DIMENSION=1600
+private const val SUPPORT_IMAGE_MAX_BYTES=1_500_000
+
+private fun sampleSize(width:Int,height:Int,maxDimension:Int):Int{
+    var sample=1
+    while(max(width,height)/(sample*2)>=maxDimension)sample*=2
+    return sample
+}
+
+private fun scaleToMax(bitmap:Bitmap,maxDimension:Int):Bitmap{
+    val longest=max(bitmap.width,bitmap.height)
+    if(longest<=maxDimension)return bitmap
+    val ratio=maxDimension.toFloat()/longest
+    val scaled=Bitmap.createScaledBitmap(bitmap,
+        max(1,(bitmap.width*ratio).roundToInt()),
+        max(1,(bitmap.height*ratio).roundToInt()),true)
+    if(scaled!==bitmap)bitmap.recycle()
+    return scaled
+}
+
+/** JPEG sobre fondo blanco: una captura con transparencia no sale negra. */
+private fun compressJpeg(bitmap:Bitmap,quality:Int):ByteArray{
+    val source=if(bitmap.hasAlpha()){
+        val flat=Bitmap.createBitmap(bitmap.width,bitmap.height,
+            Bitmap.Config.ARGB_8888)
+        Canvas(flat).apply{
+            drawColor(android.graphics.Color.WHITE)
+            drawBitmap(bitmap,0f,0f,Paint(Paint.FILTER_BITMAP_FLAG))
+        }
+        flat
+    }else bitmap
+    val output=ByteArrayOutputStream()
+    source.compress(Bitmap.CompressFormat.JPEG,quality,output)
+    if(source!==bitmap)source.recycle()
+    return output.toByteArray()
+}
+
+/**
+ * Lee la foto elegida, respeta su orientación EXIF, la reduce a
+ * ~1600 px como máximo y la deja en JPEG de <~1,5 MB bajando calidad
+ * y, si aún pesa, tamaño. Corre fuera del hilo principal.
+ */
+private fun prepareSupportImage(context:Context,uri:Uri):PreparedImage{
+    val resolver=context.contentResolver
+    val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+    resolver.openInputStream(uri)?.use{
+        BitmapFactory.decodeStream(it,null,bounds)
+    }?:throw IllegalStateException("IMAGE_UNREADABLE")
+    if(bounds.outWidth<=0||bounds.outHeight<=0)
+        throw IllegalStateException("IMAGE_UNREADABLE")
+    val options=BitmapFactory.Options().apply{
+        inSampleSize=sampleSize(bounds.outWidth,bounds.outHeight,
+            SUPPORT_IMAGE_MAX_DIMENSION)
+        inPreferredConfig=Bitmap.Config.ARGB_8888
+    }
+    var bitmap=resolver.openInputStream(uri)?.use{
+        BitmapFactory.decodeStream(it,null,options)
+    }?:throw IllegalStateException("IMAGE_UNREADABLE")
+    // Orientación EXIF (fotos de cámara/galería giradas).
+    val orientation=runCatching{
+        resolver.openInputStream(uri)?.use{stream->
+            ExifInterface(stream).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL)
+        }
+    }.getOrNull()?:ExifInterface.ORIENTATION_NORMAL
+    val matrix=Matrix()
+    when(orientation){
+        ExifInterface.ORIENTATION_ROTATE_90->matrix.postRotate(90f)
+        ExifInterface.ORIENTATION_ROTATE_180->matrix.postRotate(180f)
+        ExifInterface.ORIENTATION_ROTATE_270->matrix.postRotate(270f)
+        ExifInterface.ORIENTATION_FLIP_HORIZONTAL->matrix.postScale(-1f,1f)
+        ExifInterface.ORIENTATION_FLIP_VERTICAL->matrix.postScale(1f,-1f)
+        ExifInterface.ORIENTATION_TRANSPOSE->{
+            matrix.postRotate(90f);matrix.postScale(-1f,1f)
+        }
+        ExifInterface.ORIENTATION_TRANSVERSE->{
+            matrix.postRotate(270f);matrix.postScale(-1f,1f)
+        }
+    }
+    if(!matrix.isIdentity){
+        val rotated=Bitmap.createBitmap(bitmap,0,0,bitmap.width,bitmap.height,
+            matrix,true)
+        if(rotated!==bitmap)bitmap.recycle()
+        bitmap=rotated
+    }
+    bitmap=scaleToMax(bitmap,SUPPORT_IMAGE_MAX_DIMENSION)
+    var quality=85
+    var bytes=compressJpeg(bitmap,quality)
+    while(bytes.size>SUPPORT_IMAGE_MAX_BYTES&&quality>40){
+        quality-=10
+        bytes=compressJpeg(bitmap,quality)
+    }
+    while(bytes.size>SUPPORT_IMAGE_MAX_BYTES&&
+        max(bitmap.width,bitmap.height)>320){
+        bitmap=scaleToMax(bitmap,
+            (max(bitmap.width,bitmap.height)*0.8f).roundToInt())
+        bytes=compressJpeg(bitmap,quality)
+    }
+    if(bytes.size>SUPPORT_IMAGE_MAX_BYTES){
+        bitmap.recycle()
+        throw IllegalStateException("IMAGE_TOO_LARGE")
+    }
+    return PreparedImage(bitmap,
+        SupportImageAttachment("image/jpeg",
+            Base64.encodeToString(bytes,Base64.NO_WRAP)),
+        bytes.size)
+}
+
+/** Decodifica bytes descargados acotando memoria (máx. ~1600 px). */
+private fun decodeSupportImage(bytes:ByteArray):Bitmap?{
+    val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+    BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+    if(bounds.outWidth<=0||bounds.outHeight<=0)return null
+    val options=BitmapFactory.Options().apply{
+        inSampleSize=sampleSize(bounds.outWidth,bounds.outHeight,
+            SUPPORT_IMAGE_MAX_DIMENSION)
+        inPreferredConfig=Bitmap.Config.ARGB_8888
+    }
+    return BitmapFactory.decodeByteArray(bytes,0,bytes.size,options)
+}
 
 @Composable
 private fun UnreadPill(count:Int){
@@ -177,10 +350,113 @@ private fun StatusChip(status:String,language:String){
     }
 }
 
+/**
+ * Imagen de un adjunto: se descarga con la sesión (url relativa
+ * autenticada) y queda en la caché de memoria de la pantalla.
+ * Tocar amplía; si falla, tocar reintenta.
+ */
+@Composable
+private fun SupportAttachmentImage(meta:AttachmentMeta,language:String,
+    auth:NativeCommerceAuth,cache:MutableMap<String,Bitmap>,
+    onOpen:(Bitmap)->Unit){
+    val key=meta.cacheKey
+    var bitmap by remember(key){mutableStateOf(cache[key])}
+    var failed by remember(key){mutableStateOf(false)}
+    var retryTick by remember(key){mutableStateOf(0)}
+    LaunchedEffect(key,retryTick){
+        if(bitmap!=null)return@LaunchedEffect
+        failed=false
+        try{
+            val bytes=auth.downloadSupportAttachment(meta.url)
+            val decoded=withContext(Dispatchers.Default){
+                decodeSupportImage(bytes)
+            }?:throw IllegalStateException("IMAGE_UNREADABLE")
+            // Caché de memoria acotada: fuera las más antiguas.
+            while(cache.size>=24)cache.remove(cache.keys.first())
+            cache[key]=decoded
+            bitmap=decoded
+        }catch(e:CancellationException){throw e}
+        catch(_:Exception){failed=true}
+    }
+    val ratio=if(meta.width>0&&meta.height>0)
+        meta.width.toFloat()/meta.height.toFloat() else 4f/3f
+    val height=(240f/ratio).coerceIn(140f,320f).dp
+    val shape=RoundedCornerShape(14.dp)
+    Box(Modifier.width(240.dp).height(height)
+        .clip(shape).background(supportElevated)
+        .border(.8.dp,supportBorder,shape)
+        .clickable{
+            val current=bitmap
+            if(current!=null)onOpen(current)
+            else if(failed)retryTick++
+        },
+        contentAlignment=Alignment.Center){
+        val current=bitmap
+        when{
+            current!=null->Image(current.asImageBitmap(),
+                contentDescription=CommerceI18n.translate(language,
+                    "Captura adjunta","Attached screenshot"),
+                modifier=Modifier.fillMaxSize(),
+                contentScale=ContentScale.Crop)
+            failed->Column(horizontalAlignment=Alignment.CenterHorizontally,
+                verticalArrangement=Arrangement.spacedBy(8.dp),
+                modifier=Modifier.padding(16.dp)){
+                Icon(Icons.Outlined.BrokenImage,null,tint=supportMuted,
+                    modifier=Modifier.size(28.dp))
+                Text(CommerceI18n.translate(language,
+                    "No se pudo cargar la imagen. Toca para reintentar.",
+                    "Could not load the image. Tap to retry."),
+                    color=supportMuted,fontSize=11.sp,lineHeight=16.sp)
+            }
+            else->Column(horizontalAlignment=Alignment.CenterHorizontally,
+                verticalArrangement=Arrangement.spacedBy(8.dp)){
+                CircularProgressIndicator(color=supportText,strokeWidth=2.dp,
+                    modifier=Modifier.size(22.dp))
+                Text(CommerceI18n.translate(language,
+                    "Cargando imagen…","Loading image…"),
+                    color=supportMuted,fontSize=11.sp)
+            }
+        }
+    }
+}
+
+/** Visor simple a pantalla completa: pellizcar para ampliar, tocar X cierra. */
+@Composable
+private fun SupportImageViewer(bitmap:Bitmap,language:String,
+    onClose:()->Unit){
+    var scale by remember(bitmap){mutableFloatStateOf(1f)}
+    var offset by remember(bitmap){mutableStateOf(Offset.Zero)}
+    val transform=rememberTransformableState{zoom,pan,_->
+        scale=(scale*zoom).coerceIn(1f,5f)
+        offset=if(scale<=1f)Offset.Zero else offset+pan
+    }
+    Dialog(onDismissRequest=onClose,
+        properties=DialogProperties(usePlatformDefaultWidth=false)){
+        Box(Modifier.fillMaxSize().background(Color.Black)){
+            Image(bitmap.asImageBitmap(),
+                contentDescription=CommerceI18n.translate(language,
+                    "Captura adjunta","Attached screenshot"),
+                modifier=Modifier.fillMaxSize()
+                    .transformable(transform)
+                    .graphicsLayer(scaleX=scale,scaleY=scale,
+                        translationX=offset.x,translationY=offset.y),
+                contentScale=ContentScale.Fit)
+            IconButton(onClick=onClose,
+                modifier=Modifier.align(Alignment.TopEnd).padding(12.dp)
+                    .background(supportPanel,CircleShape)){
+                Icon(Icons.Outlined.Close,
+                    CommerceI18n.translate(language,"Cerrar","Close"),
+                    tint=supportText)
+            }
+        }
+    }
+}
+
 /** Burbuja de Yamada: avatar y nombre solo en la primera del grupo. */
 @Composable
 private fun AgentBubble(row:JSONObject,language:String,showAvatar:Boolean,
-    showName:Boolean){
+    showName:Boolean,auth:NativeCommerceAuth,
+    imageCache:MutableMap<String,Bitmap>,onOpenImage:(Bitmap)->Unit){
     val agent=row.optJSONObject("agent")
     val avatar=publicAgentText(agent,"avatar")
     val shape=RoundedCornerShape(topStart=20.dp,topEnd=20.dp,
@@ -202,7 +478,10 @@ private fun AgentBubble(row:JSONObject,language:String,showAvatar:Boolean,
                 CommerceI18n.translate(language,"Asistente","Assistant"),
                 color=supportText,fontSize=11.sp,fontWeight=FontWeight.SemiBold,
                 maxLines=2)
-            SelectionContainer{
+            attachmentMeta(row)?.let{meta->
+                SupportAttachmentImage(meta,language,auth,imageCache,onOpenImage)
+            }
+            if(row.optString("text").isNotBlank())SelectionContainer{
                 Text(linkified(row.optString("text")),color=supportText,
                     fontSize=14.sp,lineHeight=21.sp)
             }
@@ -213,7 +492,9 @@ private fun AgentBubble(row:JSONObject,language:String,showAvatar:Boolean,
 }
 
 @Composable
-private fun OwnBubble(row:JSONObject,language:String,read:Boolean){
+private fun OwnBubble(row:JSONObject,language:String,read:Boolean,
+    auth:NativeCommerceAuth,imageCache:MutableMap<String,Bitmap>,
+    onOpenImage:(Bitmap)->Unit){
     val shape=RoundedCornerShape(topStart=20.dp,topEnd=20.dp,
         bottomStart=20.dp,bottomEnd=6.dp)
     Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp),
@@ -224,7 +505,10 @@ private fun OwnBubble(row:JSONObject,language:String,read:Boolean){
             .border(.8.dp,supportBorder,shape)
             .padding(horizontal=14.dp,vertical=11.dp),
             verticalArrangement=Arrangement.spacedBy(7.dp)){
-            SelectionContainer{
+            attachmentMeta(row)?.let{meta->
+                SupportAttachmentImage(meta,language,auth,imageCache,onOpenImage)
+            }
+            if(row.optString("text").isNotBlank())SelectionContainer{
                 Text(linkified(row.optString("text")),color=supportText,
                     fontSize=14.sp,lineHeight=21.sp)
             }
@@ -249,7 +533,8 @@ private fun OwnBubble(row:JSONObject,language:String,read:Boolean){
 }
 
 @Composable
-private fun PendingBubble(pending:PendingMsg,language:String,onRetry:()->Unit){
+private fun PendingBubble(pending:PendingMsg,language:String,
+    onOpenImage:(Bitmap)->Unit,onRetry:()->Unit){
     val shape=RoundedCornerShape(topStart=20.dp,topEnd=20.dp,
         bottomStart=20.dp,bottomEnd=6.dp)
     Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp),
@@ -262,7 +547,17 @@ private fun PendingBubble(pending:PendingMsg,language:String,onRetry:()->Unit){
             .clickable(enabled=pending.failed){onRetry()}
             .padding(horizontal=14.dp,vertical=11.dp),
             verticalArrangement=Arrangement.spacedBy(7.dp)){
-            Text(pending.text,color=supportText,fontSize=14.sp,lineHeight=21.sp)
+            pending.image?.let{image->
+                Image(image.asImageBitmap(),
+                    contentDescription=CommerceI18n.translate(language,
+                        "Captura adjunta","Attached screenshot"),
+                    modifier=Modifier.width(240.dp).heightIn(max=320.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable(enabled=!pending.failed){onOpenImage(image)},
+                    contentScale=ContentScale.Crop)
+            }
+            if(pending.text.isNotBlank())
+                Text(pending.text,color=supportText,fontSize=14.sp,lineHeight=21.sp)
             Row(Modifier.align(Alignment.End),
                 verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(4.dp)){
@@ -340,6 +635,30 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
     var filter by remember{mutableStateOf("all")}
     var nowMs by remember{mutableStateOf(System.currentTimeMillis())}
     val scroll=rememberLazyListState()
+    val context=LocalContext.current
+    var selectedImage by remember{mutableStateOf<PreparedImage?>(null)}
+    var preparingImage by remember{mutableStateOf(false)}
+    var enlargedImage by remember{mutableStateOf<Bitmap?>(null)}
+    // Caché de memoria de capturas descargadas (solo esta pantalla).
+    val imageCache=remember{mutableStateMapOf<String,Bitmap>()}
+    val imagePicker=rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()){uri->
+        if(uri!=null){
+            preparingImage=true
+            error=null
+            scope.launch{
+                try{
+                    selectedImage=withContext(Dispatchers.IO){
+                        prepareSupportImage(context,uri)
+                    }
+                }catch(e:CancellationException){throw e}
+                catch(_:Exception){
+                    error=t("No se pudo preparar la imagen. Prueba con otra captura.",
+                        "Could not prepare the image. Try another screenshot.")
+                }finally{preparingImage=false}
+            }
+        }
+    }
 
     // Reloj para la cuenta atrás de la suspensión (se reactiva sola a cero).
     LaunchedEffect(Unit){
@@ -454,10 +773,28 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
             scroll.animateScrollToItem(displayItems.lastIndex)
     }
 
-    fun cannotSend():Boolean = busy||text.trim().isEmpty()||suspended
+    // Servidor antiguo que aún no acepta capturas: error claro y salida
+    // de enviar solo texto, en vez de un fallo genérico.
+    fun attachmentError(code:String):String? = when(code){
+        "SUPPORT_ATTACHMENT_UNSUPPORTED","ATTACHMENT_UNSUPPORTED",
+        "UNSUPPORTED_ATTACHMENT","MOBILE_AUTH_BAD_REQUEST"->
+            t("El servidor aún no acepta capturas. Quita la imagen y envía solo texto, o inténtalo más tarde.",
+                "The server does not accept screenshots yet. Remove the image and send text only, or try again later.")
+        "ATTACHMENT_TOO_LARGE","SUPPORT_ATTACHMENT_TOO_LARGE",
+        "PAYLOAD_TOO_LARGE"->
+            t("La captura es demasiado grande para enviarla.",
+                "The screenshot is too large to send.")
+        "INVALID_ATTACHMENT","INVALID_ATTACHMENT_URL"->
+            t("La captura no es válida. Prueba con otra imagen.",
+                "The screenshot is not valid. Try another image.")
+        else->null
+    }
+    fun cannotSend():Boolean = busy||preparingImage||suspended||
+        (text.trim().isEmpty()&&selectedImage==null)
     fun sendNow(){
         val trimmed=text.trim()
-        if(trimmed.isEmpty()||busy)return
+        val image=selectedImage
+        if((trimmed.isEmpty()&&image==null)||busy||preparingImage)return
         if(suspended){
             error=t("Soporte suspendido temporalmente. Podrás escribir de nuevo en %s.",
                 "Support is temporarily suspended. You will be able to write again in %s.")
@@ -471,18 +808,23 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
             busy=true
             scope.launch{
                 try{
-                    val subject=trimmed.take(60).trim()
-                        .ifBlank{t("Soporte técnico","Technical support")}
-                    val result=auth.openSupportThread(subject,category,trimmed)
+                    val subject=trimmed.take(60).trim().ifBlank{
+                        if(image!=null)t("Captura adjunta","Attached screenshot")
+                        else t("Soporte técnico","Technical support")
+                    }
+                    val result=auth.openSupportThread(subject,category,trimmed,
+                        image?.attachment)
                     val id=result.getString("id")
                     text=""
+                    selectedImage=null
                     activeId=id
                     newChat=false
                     refreshInbox()
                 }catch(e:NativeCommerceAuth.AuthFailure){
                     if(e.code=="SUPPORT_SUSPENDED")applySuspension(e.suspendedUntil)
-                    else error=t("No se pudo crear la conversación",
-                        "Could not create conversation")
+                    else error=(if(image!=null)attachmentError(e.code) else null)
+                        ?:t("No se pudo crear la conversación",
+                            "Could not create conversation")
                 }catch(e:CancellationException){throw e}
                 catch(_:Exception){
                     error=t("No se pudo crear la conversación",
@@ -491,20 +833,26 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
             }
         }else{
             val key=UUID.randomUUID().toString()
-            val item=PendingMsg(key,trimmed,System.currentTimeMillis())
+            val item=PendingMsg(key,trimmed,System.currentTimeMillis(),
+                image=image?.bitmap,attachment=image?.attachment,
+                imageSizeBytes=image?.sizeBytes?:0)
             pending=pending+item
             text=""
+            selectedImage=null
             scope.launch{
                 try{
-                    auth.sendSupportMessage(activeId,trimmed)
+                    if(image==null)auth.sendSupportMessage(activeId,trimmed)
+                    else auth.sendSupportMessage(activeId,trimmed,image.attachment)
                     pending=pending.filterNot{it.key==key}
                     refreshInbox()
                 }catch(e:NativeCommerceAuth.AuthFailure){
                     if(e.code=="SUPPORT_SUSPENDED"){
                         pending=pending.filterNot{it.key==key}
                         text=trimmed
+                        selectedImage=image
                         applySuspension(e.suspendedUntil)
                     }else{
+                        if(image!=null)attachmentError(e.code)?.let{error=it}
                         pending=pending.map{
                             if(it.key==key)it.copy(failed=true) else it
                         }
@@ -528,15 +876,22 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
         pending=pending.map{if(it.key==item.key)it.copy(failed=false) else it}
         scope.launch{
             try{
-                auth.sendSupportMessage(activeId,item.text)
+                if(item.attachment==null)
+                    auth.sendSupportMessage(activeId,item.text)
+                else auth.sendSupportMessage(activeId,item.text,item.attachment)
                 pending=pending.filterNot{it.key==item.key}
                 refreshInbox()
             }catch(e:NativeCommerceAuth.AuthFailure){
                 if(e.code=="SUPPORT_SUSPENDED"){
                     pending=pending.filterNot{it.key==item.key}
                     text=item.text
+                    if(item.image!=null&&item.attachment!=null)
+                        selectedImage=PreparedImage(item.image,item.attachment,
+                            item.imageSizeBytes)
                     applySuspension(e.suspendedUntil)
                 }else{
+                    if(item.attachment!=null)
+                        attachmentError(e.code)?.let{error=it}
                     pending=pending.map{
                         if(it.key==item.key)it.copy(failed=true) else it
                     }
@@ -553,7 +908,7 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
         when{
             active!=null || newChat -> {
                 if(newChat && threads.isEmpty()){onExit();return}
-                activeId="";newChat=false;text="";error=null;pending=listOf()
+                activeId="";newChat=false;text="";error=null;pending=listOf();selectedImage=null;enlargedImage=null
             }
             else->onExit()
         }
@@ -643,17 +998,22 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
                             if(row.optString("sender")=="user"){
                                 val atMs=parseIsoMs(row.optString("at"))?:Long.MAX_VALUE
                                 OwnBubble(row,language,
-                                    read=staffReadAtMs!=null && atMs<=staffReadAtMs)
+                                    read=staffReadAtMs!=null && atMs<=staffReadAtMs,
+                                    auth=auth,imageCache=imageCache,
+                                    onOpenImage={enlargedImage=it})
                             }else{
                                 val previous=(displayItems.getOrNull(index-1)
                                     as? ChatItem.Server)?.row
                                 val groupStart=previous==null ||
                                     previous.optString("sender")=="user"
                                 AgentBubble(row,language,
-                                    showAvatar=groupStart,showName=groupStart)
+                                    showAvatar=groupStart,showName=groupStart,
+                                    auth=auth,imageCache=imageCache,
+                                    onOpenImage={enlargedImage=it})
                             }
                         }
-                        is ChatItem.Local->PendingBubble(item.pending,language){
+                        is ChatItem.Local->PendingBubble(item.pending,language,
+                            onOpenImage={enlargedImage=it}){
                             retryPending(item.pending)
                         }
                         ChatItem.Welcome->WelcomeBubble(language)
@@ -682,18 +1042,67 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
             }else{
                 Column(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=8.dp),
                     verticalArrangement=Arrangement.spacedBy(6.dp)){
+                    if(preparingImage){
+                        Row(Modifier.fillMaxWidth()
+                            .background(supportPanel,RoundedCornerShape(18.dp))
+                            .border(1.dp,supportBorder,RoundedCornerShape(18.dp))
+                            .padding(horizontal=14.dp,vertical=12.dp),
+                            verticalAlignment=Alignment.CenterVertically,
+                            horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                            CircularProgressIndicator(color=supportText,
+                                strokeWidth=2.dp,modifier=Modifier.size(18.dp))
+                            Text(t("Preparando captura…","Preparing screenshot…"),
+                                color=supportMuted,fontSize=12.sp)
+                        }
+                    }else selectedImage?.let{image->
+                        Row(Modifier.fillMaxWidth()
+                            .background(supportPanel,RoundedCornerShape(18.dp))
+                            .border(1.dp,supportBorder,RoundedCornerShape(18.dp))
+                            .padding(8.dp),
+                            verticalAlignment=Alignment.CenterVertically,
+                            horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                            Image(image.bitmap.asImageBitmap(),
+                                contentDescription=t("Captura adjunta",
+                                    "Attached screenshot"),
+                                modifier=Modifier.size(64.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable{enlargedImage=image.bitmap},
+                                contentScale=ContentScale.Crop)
+                            Column(Modifier.weight(1f),
+                                verticalArrangement=Arrangement.spacedBy(3.dp)){
+                                Text(t("Captura lista para enviar",
+                                    "Screenshot ready to send"),
+                                    color=supportText,fontSize=13.sp,
+                                    fontWeight=FontWeight.SemiBold)
+                                Text("${image.bitmap.width} × ${image.bitmap.height} · "+
+                                    "${max(1,image.sizeBytes/1024)} KB",
+                                    color=supportMuted,fontSize=11.sp)
+                            }
+                            IconButton(onClick={selectedImage=null},
+                                enabled=!busy){
+                                Icon(Icons.Outlined.Close,
+                                    t("Quitar captura","Remove screenshot"),
+                                    tint=supportText)
+                            }
+                        }
+                    }
                     Row(Modifier.fillMaxWidth()
                         .background(supportPanel,RoundedCornerShape(28.dp))
                         .border(1.dp,supportBorder,RoundedCornerShape(28.dp))
                         .padding(start=6.dp,end=6.dp,top=5.dp,bottom=5.dp),
                         verticalAlignment=Alignment.Bottom,
                         horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                        IconButton(onClick={},enabled=false,
+                        IconButton(onClick={
+                                imagePicker.launch(PickVisualMediaRequest(
+                                    ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            },
+                            enabled=!busy&&!suspended&&!preparingImage,
                             modifier=Modifier.size(40.dp)){
-                            Icon(Icons.Outlined.AttachFile,
-                                t("Próximamente: enviar captura",
-                                    "Coming soon: send a screenshot"),
-                                tint=supportMuted,modifier=Modifier.size(20.dp))
+                            Icon(Icons.Outlined.Image,
+                                t("Adjuntar captura","Attach screenshot"),
+                                tint=if(busy||suspended||preparingImage)
+                                    supportMuted else supportText,
+                                modifier=Modifier.size(20.dp))
                         }
                         BasicTextField(value=text,
                             onValueChange={text=it.take(4000)},
@@ -724,8 +1133,8 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
                     }
                     Row(Modifier.fillMaxWidth(),
                         horizontalArrangement=Arrangement.SpaceBetween){
-                        Text(t("Próximamente: enviar captura",
-                            "Coming soon: send a screenshot"),
+                        Text(t("Puedes adjuntar una captura",
+                            "You can attach a screenshot"),
                             color=supportMuted,fontSize=10.sp)
                         if(text.length>3500)
                             Text("${text.length} / 4.000",color=supportMuted,
@@ -758,7 +1167,7 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
                         "Private SP-DECODE support"),color=supportMuted,
                         fontSize=11.sp,maxLines=1)
                 }
-                Button(onClick={newChat=true;text="";error=null},
+                Button(onClick={newChat=true;text="";error=null;selectedImage=null},
                     contentPadding=PaddingValues(horizontal=12.dp,vertical=8.dp),
                     colors=ButtonDefaults.buttonColors(containerColor=supportText,
                         contentColor=Color.Black)){
@@ -874,7 +1283,7 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
                             "You have no conversations yet."),
                             color=supportMuted,fontSize=13.sp)
                         if(search.isBlank()&&filter=="all"){
-                            Button(onClick={newChat=true;text="";error=null},
+                            Button(onClick={newChat=true;text="";error=null;selectedImage=null},
                                 colors=ButtonDefaults.buttonColors(
                                     containerColor=supportText,
                                     contentColor=Color.Black)){
@@ -904,6 +1313,12 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
                                 "closed"->supportMuted
                                 else->supportAmber
                             }
+                            val lastText=last?.optString("text").orEmpty()
+                                .ifBlank{
+                                    if(last?.let{attachmentMeta(it)}!=null)
+                                        t("Captura adjunta","Attached screenshot")
+                                    else ""
+                                }
                             val shape=RoundedCornerShape(
                                 topStart=if(index==0)22.dp else 0.dp,
                                 topEnd=if(index==0)22.dp else 0.dp,
@@ -912,7 +1327,7 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
                             Column(Modifier.fillMaxWidth().clip(shape).background(supportInboxPanel)){
                                 Row(Modifier.fillMaxWidth().clickable{
                                     activeId=thread.optString("id")
-                                    newChat=false;text="";error=null
+                                    newChat=false;text="";error=null;selectedImage=null
                                 }.padding(horizontal=14.dp,vertical=16.dp),
                                     verticalAlignment=Alignment.Top,
                                     horizontalArrangement=Arrangement.spacedBy(12.dp)){
@@ -929,7 +1344,7 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
                                             maxLines=2,overflow=TextOverflow.Ellipsis)
                                         Text((if(lastFromAgent)
                                             publicAgentText(last?.optJSONObject("agent"),"name")?:agentName
-                                            else t("Tú","You"))+": "+last?.optString("text").orEmpty(),
+                                            else t("Tú","You"))+": "+lastText,
                                             color=if(unread>0)supportText else supportMuted,
                                             fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                                         Row(verticalAlignment=Alignment.CenterVertically,
@@ -959,5 +1374,8 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth(),color=supportText)
         if(error!=null)Text(error.orEmpty(),color=supportError,fontSize=12.sp,
             modifier=Modifier.padding(horizontal=16.dp))
+        enlargedImage?.let{image->
+            SupportImageViewer(image,language){enlargedImage=null}
+        }
     }
 }

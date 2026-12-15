@@ -5,6 +5,8 @@ import {recordAdminNotice,pushAdminRecipientNotice} from './admin-notices.mjs';
 import {avatarInput} from './profile.mjs';
 import {staffPresenceOnline} from './staff-presence.mjs';
 import {fail} from './config.mjs';
+import {parseSupportAttachment,encryptSupportAttachment,
+ decryptSupportAttachment} from './support-attachment.mjs';
 
 const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const CATEGORIES=new Set(['technical','apk','payments','account','other']);
@@ -13,14 +15,22 @@ function secret(env=process.env){
   if(!/^[a-f0-9]{64}$/i.test(raw))fail('SUPPORT_NOT_CONFIGURED',503);
   return Buffer.from(raw,'hex');
 }
+function encryptText(thread,id,kind,value,env){
+  const nonce=randomBytes(12),c=createCipheriv('aes-256-gcm',secret(env),nonce);
+  c.setAAD(Buffer.from(thread+'|'+id+'|'+kind));
+  const ct=Buffer.concat([c.update(value,'utf8'),c.final()]);
+  return 'v1.'+[nonce,c.getAuthTag(),ct].map(v=>v.toString('base64url')).join('.');
+}
 export function encryptMessage(thread,id,kind,value,{env=process.env}={}){
   if(typeof value!=='string'||!value.trim()||Buffer.byteLength(value,'utf8')>4096)
     fail('INVALID_MESSAGE',400);
-  const nonce=randomBytes(12),c=createCipheriv('aes-256-gcm',secret(env),nonce);
-  c.setAAD(Buffer.from(thread+'|'+id+'|'+kind));
-  const ct=Buffer.concat([c.update(value.trim(),'utf8'),c.final()]);
-  return 'v1.'+[nonce,c.getAuthTag(),ct].map(v=>v.toString('base64url')).join('.');
+  return encryptText(thread,id,kind,value.trim(),env);
 }
+// Image-only messages keep a non-null ciphertext (encrypted empty text) so
+// old clients and a rolled-back server still list the thread: they render
+// an empty bubble, new clients render the attachment metadata instead.
+const encryptOptionalText=(thread,id,kind,text,env)=>
+  text?encryptMessage(thread,id,kind,text,{env}):encryptText(thread,id,kind,'',env);
 export function decryptMessage(row,{env=process.env}={}){
   const [version,n,t,c]=row.ciphertext.split('.');
   if(version!=='v1')fail('SUPPORT_MESSAGE_UNAVAILABLE',503);
@@ -31,8 +41,13 @@ export function decryptMessage(row,{env=process.env}={}){
     return Buffer.concat([d.update(Buffer.from(c,'base64url')),d.final()]).toString('utf8');
   }catch{fail('SUPPORT_MESSAGE_UNAVAILABLE',503);}
 }
-function messageRow(row,env){
+function messageRow(row,env,viewer='user'){
   return {id:row.id,sender:row.sender_kind,text:decryptMessage(row,{env}),at:row.created_at,
+    ...(row.attachment_id?{attachment:{id:row.attachment_id,
+      mimeType:row.attachment_mime_type,byteSize:row.attachment_byte_size,
+      width:row.attachment_width,height:row.attachment_height,
+      url:(viewer==='admin'?'/api/admin/support?attachment=':
+        '/api/support?attachment=')+row.attachment_id}}:{}),
     ...(row.sender_kind==='admin'?{agent:{
       name:row.agent_role==='owner'?'Ghost Developer':row.agent_name||'SP-DECODE',
       role:row.agent_role||'support',
@@ -44,9 +59,13 @@ async function supportMessageRows(db,threadId){
   // name/role/avatar snapshots intact for audit and deleted staff accounts.
   return (await db.query(`SELECT m.id,m.thread_id,m.sender_kind,m.ciphertext,m.created_at,
     m.agent_name,m.agent_role,
+    att.id AS attachment_id,att.mime_type AS attachment_mime_type,
+    att.byte_size AS attachment_byte_size,att.width AS attachment_width,
+    att.height AS attachment_height,
     CASE WHEN a.id IS NOT NULL THEN a.avatar ELSE m.agent_avatar END AS agent_avatar
     FROM spdecode_shop.support_messages m
     LEFT JOIN spdecode_shop.staff_accounts a ON a.id::text=m.agent_id
+    LEFT JOIN spdecode_shop.support_attachments att ON att.message_id=m.id
     WHERE m.thread_id=$1 ORDER BY m.created_at ASC,m.id ASC LIMIT 150`,[threadId])).rows;
 }
 function shareSupportAvatars(inbox){
@@ -175,13 +194,60 @@ function validateText(text,max=4096){
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text))fail('INVALID_MESSAGE');
   return text.trim();
 }
+// Text stays required exactly as before unless one image is attached, in
+// which case it may be omitted/empty. Returns {text,image|null}.
+function messageContent(input){
+  const image=input?.attachment===undefined?null:parseSupportAttachment(input.attachment);
+  if(input?.message===undefined||input?.message===null||
+     (typeof input?.message==='string'&&!input.message.trim())){
+    if(!image)fail('INVALID_MESSAGE');
+    return {text:'',image};
+  }
+  return {text:validateText(input.message),image};
+}
+async function insertAttachment(client,threadId,messageId,image,env,viewer='user'){
+  if(!image)return null;
+  const id=randomUUID();
+  const encrypted=encryptSupportAttachment(secret(env),
+    {threadId,messageId,attachmentId:id},image);
+  await client.query(`INSERT INTO spdecode_shop.support_attachments
+    (id,message_id,thread_id,mime_type,byte_size,width,height,sha256,nonce,auth_tag,ciphertext)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+    [id,messageId,threadId,image.mimeType,image.byteSize,image.width,image.height,
+     image.sha256,encrypted.nonce,encrypted.authTag,encrypted.ciphertext]);
+  return {id,mimeType:image.mimeType,byteSize:image.byteSize,
+    width:image.width,height:image.height,
+    url:(viewer==='admin'?'/api/admin/support?attachment=':
+      '/api/support?attachment=')+id};
+}
+// Download one attachment. The thread owner may read their own images; any
+// staff account with support.read may read any thread's images (Pedro: all
+// of support can see them, not only the assigned agent). Everyone else gets
+// the same 404 as a missing id, so ids cannot be probed across accounts.
+export async function getSupportAttachment(attachmentId,reader,{db=database(),env=process.env}={}){
+  secret(env);
+  if(!UUID.test(attachmentId)||!reader||typeof reader.id!=='string'||!reader.id||
+     !['user','staff'].includes(reader.kind))fail('SUPPORT_NOT_FOUND',404);
+  if(reader.kind==='staff'&&reader.canRead!==true)fail('FORBIDDEN',403);
+  const row=(await db.query(`SELECT att.id,att.message_id,att.thread_id,att.mime_type,
+      att.byte_size,att.width,att.height,att.sha256,att.nonce,att.auth_tag,att.ciphertext,
+      t.account_id
+    FROM spdecode_shop.support_attachments att
+    JOIN spdecode_shop.support_threads t ON t.id=att.thread_id
+    WHERE att.id=$1`,[attachmentId])).rows[0];
+  if(!row||(reader.kind==='user'&&row.account_id!==reader.id))
+    fail('SUPPORT_NOT_FOUND',404);
+  return {id:row.id,mimeType:row.mime_type,byteSize:row.byte_size,
+    width:row.width,height:row.height,
+    bytes:decryptSupportAttachment(secret(env),row)};
+}
 export async function createSupportThread(accountId,input,{db=database(),env=process.env,noticeRoot}={}){
   secret(env);
   const category=input?.category,subject=input?.subject;
   if(!CATEGORIES.has(category)||typeof subject!=='string'||subject.trim().length<4||
       subject.trim().length>100||!input||
-      Object.keys(input).some(k=>!['category','subject','message'].includes(k)))fail('INVALID_REQUEST');
-  const text=validateText(input.message);
+      Object.keys(input).some(k=>!['category','subject','message','attachment'].includes(k)))fail('INVALID_REQUEST');
+  const {text,image}=messageContent(input);
   await requireNoSuspension(db,accountId);
   await rate(accountId,db);
   const result=await transaction(async client=>{
@@ -199,14 +265,15 @@ export async function createSupportThread(accountId,input,{db=database(),env=pro
     await client.query(`INSERT INTO spdecode_shop.support_threads(id,account_id,category,subject,assigned_staff_id)
       VALUES($1,$2,$3,$4,$5)`,[id,accountId,category,subject.trim(),assignedStaffId]);
     await client.query(`INSERT INTO spdecode_shop.support_messages(id,thread_id,sender_kind,ciphertext)
-      VALUES($1,$2,'user',$3)`,[msg,id,encryptMessage(id,msg,'user',text,{env})]);
+      VALUES($1,$2,'user',$3)`,[msg,id,encryptOptionalText(id,msg,'user',text,env)]);
+    const attachment=await insertAttachment(client,id,msg,image,env);
     let suspendedUntil=null;
     if(today+1>=SUSPENSION_TICKETS_PER_DAY){
       suspendedUntil=(await client.query(`INSERT INTO spdecode_shop.support_suspensions
         (account_id,reason,suspended_until) VALUES($1,$2,now()+$3::interval)
         RETURNING suspended_until`,[accountId,SUSPENSION_REASON,SUSPENSION_DURATION])).rows[0].suspended_until;
     }
-    return {id,created:true,assignedStaffId,
+    return {id,created:true,assignedStaffId,...(attachment?{attachment}:{}),
       ...(suspendedUntil?{suspendedUntil:new Date(suspendedUntil).toISOString()}:{})};
   },db);
   // Best-effort notice: the durable feed is the channel the owner reads
@@ -218,8 +285,9 @@ export async function createSupportThread(accountId,input,{db=database(),env=pro
 }
 export async function sendSupportMessage(accountId,threadId,input,{db=database(),env=process.env,noticeRoot}={}){
   secret(env);
-  if(!UUID.test(threadId)||Object.keys(input||{}).some(k=>k!=='message'))fail('INVALID_REQUEST');
-  const text=validateText(input?.message);
+  if(!UUID.test(threadId)||!input||typeof input!=='object'||Array.isArray(input)||
+     Object.keys(input).some(k=>!['message','attachment'].includes(k)))fail('INVALID_REQUEST');
+  const {text,image}=messageContent(input);
   await requireNoSuspension(db,accountId);
   await rate(accountId,db);
   const result=await transaction(async client=>{
@@ -229,10 +297,11 @@ export async function sendSupportMessage(accountId,threadId,input,{db=database()
     if(row.status==='closed')fail('SUPPORT_THREAD_CLOSED',409);
     const id=randomUUID();
     await client.query(`INSERT INTO spdecode_shop.support_messages(id,thread_id,sender_kind,ciphertext)
-      VALUES($1,$2,'user',$3)`,[id,threadId,encryptMessage(threadId,id,'user',text,{env})]);
+      VALUES($1,$2,'user',$3)`,[id,threadId,encryptOptionalText(threadId,id,'user',text,env)]);
+    const attachment=await insertAttachment(client,threadId,id,image,env);
     await client.query(`UPDATE spdecode_shop.support_threads SET status='open',
       last_message_at=now() WHERE id=$1`,[threadId]);
-    return {sent:true,id};
+    return {sent:true,id,...(attachment?{attachment}:{})};
   },db);
   // Best-effort notice, same as thread creation: a failing notice store
   // must never discard a message the user already sent.
@@ -312,7 +381,7 @@ export async function listAdminSupport({db=database(),env=process.env,principal=
   const presence=await staffPresenceOnline(redis,threads.map(t=>t.assigned_staff_id));
   const threadsWithMessages=await Promise.all(threads.map(async t=>{
     const rows=await supportMessageRows(db,t.id);
-    const rendered=rows.map(row=>messageRow(row,env));
+    const rendered=rows.map(row=>messageRow(row,env,'admin'));
     const since=reads.get(t.id);
     const unread=rendered.filter(m=>m.sender==='user'&&
       (since===undefined||new Date(m.at).getTime()>since)).length;
@@ -329,12 +398,13 @@ export async function replyAdminSupport(actor,input,{db=database(),env=process.e
      typeof operator.name!=='string'||operator.name.length<2||operator.name.length>80||
      !/^(owner|admin|support|moderator|x_[a-z][a-z0-9_]{1,12})$/.test(operator.role)||
      !UUID.test(input?.threadId)||
-    keys.some(k=>!['threadId','action','message','subject'].includes(k))||
+    keys.some(k=>!['threadId','action','message','subject','attachment'].includes(k))||
     !['reply','close','reopen','rename'].includes(input?.action)||
     (input.action==='rename'&&(typeof input.subject!=='string'||
       input.subject.trim().length<4||input.subject.trim().length>100))||
-    (input.action!=='rename'&&keys.includes('subject')))fail('INVALID_REQUEST');
-  const text=input.action==='reply'?validateText(input.message):null;
+    (input.action!=='rename'&&keys.includes('subject'))||
+    (input.action!=='reply'&&keys.includes('attachment')))fail('INVALID_REQUEST');
+  const {text,image}=input.action==='reply'?messageContent(input):{text:null,image:null};
   // D3: the title is set by Yamada; rename changes only the subject, never
   // the status or last_message_at.
   const subject=input.action==='rename'?input.subject.trim():null;
@@ -348,7 +418,7 @@ export async function replyAdminSupport(actor,input,{db=database(),env=process.e
     if(!['owner','admin','moderator'].includes(operator.role)&&
        !operator.canAssign&&thread.assigned_staff_id!==operator.id)
       fail('SUPPORT_NOT_ASSIGNED',403);
-    let accountNoticeId=null;
+    let accountNoticeId=null,replyAttachment=null,replyMessageId=null;
     if(input.action==='rename'){
       await client.query(`UPDATE spdecode_shop.support_threads SET subject=$2 WHERE id=$1`,
         [thread.id,subject]);
@@ -359,8 +429,10 @@ export async function replyAdminSupport(actor,input,{db=database(),env=process.e
       await client.query(`INSERT INTO spdecode_shop.support_messages
         (id,thread_id,sender_kind,ciphertext,agent_id,agent_name,agent_role,agent_avatar)
         VALUES($1,$2,'admin',$3,$4,$5,$6,$7)`,
-        [id,thread.id,encryptMessage(thread.id,id,'admin',text,{env}),
+        [id,thread.id,encryptOptionalText(thread.id,id,'admin',text,env),
          operator.id,operator.role==='owner'?'Ghost Developer':operator.name,operator.role,avatar??null]);
+      replyAttachment=await insertAttachment(client,thread.id,id,image,env,'admin');
+      replyMessageId=id;
       accountNoticeId=await recordAccountNotice(client,thread.account_id,
         'support:'+id,'support',thread.id);
     }
@@ -377,11 +449,14 @@ export async function replyAdminSupport(actor,input,{db=database(),env=process.e
       VALUES($1,$2,$3,$4,$5,$6)`,[
       randomUUID(),operator.id,operator.role,'support_'+input.action,thread.id,
       JSON.stringify(input.action==='rename'?{status:state,subject}:{status:state})]);
-    return {saved:true,status:state,accountId:thread.account_id,accountNoticeId};
+    return {saved:true,status:state,accountId:thread.account_id,accountNoticeId,
+      messageId:replyMessageId,attachment:replyAttachment};
   },db);
   if(result.accountNoticeId)
     await pushAccountNotice(result.accountId,result.accountNoticeId,'support',{db,env}).catch(()=>{});
-  return {saved:result.saved,status:result.status};
+  return {saved:result.saved,status:result.status,
+    ...(result.messageId?{messageId:result.messageId}:{}),
+    ...(result.attachment?{attachment:result.attachment}:{})};
 }
 
 export async function assignSupportThread(principal,input,{db=database()}={}){

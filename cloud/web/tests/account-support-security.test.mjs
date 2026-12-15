@@ -4,6 +4,7 @@ import {readFile,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomUUID,generateKeyPairSync,sign,randomBytes} from 'node:crypto';
+import {deflateSync} from 'node:zlib';
 import {PGlite} from '@electric-sql/pglite';
 import {getMigrations} from 'better-auth/db/migration';
 import {makeAuth} from '../lib/commerce/auth.mjs';
@@ -12,7 +13,9 @@ import {readStoredFeed} from '../lib/notice-store.mjs';
 import {createSupportThread,sendSupportMessage,listUserSupport,listAdminSupport,
  replyAdminSupport,markSupportThreadRead,encryptMessage,decryptMessage,
  liftSupportSuspension,escalateSupportThread,findAutoAssignStaffId,
- escalationNoticeId,newSupportMessageNoticeId} from '../lib/commerce/support.mjs';
+ escalationNoticeId,newSupportMessageNoticeId,getSupportAttachment} from '../lib/commerce/support.mjs';
+import {parseSupportAttachment,parseSupportImage,supportAttachmentResponse,
+ SUPPORT_ATTACHMENT_MAX_BYTES} from '../lib/commerce/support-attachment.mjs';
 import {touchStaffPresence,staffPresenceOnline,staffPresenceKey,
  STAFF_PRESENCE_TTL_SECONDS} from '../lib/commerce/staff-presence.mjs';
 import {registerDevice,makeDeletionChallenge,authorizeDeviceDeletion,
@@ -35,7 +38,7 @@ before(async()=>{
  db={query,connect:async()=>({query,release(){}})};
  auth=makeAuth(db,env);
  await (await getMigrations(auth.options)).runMigrations();
- for(const name of ['002_shop.sql','003_ads_free.sql','004_gifts.sql','005_account_support_apk.sql','006_support_agent_identity.sql','007_staff_permissions.sql','008_account_notifications.sql','009_staff_custom_roles.sql','010_support_reads_avatar.sql','011_support_autoassign_reads_antispam.sql','013_support_escalation.sql','016_private_admin_notices.sql']){
+ for(const name of ['002_shop.sql','003_ads_free.sql','004_gifts.sql','005_account_support_apk.sql','006_support_agent_identity.sql','007_staff_permissions.sql','008_account_notifications.sql','009_staff_custom_roles.sql','010_support_reads_avatar.sql','011_support_autoassign_reads_antispam.sql','013_support_escalation.sql','016_private_admin_notices.sql','019_support_attachments.sql']){
   const sql=await readFile(new URL('../sql/'+name,import.meta.url),'utf8');
   await pg.exec(sql);
  }
@@ -414,4 +417,184 @@ test('staff presence: a Redis failure never breaks the inbox (offline)',async()=
  assert.equal(listing.threads.find(t=>t.id===thread.id).agentOnline,false);
  const admin=await listAdminSupport({db,env,redis:failing});
  assert.equal(admin.threads.find(t=>t.id===thread.id).assignedOnline,false);
+});
+
+// --- Support screenshot attachments (019) ---
+const CRC_TABLE=(()=>{const t=new Int32Array(256);
+ for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c;}
+ return t;})();
+function pngChunk(type,data){
+ const len=Buffer.alloc(4);len.writeUInt32BE(data.length);
+ const body=Buffer.concat([Buffer.from(type,'ascii'),data]);
+ let c=0xffffffff;for(const b of body)c=CRC_TABLE[(c^b)&0xff]^(c>>>8);
+ const crc=Buffer.alloc(4);crc.writeUInt32BE((c^0xffffffff)>>>0);
+ return Buffer.concat([len,body,crc]);
+}
+function makePng({width=2,height=3,extraChunks=[]}={}){
+ const ihdr=Buffer.alloc(13);
+ ihdr.writeUInt32BE(width,0);ihdr.writeUInt32BE(height,4);
+ ihdr[8]=8;ihdr[9]=6;
+ const raw=Buffer.concat(Array.from({length:height},
+  ()=>Buffer.concat([Buffer.from([0]),Buffer.alloc(width*4,0x7f)])));
+ return Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),
+  pngChunk('IHDR',ihdr),...extraChunks,
+  pngChunk('IDAT',deflateSync(raw)),pngChunk('IEND',Buffer.alloc(0))]);
+}
+const JPEG_1X1=Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==','base64');
+const WEBP_1X1=Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA','base64');
+const attachmentOf=(buf,mimeType)=>({mimeType,dataBase64:buf.toString('base64')});
+
+test('attachment parser: still JPEG/PNG/WebP, metadata stripped, aliases',()=>{
+ const png=makePng({extraChunks:[pngChunk('tEXt',Buffer.from('Comment\0secret-location'))]});
+ const parsed=parseSupportAttachment(attachmentOf(png,'image/png'));
+ assert.equal(parsed.mimeType,'image/png');
+ assert.deepEqual([parsed.width,parsed.height],[2,3]);
+ assert.equal(parsed.bytes.includes('secret-location'),false);
+ assert.equal(parsed.byteSize,parsed.bytes.length);
+ // Legacy `data` alias works; both fields together are ambiguous.
+ assert.equal(parseSupportAttachment({mimeType:'image/png',
+  data:png.toString('base64')}).width,2);
+ assert.throws(()=>parseSupportAttachment({mimeType:'image/png',
+  data:png.toString('base64'),dataBase64:png.toString('base64')}),/INVALID_ATTACHMENT/);
+ // JPEG EXIF APP1 segment is dropped before storage.
+ const exif=Buffer.from('Exif\0\0secret-gps','latin1');
+ const app1=Buffer.concat([Buffer.from([0xff,0xe1,
+  (exif.length+2)>>8,(exif.length+2)&0xff]),exif]);
+ const jpeg=Buffer.concat([JPEG_1X1.subarray(0,2),app1,JPEG_1X1.subarray(2)]);
+ const parsedJpeg=parseSupportAttachment(attachmentOf(jpeg,'image/jpeg'));
+ assert.deepEqual([parsedJpeg.width,parsedJpeg.height],[1,1]);
+ assert.equal(parsedJpeg.bytes.includes('secret-gps'),false);
+ const parsedWebp=parseSupportAttachment(attachmentOf(WEBP_1X1,'image/webp'));
+ assert.deepEqual([parsedWebp.mimeType,parsedWebp.width,parsedWebp.height],
+  ['image/webp',1,1]);
+});
+test('attachment parser rejects GIF/SVG/animated/mismatch/oversize/bombs',()=>{
+ const png=makePng();
+ const bad=[
+  ()=>parseSupportImage(Buffer.from('GIF89a\x01\x00\x01\x00\x00\x00\x00;','latin1')),
+  ()=>parseSupportImage(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')),
+  ()=>parseSupportAttachment(attachmentOf(png,'image/jpeg')),
+  ()=>parseSupportAttachment({mimeType:'image/png',
+    dataBase64:'data:image/png;base64,'+png.toString('base64')}),
+  ()=>parseSupportAttachment({mimeType:'image/png',dataBase64:'!!!!'}),
+  ()=>parseSupportAttachment(attachmentOf(
+    Buffer.alloc(SUPPORT_ATTACHMENT_MAX_BYTES+1),'image/png')),
+  ()=>{const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(8192,0);
+    ihdr.writeUInt32BE(8192,4);ihdr[8]=8;ihdr[9]=6;
+    return parseSupportImage(Buffer.concat([
+     Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),
+     pngChunk('IHDR',ihdr),pngChunk('IEND',Buffer.alloc(0))]));},
+  ()=>parseSupportImage(makePng({extraChunks:[
+    pngChunk('acTL',Buffer.from([0,0,0,2,0,0,0,0]))]})),
+  ()=>parseSupportImage(png.subarray(0,png.length-5)),
+  ()=>parseSupportImage(Buffer.concat([png,Buffer.from('<script>')])),
+ ];
+ for(const fn of bad)assert.throws(fn,/INVALID_ATTACHMENT/);
+ // Animated WebP: VP8X animation flag in front of the still VP8 chunk.
+ const vp8x=Buffer.alloc(18);vp8x.write('VP8X','ascii');vp8x.writeUInt32LE(10,4);
+ vp8x[8]=0x02;
+ const animated=Buffer.concat([Buffer.from('RIFF\0\0\0\0WEBP','latin1'),
+  vp8x,WEBP_1X1.subarray(12)]);
+ animated.writeUInt32LE(animated.length-8,4);
+ assert.throws(()=>parseSupportImage(animated),/INVALID_ATTACHMENT/);
+});
+test('attachment download response is inline, sandboxed and never cached',async()=>{
+ const id=randomUUID();
+ const response=supportAttachmentResponse({id,mimeType:'image/png',
+  bytes:makePng()});
+ assert.equal(response.headers.get('content-type'),'image/png');
+ assert.equal(response.headers.get('x-content-type-options'),'nosniff');
+ assert.match(response.headers.get('cache-control'),/no-store/);
+ assert.match(response.headers.get('content-security-policy'),/sandbox/);
+ assert.equal(response.headers.get('content-disposition'),
+  'inline; filename="support-'+id+'.png"');
+ assert.ok((await response.arrayBuffer()).byteLength>0);
+});
+test('image messages: optional text, encrypted storage, owner+all-support ACL',async()=>{
+ const user=await mkUser(),other=await mkUser();
+ const png=makePng({extraChunks:[pngChunk('tEXt',Buffer.from('Comment\0secret-location'))]});
+ const expected=parseSupportAttachment(attachmentOf(png,'image/png'));
+ // Image-only first message: no text required with an attachment.
+ const thread=await createSupportThread(user,{subject:'Screenshot issue',
+  category:'technical',attachment:attachmentOf(png,'image/png')},{db,env});
+ assert.equal(thread.attachment.mimeType,'image/png');
+ assert.equal(thread.attachment.url,'/api/support?attachment='+thread.attachment.id);
+ let listing=await listUserSupport(user,{db,env});
+ let first=listing.threads.find(t=>t.id===thread.id).messages[0];
+ assert.equal(first.text,'');
+ assert.deepEqual(first.attachment,thread.attachment);
+ assert.equal(JSON.stringify(listing).includes('secret-location'),false);
+ assert.equal(JSON.stringify(listing).includes('dataBase64'),false);
+ // Stored bytes are ciphertext, never the (stripped) plaintext image.
+ const stored=(await db.query(`SELECT * FROM spdecode_shop.support_attachments
+  WHERE id=$1`,[thread.attachment.id])).rows[0];
+ assert.equal(stored.byte_size,expected.byteSize);
+ assert.equal(Buffer.from(stored.ciphertext).includes('secret-location'),false);
+ assert.equal(Buffer.from(stored.ciphertext).equals(expected.bytes),false);
+ // Owner downloads the stripped image; another account gets a plain 404.
+ const own=await getSupportAttachment(thread.attachment.id,
+  {kind:'user',id:user},{db,env});
+ assert.ok(own.bytes.equals(expected.bytes));
+ await assert.rejects(getSupportAttachment(thread.attachment.id,
+  {kind:'user',id:other},{db,env}),/SUPPORT_NOT_FOUND/);
+ await assert.rejects(getSupportAttachment(randomUUID(),
+  {kind:'user',id:user},{db,env}),/SUPPORT_NOT_FOUND/);
+ // Any support.read staff may view it, even unassigned and even though the
+ // limited admin listing does not show them this thread.
+ const helperId=randomUUID();
+ await db.query(`UPDATE spdecode_shop.support_threads SET assigned_staff_id=$1
+  WHERE id=$2`,[yamadaStaffId||randomUUID(),thread.id]);
+ const adminListing=await listAdminSupport({db,env,
+  principal:{id:helperId,capabilities:['support.read']}});
+ assert.equal(adminListing.threads.some(t=>t.id===thread.id),false);
+ const staffView=await getSupportAttachment(thread.attachment.id,
+  {kind:'staff',id:helperId,canRead:true},{db,env});
+ assert.ok(staffView.bytes.equals(expected.bytes));
+ await assert.rejects(getSupportAttachment(thread.attachment.id,
+  {kind:'staff',id:helperId,canRead:false},{db,env}),/FORBIDDEN/);
+ // Admin listing carries the admin download URL, still without bytes.
+ const ownerListing=await listAdminSupport({db,env});
+ const adminFirst=ownerListing.threads.find(t=>t.id===thread.id).messages[0];
+ assert.equal(adminFirst.attachment.url,
+  '/api/admin/support?attachment='+thread.attachment.id);
+ // Image + text from the user, image-only reply from staff.
+ const sent=await sendSupportMessage(user,thread.id,{message:'Here it is',
+  attachment:attachmentOf(JPEG_1X1,'image/jpeg')},{db,env});
+ assert.equal(sent.attachment.mimeType,'image/jpeg');
+ const reply=await replyAdminSupport({id:'f'.repeat(64),name:'Operator QA',role:'owner'},
+  {threadId:thread.id,action:'reply',
+   attachment:attachmentOf(WEBP_1X1,'image/webp')},{db,env});
+ assert.equal(reply.attachment.url,'/api/admin/support?attachment='+reply.attachment.id);
+ listing=await listUserSupport(user,{db,env});
+ const messages=listing.threads.find(t=>t.id===thread.id).messages;
+ assert.deepEqual(messages.map(m=>m.sender),['user','user','admin']);
+ assert.equal(messages[1].text,'Here it is');
+ assert.equal(messages[2].text,'');
+ assert.equal(messages[2].attachment.url,'/api/support?attachment='+reply.attachment.id);
+ const staffImage=await getSupportAttachment(reply.attachment.id,
+  {kind:'user',id:user},{db,env});
+ assert.ok(staffImage.bytes.equals(WEBP_1X1));
+ // Text is still required when there is no attachment (old clients).
+ await assert.rejects(sendSupportMessage(user,thread.id,{},{db,env}),
+  /INVALID_MESSAGE/);
+ await assert.rejects(sendSupportMessage(user,thread.id,{message:'  '},{db,env}),
+  /INVALID_MESSAGE/);
+ // An invalid image stores nothing; attachments ride replies only.
+ const before=(await db.query(`SELECT COUNT(*)::integer AS n
+  FROM spdecode_shop.support_messages WHERE thread_id=$1`,[thread.id])).rows[0].n;
+ await assert.rejects(sendSupportMessage(user,thread.id,
+  {attachment:{mimeType:'image/png',dataBase64:Buffer.from('not an image at all').toString('base64')}},
+  {db,env}),/INVALID_ATTACHMENT/);
+ await assert.rejects(replyAdminSupport({id:'f'.repeat(64),name:'Operator QA',role:'owner'},
+  {threadId:thread.id,action:'close',
+   attachment:attachmentOf(png,'image/png')},{db,env}),/INVALID_REQUEST/);
+ const afterCount=(await db.query(`SELECT COUNT(*)::integer AS n
+  FROM spdecode_shop.support_messages WHERE thread_id=$1`,[thread.id])).rows[0].n;
+ assert.equal(afterCount,before);
+ // Tampered ciphertext fails closed instead of serving altered bytes.
+ const tampered=Buffer.from(stored.ciphertext);tampered[0]^=0xff;
+ await db.query(`UPDATE spdecode_shop.support_attachments SET ciphertext=$1
+  WHERE id=$2`,[tampered,thread.attachment.id]);
+ await assert.rejects(getSupportAttachment(thread.attachment.id,
+  {kind:'user',id:user},{db,env}),/SUPPORT_ATTACHMENT_UNAVAILABLE/);
 });

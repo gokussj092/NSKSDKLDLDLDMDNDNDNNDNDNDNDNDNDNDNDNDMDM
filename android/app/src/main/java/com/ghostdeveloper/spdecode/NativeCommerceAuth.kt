@@ -133,7 +133,9 @@ internal class NativeCommerceAuth(private val context:Context) {
         try{
             connection.instanceFollowRedirects=false
             connection.connectTimeout=8000
-            connection.readTimeout=8000
+            // Subir una captura (JPEG en base64) en redes lentas necesita más
+            // margen que una petición JSON pequeña.
+            connection.readTimeout=if(path=="/api/support" && method=="POST")30_000 else 8000
             connection.requestMethod=method
             connection.setRequestProperty("Accept","application/json")
             connection.setRequestProperty("Cache-Control","no-store")
@@ -150,7 +152,13 @@ internal class NativeCommerceAuth(private val context:Context) {
                 if(path=="/api/auth/sign-in/social")
                     connection.setRequestProperty("X-SPDECODE-Mobile-Auth","android-v1")
                 val bytes=(body?:JSONObject()).toString().toByteArray(Charsets.UTF_8)
-                require(bytes.size<=if(path=="/api/account/profile")119_000 else 16*1024)
+                // /api/support admite una captura JPEG de ~1,5 MB en base64
+                // (~2,0 M caracteres) más el texto; el resto sigue en 16 KB.
+                require(bytes.size<=when{
+                    path=="/api/support" && method=="POST"->2_300_000
+                    path=="/api/account/profile"->119_000
+                    else->16*1024
+                })
                 connection.outputStream.use{it.write(bytes)}
             }
             val status=connection.responseCode
@@ -383,11 +391,71 @@ internal class NativeCommerceAuth(private val context:Context) {
     suspend fun markSupportThreadRead(threadId:String):JSONObject =
         http("/api/support","POST",
             JSONObject().put("action","read").put("threadId",threadId),true).first
-    suspend fun openSupportThread(subject:String,category:String,message:String):JSONObject =
-        http("/api/support","POST",supportThreadPayload(subject,category,message),true).first
-    suspend fun sendSupportMessage(threadId:String,message:String):JSONObject =
-        http("/api/support","POST",JSONObject().put("action","send")
-            .put("threadId",threadId).put("message",message),true).first
+    suspend fun openSupportThread(subject:String,category:String,message:String,
+        attachment:SupportImageAttachment?=null):JSONObject =
+        http("/api/support","POST",
+            supportThreadPayload(subject,category,message,attachment),true).first
+    suspend fun sendSupportMessage(threadId:String,message:String,
+        attachment:SupportImageAttachment?=null):JSONObject =
+        http("/api/support","POST",
+            supportSendPayload(threadId,message,attachment),true).first
+    /**
+     * Descarga los bytes de una captura de soporte con la misma sesión.
+     * [url] es la URL relativa autenticada que devuelve el listado
+     * (attachment.url); nunca se sigue a otro origen ni se manda el token
+     * fuera de spdecode.xyz: una URL absoluta o con ".." se rechaza.
+     */
+    suspend fun downloadSupportAttachment(url:String):ByteArray = withContext(Dispatchers.IO){
+        require(url.length in 1..512 && url.startsWith("/api/") &&
+            !url.contains("..") && !url.contains("://") &&
+            !url.contains('\\') && url.none{it.isWhitespace() || it.isISOControl()})
+            { "INVALID_ATTACHMENT_URL" }
+        val connection=URL(origin+url).openConnection() as HttpURLConnection
+        try{
+            connection.instanceFollowRedirects=false
+            connection.connectTimeout=8000
+            connection.readTimeout=30_000
+            connection.requestMethod="GET"
+            connection.setRequestProperty("Accept","image/*")
+            connection.setRequestProperty("Cache-Control","no-store")
+            val token=sessionToken()?:throw IllegalStateException("SIGN_IN_REQUIRED")
+            connection.setRequestProperty("Authorization","Bearer "+token)
+            val status=connection.responseCode
+            if(status !in 200..299){
+                val errorObject=runCatching{
+                    connection.errorStream?.use{stream->
+                        val buffer=ByteArray(4096)
+                        val count=stream.read(buffer)
+                        if(count>0)JSONObject(String(buffer,0,count,Charsets.UTF_8))
+                            .optJSONObject("error") else null
+                    }
+                }.getOrNull()
+                val known=errorObject?.optString("code")
+                    ?.takeIf{it.matches(Regex("[A-Z][A-Z0-9_]{2,64}"))}
+                throw AuthFailure(known?:when(status){
+                    401->"SIGN_IN_REQUIRED"
+                    403->"NOT_AUTHORIZED"
+                    404->"ATTACHMENT_NOT_FOUND"
+                    else->"MOBILE_AUTH_HTTP_"+status
+                })
+            }
+            val type=connection.contentType.orEmpty().substringBefore(';').trim()
+            if(type.isNotEmpty() && !type.startsWith("image/"))
+                throw AuthFailure("INVALID_ATTACHMENT")
+            val output=ByteArrayOutputStream()
+            connection.inputStream.use{input->
+                val buffer=ByteArray(16*1024)
+                while(true){
+                    val n=input.read(buffer)
+                    if(n<0)break
+                    if(output.size()+n>5*1024*1024)
+                        throw AuthFailure("ATTACHMENT_TOO_LARGE")
+                    output.write(buffer,0,n)
+                }
+            }
+            output.toByteArray()
+        } finally {connection.disconnect()}
+    }
     suspend fun registerDeviceKey(device:NativeDeviceAccountGuard.DeviceKey,signature:String):JSONObject =
         http("/api/account/device-key","POST",JSONObject().put("keyId",device.keyId)
             .put("publicKey",device.publicKey).put("signature",signature),true).first
@@ -494,6 +562,34 @@ internal class NativeCommerceAuth(private val context:Context) {
     }
 }
 
-internal fun supportThreadPayload(subject:String,category:String,message:String):JSONObject =
-    JSONObject().put("action","new").put("subject",subject)
-        .put("category",category).put("message",message)
+/** Captura ya comprimida en el cliente (JPEG) lista para el contrato
+ * POST /api/support: attachment {mimeType,dataBase64}. */
+internal data class SupportImageAttachment(val mimeType:String,val dataBase64:String){
+    init{
+        require(mimeType=="image/jpeg"){"INVALID_ATTACHMENT"}
+        // ~1,5 MB de JPEG son ~2,0 M caracteres base64; margen pequeño.
+        require(dataBase64.length in 1..2_100_000 &&
+            dataBase64.none{it.isWhitespace()}){"INVALID_ATTACHMENT"}
+    }
+    fun toJson():JSONObject=JSONObject().put("mimeType",mimeType)
+        .put("dataBase64",dataBase64)
+}
+
+internal fun supportThreadPayload(subject:String,category:String,message:String,
+    attachment:SupportImageAttachment?=null):JSONObject{
+    val payload=JSONObject().put("action","new").put("subject",subject)
+        .put("category",category)
+    // message es opcional cuando hay captura; sin captura va siempre,
+    // igual que antes (compatibilidad con el servidor actual).
+    if(message.isNotBlank() || attachment==null)payload.put("message",message)
+    if(attachment!=null)payload.put("attachment",attachment.toJson())
+    return payload
+}
+
+internal fun supportSendPayload(threadId:String,message:String,
+    attachment:SupportImageAttachment?=null):JSONObject{
+    val payload=JSONObject().put("action","send").put("threadId",threadId)
+    if(message.isNotBlank() || attachment==null)payload.put("message",message)
+    if(attachment!=null)payload.put("attachment",attachment.toJson())
+    return payload
+}

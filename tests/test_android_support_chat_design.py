@@ -31,11 +31,10 @@ class AndroidSupportChatDesignTests(unittest.TestCase):
             'CommerceI18n.translate(language']:
             self.assertIn(required,chat)
 
-    def test_admob_authorized_seller_is_additive_to_unity_list(self):
+    def test_admob_is_the_only_authorized_seller(self):
         sellers=content("cloud/web/public/app-ads.txt").splitlines()
         self.assertEqual(sellers.count("google.com, pub-6771239583897519, DIRECT, f08c47fec0942fa0"),1)
-        self.assertIn("unity.com, 162529223, DIRECT, 96cabb5fbdde37a7",sellers)
-        self.assertGreater(len(sellers),160)
+        self.assertEqual(sellers,["google.com, pub-6771239583897519, DIRECT, f08c47fec0942fa0"])
 
 if __name__=="__main__":
     unittest.main()

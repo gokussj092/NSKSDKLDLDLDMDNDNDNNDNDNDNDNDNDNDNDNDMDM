@@ -8,6 +8,42 @@ const PRIORITY={low:'Baja',normal:'Normal',high:'Alta'};
 const SUSPENSION_REASONS={TOO_MANY_TICKETS:'demasiados tickets en un día',
   too_many_tickets:'demasiados tickets en un día'};
 const DRAFT_KEY='spdecode-support-drafts-v1';
+const MAX_IMAGE_BYTES=2*1024*1024;
+const IMAGE_TYPES=new Set(['image/jpeg','image/png','image/webp']);
+function AttachmentImage({attachment}){
+ if(!attachment||!/^[0-9a-f-]{36}$/.test(attachment.id||'')||
+    !IMAGE_TYPES.has(attachment.mimeType))return null;
+ const src='/api/admin/support?attachment='+encodeURIComponent(attachment.id);
+ const kb=Math.max(1,Math.round((attachment.byteSize||0)/1024));
+ return <span style={{display:'block',marginTop:6}}>
+  <a href={src} target="_blank" rel="noopener noreferrer"
+   aria-label="Abrir imagen adjunta en tamaño completo">
+   <img src={src} alt="Imagen adjunta" loading="lazy"
+    style={{display:'block',maxWidth:'min(280px,100%)',maxHeight:340,width:'auto',
+     height:'auto',objectFit:'contain',borderRadius:12,background:'#000',
+     border:'1px solid #242424'}}/>
+  </a>
+  <small style={{display:'block',marginTop:4,opacity:.75}}>
+   {attachment.width}×{attachment.height} · {kb} KB · Toca para ampliar</small>
+ </span>;
+}
+async function shrinkImage(file){
+ const bitmap=await createImageBitmap(file);
+ try{
+  for(const [maxDim,quality] of [[2048,.85],[1600,.75],[1280,.65]]){
+   const scale=Math.min(1,maxDim/Math.max(bitmap.width,bitmap.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+   canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+   if(blob&&blob.size<=MAX_IMAGE_BYTES)return blob;
+  }
+  return null;
+ }finally{bitmap.close?.();}
+}
 function readDrafts(){
  try{return JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}')||{};}catch{return {};}
 }
@@ -63,6 +99,9 @@ function errorText(data,status,fallback){
   return 'Demasiadas solicitudes. Espera un momento y vuelve a intentarlo.';
  if(code==='SUPPORT_NOT_FOUND'||status===404)
   return 'La conversación ya no existe. Recarga la bandeja.';
+ if(code==='INVALID_ATTACHMENT')
+  return 'La imagen no es válida. Usa una captura JPG, PNG o WebP de hasta 2 MB, sin animación.';
+ if(code==='INPUT_TOO_LARGE')return 'La imagen supera el límite de 2 MB.';
  if(code==='INVALID_REQUEST'||code==='INVALID_SUBJECT')
   return 'Revisa los datos: el título debe tener entre 4 y 100 caracteres.';
  if(code==='FORBIDDEN'||status===403)return 'No tienes permiso para realizar esta acción.';
@@ -76,7 +115,7 @@ function fullDate(value){
   hour:'2-digit',minute:'2-digit'});
 }
 export default function AdminSupport(){
- const router=useRouter(),endRef=useRef(null),scrollerRef=useRef(null),searchRef=useRef(null),
+ const router=useRouter(),endRef=useRef(null),scrollerRef=useRef(null),searchRef=useRef(null),fileRef=useRef(null),
   nearBottomRef=useRef(true),justOpenedRef=useRef(false);
  const [threads,setThreads]=useState([]),[unreadTotal,setUnreadTotal]=useState(0),
  [access,setAccess]=useState(null),[customRoles,setCustomRoles]=useState([]),
@@ -86,7 +125,7 @@ export default function AdminSupport(){
  [refreshError,setRefreshError]=useState(false),
  [editingTitle,setEditingTitle]=useState(false),[titleDraft,setTitleDraft]=useState(''),
  [showSuspDetail,setShowSuspDetail]=useState(false),
- [confirmEscalate,setConfirmEscalate]=useState(false);
+ [confirmEscalate,setConfirmEscalate]=useState(false),[pendingImage,setPendingImage]=useState(null);
  const threadsRef=useRef(threads);
  useEffect(()=>{threadsRef.current=threads;},[threads]);
  const load=useCallback(async()=>{
@@ -138,7 +177,7 @@ export default function AdminSupport(){
  // Borrador del hilo activo: persiste en localStorage y se conserva al cambiar de hilo.
  useEffect(()=>{
   if(!active)return;
-  setAnswer(readDrafts()[active]||'');
+  setAnswer(readDrafts()[active]||'');setPendingImage(null);
   setEditingTitle(false);setShowSuspDetail(false);justOpenedRef.current=true;
  },[active]);
  // Solo se baja al final si Yamada ya estaba al final (o acaba de abrir el hilo).
@@ -167,6 +206,7 @@ export default function AdminSupport(){
    const data=await r.json().catch(()=>null);
    if(!r.ok)throw Error(errorText(data,r.status,'No se pudo guardar la operación.'));
    if(opts.clearDraft&&body.threadId){writeDraft(body.threadId,'');setAnswer('');}
+   if(opts.clearImage)setPendingImage(null);
    setNotice(opts.notice||'Conversación actualizada.');
    await load();
    if(body.action==='reply')markRead(body.threadId);
@@ -175,9 +215,32 @@ export default function AdminSupport(){
     (e.message||'No se pudo guardar la operación.'));
   }finally{setBusy(false);}
  }
- const reply=()=>{if(selected&&answer.trim())
-  mutate({threadId:selected.id,action:'reply',message:answer.trim()},
-   {clearDraft:true,notice:'Respuesta enviada.'});};
+ const attachImage=async file=>{
+  if(!file)return;
+  setError('');
+  if(!IMAGE_TYPES.has(file.type)){
+   setError('La imagen no es válida. Usa una captura JPG, PNG o WebP, sin animación.');return;
+  }
+  try{
+   let blob=file;
+   if(file.size>MAX_IMAGE_BYTES)blob=await shrinkImage(file);
+   if(!blob||blob.size>MAX_IMAGE_BYTES){
+    setError('La imagen supera el límite de 2 MB y no se pudo reducir.');return;
+   }
+   const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);reader.onerror=reject;
+    reader.readAsDataURL(blob);
+   });
+   setPendingImage({mimeType:blob.type,name:file.name||'imagen',
+    size:blob.size,preview:dataUrl,data:String(dataUrl).split(',')[1]||''});
+  }catch{setError('No se pudo leer la imagen. Inténtalo con otra captura.');}
+ };
+ const reply=()=>{if(selected&&(answer.trim()||pendingImage))
+  mutate({threadId:selected.id,action:'reply',
+    ...(answer.trim()?{message:answer.trim()}:{}),
+    ...(pendingImage?{attachment:{mimeType:pendingImage.mimeType,dataBase64:pendingImage.data}}:{})},
+   {clearDraft:true,clearImage:true,notice:'Respuesta enviada.'});};
  const toggleClose=(confirmAlways=false)=>{
   if(!selected)return;
   if(selected.status!=='closed'){
@@ -269,7 +332,7 @@ export default function AdminSupport(){
        {(t.unread||0)>0&&<span className="sp-chat-unread-badge" aria-hidden="true">{t.unread>99?'99+':t.unread}</span>}
        <time>{fullDate(t.last_message_at)}</time></span>
       <span className="sp-chat-thread-subtitle">{t.subject}</span>
-      <span className="sp-chat-preview">{last?lastAuthor(last)+last.text:(CATEGORY[t.category]||'Conversación')}</span>
+      <span className="sp-chat-preview">{last?lastAuthor(last)+(last.text||(last.attachment?'Imagen adjunta':'')):(CATEGORY[t.category]||'Conversación')}</span>
       <span className="sp-chat-ticket-footer"><span className={'sp-chat-status '+t.status}>{STATUS[t.status]}</span>
        <span className="sp-chat-chip">{CATEGORY[t.category]||t.category||'General'}</span>
        <span className={'sp-chat-chip priority-'+(t.priority||'normal')}>{PRIORITY[t.priority||'normal']||'Normal'}</span>
@@ -324,24 +387,51 @@ export default function AdminSupport(){
      {selected.messages?.map(m=>m.sender==='admin'?<div key={m.id} className="sp-chat-bubble-row outgoing">
       <div className="sp-chat-bubble outgoing">
        <strong><SenderLabel message={m} customLabels={customLabels}/></strong>
-       <p>{m.text}</p><time>{new Date(m.at).toLocaleString('es-MX',{hour:'2-digit',minute:'2-digit'})}</time>
+       {m.text&&<p>{m.text}</p>}
+       <AttachmentImage attachment={m.attachment}/>
+       <time>{new Date(m.at).toLocaleString('es-MX',{hour:'2-digit',minute:'2-digit'})}</time>
       </div>
       <span className="sp-chat-bubble-avatar"><Initial name={m.agent?.name||'Yamada'} src={m.agent?.avatar}/></span>
      </div>:<div key={m.id} className="sp-chat-bubble incoming">
       <strong><SenderLabel message={m} customLabels={customLabels}/></strong>
-      <p>{m.text}</p><time>{new Date(m.at).toLocaleString('es-MX',{hour:'2-digit',minute:'2-digit'})}</time>
+      {m.text&&<p>{m.text}</p>}
+      <AttachmentImage attachment={m.attachment}/>
+      <time>{new Date(m.at).toLocaleString('es-MX',{hour:'2-digit',minute:'2-digit'})}</time>
      </div>)}
      <div ref={endRef}/>
     </div>
-    {selected.status!=='closed'?<div className="sp-chat-compose">
+    {selected.status!=='closed'?<div>
+     {pendingImage&&<div style={{display:'flex',alignItems:'center',gap:10,padding:'8px 12px',
+       background:'#242424',borderRadius:12,margin:'0 0 8px'}}>
+      <img src={pendingImage.preview} alt="" style={{width:52,height:52,objectFit:'cover',
+       borderRadius:8,background:'#000'}}/>
+      <span style={{flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
+       {pendingImage.name} · {Math.max(1,Math.round(pendingImage.size/1024))} KB</span>
+      <button type="button" className="button" disabled={busy}
+       onClick={()=>setPendingImage(null)}>Quitar</button>
+     </div>}
+     <div className="sp-chat-compose">
+     <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp"
+      style={{display:'none'}} aria-label="Adjuntar imagen"
+      onChange={e=>{attachImage(e.target.files?.[0]);e.target.value='';}}/>
+     <button type="button" className="sp-chat-send" disabled={busy}
+      aria-label="Adjuntar imagen" title="Adjuntar imagen (JPG, PNG o WebP, hasta 2 MB)"
+      onClick={()=>fileRef.current?.click()}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="21" height="21"
+       aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/>
+       <circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+     </button>
      <textarea value={answer} onChange={e=>{setAnswer(e.target.value);writeDraft(selected.id,e.target.value);}} maxLength={4000}
       rows={1} placeholder="Escribe un mensaje…" aria-label="Respuesta al cliente"
+      onPaste={e=>{const file=[...(e.clipboardData?.files||[])]
+        .find(f=>IMAGE_TYPES.has(f.type));if(file){e.preventDefault();attachImage(file);}}}
       onKeyDown={e=>{if(e.key==='Enter'&&(!e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefault();reply();}}}/>
-     <button type="button" className="sp-chat-send" disabled={!answer.trim()||busy}
+     <button type="button" className="sp-chat-send" disabled={(!answer.trim()&&!pendingImage)||busy}
       aria-label="Enviar respuesta" title="Enviar respuesta" onClick={reply}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="21" height="21"
        aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
      </button>
+     </div>
     </div>:<div className="sp-chat-closed">Conversación cerrada. Puedes reabrirla.</div>}
     {canWrite&&<footer className="sp-chat-footer">
      <button className="button" type="button" disabled={busy} onClick={()=>toggleClose(false)}>
