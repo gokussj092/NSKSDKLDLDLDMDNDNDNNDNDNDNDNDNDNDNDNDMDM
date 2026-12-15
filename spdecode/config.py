@@ -32,6 +32,7 @@ class AppConfig:
     apk_download_base_url: str = "https://spdecode.xyz"
     apk_download_ttl_days: int = 7
     telegram_api_base_url: str = "https://api.telegram.org"
+    owner_telegram_id: int = DEFAULT_ADMIN_ID
     # Groups the bot is in (id -> title), remembered from received activity.
     known_groups: dict[int, str] = field(default_factory=dict)
 
@@ -196,6 +197,14 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
         raise ValueError(
             "'runtime.apk_download_base_url' must be an https:// origin."
         )
+    try:
+        owner_telegram_id = int(os.getenv("SPDECODE_OWNER_TELEGRAM_ID")
+                                or access_config.get("owner_id")
+                                or DEFAULT_ADMIN_ID)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("'access.owner_id' must be a numeric Telegram ID.") from exc
+    if owner_telegram_id <= 0:
+        raise ValueError("'access.owner_id' must be a positive Telegram ID.")
     telegram_api_base_url = str(
         os.getenv("SPDECODE_TELEGRAM_API_BASE_URL")
         or bot_config.get("api_base_url")
@@ -231,6 +240,7 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
         apk_download_base_url=apk_download_base_url,
         apk_download_ttl_days=apk_download_ttl_days,
         telegram_api_base_url=telegram_api_base_url,
+        owner_telegram_id=owner_telegram_id,
     )
 
 

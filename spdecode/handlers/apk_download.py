@@ -1,6 +1,6 @@
 """APK -> temporary download link: send an .apk, get /apk-descarga/<token>.
 
-Administrator-only: an admin sending an APK document to the bot stores it on
+Owner-only: Pedro sending an APK document to the bot stores it on
 the server (see spdecode/apk_download.py) and the bot replies with the
 exclusive https://spdecode.xyz/apk-descarga/<token> link, valid 7 days, so
 the link can be passed to whoever needs to download the APK directly.
@@ -22,7 +22,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
 
-from spdecode.access import is_admin
 from spdecode.apk_download import (
     DEFAULT_TTL_SECONDS,
     MAX_APK_BYTES,
@@ -80,9 +79,17 @@ def _is_apk_document(message) -> bool:
     return name.lower().endswith(".apk") and len(name) > len(".apk")
 
 
-def _sender_is_admin(message) -> bool:
+def _sender_is_owner(message) -> bool:
+    """APK links are owner-only: Pedro's Telegram ID, private chat only.
+
+    Other admins do not get this flow; a group message never triggers it,
+    so a large APK in a group cannot be stored or linked by anyone else.
+    """
     user_id = getattr(getattr(message, "from_user", None), "id", None)
-    return is_admin(user_id, settings)
+    chat_type = str(getattr(getattr(message, "chat", None), "type", "") or "")
+    owner_id = getattr(settings, "owner_telegram_id", None)
+    return (type(user_id) is int and type(owner_id) is int
+            and user_id == owner_id and chat_type == "private")
 
 
 def _remember(message, token: str) -> None:
@@ -171,15 +178,15 @@ def _store_document(message, document) -> None:
 
 @bot.message_handler(content_types=["document"], func=_is_apk_document)
 def handle_apk_document(message) -> None:
-    if not _sender_is_admin(message):
+    if not _sender_is_owner(message):
         return  # previous behaviour for everyone else: APKs are ignored
     _store_document(message, message.document)
 
 
 @bot.message_handler(commands=["link"])
 def handle_link_command(message) -> None:
-    if not _sender_is_admin(message):
-        _reply(message, "Este comando es solo para administradores.")
+    if not _sender_is_owner(message):
+        _reply(message, "Este comando es solo para el propietario.")
         return
     replied = getattr(message, "reply_to_message", None)
     if replied is not None and _is_apk_document(replied):

@@ -135,7 +135,7 @@ class HandlerTests(unittest.TestCase):
         self.bot = Mock()
         self.bot.message_handler.side_effect = lambda **kwargs: (lambda fn: fn)
         self.settings = SimpleNamespace(
-            admins={20}, apk_download_dir=self.root,
+            admins={20, 21}, owner_telegram_id=20, apk_download_dir=self.root,
             apk_download_base_url="https://spdecode.xyz",
             apk_download_ttl_days=7,
         )
@@ -163,7 +163,7 @@ class HandlerTests(unittest.TestCase):
     def replies(self):
         return [call.args[1] for call in self.bot.reply_to.call_args_list]
 
-    def test_admin_apk_gets_exclusive_link(self):
+    def test_owner_apk_gets_exclusive_link(self):
         self.handler.handle_apk_document(self.message())
         (reply,) = self.replies()
         self.assertIn("https://spdecode.xyz/apk-descarga/", reply)
@@ -171,8 +171,10 @@ class HandlerTests(unittest.TestCase):
         self.assertRegex(token, TOKEN_RE)
         self.assertEqual((self.root / f"{token}.apk").read_bytes(), self.payload)
 
-    def test_non_admin_apk_is_ignored(self):
-        self.handler.handle_apk_document(self.message(user_id=7))
+    def test_other_admin_and_group_apk_are_ignored(self):
+        self.handler.handle_apk_document(self.message(user_id=21))
+        group = self.message(); group.chat.type = "supergroup"
+        self.handler.handle_apk_document(group)
         self.bot.reply_to.assert_not_called()
         self.bot.download_file.assert_not_called()
         self.assertEqual(list(self.root.iterdir()), [])
@@ -206,11 +208,11 @@ class HandlerTests(unittest.TestCase):
         self.handler.handle_link_command(command)
         self.assertIn("/apk-descarga/", self.replies()[0])
 
-    def test_link_command_non_admin_and_without_apk(self):
+    def test_link_command_non_owner_and_without_apk(self):
         command = self.message(user_id=7)
         command.document = None
         self.handler.handle_link_command(command)
-        self.assertIn("administradores", self.replies()[0])
+        self.assertIn("propietario", self.replies()[0])
         command = self.message()
         command.document = None
         self.handler.handle_link_command(command)

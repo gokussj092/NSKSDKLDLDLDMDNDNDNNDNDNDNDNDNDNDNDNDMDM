@@ -8,7 +8,7 @@ https://spdecode.xyz/apk-descarga/<token>
 
 ## Cómo funciona
 
-1. Un administrador envía un `.apk` al bot de Telegram.
+1. Pedro (solo su ID de Telegram, chat privado) envía un `.apk` al bot de Telegram.
 2. El bot lo guarda en el servidor bajo un token aleatorio de 256 bits
    (`<token>.apk` + `<token>.json` en el directorio de descargas) y responde
    con el link.
@@ -21,7 +21,7 @@ https://spdecode.xyz/apk-descarga/<token>
    bajo un token fresco; solo, reemite el último link de ese chat y el token
    anterior deja de funcionar al instante.
 
-Límites y validación: solo administradores, solo APK reales (ZIP con
+Límites y validación: solo el ID del propietario en chat privado (otros admins no), solo APK reales (ZIP con
 `AndroidManifest.xml`), máximo **150 MB** (el límite existente de análisis).
 Ojo: la Bot API estándar de Telegram solo deja al bot descargar archivos de
 hasta 20 MB; APKs mayores requieren un Bot API server local.
