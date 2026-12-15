@@ -133,7 +133,7 @@ class TunelGuardTests(unittest.TestCase):
             (codec.NAMES['servers'],V['catalogWire']['Servers'][0],V['expectedCatalog']['Servers'][0]),
             (codec.NAMES['tweaks'],V['catalogWire']['Tweaks'][0],V['expectedCatalog']['Tweaks'][0])]:
             for k in fields:
-            if k in plain:pairs.append(('xor',wire[k],plain[k]))
+                if k in plain:pairs.append(('xor',wire[k],plain[k]))
         pairs.append(('xor',V['catalogWire']['message'],V['expectedCatalog']['message']))
         for k in codec.NAMES['profile']:pairs.append(('double',V['expectedProfile']['TGV_CONFIG'][k],V['profileWire']['TGV_CONFIG'][k]))
         tasks += [(op,text) for op,text,out in pairs]
