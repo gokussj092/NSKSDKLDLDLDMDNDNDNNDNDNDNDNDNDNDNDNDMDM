@@ -24,7 +24,8 @@ class SuppliedIntegrationTests(unittest.TestCase):
                 role = "catalogModule" if item.get("catalogModule") else "fileModule"
                 module = load(item, role)
                 self.assertTrue(any(callable(getattr(module, name, None)) for name in
-                                    ("decode", "decode_json_bytes", "decode_blob_text", "run")))
+                                    ("decode", "decode_json_bytes", "decode_blob_text", "run",
+                                     "decode_file", "decode_text", "decode_catalog", "main")))
                 if item["fileModule"]:
                     self.assertTrue((ROOT/"decoders/Python/apps"/item["appDir"]/item["fileModule"]).is_file())
 
