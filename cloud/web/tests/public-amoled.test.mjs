@@ -3,19 +3,20 @@ import assert from "node:assert/strict";
 import {readFileSync,existsSync,statSync} from "node:fs";
 const root=new URL("../",import.meta.url);
 const read=p=>readFileSync(new URL(p,root),"utf8");
-test("public landing never exposes internal implementation or admin entry",()=>{
- const page=read("app/public/home.jsx");
+test("public landing is promotional only: no login, store or purchases",()=>{
+ const page=read("app/page.jsx");
+ const promo=read("app/public/promo.jsx");
  const chrome=read("app/public/site-chrome.jsx");
- assert.match(page,/SP-DECODE/);
- assert.doesNotMatch(page,/endpoint|Play Integrity|private worker|admin\/login/i);
- assert.match(page,/Acceso API/);
- assert.match(chrome,/publicRoutes=new Set/);
- for(const route of ['"/login"','"/account"','"/orders"','"/receipts"','"/products"'])assert.ok(chrome.includes(route),route);
- assert.match(chrome,/function LegacyChrome/);
- assert.match(chrome,/https:\/\/panel.spdecode.xyz\/admin\/login/);
+ const config=read("next.config.mjs");
+ assert.match(page,/Promo/);
+ assert.match(promo,/play\.google\.com\/store\/apps\/details\?id=com\.ghostdeveloper\.spdecode/);
+ assert.doesNotMatch(promo,/endpoint|Play Integrity|private worker|admin\/login|href="\/(store|login|credits)"/i);
+ assert.match(chrome,/publicRoutes=new Set\(\["\/","\/privacy","\/terms","\/support","\/status"\]\)/);
  const isolated=chrome.slice(chrome.indexOf("function PublicChrome"),chrome.indexOf("function LegacyChrome"));
- assert.doesNotMatch(isolated,/panel.spdecode.xyz|\/admin|\/api\/v[12]|\/api\/internal/);
- assert.match(isolated,/fetch\('\/api\/account'/);
+ assert.doesNotMatch(isolated,/panel\.spdecode\.xyz|\/admin|\/api\/|\/store|\/login|signIn/);
+ for(const route of ['"/login"','"/store"','"/credits"','"/account"','"/orders"','"/receipts"','"/products"'])
+  assert.ok(config.includes(route),route+" redirect");
+ assert.match(config,/destination:"\/#funciones"/);
 });
 test("official icon geometry remains identical to original Android launcher",()=>{
  const icon=read("app/icon.svg"),launcher=read("../../android/app/src/main/res/mipmap-anydpi/ic_launcher.xml");
@@ -31,21 +32,10 @@ test("social image and favicon metadata are configured",()=>{
  assert.match(og,/ImageResponse/);
  assert.match(og,/1200,height:630/);
 });
-test("four real screenshots are referenced and local assets exist",()=>{
- const home=read("app/public/home.jsx");
- const files=["01-home.jpg","02-history.jpg","03-formats.jpg","04-settings.jpg"];
- for(const file of files){
-  assert.ok(home.includes(file),"unreferenced "+file);
-  const asset=new URL("public/screenshots/"+file,root);
-  assert.ok(existsSync(asset),"missing "+file);
-  assert.ok(statSync(asset).size>2000,"truncated "+file);
-  assert.deepEqual(Array.from(readFileSync(asset).subarray(0,3)),[255,216,255],"invalid JPEG "+file);
- }
-});
-test("ES and EN complete and legal pages remain available",()=>{
- const home=read("app/public/home.jsx"),legal=read("app/public/legal.jsx");
- assert.match(home,/Make your configurations clearer/);
- assert.match(home,/Tus configuraciones, más claras/);
+test("promo ES and EN complete and legal pages remain available",()=>{
+ const i18n=read("app/public/promo-i18n.js"),legal=read("app/public/legal.jsx");
+ assert.match(i18n,/Your configurations,/);
+ assert.match(i18n,/Tus configuraciones,/);
  assert.match(legal,/Política de privacidad de SP-DECODE/);
  assert.match(legal,/SP-DECODE Privacy Policy/);
  assert.match(legal,/November 10, 2026/);
@@ -65,32 +55,15 @@ test("public header hides legal links while the footer retains privacy, terms an
  assert.ok(header.includes('className="sp-logo"'));
  assert.ok(header.includes('className="sp-language"'));
 });
-test("Google Play-style gallery scrolls horizontally without manual navigation buttons",()=>{
- const home=read("app/public/home.jsx"),css=read("app/public/public.css");
- const gallery=home.slice(home.indexOf("function Gallery({t})"),home.indexOf("export default function Home(){"));
- assert.ok(gallery.includes('className="sp-gallery-viewport"'));
- assert.ok(gallery.includes("onPointerMove"));
- assert.ok(gallery.includes("onKeyDown"));
- assert.ok(gallery.includes('role="region"'));
- assert.ok(!gallery.includes("<button"));
- assert.ok(!gallery.includes("translateX("));
- for(const selector of ["overflow-x:auto","scroll-snap-type:x mandatory","scroll-snap-align:start"])assert.ok(css.includes(selector));
- assert.ok(home.includes("Desliza horizontalmente"));
- assert.ok(home.includes("Swipe horizontally"));
-});
 
-test("Google Play button is disabled and cannot redirect to GitHub",()=>{
- const home=read("app/public/home.jsx");
- const css=read("app/public/public.css");
- assert.doesNotMatch(home,/github\.com|\/releases/i);
- assert.match(home,/href="#downloads"/);
- assert.match(home,/sp-button-apk-download/);
- assert.match(home,/play:"Google Play"/);
- assert.match(home,/download:"Próximamente"/);
- assert.match(home,/download:"Coming soon"/);
- assert.match(home,/<button className="sp-button sp-button-play-pending"[^>]*disabled/);
- assert.match(home,/\{t\.play\}/);
- assert.match(css,/\.sp-button-play-pending:disabled\{cursor:not-allowed\}/);
+test("Google Play button uses the real Play icon and links to the listing",()=>{
+ const promo=read("app/public/promo.jsx");
+ assert.doesNotMatch(promo,/github\.com|\/releases|Próximamente|Coming soon/i);
+ assert.match(promo,/#00d2ff/);
+ assert.match(promo,/#ffe900/);
+ assert.match(promo,/#ff3a44/);
+ assert.match(promo,/#00f076/);
+ assert.match(promo,/target="_blank" rel="noopener noreferrer"/);
 });
 
 test("legal documents have accessible navigation, section anchors, a bilingual reader and print stylesheet",()=>{

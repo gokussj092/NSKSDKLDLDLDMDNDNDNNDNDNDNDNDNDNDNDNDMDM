@@ -5,7 +5,7 @@ export const metadata={
     {metadataBase:new URL(process.env.CLOUD_SITE_PUBLIC_ORIGIN)} :
     {metadataBase:new URL("https://spdecode.xyz")}),
   title:{default:"SP-DECODE | Ghost Developer",template:"%s | SP-DECODE"},
-  description:"SP-DECODE para Android: explora configuraciones VPN, consulta tu historial y descubre funciones desde una interfaz clara y sencilla.",
+  description:"SP-DECODE para Android: descifra archivos y enlaces de configuración VPN y túneles y consulta servidor, host, usuario, contraseña, payload, SNI, DNS y puerto en texto claro. Gratis en Google Play.",
   applicationName:"SP-DECODE",
   icons:{icon:[{url:"/icon.svg",type:"image/svg+xml"}],shortcut:"/icon.svg"},
   robots:{index:process.env.CLOUD_PUBLIC_SITE_INDEX==="true",follow:process.env.CLOUD_PUBLIC_SITE_INDEX==="true"},
