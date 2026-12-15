@@ -92,6 +92,9 @@ class CloudUserErrorsContracts(unittest.TestCase):
         self.assertEqual(declared,{
             "android.permission.USE_BIOMETRIC",
             "android.permission.INTERNET",
+            # AD_ID: declared so Play does not zero the advertising ID
+            # (ads monetization); matches the Play Console declaration.
+            "com.google.android.gms.permission.AD_ID",
         })
 
     def test_server_vpn_handoff_has_no_client_decoder_work(self):
