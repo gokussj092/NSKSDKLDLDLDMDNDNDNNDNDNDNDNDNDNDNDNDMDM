@@ -7,7 +7,10 @@
 .sp-promo-badge{display:inline-flex;gap:8px;align-items:center;border:1px solid #555;border-radius:999px;padding:6px 16px;font-size:14px;margin-top:14px}
 .sp-promo-hero h1{font-size:clamp(34px,6vw,60px);line-height:1.08;margin:20px 0 14px}
 .sp-promo-sub{color:#c9c9c9;font-size:clamp(16px,2.4vw,20px);max-width:760px;margin:0 auto 28px}
-.sp-promo-play{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#000;text-decoration:none;font-weight:800;border-radius:16px;padding:14px 30px;font-size:19px}
+/* Especificidad .sp-promo .sp-promo-play (0,2,0): con .sp-promo-play a secas
+   (0,1,0) ganaba .sp-public-frame a{color:inherit} de public.css (0,1,1) y
+   el texto heredaba el blanco #f7f7f7 sobre el fondo blanco del botón. */
+.sp-promo .sp-promo-play{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#000;text-decoration:none;font-weight:800;border-radius:16px;padding:14px 30px;font-size:19px}
 .sp-promo-play small{display:block;font-weight:400;font-size:12px;text-align:start}
 .sp-promo-play:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sp-promo-note{color:#9a9a9a;font-size:14px;margin-top:14px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
