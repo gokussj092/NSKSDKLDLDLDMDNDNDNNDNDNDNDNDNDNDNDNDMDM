@@ -7,11 +7,32 @@ data class CloudTextRoute(
     val prefix:String,val name:String,val suffix:String,val kind:String
 )
 
+/**
+ * OneSSH cloud references, explicit forms only. The https form cannot be
+ * advertised through the catalog online references (shipped APK validators
+ * reject unknown entries and discard the whole catalog, CAT 118), so from
+ * 1.1.41 the app recognizes the fixed vendor host directly. A bare code is
+ * never claimed: it is ambiguous with HTTP Injector Cloud. Same shape the
+ * server validates in c35-provider (parseOneSshReference).
+ */
+internal object OneSshCloudReference {
+    private val pattern=Regex(
+        "^(?:https://cloud\\.onessh\\.net/c/|onessh-cloud://cloud\\.onessh\\.net/|" +
+            "onessh://cloud/|onessh-cloud://)[A-Za-z0-9]{6,32}/?$",
+        RegexOption.IGNORE_CASE)
+    fun matches(raw:String):Boolean=pattern.matches(raw.trim())
+}
+
 /** Explicit Cloud schemes: no format guessing or cross-decoder fallbacks. */
 internal object CloudTextFormats {
     private const val MNR_ALPHABET="¹²³⁴⁵⁶⁷⁸⁹⁰·,‽:'′"
     fun identify(raw:String,routes:List<CloudTextRoute> = emptyList()):TextProtocolDecoder.Input? {
         val value=raw.trim()
+        // Built-in fixed-host recognizer (see OneSshCloudReference): checked
+        // before the catalog routes because the https form is deliberately
+        // not published in the catalog.
+        if(OneSshCloudReference.matches(value))
+            return TextProtocolDecoder.Input("cloud:onessh","OneSSH Cloud","onessh",value)
         // Longest prefix first: e.g. npvt-vless:// before npvt://.
         // The worker independently checks whether a method is really supported.
         val remote=routes.asSequence()

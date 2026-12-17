@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {publicTextFormats,validatePublicTextFormats}
+import {publicTextFormats,publicOnlineReferenceFormats,validatePublicTextFormats}
  from "../lib/text-format-catalog.mjs";
 import {catalog,CATALOG_VERSION} from "../lib/server-vpn-catalog.mjs";
 import {androidUpdateHint} from "../lib/whats-new.mjs";
@@ -35,6 +35,15 @@ test("Cloud catalog advertises bounded file, text and online reference formats",
  for(const prefix of ["arjienx://","custom://","dnstt://","slipstream://"])
    assert(formats.some(x=>x.prefix===prefix && x.suffix==="cst" && x.name==="Custom 1.4" && x.kind==="text"));
  assert.equal(published.formats.length,315);
+ // Shipped APKs (<=1.1.40) reject the whole catalog if this array holds
+ // anything beyond the two HTTP Custom references (CAT 118 regression).
+ assert.deepEqual(publicOnlineReferenceFormats(),[
+  {prefix:"https://cloudvpn.mrfrankofc.com/",name:"HTTP Custom Cloud",suffix:"hc",kind:"cloud"},
+  {prefix:"https://link.playsmarty.uk/",name:"HTTP Custom Cloud",suffix:"hc",kind:"cloud"},
+ ]);
+ // OneSSH cloud is advertised only through explicit text forms.
+ for(const prefix of ["onessh-cloud://","onessh://cloud/"])
+  assert(formats.some(x=>x.prefix===prefix && x.suffix==="onessh" && x.kind==="cloud"));
 });
 
 test("Untrusted catalog cannot select worker modules, URLs, scripts or duplicate prefixes",()=>{

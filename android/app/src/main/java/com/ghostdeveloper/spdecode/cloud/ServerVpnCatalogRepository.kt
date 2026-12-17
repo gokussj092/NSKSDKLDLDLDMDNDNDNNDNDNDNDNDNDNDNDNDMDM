@@ -189,19 +189,30 @@ internal class ServerVpnCatalogRepository(
             routes.add(CloudTextRoute(prefix,name,suffix,kind))
         }
         // Separate additive metadata keeps older clients' text validation intact.
-        if(record.has("onlineReferencesSchemaVersion")) {
-            require(record.getInt("onlineReferencesSchemaVersion")==1)
-            val online=record.getJSONArray("onlineReferenceFormats")
-            require(online.length() in 0..2 && record.getInt("onlineReferenceCount")==online.length())
-            for(index in 0 until online.length()) {
-                val entry=online.getJSONObject(index)
-                require(entry.keys().asSequence().toSet()==keys)
-                val prefix=entry.getString("prefix")
-                require(prefix in HttpCustomCloudReference.prefixes && seen.add(prefix))
-                require(entry.getString("kind")=="cloud" && entry.getString("suffix")=="hc")
-                val name=entry.getString("name")
-                require(name.length in 1..80 && name==name.trim())
-                routes.add(CloudTextRoute(prefix,name,"hc","cloud"))
+        // Unknown online references are SKIPPED, never fatal: CAT 118 added a
+        // third entry (OneSSH https) and every shipped APK discarded the whole
+        // catalog download because this block used to require() an exact
+        // two-entry HTTP Custom allowlist. Only allowlisted prefix/suffix pairs
+        // become routes; anything else is ignored so a future server addition
+        // cannot break catalog downloads again.
+        if(record.optInt("onlineReferencesSchemaVersion",-1)==1) {
+            val online=record.optJSONArray("onlineReferenceFormats")
+            if(online!=null && online.length() in 0..32 &&
+                record.optInt("onlineReferenceCount",-1)==online.length()) {
+                val allowed=HttpCustomCloudReference.prefixes.associateWith{"hc"}+
+                    ("https://cloud.onessh.net/c/" to "onessh")
+                for(index in 0 until online.length()) {
+                    val entry=online.optJSONObject(index)?:continue
+                    if(entry.keys().asSequence().toSet()!=keys)continue
+                    val prefix=entry.optString("prefix")
+                    val suffix=allowed[prefix]?:continue
+                    if(entry.optString("kind")!="cloud" ||
+                        entry.optString("suffix")!=suffix)continue
+                    val name=entry.optString("name")
+                    if(name.length !in 1..80 || name!=name.trim())continue
+                    if(!seen.add(prefix))continue
+                    routes.add(CloudTextRoute(prefix,name,suffix,"cloud"))
+                }
             }
         }
         return routes

@@ -32,10 +32,14 @@ internal fun HcProtectedImportDialog(
     requirements:HcHccfgPort.Requirements,
     onSubmit:(password:String?,hwid:String?)->Unit,
     onCancel:()->Unit,
+    // OneSSH HWIDs are grouped alphanumerics (e.g. XXXX-XXXX-XXXX-XXXX),
+    // not the 32-hex HTTP Custom shape; callers may widen the pattern.
+    hwidPattern:Regex=Regex("[0-9a-fA-FhH]{32}"),
+    hwidMaxLength:Int=32,
 ) {
     var password by remember(filename) { mutableStateOf("") }
     var hwid by remember(filename) { mutableStateOf("") }
-    val hwidValid=hwid.trim().matches(Regex("[0-9a-fA-FhH]{32}"))
+    val hwidValid=hwid.trim().matches(hwidPattern)
     val ready=(!requirements.passwordRequired || password.isNotEmpty()) &&
         (!requirements.hwidRequired || hwidValid)
     fun dismiss(){
@@ -74,7 +78,7 @@ internal fun HcProtectedImportDialog(
                 if(requirements.hwidRequired) {
                     OutlinedTextField(
                         value=hwid,
-                        onValueChange={if(it.length<=32)hwid=it},
+                        onValueChange={if(it.length<=hwidMaxLength)hwid=it},
                         singleLine=true,
                         modifier=Modifier.fillMaxWidth(),
                         textStyle=TextStyle(color=Color(0xFFF7F7F7)),

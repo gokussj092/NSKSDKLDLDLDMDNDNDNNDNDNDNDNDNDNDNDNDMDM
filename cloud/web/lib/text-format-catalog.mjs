@@ -38,11 +38,18 @@ export function publicTextFormats(){
  return cache;
 }
 
-/** Additive capability: old APKs ignore this array and retain textFormats. */
+/**
+ * Online references are validated by EVERY shipped APK, not ignored: the
+ * Android validator (<=1.1.40) accepts at most 2 entries, only the two HTTP
+ * Custom prefixes below with suffix "hc", and rejects the WHOLE catalog
+ * download on anything else. CAT 118 added the OneSSH https reference here
+ * and that broke catalog downloads on all current APKs; CAT 120 removes it.
+ * Do not add entries here until every supported APK tolerates unknown ones.
+ * OneSSH cloud stays reachable through the explicit text forms in
+ * text-formats.json (onessh-cloud://, onessh://cloud/<code>) and, from
+ * Android 1.1.41, a built-in https://cloud.onessh.net/c/<code> recognizer.
+ */
 export function publicOnlineReferenceFormats(){
- return [
-  ...["https://cloudvpn.mrfrankofc.com/","https://link.playsmarty.uk/"].map(prefix=>
-    ({prefix,name:"HTTP Custom Cloud",suffix:"hc",kind:"cloud"})),
-  {prefix:"https://cloud.onessh.net/c/",name:"OneSSH Cloud",suffix:"onessh",kind:"cloud"},
- ];
+ return ["https://cloudvpn.mrfrankofc.com/","https://link.playsmarty.uk/"].map(prefix=>
+    ({prefix,name:"HTTP Custom Cloud",suffix:"hc",kind:"cloud"}));
 }

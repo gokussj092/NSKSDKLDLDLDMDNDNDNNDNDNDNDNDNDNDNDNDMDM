@@ -470,6 +470,10 @@ internal class CloudDecodeClient(context: Context) {
             if(password!=null)throw IOException("CLOUD_CREDENTIALS_NOT_ALLOWED")
             return decodeHttpCustomReference(text,onPhase)
         }
+        if(OneSshCloudReference.matches(text)) {
+            if(password!=null)throw IOException("CLOUD_CREDENTIALS_NOT_ALLOWED")
+            return decodeOneSshReference(text,onPhase)
+        }
         if(password != null && (!CloudCredentialPolicy.textAcceptsPassword(text,routes) ||
                 password.isEmpty() || password.size > 4096))
             throw IOException("CLOUD_CREDENTIALS_NOT_ALLOWED")
@@ -477,6 +481,41 @@ internal class CloudDecodeClient(context: Context) {
         if(password!=null)body.put("credentials",
             JSONObject().put("password",String(password,Charsets.UTF_8)))
         return decode(CloudOperation.TEXT,body,onPhase=onPhase).rawText
+    }
+
+    /**
+     * OneSSH cloud link (https vendor URL or explicit onessh-cloud forms).
+     * The HWID is collected BEFORE the server fetches anything: fetching
+     * with a wrong HWID could burn a one-import link. If the fetched lock
+     * also needs the exporter password, the server caches it for 10 minutes
+     * keyed by code+HWID, so the password retry does not re-download.
+     */
+    private suspend fun decodeOneSshReference(reference:String,
+        onPhase:suspend (TransferPhase)->Unit = {}):String {
+        lastDiagnostic=null
+        require(BuildConfig.SPDECODE_CLOUD_ENABLED)
+        requireLegalConsent()
+        val credentials=HttpCustomCloudPrompt.ask(false,true,"OneSSH Cloud.onessh",
+            hwidPattern=Regex("[A-Za-z0-9-]{4,128}"),hwidMaxLength=128)
+            ?:throw CancellationException("Cloud import cancelled")
+        val hwid=credentials.hwid?.trim().orEmpty()
+        if(hwid.isEmpty())throw IOException("CLOUD_INVALID_INPUT")
+        suspend fun submit(password:ByteArray?):String {
+            val creds=JSONObject().put("hwid",hwid)
+            if(password!=null)creds.put("password",String(password,Charsets.UTF_8))
+            val body=JSONObject().put("text",reference.trim()).put("credentials",creds)
+            return decode(CloudOperation.TEXT,body,onPhase=onPhase).rawText
+        }
+        return try {
+            submit(null)
+        }catch(failure:Failure) {
+            if(failure.code!="PASSWORD_REQUIRED")
+                throw failure
+            val retry=HttpCustomCloudPrompt.ask(true,false,"OneSSH Cloud.onessh")
+                ?:throw CancellationException("Cloud import cancelled")
+            try { submit(retry.password) }
+            finally { retry.password?.fill(0) }
+        }
     }
 
     private suspend fun decodeHttpCustomReference(reference:String,
