@@ -246,6 +246,26 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
                 raise err from exc
             return None
         return json.dumps(result, ensure_ascii=False, indent=2)
+    if lowered.startswith(("onessh://", "onex://", "onessh-lock://")):
+        # OneSSH 3.0 (CAT 117): open links are base64url JSON;
+        # onessh-lock:// is OSX1 AES-256-GCM (HKDF over the embedded
+        # master32), optional exporter password with the
+        # PASSWORD_REQUIRED / AUTH_FAILED contract. Cloud codes are
+        # never fetched (may be one-import-only). The schemes are
+        # unambiguous: a None result is final.
+        module = importlib.import_module("decoders.Python.apps.OneSSH.onessh_decoder")
+        try:
+            return module.decode_text(value, password)
+        except module.PasswordRequired:
+            err = ValueError("PASSWORD_REQUIRED")
+            err.code = "PASSWORD_REQUIRED"
+            raise err
+        except module.DecodeError as exc:
+            if password:
+                err = ValueError("AUTH_FAILED")
+                err.code = "AUTH_FAILED"
+                raise err from exc
+            return None
     if lowered.startswith("v2rayng://"):
         # Tx Tunnel v1.10.11.3: explicit dispatch to the v2rayNG link
         # parser (install-config / install-sub, plus the direct
@@ -352,7 +372,7 @@ def main() -> int:
         if password is not None and (not isinstance(password, str) or
                 not 0 < len(password.encode("utf-8")) <= 4096):
             return 2
-        if password is not None and not (text.strip().lower().startswith(("ua://", "v2box://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://")) or
+        if password is not None and not (text.strip().lower().startswith(("ua://", "v2box://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://", "onessh-lock://")) or
                 onef or npv):
             return 2
         output = dispatch(text, password=password)

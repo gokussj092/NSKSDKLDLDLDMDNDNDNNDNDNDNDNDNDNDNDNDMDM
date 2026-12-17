@@ -319,6 +319,17 @@ _C8_FILE_ENGINES = {
     "ultra": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
     "ut": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
     "ultratunnel": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
+    # CAT 117 (2026-12-17): OneSSH 3.0 .onessh file/text decoder, no
+    # live catalog and no catalog card (the app has no server list;
+    # the Telegram bot picks it up from this same runtime map).
+    # onessh:// / onex:// open links are base64url JSON; onessh-lock://
+    # is OSX1 AES-256-GCM with HKDF over the APK-embedded master32, so
+    # passwordless locked configs open complete (22 cfg fields);
+    # optional exporter password via the protected route below
+    # (stdin, exit 3 PASSWORD_REQUIRED/AUTH_FAILED). Cloud codes are
+    # not fetched (may be one-import-only). Synthetic vectors only;
+    # no real .onessh sample yet.
+    "onessh": ("decoders/Python/apps/OneSSH/onessh_decoder.py", "OneSSH 3.0"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -763,7 +774,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
@@ -789,6 +800,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
     protected_dgm = suffix in ("eyj", "dgm")
     protected_hdt = suffix == "hdt"
     protected_hexray = suffix == "hexray"
+    protected_onessh = suffix == "onessh"
     protected_st = suffix == "st"
     protected_sa = suffix == "sa"
     protected_rt = suffix in ("rt", "reese")
@@ -808,13 +820,13 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # New-format blobs go to the supplied EUT reader; everything else
         # stays on the frozen eut.py route selected above.
         supplied_file = is_eut_new
-    credential_input = supplied_file or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or protected_hdt or protected_hexray or is_hex_custom
+    credential_input = supplied_file or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or protected_hdt or protected_hexray or protected_onessh or is_hex_custom
     source = engine["source"]
     if suffix == "dark":
         source = str(Path(__file__).with_name("dark_bridge.py"))
     elif protected_hc:
         source = str(Path(__file__).with_name("hc_bridge.py"))
-    elif protected_tut or protected_hdt or protected_hexray or (protected_onef and not supplied_file):
+    elif protected_tut or protected_hdt or protected_hexray or protected_onessh or (protected_onef and not supplied_file):
         source = str(Path(source).with_name("worker_bridge.py"))
     elif protected_ua:
         source = str(Path(__file__).with_name("ultra_custom_bridge.py"))
@@ -1031,7 +1043,7 @@ def decode_text(text: str, *, timeout: int = TIMEOUT_SECONDS, credentials: dict 
         raise DecodeFailure("INVALID_REQUEST")
     if credentials is not None:
         if (not isinstance(credentials, dict) or set(credentials) != {"password"} or
-                not (text.strip().lower().startswith(("ua://", "v2box://", "1ftunnel://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://")) or text.strip().startswith(
+                not (text.strip().lower().startswith(("ua://", "v2box://", "1ftunnel://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://", "onessh-lock://")) or text.strip().startswith(
                     ("1FTnl.", "1FT1.", "1FTlb.", "1ftunnel://1FTnl/", "1ftunnel://1FT1/")) or
                     any(text.strip().lower().startswith(prefix) and
                         len(text.strip()) > len(prefix) for prefix in

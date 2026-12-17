@@ -73,6 +73,10 @@ CREDENTIAL_FIELDS = {
     # HeXRay .hexray vaults may carry an exporter password (flag bit0);
     # the worker accepts a password and answers PASSWORD_REQUIRED.
     "hexray": ["password"],
+    # OneSSH .onessh locked configs may carry an exporter password
+    # (OSX1 flag bit1); the worker accepts a password and answers
+    # PASSWORD_REQUIRED.
+    "onessh": ["password"],
 }
 
 

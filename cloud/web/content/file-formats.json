@@ -427,6 +427,16 @@
       "credentialFields": []
     },
     {
+      "suffix": "onessh",
+      "name": "OneSSH 3.0",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": [
+        "password"
+      ]
+    },
+    {
       "suffix": "1ftnl",
       "name": "1FTunnel 0.7.18",
       "kind": "file",
