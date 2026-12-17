@@ -417,6 +417,16 @@
       "credentialFields": []
     },
     {
+      "suffix": "hexray",
+      "name": "HeXRay 1.0.0",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": [
+        "password"
+      ]
+    },
+    {
       "suffix": "1ftnl",
       "name": "1FTunnel 0.7.18",
       "kind": "file",
@@ -1076,6 +1086,14 @@
       "name": "Edoz Injector Edoz Injector Reloaded",
       "kind": "file",
       "offlineSupported": true,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
+      "suffix": "labx",
+      "name": "RequestLab X 14.84",
+      "kind": "file",
+      "offlineSupported": false,
       "cloudSupported": true,
       "credentialFields": []
     },

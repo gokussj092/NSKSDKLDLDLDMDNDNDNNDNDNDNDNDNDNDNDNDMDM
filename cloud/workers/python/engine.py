@@ -296,6 +296,16 @@ _C8_FILE_ENGINES = {
     # below keeps the C0/C8 inventory test consistent. No catalog
     # card: the live catalog requires Play Integrity.
     "vextunnel": ("decoders/Python/apps/Vex_Tunnel/vex_tunnel.py", "Vex Tunnel 0.0.24"),
+    # CAT 115 (2026-12-16): RequestLab X 14.84 .labx and HeXRay 1.0.0
+    # .hexray, both file-only (no live catalog, no catalog card; the
+    # Telegram bot picks them up from this same runtime map). .labx is
+    # a deterministic home-grown cipher, 21 fields complete on 2 real
+    # files. .hexray is the HXRV v3 vault (Argon2id + AES-256-GCM +
+    # XChaCha20-Poly1305 + HMAC-SHA512), 70 profile fields complete on
+    # a real locked file; optional exporter password via the protected
+    # route below (stdin, exit 3 PASSWORD_REQUIRED/AUTH_FAILED).
+    "labx": ("decoders/Python/apps/RequestLab_X/labx_decoder.py", "RequestLab X 14.84"),
+    "hexray": ("decoders/Python/apps/HeXRay/hexray_decoder.py", "HeXRay 1.0.0"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -740,7 +750,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
@@ -765,6 +775,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
     protected_ucs = suffix == "ucs"
     protected_dgm = suffix in ("eyj", "dgm")
     protected_hdt = suffix == "hdt"
+    protected_hexray = suffix == "hexray"
     protected_st = suffix == "st"
     protected_sa = suffix == "sa"
     protected_rt = suffix in ("rt", "reese")
@@ -784,13 +795,13 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # New-format blobs go to the supplied EUT reader; everything else
         # stays on the frozen eut.py route selected above.
         supplied_file = is_eut_new
-    credential_input = supplied_file or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or protected_hdt or is_hex_custom
+    credential_input = supplied_file or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or protected_hdt or protected_hexray or is_hex_custom
     source = engine["source"]
     if suffix == "dark":
         source = str(Path(__file__).with_name("dark_bridge.py"))
     elif protected_hc:
         source = str(Path(__file__).with_name("hc_bridge.py"))
-    elif protected_tut or protected_hdt or (protected_onef and not supplied_file):
+    elif protected_tut or protected_hdt or protected_hexray or (protected_onef and not supplied_file):
         source = str(Path(source).with_name("worker_bridge.py"))
     elif protected_ua:
         source = str(Path(__file__).with_name("ultra_custom_bridge.py"))

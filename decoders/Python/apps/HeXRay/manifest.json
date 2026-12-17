@@ -1,0 +1,34 @@
+{
+  "catalog": {
+    "entrypoint": null,
+    "liveVerified": false,
+    "method": "No live catalog: the app imports user profiles/subscriptions only; no server catalog to download. No broker entry, no catalog card.",
+    "notes": "VERIFIED_REAL 2026-12-16: real locked .hexray (FastDNS mKCP) decrypts complete without password, 70 profile keys. Password path implemented from the format, no real password sample yet. If the app changes signing certificate, new files will not decode.",
+    "status": "no_live_catalog",
+    "url": null,
+    "validatedOn": "2026-12-16"
+  },
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "worker_bridge.py",
+  "files": {
+    "entrypoint": "worker_bridge.py",
+    "extensions": [
+      "hexray"
+    ],
+    "method": ".hexray: HXRV v3 vault, Argon2id + AES-256-GCM + XChaCha20-Poly1305 + HMAC-SHA512, key material bound to the app signing certificate. Optional exporter password (flag bit0) via stdin, exit 3 PASSWORD_REQUIRED/AUTH_FAILED. Full envelope {v, createdAt, profile} returned, 70 profile fields, nothing removed.",
+    "notes": "VERIFIED_REAL 2026-12-16: real locked .hexray (FastDNS mKCP) decrypts complete without password, 70 profile keys. Password path implemented from the format, no real password sample yet. If the app changes signing certificate, new files will not decode.",
+    "realFileSampleVerified": true,
+    "supported": true
+  },
+  "icon": {
+    "file": "hexray.png"
+  },
+  "id": "hexray",
+  "name": "HeXRay",
+  "package": "com.hexapplications.hexray",
+  "realSampleVerified": true,
+  "textPrefixes": [],
+  "versionCode": 100,
+  "versionName": "1.0.0"
+}

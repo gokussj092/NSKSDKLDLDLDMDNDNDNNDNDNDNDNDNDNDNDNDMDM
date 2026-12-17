@@ -1,0 +1,34 @@
+{
+  "catalog": {
+    "entrypoint": null,
+    "liveVerified": false,
+    "method": "No live catalog: the app imports user profiles/subscriptions only; no server catalog to download. No broker entry, no catalog card.",
+    "notes": "VERIFIED_REAL 2026-12-16: 2/2 real .labx files (TIGO/Claro Sin Saldo Multipais) decrypt complete, 21 keys each, roundtrip byte-identical.",
+    "status": "no_live_catalog",
+    "url": null,
+    "validatedOn": "2026-12-16"
+  },
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "labx_decoder.py",
+  "files": {
+    "entrypoint": "labx_decoder.py",
+    "extensions": [
+      "labx"
+    ],
+    "method": ".labx: Base64 URL-safe of a deterministic home-grown stream cipher (xorshift32 + 9-byte key + nibble swap, no IV/MAC) over the profile JSON. All 21 fields decrypted; tampering inside a string value is undetectable by format design, so strict Base64/UTF-8/JSON/schema validation is applied.",
+    "notes": "VERIFIED_REAL 2026-12-16: 2/2 real .labx files (TIGO/Claro Sin Saldo Multipais) decrypt complete, 21 keys each, roundtrip byte-identical.",
+    "realFileSampleVerified": true,
+    "supported": true
+  },
+  "icon": {
+    "file": "requestlab-x.png"
+  },
+  "id": "requestlab-x",
+  "name": "RequestLab X",
+  "package": "com.requestlab.x",
+  "realSampleVerified": true,
+  "textPrefixes": [],
+  "versionCode": null,
+  "versionName": "14.84"
+}

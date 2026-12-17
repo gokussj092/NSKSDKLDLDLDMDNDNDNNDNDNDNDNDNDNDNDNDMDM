@@ -70,6 +70,9 @@ CREDENTIAL_FIELDS = {
     # password-locked (worker accepts a password for both).
     "acei": ["password"],
     "vextunnel": ["password"],
+    # HeXRay .hexray vaults may carry an exporter password (flag bit0);
+    # the worker accepts a password and answers PASSWORD_REQUIRED.
+    "hexray": ["password"],
 }
 
 
