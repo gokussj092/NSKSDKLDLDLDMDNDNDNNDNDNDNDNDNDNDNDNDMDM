@@ -34,7 +34,7 @@ test("Cloud catalog advertises bounded file, text and online reference formats",
  assert(formats.some(x=>x.prefix==="nad://" && x.suffix==="nad" && x.name==="NadiaVPN" && x.kind==="text"));
  for(const prefix of ["arjienx://","custom://","dnstt://","slipstream://"])
    assert(formats.some(x=>x.prefix===prefix && x.suffix==="cst" && x.name==="Custom 1.4" && x.kind==="text"));
- assert.equal(published.formats.length,315);
+ assert.equal(published.formats.length,318); // CAT 115-117: .labx, .hexray, .onessh
  // Shipped APKs (<=1.1.40) reject the whole catalog if this array holds
  // anything beyond the two HTTP Custom references (CAT 118 regression).
  assert.deepEqual(publicOnlineReferenceFormats(),[
