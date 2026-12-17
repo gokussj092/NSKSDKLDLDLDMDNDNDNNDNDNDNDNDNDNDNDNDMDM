@@ -385,6 +385,16 @@
       "credentialFields": []
     },
     {
+      "suffix": "hexray",
+      "name": "HeXRay 1.0.0",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": [
+        "password"
+      ]
+    },
+    {
       "suffix": "katiba",
       "name": "Katiba VPN v1.11.06.1",
       "kind": "file",
@@ -415,16 +425,6 @@
       "offlineSupported": false,
       "cloudSupported": true,
       "credentialFields": []
-    },
-    {
-      "suffix": "hexray",
-      "name": "HeXRay 1.0.0",
-      "kind": "file",
-      "offlineSupported": false,
-      "cloudSupported": true,
-      "credentialFields": [
-        "password"
-      ]
     },
     {
       "suffix": "1ftnl",
@@ -903,6 +903,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "labx",
+      "name": "RequestLab X 14.84",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "maya",
       "name": "Maya Tunnel",
       "kind": "file",
@@ -1086,14 +1094,6 @@
       "name": "Edoz Injector Edoz Injector Reloaded",
       "kind": "file",
       "offlineSupported": true,
-      "cloudSupported": true,
-      "credentialFields": []
-    },
-    {
-      "suffix": "labx",
-      "name": "RequestLab X 14.84",
-      "kind": "file",
-      "offlineSupported": false,
       "cloudSupported": true,
       "credentialFields": []
     },
