@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from decoders.Python.apps.Ultra_Tunnel import codec, server_catalog_decoder as catalog
+from decoders.Python.apps.Ultra_Tunnel import codec, file_decoder, server_catalog_decoder as catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "decoders/Python/apps/Ultra_Tunnel"
@@ -134,6 +134,63 @@ class UltraTunnelTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, b"")
         self.assertNotIn(b"private-sentinel", result.stderr)
+
+class UltraFileDecoderTests(unittest.TestCase):
+    """CAT 116: .ultra/.ut/.ultratunnel complete file decoder.
+
+    Synthetic round-trip only: no real exported .ultra sample was
+    available on 2026-12-16 (pending). The same two-layer scheme is
+    verified complete on the embedded (v3.95) and live remote (v5.53)
+    catalogs.
+    """
+
+    def _seal(self, plain: bytes, password: bytes) -> str:
+        import os
+        from argon2.low_level import Type, hash_secret_raw
+        from Crypto.Cipher import AES
+        salt, nonce = os.urandom(16), os.urandom(12)
+        key = hash_secret_raw(password, salt, 3, 8192, 1, 32, Type.ID, version=19)
+        cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
+        cipher.update(salt)
+        ct, tag = cipher.encrypt_and_digest(plain)
+        return base64.b64encode(salt + nonce + ct + tag).decode()
+
+    def test_plain_internal_and_exported_open_every_inner_field(self):
+        field_pw = codec.PROFILE["password2"]
+        remote_pw = codec.PROFILE["password"]
+        profile = {
+            "Name": "Test",
+            "Payload": self._seal(b"GET http://x HTTP/1.1[crlf]Host: y", field_pw),
+            "SNI": self._seal(b"example.com", field_pw),
+            "FutureField": self._seal(b"future-secret-value-123456", field_pw),
+            "Plain": "keep me",
+            "Nested": {"V2rayUUID": self._seal(b"uuid-value", field_pw)},
+        }
+        expected = {
+            "Name": "Test",
+            "Payload": "GET http://x HTTP/1.1[crlf]Host: y",
+            "SNI": "example.com",
+            "FutureField": "future-secret-value-123456",
+            "Plain": "keep me",
+            "Nested": {"V2rayUUID": "uuid-value"},
+        }
+        self.assertEqual(json.loads(file_decoder.run(json.dumps(profile).encode())), expected)
+        internal = self._seal(json.dumps(profile).encode(), field_pw)
+        self.assertEqual(json.loads(file_decoder.run(internal.encode())), expected)
+        exported = self._seal(json.dumps(profile).encode(), remote_pw)
+        exported = exported[:3] + "Q" + exported[3:]
+        self.assertEqual(json.loads(file_decoder.run(exported.encode())), expected)
+
+    def test_tampered_known_field_and_garbage_reject(self):
+        profile = {"Payload": self._seal(b"payload-value-1234567890", codec.PROFILE["password2"])}
+        raw = bytearray(base64.b64decode(profile["Payload"]))
+        raw[-1] ^= 1
+        profile["Payload"] = base64.b64encode(raw).decode()
+        with self.assertRaises(file_decoder.DecodeError):
+            file_decoder.run(json.dumps(profile).encode())
+        with self.assertRaises(file_decoder.DecodeError):
+            file_decoder.run(b"<html>private-sentinel</html>")
+
 
 
 if __name__ == "__main__":

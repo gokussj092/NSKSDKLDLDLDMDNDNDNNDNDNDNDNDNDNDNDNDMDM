@@ -47,3 +47,14 @@ Node directo: REMOTE_NETWORK_DENIED; DNS devolvió EAI_AGAIN para strongteam.co.
 No se alteró TLS, DNS ni proxy para eludirlo. Descarga Node/VPS y Android físico
 quedan pendientes. No se ejecutó toda la suite ni builds; sin despliegue/fusión.
 [Handoff completo](../../../../docs/cloud/ULTRA_TUNNEL_HANDOFF_2026_11_01.md).
+
+## CAT 116 — 2026-12-16
+
+Reverificación completa: catálogo incluido v3.95 (56 servidores/859
+redes/4.513 campos, 0 fallos) y remoto en vivo v5.53 (42/900/4.882,
+0 fallos); la salida del codec del repo es idéntica JSON a JSON a la
+del descifrador independiente de dos capas. Nuevo `file_decoder.py`
+(.ultra/.ut/.ultratunnel): round-trip sintético plain/interno/
+exportado (letra índice 3) con todos los campos internos abiertos,
+incluido un campo futuro desconocido; tag alterado en campo conocido
+rechaza el archivo. **Sin muestra real .ultra todavía.** Sin despliegue.

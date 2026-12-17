@@ -32,9 +32,16 @@ existente después de contrastarlas con el SO de build59.
 Los campos conocidos se abren en sus contextos; todo el JSON restante se
 conserva. Cualquier tag protegido inválido rechaza el documento completo.
 
-No cambia las rutas históricas de archivos .ultra/.ulti/.ultratunnel/.ut
-ni crea un nuevo escritor/exportador. No se certificó una exportación
-de archivo real de este build como parte de la descarga de catálogo.
+CAT 116 (2026-12-16): `file_decoder.py` abre archivos
+.ultra/.ut/.ultratunnel completos — sobre exportado (clave remota +
+letra marcadora en índice 3), sobre interno (clave embebida) y JSON
+claro; descifra TODOS los campos internos, ninguno eliminado. La ruta
+histórica C0 `ultra.py` (solo 11 campos) queda como fallback del
+worker; .ulti no cambia. Catálogo reverificado en vivo: remoto v5.53
+(42 servidores/900 redes/4.882 campos, 0 sellados) e incluido v3.95
+(56/859/4.513). **Pendiente: muestra real exportada .ultra** — el
+framing de exportación viene del código de la app y está cubierto por
+round-trip sintético, sin muestra real todavía. Sin desplegar.
 
 [Pruebas](TESTING.md), [manifest](manifest.json) y
 [handoff con hashes, origen y límites](../../../../docs/cloud/ULTRA_TUNNEL_HANDOFF_2026_11_01.md).

@@ -1,0 +1,22 @@
+{
+  "package": "co.strongteam.ultra",
+  "versionName": "1.0.8.8",
+  "versionCode": 59,
+  "catalogVersion": 116,
+  "validatedOn": "2026-12-16",
+  "catalog": {
+    "providerId": "ultra-tunnel",
+    "remoteUrl": "https://strongteam.co/api/ultrasystem/ultrav3.txt",
+    "remoteAuth": "none",
+    "embedded": {"version": "3.95", "servers": 56, "networks": 859, "fieldsDecrypted": 4513, "failures": 0},
+    "remoteLive": {"version": "5.53", "servers": 42, "networks": 900, "fieldsDecrypted": 4882, "failures": 0}
+  },
+  "files": {
+    "extensions": ["ultra", "ut", "ultratunnel"],
+    "entrypoint": "decoders/Python/apps/Ultra_Tunnel/file_decoder.py",
+    "realSampleVerified": false,
+    "pending": "real exported .ultra sample"
+  },
+  "crypto": "Argon2id(t=3,m=8192KiB,p=1,len=32)+AES-256-GCM, blob base64(salt16||nonce12||ct+tag), AAD=salt; exported/remote framing adds one marker letter at index 3",
+  "deployment": "pending (not deployed in CAT 116)"
+}

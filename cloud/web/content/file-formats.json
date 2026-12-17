@@ -48,7 +48,7 @@
     },
     {
       "suffix": "ultratunnel",
-      "name": "ULTRA TUNNEL",
+      "name": "Ultra Tunnel 1.0.8.8",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,
@@ -645,7 +645,7 @@
     },
     {
       "suffix": "ultra",
-      "name": "ULTRA TUNNEL",
+      "name": "Ultra Tunnel 1.0.8.8",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,
@@ -2578,7 +2578,7 @@
     },
     {
       "suffix": "ut",
-      "name": "ULTRA TUNNEL",
+      "name": "Ultra Tunnel 1.0.8.8",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,

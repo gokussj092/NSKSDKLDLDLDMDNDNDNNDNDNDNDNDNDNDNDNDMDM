@@ -306,6 +306,19 @@ _C8_FILE_ENGINES = {
     # route below (stdin, exit 3 PASSWORD_REQUIRED/AUTH_FAILED).
     "labx": ("decoders/Python/apps/RequestLab_X/labx_decoder.py", "RequestLab X 14.84"),
     "hexray": ("decoders/Python/apps/HeXRay/hexray_decoder.py", "HeXRay 1.0.0"),
+    # CAT 116 (2026-12-16): Ultra Tunnel 1.0.8.8 complete. The live
+    # catalog card/provider already existed (remote v5.53, 42 servers,
+    # 900 networks, 4,882 fields, 0 sealed; embedded v3.95, 56/859,
+    # 4,513 fields). These overrides replace the frozen C0 ultra.py
+    # route (which opened only 11 inner fields and added _vpn_type)
+    # with the app-dir decoder: exported framing (remote password +
+    # marker letter at index 3), internal framing and plain JSON are
+    # accepted, and EVERY inner field blob is decrypted, none removed.
+    # No real exported .ultra sample yet: synthetic round-trip only.
+    # The C0 route stays as fallback (see _C8_GENERIC_FALLBACK).
+    "ultra": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
+    "ut": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
+    "ultratunnel": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -333,7 +346,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui"})
+_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:

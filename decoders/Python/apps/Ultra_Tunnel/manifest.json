@@ -5,7 +5,7 @@
   "versionCode": 59,
   "abi": "arm64-v8a",
   "entrypoint": "server_catalog_decoder.py",
-  "validatedOn": "2026-11-01",
+  "validatedOn": "2026-12-16",
   "branch": "fix/http-jireh-current-method",
   "analyzedBaseCommit": "6d9dc8c89e2f8248ea75776658947d86671ba0c4",
   "deploymentValidated": false,
@@ -82,14 +82,45 @@
     "cards": 58,
     "fileFormats": 255
   },
-  "fileDecoderChanges": false,
+  "fileDecoderChanges": true,
   "preservedPrivateReferences": [
     "Ultra-Tunnel-v1.0.8.8-build59-arm64.xapk",
     "Ultra-Tunnel-remote-5.18.enc"
   ],
   "pending": [
-    "VPS rollout and native Node download",
-    "Physical Android catalog flow",
-    "Current-build real profile export validation"
-  ]
+    "Real exported .ultra sample validation",
+    "VPS rollout (not deployed in CAT 116)",
+    "Physical Android catalog flow"
+  ],
+  "fileDecoder": {
+    "entrypoint": "file_decoder.py",
+    "extensions": [
+      "ultra",
+      "ut",
+      "ultratunnel"
+    ],
+    "method": ".ultra/.ut/.ultratunnel: Argon2id(t=3,m=8192KiB,p=1)+AES-256-GCM, blob base64(salt16||nonce12||ct+tag), AAD=salt. Exported framing uses the remote password with one random marker letter at index 3; internal framing uses the embedded password; plain JSON also accepted. Every inner per-field blob is decrypted (known contexts fail-closed, any other authenticating blob also opened), no field removed.",
+    "realFileSampleVerified": false,
+    "notes": "PENDING real exported .ultra sample (none available 2026-12-16): export framing implemented from app code, synthetic round-trip verified (plain/internal/exported/tamper). Same two-layer scheme verified complete on embedded catalog v3.95 (56 servers, 859 networks, 4,513 fields, 0 failures) and live remote v5.53 (42 servers, 900 networks, 4,882 fields, 0 failures). C0 ultra.py route kept as engine fallback.",
+    "validatedOn": "2026-12-16"
+  },
+  "realValidation20261216": {
+    "embedded": {
+      "version": "3.95",
+      "servers": 56,
+      "networks": 859,
+      "fieldsDecrypted": 4513,
+      "failures": 0
+    },
+    "remoteLive": {
+      "version": "5.53",
+      "servers": 42,
+      "networks": 900,
+      "fieldsDecrypted": 4882,
+      "failures": 0,
+      "codecOutputEqualToIndependentDecryptor": true
+    },
+    "catalogVersion": 116,
+    "fileFormats": 317
+  }
 }
