@@ -19,6 +19,7 @@ export const MNR_ALLOWED_HOST = "firebasestorage.googleapis.com";
 export const HEXCUSTOM_ALLOWED_HOST = "firestore.googleapis.com";
 export const TUNNELTWEAK_ALLOWED_HOST = "tunneltweak.com";
 export const VEX_ALLOWED_HOST = "www.juanscript.codes";
+export const ONESSH_ALLOWED_HOST = "cloud.onessh.net";
 const VEX_CLOUD_PATH = "/api/transport/load";
 const VEX_ACCESS_PASSWORD = "rdxiNA3WXwfRAjdm@092898yue"; // fixed app secret (vex_tunnel.py)
 const TUNNELTWEAK_CLOUD_PATH = "/api/cloudconfig/";
@@ -311,7 +312,60 @@ export async function importVexReference(reference,options={}) {
   return bytes;
 }
 
+/** OneSSH cloud: explicit references only. A bare 6-32 char code is
+ * ambiguous with HTTP Injector Cloud keys and is NEVER detected here;
+ * the accepted discriminators are the vendor URL
+ * https://cloud.onessh.net/c/<code>, the app form
+ * onessh-cloud://cloud.onessh.net/<code> and the shortened explicit
+ * forms onessh://cloud/<code> / onessh-cloud://<code>. The fetch needs
+ * the export HWID (?d=) and may burn a one-import link, so callers must
+ * collect the HWID first and cache the returned lock for password
+ * retries instead of fetching twice. */
+export function parseOneSshReference(value) {
+  if(typeof value!=="string" || value.length>128)fail("INVALID_REFERENCE");
+  const match=/^(?:https:\/\/cloud\.onessh\.net\/c\/|onessh-cloud:\/\/cloud\.onessh\.net\/|onessh:\/\/cloud\/|onessh-cloud:\/\/)([A-Za-z0-9]{6,32})\/?$/i.exec(value.trim());
+  if(!match)fail("INVALID_REFERENCE");
+  return match[1];
+}
+export function isOneSshReference(value) {
+  try{parseOneSshReference(value);return true;}catch{return false;}
+}
+export function oneSshReferenceUrl(value,hwid) {
+  if(typeof hwid!=="string" || !/^[A-Za-z0-9-]{4,128}$/.test(hwid))
+    fail("INVALID_REFERENCE");
+  return "https://"+ONESSH_ALLOWED_HOST+"/cfg/"+parseOneSshReference(value)+
+    "?d="+encodeURIComponent(hwid);
+}
+export async function importOneSshReference(reference,hwid,options={}) {
+  const url=oneSshReferenceUrl(reference,hwid);
+  const bytes=await (options.download||downloadApproved)({
+    url,kind:"onessh",method:"GET",maxBytes:MAX_REMOTE_BYTES,
+    headers:{"Accept":"application/json","User-Agent":"OneSSH/3.0 (Android)"},
+  },options);
+  if(!Buffer.isBuffer(bytes) || !bytes.length || bytes.length>MAX_REMOTE_BYTES)
+    fail("REMOTE_RESPONSE_INVALID");
+  let obj;
+  try{obj=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));}
+  catch{fail("REMOTE_RESPONSE_INVALID");}
+  if(!obj || typeof obj!=="object" || Array.isArray(obj) || typeof obj.ok!=="boolean")
+    fail("REMOTE_RESPONSE_INVALID");
+  if(!obj.ok)fail("REMOTE_CONFIG_UNAVAILABLE");
+  if(typeof obj.lock!=="string" || !/^onessh-lock:\/\/[A-Za-z0-9_-]+$/.test(obj.lock))
+    fail("REMOTE_RESPONSE_INVALID");
+  // Hand the worker only the locked link text (.onessh carrier); the
+  // signed OSX1 envelope is verified/decoded there, never in Node.
+  return Buffer.from(obj.lock,"utf8");
+}
+
 export function approvedUrl(address, kind, env=process.env) {
+  if(kind==="onessh") {
+    // Exact fixed-host URL only: /cfg/<code> with exactly ?d=<hwid>.
+    const match=/^https:\/\/cloud\.onessh\.net\/cfg\/([A-Za-z0-9]{6,32})\?d=([A-Za-z0-9-]{4,128})$/.exec(address);
+    if(!match)fail("REMOTE_NETWORK_DENIED");
+    const result="https://"+ONESSH_ALLOWED_HOST+"/cfg/"+match[1]+"?d="+match[2];
+    if(result!==address)fail("REMOTE_NETWORK_DENIED");
+    return new URL(result);
+  }
   if(kind==="vex") {
     // Exact fixed-host URL only: /api/transport/load with exactly
     // ?code=<8 alnum>&access_password=<fixed app secret>.
@@ -391,7 +445,7 @@ export function publicIpv4(address) {
 export async function pinnedAddresses(host, resolver = dns.lookup) {
   // The only legal hosts come from approvedUrl; never accept raw user host.
   if (![EHI_ALLOWED_HOST, NUR_ALLOWED_HOST, MNR_ALLOWED_HOST, HEXCUSTOM_ALLOWED_HOST,
-    TUNNELTWEAK_ALLOWED_HOST, VEX_ALLOWED_HOST, HC_HOST, HC_SHORT_HOST].includes(host)) fail("REMOTE_NETWORK_DENIED");
+    TUNNELTWEAK_ALLOWED_HOST, VEX_ALLOWED_HOST, ONESSH_ALLOWED_HOST, HC_HOST, HC_SHORT_HOST].includes(host)) fail("REMOTE_NETWORK_DENIED");
   let answers;
   try { answers = await resolver(host, {all:true, family:4, verbatim:true}); }
   catch { fail("REMOTE_NETWORK_DENIED"); }
@@ -411,7 +465,7 @@ export async function downloadApproved({url,kind,method="GET",body,headers={},ma
   const initial=approvedUrl(url,kind,env);
   const upperLimit=kind==="nur" ? MAX_NUR_BYTES : MAX_REMOTE_BYTES;
   if (!Number.isSafeInteger(maxBytes) || maxBytes<1 || maxBytes>upperLimit ||
-      (!["GET","POST"].includes(method) || ["hc","hexcustom","tunneltweak","vex"].includes(kind) && (method!=="GET" || body!==undefined)))
+      (!["GET","POST"].includes(method) || ["hc","hexcustom","tunneltweak","vex","onessh"].includes(kind) && (method!=="GET" || body!==undefined)))
     fail("REMOTE_NETWORK_DENIED");
 
   const timeout=kind==="nur" ? NUR_TIMEOUT_MS : CONNECT_TIMEOUT_MS;
@@ -502,7 +556,7 @@ export async function downloadApproved({url,kind,method="GET",body,headers={},ma
             }
             if(kind==="hexcustom" && status===403)
               return reject("REMOTE_FORBIDDEN");
-            if(["ehi","mnr","hc","hexcustom","tunneltweak","vex"].includes(kind) && [404,410].includes(status))
+            if(["ehi","mnr","hc","hexcustom","tunneltweak","vex","onessh"].includes(kind) && [404,410].includes(status))
               return reject("REMOTE_CONFIG_UNAVAILABLE");
             return reject("REMOTE_PROVIDER_UNAVAILABLE","HTTP_"+String(status));
           }

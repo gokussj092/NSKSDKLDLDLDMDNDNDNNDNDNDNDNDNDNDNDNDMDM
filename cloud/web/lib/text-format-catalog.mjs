@@ -40,6 +40,9 @@ export function publicTextFormats(){
 
 /** Additive capability: old APKs ignore this array and retain textFormats. */
 export function publicOnlineReferenceFormats(){
- return ["https://cloudvpn.mrfrankofc.com/","https://link.playsmarty.uk/"].map(prefix=>
-  ({prefix,name:"HTTP Custom Cloud",suffix:"hc",kind:"cloud"}));
+ return [
+  ...["https://cloudvpn.mrfrankofc.com/","https://link.playsmarty.uk/"].map(prefix=>
+    ({prefix,name:"HTTP Custom Cloud",suffix:"hc",kind:"cloud"})),
+  {prefix:"https://cloud.onessh.net/c/",name:"OneSSH Cloud",suffix:"onessh",kind:"cloud"},
+ ];
 }

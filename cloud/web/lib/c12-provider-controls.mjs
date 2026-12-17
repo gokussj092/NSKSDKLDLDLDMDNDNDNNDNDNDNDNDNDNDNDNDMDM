@@ -13,7 +13,7 @@ import {SUPPLIED_CATALOG_ITEMS} from "./supplied-integrations.mjs";
 import {PENDING_CATALOGS,catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 
 const ROOT="/app/provider-control";
-const BROKER_IDS=new Set(["ehi-cloud","hc-cloud","hexcustom-cloud","vex-cloud","nur-tunnel",...providerIds()]);
+const BROKER_IDS=new Set(["ehi-cloud","hc-cloud","hexcustom-cloud","vex-cloud","onessh-cloud","nur-tunnel",...providerIds()]);
 const IDS=Object.freeze([...new Set([...BROKER_IDS,...SERVER_VPN_METHODS.map(x=>x.id)])]);
 export const PUBLIC_PROVIDER_IDS=IDS;
 const LABELS=Object.freeze({
@@ -74,6 +74,7 @@ const LABELS=Object.freeze({
   "hc-cloud":"HTTP Custom Cloud",
   "hexcustom-cloud":"Hex Custom Cloud",
   "vex-cloud":"Vex Tunnel Cloud",
+  "onessh-cloud":"OneSSH Cloud",
   "nur-tunnel":"Servidores VPN",
   "http-wakko":"HTTP Wakko",
   "http-socketclay":"HTTP SocketClay",
@@ -192,6 +193,7 @@ export function providerPrerequisite(id,env=process.env){
   if(id==="hc-cloud")return env.CLOUD_HTTP_CUSTOM_IMPORT_ENABLED!=="false";
   if(id==="hexcustom-cloud")return hexCustomConfigured(env);
   if(id==="vex-cloud")return env.CLOUD_SERVER_VPN_ENABLED==="true";
+  if(id==="onessh-cloud")return env.CLOUD_ONESSH_IMPORT_ENABLED!=="false";
   if(id==="ehi-cloud")return ehiConfigured(env);
   if(id==="nur-tunnel")return nurConfigured(env);
   return providerEnabled(id,env);

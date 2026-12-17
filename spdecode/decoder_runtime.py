@@ -1,8 +1,12 @@
 """Local adapter for the same file and text dispatcher used by SP-DECODE Cloud."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
+import time
+import urllib.request
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -46,6 +50,51 @@ class DecodeResult:
     partial: bool = False
 
 
+# OneSSH cloud: explicit references only; a bare code is ambiguous with
+# HTTP Injector Cloud and is never claimed. The HWID is required before
+# any fetch (a wrong-HWID fetch could burn a one-import link) and the
+# fetched lock is cached briefly so a password retry does not refetch.
+_ONESSH_CLOUD_RE = re.compile(
+    r"^(?:https://cloud\.onessh\.net/c/|onessh-cloud://cloud\.onessh\.net/"
+    r"|onessh://cloud/|onessh-cloud://)([A-Za-z0-9]{6,32})/?$", re.I)
+_onessh_lock_cache: dict[str, tuple[float, bytes]] = {}
+
+
+def _onessh_cloud_payload(payload: bytes, credentials) -> bytes:
+    try:
+        text = payload.decode("utf-8").strip()
+    except UnicodeDecodeError:
+        return payload
+    match = _ONESSH_CLOUD_RE.match(text)
+    if not match:
+        return payload
+    hwid = (credentials or {}).get("hwid")
+    if not isinstance(hwid, str) or not re.fullmatch(r"[A-Za-z0-9-]{4,128}", hwid or ""):
+        raise engine.DecodeFailure("HWID_REQUIRED")
+    key = hashlib.sha256((match.group(1) + "\0" + hwid).encode()).hexdigest()
+    hit = _onessh_lock_cache.get(key)
+    if hit and hit[0] > time.monotonic():
+        return hit[1]
+    url = f"https://cloud.onessh.net/cfg/{match.group(1)}?d={hwid}"
+    try:
+        with urllib.request.urlopen(url, timeout=20) as response:
+            raw = response.read(8 * 1024 * 1024 + 1)
+    except OSError as error:
+        raise engine.DecodeFailure("DECODE_FAILED") from error
+    try:
+        obj = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as error:
+        raise engine.DecodeFailure("DECODE_FAILED") from error
+    lock = obj.get("lock") if isinstance(obj, dict) and obj.get("ok") is True else None
+    if not isinstance(lock, str) or not re.fullmatch(r"onessh-lock://[A-Za-z0-9_-]+", lock):
+        raise engine.DecodeFailure("DECODE_FAILED")
+    data = lock.encode("utf-8")
+    if len(_onessh_lock_cache) >= 64:
+        _onessh_lock_cache.pop(next(iter(_onessh_lock_cache)))
+    _onessh_lock_cache[key] = (time.monotonic() + 600, data)
+    return data
+
+
 def decode(
     payload: bytes,
     *,
@@ -60,8 +109,11 @@ def decode(
     if suffix is not None and suffix not in FILE_FORMATS:
         raise engine.DecodeFailure("UNSUPPORTED_FORMAT")
 
+    if suffix is None:
+        payload = _onessh_cloud_payload(payload, credentials)
     timeout = min(timeout_seconds, engine.TIMEOUT_SECONDS)
-    encoded_credentials = json.dumps(credentials or {}).encode("utf-8")
+    worker_credentials = {k: v for k, v in (credentials or {}).items() if k == "password"}
+    encoded_credentials = json.dumps(worker_credentials).encode("utf-8")
     if len(encoded_credentials) > 8192:
         raise engine.DecodeFailure("INVALID_CREDENTIALS")
     with TemporaryDirectory(prefix="spdecode-telegram-") as directory:

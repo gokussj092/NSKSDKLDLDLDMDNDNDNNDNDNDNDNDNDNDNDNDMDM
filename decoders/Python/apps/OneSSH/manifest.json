@@ -3,7 +3,7 @@
     "entrypoint": null,
     "liveVerified": false,
     "method": "No live catalog: the app has no server list and does not download one; profiles are created/imported by the user. No broker entry, no catalog card.",
-    "notes": "VERIFIED_SYNTHETIC 2026-12-17: decoder tested with synthetic vectors replicating the app export (locked without/with exporter password, wrong password rejected, open link), 22/22 cfg fields. No real .onessh sample yet. Cloud codes are not fetched (may be one-import-only).",
+    "notes": "VERIFIED_REAL 2026-12-17: 5 real .onessh files (4 locked, 1 unlocked) and 1 real signed cloud link decoded complete, 22/22 cfg fields, no sealed fields. Cloud links accepted only in explicit forms (https://cloud.onessh.net/c/<code>, onessh-cloud://cloud.onessh.net/<code>, shortened onessh://cloud/<code>); bare codes never claimed (ambiguous with HTTP Injector Cloud). HWID collected before fetch; fetched lock cached 10 min for password retries.",
     "status": "no_live_catalog",
     "url": null,
     "validatedOn": "2026-12-17"
@@ -18,7 +18,7 @@
     ],
     "method": ".onessh text file holding onessh:// / onex:// (base64url JSON profile, clear) or onessh-lock:// (OSX1 AES-256-GCM, HKDF-HMAC-SHA256 over the APK-embedded master32, optional exporter password via PBKDF2-HMAC-SHA256 100k; cloud exports ECDSA P-256 signed). Complete {v, mode, cfg, lock, made} returned, nothing removed.",
     "notes": "Text schemes onessh://, onex:// and onessh-lock:// are registered in text_bridge.py. Exporter password via stdin, exit 3 PASSWORD_REQUIRED/AUTH_FAILED.",
-    "realFileSampleVerified": false,
+    "realFileSampleVerified": true,
     "supported": true
   },
   "icon": {
@@ -27,11 +27,14 @@
   "id": "onessh",
   "name": "OneSSH",
   "package": "net.onessh.app",
-  "realSampleVerified": false,
+  "realSampleVerified": true,
   "textPrefixes": [
     "onessh://",
     "onex://",
-    "onessh-lock://"
+    "onessh-lock://",
+    "onessh://cloud/",
+    "onessh-cloud://",
+    "https://cloud.onessh.net/c/"
   ],
   "versionCode": 3,
   "versionName": "3.0"

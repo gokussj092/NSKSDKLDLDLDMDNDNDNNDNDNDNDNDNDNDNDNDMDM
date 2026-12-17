@@ -6,7 +6,7 @@ import { store, reserveSlot, releaseSlot } from "./c3-store.mjs";
 import { createChallenge, issueSession, issueQaSession, requireSession } from "./c3-session.mjs";
 import { jsonReply, unavailable } from "./responses.mjs";
 import { legacyCredentialError } from "./decoder-client-compat.mjs";
-import { ehiConfigured, nurConfigured, importMnrReference, importHttpCustomReference, isHttpCustomReference, isHttpCustomLegacyReference, parseHttpCustomLegacyReference, isExternalImportError, isVexReference, importVexReference } from "./c35-provider.mjs";
+import { ehiConfigured, nurConfigured, importMnrReference, importHttpCustomReference, isHttpCustomReference, isHttpCustomLegacyReference, parseHttpCustomLegacyReference, isExternalImportError, isVexReference, importVexReference, isOneSshReference, importOneSshReference, parseOneSshReference } from "./c35-provider.mjs";
 import {providerAllowed} from "./c12-provider-controls.mjs";
 import { maintenanceEnabled, serviceMaintenanceEnabled, recordWorkerResult } from "./c6-ops-store.mjs";
 import {admissionPolicy} from "./c11-play-admission.mjs";
@@ -142,7 +142,7 @@ function validatePayload(kind,payload) {
     if(payload.credentials!==undefined){
       const pass=payload.credentials?.password;
       const value=payload.text.trim();
-      const hc=isHttpCustomReference(value);
+      const hc=isHttpCustomReference(value) || isOneSshReference(value);
       if(hc){
         if(!isRecord(payload.credentials) || Object.keys(payload.credentials).some(key=>!["password","hwid"].includes(key)) ||
             Object.entries(payload.credentials).some(([key,val])=>typeof val!=="string" || !val.length ||
@@ -635,6 +635,19 @@ export function rtEnvelopeVersion(encoded){
  if(marker.startsWith("{"))return "JSON";
  return null;
 }
+// OneSSH cloud links may burn on first import: cache the fetched lock
+// briefly (keyed by code+HWID hash, never the raw values) so a password
+// retry decodes the same envelope instead of fetching a second time.
+const oneSshLockCache=new Map();
+async function importOneSshCached(text,hwid,options){
+  const key=createHash("sha256").update(parseOneSshReference(text)+"\0"+hwid).digest("hex");
+  const hit=oneSshLockCache.get(key);
+  if(hit && hit.expires>Date.now())return hit.data;
+  const data=await importOneSshReference(text,hwid,options.vendor || {});
+  if(oneSshLockCache.size>=64)oneSshLockCache.delete(oneSshLockCache.keys().next().value);
+  oneSshLockCache.set(key,{data,expires:Date.now()+10*60*1000});
+  return data;
+}
 export async function decodeRequest(request,kind,options={}) {
   if(!enabled())return notEnabled();
   const cfg=settings();
@@ -710,6 +723,19 @@ export async function decodeRequest(request,kind,options={}) {
       const data=await importVexReference(payload.text,options.vendor || {});
       telemetry={kind:"file",format:"vextunnel",bytes:data.length};
       outcome=await fetchWorker("file",{format:"vextunnel",dataBase64:data.toString("base64")},cfg,options);
+    }else if(kind==="text" && isOneSshReference(payload.text)){
+      if(!await providerAllowed("onessh-cloud"))return failure("REMOTE_NOT_CONFIGURED",503);
+      // Explicit OneSSH cloud reference only (vendor URL, app form or
+      // onessh://cloud/<code> shortened form); a bare code is never
+      // claimed here because it is ambiguous with HTTP Injector Cloud.
+      // The HWID is collected BEFORE any fetch: fetching with a wrong
+      // HWID could burn a one-import link.
+      const hwid=payload.credentials?.hwid;
+      if(typeof hwid!=="string" || !hwid)return failure("HWID_REQUIRED",422);
+      const data=await importOneSshCached(payload.text,hwid,options);
+      telemetry={kind:"file",format:"onessh",bytes:data.length};
+      outcome=await fetchWorker("file",{format:"onessh",dataBase64:data.toString("base64"),
+        ...(payload.credentials?.password?{credentials:{password:payload.credentials.password}}:{})},cfg,options);
     }else if(kind==="text" && payload.text.trim().startsWith("mnrtunneludp://")){
       if(process.env.CLOUD_SERVER_VPN_ENABLED!=="true" || !await providerAllowed("mnr-tunnel-plus"))
         return failure("REMOTE_NOT_CONFIGURED",503);

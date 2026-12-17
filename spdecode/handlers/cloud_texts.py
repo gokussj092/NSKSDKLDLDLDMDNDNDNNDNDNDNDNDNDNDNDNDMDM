@@ -1,6 +1,8 @@
 """Telegram entry point for locally processed text formats shared with Cloud."""
 from __future__ import annotations
 
+import re
+
 from telebot.handler_backends import ContinueHandling
 
 from spdecode.access import require_authorized
@@ -22,9 +24,21 @@ _LEGACY_PREFIXES = {
 }
 
 
+_ONESSH_CLOUD_RE = re.compile(
+    r"^(?:https://cloud\.onessh\.net/c/|onessh-cloud://cloud\.onessh\.net/"
+    r"|onessh://cloud/|onessh-cloud://)[A-Za-z0-9]{6,32}/?$", re.I)
+
+
 def _match(message) -> str | None:
     text = getattr(message, "text", None)
-    return text_prefix(text) if isinstance(text, str) else None
+    if not isinstance(text, str):
+        return None
+    # Explicit OneSSH cloud references (incl. the shortened
+    # onessh://cloud/<code> form); a bare code is never claimed here
+    # because it is ambiguous with HTTP Injector Cloud.
+    if _ONESSH_CLOUD_RE.match(text.strip()):
+        return "onessh://cloud/"
+    return text_prefix(text)
 
 
 @bot.message_handler(func=lambda message: _match(message) is not None)
@@ -33,7 +47,7 @@ def decode_cloud_text(message):
     prefix = _match(message)
     if prefix is None:
         return ContinueHandling()
-    label = public_format_name(TEXT_FORMATS[prefix]) or prefix
+    label = public_format_name(TEXT_FORMATS.get(prefix, "OneSSH Cloud")) or prefix
     if not decode_and_reply(
         message,
         message.text.strip().encode("utf-8"),
