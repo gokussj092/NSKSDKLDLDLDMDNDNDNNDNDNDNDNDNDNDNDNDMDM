@@ -287,6 +287,26 @@ def resolve_local_bot_api_path(
     return resolved
 
 
+
+def download_telegram_file(bot, file_id: str,
+                           host_dir: Path | str | None = None) -> bytes:
+    """Download a Telegram file by file_id, local Bot API aware.
+
+    With the local Bot API server (--local) getFile returns an absolute
+    container path and bot.download_file() builds a /file/bot<token>/<path>
+    URL from it, which the local server rejects. Map the path to the host
+    bind mount and read the bytes directly, as the APK download flow does.
+    Cloud Bot API file paths are relative and keep using download_file().
+    Never log the resolved path: it contains the bot token.
+    """
+    file_info = bot.get_file(file_id)
+    file_path = file_info.file_path
+    local_path = resolve_local_bot_api_path(file_path, host_dir=host_dir)
+    if local_path is not None:
+        return local_path.read_bytes()
+    return bot.download_file(file_path)
+
+
 def download_url(base_url: str, token: str) -> str:
     if not is_valid_token(token):
         raise ApkDownloadError("INVALID_TOKEN")

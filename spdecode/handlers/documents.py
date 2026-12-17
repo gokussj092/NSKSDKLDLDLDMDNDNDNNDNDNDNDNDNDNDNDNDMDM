@@ -4,6 +4,7 @@ import logging
 
 from cloud.workers.python.engine import MAX_INPUT_BYTES
 from spdecode.access import require_authorized
+from spdecode.apk_download import download_telegram_file
 from spdecode.decoder_runtime import file_suffix
 from spdecode.format_names import file_application_name
 from spdecode.handlers.decoder_credentials import decode_and_reply
@@ -31,8 +32,9 @@ def process_received_file(message):
         return
 
     try:
-        file_info = bot.get_file(document.file_id)
-        payload = bot.download_file(file_info.file_path)
+        payload = download_telegram_file(
+            bot, document.file_id,
+            host_dir=getattr(settings, "telegram_bot_api_dir", None))
     except Exception as error:
         logger.warning("Could not download the Telegram document (%s)", type(error).__name__)
         return

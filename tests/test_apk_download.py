@@ -23,6 +23,7 @@ from spdecode.apk_download import (
     download_url,
     read_entry,
     regenerate,
+    download_telegram_file,
     resolve_local_bot_api_path,
     store_apk,
     store_apk_file,
@@ -283,6 +284,31 @@ class LocalBotApiPathTests(unittest.TestCase):
             with self.assertRaises(ApkDownloadError) as ctx:
                 store_apk_file(Path(tmp), Path(tmp) / "missing.apk", "a.apk")
             self.assertEqual(ctx.exception.code, "SOURCE_NOT_FOUND")
+
+
+
+class DownloadTelegramFileTests(unittest.TestCase):
+    def test_local_container_path_reads_host_mount(self):
+        with TemporaryDirectory() as tmp:
+            host = Path(tmp)
+            target = host / "tok" / "photos" / "file_1.jpg"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"IMG")
+            bot = Mock()
+            bot.get_file.return_value = SimpleNamespace(
+                file_path="/var/lib/telegram-bot-api/tok/photos/file_1.jpg")
+            bot.download_file.side_effect = AssertionError(
+                "local paths must not go through download_file")
+            self.assertEqual(
+                download_telegram_file(bot, "fid", host_dir=host), b"IMG")
+
+    def test_cloud_relative_path_uses_download_file(self):
+        bot = Mock()
+        bot.get_file.return_value = SimpleNamespace(
+            file_path="photos/file_2.jpg")
+        bot.download_file.return_value = b"CLOUD"
+        self.assertEqual(download_telegram_file(bot, "fid"), b"CLOUD")
+        bot.download_file.assert_called_once_with("photos/file_2.jpg")
 
 
 if __name__ == "__main__":

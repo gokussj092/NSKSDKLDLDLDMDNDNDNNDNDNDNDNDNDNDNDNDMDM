@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 from PIL import Image, ImageOps
 
 from spdecode.access import require_authorized
+from spdecode.apk_download import download_telegram_file
 from spdecode.runtime import bot, settings
 from spdecode.utils import APP_PROMO_HTML, clean_filename, thread_options
 
@@ -299,8 +300,9 @@ def handle_fileicon_text(message) -> None:
 def _download(file_id: str) -> bytes | None:
     """Download a Telegram file by file_id; None when it cannot be fetched."""
     try:
-        file_info = bot.get_file(file_id)
-        return bot.download_file(file_info.file_path)
+        return download_telegram_file(
+            bot, file_id,
+            host_dir=getattr(settings, "telegram_bot_api_dir", None))
     except Exception:
         logger.warning("Could not download a Telegram file", exc_info=True)
         return None
