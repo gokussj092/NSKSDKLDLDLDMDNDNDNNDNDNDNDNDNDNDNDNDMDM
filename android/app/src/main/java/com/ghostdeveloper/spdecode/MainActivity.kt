@@ -176,7 +176,7 @@ class MainActivity : ComponentActivity() {
     private var messageIsCredentialNotice by mutableStateOf(false)
     private var usageOptIn by mutableStateOf(false)
     private var catalogUpdatesEnabled by mutableStateOf(false)
-    private var catalogDownloadChunks by mutableStateOf(false)
+    private var catalogDownloadChunks by mutableStateOf(true)
     private var catalogWatchJob:Job?=null
     private var entryProbeJob:Job?=null
     private var lastCatalogEntryProbeElapsed=0L
@@ -773,7 +773,7 @@ class MainActivity : ComponentActivity() {
             settings.getLong("last_seen_whats_new_version",0L)<runningVersionCode
         showCloudLegal=BuildConfig.SPDECODE_CLOUD_ENABLED && !CloudLegalConsent.accepted(this)
         if (!showCloudLegal) requestNoticePermissionAfterConsent()
-        catalogDownloadChunks=getSharedPreferences("spdecode-catalog-sync",MODE_PRIVATE).getBoolean("download-by-chunks",false)
+        catalogDownloadChunks=getSharedPreferences("spdecode-catalog-sync",MODE_PRIVATE).getBoolean("download-by-chunks",true)
         catalogUpdatesEnabled=CloudCatalogUpdates.enabled(this)
         if(BuildConfig.SPDECODE_CLOUD_ENABLED) {
             WorkManager.getInstance(this).getWorkInfosForUniqueWorkLiveData(

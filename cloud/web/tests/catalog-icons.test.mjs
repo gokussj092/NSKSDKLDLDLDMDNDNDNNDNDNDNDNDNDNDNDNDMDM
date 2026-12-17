@@ -28,6 +28,20 @@ test("valid originals retain exact hashes; replaced input invalidates conversion
  writeFileSync(join(dir,"vendor.png"),await raster().negate().webp({lossless:true}).toBuffer());
  assert.notEqual(readCatalogIcon(dir,"vendor.png").sha256,createHash("sha256").update(original).digest("hex"));
 });
+test("large vendor icons are normalized to small palette PNGs",async t=>{
+ const dir=temporary(t);
+ const big=await sharp({create:{width:1024,height:1024,channels:4,
+   background:{r:200,g:30,b:30,alpha:1}}}).png().toBuffer();
+ writeFileSync(join(dir,"big.png"),big);
+ const result=readCatalogIcon(dir,"big.png");
+ assert(isPng(result.bytes));
+ const meta=await sharp(result.bytes).metadata();
+ assert(meta.width<=192&&meta.height<=192);
+ assert(result.bytes.length<=128*1024);
+ // Idempotent: the normalized bytes are served unchanged next time.
+ writeFileSync(join(dir,"big.png"),result.bytes);
+ assert.deepEqual(readCatalogIcon(dir,"big.png").bytes,result.bytes);
+});
 test("invalid images, vectors, oversize input and untrusted paths fail safely",async t=>{
  const dir=temporary(t);writeFileSync(join(dir,"bad.webp"),"<html>Site Unavailable</html>");
  assert.throws(()=>readCatalogIcon(dir,"bad.png"));assert.throws(()=>readCatalogIcon(dir,"../secret.png"));

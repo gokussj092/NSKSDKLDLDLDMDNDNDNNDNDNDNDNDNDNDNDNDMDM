@@ -161,7 +161,7 @@ internal class CatalogTransferWorker(
         if (automatic && version <= previous) return Result.success()
         if (automatic) CloudCatalogUpdates.recordAutomaticAttempt(app, version)
         resumable = background || app.getSharedPreferences("spdecode-catalog-sync", Context.MODE_PRIVATE)
-            .getBoolean("download-by-chunks", false)
+            .getBoolean("download-by-chunks", true)
         if (Build.VERSION.SDK_INT >= 26) {
             notifications.createNotificationChannel(NotificationChannel(
                 CHANNEL, textContext.getString(R.string.catalog_background_channel), NotificationManager.IMPORTANCE_LOW))

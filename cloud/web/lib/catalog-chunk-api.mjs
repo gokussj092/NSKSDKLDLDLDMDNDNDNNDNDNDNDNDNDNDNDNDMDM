@@ -32,7 +32,7 @@ export async function catalogChunkRequest(kind,request,{env=process.env,storePro
   const text=await request.text();if(Buffer.byteLength(text)>2048)return reply({error:{code:"INVALID_REQUEST"}},400);
   const input=JSON.parse(text);if(!input||typeof input!=="object"||Array.isArray(input))throw Error("schema");
   const redis=await storeProvider(),owner=hash(Buffer.from(claims.jti+":"+claims.key));
-  if(!await throttle(redis,"spc2:catalog-chunks-rate:"+owner,120,60))return Response.json({error:{code:"RATE_LIMITED",retryAfterMillis:60_000}},{status:429,headers:{"Cache-Control":"no-store","Retry-After":"60"}});
+  if(!await throttle(redis,"spc2:catalog-chunks-rate:"+owner,600,60))return Response.json({error:{code:"RATE_LIMITED",retryAfterMillis:60_000}},{status:429,headers:{"Cache-Control":"no-store","Retry-After":"60"}});
   if(kind==="manifest"){
    if(Object.keys(input).some(k=>!["knownVersion","snapshotId"].includes(k))||!Number.isSafeInteger(input.knownVersion)||input.knownVersion<0)throw Error("schema");
    let snapshot;

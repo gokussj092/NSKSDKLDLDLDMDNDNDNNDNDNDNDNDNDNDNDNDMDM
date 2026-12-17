@@ -52,9 +52,9 @@ internal class CatalogSnapshotDownload(private val client:CloudDecodeClient,priv
         vault.write("chunk-journal",JSONObject().put("snapshotId",id).put("validUntil",manifest.getLong("validUntil")).toString().toByteArray())
         var verified=0L;onTransfer?.invoke(0L,pendingBytes)
         var metadata:JSONObject?=null
-        // Each icon/object may require its own authenticated request. A full
-        // catalog can exceed the server\'s 120-chunks/minute limit if sent in
-        // a tight loop; pace only actual network misses, not cached fragments.
+        // Each icon/object may require its own authenticated request. Pace
+        // network misses to stay under the server chunk rate limit without
+        // making a full catalog take minutes of artificial delay.
         var lastNetworkChunkAt=0L
         for(plan in plans) {
             currentCoroutineContext().ensureActive()
@@ -70,7 +70,7 @@ internal class CatalogSnapshotDownload(private val client:CloudDecodeClient,priv
                         val request=JSONObject().put("snapshotId",id).put("manifestHash",id).put("objectHash",sha).put("chunkIndex",i)
                         val elapsed=android.os.SystemClock.elapsedRealtime()
                         if(lastNetworkChunkAt>0L) {
-                            val remaining=700L-(elapsed-lastNetworkChunkAt)
+                            val remaining=200L-(elapsed-lastNetworkChunkAt)
                             if(remaining>0L)kotlinx.coroutines.delay(remaining)
                         }
                         lastNetworkChunkAt=android.os.SystemClock.elapsedRealtime()

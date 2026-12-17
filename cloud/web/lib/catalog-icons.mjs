@@ -2,7 +2,7 @@ import {readFileSync,statSync} from "node:fs";
 import {join,parse} from "node:path";
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
-import {isPng,MAX_ICON_BYTES,MAX_PNG_BYTES} from "./catalog-icon-converter.mjs";
+import {isPng,MAX_ICON_BYTES,MAX_PNG_BYTES,MAX_ICON_DIMENSION,MAX_SERVED_ICON_BYTES} from "./catalog-icon-converter.mjs";
 
 const cache=new Map();
 // The web image includes scripts/ alongside package.json; avoid bundler asset URLs.
@@ -24,7 +24,11 @@ export function readCatalogIcon(directory,filename) {
   if(!bytes?.length||bytes.length>MAX_ICON_BYTES)throw Error("INVALID_ORIGINAL_ICON");
   const sourceHash=createHash("sha256").update(bytes).digest("hex");
   const cached=cache.get(sourceHash);if(cached)return cached;
-  const png=isPng(bytes)?bytes:execFileSync(process.execPath,[converter],{
+  // Only an already-normalized small PNG is served as-is; large originals
+  // go through the converter so the catalog never ships vendor-size icons.
+  const smallPng=isPng(bytes)&&bytes.length<=MAX_SERVED_ICON_BYTES&&
+    bytes.readUInt32BE(16)<=MAX_ICON_DIMENSION&&bytes.readUInt32BE(20)<=MAX_ICON_DIMENSION;
+  const png=smallPng?bytes:execFileSync(process.execPath,[converter],{
     input:bytes,timeout:10000,maxBuffer:MAX_PNG_BYTES,windowsHide:true,stdio:["pipe","pipe","pipe"],
   });
   if(!isPng(png))throw Error("INVALID_ORIGINAL_ICON");

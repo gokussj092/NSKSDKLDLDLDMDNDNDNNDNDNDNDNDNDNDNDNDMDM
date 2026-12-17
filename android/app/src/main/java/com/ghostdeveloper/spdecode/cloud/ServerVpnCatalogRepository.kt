@@ -265,13 +265,22 @@ internal class ServerVpnCatalogRepository(
             try {
                 // Manual refresh still uses the version contract; metadata changes must bump version.
                 val knownVersion=if(!completeCache || cachedFormats.isEmpty() || !recipientMetadata)0 else previousVersion
-                // One explicit preference for the entire transfer; no capability
-                // long-poll on the full-download path. Both routes stay protected.
-                val chunked=useChunks ?: downloadPreferences.getBoolean("download-by-chunks",false)
+                // Chunked resumable download is the default: the legacy
+                // single envelope carries every icon at once and stalls on
+                // slow networks. The stored preference only records an
+                // explicit user choice; legacy stays as fallback when the
+                // server has chunks disabled.
+                var chunked=useChunks ?: downloadPreferences.getBoolean("download-by-chunks",true)
+                var downloader=if(chunked)CatalogSnapshotDownload(client,vault) else null
+                val remote=try {
+                    downloader?.download(knownVersion,onTransfer)
+                        ?:client.serverVpnCatalog(knownVersion,onTransfer)
+                }catch(error:CloudDecodeClient.Failure) {
+                    if(!chunked || error.code!="CATALOG_CHUNKS_UNSUPPORTED")throw error
+                    chunked=false;downloader=null
+                    client.serverVpnCatalog(knownVersion,onTransfer)
+                }
                 lastTransferResumable=chunked
-                val downloader=if(chunked)CatalogSnapshotDownload(client,vault) else null
-                val remote=downloader?.download(knownVersion,onTransfer)
-                    ?:client.serverVpnCatalog(knownVersion,onTransfer)
                 currentCoroutineContext().ensureActive()
                 if(remote.optBoolean("unchanged",false)) {
                     if(available.isEmpty() || remote.optInt("catalogVersion")!=knownVersion)
