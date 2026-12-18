@@ -446,7 +446,7 @@ export async function transportRequest(request,options={}) {
     const response=await jsonTransportRequest(internal,{...options,hpkeWireBytes:wire});
     await recordSafeHpkeRejection(op,response);
     // TEMPORARY diagnostic (preflight failure, 2026-11-16): op + status only.
-    if(op>=25&&op<=30)console.error('[spdecode-diag] transport op='+op+' status='+response.status);
+    if((op>=25&&op<=30)||op===10||op===19||op===20)console.error('[spdecode-diag] transport op='+op+' status='+response.status);
     stage="reply";
     const responseBytes=await boundedReply(response);
     stage="seal";

@@ -40,7 +40,13 @@ export async function POST(request) {
         credentialFields:entry.credentialFields.filter(field=>field!=="recipientKey")}));
     const compatibleExports=policy?exportCatalog(request,policy):null;
     return replyFor({...result,...(compatibleExports?{compatibleExports}:{}),unchanged:false},input.catalogKey);
-  }catch{return reply({error:{code:"SERVICE_UNAVAILABLE"}},503);}
+  }catch(error){
+    // Sanitized operator diagnostic: server-owned error enum only, never
+    // request data, paths or exception text.
+    const reason=/^[A-Z][A-Z_]{2,60}$/.test(error?.message||"")?error.message:"OTHER";
+    console.error("[spdecode-catalog] legacy status=503 reason="+reason);
+    return reply({error:{code:"SERVICE_UNAVAILABLE"}},503);
+  }
 }
 
 function replyFor(body,key){return reply(key?sealCatalog(body,key,"catalog"):body);}

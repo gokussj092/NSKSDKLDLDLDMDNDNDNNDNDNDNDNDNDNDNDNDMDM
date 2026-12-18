@@ -219,7 +219,17 @@ export async function providerAllowed(id,env=process.env,{root=ROOT}={}){
   return providerEffective(id,await loadProviderState(root),env);
 }
 export async function providerOverview(env=process.env,{root=ROOT,syncCatalog=false}={}){
-  const state=syncCatalog?await synchronizeCatalogVersion(env,{root}):await loadProviderState(root);
+  // CAT 123: lock contention during version sync must not fail the catalog
+  // download for every client; serve the last persisted state instead and
+  // let the next request retry the sync. Other errors still propagate.
+  let state;
+  if(syncCatalog){
+    try{state=await synchronizeCatalogVersion(env,{root});}
+    catch(error){
+      if(error?.message!=="PROVIDER_BUSY")throw error;
+      state=await loadProviderState(root);
+    }
+  }else state=await loadProviderState(root);
   return {
     catalogVersion:Math.max(activeCatalogVersion(env),state.version),
     displayVersion:state.displayVersion===undefined?null:String(state.displayVersion),
