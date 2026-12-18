@@ -2487,6 +2487,32 @@
       "sourceIcon": "SNY_Tunnel.png",
       "icon": "sny-tunnel.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "pti-proxy-vpn",
+      "appDir": "PTI_Proxy_VPN",
+      "name": "PTI PROXY VPN",
+      "package": "co.strongteam.pokzudp",
+      "versionCode": 18,
+      "versionName": "v18",
+      "catalogModule": "PTI_Proxy_VPN.py",
+      "extensions": [
+        "pti"
+      ],
+      "textPrefixes": [],
+      "fileModule": "PTI_Proxy_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/pti/v1/",
+          "agent": "PTI PROXY VPN",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "PTI_Proxy_VPN.png",
+      "icon": "pti-proxy-vpn.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

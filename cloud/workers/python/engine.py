@@ -370,6 +370,13 @@ _C8_FILE_ENGINES = {
     # keeps the C0/C8 inventory test consistent. Live: POST
     # /api/snytunnelnew/, Version 3.69, 5/715, 41/41 fields, 0 sealed.
     "sny": ("decoders/Python/apps/SNY_Tunnel/SNY_Tunnel_archivos.py", "SNY Tunnel v1.11.27.1"),
+    # C8 (CAT 139, 2026-12-18): PTI PROXY VPN v18 (co.strongteam.pokzudp
+    # code 18) NEW app, real export suffix .pti (application/x-pti),
+    # not registered before (formats 323->324, supplied 99->100).
+    # Supplied FILE_ROUTES override this entry; it keeps the C0/C8
+    # inventory test consistent. Live: GET /api/pti/v1/, Version 1.72,
+    # 19/242, 1749/1749 fields, 0 sealed.
+    "pti": ("decoders/Python/apps/PTI_Proxy_VPN/PTI_Proxy_VPN_archivos.py", "PTI PROXY VPN v18"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:

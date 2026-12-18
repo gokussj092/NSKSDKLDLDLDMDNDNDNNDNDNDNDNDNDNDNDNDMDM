@@ -1,0 +1,38 @@
+{
+  "app": "PTI PROXY VPN",
+  "assetConfigfileSha256": "7fa94375a3d48c9656d98bef8ca674b0d9f141bf1fe7ed2ec4ba85b25ef8b6c0",
+  "baseApkSha256": "8e8ee5979b93ebf011e630eba5ee2f520d9606a2f2e44972819c9ae3ba9cd473",
+  "catalog": {
+    "assetFieldEnvelopes": 182,
+    "assetFieldsOpen": 182,
+    "assetNetworks": 68,
+    "assetServers": 17,
+    "assetVersion": "1.01",
+    "liveFieldEnvelopes": 1749,
+    "liveFieldsOpen": 1749,
+    "liveFieldsSealed": 0,
+    "liveNetworks": 242,
+    "liveServers": 19,
+    "liveVersion": "1.72",
+    "method": "GET, User-Agent 'PTI PROXY VPN', no body, plain Base64 no marker",
+    "status": "complete",
+    "url": "https://strongteam.co/api/pti/v1/"
+  },
+  "files": {
+    "extensions": [
+      "pti"
+    ],
+    "mime": "application/x-pti",
+    "realSampleVerified": false
+  },
+  "iconSha256": "1311876ce8b4d63cca550e77e8541b84b1c9f42a3c8e2221ec9b949c0294d35b",
+  "libgojniSha256": "38eb30d5b74ba8410573e011b5116cb7881ff3a94e915a4f78b93bf69ed2c41f",
+  "package": "co.strongteam.pokzudp",
+  "remoteBase": "CAT 138 commit 48d922ff (177 apps / 323 formats), per coordinator",
+  "splitArm64Sha256": "f31e284d397bd4e99151ca99f22ff23e40c3f1ebc60e35d055081fc06e40eeb4",
+  "textPrefixes": [],
+  "validatedOn": "2026-12-18",
+  "verdict": "NEW live card complete; no prior card/supplied/icon/decoder dir/.pti route in CAT 138; related distinct RY Tunnel Lite is co.strongteam.pokz",
+  "versionCode": 18,
+  "versionName": "v18"
+}

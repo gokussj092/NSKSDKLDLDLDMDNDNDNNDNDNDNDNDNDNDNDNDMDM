@@ -1921,6 +1921,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "pti",
+      "name": "PTI PROXY VPN v18",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "pxp",
       "name": "Generic AES-GCM / PBKDF2",
       "kind": "file",
