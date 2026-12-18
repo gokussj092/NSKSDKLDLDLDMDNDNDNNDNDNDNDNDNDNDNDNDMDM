@@ -1,0 +1,44 @@
+{
+  "package": "civ.snipher.ssh",
+  "versionName": "v1.11.27.1",
+  "versionCode": 44,
+  "status": "VERIFIED_LIVE",
+  "validatedOn": "2026-12-18",
+  "apksSha256": "5a0e750e85c941662300d74ddbde78971ea212a63865b4f39dbd80759e146397",
+  "baseApkSha256": "2d71d46058920bb2df06f0fde19be2ed84a2d958cb04ff9bf4c10bcabe5fa97b",
+  "assetSha256": "b8a7e977a580e17d7fa95f9a54a47a337ed2645f0549edf96f514481c24d9b4d",
+  "live": {
+    "url": "https://strongteam.co/api/snytunnelnew/",
+    "method": "POST",
+    "agent": "Go-http-client/1.1",
+    "body": "hash=xsandokUpdatex",
+    "bodyBytes": 658225,
+    "bodySha256": "2cd9cf518465749e99ac930b3dbba84e612f9cc7229f1731188d955e77f63694",
+    "version": "3.69",
+    "servers": 5,
+    "networks": 715,
+    "fieldOpen": 41,
+    "sealed": 0
+  },
+  "asset": {
+    "version": "1.01",
+    "servers": 1,
+    "networks": 566,
+    "fields": 10,
+    "open": 10
+  },
+  "file": {
+    "extensions": [
+      "sny"
+    ],
+    "realSampleVerified": false
+  },
+  "text": {
+    "ownScheme": null,
+    "standard": [
+      "v2rayng"
+    ]
+  },
+  "priorState": "none in remote CAT 137: no card/supplied/icon/.sny route",
+  "remoteBase": "ci/unity-ads-online-qa@aae9f1504326cae7ffdf06bcf64f8807826e3aba (CAT 137)"
+}

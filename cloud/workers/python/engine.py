@@ -363,6 +363,13 @@ _C8_FILE_ENGINES = {
     # /api/rytunnelnew/ hash=xsandokUpdatex, Version 1.26, 15/500,
     # 130/130 fields open, 0 sealed.
     "rylite": ("decoders/Python/apps/RY_Tunnel_Lite/RY_Tunnel_Lite_archivos.py", "RY Tunnel Lite v1.11.27.1"),
+    # C8 (CAT 138, 2026-12-18): SNY Tunnel v1.11.27.1 (civ.snipher.ssh
+    # code 44) NEW app, real export suffix .sny (application/x-sny),
+    # not registered before (formats 322->323, supplied 97->99 with
+    # Fix Tunnel VPN). Supplied FILE_ROUTES override this entry; it
+    # keeps the C0/C8 inventory test consistent. Live: POST
+    # /api/snytunnelnew/, Version 3.69, 5/715, 41/41 fields, 0 sealed.
+    "sny": ("decoders/Python/apps/SNY_Tunnel/SNY_Tunnel_archivos.py", "SNY Tunnel v1.11.27.1"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:

@@ -1,0 +1,7 @@
+{
+  "python": ">=3.10",
+  "optional": [
+    "argon2-cffi",
+    "PyCryptodome"
+  ]
+}

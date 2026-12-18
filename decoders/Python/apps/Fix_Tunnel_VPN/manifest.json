@@ -1,0 +1,46 @@
+{
+  "catalog": {
+    "assetNetworks": 223,
+    "assetServers": 13,
+    "assetVersion": "1.01",
+    "entrypoint": "Fix_Tunnel_VPN.py",
+    "liveNetworks": 248,
+    "liveServers": 17,
+    "liveVerified": true,
+    "liveVersion": "2.50",
+    "method": "GET https://strongteam.co/api/fixtunnel/v1/fixv2.txt with User-Agent 'Fix Tunnel VPN', no body; response Base64 with one marker letter inserted at index 3; Argon2id (t=3, m=8192 KiB, p=1, 32 B) + AES-256-GCM (AAD=salt), KEY_LIVE live/export (.rodata 0x3b35f9), KEY_FIELD asset+fields (.rodata 0x392c64), recovered from this APK libgojni.so. Verified live 2026-12-18: Version 2.50, 17 servers, 248 networks, 909 field-envelope locations (909 unique), 909/909 open, 0 sealed. Asset configfile.json Version 1.01, 13 servers, 223 networks, 436/436 field envelopes open.",
+    "notes": "New live card: no prior card/supplied/icon/decoder dir in remote CAT 137 (aae9f150); only the frozen C0 ultra.py .fix route and the file-formats 'fix' entry pre-exist, so formats stay 322 and the supplied FILE_ROUTES override renames the C0 route (Velmora .vel pattern, no engine.py C8 entry needed). Generic recursive field scan preserves every key (no whitelist, no V2rayUUID length exclusion), nothing dropped.",
+    "status": "complete",
+    "url": "https://strongteam.co/api/fixtunnel/v1/fixv2.txt",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (fast path optional: argon2-cffi + PyCryptodome for inner field envelopes)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "Fix_Tunnel_VPN.py",
+  "files": {
+    "entrypoint": "Fix_Tunnel_VPN_archivos.py",
+    "extensions": [
+      "fix"
+    ],
+    "method": "Base64 with marker letter at index 3 (salt[16] || nonce[12] || AES-256-GCM, Argon2id m=8192 KiB), KEY_LIVE on export, KEY_FIELD import fallback (plain Base64), plain JSON accepted; inner EO field envelopes decoded recursively.",
+    "notes": "VERIFIED_SYNTHETIC: round-trips sealed with the real method (FILE with marker, FIELD without) plus asset configfile.json (v3.01/code 39) opens with KEY_FIELD and its 436 inner fields decode. A REAL .fix exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "fix-tunnel-vpn.png",
+    "sha256": "4cf2d63d856b7077d8243969ab06b42f9c501a5bf723f2b42d48a4699b531171",
+    "source": "192x192 xxxhdpi ic_launcher.webp from base.apk converted to PNG"
+  },
+  "id": "fix-tunnel-vpn",
+  "name": "Fix Tunnel VPN",
+  "package": "co.strongteam.miksocks2",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "No own URI scheme; the manifest only declares the generic v2rayng scheme.",
+  "versionCode": 39,
+  "versionName": "v3.01"
+}

@@ -1,0 +1,46 @@
+{
+  "catalog": {
+    "assetNetworks": 566,
+    "assetServers": 1,
+    "assetVersion": "1.01",
+    "entrypoint": "SNY_Tunnel.py",
+    "liveNetworks": 715,
+    "liveServers": 5,
+    "liveVerified": true,
+    "liveVersion": "3.69",
+    "method": "POST form hash=xsandokUpdatex, User-Agent Go-http-client/1.1; body Base64 with one marker letter inserted at index 3; Argon2id (t=3, m=1024 KiB, p=1, 32 B) + AES-256-GCM (AAD=salt), KEY_LIVE live/export, KEY_FIELD asset+fields (shared StrongTeam new-core constants, recovered from this APK libgojni.so). Verified live 2026-12-18: Version 3.69, 5 servers, 715 networks, 41/41 field envelopes open, 0 sealed. Asset configfile.json Version 1.01, 1 server, 566 networks, 10/10 field envelopes open.",
+    "notes": "New app: no prior card/supplied/icon/.sny route in remote CAT 137. Generic recursive field scan preserves every key (no whitelist), nothing dropped.",
+    "status": "complete",
+    "url": "https://strongteam.co/api/snytunnelnew/",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (fast path optional: argon2-cffi + PyCryptodome for inner field envelopes)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "SNY_Tunnel.py",
+  "files": {
+    "entrypoint": "SNY_Tunnel_archivos.py",
+    "extensions": [
+      "sny"
+    ],
+    "method": "Base64 with marker letter at index 3 (salt[16] || nonce[12] || AES-256-GCM, Argon2id m=1024 KiB), KEY_LIVE on export, KEY_FIELD import fallback (plain Base64), plain JSON accepted; inner EO field envelopes decoded recursively.",
+    "notes": "VERIFIED_SYNTHETIC plus real bundled asset/live envelopes. A REAL .sny exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "sny-tunnel.png",
+    "sha256": "5b2a0ce31ea70b2d840efaec83e980bf051d856119f87700afc5eba01a9e48ae",
+    "source": "192x192 ic_launcher from base.apk converted to PNG"
+  },
+  "id": "sny-tunnel",
+  "name": "SNY Tunnel",
+  "package": "civ.snipher.ssh",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "No own URI scheme; the manifest only declares the generic v2rayng scheme.",
+  "versionCode": 44,
+  "versionName": "v1.11.27.1"
+}

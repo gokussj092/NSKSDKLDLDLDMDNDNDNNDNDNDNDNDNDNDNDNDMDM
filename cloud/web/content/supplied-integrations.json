@@ -2432,6 +2432,61 @@
       "sourceIcon": "RY_Tunnel_Lite.png",
       "icon": "ry-tunnel-lite.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "fix-tunnel-vpn",
+      "appDir": "Fix_Tunnel_VPN",
+      "name": "Fix Tunnel VPN",
+      "package": "co.strongteam.miksocks2",
+      "versionCode": 39,
+      "versionName": "v3.01",
+      "catalogModule": "Fix_Tunnel_VPN.py",
+      "extensions": [
+        "fix"
+      ],
+      "textPrefixes": [],
+      "fileModule": "Fix_Tunnel_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/fixtunnel/v1/fixv2.txt",
+          "agent": "Fix Tunnel VPN",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "Fix_Tunnel_VPN.png",
+      "icon": "fix-tunnel-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "sny-tunnel",
+      "appDir": "SNY_Tunnel",
+      "name": "SNY Tunnel",
+      "package": "civ.snipher.ssh",
+      "versionCode": 44,
+      "versionName": "v1.11.27.1",
+      "catalogModule": "SNY_Tunnel.py",
+      "extensions": [
+        "sny"
+      ],
+      "textPrefixes": [],
+      "fileModule": "SNY_Tunnel_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/snytunnelnew/",
+          "agent": "Go-http-client/1.1",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "hash=xsandokUpdatex"
+        }
+      ],
+      "sourceIcon": "SNY_Tunnel.png",
+      "icon": "sny-tunnel.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

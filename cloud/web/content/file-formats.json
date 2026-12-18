@@ -2017,6 +2017,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "sny",
+      "name": "SNY Tunnel v1.11.27.1",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "spd",
       "name": "Generic AES-GCM / PBKDF2",
       "kind": "file",
