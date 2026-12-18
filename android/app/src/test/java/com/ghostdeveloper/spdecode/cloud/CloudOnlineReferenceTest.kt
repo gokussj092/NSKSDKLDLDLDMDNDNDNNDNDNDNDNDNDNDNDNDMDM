@@ -43,6 +43,31 @@ class CloudOnlineReferenceTest {
         assertNull(CloudOnlineReference.resolve(id,"hc",emptyList()))
     }
 
+    @Test fun automaticOneSshCloudDetection() {
+        for(input in listOf(
+            "https://cloud.onessh.net/c/AbCd1234",
+            "onessh-cloud://cloud.onessh.net/AbCd1234",
+            "onessh://cloud/AbCd1234",
+            "onessh-cloud://AbCd1234",
+        )) {
+            val found=CloudOnlineReference.resolve(input,"auto",emptyList())
+            assertNotNull(input,found)
+            assertEquals("onessh",found!!.provider)
+            assertEquals("onessh",found.suffix)
+            assertEquals("onessh-cloud.onessh",found.filename)
+        }
+        val explicit=CloudOnlineReference.resolve(
+            "https://cloud.onessh.net/c/AbCd1234","onessh",emptyList())
+        assertEquals("onessh",explicit!!.provider)
+        assertTrue(CloudOnlineReference.options(emptyList()).any{
+            it.id=="onessh" && it.name=="OneSSH Cloud"
+        })
+        // A bare code is ambiguous with HTTP Injector Cloud: never claimed.
+        assertNull(CloudOnlineReference.resolve("AbCd1234","onessh",emptyList()))
+        assertNull(CloudOnlineReference.resolve(
+            "https://cloud.onessh.net.evil.example/c/AbCd1234","auto",emptyList()))
+    }
+
     @Test fun malformedHexCustomIdsDoNotCallTheServer() {
         assertNull(CloudOnlineReference.resolve("HexCustom-AbCd1234E","auto",emptyList()))
         assertNull(CloudOnlineReference.resolve("HexCustom-AbCd1234Ef!","auto",emptyList()))

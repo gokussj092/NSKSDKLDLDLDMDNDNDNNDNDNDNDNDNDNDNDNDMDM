@@ -719,6 +719,7 @@ internal class CloudDecodeClient(context: Context) {
             "hexcustom" -> decodeHexCustomReference(reference,onPhase)
             "tunneltweak" -> decodeTunneltweakReference(reference,onPhase)
             "ehi" -> decodeHttpInjectorCloud(reference,onPhase)
+            "onessh" -> decodeOneSshReference(reference,onPhase)
             else -> decode(CloudOperation.IMPORT_CLOUD,JSONObject()
                 .put("provider",provider).put("reference",reference)
                 .put("consent",true),onPhase=onPhase).rawText
