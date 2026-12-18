@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "package_name": "co.strongteam.beevpn",
+  "app_name": "Bee VPN",
+  "version_name": "v1.11.27.1",
+  "version_code": 67,
+  "observed_at": "2026-12-18",
+  "source_category": "play_apks_supplied_by_owner",
+  "authorization_note": "APKS de Play aportado por el propietario para SP-DECODE. Sin credenciales de usuario ni perfiles reales en el expediente.",
+  "status": "PARTIAL",
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "PARTIAL",
+      "detail": "Live Version 1.59 via POST /api/beevpnnew/ hash=xsandokUpdatexx, rotated K1/K2 Argon2id m=1024; 42 servers/674 networks; 348 envelope locations (328 unique), 316 unique open, 12 unique sealed at 32 locations reported in decryptionStatus"
+    },
+    {
+      "kind": "files",
+      "status": "VERIFIED_SYNTHETIC",
+      "detail": ".bee rotated FILE marker + FIELD fallback + pre-rotation fallback round-trips; real exported .bee still missing"
+    },
+    {
+      "kind": "text",
+      "status": "VERIFIED_SYNTHETIC",
+      "detail": "no own URI scheme; only generic v2rayng://install-config/install-sub"
+    },
+    {
+      "kind": "export",
+      "status": "PENDING",
+      "detail": "no share-by-code/device registration observed"
+    }
+  ],
+  "inputs": [
+    {
+      "type": "apks",
+      "name": "Bee_VPN_v1.11.27.1_1_nmk7.apks",
+      "size_bytes": 43060397,
+      "sha256": "30cc66d7b267856d1e8373d129e6bebcf54fb552d38a1fc4901cad268100240a",
+      "note": "base+arm64-v8a+es+xhdpi; not stored in Git"
+    },
+    {
+      "type": "asset",
+      "name": "assets/configfile.json (build 67)",
+      "sha256": "d1c6dcd610846089581b9ba5e57a1d79d39bba3d9b58111afd14770eca0a7dc2",
+      "note": "opens with rotated K2; Version 1.01, 1 server, 670 networks"
+    },
+    {
+      "type": "sample",
+      "name": "live catalog body 2026-12-18",
+      "size_bytes": 783173,
+      "sha256": "993854342ef133cee4e25c908a64d8ebcb1dc6476f00ea9e1023ba2bab8c861a",
+      "note": "POST /api/beevpnnew/ response as-is (Base64+marker); not stored in Git"
+    }
+  ],
+  "code_paths": [
+    "decoders/Python/apps/Bee_VPN/Bee_VPN.py",
+    "decoders/Python/apps/Bee_VPN/Bee_VPN_archivos.py",
+    "decoders/Python/apps/Bee_VPN/manifest.json",
+    "decoders/Python/apps/Bee_VPN/README.md",
+    "decoders/Python/apps/Bee_VPN/test_bee_vpn.py"
+  ],
+  "limitations": [
+    "12 unique field envelopes (32 locations: Networks[14] + Kazakhstan Networks[616-626]) do not verify with any key in build 67; left encoded and reported.",
+    "Asset single server: 6 field values open to a second envelope layer no APK key opens.",
+    "Real .bee exported on a phone still missing.",
+    ".bee suffix collision with historic BEE TUNNEL resolved by engine.py _is_beevpn_bee marker discriminator; marker-less envelope indistinguishable by bytes."
+  ],
+  "connection_authentication": {
+    "file_catalog_integrity": {
+      "status": "NOT_OBSERVED",
+      "note": "AES-256-GCM AEAD tags, no HMAC."
+    },
+    "cryptographic_derivation": {
+      "status": "NOT_OBSERVED",
+      "note": "Argon2id derivation, no HMAC."
+    },
+    "vpn_transport": {
+      "status": "NOT_OBSERVED",
+      "note": "VPN transport not reviewed."
+    },
+    "connection_authentication": {
+      "status": "NOT_OBSERVED",
+      "note": "No HMAC connection authentication observed."
+    }
+  },
+  "dependencies": {
+    "lockfile": "dependencies.lock.json",
+    "note": "See DEPENDENCIES.md."
+  }
+}

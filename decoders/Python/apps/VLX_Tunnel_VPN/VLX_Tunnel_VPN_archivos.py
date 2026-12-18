@@ -569,6 +569,12 @@ def _is_field_envelope(value) -> bool:
     if not isinstance(value, str):
         return False
     normalized = value.replace("\r", "").replace("\n", "")
+    # A pure-hex string is a plaintext digest/key (the bundled
+    # catalog ships SlowDNSKey as a 64-char hex key in clear), never
+    # a base64 envelope: without this guard it was misreported as a
+    # sealed field (bundled v1.01: 15/15 envelopes open, 1 hex key).
+    if re.fullmatch(r"[0-9a-fA-F]+", normalized):
+        return False
     return len(normalized) >= 38 and re.fullmatch(r"[A-Za-z0-9+/=_-]*={0,2}", normalized) is not None
 
 
@@ -600,24 +606,35 @@ def _open_field(value: str) -> str:
 
 
 def _decode_profile_fields(doc: dict) -> dict:
-    """Decode field envelopes inside a .vlx PROFILE (flat dict).
+    """Decode field envelopes anywhere inside a .vlx document.
 
     Regla SP-DECODE (2026-11-15): el JSON de resultado lleva solo los
     datos, todo descifrado. Un perfil real puede traer campos cifrados
     con la clave de campos (en el asset, p. ej. BugDNS va cifrado).
-    Catalog-shaped docs (Servers/Networks) are left alone: the catalog
-    script (VLX_Tunnel_VPN.py --fields) decodes those. Envelopes that do
-    not open stay as-is (no inventar contenido)."""
-    if not isinstance(doc, dict) or "Servers" in doc or "Networks" in doc:
+    The scan is recursive over every string (2026-12-18): nested
+    profiles and catalog-shaped docs (Servers/Networks) are decoded
+    too, instead of being returned with their fields still encrypted.
+    No key is dropped or renamed. Envelopes that do not open stay
+    as-is (no inventar contenido); identical envelopes open once."""
+    if not isinstance(doc, dict):
         return doc
-    out = dict(doc)
-    for key, value in doc.items():
+    cache: dict[str, str] = {}
+
+    def walk(value):
+        if isinstance(value, dict):
+            return {key: walk(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [walk(item) for item in value]
         if _is_field_envelope(value):
-            try:
-                out[key] = _open_field(value)
-            except Exception:
-                pass
-    return out
+            if value not in cache:
+                try:
+                    cache[value] = _open_field(value)
+                except Exception:
+                    cache[value] = value
+            return cache[value]
+        return value
+
+    return walk(doc)
 
 
 def _unique(pairs):

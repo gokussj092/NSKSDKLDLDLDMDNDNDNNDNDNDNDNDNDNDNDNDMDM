@@ -7,10 +7,13 @@ argon2-cffi, AES-256-GCM via PyCryptodome). All values are
 fictitious (test.invalid, 00000000-... UUID); no live catalog bytes
 or decrypted credentials are stored here.
 
-Live status (2026-12-07, batch 32): POST
-https://strongteam.co/api/vlxnew/ (body hash=xsandokUpdatex),
-Version 1.54, 31 servers, 715 networks, 1,142 DO + 173 SHA field
-decryptions, 0 sealed. The .vlx format is UNVERIFIED against a real
+Live status (revalidated 2026-12-18, APKS base/arm64 byte-identical
+to batch 32): POST https://strongteam.co/api/vlxnew/ (body
+hash=xsandokUpdatex), Version 1.68, 30 servers, 736 networks, 1,488
+field-envelope occurrences (all unique, scanned over every string,
+no field-name whitelist), 0 sealed. Bundled v1.01: 16/731, 15/15
+envelopes open (the 64-char hex SlowDNSKey is plaintext, not sealed).
+Previously 2026-12-07: Version 1.54, 31/715, 1,315 fields, 0 sealed. The .vlx format is UNVERIFIED against a real
 v1.11.24.2 export (round-trip only). Superseded 2026-12-07: GET
 https://strongteam.co/api/vlx/v1/ (Version 23.794, 16 servers,
 731 networks, keys II/FIELD at m=8192 KiB) -- the decoder still
@@ -154,11 +157,41 @@ class VlxTunnelVpnCatalogTest(unittest.TestCase):
         status = result["structuredJson"]["decryptionStatus"]
         self.assertFalse(status["complete"])
         self.assertEqual(status["unresolvedFields"], 1)
-        self.assertIn("server[0].OVPNUser", status["locations"])
+        self.assertIn("Servers[0].OVPNUser", status["locations"])
         # The other fields still decrypt.
         self.assertEqual(
             result["structuredJson"]["Servers"][0]["OVPNPass"],
             "synthetic-pass")
+
+    def test_new_field_name_envelope_decoded_and_hex_key_not_sealed(self):
+        # 2026-12-18: decode_fields scans every string, so an envelope
+        # under a field name the whitelist never knew still opens; a
+        # plaintext 64-char hex key is not misreported as sealed.
+        doc = synthetic_catalog()
+        doc["Servers"][0]["BrandNewField"] = do_envelope(
+            b"synthetic-new", vlx.KEY_DO)
+        doc["Servers"][0]["SlowDNSKey"] = "ab" * 32
+        doc["Networks"][0]["Nested"] = {
+            "Deep": sha_envelope(b"test.invalid")}
+        result = engine.decode_provider_catalog(
+            "vlx-tunnel-vpn", transport_body(doc))
+        self.assertEqual(result["status"], "success")
+        out = result["structuredJson"]
+        self.assertNotIn("decryptionStatus", out)
+        self.assertEqual(out["Servers"][0]["BrandNewField"], "synthetic-new")
+        self.assertEqual(out["Servers"][0]["SlowDNSKey"], "ab" * 32)
+        self.assertEqual(out["Networks"][0]["Nested"]["Deep"], "test.invalid")
+
+    def test_sealed_new_field_name_reported(self):
+        doc = synthetic_catalog()
+        doc["Networks"][0]["BrandNewField"] = base64.b64encode(
+            os.urandom(60)).decode()
+        result = engine.decode_provider_catalog(
+            "vlx-tunnel-vpn", transport_body(doc))
+        status = result["structuredJson"]["decryptionStatus"]
+        self.assertFalse(status["complete"])
+        self.assertEqual(status["unresolvedFields"], 1)
+        self.assertIn("Networks[0].BrandNewField", status["locations"])
 
     def test_tampered_body_rejected(self):
         body = bytearray(transport_body(synthetic_catalog()))
@@ -225,6 +258,26 @@ class VlxTunnelVpnFileTest(unittest.TestCase):
         self.assertEqual(
             result["structuredJson"]["Payload"],
             "GET / HTTP/1.1[crlf]Host: [host][crlf][crlf]")
+
+    def test_vlx_nested_and_catalog_shaped_fields_decoded(self):
+        # Recursive field scan: nested profile objects and a
+        # catalog-shaped .vlx (Servers/Networks) no longer come back
+        # with their field envelopes still encrypted.
+        profile = synthetic_profile()
+        profile["Nested"] = {"Payload": do_envelope(
+            b"GET / HTTP/1.1[crlf]Host: [host][crlf][crlf]", vlx.KEY_DO)}
+        result = engine.decode_file("vlx", transport_file(profile))
+        self.assertEqual(
+            result["structuredJson"]["Nested"]["Payload"],
+            "GET / HTTP/1.1[crlf]Host: [host][crlf][crlf]")
+        catalog = synthetic_catalog()
+        result = engine.decode_file("vlx", transport_file(catalog))
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(
+            result["structuredJson"]["Servers"][0]["OVPNUser"],
+            "synthetic-user")
+        self.assertEqual(
+            result["structuredJson"]["Networks"][0]["SNI"], "test.invalid")
 
     def test_vlx_tampered_rejected(self):
         content = bytearray(transport_file(synthetic_profile()))

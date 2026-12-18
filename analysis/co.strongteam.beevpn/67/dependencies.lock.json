@@ -1,0 +1,11 @@
+{
+  "python": ">=3.10",
+  "optional_fast_path": [
+    "argon2-cffi",
+    "pycryptodome"
+  ],
+  "analysis_tools": [
+    "jadx",
+    "capstone"
+  ]
+}

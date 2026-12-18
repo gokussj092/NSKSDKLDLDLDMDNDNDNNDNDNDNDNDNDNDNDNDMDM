@@ -1810,8 +1810,8 @@
       "appDir": "Bee_VPN",
       "name": "Bee VPN",
       "package": "co.strongteam.beevpn",
-      "versionCode": 65,
-      "versionName": "1.10.11.2",
+      "versionCode": 67,
+      "versionName": "v1.11.27.1",
       "catalogModule": "Bee_VPN.py",
       "extensions": [
         "bee"
@@ -1821,13 +1821,13 @@
       "requests": [
         {
           "name": "servers",
-          "url": "https://strongteam.co/api/beevpn/",
+          "url": "https://strongteam.co/api/beevpnnew/",
           "agent": "Go-http-client/1.1",
           "method": "POST",
           "headers": {
             "Content-Type": "application/x-www-form-urlencoded"
           },
-          "body": "hash=xsandokUpdatex"
+          "body": "hash=xsandokUpdatexx"
         }
       ],
       "sourceIcon": "Bee_VPN.png",

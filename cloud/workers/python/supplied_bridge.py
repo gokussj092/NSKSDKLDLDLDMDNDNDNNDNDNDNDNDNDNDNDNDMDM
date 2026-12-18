@@ -305,7 +305,7 @@ def decode_one(item, raw):
                  "REG_Tunnel_VPN", "JetRoi"}:
         # The catalog envelope opens with decode(); the protected field
         # envelopes need decode_fields (same pattern as MM_Tunnel, but
-        # workers=4: 1,496 / 3,464 / 4,518 / 2,003 envelopes; workers=2
+        # workers=4: 1,496 / 328 (Bee v1.11.27.1, Argon2id m=1024) / 4,518 / 2,003 envelopes; workers=2
         # measured 85 s / 129 s / 154 s end-to-end on a 1.5-CPU sandbox,
         # over the 120 s catalog budget — the 6-vCore worker has room
         # for 4. Marvs_SSH fields measured 46.7 s at workers=4 on the

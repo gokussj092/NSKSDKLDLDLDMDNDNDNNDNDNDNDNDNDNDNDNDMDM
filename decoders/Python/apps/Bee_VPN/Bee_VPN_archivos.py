@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Bee VPN v1.10.11.2: decodificador de archivos de perfil .bee.
+"""Bee VPN v1.11.27.1: decodificador de archivos de perfil .bee.
 
 Python 3.10+, solo biblioteca estandar: Argon2id (RFC 9106) y AES-256-GCM
 estan implementados en Python puro en este archivo (verificados contra
 argon2-cffi y PyCryptodome). Un descifrado tarda ~15-20 s en stdlib puro;
 ~0,3 s con argon2-cffi + PyCryptodome.
-Package co.strongteam.beevpn, versionCode 65, versionName v1.10.11.2.
+Package co.strongteam.beevpn, versionCode 67, versionName v1.11.27.1.
 
 Formato .bee (importacion declarada en el manifest:
 application/x-bee, application/octet-stream, pathPattern .*\\.bee,
@@ -23,7 +23,7 @@ la marcadora, sobre en vivo tal cual y sobre la clave de campos tal cual,
 y reporta cual abrio el sobre:
 
     Base64( salt[16] || nonce[12] || AES-256-GCM(key, nonce, AAD=salt) )
-    key = Argon2id(password, salt, time=3, memory=8192 KiB, threads=1, 32 B)
+    key = Argon2id(password, salt, time=3, memory=1024 KiB (pre-rotacion: 8192 KiB, fallback), threads=1, 32 B)
 Las dos claves son constantes de formato de la app, no credenciales de
 cuenta; sus valores literales viven SOLO en las constantes KEY_* de
 abajo, nunca en la documentacion.
@@ -44,7 +44,7 @@ ESTADO DE VERIFICACION: el sobre esta VERIFICADO contra la propia
 libreria de la app: assets/configfile.json (el mismo sobre, clave de
 campos, sin marcadora) abre (tag GCM autentico, JSON valido, Version
 "1.01", 67 Servers, 657 Networks), el catalogo en vivo (POST
-https://strongteam.co/api/beevpn/) abre con la clave en vivo sin la
+https://strongteam.co/api/beevpnnew/) abre con la clave en vivo sin la
 marcadora (Version "5.72", 55 Servers, 668 Networks), el round-trip
 cifrar/descifrar es exacto con AMBAS claves (en vivo con marcadora y
 campos sin ella), y la criptografia en Python puro reproduce byte a byte
@@ -77,7 +77,8 @@ MASK32 = (1 << 32) - 1
 
 # Argon2id parameters, fixed in the Go core (DO/Encrypt).
 ARGON_TIME = 3
-ARGON_MEMORY_KIB = 8192
+ARGON_MEMORY_KIB = 8192  # pre-rotation (build 65)
+ARGON_MEMORY_KIB_NEW = 1024  # rotated (build 67)
 ARGON_THREADS = 1
 ARGON_KEY_LEN = 32
 # KEY_LIVE: the .bee/export key (Encrypt()/decrypt()), libgojni.so .rodata 0x365e74.
@@ -86,6 +87,8 @@ ARGON_KEY_LEN = 32
 # App format constants, not account credentials.
 KEY_LIVE = b'1v0Ri+hhvQrh/tQ0fZmKDQaATClldrT+'
 KEY_FIELD = b'BinkeVPNTeam'
+KEY_LIVE_NEW = b'wl+B4mznhb5iIC4+FzdpqsxZj5OiGI9Z'  # K1 rotated: .bee export/live
+KEY_FIELD_NEW = b'n1z/KFA3Jq1EyJF/asYn+zVPgycqHecu'  # K2 rotated: import fallback/asset
 
 # Fast path (argon2-cffi + PyCryptodome): ~0.3 s per envelope instead of
 # ~15-20 s with the pure stdlib Argon2id below. Optional; the script stays
@@ -119,7 +122,7 @@ def _text(data: bytes | str) -> str:
     return value.strip()
 
 
-def _envelope_attempts(text: str) -> list[tuple[bytes, bytes, str]]:
+def _envelope_attempts(text: str) -> list[tuple[bytes, bytes, str, int]]:
     """Candidate (blob, password, key name) attempts, cheapest-first.
     The app's Encrypt() inserts one random ASCII letter at Base64 index 3
     AFTER encoding, so an exported .bee has length 1 (mod 4); the bundled
@@ -141,18 +144,24 @@ def _envelope_attempts(text: str) -> list[tuple[bytes, bytes, str]]:
     marker = (len(compact) % 4 == 1 and len(compact) > 3
               and compact[3] in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
     stripped = _b64(compact[:3] + compact[4:]) if marker else None
-    attempts: list[tuple[bytes, bytes, str]] = []
+    attempts: list[tuple[bytes, bytes, str, int]] = []
     if marker and stripped is not None:
-        attempts.append((stripped, KEY_LIVE, "FILE"))
+        attempts.append((stripped, KEY_LIVE_NEW, "FILE", ARGON_MEMORY_KIB_NEW))
+        attempts.append((stripped, KEY_LIVE, "FILE", ARGON_MEMORY_KIB))
     if plain is not None:
         if marker:
-            attempts.append((plain, KEY_FIELD, "FIELD"))
-            attempts.append((plain, KEY_LIVE, "FILE"))
+            attempts.append((plain, KEY_FIELD_NEW, "FIELD", ARGON_MEMORY_KIB_NEW))
+            attempts.append((plain, KEY_FIELD, "FIELD", ARGON_MEMORY_KIB))
+            attempts.append((plain, KEY_LIVE_NEW, "FILE", ARGON_MEMORY_KIB_NEW))
+            attempts.append((plain, KEY_LIVE, "FILE", ARGON_MEMORY_KIB))
         else:
-            attempts.append((plain, KEY_FIELD, "FIELD"))
-            attempts.append((plain, KEY_LIVE, "FILE"))
+            attempts.append((plain, KEY_FIELD_NEW, "FIELD", ARGON_MEMORY_KIB_NEW))
+            attempts.append((plain, KEY_FIELD, "FIELD", ARGON_MEMORY_KIB))
+            attempts.append((plain, KEY_LIVE_NEW, "FILE", ARGON_MEMORY_KIB_NEW))
+            attempts.append((plain, KEY_LIVE, "FILE", ARGON_MEMORY_KIB))
             if stripped is not None:
-                attempts.append((stripped, KEY_LIVE, "FILE"))
+                attempts.append((stripped, KEY_LIVE_NEW, "FILE", ARGON_MEMORY_KIB_NEW))
+                attempts.append((stripped, KEY_LIVE, "FILE", ARGON_MEMORY_KIB))
     if not attempts:
         raise DecodeError("FORMAT_ERROR", "Se esperaba Base64 estándar del archivo .bee.")
     return attempts
@@ -482,24 +491,26 @@ def _aes_gcm_encrypt(key, nonce, plaintext, aad=b""):
     return bytes(ct), tag
 
 
-def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes) -> str:
+def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes,
+                  memory_kib: int = ARGON_MEMORY_KIB_NEW) -> str:
     """Inverse of decrypt_envelope (mirrors AndroidLibXrayLite.Encrypt)."""
     if _FAST_CRYPTO:
         key = _argon2_fast(password, salt, time_cost=ARGON_TIME,
-                           memory_cost=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                           memory_cost=memory_kib, parallelism=ARGON_THREADS,
                            hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
         cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
         cipher.update(salt)
         ciphertext, tag = cipher.encrypt_and_digest(plaintext)
         return base64.b64encode(salt + nonce + ciphertext + tag).decode("ascii")
     key = _argon2id(password, salt, time_cost=ARGON_TIME,
-                    memory_kib=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                    memory_kib=memory_kib, parallelism=ARGON_THREADS,
                     tag_len=ARGON_KEY_LEN)
     ciphertext, tag = _aes_gcm_encrypt(key, nonce, plaintext, aad=salt)
     return base64.b64encode(salt + nonce + ciphertext + tag).decode("ascii")
 
 
-def decrypt_envelope(blob: bytes, password: bytes) -> bytes:
+def decrypt_envelope(blob: bytes, password: bytes,
+                     memory_kib: int = ARGON_MEMORY_KIB_NEW) -> bytes:
     """Open one Argon2id + AES-256-GCM envelope with the given password.
     Fast path (~0.3 s) when argon2-cffi + PyCryptodome are available,
     otherwise pure stdlib (~15-20 s at m=8192)."""
@@ -509,7 +520,7 @@ def decrypt_envelope(blob: bytes, password: bytes) -> bytes:
     ciphertext, tag = rest[:-16], rest[-16:]
     if _FAST_CRYPTO:
         key = _argon2_fast(password, salt, time_cost=ARGON_TIME,
-                           memory_cost=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                           memory_cost=memory_kib, parallelism=ARGON_THREADS,
                            hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
         cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
         cipher.update(salt)
@@ -518,7 +529,7 @@ def decrypt_envelope(blob: bytes, password: bytes) -> bytes:
         except ValueError as exc:
             raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con esta clave.") from exc
     key = _argon2id(password, salt, time_cost=ARGON_TIME,
-                    memory_kib=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                    memory_kib=memory_kib, parallelism=ARGON_THREADS,
                     tag_len=ARGON_KEY_LEN)
     try:
         return _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=salt)
@@ -587,9 +598,9 @@ def decode_with_key(data: bytes | str) -> tuple[dict, str]:
     if text.startswith("{"):
         return _json(text.encode("utf-8")), "plain"
     last_error: DecodeError | None = None
-    for blob, password, name in _envelope_attempts(text):
+    for blob, password, name, memory_kib in _envelope_attempts(text):
         try:
-            plain = decrypt_envelope(blob, password)
+            plain = decrypt_envelope(blob, password, memory_kib)
             return _json(plain), name
         except DecodeError as exc:
             last_error = exc
@@ -644,16 +655,22 @@ def main(argv=None) -> int:
                        "Payload": "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
                        "SNI": "example.com"}
             plain = json.dumps(profile, ensure_ascii=False).encode("utf-8")
-            blob_file = _encrypt_blob(plain, KEY_LIVE, _os.urandom(16), _os.urandom(12))
+            blob_file = _encrypt_blob(plain, KEY_LIVE_NEW, _os.urandom(16), _os.urandom(12))
             letter = _random.choice(_string.ascii_letters)
             exported = blob_file[:3] + letter + blob_file[3:]
             _doc, _k = decode_with_key(exported)
             assert _k == "FILE" and _doc == profile, "round-trip FILE con marcadora failed"
             print(json.dumps({"round_trip": "OK", "key": _k, "marker": True}, ensure_ascii=False))
-            blob_field = _encrypt_blob(plain, KEY_FIELD, _os.urandom(16), _os.urandom(12))
+            blob_field = _encrypt_blob(plain, KEY_FIELD_NEW, _os.urandom(16), _os.urandom(12))
             _doc, _k = decode_with_key(blob_field)
             assert _k == "FIELD" and _doc == profile, "round-trip FIELD failed"
             print(json.dumps({"round_trip": "OK", "key": _k, "marker": False}, ensure_ascii=False))
+            blob_old = _encrypt_blob(plain, KEY_LIVE, _os.urandom(16), _os.urandom(12),
+                                     ARGON_MEMORY_KIB)
+            exported_old = blob_old[:3] + letter + blob_old[3:]
+            _doc, _k = decode_with_key(exported_old)
+            assert _k == "FILE" and _doc == profile, "round-trip pre-rotacion failed"
+            print(json.dumps({"round_trip_old": "OK", "key": _k}, ensure_ascii=False))
             return 0
         if args.file is None:
             parser.error("se requiere un archivo .bee (o --self-test)")

@@ -4,6 +4,20 @@
   package `dev.jx.clickconnect`, by sando--k, 4.13★ / ~1,860 ratings,
   500,000+ installs, on Play since Aug 2020. APK analysed: v1.11.24.2
   (versionCode 19), arm64. Supplied id `vlx-tunnel-vpn`.
+- **Revalidated 2026-12-18** against Pedro's APKS
+  (`VLX_Tunnel_VPN_v1.11.24.2_2_aj0v.apks`): `base.apk` and the arm64
+  split are byte-identical to the batch-32 analysis (only the density
+  split differs, xhdpi vs xxhdpi), so package/version/keys are the
+  same build. Live catalog now **Version 1.68: 30 servers, 736
+  networks, 1,488 field-envelope occurrences (all unique), 0 sealed**,
+  scanned over every string in the document — `decode_fields` no
+  longer uses a field-name whitelist, so a future envelope under a
+  new field name decodes or is reported sealed, never silently left
+  encrypted, and no key is dropped. The bundled v1.01 asset opens
+  15/15 envelopes (its 64-char hex `SlowDNSKey` is plaintext and is
+  no longer misreported as a sealed field). `.vlx` field decoding is
+  now recursive (nested profiles and catalog-shaped docs included).
+  Still **no real exported `.vlx`** — that remains the only partial.
 - **Catalog (live, verified 2026-12-07, batch 32):**
   `POST https://strongteam.co/api/vlxnew/` (headers
   `Content-Type: application/x-www-form-urlencoded`,

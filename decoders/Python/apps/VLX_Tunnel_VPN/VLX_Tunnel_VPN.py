@@ -64,10 +64,14 @@ Bundled asset assets/configfile.json (680,700 B, Version 1.01, 16
 servers, 731 networks) opens with KEY_DO + SHA fields (verified:
 GCM tags authenticate, JSON parses).
 
-LIVE STATUS (2026-12-07, v1.11.24.2, batch 32): the endpoint above
-answers HTTP 200 and the live body OPENS with KEY_TRANSPORT --
-Version "1.54", 31 Servers, 715 Networks. Field envelopes:
-1,142 DO + 173 SHA open, 0 failures. If the server rotates the
+LIVE STATUS (revalidated 2026-12-18 against Pedro's APKS, whose
+base.apk + arm64 split are byte-identical to the batch-32 analysis):
+the endpoint above answers HTTP 200 and the live body OPENS with
+KEY_TRANSPORT -- Version "1.68", 30 Servers, 736 Networks. Field
+envelopes: 1,488 occurrences (all unique) open, 0 sealed, scanned
+over EVERY string in the document (no field-name whitelist, no key
+dropped). Previously (2026-12-07): Version "1.54", 31/715, 1,315
+fields, 0 sealed. If the server rotates the
 live key, this script reports the live download honestly instead
 of pretending it opened.
 
@@ -623,6 +627,12 @@ def _is_field_envelope(value) -> bool:
     if not isinstance(value, str):
         return False
     normalized = value.replace("\r", "").replace("\n", "")
+    # A pure-hex string is a plaintext digest/key (the bundled
+    # catalog ships SlowDNSKey as a 64-char hex key in clear), never
+    # a base64 envelope: without this guard it was misreported as a
+    # sealed field (bundled v1.01: 15/15 envelopes open, 1 hex key).
+    if re.fullmatch(r"[0-9a-fA-F]+", normalized):
+        return False
     return len(normalized) >= 38 and re.fullmatch(r"[A-Za-z0-9+/=_-]*={0,2}", normalized) is not None
 
 
@@ -685,24 +695,34 @@ def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dic
     order: list[str] = []
     seen: set[str] = set()
     locations: dict[str, list[str]] = {}
+    occurrences = 0
 
+    # Scan EVERY string in the document, not a field-name whitelist
+    # (2026-12-18 revalidation, live v1.68): a future catalog field
+    # carrying a DO/SHA envelope under a new name must be decoded --
+    # or reported sealed through the stats -- never silently left
+    # encrypted. No key is dropped or renamed; structure is preserved
+    # exactly. Verified on live v1.68: 1,488 envelope occurrences
+    # (all unique), 0 envelope-like strings outside the historical
+    # TOP/SERVER/NETWORK field names, 0 sealed.
     def collect(value, where):
-        if _is_field_envelope(value):
+        nonlocal occurrences
+        if isinstance(value, dict):
+            for key, item in value.items():
+                collect(item, f"{where}.{key}" if where else str(key))
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                collect(item, f"{where}[{index}]")
+        elif _is_field_envelope(value):
+            occurrences += 1
             locations.setdefault(value, []).append(where)
             if value not in seen:
                 seen.add(value)
                 order.append(value)
 
-    for name in TOP_FIELDS:
-        collect(doc.get(name), f"top.{name}")
-    for index, record in enumerate(doc.get("Servers", [])):
-        for name in SERVER_FIELDS:
-            collect(record.get(name), f"server[{index}].{name}")
-    for index, record in enumerate(doc.get("Networks", [])):
-        for name in NETWORK_FIELDS:
-            collect(record.get(name), f"network[{index}].{name}")
+    collect(doc, "")
     if not order:
-        return doc, {"unique": 0, "decoded": 0, "failed": 0, "failed_fields": []}
+        return doc, {"unique": 0, "decoded": 0, "failed": 0, "occurrences": 0, "failed_fields": []}
     if workers and workers > 1:
         from multiprocessing import Pool
         with Pool(processes=workers) as pool:
@@ -720,18 +740,18 @@ def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dic
         )
     plain = {value: text for value, (ok, text) in zip(order, results) if ok}
 
-    def apply(record, names):
-        out = record.copy()
-        for name in names:
-            value = record.get(name)
-            if isinstance(value, str) and value in plain:
-                out[name] = plain[value]
-        return out
+    def apply(value):
+        if isinstance(value, dict):
+            return {key: apply(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [apply(item) for item in value]
+        if isinstance(value, str) and value in plain:
+            return plain[value]
+        return value
 
-    result = apply(doc, TOP_FIELDS)
-    result["Servers"] = [apply(record, SERVER_FIELDS) for record in doc.get("Servers", [])]
-    result["Networks"] = [apply(record, NETWORK_FIELDS) for record in doc.get("Networks", [])]
+    result = apply(doc)
     return result, {"unique": len(order), "decoded": len(plain), "failed": len(failed),
+                    "occurrences": occurrences,
                     "failed_fields": failed_fields}
 
 
