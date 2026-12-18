@@ -6,6 +6,10 @@ const allowedKeys=['suffix','name','kind','offlineSupported','cloudSupported','c
 const extraKeys=['targetAppId','name','banner'];
 export const FORMAT_DETECTION=Object.freeze({rule:'longest-filename-suffix',caseInsensitive:true,separator:'.'});
 let cache=null,sourceCache=null;
+/** Canonical format order: length desc, then alphabetical. */
+export function compareFormatSuffix(a,b){
+  return b.suffix.length-a.suffix.length || (a.suffix<b.suffix?-1:a.suffix>b.suffix?1:0);
+}
 export function validatePublicFormats(parsed){
   if(!parsed || parsed.schemaVersion!==1 ||
      parsed.detection?.rule!=='longest-filename-suffix' ||
@@ -51,12 +55,12 @@ export function validatePublicFormats(parsed){
     seen.add(entry.suffix);
   }
   if(hasUnlock && parsed.unlockedRevision===undefined)throw Error('UNLOCKED_REVISION_MISSING');
-  const list=parsed.formats;
-  for(let i=1;i<list.length;i++){
-    const a=list[i-1].suffix,b=list[i].suffix;
-    if(a.length<b.length || (a.length===b.length && a>=b))
-      throw Error('FORMATS_ORDER_INVALID');
-  }
+  // CAT 125: NEVER throw on file order again. CAT 117 inserted "onessh" out
+  // of order and FORMATS_ORDER_INVALID 503'd the whole catalog for every user
+  // until CAT 124. Detection is longest-suffix, so canonical order is fully
+  // derivable: sort here (self-heal) and let CI enforce file order instead
+  // (tests/file-formats-order.test.mjs + catalog-integrity workflow).
+  const list=[...parsed.formats].sort(compareFormatSuffix);
   return list.map(({unlockedExport,...publicEntry})=>publicEntry);
 }
 function sourceCatalog(){
@@ -67,6 +71,7 @@ function sourceCatalog(){
   if(Buffer.byteLength(data,'utf8')>262144)throw Error('FORMATS_SIZE_LIMIT');
   const parsed=JSON.parse(data);
   cache=validatePublicFormats(parsed);
+  if(Array.isArray(parsed.formats))parsed.formats.sort(compareFormatSuffix);
   sourceCache=parsed;
   return parsed;
 }

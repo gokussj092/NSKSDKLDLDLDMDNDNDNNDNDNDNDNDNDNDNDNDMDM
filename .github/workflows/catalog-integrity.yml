@@ -1,0 +1,42 @@
+name: Catalog integrity
+
+# CAT 125: the deployed branch ci/unity-ads-online-qa was covered by neither
+# validate.yml (main only) nor catalog-download-health.yml (main /
+# feat/nuevas-integraciones), so CAT 117's out-of-order "onessh" suffix in
+# file-formats.json shipped unchecked and 503'd the catalog for all users
+# until CAT 124. This lightweight gate runs on the deployed branch whenever
+# catalog format inputs change. Runtime also self-heals by sorting
+# (file-format-catalog.mjs); this workflow catches the authoring mistake.
+on:
+  push:
+    branches: [ci/unity-ads-online-qa, main, feat/nuevas-integraciones]
+    paths:
+      - .github/workflows/catalog-integrity.yml
+      - cloud/web/content/file-formats.json
+      - cloud/web/lib/file-format-catalog.mjs
+      - cloud/web/lib/server-vpn-catalog.mjs
+      - cloud/web/tests/file-formats-order.test.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-integrity-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  file-formats-order:
+    name: file-formats.json canonical order + self-heal
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate shipped formats order (regression guard for CAT 117-124 outage)
+        working-directory: cloud/web
+        run: node --test tests/file-formats-order.test.mjs
