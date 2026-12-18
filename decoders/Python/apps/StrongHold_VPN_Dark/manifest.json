@@ -1,0 +1,46 @@
+{
+  "catalog": {
+    "assetNetworks": 421,
+    "assetServers": 8,
+    "assetVersion": "1.01",
+    "entrypoint": "StrongHold_VPN_Dark.py",
+    "liveNetworks": 420,
+    "liveServers": 23,
+    "liveVerified": true,
+    "liveVersion": "10.43",
+    "method": "POST https://strongteam.co/api/strongholdvpndark/ with Content-Type application/x-www-form-urlencoded, User-Agent 'Go-http-client/1.1', body 'hash=xsandokUpdatex&size=22.94' (size = base APK size in MiB, 2 decimals, CU/getAppCode); response Base64 with marker letter at index 3; Argon2id (t=3, m=1024 KiB, p=1, 32 B) + AES-256-GCM (AAD=salt), KEY_LIVE live/export (32 B, .rodata 0x36571b), KEY_FIELD asset+fields (32 B, .rodata 0x36573b), recovered from this APK libgojni.so. Verified live 2026-12-18: Version 10.43, 23 servers, 420 networks, 240 field-envelope locations (240 unique), 240/240 open, 0 sealed. Asset configfile.json Version 1.01, 8 servers, 421 networks, 61/61 field envelopes open.",
+    "notes": "New app: no prior card/supplied/icon/decoder dir/.strong route in remote CAT 139 (178 apps, 324 formats, 100 supplied). Related but distinct: IRFAN VPN is com.jxgtm.stronghold. Generic recursive field scan preserves every key (no whitelist, nothing dropped); V2rayUUID 76/86-char Base64url values are plain tokens in this catalog (do not open with either key), so the 38/76 exclusion stands; SlowDNSKey hex-64 plain not counted.",
+    "status": "complete",
+    "url": "https://strongteam.co/api/strongholdvpndark/",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (fast path optional: argon2-cffi + PyCryptodome for inner field envelopes)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "StrongHold_VPN_Dark.py",
+  "files": {
+    "entrypoint": "StrongHold_VPN_Dark_archivos.py",
+    "extensions": [
+      "strong"
+    ],
+    "method": "Base64 with marker letter at index 3 on export (salt[16] || nonce[12] || AES-256-GCM, Argon2id m=1024 KiB), KEY_LIVE on export, KEY_FIELD import fallback (plain Base64), plain JSON accepted; inner EO field envelopes decoded recursively.",
+    "notes": "VERIFIED_SYNTHETIC: round-trips sealed with the real method (FILE with marker, FIELD without, plain JSON, inner EO field, V2rayUUID 76 plain-token regression) plus asset configfile.json (v1.11.23.1/code 50) opens with KEY_FIELD and its 61 inner fields decode. A REAL .strong exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "stronghold-vpn-dark.png",
+    "sha256": "f29740a233126e39e55a28f8ff9c5c8d781c0965b40c262cd165f2dc0b11184c",
+    "source": "192x192 xxxhdpi ic_launcher.webp from base.apk converted to PNG"
+  },
+  "id": "stronghold-vpn-dark",
+  "name": "StrongHold VPN Dark",
+  "package": "co.strongteam.dark",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "No own URI scheme; the manifest only declares the generic v2rayng scheme.",
+  "versionCode": 50,
+  "versionName": "v1.11.23.1"
+}

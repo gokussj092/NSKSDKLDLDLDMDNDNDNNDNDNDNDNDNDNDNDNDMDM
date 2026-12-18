@@ -1,0 +1,39 @@
+{
+  "app": "Hassi Tunnel VPN",
+  "apksSha256": "5a60029f8f2973c3be40e227f0e7ef01ba178ddb5de473d87542e47b239fe9b7",
+  "assetConfigfileSha256": "f717aba9895e34897fa6b5e9d79ce9a9072056b61676e9cc71829f4e80edf67b",
+  "baseApkSha256": "a9d6548656adb0c7b786e6fa7d774f09fd5149de9693da9ee437656393ed65e4",
+  "catalog": {
+    "assetFieldEnvelopes": 22,
+    "assetFieldsOpen": 22,
+    "assetNetworks": 66,
+    "assetServers": 1,
+    "assetVersion": "1.01",
+    "liveFieldEnvelopes": 302,
+    "liveFieldsOpen": 302,
+    "liveFieldsSealed": 0,
+    "liveNetworks": 65,
+    "liveServers": 2,
+    "liveVersion": "11.4",
+    "method": "GET, User-Agent 'Hassi Tunnel VPN', no body, plain Base64 no marker",
+    "status": "complete",
+    "url": "https://strongteam.co/api/hassi/hassi2.txt"
+  },
+  "files": {
+    "extensions": [
+      "htv"
+    ],
+    "mime": "application/x-htv",
+    "realSampleVerified": false
+  },
+  "iconSha256": "6977c0eb52528b1644858c052bf1e148d995fafa1655b7032c7befa19cb3901e",
+  "libgojniSha256": "8ea451699c04dbcc94d0175d855a5fcc74fa55b6d3dc63f27c563b01849673e8",
+  "package": "co.strongteam.jimztahudp",
+  "remoteBase": "CAT 139 head 5fe4979a (178 apps / 324 formats / 100 supplied), per coordinator",
+  "splitArm64Sha256": "c7106a0e0103e0f1a417aeda36f9de8b36177e36ef890f8221b45dbfd3532836",
+  "textPrefixes": [],
+  "validatedOn": "2026-12-18",
+  "verdict": "NEW live card complete; no prior card/supplied/icon/decoder dir/.htv route in CAT 139",
+  "versionCode": 34,
+  "versionName": "Hassi v4"
+}

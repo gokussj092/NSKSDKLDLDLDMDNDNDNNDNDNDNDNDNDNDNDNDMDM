@@ -437,6 +437,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "strong",
+      "name": "StrongHold VPN Dark v1.11.23.1",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "wsuiou",
       "name": "Click Tunnel 1.0",
       "kind": "file",
@@ -1602,6 +1610,14 @@
       "name": "Generic DES-ECB (AES-GCM fallback)",
       "kind": "file",
       "offlineSupported": true,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
+      "suffix": "htv",
+      "name": "Hassi Tunnel VPN Hassi v4",
+      "kind": "file",
+      "offlineSupported": false,
       "cloudSupported": true,
       "credentialFields": []
     },

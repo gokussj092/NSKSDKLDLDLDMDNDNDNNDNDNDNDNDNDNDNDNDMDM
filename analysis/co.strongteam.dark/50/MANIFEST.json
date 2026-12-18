@@ -1,0 +1,38 @@
+{
+  "app": "StrongHold VPN Dark",
+  "assetConfigfileSha256": "8a87bf81d3ad6a2a95b13960e938dedad178ddda1d9b4ad8297f9757a445e2ec",
+  "baseApkSha256": "c0778c593f7b5ceb00c16cc8b03db23a974ffa4529bd97722a325bf3d22d2c7c",
+  "catalog": {
+    "assetFieldEnvelopes": 61,
+    "assetFieldsOpen": 61,
+    "assetNetworks": 421,
+    "assetServers": 8,
+    "assetVersion": "1.01",
+    "liveFieldEnvelopes": 240,
+    "liveFieldsOpen": 240,
+    "liveFieldsSealed": 0,
+    "liveNetworks": 420,
+    "liveServers": 23,
+    "liveVersion": "10.43",
+    "method": "POST, Content-Type application/x-www-form-urlencoded, User-Agent 'Go-http-client/1.1', body 'hash=xsandokUpdatex&size=22.94', Base64 marker letter at index 3",
+    "status": "complete",
+    "url": "https://strongteam.co/api/strongholdvpndark/"
+  },
+  "files": {
+    "extensions": [
+      "strong"
+    ],
+    "mime": "application/x-strong",
+    "realSampleVerified": false
+  },
+  "iconSha256": "f29740a233126e39e55a28f8ff9c5c8d781c0965b40c262cd165f2dc0b11184c",
+  "libgojniSha256": "625e788c33b096f098eafc2fef255c9e7e558f74e3e826a1d084d5ef3c33bb7a",
+  "package": "co.strongteam.dark",
+  "remoteBase": "CAT 139 (178 apps / 324 formats / 100 supplied), per coordinator",
+  "splitArm64Sha256": "babf263692acf6fc9786e7e8823308dbe4a80bc189087497dbc730fb09b14aa6",
+  "textPrefixes": [],
+  "validatedOn": "2026-12-18",
+  "verdict": "NEW live card complete; no prior card/supplied/icon/decoder dir/.strong route in CAT 139; related distinct IRFAN VPN is com.jxgtm.stronghold",
+  "versionCode": 50,
+  "versionName": "v1.11.23.1"
+}

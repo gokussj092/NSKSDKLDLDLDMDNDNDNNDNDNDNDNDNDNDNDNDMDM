@@ -2513,6 +2513,88 @@
       "sourceIcon": "PTI_Proxy_VPN.png",
       "icon": "pti-proxy-vpn.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "mt-v2ray-pro",
+      "appDir": "MT_V2ray_PRO",
+      "name": "MT V2ray PRO",
+      "package": "dev.vpnempire.vpn",
+      "versionCode": 16,
+      "versionName": "v1.6",
+      "catalogModule": "MT_V2ray_PRO.py",
+      "extensions": [
+        "mtv2ray",
+        "mtv2raypro"
+      ],
+      "textPrefixes": [],
+      "fileModule": "MT_V2ray_PRO_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/mtv2raypro/mtconfig.txt",
+          "agent": "MT V2ray PRO",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "MT_V2ray_PRO.png",
+      "icon": "mt-v2ray-pro.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "stronghold-vpn-dark",
+      "appDir": "StrongHold_VPN_Dark",
+      "name": "StrongHold VPN Dark",
+      "package": "co.strongteam.dark",
+      "versionCode": 50,
+      "versionName": "v1.11.23.1",
+      "catalogModule": "StrongHold_VPN_Dark.py",
+      "extensions": [
+        "strong"
+      ],
+      "textPrefixes": [],
+      "fileModule": "StrongHold_VPN_Dark_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/strongholdvpndark/",
+          "agent": "Go-http-client/1.1",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "hash=xsandokUpdatex&size=22.94"
+        }
+      ],
+      "sourceIcon": "StrongHold_VPN_Dark.png",
+      "icon": "stronghold-vpn-dark.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "hassi-tunnel-vpn",
+      "appDir": "Hassi_Tunnel_VPN",
+      "name": "Hassi Tunnel VPN",
+      "package": "co.strongteam.jimztahudp",
+      "versionCode": 34,
+      "versionName": "Hassi v4",
+      "catalogModule": "Hassi_Tunnel_VPN.py",
+      "extensions": [
+        "htv"
+      ],
+      "textPrefixes": [],
+      "fileModule": "Hassi_Tunnel_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/hassi/hassi2.txt",
+          "agent": "Hassi Tunnel VPN",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "Hassi_Tunnel_VPN.png",
+      "icon": "hassi-tunnel-vpn.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

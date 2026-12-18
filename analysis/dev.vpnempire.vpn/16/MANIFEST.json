@@ -1,0 +1,41 @@
+{
+  "app": "MT V2ray PRO",
+  "apksSha256": "f3fcfee8717426743f35a11faa8a9af30d6f809d3e778621364f0618da14ddf2",
+  "assetConfigfileSha256": "f65ad7cf8e23f2df006c13fa7aca4d79da7617533f53d107cfeaba46fa885910",
+  "baseApkSha256": "38bf79667786ec19fd91fa1d13965fb87294ce393a4f0bda480343d4100bae7f",
+  "catalog": {
+    "assetFieldEnvelopes": 17,
+    "assetFieldsOpen": 17,
+    "assetNetworks": 1,
+    "assetServers": 1,
+    "assetVersion": "1.01",
+    "liveFieldLocations": 1844,
+    "liveFieldUnique": 1838,
+    "liveFieldsOpen": 1838,
+    "liveFieldsSealed": 0,
+    "liveNetworks": 742,
+    "liveServers": 74,
+    "liveVersion": "2.15",
+    "method": "GET, User-Agent 'MT V2ray PRO', no body, Base64 with marker letter at index 3",
+    "status": "complete",
+    "url": "https://strongteam.co/api/mtv2raypro/mtconfig.txt"
+  },
+  "files": {
+    "extensions": [
+      "mtv2ray",
+      "mtv2raypro"
+    ],
+    "mime": "application/x-mtv2ray",
+    "realSampleVerified": false
+  },
+  "iconSha256": "900bc06a788404f015f6c2b41d4cdff6d7f0a6df4e12cee652c2c0261be3b473",
+  "libgojniSha256": "17ee2f38f548364ba855d362632f5b28ce366f9a9d64572f3245fc2de3906738",
+  "package": "dev.vpnempire.vpn",
+  "remoteBase": "CAT 139 commit 5fe4979a (178 apps / 324 formats), verified via GitHub API tree",
+  "splitArm64Sha256": "ec12c16c016afd2a5fb2b1860d51a8016aebb28aa9b25670fcd0035d4be39a64",
+  "textPrefixes": [],
+  "validatedOn": "2026-12-18",
+  "verdict": "NEW live card complete; no prior card/supplied/icon/decoder dir/analysis in CAT 139; .mtv2ray/.mtv2raypro already frozen C0 ultra.py file routes with identical URL/UA/keys (no rotation)",
+  "versionCode": 16,
+  "versionName": "v1.6"
+}

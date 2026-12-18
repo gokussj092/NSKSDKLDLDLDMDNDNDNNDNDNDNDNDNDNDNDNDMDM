@@ -1,0 +1,47 @@
+{
+  "catalog": {
+    "assetNetworks": 1,
+    "assetServers": 1,
+    "assetVersion": "1.01",
+    "entrypoint": "MT_V2ray_PRO.py",
+    "liveNetworks": 742,
+    "liveServers": 74,
+    "liveVerified": true,
+    "liveVersion": "2.15",
+    "method": "GET https://strongteam.co/api/mtv2raypro/mtconfig.txt with User-Agent 'MT V2ray PRO', no body; response Base64 with random marker letter at index 3; Argon2id (t=3, m=8192 KiB, p=1, 32 B) + AES-256-GCM (AAD=salt), KEY_LIVE live/export (32 B, .rodata 0x3b35e5), KEY_FIELD asset+fields (32 B, .rodata 0x3b3605), recovered from this APK libgojni.so, identical to the frozen C0 ultra.py mtv2raypro profile (no rotation). Verified live 2026-12-18: Version 2.15, 74 servers, 742 networks, 1844 field-envelope locations (1838 unique), 1838/1838 unique open, 0 sealed. Asset configfile.json Version 1.01, 1 server, 1 network, 17/17 field envelopes open.",
+    "notes": "New live card: no prior card/supplied/icon/decoder dir/analysis in remote CAT 139 (178 apps, 324 formats); .mtv2ray/.mtv2raypro suffixes already registered as frozen C0 ultra.py file routes, supplied FILE_ROUTES override renames them, C0 stays as generic fallback. Generic recursive field scan preserves every key (no whitelist), nothing dropped.",
+    "status": "complete",
+    "url": "https://strongteam.co/api/mtv2raypro/mtconfig.txt",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (fast path optional: argon2-cffi + PyCryptodome for inner field envelopes)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "MT_V2ray_PRO.py",
+  "files": {
+    "entrypoint": "MT_V2ray_PRO_archivos.py",
+    "extensions": [
+      "mtv2ray",
+      "mtv2raypro"
+    ],
+    "method": "Base64 with random marker letter at index 3 (salt[16] || nonce[12] || AES-256-GCM, Argon2id m=8192 KiB), KEY_LIVE on export, KEY_FIELD import fallback (plain Base64), plain JSON accepted; inner EO field envelopes decoded recursively.",
+    "notes": "VERIFIED_SYNTHETIC: round-trips sealed with the real method (FILE with marker, FIELD without) plus asset configfile.json (v1.6/code 16) opens with KEY_FIELD and its 17 inner fields decode. A REAL .mtv2ray exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "mt-v2ray-pro.png",
+    "sha256": "900bc06a788404f015f6c2b41d4cdff6d7f0a6df4e12cee652c2c0261be3b473",
+    "source": "192x192 xxxhdpi ic_launcher.webp from base.apk converted to PNG"
+  },
+  "id": "mt-v2ray-pro",
+  "name": "MT V2ray PRO",
+  "package": "dev.vpnempire.vpn",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "No own URI scheme; the manifest only declares the generic v2rayng scheme.",
+  "versionCode": 16,
+  "versionName": "v1.6"
+}

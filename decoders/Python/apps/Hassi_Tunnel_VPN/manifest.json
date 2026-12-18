@@ -1,0 +1,46 @@
+{
+  "catalog": {
+    "assetNetworks": 66,
+    "assetServers": 1,
+    "assetVersion": "1.01",
+    "entrypoint": "Hassi_Tunnel_VPN.py",
+    "liveNetworks": 65,
+    "liveServers": 2,
+    "liveVerified": true,
+    "liveVersion": "11.4",
+    "method": "GET https://strongteam.co/api/hassi/hassi2.txt with User-Agent 'Hassi Tunnel VPN', no body; response plain Base64 without marker letter; Argon2id (t=3, m=8192 KiB, p=1, 32 B) + AES-256-GCM (AAD=salt), KEY_LIVE live/export (23 B, .rodata 0x3a1db1), KEY_FIELD asset+fields (21 B, .rodata 0x39e8fe), recovered from this APK libgojni.so. Verified live 2026-12-18: Version 11.4, 2 servers, 65 networks, 302 field-envelope locations (302 unique), 302/302 open, 0 sealed. Asset configfile.json Version 1.01, 1 server, 66 networks, 22/22 field envelopes open.",
+    "notes": "New app: no prior card/supplied/icon/decoder dir/.htv route in remote CAT 139 (head 5fe4979a, 178 apps, 324 formats, 100 supplied). Generic recursive field scan preserves every key (no whitelist, no length exclusion beyond the 60-char envelope floor - 95 real 60-char envelopes), nothing dropped.",
+    "status": "complete",
+    "url": "https://strongteam.co/api/hassi/hassi2.txt",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (fast path optional: argon2-cffi + PyCryptodome for inner field envelopes)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "Hassi_Tunnel_VPN.py",
+  "files": {
+    "entrypoint": "Hassi_Tunnel_VPN_archivos.py",
+    "extensions": [
+      "htv"
+    ],
+    "method": "Plain Base64 (salt[16] || nonce[12] || AES-256-GCM, Argon2id m=8192 KiB), KEY_LIVE on export, KEY_FIELD import fallback (plain Base64), marker letter at index 3 tolerated, plain JSON accepted; inner EO field envelopes decoded recursively.",
+    "notes": "VERIFIED_SYNTHETIC: round-trips sealed with the real method (FILE without/with marker, FIELD without) plus asset configfile.json (code 34) opens with KEY_FIELD and its 22 inner fields decode. A REAL .htv exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "hassi-tunnel-vpn.png",
+    "sha256": "6977c0eb52528b1644858c052bf1e148d995fafa1655b7032c7befa19cb3901e",
+    "source": "192x192 xxxhdpi ic_launcher.webp from base.apk converted to PNG"
+  },
+  "id": "hassi-tunnel-vpn",
+  "name": "Hassi Tunnel VPN",
+  "package": "co.strongteam.jimztahudp",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "No own URI scheme; the manifest only declares the generic v2rayng scheme.",
+  "versionCode": 34,
+  "versionName": "Hassi v4"
+}

@@ -377,6 +377,16 @@ _C8_FILE_ENGINES = {
     # inventory test consistent. Live: GET /api/pti/v1/, Version 1.72,
     # 19/242, 1749/1749 fields, 0 sealed.
     "pti": ("decoders/Python/apps/PTI_Proxy_VPN/PTI_Proxy_VPN_archivos.py", "PTI PROXY VPN v18"),
+    # C8 (CAT 140, 2026-12-18): StrongHold VPN Dark v1.11.23.1
+    # (co.strongteam.dark code 50) NEW app, suffix .strong
+    # (formats 324->326 with .htv, supplied 100->103). Live: POST
+    # /api/strongholdvpndark/, Version 10.43, 23/420, 240/240, 0 sealed.
+    "strong": ("decoders/Python/apps/StrongHold_VPN_Dark/StrongHold_VPN_Dark_archivos.py", "StrongHold VPN Dark v1.11.23.1"),
+    # C8 (CAT 140): Hassi Tunnel VPN Hassi v4 (co.strongteam.jimztahudp
+    # code 34) NEW app, suffix .htv. Live: GET /api/hassi/hassi2.txt,
+    # Version 11.4, 2/65, 302/302, 0 sealed. MT V2ray PRO .mtv2ray/
+    # .mtv2raypro already registered C0; supplied override renames them.
+    "htv": ("decoders/Python/apps/Hassi_Tunnel_VPN/Hassi_Tunnel_VPN_archivos.py", "Hassi Tunnel VPN Hassi v4"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -404,7 +414,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn"})
+_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn", "mtv2ray", "mtv2raypro"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:
