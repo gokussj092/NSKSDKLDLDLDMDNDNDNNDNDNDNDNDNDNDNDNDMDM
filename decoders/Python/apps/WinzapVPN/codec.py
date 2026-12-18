@@ -12,18 +12,17 @@ the 1.1.61 APK and verified against the live API on 2026-11-22/23
   ``online_users`` counters move between windows). The raw bootstrap
   also carries a per-device ``session``, ads controls, notifications
   and a ``home_background`` asset URL — none of that is catalog data.
-  ``decode_catalog`` keeps ONLY the redacted shape already published
-  in ``~/workspace/catalogs/winzapvpn/catalog.json`` (app/package/
-  version/version_code constants from the analyzed APK plus
-  ``config_version`` and ``countries``), whitelisting per-country and
-  per-server fields. Dropped on purpose: the whole ``session`` object,
-  ``ads_enabled``/``ad_controls``, ``support_contact``,
-  ``global_notification``, ``home_background`` (asset URL),
+  ``decode_catalog`` returns the COMPLETE bootstrap document exactly
+  as served (CAT 128, 2026-12-17: the previous whitelist silently
+  dropped ``session``, ``ads_enabled``/``ad_controls``,
+  ``support_contact``, ``global_notification``, ``home_background``,
   ``device_banned``/``device_ban_reason``, ``update_available``/
-  ``latest_version``, the duplicated flat top-level ``servers`` list,
-  and the per-server ``ad_ip_*``, ``change_token``, ``country_id``
-  and ``owner_display_name`` fields (``change_token`` is token-like
-  and never leaves the server).
+  ``latest_version``, the flat top-level ``servers`` list and the
+  per-server ``ad_ip_*``, ``change_token``, ``country_id`` and
+  ``owner_display_name`` fields), preceded only by the app/package/
+  version/version_code constants from the analyzed APK. Verified
+  live 2026-12-17: HTTP 200, config_version 1, 14 countries, 125
+  servers, latest_version 1.1.67 announced by the bootstrap itself.
 - Config blob (``Winzap01``, field ``encrypted_mobile_config`` of a
   server profile): ``base64("Winzap01"(8) || salt(8) ||
   AES-CBC-NoPadding(ct))``. Key/IV: OpenSSL EVP_BytesToKey with MD5
@@ -98,21 +97,6 @@ SHORT_TO_LONG = {
 # Layer-3 (per-field encrypted) short keys.
 LAYER3_FIELDS = {"pu", "pw", "su", "sw", "ua", "sc", "vj", "oc"}
 
-# Whitelisted result fields: exactly the redacted catalog shape in
-# ~/workspace/catalogs/winzapvpn/catalog.json. Anything else the
-# bootstrap carries (session, ads, tokens) is dropped, never served.
-_COUNTRY_FIELDS = {
-    "id": str, "name": str, "flag_emoji": str, "sort_order": int,
-    "is_active": bool, "server_count": int,
-}
-_SERVER_FIELDS = {
-    "id": str, "name": str, "country": str, "subtitle": str,
-    "flag_emoji": str, "is_active": bool, "is_vip_only": bool,
-    "available_access_count": int, "online_users": int,
-    "latency_host": str, "latency_port": int,
-}
-
-
 class DecodeError(ValueError):
     pass
 
@@ -134,31 +118,16 @@ def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _whitelist(record, fields):
-    """Copy only whitelisted fields with the expected type; drop the rest."""
-    out = {}
-    for name, kind in fields.items():
-        if name not in record:
-            continue
-        value = record[name]
-        if kind is int:
-            if _is_int(value):
-                out[name] = value
-        elif kind is bool:
-            if isinstance(value, bool):
-                out[name] = value
-        elif kind is str:
-            if isinstance(value, str):
-                out[name] = value
-    return out
-
-
 def decode_catalog(data: bytes) -> dict:
-    """Parse a raw bootstrap body and render the redacted catalog only.
+    """Parse a raw bootstrap body and return the complete document.
 
     The bootstrap is plain JSON (no envelope, no decryption): the work
-    here is validation plus stripping everything that is not catalog
-    data (session, ads, notifications, asset URLs, per-server tokens).
+    here is structural validation only. Every field the provider
+    serves is preserved exactly as-is (session, ads controls,
+    notifications, asset URLs, per-server ad_ip_*/change_token and
+    the flat servers list included); nothing is stripped, renamed
+    or re-encrypted. The app/package/version constants from the
+    analyzed APK precede the document keys.
     """
     if not isinstance(data, bytes) or not data or len(data) > MAX_BYTES:
         raise DecodeError("Entrada vacía o superior a 8 MiB.")
@@ -178,7 +147,6 @@ def decode_catalog(data: bytes) -> dict:
     countries = doc.get("countries")
     if not isinstance(countries, list) or not countries:
         raise DecodeError("Faltan países en el catálogo.")
-    out_countries = []
     total_servers = 0
     for country in countries:
         if not isinstance(country, dict):
@@ -186,18 +154,13 @@ def decode_catalog(data: bytes) -> dict:
         servers = country.get("servers")
         if not isinstance(servers, list):
             raise DecodeError("Faltan servidores en un país del catálogo.")
-        out_servers = []
         for server in servers:
             if not isinstance(server, dict):
                 raise DecodeError("Servidor inválido en el catálogo.")
             if (not isinstance(server.get("id"), str) or not server["id"]
                     or not isinstance(server.get("name"), str) or not server["name"]):
                 raise DecodeError("Servidor sin id o nombre en el catálogo.")
-            out_servers.append(_whitelist(server, _SERVER_FIELDS))
-        total_servers += len(out_servers)
-        entry = _whitelist(country, _COUNTRY_FIELDS)
-        entry["servers"] = out_servers
-        out_countries.append(entry)
+        total_servers += len(servers)
     if not total_servers:
         raise DecodeError("Catálogo sin servidores.")
     return {
@@ -205,8 +168,7 @@ def decode_catalog(data: bytes) -> dict:
         "package": PACKAGE,
         "version": VERSION,
         "version_code": VERSION_CODE,
-        "config_version": doc["config_version"],
-        "countries": out_countries,
+        **doc,
     }
 
 

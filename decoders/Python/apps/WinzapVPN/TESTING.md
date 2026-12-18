@@ -9,12 +9,12 @@ cd ~/workspace/spdecode-patch
 
 `tests/test_winzapvpn.py` construye fixtures sintéticos con los
 generadores inversos locales (bootstrap JSON con sesión/anuncios/
-tokens que el codec debe recortar, blob `Winzap01` + capa 3 con
+tokens que el codec debe preservar, blob `Winzap01` + capa 3 con
 `encode_winzap01_blob`/`encode_field`) y comprueba:
 
-1. `codec.decode_catalog` + `render` devuelven el documento redactado
-   esperado (sin `session`, sin `ad_controls`, sin `home_background`,
-   sin `change_token`, sin la lista plana `servers`).
+1. `codec.decode_catalog` + `render` devuelven el documento completo
+   esperado (con `session`, `ad_controls`, `home_background`,
+   `change_token`, `ad_ip_*` y la lista plana `servers`; CAT 128).
 2. `decode_provider_catalog('winzap-vpn', raw)` por el worker aislado
    entrega el mismo documento (`isPartial:false`).
 3. El CLI `server_catalog_decoder.py --stdin` fuera del repo entrega
@@ -46,7 +46,7 @@ validado y TLS en el puerto fijo 2083 con el `device_id` exacto,
 rechazo de redirecciones y de DNS privado, gateway autenticado hacia
 el worker, y rechazo de resultados de worker incompletos (sin
 `countries`, sin servidores, `kind` distinto, otro proveedor,
-`isPartial:true`). La versión del catálogo público es **98**.
+`isPartial:true`). La versión del catálogo público es **128**.
 
 ## Pendiente (no cubierto aquí)
 
@@ -55,6 +55,6 @@ el worker, y rechazo de resultados de worker incompletos (sin
 - Cabeceras firmadas válidas de una sesión real de la app para
   descargar perfiles por servidor (el HMAC no se reproduce ni se
   falsifica); el catálogo completo de configuraciones queda PENDING.
-- Build 1.1.62 anunciado por el servidor (`latest_version`): sin
-  analizar; no se afirma compatibilidad.
+- Build 1.1.67 anunciado por el servidor (`latest_version`, verificado
+  en vivo 2026-12-17): sin analizar; no se afirma compatibilidad.
 - Prueba en VPS tras el despliegue autorizado (`update all`).

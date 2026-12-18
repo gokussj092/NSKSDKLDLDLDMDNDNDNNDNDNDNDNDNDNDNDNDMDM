@@ -12,7 +12,7 @@ Android ni cuenta en runtime.
 
 | Entrada | Descifrado | Salida |
 | --- | --- | --- |
-| Catálogo bootstrap (`GET /api/v1/bootstrap?device_id=…`) | JSON en claro, sin firma ni sobre cifrado; validación + redacción a solo datos de catálogo | JSON con `app`, `package`, `version`, `version_code`, `config_version`, `countries` (con `servers`) |
+| Catálogo bootstrap (`GET /api/v1/bootstrap?device_id=…`) | JSON en claro, sin firma ni sobre cifrado; validación estructural + documento completo sin recortar (CAT 128) | JSON con `app`, `package`, `version`, `version_code`, `config_version`, `countries` (con `servers`) |
 | Blob `Winzap01` (`encrypted_mobile_config` del perfil) | Base64 → `Winzap01` + salt(8) + AES-256-CBC, clave/IV EVP_BytesToKey-MD5 sobre la clave maestra de la app; campos de capa 3 AES-256-CBC + ROT13, claves cortas → largas | Perfil con `Name`, `ServerIP`, `Payload`, `SNI`, etc. |
 | Archivos | — | La app no registra sufijo de archivo ni importa configuraciones por archivo |
 | Texto / esquemas | — | Sin esquema propio (`winzap://` no existe) |
@@ -53,7 +53,7 @@ sesiones ni credenciales.
 
 Se preservan orden, metadatos, listas, valores vacíos, nulos y tipos.
 Los campos volátiles `online_users` se sirven tal cual (son datos del
-catálogo, como en la redacción de referencia). No se eligen hosts,
+catálogo completo). No se eligen hosts,
 sustituyen marcadores ni inician conexiones VPN. Sin créditos dentro
 del script ni del resultado.
 
@@ -87,3 +87,7 @@ certifica un roundtrip de exportador Android (la app no exporta).
   La entrega deja código en el árbol, sin push ni despliegue.
 - Dossier y pruebas: `analysis/com.winzap.winzap_vpn/76/` y
   [pruebas](TESTING.md).
+
+## CAT 128 (2026-12-17)
+
+La whitelist anterior descartaba `session`, `ads_enabled`/`ad_controls`, `support_contact`, `global_notification`, `home_background`, la lista plana `servers` y los campos por servidor `ad_ip_*`, `change_token`, `country_id` y `owner_display_name`. Ahora `decode_catalog` devuelve el documento bootstrap completo tal como lo sirve el proveedor, con solo las constantes app/package/version/version_code delante. Verificado en vivo 2026-12-17: HTTP 200, `config_version` 1, 14 países, 125 servidores; el bootstrap anuncia `latest_version` 1.1.67 (build no analizado; el mirror público más nuevo es 1.1.56 y el integrado 1.1.61). El perfil por servidor sigue exigiendo la firma HMAC de la app, que no se reproduce ni se falsifica.

@@ -2,8 +2,9 @@
 
 The catalog uses the bootstrap route (``decoders/Python/apps/WinzapVPN/codec.py``):
 plain HTTPS JSON, no envelope and no signature; the codec validates the
-structure and redacts everything that is not catalog data (per-device
-session, ads controls, notifications, asset URLs, per-server tokens).
+structure and returns the COMPLETE bootstrap document (CAT 128:
+session, ads controls, notifications, asset URLs and per-server
+ad_ip_*/change_token fields are preserved, nothing is stripped).
 Fixtures are built below with literal synthetic values (test.invalid);
 no live catalog bytes, session values or decrypted credentials are
 stored here.
@@ -34,7 +35,7 @@ GOLDEN_EXPECTED = GOLDEN["expected"]
 
 
 def build_catalog():
-    """(raw bootstrap bytes, expected redacted document)."""
+    """(raw bootstrap bytes, expected complete document)."""
     raw = {
         "config_version": 1,
         "ads_enabled": True,
@@ -54,7 +55,7 @@ def build_catalog():
                 "latency_host": "test.invalid", "latency_port": 443,
                 "ad_ip_host": "ad.test.invalid", "ad_ip_limit": 10,
                 "ad_ip_remaining": 7, "ad_ip_used": 3,
-                "change_token": "synthetic-token-must-be-stripped",
+                "change_token": "synthetic-change-token",
                 "country_id": "c1", "owner_display_name": "synthetic-owner",
             }, {
                 "id": "22222222-2222-4222-8222-222222222222",
@@ -76,7 +77,7 @@ def build_catalog():
                 "latency_host": "test.invalid", "latency_port": 8080,
             }],
         }],
-        # Duplicated flat server list: dropped, like every non-catalog field.
+        # Duplicated flat server list: preserved like every other field.
         "servers": [{"id": "11111111-1111-4111-8111-111111111111",
                      "name": "Test Server MX 1"}],
         "global_notification": {"id": "n1", "title": "t", "message": "m",
@@ -98,37 +99,8 @@ def build_catalog():
     }
     expected = {
         "app": "HTTP WinzapVPN", "package": "com.winzap.winzap_vpn",
-        "version": "1.1.61", "version_code": 76, "config_version": 1,
-        "countries": [{
-            "id": "c1", "name": "MÉXICO", "flag_emoji": "🇲🇽", "sort_order": 1,
-            "is_active": True, "server_count": 2,
-            "servers": [{
-                "id": "11111111-1111-4111-8111-111111111111",
-                "name": "Test Server MX 1", "country": "MÉXICO",
-                "subtitle": "SSH Direct", "flag_emoji": "🇲🇽",
-                "is_active": True, "is_vip_only": False,
-                "available_access_count": 5, "online_users": 3,
-                "latency_host": "test.invalid", "latency_port": 443,
-            }, {
-                "id": "22222222-2222-4222-8222-222222222222",
-                "name": "Test Server MX 2", "country": "MÉXICO",
-                "subtitle": "V2Ray", "flag_emoji": "🇲🇽",
-                "is_active": True, "is_vip_only": False,
-                "available_access_count": 0, "online_users": 0,
-                "latency_host": "test.invalid", "latency_port": 80,
-            }],
-        }, {
-            "id": "c2", "name": "COLOMBIA", "flag_emoji": "🇨🇴", "sort_order": 2,
-            "is_active": True, "server_count": 1,
-            "servers": [{
-                "id": "33333333-3333-4333-8333-333333333333",
-                "name": "Test Server CO 1", "country": "COLOMBIA",
-                "subtitle": "BHTTP", "flag_emoji": "🇨🇴",
-                "is_active": False, "is_vip_only": True,
-                "available_access_count": 2, "online_users": 1,
-                "latency_host": "test.invalid", "latency_port": 8080,
-            }],
-        }],
+        "version": "1.1.61", "version_code": 76,
+        **raw,
     }
     return json.dumps(raw).encode("utf-8"), expected
 
@@ -170,19 +142,23 @@ class WinzapVpnCatalogTests(unittest.TestCase):
     def test_golden_vector_opens_through_codec(self):
         self.assertEqual(json.loads(catalog.run(GOLDEN_RAW)), GOLDEN_EXPECTED)
 
-    def test_result_has_no_session_tokens_or_download_apis(self):
+    def test_result_preserves_every_bootstrap_field(self):
         rendered = catalog.run(RAW)
-        for forbidden in ("vpnapi.winzapg.online", "device_id", "session",
-                          "change_token", "ad_ip", "owner_display_name",
-                          "asset_url", "support_contact", "ad_controls",
-                          "global_notification", "home_background",
-                          '"script":', "source_script", "privateKey",
-                          "decoders/Python/"):
-            self.assertNotIn(forbidden, rendered)
         doc = json.loads(rendered)
-        self.assertEqual(sorted(doc.keys()), sorted(
-            ["app", "package", "version", "version_code",
-             "config_version", "countries"]))
+        # Complete document: session, ads, tokens and flat list kept.
+        for kept in ("session", "change_token", "ad_ip_host",
+                     "owner_display_name", "support_contact",
+                     "ad_controls", "global_notification",
+                     "home_background", "servers", "latest_version"):
+            self.assertIn(kept, rendered)
+        self.assertEqual(doc["session"]["device_id"], "WINZAP-TEST0001")
+        server = doc["countries"][0]["servers"][0]
+        self.assertEqual(server["change_token"], "synthetic-change-token")
+        self.assertEqual(server["ad_ip_remaining"], 7)
+        # Still no download API / script internals in the result.
+        for forbidden in ("vpnapi.winzapg.online", '"script":',
+                          "source_script", "decoders/Python/"):
+            self.assertNotIn(forbidden, rendered)
 
     def test_winzap01_blob_round_trip_synthetic(self):
         blob = build_blob()
