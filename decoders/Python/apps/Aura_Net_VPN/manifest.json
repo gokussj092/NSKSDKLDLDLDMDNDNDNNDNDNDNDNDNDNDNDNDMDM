@@ -2,8 +2,8 @@
   "id": "aura-net-vpn",
   "name": "Aura Net VPN",
   "package": "civ.snipher.v2ray",
-  "versionName": "AuraNet_v9",
-  "versionCode": 19,
+  "versionName": "v1.11.06.4",
+  "versionCode": 24,
   "engine": "python",
   "entrypoint": "file_decoder.py",
   "extensions": [
@@ -37,18 +37,24 @@
     "embeddedServers": 4,
     "embeddedNetworks": 663,
     "embeddedEncryptedFields": 40,
-    "remote": "fixed-official-get",
-    "remoteVerifiedVersion": "2.18",
-    "remoteVerifiedServers": 14,
-    "remoteVerifiedNetworks": 685,
-    "remoteEncryptedFields": 424,
+    "remote": "fixed-official-post",
+    "remoteVerifiedVersion": "2.31",
+    "remoteVerifiedServers": 12,
+    "remoteVerifiedNetworks": 693,
+    "remoteEncryptedFields": 510,
     "publicVisible": true,
-    "cardDecodeEnabled": true
+    "cardDecodeEnabled": true,
+    "remoteUrl": "https://strongteam.co/api/auranetv2/",
+    "remoteMethod": "POST hash=xsandokUpdatex",
+    "fieldScan": "generic-recursive-all-keys",
+    "sealedFields": 0,
+    "validatedOn": "2026-12-18"
   },
   "icon": {
-    "originalResource": "res/drawable/icon.png",
-    "bytes": 126994,
-    "sha256": "5f4f3a82d52822d84d04e9700b5b28ef084a319151431c7d91423ff3366701fe"
+    "originalResource": "res/mipmap-xxxhdpi-v4/ic_launcher.webp",
+    "bytes": 46541,
+    "sha256": "d5a1670828d71c3226b0a16cfe4c0903e2c55696ca885e64afff3061c3bea25a",
+    "note": "192x192 webp converted to PNG"
   },
   "historicalCompatibility": {
     "extensionAlreadyRegistered": true,
@@ -63,5 +69,5 @@
   "termuxRuntimeTested": false,
   "branch": "feat/mm-tunnel-1-10-11-1-decoders",
   "pullRequest": 99,
-  "deployment": "not-requested"
+  "deployment": "pending-coordinator-cat141"
 }

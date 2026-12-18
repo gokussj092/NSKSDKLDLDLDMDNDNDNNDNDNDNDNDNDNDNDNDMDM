@@ -1,0 +1,6 @@
+{
+  "analysis": ["capstone", "Pillow"],
+  "decoderFastPath": ["argon2-cffi", "PyCryptodome"],
+  "decoderStdlibOnly": true,
+  "python": ">=3.10"
+}

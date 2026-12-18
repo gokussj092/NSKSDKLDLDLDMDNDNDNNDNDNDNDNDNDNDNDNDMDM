@@ -345,6 +345,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "bottle",
+      "name": "Bottle Tunnel VIP v1.7",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "cloudy",
       "name": "Cloudy Inject",
       "kind": "file",
@@ -749,7 +757,7 @@
     },
     {
       "suffix": "aura",
-      "name": "Aura Net VPN AuraNet_v9",
+      "name": "Aura Net VPN v1.11.06.4",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,
@@ -1224,6 +1232,14 @@
       "name": "Bee VPN v1.11.27.1",
       "kind": "file",
       "offlineSupported": true,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
+      "suffix": "big",
+      "name": "Big Boss VPN BigBoss_3",
+      "kind": "file",
+      "offlineSupported": false,
       "cloudSupported": true,
       "credentialFields": []
     },

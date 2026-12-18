@@ -1,0 +1,36 @@
+{
+  "apksSha256": "d10b9bbc4453ab953eb9f312bdf19279170d2d882089fe81f0bf82bac999f581",
+  "app": "Bottle Tunnel VIP",
+  "assetConfigfileSha256": "89fecdce2486180d804739f9e4217f48bbbd51f8ec81c52231736dd55b205685",
+  "baseApkSha256": "a8ee88dc6a1038e90554a73af844b305192a107b008b3b83e9f738af009dbf2c",
+  "catalog": {
+    "assetFieldEnvelopes": 10,
+    "assetFieldsOpen": 10,
+    "assetFieldsSealed": 0,
+    "assetNetworks": 659,
+    "assetServers": 1,
+    "assetVersion": "1.01",
+    "liveHttpStatus": 404,
+    "liveVerified": false,
+    "method": "GET, User-Agent 'Bottle Tunnel VIP', no body; endpoint HTTP 404 on 2026-12-18, no live envelope obtained",
+    "status": "partial",
+    "url": "https://strongteam.co/api/bottletunnel/btv1.txt"
+  },
+  "files": {
+    "extensions": [
+      "bottle"
+    ],
+    "mime": "application/x-bottle",
+    "realSampleVerified": false
+  },
+  "iconSha256": "9fbbb6cd55d594837bdd10ad0fd89be98c175dc146c67a3348c50d2befd94487",
+  "libgojniSha256": "02e84175873d2a5fbbd22be5a8430bd34b3e6c366f5667e377ae53915cffe9ce",
+  "package": "co.strongteam.sshempire",
+  "remoteBase": "CAT 140 head 8a4f3ed5 (181 apps / 326 formats / 103 supplied), per coordinator",
+  "splitArm64Sha256": "975bba5f11ff909d0bce7bd4de8aed6874d9c954df5ba27b9ab8264fd69d519f",
+  "textPrefixes": [],
+  "validatedOn": "2026-12-18",
+  "verdict": "NEW app, PARTIAL honest: method/asset/.bottle complete, live endpoint 404; register FILE_ONLY until it answers 200, then CONNECTED",
+  "versionCode": 19,
+  "versionName": "v1.7"
+}

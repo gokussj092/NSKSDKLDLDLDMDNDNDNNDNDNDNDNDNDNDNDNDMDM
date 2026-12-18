@@ -1,0 +1,39 @@
+{
+  "apksSha256": "98243f8f53cc6555c740ed600467e9be730ce51f8e76fbaf020198d97f88dd6b",
+  "app": "TSM King PRO",
+  "assetConfigfileSha256": "99cb2251e41b2869aed2acee9d582701148934f7b7a490e770410367e778670d",
+  "baseApkSha256": "873fce27afe03e7e5d23249c3247ef5877fdcc2d58c86c00891fc3da1402ea8f",
+  "catalog": {
+    "assetFieldEnvelopes": 1696,
+    "assetFieldsOpen": 1696,
+    "assetNetworks": 739,
+    "assetServers": 61,
+    "assetVersion": "1.01",
+    "liveFieldEnvelopes": 1832,
+    "liveFieldsOpen": 1832,
+    "liveFieldsSealed": 0,
+    "liveNetworks": 748,
+    "liveServers": 62,
+    "liveVersion": "1.28",
+    "method": "GET, User-Agent 'TSM King PRO', no body, Base64 marker letter at index 3",
+    "status": "complete",
+    "url": "https://anuambiav2ray.xyz/api/app?json=306e72da5fbed8326225"
+  },
+  "files": {
+    "extensions": [
+      "tsm"
+    ],
+    "mime": "application/x-tsm",
+    "realSampleVerified": false
+  },
+  "iconSha256": "cb6f0319de99ec0b7172d867d0a70e373b914208c01a3b91dfe6c73ab3f09568",
+  "libgojniSha256": "71e827bee65357533992274484c2560d99c24b0d38a880bcdc9c0cf30f832e32",
+  "package": "co.strongteam.gwapovpn",
+  "remoteBase": "CAT 140 head 8a4f3ed5 (181 apps / 326 formats / 103 supplied), per coordinator",
+  "splitArm64Sha256": "5263da24f7c5391808f8b7fbab59ead1585a35c9632b0cfab0b1c1fdcf9fd41d",
+  "textPrefixes": [],
+  "validatedOn": "2026-12-18",
+  "verdict": "NEW live card complete; no prior card/supplied/icon/decoder dir in CAT 140; .tsm already registered C0",
+  "versionCode": 36,
+  "versionName": "v1.10.11.1"
+}

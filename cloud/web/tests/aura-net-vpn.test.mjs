@@ -17,8 +17,8 @@ test("Aura Net original PNG, public format and card follow availability",()=>{
   assert(CATALOG_VERSION>=65, 'catalog version must not regress');assert(doc.apps.length>=61, 'catalog must retain existing apps');
   const card=doc.apps.find(x=>x.id==="aura-net-vpn");
   assert.equal(card.name,"Aura Net VPN");assert.equal(card.decodeEnabled,true);
-  assert.equal(card.iconSha256,"5f4f3a82d52822d84d04e9700b5b28ef084a319151431c7d91423ff3366701fe");
-  assert.equal(iconFor("aura-net-vpn").bytes.length,126994);
+  assert.equal(card.iconSha256,"d5a1670828d71c3226b0a16cfe4c0903e2c55696ca885e64afff3061c3bea25a");
+  assert.equal(iconFor("aura-net-vpn").bytes.length,46541);
   assert(PUBLIC_PROVIDER_IDS.includes("aura-net-vpn"));
   assert.equal(catalog({availability:{"aura-net-vpn":false}}).apps.find(x=>x.id==="aura-net-vpn").decodeEnabled,false);
   const format=doc.formats.find(x=>x.suffix==="aura");
@@ -70,10 +70,13 @@ test("authenticated Aura Net broker forwards all bytes and returns the complete 
     assert.equal(host,"strongteam.co");return [{address:"93.184.216.34",family:4}];
   });
   t.mock.method(https,"request",(url,options,callback)=>{
-    assert.equal(url.href,"https://strongteam.co/api/kidvpn/v4/aurav1.txt");
-    assert.equal(options.headers["User-Agent"],"Aura Net VPN");
+    assert.equal(url.href,"https://strongteam.co/api/auranetv2/");
+    assert.equal(options.method,"POST");
+    assert.equal(options.headers["User-Agent"],"Go-http-client/1.1");
+    assert.equal(options.headers["Content-Type"],"application/x-www-form-urlencoded");
     const req=new EventEmitter();req.destroy=()=>{};
-    req.end=()=>queueMicrotask(()=>{
+    req.end=(body)=>queueMicrotask(()=>{
+      assert.equal(Buffer.from(body).toString(),"hash=xsandokUpdatex");
       const response=new EventEmitter();response.resume=()=>{};
       response.statusCode=200;response.headers={};callback(response);
       response.emit("data",bytes);response.emit("end");

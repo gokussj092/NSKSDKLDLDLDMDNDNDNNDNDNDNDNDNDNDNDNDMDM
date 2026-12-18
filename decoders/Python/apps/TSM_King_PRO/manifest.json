@@ -1,0 +1,46 @@
+{
+  "catalog": {
+    "assetNetworks": 739,
+    "assetServers": 61,
+    "assetVersion": "1.01",
+    "entrypoint": "TSM_King_PRO.py",
+    "liveNetworks": 748,
+    "liveServers": 62,
+    "liveVerified": true,
+    "liveVersion": "1.28",
+    "method": "GET https://anuambiav2ray.xyz/api/app?json=306e72da5fbed8326225 with User-Agent 'TSM King PRO', no body; response Base64 with random marker letter at index 3 (length 1 mod 4); Argon2id (t=3, m=8192 KiB, p=1, 32 B) + AES-256-GCM (AAD=salt), KEY_LIVE live/export (32 B, .rodata 0x365df9), KEY_FIELD asset+fields (32 B, .rodata 0x365e19), recovered from this APK libgojni.so. Verified live 2026-12-18: Version 1.28, 62 servers, 748 networks, 1832 field-envelope locations (1826 unique), 1832/1832 open, 0 sealed. Asset configfile.json Version 1.01, 61 servers, 739 networks, 1696 locations (1690 unique), 1696/1696 open, 0 sealed.",
+    "notes": "New live card: no prior card/supplied/icon/decoder dir in remote CAT 140 (head 8a4f3ed5, 181 apps, 326 formats, 103 supplied); .tsm already registered (TSM TUNNEL C0), formats unchanged. Generic recursive field scan preserves every key (no whitelist, no length exclusion beyond the 60-char envelope floor - 529 real 60-char envelopes), nothing dropped, no envelope-shaped strings remain after decoding.",
+    "status": "complete",
+    "url": "https://anuambiav2ray.xyz/api/app?json=306e72da5fbed8326225",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (fast path optional: argon2-cffi + PyCryptodome for inner field envelopes)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "TSM_King_PRO.py",
+  "files": {
+    "entrypoint": "TSM_King_PRO_archivos.py",
+    "extensions": [
+      "tsm"
+    ],
+    "method": "Base64 with random marker letter at index 3 (salt[16] || nonce[12] || AES-256-GCM, Argon2id m=8192 KiB), KEY_LIVE on export, KEY_FIELD import fallback (plain Base64), plain JSON accepted; inner EO field envelopes decoded recursively.",
+    "notes": "VERIFIED_SYNTHETIC: round-trips sealed with the real method (FILE with marker, FIELD without) plus asset configfile.json (code 36) opens with KEY_FIELD and its 1696 inner fields decode. A REAL .tsm exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "tsm-king-pro.png",
+    "sha256": "cb6f0319de99ec0b7172d867d0a70e373b914208c01a3b91dfe6c73ab3f09568",
+    "source": "192x192 xxxhdpi ic_launcher.webp from base.apk converted to PNG"
+  },
+  "id": "tsm-king-pro",
+  "name": "TSM King PRO",
+  "package": "co.strongteam.gwapovpn",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "No own URI scheme; the manifest only declares the generic v2rayng scheme.",
+  "versionCode": 36,
+  "versionName": "v1.10.11.1"
+}

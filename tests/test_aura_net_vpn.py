@@ -1,4 +1,4 @@
-"""Aura build 19: independent vectors, whole documents and actual workers."""
+"""Aura build 24 (v1.11.06.4): independent vectors, whole documents and actual workers."""
 import base64
 import copy
 import json
@@ -93,7 +93,7 @@ class AuraNetTests(unittest.TestCase):
             self.assertFalse(output["isPartial"])
         formats = json.loads((ROOT/"cloud/web/content/file-formats.json").read_text())["formats"]
         entry = next(item for item in formats if item["suffix"] == "aura")
-        self.assertEqual(entry["name"], "Aura Net VPN AuraNet_v9")
+        self.assertEqual(entry["name"], "Aura Net VPN v1.11.06.4")
         self.assertEqual(entry["credentialFields"], [])
 
     def test_bad_inputs_structures_numbers_depth_and_surrogates(self):
@@ -127,9 +127,11 @@ class AuraNetTests(unittest.TestCase):
         with patch.object(codec, "build_opener", return_value=opener):
             self.assertEqual(codec.download(), b"synthetic")
             request = opener.open.call_args.args[0]
-            self.assertEqual(request.full_url, "https://strongteam.co/api/kidvpn/v4/aurav1.txt")
-            self.assertEqual(request.get_method(), "GET")
-            self.assertEqual(request.get_header("User-agent"), "Aura Net VPN")
+            self.assertEqual(request.full_url, "https://strongteam.co/api/auranetv2/")
+            self.assertEqual(request.get_method(), "POST")
+            self.assertEqual(request.data, b"hash=xsandokUpdatex")
+            self.assertEqual(request.get_header("User-agent"), "Go-http-client/1.1")
+            self.assertEqual(request.get_header("Content-type"), "application/x-www-form-urlencoded")
             self.assertEqual(request.get_header("Accept-encoding"), "identity")
             self.assertEqual(opener.open.call_args.kwargs["timeout"], 25)
             response.read.assert_called_with(codec.MAX_BYTES+1)
@@ -143,6 +145,31 @@ class AuraNetTests(unittest.TestCase):
                 codec.download()
         with self.assertRaises(ValueError):
             codec._NoRedirect().redirect_request(None, None, 302, "", {}, codec.SOURCE)
+
+
+    def test_generic_scan_all_keys_and_honest_partial(self):
+        good = codec._encrypt_blob(b"host.example", codec.FIELD_SECRET, os.urandom(16), os.urandom(12))
+        sealed = codec._encrypt_blob(b"host.example", b"not-the-app-key-0123456789abcd", os.urandom(16), os.urandom(12))
+        doc = {"Version": "9", "Servers": [{"BrandNewField": good, "Other": sealed}], "Networks": []}
+        out, stats = codec.decode_fields_with_stats(doc)
+        self.assertEqual(out["Servers"][0]["BrandNewField"], "host.example")
+        self.assertEqual(out["Servers"][0]["Other"], sealed)
+        self.assertEqual((stats["decoded"], stats["failed"]), (1, 1))
+        self.assertEqual(stats["failed_fields"], ["Servers[0].Other"])
+        wire = codec._encrypt_blob(json.dumps(doc).encode(), codec.EXPORT_SECRET, os.urandom(16), os.urandom(12))
+        wire = wire[:3] + "Q" + wire[3:]
+        catalog = codec.decode_catalog(wire.encode())
+        self.assertFalse(catalog["decryptionStatus"]["complete"])
+        self.assertEqual(catalog["decryptionStatus"]["sealedFields"], ["Servers[0].Other"])
+        with self.assertRaises(ValueError):
+            codec.decode_fields(doc, strict=True)
+
+    def test_asset_self_test_counts(self):
+        asset = APP/"configfile.json"
+        doc = codec.decode_catalog(asset.read_bytes())
+        self.assertEqual(doc["Version"], "1.01")
+        self.assertEqual((len(doc["Servers"]), len(doc["Networks"])), (4, 663))
+        self.assertNotIn("decryptionStatus", doc)
 
     def test_standalone_cli_complete_output_summary_and_0600_no_overwrite(self):
         with tempfile.TemporaryDirectory() as temp:

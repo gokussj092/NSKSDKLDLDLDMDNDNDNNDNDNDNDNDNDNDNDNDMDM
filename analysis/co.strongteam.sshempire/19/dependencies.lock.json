@@ -1,0 +1,1 @@
+{"analysis":["capstone","Pillow"],"optional":["argon2-cffi","PyCryptodome"],"python":">=3.10"}

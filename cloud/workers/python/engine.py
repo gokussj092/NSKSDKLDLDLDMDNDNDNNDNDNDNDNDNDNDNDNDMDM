@@ -87,7 +87,7 @@ _C8_FILE_ENGINES = {
     "stp": ("decoders/Python/apps/MNR_TUNNEL_PLUS/file_decoder.py", "MNR TUNNEL PLUS 3.1"),
     "kyz": ("decoders/Python/apps/HTTP_Door/file_decoder.py", "HTTP Door 5.0"),
     "bdnet": ("decoders/Python/apps/BD_NET_VPN/file_decoder.py", "BD NET VPN PrinceBuild111"),
-    "aura": ("decoders/Python/apps/Aura_Net_VPN/file_decoder.py", "Aura Net VPN AuraNet_v9"),
+    "aura": ("decoders/Python/apps/Aura_Net_VPN/file_decoder.py", "Aura Net VPN v1.11.06.4"),
     "apnavpn": ("decoders/Python/apps/APNA_VPN/file_decoder.py", "APNA VPN 3.9"),
     "dtk": ("decoders/Python/apps/ANY_VPN/file_decoder.py", "ANY VPN build 40"),
     "tx": ("decoders/Python/apps/Tx_Tunnel/file_decoder.py", "Tx Tunnel v2.17"),
@@ -387,6 +387,18 @@ _C8_FILE_ENGINES = {
     # Version 11.4, 2/65, 302/302, 0 sealed. MT V2ray PRO .mtv2ray/
     # .mtv2raypro already registered C0; supplied override renames them.
     "htv": ("decoders/Python/apps/Hassi_Tunnel_VPN/Hassi_Tunnel_VPN_archivos.py", "Hassi Tunnel VPN Hassi v4"),
+    # C8 (CAT 141, 2026-12-18): Big Boss VPN BigBoss_3 (co.strongteam.jimztah
+    # code 32) NEW app FILE_ONLY, suffix .big (formats 326->328 with .bottle,
+    # supplied 103->106). Live GET /api/bigboss/?appcode= answers HTTP 404
+    # verified; asset Version 1.26, 1/9, 72/72 fields, 0 sealed. No live card.
+    "big": ("decoders/Python/apps/Big_Boss_VPN/Big_Boss_VPN_archivos.py", "Big Boss VPN BigBoss_3"),
+    # C8 (CAT 141): Bottle Tunnel VIP v1.7 (co.strongteam.sshempire code 19)
+    # NEW app FILE_ONLY partial honest, suffix .bottle. Live GET
+    # /api/bottletunnel/btv1.txt answers HTTP 404 verified; asset Version
+    # 1.01, 1/659, 10/10 fields, 0 sealed. No live card until it answers 200.
+    # TSM King PRO .tsm already registered C0; supplied override renames it
+    # and "tsm" joins _C8_GENERIC_FALLBACK below.
+    "bottle": ("decoders/Python/apps/Bottle_Tunnel_VIP/Bottle_Tunnel_VIP_archivos.py", "Bottle Tunnel VIP v1.7"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -414,7 +426,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn", "mtv2ray", "mtv2raypro"})
+_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn", "mtv2ray", "mtv2raypro", "tsm"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:

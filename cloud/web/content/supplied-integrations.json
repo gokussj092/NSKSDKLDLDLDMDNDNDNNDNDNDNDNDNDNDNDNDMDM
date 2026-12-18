@@ -2595,6 +2595,68 @@
       "sourceIcon": "Hassi_Tunnel_VPN.png",
       "icon": "hassi-tunnel-vpn.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "big-boss-vpn",
+      "appDir": "Big_Boss_VPN",
+      "name": "Big Boss VPN",
+      "package": "co.strongteam.jimztah",
+      "versionCode": 32,
+      "versionName": "BigBoss_3",
+      "catalogModule": "Big_Boss_VPN.py",
+      "extensions": [
+        "big"
+      ],
+      "textPrefixes": [],
+      "fileModule": "Big_Boss_VPN_archivos.py",
+      "requests": [],
+      "sourceIcon": "Big_Boss_VPN.png",
+      "icon": "big-boss-vpn.png",
+      "catalogState": "FILE_ONLY"
+    },
+    {
+      "id": "bottle-tunnel-vip",
+      "appDir": "Bottle_Tunnel_VIP",
+      "name": "Bottle Tunnel VIP",
+      "package": "co.strongteam.sshempire",
+      "versionCode": 19,
+      "versionName": "v1.7",
+      "catalogModule": "Bottle_Tunnel_VIP.py",
+      "extensions": [
+        "bottle"
+      ],
+      "textPrefixes": [],
+      "fileModule": "Bottle_Tunnel_VIP_archivos.py",
+      "requests": [],
+      "sourceIcon": "Bottle_Tunnel_VIP.png",
+      "icon": "bottle-tunnel-vip.png",
+      "catalogState": "FILE_ONLY"
+    },
+    {
+      "id": "tsm-king-pro",
+      "appDir": "TSM_King_PRO",
+      "name": "TSM King PRO",
+      "package": "co.strongteam.gwapovpn",
+      "versionCode": 36,
+      "versionName": "v1.10.11.1",
+      "catalogModule": "TSM_King_PRO.py",
+      "extensions": [
+        "tsm"
+      ],
+      "textPrefixes": [],
+      "fileModule": "TSM_King_PRO_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://anuambiav2ray.xyz/api/app?json=306e72da5fbed8326225",
+          "agent": "TSM King PRO",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "TSM_King_PRO.png",
+      "icon": "tsm-king-pro.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

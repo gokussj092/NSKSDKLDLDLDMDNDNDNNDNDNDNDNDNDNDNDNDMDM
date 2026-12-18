@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AuraNet_v9 .aura, preserving the historical Ultra/Sandok file route."""
+"""Aura Net VPN v1.11.06.4 .aura, preserving the historical Ultra/Sandok file route."""
 from __future__ import annotations
 import argparse
 from pathlib import Path

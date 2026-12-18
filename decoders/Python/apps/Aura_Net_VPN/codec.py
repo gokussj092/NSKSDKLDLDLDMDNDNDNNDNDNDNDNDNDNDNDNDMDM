@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aura Net VPN AuraNet_v9 (19): catálogo y perfiles, sin root ni APK.
+"""Aura Net VPN v1.11.06.4 (24): catálogo y perfiles, sin root ni APK.
 
 Standalone Python 3.10+; pip install argon2-cffi pycryptodome.
 Only download()/the explicit CLI remote path access the fixed official source.
@@ -24,15 +24,10 @@ MAX_FIELDS = 8192
 # Constants in the provided build's Go Encrypt/decrypt and EO/DO respectively.
 EXPORT_SECRET = b"mcW2R5coCkQCDQWnM7iHIpSrs16ZeCaE"
 FIELD_SECRET = b"0wwSloVh9DWgmXVNMBkwDRnjVJJgkAgo"
-SOURCE = "https://strongteam.co/api/kidvpn/v4/aurav1.txt"
-USER_AGENT = "Aura Net VPN"
-PROTECTED_FIELDS = frozenset({
-    "DefOVPNUser", "DefOVPNPass", "HysteriaUser", "HysteriaOBFS", "DefaultOVPNCert",
-    "ServerIPHost", "OVPNUser", "OVPNPass", "UDP_obfs", "UDP_user", "CustomCertificate",
-    "SlowDNSHost", "SlowDNSKey", "V2rayUUID", "H2pass", "TrojanPass", "V2rayPath",
-    "Payload", "CustomProxy", "SNI", "V2rayConfig", "BugDNS", "V2rayAddress",
-    "V2rayHost", "V2raySNI", "Info", "URI",
-})
+SOURCE = "https://strongteam.co/api/auranetv2/"
+# CU() in this build POSTs the family hash; GET returns the site HTML.
+SOURCE_BODY = b"hash=xsandokUpdatex"
+USER_AGENT = "Go-http-client/1.1"
 
 
 class DecodeError(ValueError):
@@ -122,39 +117,109 @@ def open_document(data: bytes):
     return parse_document(clear)
 
 
-def decode_fields(obj):
-    # Request-local cache: no recovered values survive this document.
-    cache = {}
-    nodes = 0
+def _envelope_candidate(value):
+    if not isinstance(value, str):
+        return None
+    packed = value.replace("\r", "").replace("\n", "")
+    if len(packed) < 60 or len(packed) % 4:
+        return None
+    if not re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", packed):
+        return None
+    try:
+        if len(base64.b64decode(packed, validate=True)) < 44:
+            return None
+    except ValueError:
+        return None
+    return packed
 
-    def walk(value, key="", depth=0):
-        nonlocal nodes
-        nodes += 1
-        if depth > 48 or nodes > 200000:
+
+def _open_field(packed):
+    # Inner fields use EO/DO (FIELD, no marker); tolerate an exported
+    # Encrypt envelope (marker letter at index 3) as a fallback.
+    for exported in (False, True):
+        try:
+            clear = open_envelope(packed, exported=exported)
+        except EnvelopeError:
+            continue
+        # Recurse if the whole cleartext is itself an envelope.
+        nested = _envelope_candidate(clear.strip())
+        if nested is not None and nested != packed:
+            deeper = _open_field(nested)
+            if deeper is not None:
+                return deeper
+        return clear
+    return None
+
+
+def decode_fields_with_stats(obj, workers=4):
+    """Generic recursive scan: every string value in every key/section.
+
+    No field-name whitelist and no length exclusion beyond the 60-char
+    envelope floor. Returns (document, stats); sealed envelopes stay
+    verbatim and are reported by location in stats["failed_fields"].
+    """
+    locations = {}
+
+    def collect(value, path="", depth=0):
+        if depth > 48:
             raise DecodeError("JSON_LIMIT")
         if isinstance(value, dict):
-            return {k: walk(v, k, depth+1) for k, v in value.items()}
-        if isinstance(value, list):
-            return [walk(v, "", depth+1) for v in value]
-        if isinstance(value, float) and not math.isfinite(value):
+            for key, item in value.items():
+                collect(item, f"{path}.{key}" if path else key, depth+1)
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                collect(item, f"{path}[{index}]", depth+1)
+        elif isinstance(value, float) and not math.isfinite(value):
             raise DecodeError("INVALID_JSON")
-        if isinstance(value, str) and key in PROTECTED_FIELDS:
-            packed = value.replace("\r", "").replace("\n", "")
-            if len(packed) >= 60 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", packed):
-                if packed not in cache:
-                    if len(cache) >= MAX_FIELDS:
-                        raise DecodeError("FIELD_LIMIT")
-                    cache[packed] = open_envelope(value)
-                return cache[packed]
+        else:
+            packed = _envelope_candidate(value)
+            if packed is not None:
+                locations.setdefault(packed, []).append(path)
+
+    collect(obj)
+    if len(locations) > MAX_FIELDS:
+        raise DecodeError("FIELD_LIMIT")
+    values = sorted(locations)
+    if workers and workers > 1 and len(values) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            opened = dict(zip(values, pool.map(_open_field, values)))
+    else:
+        opened = {value: _open_field(value) for value in values}
+    failed = [value for value in values if opened[value] is None]
+    failed_fields = sorted({loc for value in failed for loc in locations[value]})
+    stats = {"unique": len(values),
+             "locations": sum(len(v) for v in locations.values()),
+             "decoded": sum(len(locations[v]) for v in values if opened[v] is not None),
+             "failed": len(failed_fields), "failed_unique": len(failed),
+             "failed_fields": failed_fields}
+
+    def rebuild(value):
+        if isinstance(value, dict):
+            return {key: rebuild(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [rebuild(item) for item in value]
+        packed = _envelope_candidate(value)
+        if packed is not None and opened.get(packed) is not None:
+            return opened[packed]
         return value
 
-    return walk(obj)
+    return rebuild(obj), stats
+
+
+def decode_fields(obj, workers=4, strict=True):
+    document, stats = decode_fields_with_stats(obj, workers=workers)
+    if strict and stats["failed"]:
+        raise DecodeError("FIELD_DECRYPT_FAILED")
+    return document
 
 
 def profile_document(obj):
     if not all(isinstance(obj.get(key), str) for key in ("Name", "TunnelType")):
         raise DecodeError("INVALID_AURA_PROFILE")
-    return decode_fields(obj)
+    # Strict: a sealed inner field stops the file read (no legacy fallback
+    # once the modern outer envelope authenticated).
+    return decode_fields(obj, strict=True)
 
 
 def decode_file(data: bytes):
@@ -167,7 +232,19 @@ def decode_catalog(data: bytes):
             not all(isinstance(obj.get(key), list) for key in ("Servers", "Networks")) or
             any(not isinstance(item, dict) for key in ("Servers", "Networks") for item in obj[key])):
         raise DecodeError("INVALID_AURA_CATALOG")
-    return decode_fields(obj)
+    document, stats = decode_fields_with_stats(obj)
+    if stats["failed"]:
+        # Honest partial: sealed fields stay verbatim, locations reported;
+        # the worker maps decryptionStatus.complete=False to isPartial.
+        document = dict(document)
+        document["decryptionStatus"] = {
+            "complete": False,
+            "fieldEnvelopes": stats["locations"],
+            "fieldsDecoded": stats["decoded"],
+            "fieldsSealed": stats["failed"],
+            "sealedFields": stats["failed_fields"],
+        }
+    return document
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -176,24 +253,42 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 def download():
-    request = Request(SOURCE, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity"})
-    try:
-        with build_opener(_NoRedirect()).open(request, timeout=25) as response:
-            if response.status != 200 or response.headers.get("Content-Encoding", "identity") != "identity":
-                raise DecodeError("INVALID_REMOTE_RESPONSE")
-            data = response.read(MAX_BYTES+1)
-    except OSError as exc:
-        raise DecodeError("REMOTE_UNAVAILABLE") from exc
+    request = Request(SOURCE, data=SOURCE_BODY, method="POST",
+                      headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity",
+                               "Content-Type": "application/x-www-form-urlencoded"})
+    data = None
+    for _attempt in range(2):
+        try:
+            with build_opener(_NoRedirect()).open(request, timeout=25) as response:
+                if response.status != 200 or response.headers.get("Content-Encoding", "identity") != "identity":
+                    raise DecodeError("INVALID_REMOTE_RESPONSE")
+                data = response.read(MAX_BYTES+1)
+            break
+        except DecodeError:
+            raise
+        except Exception as exc:  # OSError / http.client.IncompleteRead (chunked close)
+            if _attempt:
+                raise DecodeError("REMOTE_UNAVAILABLE") from exc
     if not data or len(data) > MAX_BYTES:
         raise DecodeError("INVALID_REMOTE_SIZE")
     return data
+
+
+def _encrypt_blob(clear: bytes, secret: bytes, salt: bytes, nonce: bytes) -> str:
+    """Seal with the real method (synthetic tests / round-trips only)."""
+    key = hash_secret_raw(secret, salt, time_cost=3, memory_cost=8192,
+                          parallelism=1, hash_len=32, type=Type.ID, version=19)
+    cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
+    cipher.update(salt)
+    body, tag = cipher.encrypt_and_digest(clear)
+    return base64.b64encode(salt + nonce + body + tag).decode()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sources = parser.add_mutually_exclusive_group()
     sources.add_argument("--input", type=Path, help="Catálogo local cifrado")
-    sources.add_argument("--file", type=Path, help="Perfil .aura de AuraNet_v9")
+    sources.add_argument("--file", type=Path, help="Perfil .aura de Aura Net VPN")
     sources.add_argument("--stdin", action="store_true", help="Catálogo cifrado por stdin")
     parser.add_argument("--summary", action="store_true", help="Solo recuentos del catálogo")
     parser.add_argument("--output", type=Path, help="JSON completo, archivo 0600 sin sobrescritura")
@@ -212,8 +307,11 @@ def main():
             data = download()
         obj = decode_file(data) if args.file is not None else decode_catalog(data)
         if args.summary:
+            status = obj.get("decryptionStatus") or {}
             obj = {"provider": "aura-net-vpn", "version": obj["Version"],
-                   "servers": len(obj["Servers"]), "networks": len(obj["Networks"]), "complete": True}
+                   "servers": len(obj["Servers"]), "networks": len(obj["Networks"]),
+                   "complete": status.get("complete", True),
+                   "fieldsSealed": status.get("fieldsSealed", 0)}
         result = render(obj).encode("utf-8")
         output = args.output or (Path("aura_net_catalogo.json") if remote and not args.summary else None)
         if output:

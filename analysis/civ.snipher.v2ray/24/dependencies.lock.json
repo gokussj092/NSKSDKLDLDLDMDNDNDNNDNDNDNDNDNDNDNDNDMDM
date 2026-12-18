@@ -1,0 +1,1 @@
+{"python":">=3.10","argon2-cffi":"*","pycryptodome":"3.23.0","capstone":"5.0.9"}

@@ -1,116 +1,60 @@
-# Aura Net VPN AuraNet_v9 (19) — análisis
+# Aura Net VPN v1.11.06.4 (24) — análisis
 
-## Identidad y evidencias
+Paquete `civ.snipher.v2ray`, versionCode 24, versionName `v1.11.06.4`
+(manifiesto binario). Bundle `.apks` (44,644,124 B, sha256
+`c074a994987233b12ecb436e1e621793917375636111f735abdcd8014254de79`):
+base + split_config.arm64_v8a + es + xhdpi. Familia StrongTeam/Sandok:
+fork v2rayNG, núcleo Go `libgojni.so` (AndroidLibXrayLite v2.5),
+`assets/configfile.json` incluido, strings dex ofuscadas LSParanoid.
 
-Paquete `civ.snipher.v2ray`, nombre Aura Net VPN. APKS de 46609558 bytes,
-SHA-256 `36af163620fb203dde7ccd41a498d4582ad7f08ca1c01ea3e86e909348b336ad`.
+## Estado previo (CAT 140, head 8a4f3ed5)
 
-| Componente | Bytes | SHA-256 |
-|---|---|---|
-| base.apk | 30851654 | `e691a444693c7a496fbc36e852c16c78ca87677de998d7d4a7730c7becd87ef2` |
-| libgojni.so ARM64 | 32763248 | `75708706f815efdbe3fcd28a97799f33acba27b32309ce6239ba07cfbe09a8ab` |
-| assets/configfile.json | 585016 | `8c268b58dbb59fc322c6cfc3e4f9a62284d1fd059bcd79dd860601f47a138a56` |
-| res/drawable/icon.png | 126994 | `5f4f3a82d52822d84d04e9700b5b28ef084a319151431c7d91423ff3366701fe` |
+181 apps / 326 formatos / 103 supplied. Aura ya tenía tarjeta
+`aura-net-vpn`, ruta `.aura` (C0/C8, "Aura Net VPN AuraNet_v9"),
+decoder `Aura_Net_VPN/` y broker GET
+`https://strongteam.co/api/kidvpn/v4/aurav1.txt` (build 19). Esto es
+**actualización con rotación de endpoint**, no app nueva: sin cambio
+de conteos.
 
-El icono PNG es un recurso original Aura del APK y se copia sin redibujar ni
-recomprimir. El launcher es adaptativo XML/WebP; no se presenta ese PNG como
-un archivo de launcher si su ruta es `drawable/icon.png`.
+## Método (verificado en esta build)
 
-JADX 1.5.6 fijado por checksum: DEX3 contiene la app y termina con 15 errores
-generales; DEX1 con 43. Los métodos relevantes tienen cuerpos y se contrastan
-con Dalvik exacto y Go. No se afirma descompilación total. No se ejecuta el APK,
-JNI, arranque Android, comprobaciones de identidad ni funciones Go de red.
+- Vivo: `POST https://strongteam.co/api/auranetv2/` (URL en .rodata
+  0x36d25f de libgojni.so), body `hash=xsandokUpdatex` (`xsandokUpdatex`
+  en .rodata 0x349297), `User-Agent: Go-http-client/1.1`. GET a la
+  misma URL devuelve HTML (9,514 B), no el catálogo.
+- Sobre: Base64 con una letra marcadora insertada en el índice 3
+  (Encrypt/decrypt), `salt(16)||nonce(12)||AES-256-GCM ct+tag(16)`,
+  AAD=salt, clave Argon2id t=3, m=8192 KiB, p=1, 32 B.
+- Claves sin rotar respecto a build 19: EXPORT 32 chars (.rodata
+  0x365dfa) y FIELD 32 chars (.rodata 0x365e1a, EO/DO; asset y campos
+  internos, sin marcador). Literales solo en `codec.py`.
+- Funciones Go (pclntab 0x13fde60): GV, Encrypt, randomLetter,
+  decrypt, EO, DO, CU, GetVerNotes en
+  `github.com/2dust/AndroidLibXrayLite`.
+- Campos: escaneo genérico recursivo de todo string candidato a sobre
+  (base64 ≥60 chars, ≥44 B decodificados) en cualquier clave/sección,
+  FIELD y luego EXPORT, recursivo si el claro es otro sobre. Sellados:
+  se conservan y se reportan por ubicación; catálogo parcial honesto
+  vía `decryptionStatus.complete=false` (el worker lo mapea a
+  `isPartial`), archivo estricto sin fallback legacy.
 
-## Exportación, importación y secreto
+## Evidencia (2026-12-18)
 
-`Lcom/v2ray/ang/adapter/NetworkAdapter;.u`: 149 instrucciones Dalvik.
-Serializa NetworkList con Gson, pasa el JSON a `Libv2ray.encrypt`, escribe
-en MediaStore y comparte `.aura`, MIME `application/x-aura`. El tercer
-argumento selecciona la aplicación receptora; no es una contraseña.
+- Vivo POST: HTTP 200, 695,249 B, sha256
+  `08e4c06faf7e6ce134367a0285a6d4fd47ab2d46efb6fc801f3119d7812379b3`
+  en dos descargas idénticas; Version 2.31, 12 servidores / 693 redes,
+  510 ubicaciones sobre / 510 únicos, **510/510 abiertos, 0 sellados**.
+- Asset `configfile.json` (585,016 B, sobre FIELD sin marcador):
+  Version 1.01, 4/663, 40/40 abiertos, 0 sellados.
+- Endpoint viejo GET aún responde Version 2.22, 23/688, 535/535: es
+  otro catálogo, no el de esta build; el broker debe rotar.
+- Archivo `.aura`: sintético con método real (EXPORT con marcador,
+  FIELD, JSON plano, campo interno, sellado estricto); **falta muestra
+  real exportada en teléfono**.
+- Texto: solo `v2rayng` genérico; sin esquema propio.
 
-`ConfigFileParser.onCreate`: 158 instrucciones. Límite de importación de la
-app 2097152 bytes, lectura UTF-8, `Libv2ray.parseConfig`; alternativa
-`JSONObject(Hometab.Companion.a(data))`, que llama a `Libv2ray.do_`.
-`main.proxylibv2ray__ParseConfig` llama directamente a la función Go decrypt.
-No se ve un parámetro de contraseña personal ni clave pública/privada.
-El lector Cloud tiene su límite independiente de 8 MiB.
+## HMAC
 
-## Go y criptografía
-
-`go_inspect.py` recupera 39794 funciones mediante pclntab y relocaciones.
-Las funciones relevantes pertenecen a `github.com/2dust/AndroidLibXrayLite`:
-
-| Función | Dirección | Bytes |
-|---|---|---|
-| Encrypt | `0x1a4a4c0` | 704 |
-| decrypt | `0x1a4a820` | 544 |
-| EO | `0x1a4ad10` | 608 |
-| DO | `0x1a4b0f0` | 912 |
-| CU | `0x1a4de80` | 1024 |
-
-Ambos pares derivan **Argon2id v19**, t=3, m=`0x2000` (8192 KiB), p=1,
-salida de 32 bytes. AES-256-GCM, salt 16, nonce 12, tag 16 y AAD=salt.
-El binario es `salt || nonce || ciphertext || tag`, codificado Base64 estándar.
-
-Encrypt/decrypt utilizan los 32 bytes en `0x3b35e5`; EO/DO utilizan otros
-32 bytes en `0x3b3605`. Las constantes residen en `codec.py`. Encrypt inserta
-una letra ASCII en el índice 3 del Base64 y decrypt la elimina. EO/DO no
-tienen esa letra. Son claves distintas del perfil histórico `auranetvpn`
-de `ultra.py`, que no se modifica. La autenticación siempre incluye el salt.
-
-El asset usa EO exterior. Los campos internos emplean EO sin marcador;
-el remoto y los perfiles exportados emplean Encrypt. El envoltorio Java
-puede conservar texto plano cuando una llamada nativa falla; se admite
-texto plano en campos, pero una envoltura cifrada reconocible con tag inválido
-se rechaza. No se reintenta el lector permisivo después de autenticar un
-documento moderno, ni se omiten campos rotos.
-
-DO contiene contadores temporales y flags de estado/identidad. El lector
-reconstruye el cifrado con las constantes de formato; no ejecuta ni altera
-esos controles en la aplicación original. No hay requisito criptográfico de
-root, reloj, identidad Android, cuenta o contraseña elegida por el usuario.
-
-## Actualizador real
-
-CU construye GET a la cadena literal de 46 bytes en `0x3cab03`:
-
-```
-https://strongteam.co/api/kidvpn/v4/aurav1.txt
-```
-
-Fija `User-Agent` desde `0x38f465` al valor `Aura Net VPN` de `0x391a47`.
-La petición no incluye appcode, formulario ni token. CU aplica decrypt y lee
-Version; `ConfigUpdate$configUpdate$1` recoge gfc y guarda el catálogo completo.
-No se usa la URL histórica inerte `api/auranet/v1/` del inventario genérico.
-
-El GET exacto con `Accept-Encoding: identity` respondió 200, 646873 bytes,
-SHA-256 `329c4d71f865879e3b37f56041780849a653a734122b5316e1a927aa2328c1f5`.
-El contenido autenticado exterior tiene 485110 bytes UTF-8, Version 2.18,
-14 servidores / 685 redes y 424 campos cifrados distintos. El asset abre
-438716 bytes UTF-8, Version 1.01, 4 / 663 y 40 campos distintos.
-Las catorce secciones de ambos documentos se conservan completas. La
-referencia recorre todos los strings con forma de envoltura, independientemente
-de la lista de campos del lector, y confirma que no faltan campos cifrados.
-
-El broker usa solo HTTPS literal, resolución a IPv4 pública fijada a TLS,
-límites y reintentos transitorios existentes. Rechaza redirecciones y orígenes
-proporcionados por el cliente. CLI: GET fijo, timeout 25 s, 8 MiB y ninguna
-redirección. Los workers son offline.
-
-## Texto, catálogo e integración
-
-No se identificó `aura://`/`auranet://` ni un cloud de perfiles por token.
-Manifest registra archivos content `.aura` y enlaces estándar `v2rayng` de
-instalación/suscripción. El texto que acompaña al archivo exportado es
-promocional. No se añade un protocolo propio por inferencia.
-
-`.aura` ya está en C0: se añade override C8 y delegación del bot; se conserva
-la ruta histórica con ambos modos AAD. C0=240, C8=252, 23 overrides. Ficha
-pública y control persistente, mínimo 43 / 44 fichas. El flag offline
-preexistente corresponde al lector histórico Android; no se edita su código.
-Los perfiles sintéticos no equivalen a una exportación real del build 19.
-
-Rama del PR #99 sobre `a76add0`. Se conservan `aura_net_verify.py`, la
-referencia libsodium/JDK, fixtures sintéticos y comandos en RESTORE.md.
-No se incluyen SO/APK/DEX, catálogos, credenciales ni inventarios de strings
-reales en Git. Sin fusión, despliegue, APK nueva o novedades automáticas.
+Sin HMAC aparte de archivo/catálogo; integridad = tag AES-GCM del
+sobre externo y de cada campo. No se verificó autenticación al
+conectar la VPN (fuera de alcance).

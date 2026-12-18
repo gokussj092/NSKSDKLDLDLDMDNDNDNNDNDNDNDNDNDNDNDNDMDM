@@ -1,0 +1,35 @@
+{
+  "app": "Big Boss VPN",
+  "apksSha256": "d434d9a7e227bd4d3f8130fe5b96346a275fb319a764bf6df5775b536011ce03",
+  "assetConfigfileSha256": "c91ce2cc5e03b395812b591e32055d0a5d45ec4119b7b910bd4d18fef377de65",
+  "baseApkSha256": "b40062b30d64e3a8260b851d3ad31f64529d45b1ae7f416b23067c558adf3a57",
+  "catalog": {
+    "assetFieldEnvelopes": 72,
+    "assetFieldsOpen": 72,
+    "assetFieldsSealed": 0,
+    "assetNetworks": 9,
+    "assetServers": 1,
+    "assetVersion": "1.26",
+    "liveStatus": "HTTP 404 verified 2026-12-18 for every appcode/User-Agent and POST; sibling strongteam.co endpoints 200",
+    "method": "Volley GET https://strongteam.co/api/bigboss/?appcode=<current catalog Version double>",
+    "status": "file_only_live_endpoint_404",
+    "url": "https://strongteam.co/api/bigboss/?appcode=1.26"
+  },
+  "files": {
+    "extensions": [
+      "big"
+    ],
+    "mime": "application/x-big",
+    "realSampleVerified": false
+  },
+  "iconSha256": "17d02dd0d058f4eb7f94f6c24ac8eca0cd774b93c21c55635ac8c60279a69dc8",
+  "libgojniSha256": "8009c63813420d14c7790e8a84fa216674553e1f6b2d090a991bf3ec20187267",
+  "package": "co.strongteam.jimztah",
+  "remoteBase": "CAT 140 head 8a4f3ed5 (181 apps / 326 formats / 103 supplied), per coordinator",
+  "splitArm64Sha256": "4e4022643d97e7eea657f78a1e7653c3f5d341eb380223926360b4ca6e9db93c",
+  "textPrefixes": [],
+  "validatedOn": "2026-12-18",
+  "verdict": "NEW app FILE_ONLY complete (asset+file); live endpoint 404, no live card; no prior card/supplied/icon/decoder dir/.big route in CAT 140",
+  "versionCode": 32,
+  "versionName": "BigBoss_3"
+}
