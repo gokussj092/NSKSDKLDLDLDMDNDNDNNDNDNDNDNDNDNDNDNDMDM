@@ -338,7 +338,7 @@
     },
     {
       "suffix": "bccnet",
-      "name": "JetRoi v1.9.28.1",
+      "name": "BC Net Lite v1.11.27.1",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -465,6 +465,14 @@
     {
       "suffix": "bbtun",
       "name": "Marvs V2Ray RHV1",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
+      "suffix": "bcnet",
+      "name": "BC Net Lite v1.11.27.1",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -2232,7 +2240,7 @@
     },
     {
       "suffix": "vel",
-      "name": "VEL TUNNEL",
+      "name": "Velmora VPN v1.12.14.1",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "package_name": "co.strongteam.jetroi",
+  "app_name": "BC Net Lite",
+  "version_name": "v1.11.27.1",
+  "version_code": 15,
+  "observed_at": "2026-12-18",
+  "source_category": "play_apks_supplied_by_owner",
+  "authorization_note": "APKS de Play aportado por el propietario para SP-DECODE. Sin credenciales de usuario ni perfiles reales en el expediente.",
+  "status": "VERIFIED",
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "VERIFIED",
+      "detail": "Live Version 1.26 via POST /api/bcnetlitenew/ hash=xsandokUpdatex, rotated keys Argon2id m=1024, marker index 3; 15 servers/500 networks; 130 envelope locations (130 unique), 130/130 open, 0 sealed"
+    },
+    {
+      "kind": "files",
+      "status": "VERIFIED_SYNTHETIC",
+      "detail": ".bcnet (build 15 manifest) + .bccnet (build 13) rotated/old round-trips + plain JSON; real exported .bcnet still missing"
+    },
+    {
+      "kind": "text",
+      "status": "VERIFIED",
+      "detail": "no own URI scheme; only generic v2rayng://install-config/install-sub"
+    },
+    {
+      "kind": "export",
+      "status": "PENDING",
+      "detail": "no share-by-code/device registration observed"
+    }
+  ],
+  "inputs": [
+    {
+      "type": "apks",
+      "name": "BC_Net_Lite_v1.11.27.1_12_ikm3.apks",
+      "size_bytes": 43530298,
+      "sha256": "66583f886aef5ad16ce7d35e1c722ef41cc7c5077bc9da21e7888b0cc11000cb",
+      "note": "base+arm64-v8a+es+xhdpi; filename _12_ is not versionCode (manifest versionCode=15); not stored in Git"
+    },
+    {
+      "type": "asset",
+      "name": "assets/configfile.json (build 15)",
+      "size_bytes": 496832,
+      "sha256": "b86bc7213135feffcfd1e503a8c34385c7bc606a400d2bbb82d9f0a70fed8bff",
+      "note": "opens with rotated field key; Version 1.01, 13 servers, 495 networks, 6/6 fields"
+    },
+    {
+      "type": "sample",
+      "name": "live catalog body 2026-12-18",
+      "size_bytes": 515985,
+      "sha256": "3d96ddb85aa5e02984cd16b7c585bb2b60e2376103a5d1732102ce861efcb9f2",
+      "note": "POST /api/bcnetlitenew/ response as-is (Base64+marker); not stored in Git"
+    },
+    {
+      "type": "native",
+      "name": "lib/arm64-v8a/libgojni.so",
+      "size_bytes": 30741680,
+      "sha256": "ff6b3b635363fa630d26b121ebcf7fd2c411b53447f074e32268faedb8184e31",
+      "note": "endpoint/hash and rotated keys in .rodata (K1N 0x365646, K2N 0x365666); pre-rotation keys absent"
+    }
+  ],
+  "code_paths": [
+    "decoders/Python/apps/JetRoi/JetRoi.py",
+    "decoders/Python/apps/JetRoi/JetRoi_archivos.py",
+    "decoders/Python/apps/JetRoi/manifest.json",
+    "decoders/Python/apps/JetRoi/README.md",
+    "decoders/Python/apps/JetRoi/test_jetroi_bcnet.py"
+  ],
+  "limitations": [
+    "Real .bcnet exported on a phone still missing (synthetic round-trip with real method + asset).",
+    "Already integrated as JetRoi build 13 in CAT 129; this is a version/extension/icon update, not a new app. CATALOG_VERSION bump and deploy are coordinator decisions."
+  ],
+  "connection_authentication": {
+    "file_catalog_integrity": {
+      "status": "NOT_OBSERVED",
+      "note": "AES-256-GCM AEAD tags, no HMAC."
+    },
+    "cryptographic_derivation": {
+      "status": "NOT_OBSERVED",
+      "note": "Argon2id derivation, no HMAC."
+    },
+    "vpn_transport": {
+      "status": "NOT_OBSERVED",
+      "note": "VPN transport not reviewed."
+    },
+    "connection_authentication": {
+      "status": "NOT_OBSERVED",
+      "note": "No HMAC connection authentication observed."
+    }
+  },
+  "dependencies": {
+    "lockfile": "dependencies.lock.json",
+    "note": "See DEPENDENCIES.md."
+  }
+}

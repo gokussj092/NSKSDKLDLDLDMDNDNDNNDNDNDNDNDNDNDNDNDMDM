@@ -301,8 +301,8 @@ def decode_one(item, raw):
         if stats["failed"]:
             result["decryptionStatus"]={"complete":False,"unresolvedFields":stats["failed"],
                                        "locations":stats["failed_fields"]}
-    elif app in {"Marvs_V2Ray", "Bee_VPN", "VLX_Tunnel_VPN", "Marvs_SSH",
-                 "REG_Tunnel_VPN", "JetRoi"}:
+    elif app in {"Marvs_V2Ray", "Bee_VPN", "VLX_Tunnel_VPN", "MehafVPN",
+                 "Velmora_VPN", "Marvs_SSH", "REG_Tunnel_VPN", "JetRoi"}:
         # The catalog envelope opens with decode(); the protected field
         # envelopes need decode_fields (same pattern as MM_Tunnel, but
         # workers=4: 1,496 / 328 (Bee v1.11.27.1, Argon2id m=1024) / 4,518 / 2,003 envelopes; workers=2
@@ -570,10 +570,13 @@ def file_decode(provider, raw, credentials=None):
             raise IntegrationError(
                 "AUTH_FAILED" if password else "DECODE_FAILED") from exc
     if app == "MehafVPN":
-        # .mehaf holds a standard v2ray config (a vless:// link or a
-        # plain JSON), NOT a proprietary-encrypted format. Parse the
-        # link or JSON; the bundled configfile.json blob is the last
-        # resort (decrypt_catalog + decrypt_full_catalog).
+        # .mehaf Form A (parseConfig transport) / Form B (DO profile)
+        # via MehafVPN_archivos.decode; legacy plain vless/JSON and the
+        # bundled configfile.json blob remain as fallbacks only.
+        try:
+            return document(module.decode(raw))
+        except Exception:
+            pass
         text = raw.decode("utf-8-sig").strip()
         if text.startswith(("vless://", "vmess://", "trojan://", "ss://", "hy2://")):
             return document(_parse_v2ray_link(text))
@@ -584,7 +587,8 @@ def file_decode(provider, raw, credentials=None):
         if isinstance(doc, dict):
             return document(doc)
         try:
-            return document(module.decrypt_full_catalog(module.decrypt_catalog(text)))
+            from decoders.Python.apps.MehafVPN import mehafvpn as _legacy_mehaf
+            return document(_legacy_mehaf.decrypt_full_catalog(_legacy_mehaf.decrypt_catalog(text)))
         except Exception as exc:
             raise IntegrationError("DECODE_FAILED") from exc
     if app == "SN_VPN":

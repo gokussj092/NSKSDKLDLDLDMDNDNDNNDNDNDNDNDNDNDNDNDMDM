@@ -1,0 +1,44 @@
+{
+  "catalog": {
+    "assetNetworks": 710,
+    "assetServers": 2,
+    "assetVersion": "1.01",
+    "entrypoint": "Velmora_VPN.py",
+    "liveNetworks": 712,
+    "liveServers": 8,
+    "liveVerified": true,
+    "liveVersion": "1.06",
+    "method": "POST form hash=xsandokUpdatex, User-Agent Go-http-client/1.1; body Base64 with one ASCII letter inserted at index 3; Argon2id (t=3, m=1024 KiB, p=1, 32 B) + AES-256-GCM (AAD=salt), rotated K1 live / K2 asset+fields, pre-rotation pair (m=8192, ultra.py passwords) as fallback. Verified live 2026-12-18: Version 1.06, 8 servers, 712 networks, 74 field-envelope locations (74 unique), 74/74 open, 0 sealed. Asset configfile.json Version 1.01, 2 servers, 710 networks, 18/18 field envelopes open.",
+    "notes": "Prior state: only frozen C0 ultra.py .vel file route (pre-rotation passwords, old endpoint /api/velmora/ now 403), no live card/supplied/icon. This staging adds the live card and updates .vel to rotated keys with pre-rotation fallback. Generic recursive field scan preserves every key (no whitelist), nothing dropped.",
+    "status": "complete",
+    "url": "https://strongteam.co/api/velmoravpnnew/",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (fast path optional: argon2-cffi + PyCryptodome for inner field envelopes)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "Velmora_VPN.py",
+  "files": {
+    "entrypoint": "Velmora_VPN_archivos.py",
+    "extensions": ["vel"],
+    "method": "Base64 (salt[16] || nonce[12] || AES-256-GCM, Argon2id m=1024 KiB) with marker letter at index 3 on export; rotated live key (FILE) on export, rotated field key (FIELD) as import fallback; pre-rotation pair (m=8192) still opens old .vel files; plain JSON accepted.",
+    "notes": "VERIFIED_SYNTHETIC: round-trip sealed with the real rotated method (FILE with marker, FIELD without, plus pre-rotation fallback) and asset configfile.json v1.01 (code 10) opens with rotated FIELD. A REAL .vel exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "velmora-vpn.png",
+    "sha256": "2acf4bf921299027b9eee70cccfdf0d4c1109bb779c8ca7a7901d617b320fc6f",
+    "source": "512x512 adaptive launcher icon composed from xxxhdpi foreground (432x432 webp) over white ic_launcher_background, center-crop 72/108"
+  },
+  "id": "velmora-vpn",
+  "name": "Velmora VPN",
+  "package": "com.jx.sockshttp",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "No own URI scheme; the manifest only declares the generic v2rayng://install-config and v2rayng://install-sub.",
+  "versionCode": 10,
+  "versionName": "v1.12.14.1"
+}

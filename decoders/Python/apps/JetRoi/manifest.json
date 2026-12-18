@@ -1,27 +1,55 @@
 {
   "catalog": {
+    "assetNetworks": 495,
+    "assetServers": 13,
+    "assetVersion": "1.01",
     "entrypoint": "JetRoi.py",
-    "method": "POST",
+    "liveNetworks": 500,
+    "liveServers": 15,
+    "liveVerified": true,
+    "liveVersion": "1.26",
+    "method": "POST form hash=xsandokUpdatex, User-Agent Go-http-client/1.1; body Base64 with one ASCII letter inserted at index 3; Argon2id (t=3, m=1024 KiB, p=1, 32 B) + AES-256-GCM (AAD=salt), rotated KEY_LIVE_NEW live / KEY_FIELD_NEW asset+fields, pre-rotation K1/K2 (m=8192) as fallback. Verified live 2026-12-18 from build 15: Version 1.26, 15 servers, 500 networks, 130 envelope locations (130 unique), 130/130 open, 0 sealed. Asset configfile.json (build 15) Version 1.01, 13 servers, 495 networks, 6/6 field envelopes open.",
     "networks": 500,
-    "payloads": null,
+    "notes": "Complete: generic recursive field scan preserves every key (no whitelist, no field dropped); plain SlowDNSKey hex-64 is not an envelope. Build 15 libgojni.so arm64 confirms endpoint/hash and rotated keys directly (K1N .rodata 0x365646, K2N 0x365666); pre-rotation keys absent from this build, kept as fallback for old catalogs/files.",
     "servers": 15,
-    "status": "VERIFIED_PENDING_DEPLOY",
+    "status": "complete",
     "url": "https://strongteam.co/api/bcnetlitenew/",
-    "version": "1.24",
-    "note": "Corrección 2026-12-17: el cuerpo guardado abre con K1 al retirar la letra marcador del índice 3 (Version 1.88, 13/493). Catálogo nuevo /api/bcnetlitenew/ hash=xsandokUpdatex abre con clave nueva (memory=1024 KiB): Version 1.24, 15 servidores, 500 redes; campos EO 130/130 sobres únicos, 0 fallos. Pendiente de despliegue."
+    "validatedOn": "2026-12-18",
+    "version": "1.26"
   },
+  "dependencies": [
+    "Python >=3.10; standard library only (fast path optional: argon2-cffi + PyCryptodome, required to decode the 130 field envelopes)"
+  ],
   "deployment": "pending",
   "engine": "python",
   "entrypoint": "JetRoi.py",
   "extensions": [
+    "bcnet",
     "bccnet"
   ],
   "fileDecoder": "JetRoi_archivos.py",
+  "files": {
+    "entrypoint": "JetRoi_archivos.py",
+    "extensions": [
+      "bcnet",
+      "bccnet"
+    ],
+    "method": "Base64 (salt[16] || nonce[12] || AES-256-GCM, Argon2id m=1024 KiB) with marker letter at index 3 on export; rotated KEY_FIELD_NEW first, KEY_LIVE_NEW fallback, pre-rotation K2/K1 (m=8192) still open build-13 .bccnet files; plain JSON accepted. .sks excluded.",
+    "notes": "Build 15 manifest declares .bcnet (application/x-bcnet, .*\\.bcnet, ConfigFileParser); .bccnet was build 13 and stays supported. VERIFIED_SYNTHETIC: round-trips with the real rotated/old methods + build-15 asset opens with KEY_FIELD_NEW. A REAL .bcnet exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "jetroi.png",
+    "sha256": "48281e920ceb526d4775fe65c22048b6064af575c777b0c8c2dec63f5895cfc2",
+    "source": "512x512 adaptive launcher icon (xxxhdpi foreground on #ffffff background) from build 15 APKS"
+  },
   "id": "jetroi",
   "name": "JetRoi",
   "package": "co.strongteam.jetroi",
-  "realSampleVerified": true,
+  "realSampleVerified": false,
   "textPrefixes": [],
-  "versionCode": 13,
-  "versionName": "v1.9.28.1"
+  "textPrefixesNote": "No own URI scheme; the manifest only declares the generic v2rayng://install-config and v2rayng://install-sub.",
+  "versionCode": 15,
+  "versionName": "v1.11.27.1"
 }

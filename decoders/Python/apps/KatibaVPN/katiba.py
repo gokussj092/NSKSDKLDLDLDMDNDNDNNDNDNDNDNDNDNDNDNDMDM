@@ -73,7 +73,11 @@ Usage:
   katiba.py vless --server N --network M [--catalog FILE]
                                      build a vless:// link from the catalog
 
-VERIFIED_REAL (2026-11-25): live catalog v1.12 (57 servers, 235 networks)
+VERIFIED_REAL (2026-11-25): live catalog v1.12 (57 servers, 235 networks).
+Revalidated 2026-12-18 (CAT 135, same build v1.11.06.1/code 14): live
+catalog v1.13, 95 servers/236 networks, 1,240/1,261 blob fields open,
+same 21 sealed values in 15 networks - still partial honest, the
+third key is not in this APK.
   decrypted from the live endpoint; bundled asset v1.01 (5 servers,
   258 networks) decrypted from the APK. The .katiba FILE container itself
   is VERIFIED_SYNTHETIC: no real exported .katiba sample exists yet; the
@@ -316,31 +320,40 @@ def fetch_live(timeout=30):
 
 def decrypt_catalog_full(catalog):
     """Return (decrypted_catalog, failures): a copy of the catalog with
-    every individually-encrypted field replaced by its decrypted value
-    (servers, networks and top-level fields), plus a list of
-    (location, raw_value) for blob values that did not decrypt with the
-    app's keys. Undecryptable values are kept verbatim, never dropped."""
+    every individually-encrypted field replaced by its decrypted value,
+    plus a list of (location, raw_value) for blob values that did not
+    decrypt with the app's keys. Undecryptable values are kept verbatim,
+    never dropped.
+
+    CAT 135 (2026-12-18 revalidation, same v1.11.06.1/code 14 build):
+    the scan is generic and recursive over every string field (top
+    level, Servers, Networks and any nested record), not a field-name
+    whitelist, so unknown/new fields are opened too and nothing is
+    silently left encrypted. Live v1.13: 95 servers/236 networks,
+    1,261 blob fields, 1,240 decrypted, the same 21 sealed values in
+    15 networks (key not in the APK) reported as failures."""
     out = json.loads(json.dumps(catalog))
     failures = []
-    for field in ENCRYPTED_TOP_FIELDS:
-        value = out.get(field)
-        if value:
-            out[field] = _try_decrypt_field(
-                value, failures, "Top." + field)
-    for idx, server in enumerate(out.get("Servers", [])):
-        for field in ENCRYPTED_SERVER_FIELDS:
-            value = server.get(field)
-            if value:
-                server[field] = _try_decrypt_field(
-                    value, failures, "Servers[%d].%s" % (idx, field))
-    for idx, network in enumerate(out.get("Networks", [])):
-        for field in ENCRYPTED_NETWORK_FIELDS:
-            value = network.get(field)
-            if value:
-                network[field] = _try_decrypt_field(
-                    value, failures, "Networks[%d].%s" % (idx, field))
-    return out, failures
 
+    def walk(node, location):
+        if isinstance(node, dict):
+            for key in list(node.keys()):
+                value = node[key]
+                child = "%s.%s" % (location, key) if location else key
+                if isinstance(value, str):
+                    node[key] = _try_decrypt_field(value, failures, child)
+                else:
+                    walk(value, child)
+        elif isinstance(node, list):
+            for idx, item in enumerate(node):
+                walk(item, "%s[%d]" % (location, idx))
+
+    for key in list(out.keys()):
+        if isinstance(out[key], str):
+            out[key] = _try_decrypt_field(out[key], failures, "Top." + key)
+        else:
+            walk(out[key], key)
+    return out, failures
 
 def decrypt_catalog_dict(catalog):
     """Return a copy of the catalog with every encrypted field replaced

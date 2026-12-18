@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JetRoi (BC Net Lite) v1.9.28.1: decodificador de archivos de perfil .bccnet.
+"""JetRoi (BC Net Lite) v1.11.27.1: decodificador de archivos de perfil .bcnet/.bccnet.
 
 Python 3.10+, solo biblioteca estándar: Argon2id (RFC 9106) y AES-256-GCM
 están implementados en Python puro en este archivo (verificados contra
@@ -34,7 +34,7 @@ ESTADO DE VERIFICACIÓN: el sobre K2 está VERIFICADO contra la propia
 librería de la app: assets/configfile.json (el mismo sobre) abre con K2
 (tag GCM auténtico, JSON válido, Version "1.01", 1 Server, 1 Network) y
 el round-trip cifrar/descifrar con K2 es exacto. Lo que FALTA es la
-confirmación de extremo a extremo con un archivo .bccnet real exportado
+confirmación de extremo a extremo con un archivo .bcnet/.bccnet real exportado
 por la app en un teléfono (no existe ninguna muestra .bccnet en este
 análisis); si un .bccnet real no abre con este script, el bloqueador es
 que el archivo no usa este sobre o usa otra clave, y habría que
@@ -52,6 +52,19 @@ Base64. Este decodificador prueba primero las claves nuevas
 (memory=1024) y después K2/K1 (memory=8192), con y sin marcador.
 Sigue pendiente una muestra .bccnet real exportada por la app
 actualizada para cerrar la verificación extremo a extremo.
+
+ACTUALIZACIÓN 2026-12-18 (build 15): el manifest de ESTE build declara
+la importación .bcnet (application/x-bcnet, application/octet-stream,
+pathPattern .*\\.bcnet, ConfigFileParser) — la extensión nueva es
+.bcnet, no .bccnet; .bccnet se conserva como ruta de archivos viejos
+(build 13). Sin esquema URI propio: solo v2rayng:// genérico
+(install-config/install-sub). Las claves nuevas están en el
+libgojni.so arm64 de este build (KEY_LIVE_NEW 0x365646,
+KEY_FIELD_NEW 0x365666); K1/K2 pre-rotación ya no están en la
+librería y quedan como respaldo. Asset build 15 abre con
+KEY_FIELD_NEW (Version 1.01, 13/495, 6/6 campos). Sigue faltando un
+.bcnet real exportado en teléfono: verificación sintética con el
+método real (marcador índice 3 + claves nuevas y viejas) + asset.
 """
 from __future__ import annotations
 
@@ -84,8 +97,8 @@ KEY_FILE = b"VENghqlinlpXUH5iVjNtL51WUqoeq/qB"
 # K1 is also accepted as a fallback (the live-catalog key); a .bccnet file
 # should open with K2, but the envelope is identical.
 KEY_LIVE = b"55wM74DfCDIEaQ7nZPvsGmbw8qq6UFAh"
-KEY_FIELD_NEW = b"aNVGgULB6iZ9ZOD3CSslupjITOtE6738"  # new core DO()/EO(), .rodata 0x365667
-KEY_LIVE_NEW = b"GGqgFos9MX+3MVXy3lW6KrOZaUxyvDew"  # new core decrypt()/Encrypt(), .rodata 0x365647
+KEY_FIELD_NEW = b"aNVGgULB6iZ9ZOD3CSslupjITOtE6738"  # new core DO()/EO(), .rodata 0x365666 (build 15)
+KEY_LIVE_NEW = b"GGqgFos9MX+3MVXy3lW6KrOZaUxyvDew"  # new core decrypt()/Encrypt(), .rodata 0x365646 (build 15)
 
 
 class DecodeError(ValueError):
@@ -129,7 +142,7 @@ def _base64_candidates(text: str) -> list[bytes]:
             seen.add(blob)
             out.append(blob)
     if not out:
-        raise DecodeError("FORMAT_ERROR", "Se esperaba Base64 estándar del archivo .bccnet.")
+        raise DecodeError("FORMAT_ERROR", "Se esperaba Base64 estándar del archivo .bcnet/.bccnet.")
     return out
 
 
@@ -537,7 +550,7 @@ def _json(data):
 
 
 def decode(data: bytes | str) -> dict:
-    """Offline API: decrypt a .bccnet file (Base64 envelope) and return the dict.
+    """Offline API: decrypt a .bcnet/.bccnet file (Base64 envelope) and return the dict.
     Also accepts the bundled asset configfile.json (same envelope)."""
     text = _text(data)
     if text.startswith("{"):
@@ -551,7 +564,7 @@ def decode(data: bytes | str) -> dict:
             last_error = exc
     if last_error is not None:
         raise last_error
-    raise DecodeError("DECRYPT_FAILED", "No se pudo descifrar el archivo .bccnet.")
+    raise DecodeError("DECRYPT_FAILED", "No se pudo descifrar el archivo .bcnet/.bccnet.")
 
 
 def decode_with_key(data: bytes | str) -> tuple[dict, str]:
@@ -568,7 +581,7 @@ def decode_with_key(data: bytes | str) -> tuple[dict, str]:
             last_error = exc
     if last_error is not None:
         raise last_error
-    raise DecodeError("DECRYPT_FAILED", "No se pudo descifrar el archivo .bccnet.")
+    raise DecodeError("DECRYPT_FAILED", "No se pudo descifrar el archivo .bcnet/.bccnet.")
 
 
 def run(file_bytes: bytes | str) -> str | None:
@@ -589,7 +602,7 @@ def _read(path: Path) -> bytes:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("file", nargs="?", type=Path, help="Archivo .bccnet (también acepta configfile.json)")
+    parser.add_argument("file", nargs="?", type=Path, help="Archivo .bcnet/.bccnet (también acepta configfile.json)")
     parser.add_argument("-o", "--output", type=Path, help="Guardar JSON completo; por defecto stdout")
     parser.add_argument("--self-test", action="store_true",
                         help="Verifica el sobre con el asset incluido (requiere configfile.json junto al script)")
@@ -608,7 +621,7 @@ def main(argv=None) -> int:
                               "networks": len(doc.get("Networks", []))}, ensure_ascii=False))
             return 0
         if args.file is None:
-            parser.error("se requiere un archivo .bccnet (o --self-test)")
+            parser.error("se requiere un archivo .bcnet/.bccnet (o --self-test)")
         doc, key = decode_with_key(_read(args.file))
         rendered = json.dumps(doc, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         if args.output:

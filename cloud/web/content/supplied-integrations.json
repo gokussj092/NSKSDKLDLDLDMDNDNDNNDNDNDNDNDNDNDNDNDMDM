@@ -621,10 +621,11 @@
       "appDir": "JetRoi",
       "name": "JetRoi",
       "package": "co.strongteam.jetroi",
-      "versionCode": 13,
-      "versionName": "v1.9.28.1",
+      "versionCode": 15,
+      "versionName": "v1.11.27.1",
       "catalogModule": "JetRoi.py",
       "extensions": [
+        "bcnet",
         "bccnet"
       ],
       "textPrefixes": [],
@@ -2203,16 +2204,28 @@
       "name": "Mehaf VPN",
       "package": "vpn.jx.udpstrong",
       "versionCode": 15,
-      "versionName": "1.0.9.20",
+      "versionName": "v1.0.9.20",
       "extensions": [
         "mehaf"
       ],
       "textPrefixes": [],
-      "fileModule": "mehafvpn.py",
-      "requests": [],
+      "fileModule": "MehafVPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/mehaf/",
+          "agent": "Go-http-client/1.1",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "hash=xsandokUpdateMehafx"
+        }
+      ],
       "sourceIcon": "mehafvpn-icon-192.png",
       "icon": "mehaf-vpn.png",
-      "catalogState": "FILE_ONLY"
+      "catalogState": "CONNECTED",
+      "catalogModule": "MehafVPN.py"
     },
     {
       "id": "nadia-vpn",
@@ -2333,6 +2346,35 @@
       "sourceIcon": "Vex_Tunnel.png",
       "icon": "vex-tunnel.png",
       "catalogState": "PLAY_INTEGRITY_REQUIRED"
+    },
+    {
+      "id": "velmora-vpn",
+      "appDir": "Velmora_VPN",
+      "name": "Velmora VPN",
+      "package": "com.jx.sockshttp",
+      "versionCode": 10,
+      "versionName": "v1.12.14.1",
+      "catalogModule": "Velmora_VPN.py",
+      "extensions": [
+        "vel"
+      ],
+      "textPrefixes": [],
+      "fileModule": "Velmora_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/velmoravpnnew/",
+          "agent": "Go-http-client/1.1",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "hash=xsandokUpdatex"
+        }
+      ],
+      "sourceIcon": "Velmora_VPN.png",
+      "icon": "velmora-vpn.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

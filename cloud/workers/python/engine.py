@@ -118,7 +118,7 @@ _C8_FILE_ENGINES = {
     "bvv": ("decoders/Python/apps/Binke_Volt/Binke_Volt_archivos.py", "Binke Volt 1.1"),
     "zvn": ("decoders/Python/apps/Zam_VIP_NET/Zam_VIP_NET_archivos.py", "Zam VIP NET 42.0"),
     "reg": ("decoders/Python/apps/REG_Tunnel_VPN/REG_Tunnel_VPN_archivos.py", "REG Tunnel VPN v1.9.28.1"),
-    "bccnet": ("decoders/Python/apps/JetRoi/JetRoi_archivos.py", "JetRoi v1.9.28.1"),
+    "bccnet": ("decoders/Python/apps/JetRoi/JetRoi_archivos.py", "BC Net Lite v1.11.27.1"),
     "fat": ("decoders/Python/apps/Fat_Tunnel_Lite/Fat_Tunnel_Lite_archivos.py", "Fat Tunnel Lite V1.12"),
     "rnv": ("decoders/Python/apps/RNV_Tunnel_VPN/RNV_Tunnel_VPN_archivos.py", "RNV Tunnel VPN v1.9.28.1"),
     "rjc": ("decoders/Python/apps/RJC_Tunnel_VPN/RJC_Tunnel_VPN_archivos.py", "RJC Tunnel VPN RJC-19"),
@@ -339,6 +339,13 @@ _C8_FILE_ENGINES = {
     # wrap) return an honest sealed result, 0 fields. Real DRX4
     # sample verified envelope-only: its passphrase was not supplied.
     "drx": ("decoders/Python/apps/DRX_Tunnel/drx_tunnel.py", "DRX TUNNEL 1.1"),
+    # C8 (CAT 135, 2026-12-18): BC Net Lite build 15 adds the .bcnet
+    # export suffix alongside .bccnet (formats 319->320). The supplied
+    # FILE_ROUTES override this entry in load_runtime_file_engines();
+    # the entry keeps the C0/C8 inventory test consistent. Velmora VPN
+    # .vel needs no _C8 entry: its supplied FILE_ROUTES override renames
+    # the frozen C0 ultra.py route (kept as fallback below).
+    "bcnet": ("decoders/Python/apps/JetRoi/JetRoi_archivos.py", "BC Net Lite v1.11.27.1"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -366,7 +373,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel"})
+_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:

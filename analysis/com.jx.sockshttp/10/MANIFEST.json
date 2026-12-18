@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "package_name": "com.jx.sockshttp",
+  "app_name": "Velmora VPN",
+  "version_name": "v1.12.14.1",
+  "version_code": 10,
+  "observed_at": "2026-12-18",
+  "source_category": "play_apks_supplied_by_owner",
+  "authorization_note": "APKS de Play aportado por el propietario para SP-DECODE. Sin credenciales de usuario ni perfiles reales en el expediente.",
+  "status": "VERIFIED",
+  "targets": [
+    {"kind": "catalog", "status": "VERIFIED", "detail": "Live Version 1.06 via POST /api/velmoravpnnew/ hash=xsandokUpdatex, rotated K1/K2 Argon2id m=1024; 8 servers/712 networks; 74 field envelopes 74/74 open, 0 sealed"},
+    {"kind": "files", "status": "VERIFIED_SYNTHETIC", "detail": ".vel rotated FILE marker + FIELD fallback + pre-rotation (ultra.py) fallback round-trips; real exported .vel still missing"},
+    {"kind": "text", "status": "VERIFIED_SYNTHETIC", "detail": "no own URI scheme; only generic v2rayng://install-config/install-sub"},
+    {"kind": "export", "status": "PENDING", "detail": "no share-by-code/device registration observed"}
+  ],
+  "inputs": [
+    {"type": "apks", "name": "Velmora_VPN_v1.12.14.1_19_poxv.apks", "size_bytes": 47608788, "sha256": "be006b46210c5b62303c56201ab9ccba66aab5d402daa29e8eb48e96760e9014", "note": "base+arm64-v8a+es+xhdpi; filename 19 is not versionCode (manifest code 10); not stored in Git"},
+    {"type": "asset", "name": "assets/configfile.json (code 10)", "sha256": "95fc9c8acea6ed569705d234d2b5910342b81e43c1743c5d6e8a7eb7aa259739", "note": "opens with rotated K2; Version 1.01, 2 servers, 710 networks, 18/18 fields"},
+    {"type": "sample", "name": "live catalog body 2026-12-18", "size_bytes": 656541, "sha256": "1949228b3262f3421edcdeacb69e2e62496af5e099fb7a012ecb3a90709aa3d0", "note": "POST /api/velmoravpnnew/ response as-is (Base64+marker); not stored in Git"}
+  ],
+  "code_paths": [
+    "decoders/Python/apps/Velmora_VPN/Velmora_VPN.py",
+    "decoders/Python/apps/Velmora_VPN/Velmora_VPN_archivos.py",
+    "decoders/Python/apps/Velmora_VPN/manifest.json",
+    "decoders/Python/apps/Velmora_VPN/README.md",
+    "decoders/Python/apps/Velmora_VPN/test_velmora_vpn.py"
+  ],
+  "limitations": [
+    "Real .vel exported on a phone still missing (synthetic round-trip with the real rotated method).",
+    "Prior .vel route was frozen C0 ultra.py (pre-rotation passwords); supplied FILE_ROUTE now takes precedence, ultra.py stays as fallback in the new decoder itself."
+  ],
+  "connection_authentication": {
+    "file_catalog_integrity": {"status": "NOT_OBSERVED", "note": "AES-256-GCM AEAD tags, no HMAC."},
+    "cryptographic_derivation": {"status": "NOT_OBSERVED", "note": "Argon2id derivation, no HMAC."},
+    "vpn_transport": {"status": "NOT_OBSERVED", "note": "VPN transport not reviewed."},
+    "connection_authentication": {"status": "NOT_OBSERVED", "note": "No HMAC connection authentication observed."}
+  },
+  "dependencies": {"lockfile": "dependencies.lock.json", "note": "See DEPENDENCIES.md."}
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JetRoi (BC Net Lite) v1.9.28.1: catalog decoder, local or explicit HTTPS.
+"""JetRoi (BC Net Lite) v1.11.27.1: catalog decoder, local or explicit HTTPS.
 
 Python 3.10+, solo biblioteca estándar: Argon2id (RFC 9106) y AES-256-GCM
 están implementados en Python puro en este archivo (verificados contra
@@ -107,6 +107,24 @@ catálogos viejos y nuevos. El endpoint/cuerpo nuevos se infieren del
 CU() del núcleo nuevo (AT NET: /api/atnetvpnnew/, hash=xsandokUpdatex)
 y del cuerpo guardado del lote; la versión de app de JetRoi (BC Net Lite)
 que los usa aún no está registrada.
+
+ACTUALIZACIÓN 2026-12-18 (build 15, APKS de Play aportado por el
+propietario): package co.strongteam.jetroi, versionCode 15,
+versionName v1.11.27.1, app_name "BC Net Lite". El libgojni.so arm64
+de ESTE build confirma directamente lo inferido en CAT 129: endpoint
+https://strongteam.co/api/bcnetlitenew/ y hash=xsandokUpdatex en
+.rodata, KEY_LIVE_NEW en 0x365646 y KEY_FIELD_NEW en 0x365666; las
+claves pre-rotación K1/K2 ya no están en la librería (se conservan
+como respaldo para catálogos/archivos viejos). Catálogo en vivo
+re-verificado 2026-12-18: HTTP 200, 515,985 B, abre con KEY_LIVE_NEW
+tras retirar el marcador del índice 3: Version 1.26, 15 servidores,
+500 redes, 14 claves superiores / 24 por servidor / 23 por red, sin
+quitar nada; sobres de campo 130 ubicaciones / 130 únicos, 130/130
+abren con KEY_FIELD_NEW, 0 sellados (SlowDNSKey hex-64 en claro no
+es un sobre). Asset de este build: Version 1.01, 13 servidores, 495
+redes, abre con KEY_FIELD_NEW sin marcador, 6/6 sobres de campo.
+decode_fields() ahora escanea recursivamente TODAS las claves (sin
+whitelist, patrón Bee CAT 134) y conserva claves desconocidas.
 """
 from __future__ import annotations
 
@@ -148,8 +166,8 @@ ARGON_KEY_LEN = 32
 # They are app format constants, not account credentials.
 KEY_LIVE = b"55wM74DfCDIEaQ7nZPvsGmbw8qq6UFAh"   # K1: decrypt()/Encrypt()
 KEY_BUNDLED = b"VENghqlinlpXUH5iVjNtL51WUqoeq/qB"  # K2: DO()/do_()
-KEY_LIVE_NEW = b"GGqgFos9MX+3MVXy3lW6KrOZaUxyvDew"  # new core decrypt()/Encrypt(), .rodata 0x365647
-KEY_FIELD_NEW = b"aNVGgULB6iZ9ZOD3CSslupjITOtE6738"  # new core DO()/EO(), .rodata 0x365667
+KEY_LIVE_NEW = b"GGqgFos9MX+3MVXy3lW6KrOZaUxyvDew"  # new core decrypt()/Encrypt(), .rodata 0x365646 (build 15)
+KEY_FIELD_NEW = b"aNVGgULB6iZ9ZOD3CSslupjITOtE6738"  # new core DO()/EO(), .rodata 0x365666 (build 15)
 LIST_FIELDS = ("Servers", "Networks")
 
 # Fast path for field decoding (argon2-cffi + PyCryptodome). The pure
@@ -653,21 +671,22 @@ def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dic
     seen: set[str] = set()
     locations: dict[str, list[str]] = {}
 
-    def collect(value, where, field):
-        if _is_field_envelope(value, field):
-            locations.setdefault(value, []).append(where)
-            if value not in seen:
-                seen.add(value)
-                order.append(value)
+    # Every key is preserved and scanned: a whitelist would silently
+    # leave new/renamed fields sealed (CAT 127/128 lesson, Bee CAT 134).
+    def collect(node, where, field=None):
+        if _is_field_envelope(node, field):
+            locations.setdefault(node, []).append(where)
+            if node not in seen:
+                seen.add(node)
+                order.append(node)
+        elif isinstance(node, dict):
+            for name, value in node.items():
+                collect(value, f"{where}.{name}" if where else str(name), name)
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                collect(value, f"{where}[{index}]", field)
 
-    for name in TOP_FIELDS:
-        collect(doc.get(name), f"top.{name}", name)
-    for index, record in enumerate(doc.get("Servers", [])):
-        for name in SERVER_FIELDS:
-            collect(record.get(name), f"server[{index}].{name}", name)
-    for index, record in enumerate(doc.get("Networks", [])):
-        for name in NETWORK_FIELDS:
-            collect(record.get(name), f"network[{index}].{name}", name)
+    collect(doc, "")
     if not order:
         return doc, {"unique": 0, "decoded": 0, "failed": 0, "failed_fields": []}
     if workers and workers > 1:
@@ -686,18 +705,19 @@ def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dic
         )
     plain = {value: text for value, (ok, text) in zip(order, results) if ok}
 
-    def apply(record, names):
-        out = record.copy()
-        for name in names:
-            value = record.get(name)
-            if isinstance(value, str) and value in plain:
-                out[name] = plain[value]
-        return out
+    def apply(node):
+        if isinstance(node, str) and node in plain:
+            return plain[node]
+        if isinstance(node, dict):
+            return {name: apply(value) for name, value in node.items()}
+        if isinstance(node, list):
+            return [apply(value) for value in node]
+        return node
 
-    result = apply(doc, TOP_FIELDS)
-    result["Servers"] = [apply(record, SERVER_FIELDS) for record in doc.get("Servers", [])]
-    result["Networks"] = [apply(record, NETWORK_FIELDS) for record in doc.get("Networks", [])]
+    result = apply(doc)
     return result, {"unique": len(order), "decoded": len(plain), "failed": len(failed),
+                    "failed_unique": len(failed),
+                    "locations": sum(len(v) for v in locations.values()),
                     "failed_fields": failed_fields}
 
 

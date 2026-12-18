@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Decodificador de IRFAN VPN (Irfan V3, build 7) para SP-DECODE.
+"""Decodificador de IRFAN VPN (Irfan V3, build 7; APKS "V3.15" revalidado
+2026-12-18, mismo versionCode 7) para SP-DECODE.
 
 Paquete: com.jxgtm.stronghold. Fork de v2rayNG + servicios de tunel
 Sandok/Ultra (SSH/OVPN/SlowDNS/Hysteria). Catalogo en vivo
@@ -29,7 +30,10 @@ Flujos:
     Libv2ray.parseConfig -> decrypt (II); gc() re-cifra con EO (I).
     VERIFIED_SYNTHETIC: sin muestra real .irfan; el --self-test hace
     round-trip sintetico. Falta un .irfan real exportado para
-    VERIFIED_REAL.
+    VERIFIED_REAL. El objeto exportado puede llevar campos todavia
+    cifrados con la contrasena I (igual que el catalogo), asi que tras
+    abrir el sobre II se descifra recursivamente todo campo (los
+    literales pasan intactos porque la etiqueta GCM no verifica).
 
 Uso (venv ~/workspace/http-custom-update/venv/bin/python;
 argon2-cffi y pycryptodome):
@@ -206,10 +210,67 @@ def download_catalog(timeout=REQUEST_TIMEOUT_S):
 # Archivo .irfan (una NetworkList JSON, contrasena II)
 # ---------------------------------------------------------------------------
 
+def decode_irfan_content(content):
+    """Contenido .irfan (str/bytes) -> NetworkList con TODOS los campos
+    descifrados: sobre externo II + campos internos I (recursivo)."""
+    if isinstance(content, bytes):
+        content = content.decode("utf-8-sig")
+    obj = json.loads(decrypt_blob(content.strip(), PASSWORD_II).decode("utf-8"))
+    return decrypt_catalog(obj)
+
+
 def decrypt_irfan_file(path):
     with open(path, encoding="utf-8") as f:
-        content = f.read().strip()
-    return json.loads(decrypt_blob(content, PASSWORD_II).decode("utf-8"))
+        return decode_irfan_content(f.read())
+
+
+def count_fields(plain, decrypted):
+    """Conteos verificables plain-vs-descifrado (sin valores).
+
+    envelope_strings: strings base64 con forma de sobre; decrypted:
+    cambiaron al descifrar; sealed: sobres que quedaron sin abrir;
+    literal/empty: strings en claro. Un valor descifrado que aun
+    parece base64 (p. ej. SlowDNSKey de 64 chars) NO es sealed: ya
+    cambio respecto al sobre original.
+    """
+    import base64 as _b64
+    counts = {"strings": 0, "envelope_strings": 0, "decrypted": 0,
+              "sealed": 0, "literal": 0, "empty": 0, "nonstring_leaves": 0}
+
+    def is_envelope(value):
+        if not isinstance(value, str) or len(value) < 60:
+            return False
+        try:
+            raw = _b64.b64decode(value, validate=True)
+        except Exception:
+            return False
+        return len(raw) >= 44 and _b64.b64encode(raw).decode() == value.strip()
+
+    def walk(before, after):
+        if isinstance(before, dict):
+            for key, value in before.items():
+                walk(value, after.get(key) if isinstance(after, dict) else None)
+        elif isinstance(before, list):
+            for i, value in enumerate(before):
+                walk(value, after[i] if isinstance(after, list) and i < len(after) else None)
+        elif isinstance(before, str):
+            counts["strings"] += 1
+            envelope = is_envelope(before)
+            if envelope:
+                counts["envelope_strings"] += 1
+            if after != before:
+                counts["decrypted"] += 1
+            elif envelope:
+                counts["sealed"] += 1
+            elif before == "":
+                counts["empty"] += 1
+            else:
+                counts["literal"] += 1
+        else:
+            counts["nonstring_leaves"] += 1
+
+    walk(plain, decrypted)
+    return counts
 
 
 def encrypt_irfan(network_json):

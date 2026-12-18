@@ -22,6 +22,9 @@ The result JSON carries NO download API.
 
 VERIFIED_LIVE 2026-11-25: catalog v1.12, 57 servers, 235 networks,
 21 values in 15 networks left undecrypted (key not in APK).
+Revalidated 2026-12-18 (CAT 135, same build): catalog v1.13,
+95 servers, 236 networks, 1,240/1,261 blob fields decrypted,
+same 21 sealed values - partial honest, not complete.
 """
 from __future__ import annotations
 
