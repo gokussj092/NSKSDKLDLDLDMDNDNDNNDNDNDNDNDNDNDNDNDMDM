@@ -11,7 +11,7 @@ app password, zero IV, PKCS#7 (see ``waystunnel.py`` and the dossier
 This module exposes the contract the repo uses:
 
 * ``decode_catalog(data: bytes) -> dict`` — decrypt the glyph body
-  and return ONLY the redacted catalog shape already published in
+  and return the COMPLETE decrypted catalog (CAT 127: no whitelist, no dropped fields); formerly only the redacted shape already published in
   ``~/workspace/catalogs/waystunnel/catalog.json`` (``Version``,
   ``ReleaseNotes``, ``Servers``, ``Networks``), whitelisting
   per-server and per-network fields. Dropped on purpose: the whole
@@ -141,12 +141,12 @@ def decode_catalog(data: bytes) -> dict:
     networks = doc.get("Networks")
     if not isinstance(networks, list) or not networks:
         raise DecodeError("Faltan networks en el catálogo.")
-    out = {"Version": version}
-    notes = doc.get("ReleaseNotes")
-    if isinstance(notes, str):
-        out["ReleaseNotes"] = notes
-    out["Servers"] = [_whitelist(row, _SERVER_FIELDS) for row in servers]
-    out["Networks"] = [_whitelist(row, _NETWORK_FIELDS) for row in networks]
+    # CAT 127 (audit 2026-12-17): Pedro's rule - no field is dropped.
+    # The previous whitelist discarded every credential-bearing field
+    # (ServerIP/ServerUser/ServerPass/ProxyIP/SlowChave/TokenAuth/
+    # OpenVPNConfig/v2rayJson/...) from an already-decrypted catalog.
+    # Return the complete decrypted document exactly as published.
+    out = doc
     for row in out["Servers"]:
         if not isinstance(row.get("Name"), str) or not row["Name"]:
             raise DecodeError("Servidor sin Name en el catálogo.")

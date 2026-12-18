@@ -206,7 +206,8 @@ def decode(data, source=""):
                 blob_len = len(blob)
             except (binascii.Error, ValueError) as e:
                 blob_error = str(e)
-        configs.append({
+        entry = dict(c)  # CAT 127: preserve every original field
+        entry.update({
             "id": c.get("id", ""),
             "name": c.get("name", ""),
             "type": c.get("type", ""),
@@ -234,6 +235,7 @@ def decode(data, source=""):
             "config_error": blob_error,
             "payload": None,  # cifrado AES-256; ver cabecera del script
         })
+        configs.append(entry)
 
     by_type = {}
     by_operator = {}

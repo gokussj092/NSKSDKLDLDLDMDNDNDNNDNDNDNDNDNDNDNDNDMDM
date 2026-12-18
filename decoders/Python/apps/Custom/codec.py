@@ -440,15 +440,21 @@ def fetch_catalog(url=CATALOG_URL):
     return decode_catalog_bytes(body.encode("utf-8"))
 
 
-def catalog_result(profiles):
-    """Result JSON: app identification + decrypted catalog data ONLY."""
-    return {
+def catalog_result(profiles, unresolved=0, links=None):
+    """Result JSON: app identification + decrypted catalog data ONLY.
+    CAT 127: sealed lines that do not open are counted visibly in
+    decryptionStatus instead of being silently excluded."""
+    doc = {
         "app": APP,
         "package": PACKAGE,
         "versionName": VERSION_NAME,
         "versionCode": VERSION_CODE,
         "profiles": profiles,
     }
+    if unresolved:
+        doc["decryptionStatus"] = {"complete": False,
+                                   "unresolvedFields": unresolved}
+    return doc
 
 
 # ---------------------------------------------------------------- CLI

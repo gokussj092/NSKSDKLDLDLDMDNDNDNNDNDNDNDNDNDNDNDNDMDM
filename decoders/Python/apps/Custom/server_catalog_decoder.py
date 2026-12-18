@@ -54,7 +54,7 @@ def run(data: bytes) -> str:
     cat = decode_catalog_bytes(bytes(data))
     if not cat["profiles"]:
         raise ValueError("Custom catalog produced no profiles")
-    doc = catalog_result(cat["profiles"])
+    doc = catalog_result(cat["profiles"], unresolved=cat.get("unresolved",0))
     return json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
 
 
