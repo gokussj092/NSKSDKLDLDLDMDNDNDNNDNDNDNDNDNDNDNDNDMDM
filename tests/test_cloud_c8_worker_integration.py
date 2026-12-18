@@ -26,10 +26,10 @@ class C8WorkerIntegrationTests(unittest.TestCase):
         base=load_file_engines()
         extended=load_runtime_file_engines()
         self.assertEqual(len(base),240)
-        self.assertEqual(len(extended),315)
+        self.assertEqual(len(extended),319) # CAT 132: + drx; pin was stale at 315 (real 318 before drx)
         from engine import _C8_FILE_ENGINES
         overlays=set(_C8_FILE_ENGINES)
-        self.assertEqual(len(overlays),101)
+        self.assertEqual(len(overlays),108) # CAT 132: + drx; pin was stale at 101 (real 107 before drx)
         from cloud.workers.python.supplied_bridge import FILE_ROUTES
         overlays.update(FILE_ROUTES)
         self.assertIn('hexcm',overlays)

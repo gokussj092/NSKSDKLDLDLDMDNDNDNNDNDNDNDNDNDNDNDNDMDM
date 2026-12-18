@@ -266,6 +266,27 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
                 err.code = "AUTH_FAILED"
                 raise err from exc
             return None
+    if value.startswith(("DRX4:", "DRX2:", "SKYVPN1:", "DRX1:", "DRX3:")):
+        # DRX TUNNEL 1.1 (CAT 132): DRX4:/DRX2:/SKYVPN1: are
+        # exporter-passphrase envelopes (PBKDF2 + AES-256-GCM + gzip
+        # JSON) with the PASSWORD_REQUIRED / AUTH_FAILED contract;
+        # DRX1:/DRX3: are sealed to one installation/phone and return
+        # the honest sealed result. The prefixes are unambiguous: a
+        # failure is final, never another format's fallback.
+        module = importlib.import_module(
+            "decoders.Python.apps.DRX_Tunnel.drx_tunnel")
+        try:
+            return module.decode_text(value, password)
+        except module.PasswordRequired:
+            err = ValueError("PASSWORD_REQUIRED")
+            err.code = "PASSWORD_REQUIRED"
+            raise err
+        except module.AuthFailed:
+            err = ValueError("AUTH_FAILED")
+            err.code = "AUTH_FAILED"
+            raise err
+        except module.DecodeError:
+            return None
     if lowered.startswith("v2rayng://"):
         # Tx Tunnel v1.10.11.3: explicit dispatch to the v2rayNG link
         # parser (install-config / install-sub, plus the direct
@@ -372,7 +393,7 @@ def main() -> int:
         if password is not None and (not isinstance(password, str) or
                 not 0 < len(password.encode("utf-8")) <= 4096):
             return 2
-        if password is not None and not (text.strip().lower().startswith(("ua://", "v2box://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://", "onessh-lock://")) or
+        if password is not None and not (text.strip().lower().startswith(("ua://", "v2box://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://", "onessh-lock://", "drx4:", "drx2:", "skyvpn1:")) or
                 onef or npv):
             return 2
         output = dispatch(text, password=password)

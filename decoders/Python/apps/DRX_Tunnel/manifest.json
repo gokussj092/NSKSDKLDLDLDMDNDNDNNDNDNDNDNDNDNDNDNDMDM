@@ -1,0 +1,46 @@
+{
+  "catalog": {
+    "entrypoint": null,
+    "liveVerified": false,
+    "method": "No live catalog: the app imports user profiles only (Option 1 Servers/Networks); no server-list endpoint in the APK (only public IP/speedtest/DNS URLs). No broker entry, no catalog card.",
+    "notes": "Real DRX4 sample 2026-12-18 (2TRIALDRXSKY, 2321 chars): envelope verified (version 4, PBKDF2-HMAC-SHA256 600000 iterations, salt16+iv12, AES-256-GCM AAD=header33, gzip JSON) but the exporter passphrase was not supplied, so the sample stays sealed pending that passphrase. Synthetic DRX4/DRX2/SKYVPN1 round-trips verified complete (all fields, 0 sealed); DRX1/DRX3 reported sealed-honest.",
+    "status": "no_live_catalog",
+    "url": null,
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "cryptography (AES-256-GCM)",
+    "Python >=3.10"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "worker_bridge.py",
+  "files": {
+    "entrypoint": "worker_bridge.py",
+    "extensions": [
+      ".drx"
+    ],
+    "method": "DRX4: base64(0x04||iterations int32BE||salt16||iv12||ct+tag), PBKDF2-HMAC-SHA256(passphrase,salt,iterations,32) + AES-256-GCM AAD=header33, plaintext gzip(JSON). DRX2:/SKYVPN1: base64(salt16||iv12||ct+tag), PBKDF2-HMAC-SHA1 200000 + AES-256-GCM no AAD, gzip(JSON). Plain-JSON profiles accepted as in the app. DRX1: AES-256-GCM under a non-exportable AndroidKeyStore key of the exporting installation (sealed_app_bound). DRX3: AES key RSA-2048-OAEP-wrapped to the paired receiving phone (sealed_paired_device). Decrypted JSON returned complete, every field kept.",
+    "notes": "Exporter passphrase via stdin (worker_bridge.py), exit 3 PASSWORD_REQUIRED/AUTH_FAILED; credentialFields password. Text DRX4:/DRX2:/SKYVPN1: wired in the cloud text bridge (unambiguous schemes); DRX1:/DRX3: text returns the sealed-honest result. drx://s/ and drx://t/v1/ share codes are the same app-bound/paired sealing and are not registered as openable text.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "DRX_Tunnel.png",
+    "sha256": "d25ac5a5f6a06796396f4f96be2903c342e2613f3fb779dff35ae49fc2a9b55b",
+    "source": "APK res/mipmap-nodpi/ic_launcher.png (192x192, original launcher icon)"
+  },
+  "id": "drx-tunnel",
+  "name": "DRX TUNNEL",
+  "package": "com.drxtunnel.app",
+  "realSampleVerified": false,
+  "textPrefixes": [
+    "DRX4:",
+    "DRX2:",
+    "SKYVPN1:",
+    "DRX1:",
+    "DRX3:"
+  ],
+  "versionCode": 2,
+  "versionName": "1.1"
+}

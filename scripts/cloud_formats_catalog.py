@@ -77,6 +77,14 @@ CREDENTIAL_FIELDS = {
     # (OSX1 flag bit1); the worker accepts a password and answers
     # PASSWORD_REQUIRED.
     "onessh": ["password"],
+    # AMBER CUSTOM .rr RR02 files are sealed with the exporter
+    # password (CAT 130 added credentialFields to file-formats.json
+    # by hand; without this the regen would silently drop it).
+    "rr": ["password"],
+    # DRX TUNNEL .drx DRX4/DRX2/SKYVPN1 files are sealed with the
+    # exporter passphrase; the worker accepts a password and answers
+    # PASSWORD_REQUIRED (DRX1/DRX3 stay sealed to one phone).
+    "drx": ["password"],
 }
 
 
