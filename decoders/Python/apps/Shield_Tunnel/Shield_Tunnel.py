@@ -567,6 +567,95 @@ def decrypt_field(value: str) -> str | None:
         return None
 
 
+
+# CAT 126 (audit 2026-12-17): bulk field decryption. The catalog envelope
+# opened, but Servers[]/Networks[] string fields are themselves K2
+# envelopes and were returned still encrypted (466 networks x Payload/
+# SNI/V2rayConfig/...). decrypt_field() existed for single fields with
+# pure-Python Argon2id (~30 s each); bulk was "impractical" only because
+# of that. The worker image ships argon2-cffi + pycryptodome, so use
+# them when present (pure-Python fallback kept) and decrypt every unique
+# envelope in parallel, same precedent as Tx Tunnel decrypt_catalog_fields
+# (workers=4). No field is dropped: values that do not verify as K2
+# envelopes stay exactly as received and are counted in decryptionStatus.
+def _fast_argon2id(password, salt):
+    try:
+        from argon2.low_level import Type, hash_secret_raw
+    except ImportError:
+        return _argon2id(password, salt, time_cost=ARGON_TIME,
+                         memory_kib=ARGON_MEMORY_KIB,
+                         parallelism=ARGON_THREADS, tag_len=ARGON_KEY_LEN)
+    return hash_secret_raw(secret=password, salt=salt, time_cost=ARGON_TIME,
+                           memory_cost=ARGON_MEMORY_KIB,
+                           parallelism=ARGON_THREADS, hash_len=ARGON_KEY_LEN,
+                           type=Type.ID)
+
+def _looks_like_envelope(value):
+    if not isinstance(value, str) or len(value) < 60 or len(value) % 4:
+        return False
+    try:
+        blob = base64.b64decode(value, validate=True)
+    except (ValueError, binascii.Error):
+        return False
+    return len(blob) >= 44
+
+def _decrypt_one_field(value):
+    try:
+        blob = base64.b64decode(value, validate=True)
+    except (ValueError, binascii.Error):
+        return None
+    if len(blob) == 44:
+        return ""
+    salt, nonce, rest = blob[:16], blob[16:28], blob[28:]
+    ciphertext, tag = rest[:-16], rest[-16:]
+    key = _fast_argon2id(KEY_BUNDLED, salt)
+    try:
+        plain = _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=salt)
+    except ValueError:
+        return None
+    try:
+        return plain.decode("utf-8")
+    except UnicodeError:
+        return None
+
+def decrypt_catalog_fields(doc, workers=4):
+    locations = []
+    def collect(node, path):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if isinstance(value, str) and value and _looks_like_envelope(value):
+                    locations.append((node, key, value, f"{path}.{key}" if path else str(key)))
+                else:
+                    collect(value, f"{path}.{key}" if path else str(key))
+        elif isinstance(node, list):
+            for index, item in enumerate(node):
+                if isinstance(item, str) and item and _looks_like_envelope(item):
+                    locations.append((node, index, item, f"{path}[{index}]"))
+                else:
+                    collect(item, f"{path}[{index}]")
+    collect(doc, "")
+    if not locations:
+        return doc
+    unique = list(dict.fromkeys(value for _n, _k, value, _p in locations))
+    if workers and workers > 1 and len(unique) > 8:
+        from multiprocessing import Pool
+        with Pool(processes=workers) as pool:
+            opened = dict(zip(unique, pool.map(_decrypt_one_field, unique, chunksize=16)))
+    else:
+        opened = {value: _decrypt_one_field(value) for value in unique}
+    unresolved = []
+    for node, key, value, path in locations:
+        plain = opened.get(value)
+        if plain is None:
+            unresolved.append(path)
+        else:
+            node[key] = plain
+    if unresolved:
+        doc["decryptionStatus"] = {"complete": False,
+                                   "unresolvedFields": len(unresolved),
+                                   "locations": unresolved[:50]}
+    return doc
+
 def _unique(pairs):
     result = {}
     for key, value in pairs:
@@ -628,12 +717,12 @@ def decode(data: bytes | str) -> dict:
     Accepts the raw HTTP body (Base64 text) or a local asset (configfile.json)."""
     text = _text(data)
     if text.startswith("{"):
-        return _catalog_json(text.encode("utf-8"))
+        return decrypt_catalog_fields(_catalog_json(text.encode("utf-8")))
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, _key = decrypt_envelope(blob)
-            return _catalog_json(plain)
+            return decrypt_catalog_fields(_catalog_json(plain))
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:
@@ -645,12 +734,12 @@ def decode_with_key(data: bytes | str) -> tuple[dict, str]:
     """Like decode(), but also returns which key opened the envelope ("K1"/"K2")."""
     text = _text(data)
     if text.startswith("{"):
-        return _catalog_json(text.encode("utf-8")), "plain"
+        return decrypt_catalog_fields(_catalog_json(text.encode("utf-8"))), "plain"
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, key = decrypt_envelope(blob)
-            return _catalog_json(plain), key
+            return decrypt_catalog_fields(_catalog_json(plain)), key
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:

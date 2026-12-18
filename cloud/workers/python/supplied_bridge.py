@@ -366,6 +366,23 @@ def catalog(provider, payload):
             if isinstance(result, dict):
                 result.pop("tokenKey", None)
             return document(result)
+        if item["appDir"] == "EDOZ_Tunnel_Pro":
+            # CAT 126 (audit 2026-12-17): the live VIP source does not
+            # decrypt with the catalog passphrase (documented
+            # VIP_DECRYPT_FAILED in the decoder) and the generic
+            # multi-source path let that one source kill the whole
+            # catalog (catalog-worker-failure DECODE_FAILED in prod
+            # logs). Servers decode complete; VIP stays explicit as a
+            # failed source, never invented and never silently dropped.
+            catalogs = {"servers": decode_one(item, sources["servers"])}
+            try:
+                catalogs["vip"] = decode_one(item, sources["vip"])
+                complete = True
+            except Exception:
+                catalogs["vip"] = {"status": "VIP_DECRYPT_FAILED"}
+                complete = False
+            return {"provider": provider, "complete": complete,
+                    "catalogs": catalogs}
         return {"provider": provider, "complete": True,
                 "catalogs": {name: decode_one(item, data) for name, data in sources.items()}}
     return decode_one(item, payload)

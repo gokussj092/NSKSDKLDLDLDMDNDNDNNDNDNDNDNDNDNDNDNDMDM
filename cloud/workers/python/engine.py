@@ -990,8 +990,10 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus") and
-            isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False)
+        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel") and
+            isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
+            provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
+            and structured.get("complete") is False)
         return {
             "apiVersion":"v1","status":"success","kind":"vpn_catalog",
             "providerId":provider_id,"rawText":raw_text,
