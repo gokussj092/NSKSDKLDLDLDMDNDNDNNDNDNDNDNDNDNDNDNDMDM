@@ -86,6 +86,19 @@ test("merge marks servers without a generate entry instead of failing the catalo
     .map(s=>s.credentialsMissing),[true,true]);
 });
 
+test("merge marks repeat-generate internal_error entries instead of serving unregistered password",()=>{
+  const creds={username:"spdecode-aaaaaa",password:"spdecode-bbbbbb"};
+  const response=JSON.stringify({status:200,count:2,requests:[
+    {hostname:"ssh-de-1.optnl.com",result:{status:"created"},username:creds.username},
+    {hostname:"ssh-us-1.optnl.com",result:{error:"internal_error"},username:creds.username}]});
+  const merged=mergeOpentunnelGenerateResult(structuredClone(PUBLIC_DOC),response,creds);
+  assert.equal(merged.servers[0].sshUser,creds.username);
+  assert.equal(merged.servers[0].sshPass,creds.password);
+  assert.equal(merged.servers[1].credentialsMissing,true);
+  assert.equal(merged.servers[1].sshUser,undefined);
+  assert.equal(merged.servers[1].sshPass,undefined);
+});
+
 test("pack preserves the public document and rejects count/status drift",()=>{
   const bytes=packOpentunnelCatalog(structuredClone(PUBLIC_DOC));
   assert.deepEqual(JSON.parse(bytes.toString("utf8")),PUBLIC_DOC);

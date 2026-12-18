@@ -1,0 +1,1 @@
+{"python": ">=3.10", "pycryptodome": "file_codec AES-256-GCM", "node": "opentunnel-credentials.mjs syntax-checked"}

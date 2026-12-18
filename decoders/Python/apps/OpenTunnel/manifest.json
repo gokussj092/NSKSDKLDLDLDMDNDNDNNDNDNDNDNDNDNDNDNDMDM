@@ -1,0 +1,42 @@
+{
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "liveNetworks": 0,
+    "liveServers": 6,
+    "liveVerified": true,
+    "method": "GET https://api.roosterkid.com/api/opentunnel/servers/ returns plain JSON {status:200,count,servers[{serverName,premium,hostname,dnstt,country,countryCode,city,status}]} with NO credentials. Per-user SSH accounts: POST same URL {action:generate,username,password,client:OpenTunnel_1.1.1,device_id:UUIDv3(ANDROID_ID)}; the client invents the pair (official app: tnl-ot+6 lower / 12 alnum, local 7-day expiry; SP-DECODE broker variant B: spdecode-+6 / spdecode-+6 different), provider registers it and answers {status,servers,count,requests[{hostname,username,result:{status:created}}]}. Repeat generate for an existing username answers result={error:internal_error} (live 2026-12-18) and must NOT be merged. Pre-check GET ?username= -> {status:200,user{username,unlimitedEnd,bandwidth}} or {status:404,msg:User not found} (HTTP 200 both).",
+    "notes": "Already integrated before CAT 141 (card opentunnel-ssh, SSH accounts tab, warning depends on merged credentials). This staging is a revalidation + merge-guard correction, NOT a new card: supplied/formats/apps counts unchanged. Public v2nodes list (apps.roosterkid.com/opentunnel/servers/public, legacy XOR framing, 25 servers vmess/ss/vless live 2026-12-18) stays unmixed with the SSH card, as before.",
+    "status": "complete",
+    "url": "https://api.roosterkid.com/api/opentunnel/servers/",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; PyCryptodome for .tnl AES-256-GCM"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "server_catalog_decoder.py",
+  "files": {
+    "entrypoint": "file_decoder.py",
+    "extensions": [
+      "tnl"
+    ],
+    "method": "OPL2 wrapper (magic OPL\\x02, LE32 length XOR mask, LE32 CRC32, body XOR ROTL8) around dotted Base64 salt[32].nonce[12].AES-256-GCM, PBKDF2-HMAC-SHA256 100000 iterations, key 32 B, password = ClientSecrets.getSecret(10) recovered from libopentunnel.so (literal only in file_codec.py); plaintext Java Properties XML, all properties preserved. Also dotted envelope without OPL2, legacy Base64 nonceBE32/lenBE32 XOR-rotate framing (unauthenticated, same framing as the public v2nodes list), and historical C0 GCM framing selected before decryption.",
+    "notes": "VERIFIED_SYNTHETIC (independent JCA oracle in prior expediente); a REAL .tnl exported by the app on a phone is still missing. Export with inbuilt server redacts sshUser/sshPass (sshCredsRedacted=1); nothing is invented back.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "opentunnel.png",
+    "sha256": "2687863c67e82e2fcff500ffd34d4fff6ec5b59662a4db6eb96650ed6aca8c98",
+    "source": "192x192 original icon already in repo (server-vpn-icons/opentunnel.png)"
+  },
+  "id": "opentunnel-ssh",
+  "name": "OpenTunnel · Servidores SSH",
+  "package": "com.opentunnel.app",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "No own URI scheme in the manifest; generic vmess/vless/trojan/ss/ssr/wireguard import only.",
+  "versionCode": 61,
+  "versionName": "1.1.1"
+}

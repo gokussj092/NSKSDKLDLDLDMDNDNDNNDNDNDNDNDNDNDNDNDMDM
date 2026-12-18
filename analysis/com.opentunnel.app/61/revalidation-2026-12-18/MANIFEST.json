@@ -1,0 +1,35 @@
+{
+  "apksSha256": "d6d6462fe62f8d489b361a440664ce28f0ad75447bba00982584a3ca15946f11",
+  "app": "OpenTunnel",
+  "baseApkSha256": "b4351ea4b967da946066a27b45a369a657842b36bedaa32562be37ff3cb74d36",
+  "baseApkIdenticalToPriorExpediente": true,
+  "catalog": {
+    "generateCreatedAppShape": "6/6",
+    "generateCreatedBrokerShape": "6/6",
+    "generateRepeat": "requests[].result={error:internal_error} (HTTP 200, username echoed)",
+    "liveNetworks": 0,
+    "liveSealedFields": 0,
+    "liveServers": 6,
+    "method": "GET plain JSON public list; POST action=generate client-invented pair; GET ?username= pre-check",
+    "precheckExists": "{status:200,user:{username,unlimitedEnd,bandwidth:10}}",
+    "precheckUnknown": "{status:404,msg:User not found} (HTTP 200)",
+    "publicV2nodesServers": 25,
+    "publicV2nodesProtocols": {"ss": 10, "vless": 4, "vmess": 11},
+    "status": "complete",
+    "url": "https://api.roosterkid.com/api/opentunnel/servers/"
+  },
+  "files": {
+    "extensions": ["tnl"],
+    "realSampleVerified": false
+  },
+  "iconSha256": "2687863c67e82e2fcff500ffd34d4fff6ec5b59662a4db6eb96650ed6aca8c98",
+  "package": "com.opentunnel.app",
+  "remoteBase": "CAT 141 head 52e4abf6 (per CUENTA_SIN_DESPLEGAR), card opentunnel-ssh already integrated",
+  "splitArm64Sha256": "0444b5f791b2634b030fabf95488a4d5660177797b98da1fb85f5506501cef67",
+  "splitXhdpiSha256": "925e05f9de20d75ac3b2dd7499618c440d7cc97e0b263df81fa54befa5d299be",
+  "textPrefixes": [],
+  "validatedOn": "2026-12-18",
+  "verdict": "REPETITION/revalidation of integrated build 61; no new card, counts unchanged; one merge-guard correction for internal_error generate results",
+  "versionCode": 61,
+  "versionName": "1.1.1"
+}
