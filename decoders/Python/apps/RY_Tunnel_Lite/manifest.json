@@ -1,0 +1,46 @@
+{
+  "catalog": {
+    "assetNetworks": 495,
+    "assetServers": 13,
+    "assetVersion": "1.01",
+    "entrypoint": "RY_Tunnel_Lite.py",
+    "liveNetworks": 500,
+    "liveServers": 15,
+    "liveVerified": true,
+    "liveVersion": "1.26",
+    "method": "POST form hash=xsandokUpdatex, User-Agent Go-http-client/1.1; body Base64 with one marker letter inserted at index 3; Argon2id (t=3, m=1024 KiB, p=1, 32 B) + AES-256-GCM (AAD=salt), KEY_LIVE live/export, KEY_FIELD asset+fields (shared StrongTeam new-core constants, recovered from this APK libgojni.so .rodata 0x365644/0x365664). Verified live 2026-12-18: Version 1.26, 15 servers, 500 networks, 130 field-envelope locations (130 unique), 130/130 open, 0 sealed. Asset configfile.json Version 1.01, 13 servers, 495 networks, 6/6 field envelopes open.",
+    "notes": "New app: no prior card/supplied/icon/.rylite route in remote CAT 136. Generic recursive field scan preserves every key (no whitelist), nothing dropped.",
+    "status": "complete",
+    "url": "https://strongteam.co/api/rytunnelnew/",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (fast path optional: argon2-cffi + PyCryptodome for inner field envelopes)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "RY_Tunnel_Lite.py",
+  "files": {
+    "entrypoint": "RY_Tunnel_Lite_archivos.py",
+    "extensions": [
+      "rylite"
+    ],
+    "method": "Base64 with marker letter at index 3 (salt[16] || nonce[12] || AES-256-GCM, Argon2id m=1024 KiB), KEY_LIVE on export, KEY_FIELD import fallback (plain Base64), plain JSON accepted; inner EO field envelopes decoded recursively.",
+    "notes": "VERIFIED_SYNTHETIC: round-trips sealed with the real method (FILE with marker, FIELD without) plus asset configfile.json (v1.11.27.1/code 25) opens with KEY_FIELD and its 6 inner fields decode. A REAL .rylite exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "ry-tunnel-lite.png",
+    "sha256": "198c4c23b56288def84f6ecf2bce70b4c248da626669532a63a77e1f6025f330",
+    "source": "192x192 xxxhdpi ic_launcher.webp from base.apk converted to PNG"
+  },
+  "id": "ry-tunnel-lite",
+  "name": "RY Tunnel Lite",
+  "package": "co.strongteam.pokz",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "No own URI scheme; the manifest only declares the generic v2rayng scheme.",
+  "versionCode": 25,
+  "versionName": "v1.11.27.1"
+}

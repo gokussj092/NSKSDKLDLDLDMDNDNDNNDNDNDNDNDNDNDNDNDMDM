@@ -1,0 +1,8 @@
+{
+  "python": ">=3.10",
+  "fast_path": [
+    "argon2-cffi",
+    "pycryptodome"
+  ],
+  "new_dependencies": []
+}

@@ -2,8 +2,8 @@
   "id": "shield-tunnel",
   "name": "Shield Tunnel / One Shield Tunnel",
   "package": "one.shield.tunnel",
-  "versionName": "v1.11.06.1",
-  "versionCode": 79,
+  "versionName": "v1.11.27.1",
+  "versionCode": 82,
   "engine": "python",
   "entrypoint": "Shield_Tunnel.py",
   "fileDecoder": "Shield_Tunnel_archivos.py",
@@ -14,14 +14,13 @@
   "dependencies": [],
   "credentials": [],
   "catalog": {
-    "status": "live_verified",
+    "status": "partial",
     "method": "POST",
-    "url": "https://strongteam.co/api/oneshieldtunnel/",
-    "version": "7.15",
-    "servers": 32,
-    "networks": 440,
-    "payloads": 433,
-    "note": "Abre con K1 (Argon2id m=16384 KiB). Asset abre con K2: v1.01, 34 servidores, 555 redes. Campos: 0 fallos."
+    "url": "https://strongteam.co/api/oneshieldtunnelnew/",
+    "version": "8.64",
+    "servers": 33,
+    "networks": 634,
+    "note": "Rotacion build 82: endpoint/body nuevos (hash=xsandokUpdatexx), claves K1/K2 rotadas 32 B, Argon2id m=16384->1024 KiB; respaldo build 79 (m=16384) abre catalogos/assets/.ost viejos. Vivo 2026-12-18: Version 8.64, 33 servidores/634 redes, 1829 sobres de campo, 1827 abiertos, 2 sellados (Servers[31].V2rayUUID, Networks[567].V2raySNI) reportados en decryptionStatus. Asset abre con K2 rotada: v1.01, 30 servidores, 478 redes, 12/12 campos. Escaneo generico recursivo, sin whitelist."
   },
   "realSampleVerified": false,
   "deployment": "pending"

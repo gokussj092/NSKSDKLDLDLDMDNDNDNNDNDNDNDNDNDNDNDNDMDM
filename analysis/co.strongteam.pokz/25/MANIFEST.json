@@ -1,0 +1,48 @@
+{
+  "package": "co.strongteam.pokz",
+  "versionName": "v1.11.27.1",
+  "versionCode": 25,
+  "status": "VERIFIED_LIVE",
+  "validatedOn": "2026-12-18",
+  "apksSha256": "fd6a0fe770afb4f9441ed5bcac33b41dafcf9e7c94442461994386127670e478",
+  "baseApkSha256": "d3f8711bb9c4defc5320d553b5d3db01b11b68b4d6a53e74786def5c64e61360",
+  "arm64Sha256": "ad2ba6b8690f8d0eea7926bb40997dd8c8526d5cba46c9085a2e33583d5ac9ac",
+  "libgojniSha256": "f08d572556b95f3971963a8b82a33aa7e3e82dc118a1edde8d60bd182c1ee928",
+  "assetSha256": "b86bc7213135feffcfd1e503a8c34385c7bc606a400d2bbb82d9f0a70fed8bff",
+  "live": {
+    "url": "https://strongteam.co/api/rytunnelnew/",
+    "method": "POST",
+    "agent": "Go-http-client/1.1",
+    "body": "hash=xsandokUpdatex",
+    "bodyBytes": 515985,
+    "bodySha256": "3d96ddb85aa5e02984cd16b7c585bb2b60e2376103a5d1732102ce861efcb9f2",
+    "version": "1.26",
+    "servers": 15,
+    "networks": 500,
+    "fieldOccurrences": 130,
+    "fieldUnique": 130,
+    "fieldOpen": 130,
+    "sealed": 0
+  },
+  "asset": {
+    "version": "1.01",
+    "servers": 13,
+    "networks": 495,
+    "fields": 6,
+    "open": 6
+  },
+  "file": {
+    "extensions": [
+      "rylite"
+    ],
+    "realSampleVerified": false
+  },
+  "text": {
+    "ownScheme": null,
+    "standard": [
+      "v2rayng"
+    ]
+  },
+  "priorState": "none in remote CAT 136: no card/supplied/icon/.rylite route",
+  "remoteBase": "ci/unity-ads-online-qa@8b942c6e66e89c794bbc90482b32b60854695599 (CAT 136)"
+}

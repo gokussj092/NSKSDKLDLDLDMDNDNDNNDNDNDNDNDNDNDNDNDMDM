@@ -129,7 +129,7 @@ _C8_FILE_ENGINES = {
     "v2box": ("decoders/Python/apps/V2Box/V2Box_archivos.py", "V2Box 6.2.3"),
     "ar": ("decoders/Python/apps/AR_PRO_VPN/AR_PRO_VPN_archivos.py", "AR PRO VPN 1.0"),
     "t20": ("decoders/Python/apps/Marvs_SSH/Marvs_SSH_archivos.py", "Marvs SSH / T20-VPN 1.10.5.3"),
-    "ost": ("decoders/Python/apps/Shield_Tunnel/Shield_Tunnel_archivos.py", "Shield Tunnel 1.11.06.1"),
+    "ost": ("decoders/Python/apps/Shield_Tunnel/Shield_Tunnel_archivos.py", "Shield Tunnel 1.11.27.1"),
     "lnk": ("decoders/Python/apps/LinkLayer/LinkLayer_archivos.py", "LinkLayer VPN 3.11.2"),
     "xj": ("decoders/Python/apps/XJ_VPN/XJ_VPN_archivos.py", "XJ VPN 1.9.7"),
     "xui": ("decoders/Python/apps/XUI_Tunnel/XUI_Tunnel_archivos.py", "XUI Tunnel VPN 6.0"),
@@ -354,6 +354,15 @@ _C8_FILE_ENGINES = {
     # inventory test consistent. Live card: GET /api/flynet/v1/ with
     # User-Agent "FLY NET VPN", Version 2.19, 15/232, 699/699 fields.
     "fly": ("decoders/Python/apps/FlyNet_VPN/FlyNet_VPN_archivos.py", "FLY NET VPN FlynetV4"),
+    # C8 (2026-12-18): RY Tunnel Lite v1.11.27.1 (co.strongteam.pokz
+    # code 25) NEW app, real export suffix .rylite
+    # (application/x-rylite), not registered before (formats
+    # 321->322, supplied 96->97). The supplied FILE_ROUTES override
+    # this entry in load_runtime_file_engines(); this entry keeps the
+    # C0/C8 inventory test consistent. Live card: POST
+    # /api/rytunnelnew/ hash=xsandokUpdatex, Version 1.26, 15/500,
+    # 130/130 fields open, 0 sealed.
+    "rylite": ("decoders/Python/apps/RY_Tunnel_Lite/RY_Tunnel_Lite_archivos.py", "RY Tunnel Lite v1.11.27.1"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:

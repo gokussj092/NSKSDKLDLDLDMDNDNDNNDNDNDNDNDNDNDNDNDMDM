@@ -1172,8 +1172,8 @@
       "appDir": "Shield_Tunnel",
       "name": "Shield Tunnel / One Shield Tunnel",
       "package": "one.shield.tunnel",
-      "versionCode": 79,
-      "versionName": "v1.11.06.1",
+      "versionCode": 82,
+      "versionName": "v1.11.27.1",
       "catalogModule": "Shield_Tunnel.py",
       "extensions": [
         "ost"
@@ -1183,13 +1183,13 @@
       "requests": [
         {
           "name": "servers",
-          "url": "https://strongteam.co/api/oneshieldtunnel/",
+          "url": "https://strongteam.co/api/oneshieldtunnelnew/",
           "agent": "Go-http-client/1.1",
           "method": "POST",
           "headers": {
             "Content-Type": "application/x-www-form-urlencoded"
           },
-          "body": "hash=xsandokUpdatex"
+          "body": "hash=xsandokUpdatexx"
         }
       ],
       "sourceIcon": "Shield_Tunnel.png",
@@ -2402,6 +2402,35 @@
       ],
       "sourceIcon": "FlyNet_VPN.png",
       "icon": "fly-net-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "ry-tunnel-lite",
+      "appDir": "RY_Tunnel_Lite",
+      "name": "RY Tunnel Lite",
+      "package": "co.strongteam.pokz",
+      "versionCode": 25,
+      "versionName": "v1.11.27.1",
+      "catalogModule": "RY_Tunnel_Lite.py",
+      "extensions": [
+        "rylite"
+      ],
+      "textPrefixes": [],
+      "fileModule": "RY_Tunnel_Lite_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/rytunnelnew/",
+          "agent": "Go-http-client/1.1",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "hash=xsandokUpdatex"
+        }
+      ],
+      "sourceIcon": "RY_Tunnel_Lite.png",
+      "icon": "ry-tunnel-lite.png",
       "catalogState": "CONNECTED"
     }
   ]

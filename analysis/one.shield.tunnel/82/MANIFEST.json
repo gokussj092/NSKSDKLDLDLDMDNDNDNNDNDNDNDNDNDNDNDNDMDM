@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "package_name": "one.shield.tunnel",
+  "app_name": "One Shield Tunnel",
+  "version_name": "v1.11.27.1",
+  "version_code": 82,
+  "observed_at": "2026-12-18",
+  "source_category": "play_apks_supplied_by_owner",
+  "authorization_note": "APKS de Play aportado por el propietario para SP-DECODE. Sin credenciales de usuario ni perfiles reales en el expediente.",
+  "status": "PARTIAL",
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "PARTIAL",
+      "detail": "Live Version 8.64 via POST /api/oneshieldtunnelnew/ hash=xsandokUpdatexx, rotated K1/K2 Argon2id m=1024; 33 servers/634 networks; 1829 field envelopes, 1827 open, 2 sealed (Servers[31].V2rayUUID, Networks[567].V2raySNI) reported in decryptionStatus"
+    },
+    {
+      "kind": "files",
+      "status": "VERIFIED_SYNTHETIC",
+      "detail": ".ost rotated FILE marker + FIELD fallback + pre-rotation (build 79, m=16384) fallback round-trips; real exported .ost still missing"
+    },
+    {
+      "kind": "text",
+      "status": "VERIFIED_SYNTHETIC",
+      "detail": "no own URI scheme; only generic v2rayng://install-config/install-sub"
+    },
+    {
+      "kind": "export",
+      "status": "PENDING",
+      "detail": "no share-by-code/device registration observed"
+    }
+  ],
+  "inputs": [
+    {
+      "type": "apk",
+      "name": "base.apk (build 82)",
+      "size_bytes": 28624690,
+      "sha256": "797c148c9203ed772e96fbbce348ff8acfdd116f0dbc881d506da0a9b6af5386",
+      "note": "base split; not stored in Git"
+    },
+    {
+      "type": "asset",
+      "name": "assets/configfile.json (build 82)",
+      "sha256": "3bd27e950f90983b9c6d36ee21d6c5987d92c55d550db6ef35cffca1923e4f5a",
+      "note": "opens with rotated K2; Version 1.01, 30 servers, 478 networks, 12/12 fields"
+    },
+    {
+      "type": "sample",
+      "name": "live catalog body 2026-12-18",
+      "size_bytes": 841053,
+      "sha256": "0f820a90139e1e27b371839975755c05edb1dd1cf92bf57d4f081cc89ea1b57c",
+      "note": "POST /api/oneshieldtunnelnew/ response as-is (Base64+marker); not stored in Git"
+    }
+  ],
+  "code_paths": [
+    "decoders/Python/apps/Shield_Tunnel/Shield_Tunnel.py",
+    "decoders/Python/apps/Shield_Tunnel/Shield_Tunnel_archivos.py",
+    "decoders/Python/apps/Shield_Tunnel/manifest.json",
+    "decoders/Python/apps/Shield_Tunnel/README.md",
+    "decoders/Python/apps/Shield_Tunnel/test_shield_tunnel_v82.py"
+  ],
+  "limitations": [
+    "2 field envelopes (Servers[31].V2rayUUID, Networks[567].V2raySNI) do not verify with any key in build 82; left encoded and reported.",
+    "Real .ost exported on a phone still missing."
+  ],
+  "connection_authentication": {
+    "file_catalog_integrity": {
+      "status": "NOT_OBSERVED",
+      "note": "AES-256-GCM AEAD tags, no HMAC."
+    },
+    "cryptographic_derivation": {
+      "status": "NOT_OBSERVED",
+      "note": "Argon2id derivation, no HMAC."
+    },
+    "vpn_transport": {
+      "status": "NOT_OBSERVED",
+      "note": "VPN transport not reviewed."
+    },
+    "connection_authentication": {
+      "status": "NOT_OBSERVED",
+      "note": "No HMAC connection authentication observed."
+    }
+  },
+  "dependencies": {
+    "lockfile": "dependencies.lock.json",
+    "note": "See DEPENDENCIES.md."
+  }
+}

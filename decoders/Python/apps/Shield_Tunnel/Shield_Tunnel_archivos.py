@@ -1,52 +1,30 @@
 #!/usr/bin/env python3
-"""Shield Tunnel / One Shield Tunnel v1.11.06.1: decodificador de archivos de perfil .ost.
+"""One Shield Tunnel v1.11.27.1 (code 82): decodificador de archivos .ost.
 
-Python 3.10+, solo biblioteca estandar: Argon2id (RFC 9106) y AES-256-GCM
-estan implementados en Python puro en este archivo (verificados contra
-argon2-cffi y PyCryptodome). Un descifrado tarda ~30-40 s (Argon2id con
-memoria 16384 KiB); la autoprueba completa tarda ~8 min porque hace el
-asset (K1 falla + K2 abre) y 2 round-trips completos.
-Package one.shield.tunnel, versionCode 79, versionName v1.11.06.1.
+Python 3.10+, solo biblioteca estandar: Argon2id (RFC 9106) y
+AES-256-GCM estan implementados en Python puro en este archivo
+(verificados contra argon2-cffi y PyCryptodome).
 
-Formato .ost (importacion declarada en el manifest: application/x-ost,
-application/octet-stream, pathPattern .*\\.ost, activity
-com.v2ray.ang.ui.ConfigFileParser). Al importar, la app lee el archivo
-como texto y prueba, en orden: Libv2ray.parseConfig() (config plana),
-Libv2ray.gv()/gc() y, si falla, Hometab.Companion.a() = Libv2ray.do_()
-(el Go DO() de libgojni.so, clave K2); si nada abre, "Invalid JSON or
-decryption error". Al EXPORTAR/compartir un perfil, la app hace
-Gson.toJson(NetworkList) y lo cifra con Libv2ray.encrypt() (el Go
-Encrypt(), clave K1), y lo guarda como <nombre>.ost (NetworkAdapter;
-el sufijo ".ost" esta en una cadena LSParanoid resuelta). Es decir: el
-.ost que produce la app usa K1, y la ruta de importacion tiene ademas
-el fallback K2. Este script prueba AMBAS claves (K1 primero, luego K2)
-y reporta cual abrio el sobre:
+Formato .ost (perfil exportado/compartido por la app, misma familia
+Sandok/Ultra que las hermanas StrongTeam): al exportar, la app cifra
+Gson.toJson(NetworkList) con el Encrypt() del nucleo Go (clave en
+vivo), inserta una letra ASCII aleatoria en el indice 3 del Base64
+y lo guarda como <nombre>.ost; al importar prueba parseConfig()
+(clave en vivo) y el fallback DO()/do_() (clave de campos/asset),
+y si todo falla lo intenta como JSON plano. Este script prueba en
+orden: sobre en vivo sin la marcadora, sobre en vivo tal cual, sobre
+de campos tal cual y JSON plano, y reporta cual abrio:
 
     Base64( salt[16] || nonce[12] || AES-256-GCM(key, nonce, AAD=salt) )
-    key = Argon2id(password, salt, time=3, memory=16384 KiB, threads=1, 32 B)
-    K1 = "NewDecryptLibPasswordII" (Encrypt/decrypt, .rodata 0x3564a9)
-    K2 = "NewDecryptLibPassword" (DO/do_, .rodata 0x3534bb)
+    key = Argon2id(password, salt, time=3, memory=1024 KiB rotado /
+          16384 KiB pre-rotacion, threads=1, 32 B)
 
-K1 y K2 son constantes de formato de la app, no credenciales de cuenta.
-El texto descifrado es el perfil en JSON (el JSON Gson de un NetworkList:
-Name, TunnelType, Payload, SNI, V2rayConfig, etc.) o, para el asset, el
-JSON completo del catalogo (mismo esquema Servers/Networks). Las
-protecciones (contrasena, HWID, bloqueo de red) viven DENTRO del JSON
-descifrado y se verifican despues del descifrado, no forman parte de la
-derivacion de la clave.
-
-ESTADO DE VERIFICACION: el sobre esta VERIFICADO contra la propia
-libreria de la app: assets/configfile.json (el mismo sobre, K2) abre
-(tag GCM autentico, JSON valido, Version "1.01", 34 Servers, 555
-Networks), el round-trip cifrar/descifrar es exacto con AMBAS claves
-(K1 y K2), y la criptografia en Python puro reproduce byte a byte la de
-argon2-cffi / PyCryptodome. Lo que FALTA es la confirmacion de extremo a
-extremo con un archivo .ost real exportado por la app en un telefono (no
-existe ninguna muestra .ost en este analisis); si un .ost real no abre
-con este script, el bloqueador es que el archivo no usa este sobre o usa
-otra clave, y habria que contrastarlo con ese archivo concreto. Los
-archivos .sks estan EXCLUIDOS por indicacion de Pedro y no se
-implementan aqui (esta app tampoco los usa).
+Rotacion build 82 vs 79: ambas contrasenas de formato rotaron a
+32 B y la memoria Argon2id bajo 16384 -> 1024 KiB; las contrasenas
+y memoria de build 79 quedan como respaldo para .ost viejos. Las
+constantes KEY_* de abajo las contienen, nunca la documentacion.
+Sin muestra .ost real todavia: verificado sintetico (rotado,
+pre-rotacion, clave de campos y JSON plano).
 """
 from __future__ import annotations
 
@@ -69,15 +47,29 @@ MASK32 = (1 << 32) - 1
 
 # Argon2id parameters, fixed in the Go core (DO/Encrypt).
 ARGON_TIME = 3
-ARGON_MEMORY_KIB = 16384
+ARGON_MEMORY_KIB = 16384  # pre-rotation envelopes (build 79)
+ARGON_MEMORY_KIB_NEW = 1024  # rotated (build 82)
 ARGON_THREADS = 1
 ARGON_KEY_LEN = 32
-# K1: the .ost/export key (Encrypt()/decrypt()), libgojni.so .rodata 0x3564a9.
-# App format constant, not an account credential.
-KEY_FILE = b"NewDecryptLibPasswordII"
-# K2 is also accepted (the import fallback key, DO()/do_()); the bundled
-# asset configfile.json opens with K2. The envelope is identical.
-KEY_ALT = b"NewDecryptLibPassword"
+# KEY_LIVE: the .ost/export key (Encrypt()/decrypt()), libgojni.so .rodata 0x365e74.
+# KEY_FIELD: the import fallback key (DO()/do_()); the bundled asset
+# configfile.json opens with KEY_FIELD. The envelope is identical.
+# App format constants, not account credentials.
+KEY_LIVE = b'NewDecryptLibPasswordII'
+KEY_FIELD = b'NewDecryptLibPassword'
+KEY_LIVE_NEW = b'iOi/hqT/TocUv0UbDImfWPGR1mfSdzzX'
+KEY_FIELD_NEW = b'DONJLazEv8JDnaBQuS/qqbH37sfIdRT2'
+
+# Fast path (argon2-cffi + PyCryptodome): ~0.3 s per envelope instead of
+# ~15-20 s with the pure stdlib Argon2id below. Optional; the script stays
+# correct without it.
+try:
+    from argon2.low_level import Type as _Argon2Type, hash_secret_raw as _argon2_fast
+    from Crypto.Cipher import AES as _AES_FAST
+    _FAST_CRYPTO = True
+except Exception:  # pragma: no cover - optional dependency
+    _FAST_CRYPTO = False
+
 
 
 class DecodeError(ValueError):
@@ -100,26 +92,49 @@ def _text(data: bytes | str) -> str:
     return value.strip()
 
 
-def _base64_candidates(text: str) -> list[bytes]:
+def _envelope_attempts(text: str) -> list[tuple[bytes, bytes, str, int]]:
+    """Candidate (blob, password, key name) attempts, cheapest-first.
+    The app's Encrypt() inserts one random ASCII letter at Base64 index 3
+    AFTER encoding, so an exported .ost has length 1 (mod 4); the bundled
+    asset and a plain FIELD envelope have length 0 (mod 4) and no marker."""
     compact = re.sub(r"[ \t\r\n]", "", text)
-    out: list[bytes] = []
-    seen: set[bytes] = set()
-    for cand in (compact, compact[1:], compact[:-1]):
-        if not cand or len(cand) % 4 == 1:
-            continue
-        if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", cand):
-            continue
-        try:
-            blob = base64.b64decode(cand + "=" * (-len(cand) % 4), validate=True)
-        except (ValueError, binascii.Error):
-            continue
-        if blob not in seen:
-            seen.add(blob)
-            out.append(blob)
-    if not out:
-        raise DecodeError("FORMAT_ERROR", "Se esperaba Base64 estándar del archivo .rnv.")
-    return out
 
+    def _b64(s):
+        if not s or len(s) % 4 == 1:
+            return None
+        if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", s):
+            return None
+        try:
+            blob = base64.b64decode(s + "=" * (-len(s) % 4), validate=True)
+        except (ValueError, binascii.Error):
+            return None
+        return blob if len(blob) >= 44 else None
+
+    plain = _b64(compact)
+    marker = (len(compact) % 4 == 1 and len(compact) > 3
+              and compact[3] in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    stripped = _b64(compact[:3] + compact[4:]) if marker else None
+    attempts: list[tuple[bytes, bytes, str, int]] = []
+    if marker and stripped is not None:
+        attempts.append((stripped, KEY_LIVE_NEW, "FILE", ARGON_MEMORY_KIB_NEW))
+        attempts.append((stripped, KEY_LIVE, "FILE", ARGON_MEMORY_KIB))
+    if plain is not None:
+        if marker:
+            attempts.append((plain, KEY_FIELD_NEW, "FIELD", ARGON_MEMORY_KIB_NEW))
+            attempts.append((plain, KEY_FIELD, "FIELD", ARGON_MEMORY_KIB))
+            attempts.append((plain, KEY_LIVE_NEW, "FILE", ARGON_MEMORY_KIB_NEW))
+            attempts.append((plain, KEY_LIVE, "FILE", ARGON_MEMORY_KIB))
+        else:
+            attempts.append((plain, KEY_FIELD_NEW, "FIELD", ARGON_MEMORY_KIB_NEW))
+            attempts.append((plain, KEY_FIELD, "FIELD", ARGON_MEMORY_KIB))
+            attempts.append((plain, KEY_LIVE_NEW, "FILE", ARGON_MEMORY_KIB_NEW))
+            attempts.append((plain, KEY_LIVE, "FILE", ARGON_MEMORY_KIB))
+            if stripped is not None:
+                attempts.append((stripped, KEY_LIVE_NEW, "FILE", ARGON_MEMORY_KIB_NEW))
+                attempts.append((stripped, KEY_LIVE, "FILE", ARGON_MEMORY_KIB))
+    if not attempts:
+        raise DecodeError("FORMAT_ERROR", "Se esperaba Base64 estándar del archivo .ost.")
+    return attempts
 
 
 # ------------------------------------------------------- Argon2id (RFC 9106)
@@ -446,31 +461,50 @@ def _aes_gcm_encrypt(key, nonce, plaintext, aad=b""):
     return bytes(ct), tag
 
 
-def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes) -> str:
-    """Inverse of decrypt_catalog_bytes (mirrors AndroidLibXrayLite.Encrypt)."""
-    key = _argon2id(password, salt, time_cost=3, memory_kib=16384,
-                    parallelism=1, tag_len=32)
+def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes,
+                  memory_kib: int = ARGON_MEMORY_KIB_NEW) -> str:
+    """Inverse of decrypt_envelope (mirrors AndroidLibXrayLite.Encrypt)."""
+    if _FAST_CRYPTO:
+        key = _argon2_fast(password, salt, time_cost=ARGON_TIME,
+                           memory_cost=memory_kib, parallelism=ARGON_THREADS,
+                           hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
+        cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
+        cipher.update(salt)
+        ciphertext, tag = cipher.encrypt_and_digest(plaintext)
+        return base64.b64encode(salt + nonce + ciphertext + tag).decode("ascii")
+    key = _argon2id(password, salt, time_cost=ARGON_TIME,
+                    memory_kib=memory_kib, parallelism=ARGON_THREADS,
+                    tag_len=ARGON_KEY_LEN)
     ciphertext, tag = _aes_gcm_encrypt(key, nonce, plaintext, aad=salt)
     return base64.b64encode(salt + nonce + ciphertext + tag).decode("ascii")
 
 
-def decrypt_envelope(blob: bytes) -> tuple[bytes, str]:
-    """Open one Argon2id + AES-256-GCM envelope. Returns (plaintext, key name).
-    Tries K1 (export key) first, then K2 (import fallback key).
-    Pure stdlib crypto."""
+def decrypt_envelope(blob: bytes, password: bytes,
+                     memory_kib: int = ARGON_MEMORY_KIB_NEW) -> bytes:
+    """Open one Argon2id + AES-256-GCM envelope with the given password.
+    Fast path (~0.3 s) when argon2-cffi + PyCryptodome are available,
+    otherwise pure stdlib (~15-20 s at m=16384)."""
     if len(blob) < 44:
         raise DecodeError("TRUNCATED", "El sobre cifrado es demasiado corto (mínimo 44 bytes).")
     salt, nonce, rest = blob[:16], blob[16:28], blob[28:]
     ciphertext, tag = rest[:-16], rest[-16:]
-    for password, name in ((KEY_FILE, "K1"), (KEY_ALT, "K2")):
-        key = _argon2id(password, salt, time_cost=ARGON_TIME,
-                        memory_kib=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
-                        tag_len=ARGON_KEY_LEN)
+    if _FAST_CRYPTO:
+        key = _argon2_fast(password, salt, time_cost=ARGON_TIME,
+                           memory_cost=memory_kib, parallelism=ARGON_THREADS,
+                           hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
+        cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
+        cipher.update(salt)
         try:
-            return _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=salt), name
-        except ValueError:
-            continue
-    raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con K1 ni K2.")
+            return cipher.decrypt_and_verify(ciphertext, tag)
+        except ValueError as exc:
+            raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con esta clave.") from exc
+    key = _argon2id(password, salt, time_cost=ARGON_TIME,
+                    memory_kib=memory_kib, parallelism=ARGON_THREADS,
+                    tag_len=ARGON_KEY_LEN)
+    try:
+        return _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=salt)
+    except ValueError as exc:
+        raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con esta clave.") from exc
 
 
 def _unique(pairs):
@@ -520,32 +554,24 @@ def _json(data):
 
 def decode(data: bytes | str) -> dict:
     """Offline API: decrypt a .ost file (Base64 envelope) and return the dict.
-    Also accepts the bundled asset configfile.json (same envelope, K2)."""
-    text = _text(data)
-    if text.startswith("{"):
-        return _json(text.encode("utf-8"))
-    last_error: DecodeError | None = None
-    for blob in _base64_candidates(text):
-        try:
-            plain, _key = decrypt_envelope(blob)
-            return _json(plain)
-        except DecodeError as exc:
-            last_error = exc
-    if last_error is not None:
-        raise last_error
-    raise DecodeError("DECRYPT_FAILED", "No se pudo descifrar el archivo .ost.")
+    Also accepts a plain JSON profile (the app's ConfigFileParser fallback)
+    and the bundled asset configfile.json (catalog-shaped, KEY_FIELD)."""
+    doc, _key = decode_with_key(data)
+    return doc
 
 
 def decode_with_key(data: bytes | str) -> tuple[dict, str]:
-    """Like decode(), but also returns which key opened the envelope ("K1"/"K2")."""
+    """Like decode(), but also returns which key opened the envelope
+    ("FILE" for an exported .ost, "FIELD" for the import fallback /
+    bundled asset, "plain" for a JSON profile)."""
     text = _text(data)
     if text.startswith("{"):
         return _json(text.encode("utf-8")), "plain"
     last_error: DecodeError | None = None
-    for blob in _base64_candidates(text):
+    for blob, password, name, memory_kib in _envelope_attempts(text):
         try:
-            plain, key = decrypt_envelope(blob)
-            return _json(plain), key
+            plain = decrypt_envelope(blob, password, memory_kib)
+            return _json(plain), name
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:
@@ -571,7 +597,7 @@ def _read(path: Path) -> bytes:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("file", nargs="?", type=Path, help="Archivo .ost (también acepta configfile.json)")
+    parser.add_argument("file", nargs="?", type=Path, help="Archivo .ost (también acepta configfile.json o un perfil JSON plano)")
     parser.add_argument("-o", "--output", type=Path, help="Guardar JSON completo; por defecto stdout")
     parser.add_argument("--self-test", action="store_true",
                         help="Verifica el sobre con el asset incluido (requiere configfile.json junto al script)")
@@ -588,19 +614,33 @@ def main(argv=None) -> int:
             print(json.dumps({"self_test": "OK", "key": key, "version": doc.get("Version"),
                               "servers": len(doc.get("Servers", [])),
                               "networks": len(doc.get("Networks", []))}, ensure_ascii=False))
-            # Synthetic round-trip: a NetworkList profile JSON, encrypted
-            # exactly as the app's export does (Encrypt/K1) and as the
-            # import fallback does (DO/K2); decode() must open both.
+            # Synthetic round-trips: a NetworkList profile JSON, encrypted
+            # exactly as the app's export does (Encrypt/FILE + marker
+            # letter) and as the import fallback does (DO/FIELD, no
+            # marker); decode() must open both and report the right key.
             import os as _os
+            import random as _random
+            import string as _string
             profile = {"Name": "Test", "TunnelType": "SSH",
                        "Payload": "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
                        "SNI": "example.com"}
             plain = json.dumps(profile, ensure_ascii=False).encode("utf-8")
-            for _pw, _name in ((KEY_FILE, "K1"), (KEY_ALT, "K2")):
-                _blob = _encrypt_blob(plain, _pw, _os.urandom(16), _os.urandom(12))
-                _doc, _k = decode_with_key(_blob)
-                assert _k == _name and _doc == profile, f"round-trip {_name} failed"
-                print(json.dumps({"round_trip": "OK", "key": _k}, ensure_ascii=False))
+            blob_file = _encrypt_blob(plain, KEY_LIVE_NEW, _os.urandom(16), _os.urandom(12))
+            letter = _random.choice(_string.ascii_letters)
+            exported = blob_file[:3] + letter + blob_file[3:]
+            _doc, _k = decode_with_key(exported)
+            assert _k == "FILE" and _doc == profile, "round-trip FILE con marcadora failed"
+            print(json.dumps({"round_trip": "OK", "key": _k, "marker": True}, ensure_ascii=False))
+            blob_field = _encrypt_blob(plain, KEY_FIELD_NEW, _os.urandom(16), _os.urandom(12))
+            _doc, _k = decode_with_key(blob_field)
+            assert _k == "FIELD" and _doc == profile, "round-trip FIELD failed"
+            print(json.dumps({"round_trip": "OK", "key": _k, "marker": False}, ensure_ascii=False))
+            blob_old = _encrypt_blob(plain, KEY_LIVE, _os.urandom(16), _os.urandom(12),
+                                     ARGON_MEMORY_KIB)
+            exported_old = blob_old[:3] + letter + blob_old[3:]
+            _doc, _k = decode_with_key(exported_old)
+            assert _k == "FILE" and _doc == profile, "round-trip pre-rotacion failed"
+            print(json.dumps({"round_trip_old": "OK", "key": _k}, ensure_ascii=False))
             return 0
         if args.file is None:
             parser.error("se requiere un archivo .ost (o --self-test)")

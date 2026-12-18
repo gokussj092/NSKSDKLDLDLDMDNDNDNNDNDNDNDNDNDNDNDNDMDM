@@ -50,7 +50,7 @@ test("MM original PNG, mmt metadata and card follow availability",()=>{
   assert.equal(iconFor("mm-tunnel").bytes.length,16045);
   assert(PUBLIC_PROVIDER_IDS.includes("mm-tunnel"));
   assert.equal(catalog({availability:{"mm-tunnel":false}}).apps.find(x=>x.id==="mm-tunnel").decodeEnabled,false);
-  assert.equal(doc.formats.length,321);
+  assert.equal(doc.formats.length,322);
   assert(doc.formats.some(x=>x.suffix==="mmt" && x.name==="MM Tunnel v1.12.14.1"));
   assert(!JSON.stringify(card).includes("https://"));
 });

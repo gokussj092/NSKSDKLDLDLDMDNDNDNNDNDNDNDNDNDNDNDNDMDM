@@ -58,7 +58,7 @@ test("PausaVPN (M Light) is discoverable without changing m-light or .pausa rout
 
 test("all supplied catalog methods reach pinned fixed sources and operator controls",async t=>{
  environment(t,{SPDECODE_DTUNNEL_REQUEST_ID:"synthetic-authorized-account",SPDECODE_FMT_VPN_GITHUB_TOKEN:"synthetic-fmt-github-token",SPDECODE_RH_TUNNEL_GITHUB_TOKEN:"synthetic-rh-github-token"});const calls=network(t);
- assert.equal(SUPPLIED_INTEGRATIONS.length,96);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,97);
  for(const item of SUPPLIED_CATALOG_ITEMS){
   assert(PUBLIC_PROVIDER_IDS.includes(item.id));
   const card=catalog().apps.find(x=>x.id===item.id);assert(card);assert(iconFor(item.id).bytes.length);
@@ -79,7 +79,8 @@ test("all supplied catalog methods reach pinned fixed sources and operator contr
  assert.equal(requestFor("reg-tunnel").url.href,"https://strongteam.co/api/regtunnelnew/");
  assert.equal(requestFor("jetroi").body.toString(),"hash=xsandokUpdatex");
  assert.equal(requestFor("jetroi").url.href,"https://strongteam.co/api/bcnetlitenew/");
- assert.equal(requestFor("shield-tunnel").body.toString(),"hash=xsandokUpdatex");
+ assert.equal(requestFor("shield-tunnel").body.toString(),"hash=xsandokUpdatexx");
+ assert.equal(requestFor("shield-tunnel").url.href,"https://strongteam.co/api/oneshieldtunnelnew/");
  assert.equal(requestFor("dtunnel-mod").options.headers["dtunnel-token"],"synthetic-authorized-account");
  assert(!JSON.stringify(catalog()).includes("synthetic-authorized-account"));
  assert(!JSON.stringify(catalog()).includes("catalogModule"));

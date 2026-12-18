@@ -303,7 +303,8 @@ def decode_one(item, raw):
                                        "locations":stats["failed_fields"]}
     elif app in {"Marvs_V2Ray", "Bee_VPN", "VLX_Tunnel_VPN", "MehafVPN",
                  "Velmora_VPN", "Marvs_SSH", "REG_Tunnel_VPN", "JetRoi",
-                 "FlyNet_VPN"}:
+                 "FlyNet_VPN", "Shield_Tunnel",
+                 "RY_Tunnel_Lite"}:
         # The catalog envelope opens with decode(); the protected field
         # envelopes need decode_fields (same pattern as MM_Tunnel, but
         # workers=4: 1,496 / 328 (Bee v1.11.27.1, Argon2id m=1024) / 4,518 / 2,003 envelopes; workers=2
@@ -313,7 +314,9 @@ def decode_one(item, raw):
         # same sandbox, 2026-12-17. REG_Tunnel_VPN/JetRoi: only 175/130
         # field envelopes at Argon2id memory=1024 KiB, seconds at
         # workers=4; REG Networks[0] keeps 3 unresolved fields, reported
-        # through decryptionStatus below instead of hiding them).
+        # through decryptionStatus below instead of hiding them). Shield_Tunnel
+        # build 82: 1,829 envelopes at m=1024, 2 sealed reported the same way;
+        # its decode() no longer opens fields internally (Bee-style split).
         result,stats=module.decode_fields(result,workers=4,strict=False)
         if stats["failed"]:
             result["decryptionStatus"]={"complete":False,"unresolvedFields":stats["failed"],

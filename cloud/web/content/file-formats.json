@@ -421,6 +421,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "rylite",
+      "name": "RY Tunnel Lite v1.11.27.1",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "skvoid",
       "name": "Generic AES-GCM / PBKDF2",
       "kind": "file",
@@ -1858,7 +1866,7 @@
     },
     {
       "suffix": "ost",
-      "name": "Shield Tunnel / One Shield Tunnel v1.11.06.1",
+      "name": "Shield Tunnel / One Shield Tunnel v1.11.27.1",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,

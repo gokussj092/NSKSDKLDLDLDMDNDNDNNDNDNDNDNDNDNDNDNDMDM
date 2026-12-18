@@ -1,5 +1,40 @@
 # Shield Tunnel / One Shield Tunnel — decodificador de catálogo y archivos
 
+## Actualización v1.11.27.1 (versionCode 82) — 2026-12-18
+
+**Estado: CATÁLOGO EN VIVO PARCIAL HONESTO (rotación).** La tarjeta
+`shield-tunnel` ya existía (build 79); build 82 rota endpoint, cuerpo
+y claves: `POST /api/oneshieldtunnelnew/` con `hash=xsandokUpdatexx`
+(antes `/api/oneshieldtunnel/` + `hash=xsandokUpdatex`), ambas
+contraseñas de formato rotadas a 32 B y Argon2id m=16384→**1024 KiB**
+para los sobres rotados. Las contraseñas/memoria de build 79 quedan
+como respaldo: catálogos, assets y `.ost` viejos siguen abriendo
+(verificado: el endpoint viejo aún respondía Version 7.72, 30/478,
+3,098/3,098 campos con el respaldo).
+
+- Vivo 2026-12-18: HTTP 200, cuerpo Base64 con letra marcadora en el
+  índice 3, abre con la clave en vivo rotada: **Version 8.64, 33
+  servidores / 634 redes**, 1,829 sobres de campo (únicos =
+  ubicaciones), **1,827 abiertos, 2 sellados**
+  (`Servers[31].V2rayUUID`, `Networks[567].V2raySNI`; su clave no
+  está en el APK). Los sellados quedan codificados y se reportan en
+  `decryptionStatus`; nada se quita ni se inventa.
+- Asset build 82 (`configfile.json`): abre con la clave de campos
+  rotada, Version 1.01, 30 servidores / 478 redes, 12/12 campos.
+- Archivo `.ost`: sintético rotado + pre-rotación + clave de campos
+  + JSON plano verificados; **falta muestra `.ost` real** exportada.
+- Texto: sin esquema propio, solo `v2rayng://` genérico.
+- Icono nuevo 512×512 del APK build 82.
+- Escaneo de campos genérico recursivo (sin whitelist); sin la
+  exclusión por longitud de `V2rayUUID` de la plantilla hermana,
+  porque el sellado real mide 76 caracteres y debe contarse.
+
+Lo que sigue es la historia build 79, conservada como referencia;
+endpoint/claves/conteos de esa sección ya no son los vigentes.
+
+---
+
+
 **App:** One Shield Tunnel (`one.shield.tunnel`) **v1.11.06.1** (versionCode 79,
 minSdk 24), en Google Play y APKPure como "One Shield Tunnel" (desarrollador
 sando--k). Fork de v2rayNG (com.v2ray.ang) con núcleo Sandok/Ultra
