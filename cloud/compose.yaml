@@ -8,7 +8,11 @@ services:
     environment:
       NODE_ENV: production
       WORKER_INTERNAL_URL: http://decoder-worker:8787
-      CLOUD_CATALOG_CHUNKS_ENABLED: ${CLOUD_CATALOG_CHUNKS_ENABLED:-true}
+      # CAT 122: chunked catalog download is OFF by default - shipped APKs stall at
+      # 0.00 MiB before the manifest; manifest returns CATALOG_CHUNKS_UNSUPPORTED
+      # and they fall back to the legacy envelope (icons now <=192px). Re-enable
+      # only via explicit VPS env after the chunk route is verified with logs.
+      CLOUD_CATALOG_CHUNKS_ENABLED: ${CLOUD_CATALOG_CHUNKS_ENABLED:-false}
       CLOUD_SERVER_VPN_CACHE_ENABLED: ${CLOUD_SERVER_VPN_CACHE_ENABLED:-true}
       CLOUD_SERVER_VPN_CACHE_REVISION: ${CLOUD_SERVER_VPN_CACHE_REVISION:-1}
       CLOUD_SERVER_VPN_CACHE_ROOT: /app/server-vpn-results
