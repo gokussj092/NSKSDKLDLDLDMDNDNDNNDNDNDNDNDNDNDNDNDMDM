@@ -653,6 +653,130 @@ export async function completeJob(jobId,input,{db=database(),env=process.env,roo
  return out.job;
 }
 
+// ---------------------------------------------------------------------------
+// Replace the deliverable of a terminal job (bot-only correction path)
+// ---------------------------------------------------------------------------
+// Ghost Developer, 2026-12-17: a COMPLETED / COMPLETED_PARTIAL job may
+// receive a corrected result.zip (for example the deliverable language)
+// WITHOUT re-charging, releasing or re-reserving the credit and WITHOUT
+// changing the job status. completeJob/failJob stay terminal-only; this is
+// the single audited exception and it never calls the credit functions.
+// Idempotent: the SHA-256 already stored, with the file present at the
+// recorded size, is a no-op (resultVersion is then the current version,
+// 0 for the original deliverable). Every real replacement is versioned in
+// spdecode_shop.audit (actor 'analysis-bot', action
+// 'app_analysis_result_replaced:v<version>:<sha256>', resource jobId,
+// created_at) and notifies the account once per version with the generic
+// service notice. No secret, account id or file content is recorded, and
+// no migration is needed: audit/account_notices/events already exist.
+export const RESULT_REPLACED_ACTION='app_analysis_result_replaced';
+const ZIP_LOCAL_HEADER=0x04034b50,ZIP_EMPTY_ARCHIVE=0x06054b50;
+export function validateResultZip(bytes,resultSha256){
+ if(!Buffer.isBuffer(bytes)||bytes.length<22||bytes.length>MAX_RESULT_BYTES||
+    typeof resultSha256!=='string'||!HEX64.test(resultSha256)||
+    hex(bytes)!==resultSha256)fail('INVALID_REQUEST');
+ const magic=bytes.readUInt32LE(0);
+ // A deliverable is a real ZIP: a local-file header, or the empty-archive
+ // end-of-central-directory record. Anything else is not a result.zip.
+ if(magic!==ZIP_LOCAL_HEADER&&magic!==ZIP_EMPTY_ARCHIVE)fail('INVALID_REQUEST');
+}
+function assertReplaceable(row){
+ if(row.status!=='COMPLETED'&&row.status!=='COMPLETED_PARTIAL')
+  fail('APP_ANALYSIS_JOB_NOT_COMPLETED',409);
+ if(row.credit_state!=='completed'||!row.result_sha256||!row.result_bytes)
+  fail('APP_ANALYSIS_JOB_NOT_COMPLETED',409);
+ if(new Date(row.expires_at).getTime()<=Date.now())
+  fail('APP_ANALYSIS_JOB_EXPIRED',410);
+}
+async function resultVersion(client,jobId){
+ return (await client.query(
+  `SELECT COUNT(*)::integer AS n FROM spdecode_shop.audit
+   WHERE resource_id=$1 AND starts_with(action,$2)`,
+  [jobId,RESULT_REPLACED_ACTION+':'])).rows[0].n;
+}
+export async function replaceJobResult(jobId,input,{db=database(),env=process.env,root}={}){
+ const cfg=settings(env);
+ const {resultBase64,resultSha256,expectedCurrentSha256}=input||{};
+ if(!UUID_RE.test(jobId||'')||typeof resultBase64!=='string'||!resultBase64||
+    (expectedCurrentSha256!==undefined&&
+     (typeof expectedCurrentSha256!=='string'||!HEX64.test(expectedCurrentSha256))))
+  fail('INVALID_REQUEST');
+ let bytes;
+ try{bytes=Buffer.from(resultBase64,'base64');}catch{fail('INVALID_REQUEST');}
+ validateResultZip(bytes,resultSha256);
+ // Canonical base64 only: Buffer.from silently ignores junk characters.
+ if(bytes.toString('base64')!==resultBase64.replace(/\s+/g,''))fail('INVALID_REQUEST');
+ const dir=jobDir(root||cfg.root,jobId);
+ const finalPath=join(dir,'result.zip');
+ const intact=async row=>{
+  if(row.result_sha256!==resultSha256||Number(row.result_bytes)!==bytes.length)
+   return false;
+  try{return (await stat(finalPath)).size===bytes.length;}catch{return false;}
+ };
+ // Fail fast before writing anything; the transaction below re-checks
+ // every condition under the row lock, so this read decides nothing.
+ const row0=(await db.query(
+   'SELECT * FROM spdecode_shop.app_analysis_jobs WHERE job_id=$1',[jobId])).rows[0];
+ if(!row0)fail('APP_ANALYSIS_JOB_NOT_FOUND',404);
+ assertReplaceable(row0);
+ if(await intact(row0))return {job:publicJob(row0,[],env),replaced:false,
+  resultVersion:await resultVersion(db,jobId),
+  previousResultSha256:row0.result_sha256,resultSha256};
+ if(expectedCurrentSha256!==undefined&&row0.result_sha256!==expectedCurrentSha256)
+  fail('APP_ANALYSIS_RESULT_CHANGED',409);
+ // Write + fsync the candidate next to the live file first; the rename
+ // over result.zip is the last step inside the transaction, so a failure
+ // before it leaves the old deliverable and the DB untouched, and a retry
+ // with the same zip converges (same-hash no-op, or the redo below).
+ const tmpPath=join(dir,'result.zip.replace-'+randomBytes(8).toString('hex')+'.tmp');
+ let noticeId=null,accountId=null;
+ try{
+  await mkdir(dir,{recursive:true,mode:0o700});
+  const handle=await open(tmpPath,'wx',0o600);
+  try{await handle.writeFile(bytes);await handle.sync();}
+  finally{await handle.close();}
+  const out=await transaction(async client=>{
+   const row=await loadJobForUpdate(client,jobId);
+   accountId=row.account_id;
+   assertReplaceable(row);
+   if(await intact(row))return {job:publicJob(row,[],env),replaced:false,
+    resultVersion:await resultVersion(client,jobId),
+    previousResultSha256:row.result_sha256,resultSha256};
+   if(expectedCurrentSha256!==undefined&&row.result_sha256!==expectedCurrentSha256)
+    fail('APP_ANALYSIS_RESULT_CHANGED',409);
+   const version=(await resultVersion(client,jobId))+1;
+   const updated=(await client.query(
+     `UPDATE spdecode_shop.app_analysis_jobs
+      SET result_sha256=$2,result_bytes=$3,updated_at=now()
+      WHERE job_id=$1 AND status IN ('COMPLETED','COMPLETED_PARTIAL')
+        AND credit_state='completed' AND result_sha256=$4
+      RETURNING *`,
+     [jobId,resultSha256,bytes.length,row.result_sha256])).rows[0];
+   if(!updated)fail('APP_ANALYSIS_RESULT_CHANGED',409);
+   // Audit first and never swallowed: if this insert fails the whole
+   // replacement rolls back before the rename, old deliverable intact.
+   await client.query(`INSERT INTO spdecode_shop.audit(actor_id,action,resource_id)
+     VALUES($1,$2,$3)`,
+    ['analysis-bot',RESULT_REPLACED_ACTION+':v'+version+':'+resultSha256,jobId]);
+   await appendEvent(client,jobId,'REPORT_READY','DONE');
+   noticeId=await recordAccountNotice(client,row.account_id,
+     'app-analysis:result-replaced:'+jobId+':v'+version,'service',jobId);
+   await rename(tmpPath,finalPath);
+   return {job:publicJob(updated,[],env),replaced:true,resultVersion:version,
+    previousResultSha256:row.result_sha256,resultSha256};
+  },db);
+  // Push only after commit, once per version (the notice row itself is
+  // deduplicated by its event key); a push failure never undoes the swap.
+  if(noticeId)await pushAccountNotice(accountId,noticeId,'service',{db,env}).catch(()=>{});
+  return out;
+ }catch(e){
+  if(e instanceof ShopError)throw e;
+  fail('APP_ANALYSIS_STORAGE_UNAVAILABLE',503);
+ }finally{
+  await rm(tmpPath,{force:true}).catch(()=>{});
+ }
+}
+
 export async function failJob(jobId,input,{db=database(),env=process.env,send}={}){
  const {errorCode}=input||{};
  if(!UUID_RE.test(jobId||'')||!ERROR_CODES.has(errorCode))fail('INVALID_REQUEST');
@@ -691,6 +815,27 @@ export async function countQueuedJobs({db=database()}={}){
   `SELECT COUNT(*)::integer AS n FROM spdecode_shop.app_analysis_jobs
    WHERE status='QUEUED_FOR_ANALYSIS'`)).rows;
  return rows[0]?.n??0;
+}
+// Bot-only metadata to identify a job before correcting its deliverable:
+// the panel jobs table does not show the jobId, and the queue only lists
+// active jobs. Never returns account ids, download URLs or input links.
+export async function listRecentBotJobs({db=database(),status=null,packageName=null,limit=20}={}){
+ if(status!==null&&!STATUSES.has(status))fail('INVALID_REQUEST');
+ if(packageName!==null&&(typeof packageName!=='string'||!packageName||
+    packageName.length>200))fail('INVALID_REQUEST');
+ const rows=(await db.query(
+  `SELECT job_id,package_name,app_name,status,credit_state,result_sha256,
+     result_bytes,created_at,updated_at,expires_at
+   FROM spdecode_shop.app_analysis_jobs
+   WHERE ($1::text IS NULL OR status=$1)
+     AND ($2::text IS NULL OR package_name=$2)
+   ORDER BY updated_at DESC LIMIT $3`,
+  [status,packageName,Math.min(50,Math.max(1,limit))])).rows;
+ return {jobs:rows.map(r=>({jobId:r.job_id,packageName:r.package_name,
+  appName:r.app_name,status:r.status,creditState:r.credit_state,
+  resultSha256:r.result_sha256,
+  resultBytes:r.result_bytes===null?null:Number(r.result_bytes),
+  createdAt:r.created_at,updatedAt:r.updated_at,expiresAt:r.expires_at}))};
 }
 export async function listAdminJobs({db=database(),status=null,limit=100}={}){
  const rows=(await db.query(

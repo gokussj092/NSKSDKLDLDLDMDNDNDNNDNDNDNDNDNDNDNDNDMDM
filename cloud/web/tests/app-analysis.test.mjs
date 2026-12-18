@@ -12,7 +12,8 @@ import {getMigrations} from 'better-auth/db/migration';
 import {makeAuth} from '../lib/commerce/auth.mjs';
 import {creditBalance} from '../lib/commerce/credits.mjs';
 import {parseAndroidManifest,verifyVpnGate,preflight,startJob,appendChunk,
- finishJob,getJob,listJobs,recordEvent,completeJob,failJob,listAdminJobs,
+ finishJob,getJob,listJobs,recordEvent,completeJob,replaceJobResult,
+ listRecentBotJobs,validateResultZip,failJob,listAdminJobs,
  listCandidates,reviewCandidate,releaseExpiredReservations,sweepExpiredJobs,
  signDownload,verifyDownloadSignature,verifyBotToken,
  MAX_APK_BYTES} from '../lib/app-analysis.mjs';
@@ -27,6 +28,8 @@ import {GET as v2DownloadGet} from '../app/api/v2/app-analysis/[jobId]/download/
 import {POST as v2EventsPost} from '../app/api/v2/app-analysis/[jobId]/events/route.js';
 import {POST as v2CompletePost} from '../app/api/v2/app-analysis/[jobId]/complete/route.js';
 import {POST as v2FailPost} from '../app/api/v2/app-analysis/[jobId]/fail/route.js';
+import {POST as v2ReplaceResultPost} from '../app/api/v2/app-analysis/[jobId]/replace-result/route.js';
+import {GET as v2RecentJobsGet} from '../app/api/v2/app-analysis/recent-jobs/route.js';
 
 let pg,db,auth,root;
 const env={...process.env,NODE_ENV:'test',
@@ -595,7 +598,7 @@ test('V2 bot routes reject a bad bot token and bad ids without touching the DB',
  const bad={headers:{authorization:'Bearer wrong-token','content-type':'application/json'}};
  const body=JSON.stringify({code:'ANALYSIS_HEARTBEAT',status:'RUNNING'});
  for(const [handler,name] of [[v2EventsPost,'events'],[v2CompletePost,'complete'],
-   [v2FailPost,'fail']]){
+   [v2FailPost,'fail'],[v2ReplaceResultPost,'replace-result']]){
   const res=await handler(new Request('https://spdecode.xyz/api/v2/app-analysis/x/'+name,
     {method:'POST',...bad,body}),{params:params('x')});
   assert.equal(res.status,401,name);
@@ -623,7 +626,8 @@ test('V1 app-analysis routes no longer exist on disk',()=>{
   assert.equal(existsSync(new URL('../app/api/v1/app-analysis/'+route,import.meta.url)),
    false,route);
  for(const route of ['[jobId]/download/route.js','[jobId]/events/route.js',
-   '[jobId]/complete/route.js','[jobId]/fail/route.js'])
+   '[jobId]/complete/route.js','[jobId]/fail/route.js',
+   '[jobId]/replace-result/route.js','recent-jobs/route.js'])
   assert.equal(existsSync(new URL('../app/api/v2/app-analysis/'+route,import.meta.url)),
    true,route);
 });
@@ -707,4 +711,147 @@ test('preflight returns only the enabled support agent public avatar',async()=>{
   await db.query('UPDATE spdecode_shop.staff_accounts SET enabled=false WHERE id=$1',[id]);
   assert.equal((await preflight(account,{db,env})).agent.avatar,null);
  }finally{await db.query('DELETE FROM spdecode_shop.staff_accounts WHERE id=$1',[id]);}
+});
+
+test('replace-result swaps a partial deliverable without re-charging or changing status',async()=>{
+ const account=await newAccount(5);
+ const job=await finishUploaded(account,await uploadJob(account,apkBytes(vpnManifest())));
+ await recordEvent(job.jobId,{code:'ANALYSIS_STARTED',status:'RUNNING'},{db,env});
+ const oldZip=buildZip([{name:'REPORT.md',data:Buffer.from('entregable en espanol')}]);
+ const done=await completeJob(job.jobId,{resultBase64:oldZip.toString('base64'),
+   resultSha256:sha256(oldZip),verdict:'partial'},{db,env,root});
+ assert.equal(done.status,'COMPLETED_PARTIAL');
+ assert.equal((await creditBalance(account,{db})).available,4);
+ const newZip=buildZip([{name:'REPORT.md',data:Buffer.from('deliverable in English, corrected')}]);
+ const out=await replaceJobResult(job.jobId,{resultBase64:newZip.toString('base64'),
+   resultSha256:sha256(newZip),expectedCurrentSha256:sha256(oldZip)},{db,env,root});
+ assert.equal(out.replaced,true);
+ assert.equal(out.resultVersion,1);
+ assert.equal(out.previousResultSha256,sha256(oldZip));
+ assert.equal(out.job.status,'COMPLETED_PARTIAL');
+ assert.equal(out.job.creditState,'completed');
+ assert.equal(out.job.resultSha256,sha256(newZip));
+ assert.equal(out.job.resultBytes,newZip.length);
+ // No second charge, no release, reservation stays completed exactly once.
+ assert.equal((await creditBalance(account,{db})).available,4);
+ const reservations=(await db.query(
+   'SELECT state FROM spdecode_shop.credit_reservations WHERE job_id=$1',[job.jobId])).rows;
+ assert.deepEqual(reservations.map(r=>r.state),['completed']);
+ const spent=(await db.query(
+   "SELECT * FROM spdecode_shop.audit WHERE resource_id=$1 AND action='app_analysis_credit_spent'",
+   [job.jobId])).rows;
+ assert.equal(spent.length,1);
+ // Auditable version record, generic notice once, file really swapped.
+ const audit=(await db.query(
+   `SELECT actor_id,action FROM spdecode_shop.audit WHERE resource_id=$1
+     AND starts_with(action,'app_analysis_result_replaced:')`,[job.jobId])).rows;
+ assert.deepEqual(audit,[{actor_id:'analysis-bot',
+   action:'app_analysis_result_replaced:v1:'+sha256(newZip)}]);
+ const notices=(await db.query(
+   `SELECT event_key FROM spdecode_shop.account_notices WHERE account_id=$1
+     AND starts_with(event_key,'app-analysis:result-replaced:')`,[account])).rows;
+ assert.deepEqual(notices.map(n=>n.event_key),
+   ['app-analysis:result-replaced:'+job.jobId+':v1']);
+ const onDisk=await readFile(join(root,job.jobId,'result.zip'));
+ assert.deepEqual(onDisk,newZip);
+ // The job view now points at the corrected deliverable: new hash/bytes
+ // (the download route serves result.zip only when its size matches
+ // result_bytes, and the file on disk is already asserted above).
+ const view=await getJob(account,job.jobId,{db,env});
+ assert.equal(view.resultSha256,sha256(newZip));
+ assert.equal(view.resultBytes,newZip.length);
+ const dlUrl=new URL('https://spdecode.xyz'+view.downloadUrl);
+ assert.equal(verifyDownloadSignature(job.jobId,account,
+   Number(dlUrl.searchParams.get('exp')),dlUrl.searchParams.get('sig'),env),true);
+ // Idempotent retry with the same zip (even with the stale expected hash):
+ // no-op, no new version, no new notice, balance untouched.
+ const retry=await replaceJobResult(job.jobId,{resultBase64:newZip.toString('base64'),
+   resultSha256:sha256(newZip),expectedCurrentSha256:sha256(oldZip)},{db,env,root});
+ assert.equal(retry.replaced,false);
+ assert.equal(retry.resultVersion,1);
+ assert.equal((await creditBalance(account,{db})).available,4);
+ assert.equal((await db.query(
+   `SELECT COUNT(*)::integer AS n FROM spdecode_shop.account_notices
+    WHERE account_id=$1 AND starts_with(event_key,'app-analysis:result-replaced:')`,
+   [account])).rows[0].n,1);
+ // A second, different correction versions up and notifies again.
+ const thirdZip=buildZip([{name:'REPORT.md',data:Buffer.from('deliverable v3')}]);
+ const third=await replaceJobResult(job.jobId,{resultBase64:thirdZip.toString('base64'),
+   resultSha256:sha256(thirdZip),expectedCurrentSha256:sha256(newZip)},{db,env,root});
+ assert.equal(third.replaced,true);
+ assert.equal(third.resultVersion,2);
+ assert.equal(third.job.status,'COMPLETED_PARTIAL');
+ assert.equal((await creditBalance(account,{db})).available,4);
+ // Bot metadata lookup finds the terminal job without account/download data.
+ const found=await listRecentBotJobs({db,status:'COMPLETED_PARTIAL',
+   packageName:'com.example.vpnapp'});
+ const mine=found.jobs.find(j=>j.jobId===job.jobId);
+ assert.ok(mine);
+ assert.equal(mine.resultSha256,sha256(thirdZip));
+ assert.equal(mine.creditState,'completed');
+ assert.equal('accountId' in mine,false);
+ assert.equal('downloadUrl' in mine,false);
+});
+
+test('replace-result rejects non-terminal, expired, mismatched and non-zip results',async()=>{
+ const account=await newAccount(5);
+ const zip=buildZip([{name:'REPORT.md',data:Buffer.from('corrected')}]);
+ const body={resultBase64:zip.toString('base64'),resultSha256:sha256(zip)};
+ // Still queued: complete/fail own this state, replace must not touch it.
+ const queued=await finishUploaded(account,await uploadJob(account,apkBytes(vpnManifest())));
+ await assert.rejects(replaceJobResult(queued.jobId,body,{db,env,root}),
+   /APP_ANALYSIS_JOB_NOT_COMPLETED/);
+ await failJob(queued.jobId,{errorCode:'ANALYSIS_FAILED'},{db,env});
+ await assert.rejects(replaceJobResult(queued.jobId,body,{db,env,root}),
+   /APP_ANALYSIS_JOB_NOT_COMPLETED/);
+ assert.equal((await creditBalance(account,{db})).available,5);
+ // Unknown job and malformed ids (the 64hex-16hex shape is not a job id).
+ await assert.rejects(replaceJobResult(randomUUID(),body,{db,env,root}),
+   /APP_ANALYSIS_JOB_NOT_FOUND/);
+ await assert.rejects(replaceJobResult(
+   'a'.repeat(64)+'-'+'b'.repeat(16),
+   body,{db,env,root}),/INVALID_REQUEST/);
+ // ZIP validation: magic, hash and size are all enforced.
+ const notZip=Buffer.from('this is not a zip archive at all');
+ assert.throws(()=>validateResultZip(notZip,sha256(notZip)),/INVALID_REQUEST/);
+ assert.throws(()=>validateResultZip(zip,'0'.repeat(64)),/INVALID_REQUEST/);
+ const done=await finishUploaded(account,await uploadJob(account,apkBytes(vpnManifest())));
+ await recordEvent(done.jobId,{code:'ANALYSIS_STARTED',status:'RUNNING'},{db,env});
+ const oldZip=buildZip([{name:'REPORT.md',data:Buffer.from('original')}]);
+ await completeJob(done.jobId,{resultBase64:oldZip.toString('base64'),
+   resultSha256:sha256(oldZip),verdict:'completed'},{db,env,root});
+ await assert.rejects(replaceJobResult(done.jobId,
+   {resultBase64:notZip.toString('base64'),resultSha256:sha256(notZip)},{db,env,root}),
+   /INVALID_REQUEST/);
+ await assert.rejects(replaceJobResult(done.jobId,
+   {...body,resultSha256:'0'.repeat(64)},{db,env,root}),/INVALID_REQUEST/);
+ // Expected-current guard: a stale expectation changes nothing.
+ await assert.rejects(replaceJobResult(done.jobId,
+   {...body,expectedCurrentSha256:'0'.repeat(64)},{db,env,root}),
+   /APP_ANALYSIS_RESULT_CHANGED/);
+ assert.deepEqual(await readFile(join(root,done.jobId,'result.zip')),oldZip);
+ assert.equal((await getJob(account,done.jobId,{db,env})).resultSha256,sha256(oldZip));
+ // Expired retention: the deliverable is gone, replacement is refused.
+ await db.query(`UPDATE spdecode_shop.app_analysis_jobs
+   SET expires_at=now()-interval '1 day' WHERE job_id=$1`,[done.jobId]);
+ await assert.rejects(replaceJobResult(done.jobId,body,{db,env,root}),
+   /APP_ANALYSIS_JOB_EXPIRED/);
+});
+
+test('replace-result + recent-jobs routes require the bot token',async()=>{
+ const bad=await v2RecentJobsGet(new Request(
+   'https://spdecode.xyz/api/v2/app-analysis/recent-jobs?status=COMPLETED_PARTIAL',
+   {headers:{authorization:'Bearer <redacted>'}}));
+ assert.equal(bad.status,401);
+ // A valid token + valid filter reaches the handler (the success payload
+ // itself is covered through listRecentBotJobs above; the route reads the
+ // real database, which the test harness replaces only by injection).
+ const good=await v2RecentJobsGet(new Request(
+   'https://spdecode.xyz/api/v2/app-analysis/recent-jobs?status=COMPLETED_PARTIAL',
+   {headers:{authorization:'Bearer '+env.SPDECODE_APP_ANALYSIS_BOT_TOKEN}}));
+ assert.notEqual(good.status,401);
+ const badStatus=await v2RecentJobsGet(new Request(
+   'https://spdecode.xyz/api/v2/app-analysis/recent-jobs?status=NOPE',
+   {headers:{authorization:'Bearer '+env.SPDECODE_APP_ANALYSIS_BOT_TOKEN}}));
+ assert.equal(badStatus.status,400);
 });

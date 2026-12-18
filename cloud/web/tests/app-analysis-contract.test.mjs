@@ -65,7 +65,7 @@ test('every app-analysis route exists and the panel is wired into the nav',()=>{
  assert(read('lib/app-analysis-v2.mjs').includes('appAnalysisRequest'));
  // Only the bot/download routes exist as HTTP routes, under /api/v2.
  for(const route of ['[jobId]/download','[jobId]/events',
-   '[jobId]/complete','[jobId]/fail']){
+   '[jobId]/complete','[jobId]/fail','[jobId]/replace-result','recent-jobs']){
   assert(existsSync(new URL('../app/api/v2/app-analysis/'+route+'/route.js',import.meta.url)),route);
  }
  // The V1 routes are gone: the client must not be able to reach them.
