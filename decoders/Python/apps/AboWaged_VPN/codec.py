@@ -1,8 +1,23 @@
-"""AboWaged VPN 1.0 formats, confirmed from its DEX and ARM64 JNI wrappers.
+"""AboWaged VPN 1.0 (com.modev.vpn, versionCode 1) formats.
 
-Offline only. Custom catalog XXTEA, catalog/server CBC, exported-profile CBC,
-profile-field CFB128, and the separate UDP picker's decimal UTF-16 strings.
-Passwords in MyPass are application locks, never input to these ciphers.
+Offline only. Custom catalog XXTEA, catalog/server CBC (J), exported-profile
+CBC, profile-field CFB128 (F), and the separate UDP picker's decimal UTF-16
+strings. Passwords in MyPass are application locks, never input to these
+ciphers.
+
+Revalidated 2026-12-18 against CAT 143: the supplied APKS carries a
+base.apk byte-identical to the integrated build (repetition, no new card,
+no count change), and the live catalog (Version 4.8.7, 12 Servers /
+254 Tweaks) still opens completely. Field decoding is a generic recursive
+scan with no whitelist: every envelope-shaped string anywhere in the
+document is tried (catalog: J/CBC-shaped only, which is the catalog field
+cipher in the APK; profile: J first, then F), nested JSON strings are
+scanned inside, and nothing is dropped except download APIs / ad IDs
+(DefUpdateURL, updater, cardLink and the five ad-unit fields), which never
+belong in a result. An envelope that does not open stays encoded and is
+reported in decryptionStatus (partial honest), never as false success.
+Plain Base64-looking values that are not envelope-shaped (e.g. the Tweaks
+Flag "noob") are data and stay untouched.
 """
 from __future__ import annotations
 
@@ -32,25 +47,14 @@ F_KEY = hashlib.sha256(
     b"(Ljava/lang/String;Ljava/lang/String)https://;t.me/noobdev24"
 ).digest()
 
-ROOT_FIELDS = frozenset({
-    "Version", "Message", "DefUpdateURL", "updater", "updatemsg", "Banner_ID",
-    "AppOpenAd", "Interstitial_ID", "RewardAd_ID", "RewardInter_ID", "cardMessage",
-    "cardLink",
+# Download APIs / ad IDs: never in the result JSON (owner rule).
+DROP_KEYS = frozenset({
+    "DefUpdateURL", "updater", "cardLink", "Banner_ID", "AppOpenAd",
+    "Interstitial_ID", "RewardAd_ID", "RewardInter_ID",
 })
-SERVER_FIELDS = frozenset({
-    "SSHHost", "Category", "SSHPort", "SSLPort", "DropBear", "ProxyPort",
-    "Username", "Password", "UDPServer", "Obfs", "Auth", "CFServer", "CFUser",
-    "CFPass", "vuid", "vhost", "vpath", "wgConf", "vprotocol", "NameServer",
-    "PublicKey", "DNSUsername", "DNSPassword", "WebServer", "WebUser", "WebPass",
-})
-TWEAK_FIELDS = frozenset({
-    "DNSHost", "Payload", "Sni", "ProxyHost", "ProxyPort", "v2Sni", "vport",
-    "v2rayjson", "Bug",
-})
-PROFILE_FIELDS = frozenset({
-    "Payload", "WSPayload", "SNIHost", "BUGHost", "DNSHost", "ProxySet",
-    "UDPhost", "UDPobfs", "UDPauth", "V2Ejson", "v2Esni", "EwgConf",
-})
+
+_B64_RE = re.compile(r"[A-Za-z0-9+/]+={0,2}\Z")
+_DECIMAL_RE = re.compile(r"[+-]?[0-9]{1,11}(,[+-]?[0-9]{1,11})+,?\Z")
 
 
 class DecodeError(ValueError):
@@ -168,6 +172,7 @@ def decrypt_f(value: str) -> str:
 
 
 def _fields(obj, names, method):
+    """Legacy helper kept for the UDP schema fields and old tests."""
     result = dict(obj)
     for key in names:
         if key not in obj or obj[key] is None:
@@ -178,19 +183,139 @@ def _fields(obj, names, method):
     return result
 
 
-def decode_catalog(data: bytes) -> dict:
+def _printable(text: str) -> bool:
+    return all(c.isprintable() or c in "\n\r\t" for c in text)
+
+
+def _envelope_raw(value):
+    """Decoded bytes if value is canonical Base64, else None."""
+    if not isinstance(value, str) or len(value) < 4 or len(value) % 4:
+        return None
+    if not _B64_RE.match(value):
+        return None
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except ValueError:
+        return None
+    if base64.b64encode(raw).decode("ascii") != value:
+        return None
+    return raw
+
+
+def _open_envelope(value, methods):
+    """(is_envelope, plaintext_or_None) for one string.
+
+    J is CBC: only CBC-shaped values (decoded length >= 16, multiple of
+    16) count as envelopes, and PKCS#7 padding authenticates the attempt.
+    F is CFB128 with no MAC: any canonical Base64 value is an envelope
+    candidate and UTF-8 + printable is the check the app itself relies on.
+    """
+    raw = _envelope_raw(value)
+    if raw is None:
+        return False, None
+    cbc_shaped = len(raw) >= 16 and len(raw) % 16 == 0
+    if "J" in methods and cbc_shaped:
+        try:
+            text = decrypt_j(value)
+            if _printable(text):
+                return True, text
+        except DecodeError:
+            pass
+    if "F" in methods:
+        try:
+            text = decrypt_f(value)
+            if _printable(text):
+                return True, text
+        except DecodeError:
+            pass
+        return True, None
+    return cbc_shaped, None
+
+
+def scan_fields(document, methods):
+    """Generic recursive scan: open every field envelope, no whitelist.
+
+    Every key is preserved except DROP_KEYS (download APIs / ad IDs).
+    A decrypted (or plain) string that is itself a JSON object/array
+    string is scanned inside and re-serialized only if something inside
+    opened, preserving its string type. Returns (document, stats) with
+    counts/locations only, never credential values.
+    """
+    stats = {"locations": 0, "unique": 0, "decoded": 0, "failed": 0,
+             "failed_fields": []}
+    cache = {}
+
+    def open_cached(value):
+        if value not in cache:
+            cache[value] = _open_envelope(value, methods)
+            stats["unique"] += 1
+        return cache[value]
+
+    def walk(node, where, envelope=True):
+        if isinstance(node, dict):
+            return {name: walk(value, f"{where}.{name}" if where else str(name))
+                    for name, value in node.items() if name not in DROP_KEYS}
+        if isinstance(node, list):
+            return [walk(value, f"{where}[{index}]")
+                    for index, value in enumerate(node)]
+        if isinstance(node, str) and node:
+            if envelope:
+                is_envelope, opened = open_cached(node)
+                if is_envelope:
+                    stats["locations"] += 1
+                    if opened is None:
+                        stats["failed_fields"].append(where)
+                        return node
+                    stats["decoded"] += 1
+                    return walk(opened, where, envelope=False)
+            stripped = node.strip()
+            if stripped[:1] in ("{", "["):
+                try:
+                    inner = _json(stripped)
+                except DecodeError:
+                    return node
+                if isinstance(inner, (dict, list)):
+                    before = stats["decoded"]
+                    scanned = walk(inner, where)
+                    if stats["decoded"] != before:
+                        return json.dumps(scanned, ensure_ascii=False,
+                                          separators=(",", ":"),
+                                          allow_nan=False)
+            return node
+        return node
+
+    result = walk(document, "")
+    stats["failed_fields"] = sorted(set(stats["failed_fields"]))
+    stats["failed"] = len(stats["failed_fields"])
+    return result, stats
+
+
+def _with_status(document, stats):
+    if stats["failed"] and isinstance(document, dict):
+        document = dict(document)
+        document["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["failed"],
+            "locations": stats["failed_fields"],
+        }
+    return document
+
+
+def decode_catalog_with_stats(data: bytes):
     obj = _json(decrypt_catalog_bytes(data))
     if (not isinstance(obj, dict) or not isinstance(obj.get("Version"), str) or
             any(not isinstance(obj.get(k), list) for k in ("Servers", "Tweaks")) or
             not (obj["Servers"] or obj["Tweaks"])):
         raise DecodeError("Esquema de catálogo incompatible.")
-    result = _fields(obj, ROOT_FIELDS, decrypt_j)
-    for section, fields in (("Servers", SERVER_FIELDS), ("Tweaks", TWEAK_FIELDS)):
-        if any(not isinstance(item, dict) or not isinstance(item.get("Name"), str)
-               for item in obj[section]):
-            raise DecodeError("Registro de catálogo incompatible.")
-        result[section] = [_fields(item, fields, decrypt_j) for item in obj[section]]
-    return _validate(result)
+    if any(not isinstance(item, dict) or not isinstance(item.get("Name"), str)
+           for section in ("Servers", "Tweaks") for item in obj[section]):
+        raise DecodeError("Registro de catálogo incompatible.")
+    result, stats = scan_fields(obj, ("J",))
+    return _validate(_with_status(result, stats)), stats
+
+
+def decode_catalog(data: bytes) -> dict:
+    return decode_catalog_with_stats(data)[0]
 
 
 def _profile_key() -> bytes:
@@ -199,25 +324,23 @@ def _profile_key() -> bytes:
     return hashlib.sha256(text.encode("utf-8")).digest()
 
 
-def decode_file(data: bytes) -> dict:
+def decode_file_with_stats(data: bytes):
     obj = _json(_aes(_input(data), _profile_key(), iv=bytes(16)))
     if (not isinstance(obj, dict) or "Servers" in obj or "Tweaks" in obj or
             type(obj.get("NoobDev")) is not int or type(obj.get("TunnelType")) is not int or
             not isinstance(obj.get("Payload"), str) or
             not isinstance(obj.get("isPassON"), bool) or not isinstance(obj.get("MyPass"), str)):
         raise DecodeError("Esquema de archivo .awg incompatible.")
-    result = _fields(obj, PROFILE_FIELDS, decrypt_f)
-    if "Server" in obj and obj["Server"] is not None:
-        if not isinstance(obj["Server"], str):
-            raise DecodeError("Servidor exportado de tipo incompatible.")
-        if obj["Server"]:
-            server = _json(obj["Server"])
-            if not isinstance(server, dict):
-                raise DecodeError("Servidor exportado incompatible.")
-            # Keep the original string type; decode its APK-proven JSON members.
-            result["Server"] = json.dumps(_fields(server, SERVER_FIELDS, decrypt_j),
-                                        ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-    return _validate(result)
+    if "Server" in obj and obj["Server"] is not None and not isinstance(obj["Server"], str):
+        raise DecodeError("Servidor exportado de tipo incompatible.")
+    # Profile fields are F; the nested Server JSON string carries J fields.
+    # The generic scan tries J (padding-authenticated) before F everywhere.
+    result, stats = scan_fields(obj, ("J", "F"))
+    return _validate(_with_status(result, stats)), stats
+
+
+def decode_file(data: bytes) -> dict:
+    return decode_file_with_stats(data)[0]
 
 
 def _decimal_chars(text: str) -> str:
@@ -235,13 +358,35 @@ def _decimal_chars(text: str) -> str:
         raise DecodeError("Cadena decimal UTF-16 incompatible.") from exc
 
 
-def decode_udp(data: bytes) -> list:
+def decode_udp_with_stats(data: bytes):
     obj = _json(_input(data))
     if not isinstance(obj, list) or not obj or any(
             not isinstance(v, dict) or not isinstance(v.get("UDPserver"), str) or
             any(not isinstance(v.get(k), str) for k in ("obfs", "auth")) for v in obj):
         raise DecodeError("Esquema UDP incompatible.")
-    return [_fields(v, {"obfs", "auth"}, _decimal_chars) for v in obj]
+    stats = {"locations": 0, "unique": 0, "decoded": 0, "failed": 0,
+             "failed_fields": []}
+
+    def walk(node, where):
+        if isinstance(node, dict):
+            return {name: walk(value, f"{where}.{name}" if where else str(name))
+                    for name, value in node.items() if name not in DROP_KEYS}
+        if isinstance(node, list):
+            return [walk(value, f"{where}[{index}]")
+                    for index, value in enumerate(node)]
+        if isinstance(node, str) and _DECIMAL_RE.match(node):
+            stats["locations"] += 1
+            stats["unique"] += 1
+            opened = _decimal_chars(node)  # raises: never false success
+            stats["decoded"] += 1
+            return opened
+        return node
+
+    return _validate(walk(obj, "")), stats
+
+
+def decode_udp(data: bytes) -> list:
+    return decode_udp_with_stats(data)[0]
 
 
 def render(value) -> str:

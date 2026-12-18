@@ -106,3 +106,35 @@ ejecuta las primitivas criptográficas y XXTEA; compara documentos completos.
 APK/SO, fuentes decompiladas, inventarios y catálogos reales permanecen fuera
 de Git. Los fixtures publicados son sintéticos. Pendiente una exportación
 `.awg` real; sin despliegue de VPS, compilación/publicación de APK o cambios C11.
+
+
+## Revalidación 2026-12-18 (repetición, staging sin push)
+
+Base CAT 143, head `17d3792d` (183 apps / 329 formatos / 107 supplied).
+El APKS `AboWaged_VPN_1.0_23_xp4f.apks` (SHA-256
+`8693e92a55a06543f7388383f076a2129f194c93d005b68d9eb62fbf0c38576d`)
+contiene un `base.apk` byte-idéntico al ya integrado
+(`ff85b19319a4d36a899c2c344c923b42933933b3a517c5afe834d772db8d4266`),
+mismo paquete `com.modev.vpn`, versionName 1.0, versionCode 1,
+minSdk 21, targetSdk 36: **repetición, no app nueva ni actualización**;
+sin cambio de conteos. No repetir hasta una build realmente más nueva.
+
+Catálogo vivo revalidado ese día, dos descargas idénticas por fuente:
+principal HTTP 200, 134,444 B, SHA-256
+`c6f769ca9ad39220f97c1f7efe84797261d1ff20144d41fe152a0b891604d50f`,
+Version **4.8.7**, **12 servidores / 254 redes (Tweaks)**; selector UDP
+HTTP 200, 790 B, SHA-256
+`f55faf4c41899b0b973b42a2eefb6bbe8b3a526cc3e2f715173b31708641ebef`
+(idéntico al observado en octubre), **2 servidores UDP**, 4/4 campos.
+Seed `res/raw/noobdev.js` sin cambios (Version 1.0, 1/1).
+
+Refresco aplicado en staging: escaneo genérico recursivo sin whitelist
+(catálogo solo sobres J con forma CBC, que es el cifrado de campos del
+catálogo en el APK; el Flag plano `noob` de Tweaks no es un sobre y queda
+intacto), resultado solo datos (fuera `DefUpdateURL`/`updater`/`cardLink`
+y los cinco IDs de anuncios, 8 sobres retirados), sellados reportados en
+`decryptionStatus` con `complete:false` en el bundle. Resultado vivo:
+**736/736 campos de datos abiertos, 0 sellados**; seed 27/27.
+Archivo `.awg`: sintético verificado (golden), sigue faltando muestra
+real exportada. Texto: sin esquema propio registrable. Nube: sin esquema
+propio en manifest/DEX. Expediente: `analysis/com.modev.vpn/1/`.

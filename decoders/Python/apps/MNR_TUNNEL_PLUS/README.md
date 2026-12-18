@@ -1,7 +1,9 @@
-# MNR TUNNEL PLUS 3.1 (31)
+# MNR TUNNEL PLUS 3.7 (37)
 
 Paquete `com.hamo.vpn`. Catálogo, `.stp`, texto cifrado del portapapeles e
-importación online `mnrtunneludp://` incorporados en PR #99. Sin contraseña
+importación online `mnrtunneludp://` incorporados en PR #99 y
+revalidados en el build 3.7/código 37 (sin rotación de constantes,
+endpoint ni bucket; logo nuevo que ya dice PLUS). Sin contraseña
 criptográfica del usuario o HWID; se conservan sus valores y restricciones.
 
 ## Termux: script autónomo
@@ -43,8 +45,12 @@ mayúsculo de los bytes UTF-8 de la constante. No se usa una clave personal.
 
 Los campos conocidos de `Servers` y `Networks` llevan otra capa, F5.g, alfabeto
 U+2000..U+200F y constante interna diferente. **No quitar espacios Unicode**:
-son dígitos del ciphertext. La salida conserva nombres, IDs, puertos, flags,
-campos desconocidos y estructuras originales. `wsPayload` y `wsProxyPayload`
+son dígitos del ciphertext. El escaneo es genérico y recursivo: abre cualquier
+portador U+2000..U+200F en cualquier parte del documento, no solo los campos
+conocidos; un portador que no abre queda codificado y se reporta en
+`decryptionStatus` (parcial honesto). La salida es solo datos (fuera APIs de
+descarga/IDs de anuncios si un catálogo futuro los trajera) y conserva nombres,
+IDs, puertos, flags, campos desconocidos y estructuras originales. `wsPayload` y `wsProxyPayload`
 son booleanos, no texto cifrado. `PREFIX` y `DNS_RESOLVER_MANUAL` sí se abren.
 
 G5.f exporta archivo y portapapeles con nombres como `http_p`, `v2_c`, `udp_s`.
@@ -57,9 +63,9 @@ de comprobar `isPassON` / `MyPass`, fecha y DeviceID.
 GET fijo:
 `https://raw.githubusercontent.com/buttacuore2025/up/refs/heads/main/plusfast`.
 No usar `plusfastapp`, que corresponde a actualización de la aplicación.
-Incluido real **1.0 / 9 servidores / 112 redes**; remoto real **14.4 / 14 / 119**.
-Los dos documentos enteros, con **1149 campos cifrados**, coinciden con JDK
-independiente y worker. Descarga real de la CLI guardada y comparada completa.
+Incluido en 3.7 **13.9 / 13 servidores / 94 redes, 507/507 campos**; remoto
+real 2026-12-18 **19.2 / 31 / 101, 737/737 campos, 0 sellados** (dos GET
+planos idénticos, 2,248,522 B). El asset no cambió respecto al build 36.
 
 El exportador genera `mnrtunneludp://` + ID aleatorio de diez caracteres y
 lo guarda como objeto `.sky` en el bucket fijo `hamovpn.firebasestorage.app`.
@@ -88,6 +94,7 @@ El helper heredado `ConfigParser` menciona `.sft`/GCM XML, pero no se identific�
 una ruta activa de interfaz hacia él; no se publica `.sft` por esa constante.
 Los protocolos V2Ray comunes mantienen sus rutas anteriores.
 
-Icono PNG original del APK (su imagen dice MNR TUNNEL PRO). Ficha y controles
+Icono: `res/drawable/logo.png` 1254×1254 del build 37 (ya dice PLUS,
+no PRO como el arte anterior), servido a 512×512. Ficha y controles
 existentes reutilizados. C0 240, C8 254, mínimo 46 / 46 fichas. Sin cambio de
 diseño Android, fusión, despliegue, APK o C11. Ver ANALYSIS y TESTING.

@@ -84,7 +84,7 @@ _C8_FILE_ENGINES = {
     "enaa": ("decoders/Python/apps/Enaa_Tunnel/file_decoder.py", "Enaa Tunnel Enna-1.07"),
     "wolf": ("decoders/Python/apps/Wolf_Custom_VPN/file_decoder.py", "Wolf Custom VPN v2.8.1.2"),
     "v2": ("decoders/Python/apps/MTM_Tunnel_Lite/file_decoder.py", "e-V2Ray / MTM Tunnel Lite"),
-    "stp": ("decoders/Python/apps/MNR_TUNNEL_PLUS/file_decoder.py", "MNR TUNNEL PLUS 3.1"),
+    "stp": ("decoders/Python/apps/MNR_TUNNEL_PLUS/file_decoder.py", "MNR TUNNEL PLUS 3.7"),
     "kyz": ("decoders/Python/apps/HTTP_Door/file_decoder.py", "HTTP Door 5.0"),
     "bdnet": ("decoders/Python/apps/BD_NET_VPN/file_decoder.py", "BD NET VPN PrinceBuild111"),
     "aura": ("decoders/Python/apps/Aura_Net_VPN/file_decoder.py", "Aura Net VPN v1.11.06.4"),
@@ -117,7 +117,7 @@ _C8_FILE_ENGINES = {
     "hamaratnl": ("decoders/Python/apps/HAMARA_TUNNEL_LITE/HAMARA_TUNNEL_LITE_archivos.py", "HAMARA TUNNEL LITE 2.9"),
     "bvv": ("decoders/Python/apps/Binke_Volt/Binke_Volt_archivos.py", "Binke Volt 1.1"),
     "zvn": ("decoders/Python/apps/Zam_VIP_NET/Zam_VIP_NET_archivos.py", "Zam VIP NET 42.0"),
-    "reg": ("decoders/Python/apps/REG_Tunnel_VPN/REG_Tunnel_VPN_archivos.py", "REG Tunnel VPN v1.9.28.1"),
+    "reg": ("decoders/Python/apps/REG_Tunnel_VPN/REG_Tunnel_VPN_archivos.py", "REG Tunnel VPN v1.11.27.1"),
     "bccnet": ("decoders/Python/apps/JetRoi/JetRoi_archivos.py", "BC Net Lite v1.11.27.1"),
     "fat": ("decoders/Python/apps/Fat_Tunnel_Lite/Fat_Tunnel_Lite_archivos.py", "Fat Tunnel Lite V1.12"),
     "rnv": ("decoders/Python/apps/RNV_Tunnel_VPN/RNV_Tunnel_VPN_archivos.py", "RNV Tunnel VPN v1.11.27.1"),
@@ -202,7 +202,9 @@ _C8_FILE_ENGINES = {
     "gv": ("decoders/Python/apps/STLRAY/file_decoder.py", "STLRAY 1.1.36 / Generic AES-GCM / PBKDF2"),
     # C8 (2026-11-27 integration): ExoticFast VIP "Rk1" (.rj offline-update
     # blob) and ASL TUNNEL 3.0 (.asl). Both catalogs live in this same
-    # delivery (CAT 102).
+    # delivery (CAT 102). ASL revalidated 2026-12-18 (same build 3.0/3):
+    # .asl is a protected format (isPassON/MyPass gate, stdin password,
+    # exit 3 PASSWORD_REQUIRED/AUTH_FAILED; native key hex-decoded).
     "rj": ("decoders/Python/apps/ExoticFast_VIP/file_decoder.py", "ExoticFast VIP Rk1"),
     "asl": ("decoders/Python/apps/ASL_Tunnel/file_decoder.py", "ASL TUNNEL 3.0"),
     # C8 (2026-11-27 integration): Sentinel Tunnel 4.0.0, .st override.
@@ -851,7 +853,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "rr", "drx") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "rr", "drx", "asl") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
@@ -880,6 +882,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
     protected_onessh = suffix == "onessh"
     protected_rr = suffix == "rr"
     protected_drx = suffix == "drx"
+    protected_asl = suffix == "asl"
     protected_st = suffix == "st"
     protected_sa = suffix == "sa"
     protected_rt = suffix in ("rt", "reese")
@@ -899,7 +902,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # New-format blobs go to the supplied EUT reader; everything else
         # stays on the frozen eut.py route selected above.
         supplied_file = is_eut_new
-    credential_input = supplied_file or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or protected_hdt or protected_hexray or protected_onessh or protected_rr or protected_drx or is_hex_custom
+    credential_input = supplied_file or protected_asl or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or protected_hdt or protected_hexray or protected_onessh or protected_rr or protected_drx or is_hex_custom
     source = engine["source"]
     if suffix == "dark":
         source = str(Path(__file__).with_name("dark_bridge.py"))
@@ -982,6 +985,9 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         except ValueError:
             pass
         hc_unresolved = suffix == "hc" and isinstance(structured, dict) and bool(structured.get("UnresolvedFields"))
+        # AboWaged .awg: sealed profile fields are reported in
+        # decryptionStatus; never present them as a complete decode.
+        awg_unresolved = suffix == "awg" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
         result = {
             "apiVersion": "v1",
             "status": "success",
@@ -995,8 +1001,8 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             # Keep output including trailing newline; no truncation or masking.
             "rawText": raw_text,
             "structuredJson": structured,
-            "isPartial": hc_unresolved,
-            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else [],
+            "isPartial": hc_unresolved or awg_unresolved,
+            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved else []),
         }
         if compatible_export is not None:
             from exports.job import prepare
@@ -1069,7 +1075,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn") and
+        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus") and
             isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
             provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
             and structured.get("complete") is False)

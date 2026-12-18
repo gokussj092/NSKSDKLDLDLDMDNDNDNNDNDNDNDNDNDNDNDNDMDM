@@ -1,458 +1,741 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""ASL TUNNEL 3.0 (com.asltunnel.vpn, versionCode 3) - catalog + file decoders.
-SP-DECODE catalog batch 15, app 4 of 6. Verified live 2026-11-27.
-
-Catalog (live):
-  GET https://raw.githubusercontent.com/th3fre/Testing/refs/heads/main/Alt
-  Plain HTTP GET, no headers, no auth. Body = one line of Base64.
-  Envelope: Base64 -> XXTEA (custom delta 0x9A7393B4, key = first 16 bytes
-  of UTF-8 of U+3164 x33) -> JSON (still field-encrypted).
-  Field encryption (servers + top level, Lln.H / LpR0.a):
-  AES/CFB/NoPadding, key = SHA-256(UTF-8(" "*61 + "'" + " "*12 + "." + " "*8)),
-  IV = 4e6a2c8153d9b4a7903f685ca1ef2479. Input Base64 (padding may be missing).
-  Tweak encryption (Lln.I / LyT0.b):
-  AES/CBC/PKCS7, key = ASCII hex (32 chars) of MD5(UTF-8(" "*29 + "." + " "*33)),
-  IV = 3c7f1a9d55e3c0b28e216d4a97ff1362. Tweak Flag is PLAINTEXT ("NOOB_DEV").
-  Nested server objects (V2ray.UUID/Path, SlowDNS.DNSTTNS/DNSTTKey,
-  UDP.UDPObfs/UDPOpenPort) are also Lln.H-encrypted.
-
-.asl file / CONFIG KEY (NoobCrypt.Nbdecrypt mode 1, native libwg-pro.so):
-  Base64 -> IV[16] + AES-256-CBC(PKCS7) -> "ASL TUNNEL VPN" + JSON.
-  Key = ASCII "0123456789abcdef1032547698badcfe" (32 bytes, libwg-pro.so
-  .rodata 0x185223, shared by Nbencrypt/Nbdecrypt modes 0-3).
-  The JSON is the imported server config; its string fields are PLAINTEXT
-  (ASLTunnelMain.Q reads them directly). A second shape exists - the
-  LCl.b custom-server object, whose string fields ARE Lln.M-encrypted
-  (same AES/CFB scheme, Lln.H decrypts) - the decoder detects it by its
-  keys (ServerIPHost, Username, V2ray, SlowDNS, ...) and decrypts exactly
-  those fields, never guessing on the Q() shape.
-  Import checks (ASLTunnelMain.S): marker "ASL TUNNEL VPN" must prefix the
-  plaintext; ExpireDate (ms epoch, 0 = no expiry); DeviceID is a ';'
-  separated allowlist of device fingerprints (LMA.a) - empty = any device;
-  RootBlock=true refuses rooted devices; PSInstall=true requires install
-  from Play (com.android.vending / com.google.android.feedback); isPassON
-  =true prompts for the password in field MyPass. The decoder reports
-  these fields; it does not enforce the device/root/install checks.
-
-.ovpn: standard OpenVPN config text, no app-specific crypto (the app loads
-it via OpenVPNService ProfileList from assets/imported/private storage).
-
-Text links (verified in code, v2rayNG fork base):
-  vmess://, vless://, trojan://, ss:// - standard clipboard/text import
-  (LZ5 scheme table, Lrh.I import handler, ASLTunnelMain.G generates
-  vless:// ... #Noob_XHTTP / #Noob_V2ray).
-  asl://<20 random chars> is the app's own cloud-export link
-  (ExportActivity.l) - its resolution endpoint is NOT verified (no real
-  exported link sample), so it is documented, not implemented.
-
-Usage:
-  python3 asltunnel.py                 fetch live catalog, write
-                                       catalogo-completo.json + print stats
-  python3 asltunnel.py catalog [out]   same, custom output path
-  python3 asltunnel.py asl <file.asl>  decode a .asl file / CONFIG KEY text
-  python3 asltunnel.py asl-encode <config.json> <out.asl>
-                                       build a synthetic .asl (round-trip test)
-  python3 asltunnel.py ovpn <file.ovpn>  read/validate an .ovpn profile
-
-Requires: pycryptodome. No other dependencies.
 """
+ASL TUNNEL VPN 3.0 (com.asltunnel.vpn, versionCode 3): catalog + .asl
+file decoder, standard library only.
+
+REPETITION revalidated 2026-12-18 against CAT 143 (head 17d3792d,
+183 apps / 329 formats / 107 supplied): the received
+ASL_TUNNEL_VPN_3.0_17_47oh.apks is the same build already integrated
+(versionName 3.0, versionCode 3, same .apks size 49,672,320 B as the
+2026-11-27 sample). No new card, format or supplied entry: this
+refresh only brings the existing decoder up to current owner rules
+(generic recursive scan, data-only result, sealed fields reported in
+decryptionStatus, password gate) and fixes two real defects found on
+revalidation:
+
+1. The native NoobCrypt key was stored as the 32 ASCII characters
+   "0123456789abcdef1032547698badcfe"; the bytes at libwg-pro.so
+   .rodata 0x185223 are the hex-decoded 32 bytes
+   0123456789abcdef1032547698badcfe554433221100aabbccddeeff99887766.
+   The old synthetic round-trip masked it (it sealed and opened with
+   the same wrong key); a real exported .asl would not have opened.
+2. The old catalog decoder used field whitelists and left
+   DefUpdateURL/updater/cardLink and the five ad-unit IDs in the
+   result JSON. Both are gone now.
+
+Catalog (live, revalidated 2026-12-18, fetched twice byte-identical,
+464,408 B, SHA-256 8c4ed65a...a449f):
+    GET https://raw.githubusercontent.com/th3fre/Testing/refs/heads/main/Alt
+    plain GET, no app headers, no auth (broker adds the SP-DECODE UA).
+Outer envelope Base64(XXTEA-custom(JSON)): delta 0x9A7393B4, key =
+first 16 bytes of UTF-8(33 x U+3164), little-endian words, trailing
+length word. Live Version 20.14, 35 Servers (all NoobLevel 0),
+293 Tweaks (125 with Payload), 3,929/3,929 field envelopes open,
+0 sealed. Bundled seed res/raw/noobdev.js: Version 1.0.1,
+1 Server / 1 Tweak, 27/27 envelopes open, 0 sealed.
+
+Inner catalog fields, two Java ciphers (Lln.H / Lln.I in this APK):
+  E (top level + Servers, incl. nested V2ray/SlowDNS/UDP):
+    Base64(AES-256-CFB128/NoPadding), key = SHA-256 of an 83-char
+    space/apostrophe/dot literal, fixed 16 B IV.
+  F (Tweaks): Base64(AES-256-CBC/PKCS7), key = hex(MD5 of a 63-char
+    space/dot literal) as 32 ASCII bytes, fixed 16 B IV.
+The generic scan tries F first (PKCS#7 padding authenticates), then
+E (UTF-8 + printable check; CFB has no MAC), on every non-empty
+Base64-shaped string -- no whitelist, nothing dropped. The printable
+check also accepts Unicode format characters (category Cf): the live
+Message field contains a zero-width space and is real decrypted
+text, not a sealed field. The 293 remaining plain strings are the
+Tweaks Flag "NOOB_DEV".
+
+Result JSON is data only: DefUpdateURL/updater/cardLink and the five
+ad-unit ID fields are dropped (owner rule); every other key is
+preserved. A field that stays sealed is left encoded and reported
+in decryptionStatus (partial honest), never invented or dropped.
+
+File exports (.asl, ExportActivity.n): NoobCrypt native mode 1 =
+Base64(IV[16] || AES-256-CBC/PKCS7(native key, IV,
+"ASL TUNNEL VPN" || JSON)), random IV per file, app name as plain
+prefix with no separator. Inner profile fields are sealed with
+mode 0 = Base64(nonce[12] || AES-256-GCM ct || tag[16]) under the
+same native key (Xp1.m(0, ...) in ExportActivity.n; the final outer
+seal is Xp1.m(1, ...)); the optional embedded Server JSON string
+carries Name/Flag/Info sealed with the catalog CFB cipher E
+(ExportActivity.j, Lln.M). The generic file scan tries GCM (tag
+authenticates), then F (padding), then E (printable) on every
+Base64-shaped string. isPassON/MyPass is an app gate, not file
+encryption: the password travels in clear inside the JSON, so
+decode_file() verifies a supplied password against it and raises
+PASSWORD_REQUIRED / AUTH_FAILED instead of inventing access.
+Verified by deterministic synthetic round-trips sealed with the real
+method; a REAL .asl exported by the app on a phone is still missing.
+
+Texts: vmess://, vless://, trojan://, ss:// are standard v2rayNG
+imports, already handled generically -- no own text scheme to
+register. asl://<20 chars> is the app's cloud-export link
+(ExportActivity.l generates the 20-char id); its resolution endpoint
+was never identified and no real link sample exists, so it is NOT
+registered and NOT connected (would promise a broken route).
+
+Key material below is public app format constants recovered from
+this APK, not account credentials.
+"""
+from __future__ import annotations
+
+import argparse
 import base64
 import hashlib
 import json
-import os
+import math
 import re
 import struct
 import sys
+import unicodedata
 import urllib.request
+from pathlib import Path
 
-# ---------------------------------------------------------------- catalog URL
+MAX_BYTES = 8 * 1024 * 1024
+MAX_DEPTH = 64
+MAX_NODES = 1_000_000
+
 CATALOG_URL = "https://raw.githubusercontent.com/th3fre/Testing/refs/heads/main/Alt"
+USER_AGENT = "SP-DECODE/1.0 (+https://spdecode.xyz)"
 
-# ---------------------------------------------------------------- XXTEA (Lfu0.a / LyF0.k)
-XXTEA_DELTA = 0x9A7393B4
-XXTEA_MASK = 0xFFFFFFFF
-# U+3164 (Hangul filler) x33 in UTF-8 is E3 85 A4 repeated; first 16 bytes:
-XXTEA_KEY16 = bytes.fromhex("e385a4" * 5 + "e3")
+_PREFIX = "ASL TUNNEL VPN"
+# Outer XXTEA-custom key: first 16 bytes of UTF-8(33 x U+3164).
+_XXTEA_KEY = ("ㅤ" * 33).encode("utf-8")[:16]
+_XXTEA_DELTA = 0x9A7393B4
+# NoobCrypt native key (libwg-pro.so .rodata 0x185223, hex-decoded
+# 32 bytes), modes 0 (GCM) and 1 (CBC).
+_NATIVE_KEY = bytes.fromhex(
+    "0123456789abcdef1032547698badcfe554433221100aabbccddeeff99887766")
+# Field cipher E (CFB): SHA-256 of the 83-char literal in classes.dex.
+_KEY_E = hashlib.sha256((" " * 61 + "'" + " " * 12 + "." + " " * 8)
+                        .encode("utf-8")).digest()
+_IV_E = bytes.fromhex("4e6a2c8153d9b4a7903f685ca1ef2479")
+# Field cipher F (CBC): hex(MD5 of the 63-char literal) as ASCII.
+_KEY_F = hashlib.md5((" " * 29 + "." + " " * 33)
+                     .encode("utf-8")).hexdigest().encode("ascii")
+_IV_F = bytes.fromhex("3c7f1a9d55e3c0b28e216d4a97ff1362")
 
+# Download APIs / ad IDs: never in the result JSON (owner rule).
+_DROP_KEYS = ("DefUpdateURL", "updater", "cardLink", "Banner_ID",
+              "AppOpenAd", "Interstitial_ID", "RewardAd_ID",
+              "RewardInter_ID")
 
-def _mx(z, y, s, p, e, k):
-    return (((((z >> 5) ^ ((y << 2) & XXTEA_MASK)) & XXTEA_MASK)
-             + (((y >> 3) ^ ((z << 4) & XXTEA_MASK)) & XXTEA_MASK)) & XXTEA_MASK) ^ \
-           (((s ^ y) + ((k[(p & 3) ^ e] ^ z) & XXTEA_MASK)) & XXTEA_MASK)
-
-
-def xxtea_decrypt(data, key16=XXTEA_KEY16):
-    """XXTEA decrypt; plaintext length is stored in the last word.
-    Returns bytes or None if the length check fails."""
-    if len(data) == 0:
-        return b""
-    n = len(data) // 4
-    v = list(struct.unpack("<%dI" % n, data[: n * 4]))
-    k = list(struct.unpack("<4I", key16[:16].ljust(16, b"\x00")))
-    rounds = 6 + 52 // n
-    s = (rounds * XXTEA_DELTA) & XXTEA_MASK
-    y = v[0]
-    while s != 0:
-        e = (s >> 2) & 3
-        for p in range(n - 1, 0, -1):
-            z = v[p - 1]
-            v[p] = (v[p] - _mx(z, y, s, p, e, k)) & XXTEA_MASK
-            y = v[p]
-        z = v[n - 1]
-        v[0] = (v[0] - _mx(z, y, s, 0, e, k)) & XXTEA_MASK
-        y = v[0]
-        s = (s - XXTEA_DELTA) & XXTEA_MASK
-    raw = struct.pack("<%dI" % n, *v)
-    ln = v[n - 1]
-    if ln < len(raw) - 7 or ln > len(raw) - 4:
-        return None
-    return raw[:ln]
+_B64_RE = re.compile(r"[A-Za-z0-9+/]+={0,2}\Z")
 
 
-def decrypt_alt(blob_text):
-    """Lfu0.a: Base64 -> XXTEA -> bytes (JSON)."""
-    raw = base64.b64decode("".join(blob_text.split()))
-    return xxtea_decrypt(raw)
+class DecodeError(ValueError):
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
 
 
-# ---------------------------------------------------------------- field crypto
-# Lln.H / LpR0.a - AES/CFB/NoPadding (servers + top level + nested objects)
-FIELD_KEY = hashlib.sha256((" " * 61 + "'" + " " * 12 + "." + " " * 8).encode("utf-8")).digest()
-FIELD_IV = bytes.fromhex("4e6a2c8153d9b4a7903f685ca1ef2479")
-
-# Lln.I / LyT0.b - AES/CBC/PKCS7 (tweaks)
-TWEAK_KEY = hashlib.md5((" " * 29 + "." + " " * 33).encode("utf-8")).hexdigest().encode("ascii")
-TWEAK_IV = bytes.fromhex("3c7f1a9d55e3c0b28e216d4a97ff1362")
-
-# NoobCrypt.Nbdecrypt/Nbencrypt mode 1 - AES-256-CBC, IV prepended (16 bytes)
-NB_KEY = b"0123456789abcdef1032547698badcfe"  # libwg-pro.so .rodata 0x185223
-
-
-def _b64(s):
-    b = s.strip()
-    b += "=" * (-len(b) % 4)
-    return base64.b64decode(b)
+def _text(data: bytes | str) -> str:
+    if not isinstance(data, (bytes, str)):
+        raise DecodeError("FORMAT_ERROR", "Se esperaba texto o bytes UTF-8.")
+    if len(data) > MAX_BYTES:
+        raise DecodeError("SIZE_LIMIT", "La entrada supera el límite de tamaño.")
+    try:
+        value = data.decode("utf-8-sig") if isinstance(data, bytes) \
+            else data.removeprefix("﻿")
+    except UnicodeError as exc:
+        raise DecodeError("FORMAT_ERROR", "La entrada no es UTF-8 válido.") from exc
+    return value.strip()
 
 
-def field_decrypt(s):
-    """Lln.H: AES/CFB decrypt a Base64 field value -> str."""
-    from Crypto.Cipher import AES
-    if s is None or s == "":
-        return ""
-    ct = _b64(s)
-    return AES.new(FIELD_KEY, AES.MODE_CFB, iv=FIELD_IV, segment_size=128).decrypt(ct).decode("utf-8")
+# ------------------------------------------------------------- AES (pure)
+def _make_sbox():
+    sbox = []
+    for i in range(256):
+        if i == 0:
+            inv = 0
+        else:
+            inv = None
+            for y in range(1, 256):
+                p, aa, bb = 0, i, y
+                while bb:
+                    if bb & 1:
+                        p ^= aa
+                    aa = ((aa << 1) ^ (0x1B if aa & 0x80 else 0)) & 0xFF
+                    bb >>= 1
+                if p == 1:
+                    inv = y
+                    break
+        s = inv ^ ((inv << 1) | (inv >> 7)) ^ ((inv << 2) | (inv >> 6)) \
+            ^ ((inv << 3) | (inv >> 5)) ^ ((inv << 4) | (inv >> 4)) ^ 0x63
+        sbox.append(s & 0xFF)
+    return sbox
 
 
-def field_encrypt(s):
-    """Lln.M: AES/CFB encrypt (export direction of the same scheme)."""
-    from Crypto.Cipher import AES
-    if s is None or s == "":
-        return ""
-    ct = AES.new(FIELD_KEY, AES.MODE_CFB, iv=FIELD_IV, segment_size=128).encrypt(s.encode("utf-8"))
-    return base64.b64encode(ct).decode()
+_SBOX = _make_sbox()
+_INV_SBOX = [0] * 256
+for _i, _v in enumerate(_SBOX):
+    _INV_SBOX[_v] = _i
+_RCON = [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1B, 0x36]
 
 
-def tweak_decrypt(s):
-    """Lln.I: AES/CBC decrypt a Base64 tweak field value -> str."""
-    from Crypto.Cipher import AES
-    from Crypto.Util.Padding import unpad
-    if s is None or s == "":
-        return ""
-    ct = _b64(s)
-    return unpad(AES.new(TWEAK_KEY, AES.MODE_CBC, iv=TWEAK_IV).decrypt(ct), 16).decode("utf-8")
+def _xtime(x):
+    return ((x << 1) ^ (0x1B if x & 0x80 else 0)) & 0xFF
 
 
-def nbdecrypt_mode1(b64):
-    """NoobCrypt.Nbdecrypt(input, 1): Base64 -> IV[16] + AES-256-CBC -> bytes."""
-    from Crypto.Cipher import AES
-    from Crypto.Util.Padding import unpad
-    raw = base64.b64decode("".join(b64.split()))
-    if len(raw) < 17:
-        raise ValueError("Nbdecrypt mode 1: input too short (%d bytes)" % len(raw))
-    iv, ct = raw[:16], raw[16:]
-    return unpad(AES.new(NB_KEY, AES.MODE_CBC, iv=iv).decrypt(ct), 16)
+def _mul(x, n):
+    r = 0
+    while n:
+        if n & 1:
+            r ^= x
+        x = _xtime(x)
+        n >>= 1
+    return r
 
 
-def nbencrypt_mode1(plain):
-    """NoobCrypt.Nbencrypt(input, 1): random IV + AES-256-CBC -> Base64."""
-    from Crypto.Cipher import AES
-    from Crypto.Util.Padding import pad
-    iv = os.urandom(16)
-    ct = AES.new(NB_KEY, AES.MODE_CBC, iv=iv).encrypt(pad(plain, 16))
-    return base64.b64encode(iv + ct).decode()
+def _key_expand(key: bytes):
+    nk = len(key) // 4
+    nr = nk + 6
+    w = [list(key[i:i + 4]) for i in range(0, len(key), 4)]
+    for i in range(nk, 4 * (nr + 1)):
+        temp = list(w[i - 1])
+        if i % nk == 0:
+            temp = [_SBOX[temp[1]] ^ _RCON[i // nk - 1], _SBOX[temp[2]],
+                    _SBOX[temp[3]], _SBOX[temp[0]]]
+        elif nk > 6 and i % nk == 4:
+            temp = [_SBOX[b] for b in temp]
+        w.append([a ^ b for a, b in zip(w[i - nk], temp)])
+    return w, nr
 
 
-# ---------------------------------------------------------------- catalog
-SERVER_STR_FIELDS = ["Name", "Flag", "Info", "ServerIPHost", "ServerHTTPHost",
-                     "TCPPort", "SSLPort", "OpenVPNUDPPort", "DropBear", "ProxyPort",
-                     "OpenVPNCertificate", "PrivateKey", "Username", "Password"]
-SERVER_NESTED_STR_FIELDS = ["UUID", "Path", "DNSTTNS", "DNSTTKey", "UDPObfs", "UDPOpenPort"]
-TWEAK_STR_FIELDS = ["Name", "Info", "Payload", "Sni", "ProxyHost", "ProxyPort",
-                    "DNSHost", "UDPupMbps", "UDPdownMbps", "UDPrecvw", "v2rayjson", "v2Sni"]
-TOP_STR_FIELDS_H = ["Version", "Message", "DefUpdateURL", "updater", "updatemsg",
-                    "Banner_ID", "AppOpenAd", "Interstitial_ID", "RewardAd_ID", "RewardInter_ID",
-                    "cardMessage", "cardLink"]
-# Tweak.Flag is PLAINTEXT ("NOOB_DEV") - never decrypt it.
+def _shift_rows(s):
+    return [s[0], s[5], s[10], s[15], s[4], s[9], s[14], s[3],
+            s[8], s[13], s[2], s[7], s[12], s[1], s[6], s[11]]
 
 
-def decrypt_catalog(doc):
-    """Decrypt every field of a parsed (still encrypted) catalog JSON.
-    Returns a new dict with all values in clear text."""
-    out = dict(doc)
-    for k in TOP_STR_FIELDS_H:
-        if isinstance(out.get(k), str) and out[k]:
-            out[k] = field_decrypt(out[k])
-    for s in out.get("Servers", []):
-        for k in SERVER_STR_FIELDS:
-            if isinstance(s.get(k), str) and s[k]:
-                s[k] = field_decrypt(s[k])
-        for nk in ("V2ray", "SlowDNS", "UDP"):
-            sub = s.get(nk)
-            if isinstance(sub, dict):
-                for k in SERVER_NESTED_STR_FIELDS:
-                    if isinstance(sub.get(k), str) and sub[k]:
-                        sub[k] = field_decrypt(sub[k])
-    for t in out.get("Tweaks", []):
-        for k in TWEAK_STR_FIELDS:
-            if isinstance(t.get(k), str) and t[k]:
-                t[k] = tweak_decrypt(t[k])
+def _inv_shift_rows(s):
+    return [s[0], s[13], s[10], s[7], s[4], s[1], s[14], s[11],
+            s[8], s[5], s[2], s[15], s[12], s[9], s[6], s[3]]
+
+
+def _mix_columns(s):
+    out = [0] * 16
+    for c in range(4):
+        a = s[4 * c:4 * c + 4]
+        out[4 * c] = _mul(a[0], 2) ^ _mul(a[1], 3) ^ a[2] ^ a[3]
+        out[4 * c + 1] = a[0] ^ _mul(a[1], 2) ^ _mul(a[2], 3) ^ a[3]
+        out[4 * c + 2] = a[0] ^ a[1] ^ _mul(a[2], 2) ^ _mul(a[3], 3)
+        out[4 * c + 3] = _mul(a[0], 3) ^ a[1] ^ a[2] ^ _mul(a[3], 2)
     return out
 
 
-def fetch_catalog_live(url=CATALOG_URL):
-    """Plain HTTP GET, no headers, no auth (as the app does in LSu/LN.run)."""
-    req = urllib.request.Request(url, method="GET")
-    with urllib.request.urlopen(req, timeout=60) as r:
-        body = r.read().decode("utf-8", errors="replace")
-    return body
+def _inv_mix_columns(s):
+    out = [0] * 16
+    for c in range(4):
+        a = s[4 * c:4 * c + 4]
+        out[4 * c] = _mul(a[0], 14) ^ _mul(a[1], 11) ^ _mul(a[2], 13) ^ _mul(a[3], 9)
+        out[4 * c + 1] = _mul(a[0], 9) ^ _mul(a[1], 14) ^ _mul(a[2], 11) ^ _mul(a[3], 13)
+        out[4 * c + 2] = _mul(a[0], 13) ^ _mul(a[1], 9) ^ _mul(a[2], 14) ^ _mul(a[3], 11)
+        out[4 * c + 3] = _mul(a[0], 11) ^ _mul(a[1], 13) ^ _mul(a[2], 9) ^ _mul(a[3], 14)
+    return out
 
 
-def fetch_and_decrypt(url=CATALOG_URL):
-    body = fetch_catalog_live(url)
-    raw = decrypt_alt(body)
-    if raw is None:
-        raise ValueError("XXTEA decrypt of live catalog failed")
-    doc = json.loads(raw.decode("utf-8"))
-    return decrypt_catalog(doc)
+def _add_round_key(s, w, rnd):
+    return [s[i] ^ w[4 * rnd + i // 4][i % 4] for i in range(16)]
 
 
-def catalog_stats(doc):
-    from collections import Counter
-    servers = doc.get("Servers", [])
-    tweaks = doc.get("Tweaks", [])
-    free = sum(1 for s in servers if s.get("NoobLevel", 0) == 0)
-    proto = Counter(s.get("Protocol") for s in servers)
-    flags = Counter(s.get("Flag") for s in servers)
-    modes = Counter(t.get("Mode") for t in tweaks)
-    payloads = sum(1 for t in tweaks if t.get("Payload"))
-    return {
-        "Version": doc.get("Version"),
-        "servers_total": len(servers),
-        "servers_free_NoobLevel0": free,
-        "servers_by_protocol": dict(sorted(proto.items(), key=lambda kv: str(kv[0]))),
-        "servers_by_flag": dict(sorted(flags.items(), key=lambda kv: str(kv[0]))),
-        "tweaks_total": len(tweaks),
-        "tweaks_with_payload": payloads,
-        "tweaks_by_mode": dict(sorted(modes.items(), key=lambda kv: str(kv[0]))),
-    }
+def _aes_encrypt_block(key: bytes, block: bytes) -> bytes:
+    w, nr = _key_expand(key)
+    s = _add_round_key(list(block), w, 0)
+    for rnd in range(1, nr):
+        s = _mix_columns(_shift_rows([_SBOX[b] for b in s]))
+        s = _add_round_key(s, w, rnd)
+    s = _shift_rows([_SBOX[b] for b in s])
+    return bytes(_add_round_key(s, w, nr))
 
 
-REDACTED = "[REDACTED]"
-# Fields replaced by [REDACTED] in the shareable catalog: server addresses and
-# credentials, plus every IPv4 literal anywhere (whole values like ProxyHost
-# "34.43.46.91", or embedded in a payload such as an X-Forwarded-For spoof).
-# Hostnames in Payloads/SNI/ProxyHost are kept (same convention as the
-# TunnelDoom batch); v2rayjson links embed UUIDs, so they are redacted.
-REDACT_SERVER_FIELDS = ["ServerIPHost", "ServerHTTPHost", "Username", "Password",
-                        "PrivateKey", "OpenVPNCertificate"]
-REDACT_NESTED_FIELDS = ["UUID", "DNSTTKey", "DNSTTNS"]
-REDACT_TWEAK_FIELDS = ["v2rayjson"]
-
-_IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+def _aes_decrypt_block(key: bytes, block: bytes) -> bytes:
+    w, nr = _key_expand(key)
+    s = _add_round_key(list(block), w, nr)
+    for rnd in range(nr - 1, 0, -1):
+        s = [_INV_SBOX[b] for b in _inv_shift_rows(s)]
+        s = _inv_mix_columns(_add_round_key(s, w, rnd))
+    s = [_INV_SBOX[b] for b in _inv_shift_rows(s)]
+    return bytes(_add_round_key(s, w, 0))
 
 
-def _scrub_ips(obj):
-    """Replace any IPv4 literal in any string (whole value or embedded in
-    a payload) with [REDACTED], so the shareable catalog has no IPs at all."""
-    if isinstance(obj, dict):
-        return {k: _scrub_ips(v) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [_scrub_ips(v) for v in obj]
-    if isinstance(obj, str):
-        return _IPV4_RE.sub(REDACTED, obj)
-    return obj
+def _aes_cbc_decrypt(key: bytes, iv: bytes, ciphertext: bytes) -> bytes:
+    if len(ciphertext) % 16 or not ciphertext:
+        raise ValueError("CBC length")
+    out, prev = bytearray(), iv
+    for i in range(0, len(ciphertext), 16):
+        blk = ciphertext[i:i + 16]
+        out += bytes(a ^ b for a, b in zip(_aes_decrypt_block(key, blk), prev))
+        prev = blk
+    pad = out[-1]
+    if pad < 1 or pad > 16 or out[-pad:] != bytes([pad]) * pad:
+        raise ValueError("PKCS#7 padding")
+    return bytes(out[:-pad])
 
 
-def redact_catalog(doc):
-    """Deep copy of a decrypted catalog with IPs/credentials replaced."""
-    out = json.loads(json.dumps(doc, ensure_ascii=False))
-    for s in out.get("Servers", []):
-        for k in REDACT_SERVER_FIELDS:
-            if isinstance(s.get(k), str) and s[k]:
-                s[k] = REDACTED
-        for nk in ("V2ray", "SlowDNS", "UDP"):
-            sub = s.get(nk)
-            if isinstance(sub, dict):
-                for k in REDACT_NESTED_FIELDS:
-                    if isinstance(sub.get(k), str) and sub[k]:
-                        sub[k] = REDACTED
-    for t in out.get("Tweaks", []):
-        for k in REDACT_TWEAK_FIELDS:
-            if isinstance(t.get(k), str) and t[k]:
-                t[k] = REDACTED
-    return _scrub_ips(out)
+def _aes_cfb128_decrypt(key: bytes, iv: bytes, ciphertext: bytes) -> bytes:
+    out, prev = bytearray(), iv
+    for i in range(0, len(ciphertext), 16):
+        blk = ciphertext[i:i + 16]
+        keystream = _aes_encrypt_block(key, prev)
+        out += bytes(a ^ b for a, b in zip(blk, keystream))
+        prev = blk if len(blk) == 16 else prev
+    return bytes(out)
 
 
-# ---------------------------------------------------------------- .asl files
-ASL_MARKER = "ASL TUNNEL VPN"
-ASL_JSON_FIELDS = ["ExpireDate", "RootBlock", "DeviceID", "MobileData", "PSInstall",
-                   "isMsg", "CFGMessage", "NoobDev", "SNIHost", "Payload", "ProxyHost",
-                   "ProxyPort", "useCloudFront", "DNSHost", "UDPhost", "UDPobfs",
-                   "UDPauth", "UDPDownMbps", "UDPUpMbps", "UDPPort", "UDPMode",
-                   "v2rayConfig", "v2raySni", "isUri", "PreserveSNI", "TLS",
-                   "WireGuardConfig", "TunnelType", "Server", "isPassON", "MyPass"]
+# ------------------------------------------------------- XXTEA (custom)
+def _xxtea_decrypt(data: bytes, key: bytes) -> bytes:
+    if len(data) < 8 or len(data) % 4:
+        raise DecodeError("DECRYPT_FAILED", "Sobre XXTEA con longitud inválida.")
+    n = len(data) // 4
+    v = list(struct.unpack("<%dI" % n, data))
+    k = list(struct.unpack("<4I", key[:16].ljust(16, b"\0")))
+    mask = 0xFFFFFFFF
+
+    def mx(s, y, z, p, e):
+        return ((((s ^ y) + (k[(p & 3) ^ e] ^ z)) & mask)
+                ^ ((((z >> 5) ^ ((y << 2) & mask))
+                    + ((y >> 3) ^ ((z << 4) & mask))) & mask)) & mask
+
+    rounds = 52 // n + 6
+    s = (rounds * _XXTEA_DELTA) & mask
+    y = v[0]
+    while s:
+        e = (s >> 2) & 3
+        z = y
+        for p in range(n - 1, 0, -1):
+            z = v[p] = (v[p] - mx(s, z, v[p - 1], p, e)) & mask
+        y = v[0] = (v[0] - mx(s, z, v[n - 1], 0, e)) & mask
+        s = (s - _XXTEA_DELTA) & mask
+    out = struct.pack("<%dI" % n, *v)
+    length = v[-1]
+    if length < n * 4 - 7 or length > n * 4 - 4:
+        raise DecodeError("DECRYPT_FAILED",
+                          "El sobre XXTEA no verifica (longitud interna).")
+    return out[:length]
 
 
-def _decrypt_custom_server_doc(doc):
-    """LCl.b builds a catalog-style server object whose string fields are
-    Lln.M-encrypted (AES/CFB, same scheme as Lln.H decrypts). Apply
-    field_decrypt to exactly those fields - never to the Q()-style config
-    fields, where short plaintext values like ProxyPort "80" would otherwise
-    false-positive as Base64."""
-    for k in SERVER_STR_FIELDS:
-        if isinstance(doc.get(k), str) and doc[k]:
-            doc[k] = field_decrypt(doc[k])
-    for nk in ("V2ray", "SlowDNS", "UDP"):
-        sub = doc.get(nk)
-        if isinstance(sub, dict):
-            for k in SERVER_NESTED_STR_FIELDS:
-                if isinstance(sub.get(k), str) and sub[k]:
-                    sub[k] = field_decrypt(sub[k])
+def _gf_mul(x: int, y: int) -> int:
+    z = 0
+    for i in range(128):
+        if (y >> (127 - i)) & 1:
+            z ^= x
+        x = (x >> 1) ^ (0xE1000000000000000000000000000000 if x & 1 else 0)
+    return z
+
+
+def _ghash(h: int, data: bytes) -> int:
+    y = 0
+    for i in range(0, len(data), 16):
+        y = _gf_mul(y ^ int.from_bytes(data[i:i + 16].ljust(16, b"\0"), "big"), h)
+    return y
+
+
+def _gcm_crypt(key: bytes, nonce: bytes, data: bytes) -> bytes:
+    out = bytearray()
+    counter = 2
+    for i in range(0, len(data), 16):
+        block = nonce + counter.to_bytes(4, "big")
+        keystream = _aes_encrypt_block(key, block)
+        chunk = data[i:i + 16]
+        out += bytes(a ^ b for a, b in zip(chunk, keystream))
+        counter += 1
+    return bytes(out)
+
+
+def _gcm_tag(key: bytes, nonce: bytes, ciphertext: bytes) -> bytes:
+    h = int.from_bytes(_aes_encrypt_block(key, bytes(16)), "big")
+    lengths = (0).to_bytes(8, "big") + (len(ciphertext) * 8).to_bytes(8, "big")
+    s = _ghash(h, ciphertext + lengths)
+    return bytes(a ^ b for a, b in zip(
+        _aes_encrypt_block(key, nonce + (1).to_bytes(4, "big")),
+        s.to_bytes(16, "big")))
+
+
+def _aes_gcm_decrypt(key: bytes, nonce: bytes, ciphertext: bytes,
+                     tag: bytes) -> bytes:
+    if _gcm_tag(key, nonce, ciphertext) != tag:
+        raise ValueError("GCM tag")
+    return _gcm_crypt(key, nonce, ciphertext)
+
+
+def _aes_gcm_encrypt(key: bytes, nonce: bytes, plaintext: bytes) -> bytes:
+    ciphertext = _gcm_crypt(key, nonce, plaintext)
+    return ciphertext + _gcm_tag(key, nonce, ciphertext)
+
+
+def _aes_cbc_encrypt(key: bytes, iv: bytes, plaintext: bytes) -> bytes:
+    pad = 16 - len(plaintext) % 16
+    data = plaintext + bytes([pad]) * pad
+    out, prev = bytearray(), iv
+    for i in range(0, len(data), 16):
+        prev = _aes_encrypt_block(
+            key, bytes(a ^ b for a, b in zip(data[i:i + 16], prev)))
+        out += prev
+    return bytes(out)
+
+
+# ------------------------------------------------------------- fields
+
+# ------------------------------------------------------------- fields
+def _printable(text: str) -> bool:
+    # Cf (zero-width space/joiner etc.) is real text in the live
+    # Message field; control characters other than \n\r\t are not.
+    return all(c.isprintable() or c in "\n\r\t"
+               or unicodedata.category(c) == "Cf" for c in text)
+
+
+def _is_envelope(value) -> bool:
+    return (isinstance(value, str) and len(value) >= 4
+            and len(value) % 4 == 0 and bool(_B64_RE.match(value)))
+
+
+def _open_field(value: str, file_mode: bool = False) -> str | None:
+    """Open one field envelope or None.
+
+    Catalog: F/CBC first (padding authenticates), then E/CFB.
+    File: GCM mode 0 first (tag authenticates), then F, then E.
+    """
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except Exception:
+        return None
+    if file_mode and len(raw) >= 28:
+        try:
+            text = _aes_gcm_decrypt(_NATIVE_KEY, raw[:12], raw[12:-16],
+                                    raw[-16:]).decode("utf-8")
+            if _printable(text):
+                return text
+        except Exception:
+            pass
+    if len(raw) >= 16 and len(raw) % 16 == 0:
+        try:
+            text = _aes_cbc_decrypt(_KEY_F, _IV_F, raw).decode("utf-8")
+            if _printable(text):
+                return text
+        except Exception:
+            pass
+    # E: AES-256-CFB128, no MAC; UTF-8 + printable is the check the
+    # app itself relies on (it decrypts blindly and displays).
+    try:
+        text = _aes_cfb128_decrypt(_KEY_E, _IV_E, raw).decode("utf-8")
+        if _printable(text):
+            return text
+    except Exception:
+        pass
+    return None
+
+
+def decode_fields(doc: dict, workers: int = 0, strict: bool = True,
+                  file_mode: bool = False) -> tuple[dict, dict]:
+    """Generic recursive scan: open every field envelope in the doc.
+
+    Every key is preserved and scanned (no whitelist). A decrypted
+    string that is itself a JSON object/array string is scanned
+    inside and re-serialized only if something inside opened.
+    Returns (document, stats) with counts/locations only, never
+    credential values. In strict mode a sealed field raises; in
+    lenient mode it stays encoded and is reported in the stats.
+    """
+    stats = {"locations": 0, "unique": 0, "decoded": 0, "failed": 0,
+             "failed_fields": []}
+    cache: dict[str, str | None] = {}
+
+    def open_cached(value: str):
+        if value not in cache:
+            cache[value] = _open_field(value, file_mode=file_mode)
+            stats["unique"] += 1
+        return cache[value]
+
+    def walk(node, where, envelope=True):
+        if isinstance(node, dict):
+            return {name: walk(value, f"{where}.{name}" if where else str(name))
+                    for name, value in node.items()}
+        if isinstance(node, list):
+            return [walk(value, f"{where}[{index}]")
+                    for index, value in enumerate(node)]
+        if isinstance(node, str) and node:
+            if envelope and _is_envelope(node):
+                stats["locations"] += 1
+                opened = open_cached(node)
+                if opened is None:
+                    stats["failed_fields"].append(where)
+                    return node
+                stats["decoded"] += 1
+                return walk(opened, where, envelope=False)
+            stripped = node.strip()
+            if stripped[:1] in ("{", "["):
+                try:
+                    inner = json.loads(stripped)
+                except Exception:
+                    return node
+                if isinstance(inner, (dict, list)):
+                    before = stats["decoded"]
+                    scanned = walk(inner, where)
+                    if stats["decoded"] != before:
+                        return json.dumps(scanned, ensure_ascii=False)
+            return node
+        return node
+
+    result = walk(doc, "")
+    stats["failed_fields"] = sorted(set(stats["failed_fields"]))
+    stats["failed"] = len(stats["failed_fields"])
+    if stats["failed"] and strict:
+        raise DecodeError(
+            "FIELD_DECRYPT_FAILED",
+            f"{stats['failed']} campos protegidos no abrieron "
+            f"(ej. {stats['failed_fields'][0]}); no se devuelve parcial.")
+    return result, stats
+
+
+# ------------------------------------------------------------- JSON
+def _unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
+
+def _validate(doc):
+    pending, count = [(doc, 0)], 0
+    while pending:
+        value, depth = pending.pop()
+        count += 1
+        if depth > MAX_DEPTH or count > MAX_NODES:
+            raise DecodeError("SIZE_LIMIT", "El JSON supera el límite de complejidad.")
+        if isinstance(value, dict):
+            pending.extend((v, depth + 1) for v in value.values())
+            pending.extend((k, depth + 1) for k in value)
+        elif isinstance(value, list):
+            pending.extend((v, depth + 1) for v in value)
+        elif isinstance(value, float) and not math.isfinite(value):
+            raise DecodeError("INVALID_JSON", "Número JSON no finito.")
+        elif isinstance(value, str):
+            try:
+                value.encode("utf-8")
+            except UnicodeError as exc:
+                raise DecodeError("INVALID_JSON", "Unicode JSON inválido.") from exc
     return doc
 
 
-def decode_asl_text(text):
-    """Decode .asl file content or a pasted CONFIG KEY.
-    Returns (config_dict, notes). Raises ValueError on bad input."""
-    text = text.strip()
-    if not text:
-        raise ValueError("empty input")
-    plain = nbdecrypt_mode1(text)
+def _json(data: bytes) -> dict:
     try:
-        s = plain.decode("utf-8")
-    except UnicodeDecodeError as e:
-        raise ValueError("Nbdecrypt output is not UTF-8: %s" % e)
-    if not s.startswith(ASL_MARKER):
-        raise ValueError("Invalid config: does not belong to this app "
-                         "(plaintext does not start with %r)" % ASL_MARKER)
-    doc = json.loads(s[len(ASL_MARKER):])
-    # Two shapes exist: the Q() import config (plaintext fields) and the
-    # LCl.b custom-server object (Lln.M-encrypted string fields). Tell them
-    # apart by keys that only the server shape has (ProxyPort is shared by
-    # both shapes, so it is NOT a discriminator); only the server shape
-    # gets field decryption.
-    server_only_keys = {"ServerIPHost", "ServerHTTPHost", "Username", "Password",
-                        "OpenVPNCertificate", "PrivateKey", "TCPPort", "SSLPort",
-                        "OpenVPNUDPPort", "DropBear", "Name", "Flag", "Info",
-                        "NoobLevel", "Protocol", "AutoLogin", "ServerDnsMode",
-                        "useCustomOvpnCert", "isKeyAuth", "overrideProxyPorts",
-                        "isCustomServer", "CloudFrontDNS", "V2ray", "SlowDNS", "UDP"}
-    if any(k in doc for k in server_only_keys):
-        doc = _decrypt_custom_server_doc(doc)
-    notes = []
-    exp = doc.get("ExpireDate")
-    if isinstance(exp, (int, float)) and exp:
-        import datetime
-        notes.append("ExpireDate: %s (epoch ms %s)" % (
-            datetime.datetime.fromtimestamp(exp / 1000, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), exp))
-    elif exp == 0:
-        notes.append("ExpireDate: 0 (no expiry)")
-    dev = doc.get("DeviceID")
-    notes.append("DeviceID allowlist: %s" % ("empty (any device)" if not dev else dev))
-    if doc.get("RootBlock"):
-        notes.append("RootBlock: true (app refuses rooted devices)")
-    if doc.get("PSInstall"):
-        notes.append("PSInstall: true (requires Play install)")
+        doc = json.loads(data.decode("utf-8"), object_pairs_hook=_unique,
+                         parse_constant=lambda c: (_ for _ in ()).throw(
+                             ValueError("nonfinite")))
+    except DecodeError:
+        raise
+    except Exception as exc:
+        raise DecodeError("INVALID_JSON", "JSON inválido o con claves duplicadas.") from exc
+    if not isinstance(doc, dict):
+        raise DecodeError("WRONG_DOCUMENT", "El documento debe ser un objeto JSON.")
+    return _validate(doc)
+
+
+def _catalog_document(text: str) -> dict:
+    compact = "".join(text.split())
+    if compact.startswith("{"):
+        return _json(compact.encode("utf-8"))
+    try:
+        raw = base64.b64decode(compact, validate=True)
+    except Exception as exc:
+        raise DecodeError("DECRYPT_FAILED", "El catálogo no es Base64 válido.") from exc
+    return _json(_xxtea_decrypt(raw, _XXTEA_KEY))
+
+
+def _file_document(text: str) -> dict:
+    compact = "".join(text.split())
+    try:
+        raw = base64.b64decode(compact, validate=True)
+    except Exception as exc:
+        raise DecodeError("DECRYPT_FAILED", "El archivo no es Base64 válido.") from exc
+    if len(raw) < 32 or (len(raw) - 16) % 16:
+        raise DecodeError("DECRYPT_FAILED",
+                          "Sobre NoobCrypt modo 1 con longitud inválida.")
+    try:
+        plain = _aes_cbc_decrypt(_NATIVE_KEY, raw[:16], raw[16:])
+    except Exception as exc:
+        raise DecodeError("DECRYPT_FAILED",
+                          "El archivo no verifica (padding CBC).") from exc
+    if not plain.startswith(_PREFIX.encode("utf-8")):
+        raise DecodeError("WRONG_DOCUMENT",
+                          "El prefijo no es el de ASL TUNNEL VPN.")
+    return _json(plain[len(_PREFIX):])
+
+
+def _with_status(result: dict, stats: dict) -> dict:
+    if stats["failed"]:
+        result["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["failed"],
+            "locations": stats["failed_fields"],
+        }
+    return result
+
+
+def decode(data: bytes | str) -> dict:
+    """Open a catalog body (live or bundled seed), fields included.
+
+    Download APIs and ad IDs are dropped; a field that stays sealed
+    is reported in decryptionStatus instead of being hidden.
+    """
+    doc = _catalog_document(_text(data))
+    result, stats = decode_fields(doc, strict=False)
+    for key in _DROP_KEYS:
+        result.pop(key, None)
+    return _with_status(result, stats)
+
+
+def decode_file(data: bytes | str, password: str | None = None) -> dict:
+    """Open a .asl export (or pasted CONFIG KEY), inner fields included.
+
+    If the export is password-gated (isPassON), the password the
+    exporter set must be supplied; it is checked against MyPass,
+    exactly like the app import dialog.
+    """
+    doc = _file_document(_text(data))
     if doc.get("isPassON"):
-        notes.append("isPassON: true (password required; field MyPass present: %s)"
-                     % ("yes" if doc.get("MyPass") else "no"))
-    return doc, notes
+        if password is None:
+            raise DecodeError("PASSWORD_REQUIRED",
+                              "Este archivo pide la contraseña de exportación.")
+        if str(password) != str(doc.get("MyPass", "")):
+            raise DecodeError("AUTH_FAILED", "Contraseña de exportación incorrecta.")
+    result, stats = decode_fields(doc, strict=False, file_mode=True)
+    return _with_status(result, stats)
 
 
-def decode_asl_file(path):
-    with open(path, "r", encoding="utf-8", errors="replace") as f:
-        text = f.read()
-    # d0() reads the whole file as one string, lines concatenated.
-    text = "".join(text.splitlines())
-    return decode_asl_text(text)
+def run(file_bytes: bytes | str) -> str | None:
+    """Catalog bridge entry point: envelope bytes -> JSON string."""
+    try:
+        return json.dumps(decode(file_bytes), ensure_ascii=False,
+                          indent=2, allow_nan=False) + "\n"
+    except DecodeError:
+        return None
 
 
-def encode_asl(doc):
-    """Build a synthetic .asl payload (Nbencrypt mode 1) for round-trip tests."""
-    if isinstance(doc, dict):
-        body = json.dumps(doc, ensure_ascii=False)
-    else:
-        body = str(doc)
-    return nbencrypt_mode1((ASL_MARKER + body).encode("utf-8"))
+def fetch_catalog(url: str = CATALOG_URL) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        if response.status != 200:
+            raise DecodeError("REMOTE_RESPONSE_INVALID",
+                              f"HTTP {response.status} al descargar el catálogo.")
+        body = response.read(MAX_BYTES + 1)
+    if len(body) > MAX_BYTES:
+        raise DecodeError("SIZE_LIMIT", "El catálogo supera el límite de tamaño.")
+    return body
 
 
-# ---------------------------------------------------------------- .ovpn
-def read_ovpn(path):
-    """Standard OpenVPN profile: plain text, no app-specific crypto."""
-    with open(path, "r", encoding="utf-8", errors="replace") as f:
-        text = f.read()
-    keys = [ln.strip() for ln in text.splitlines()
-            if ln.strip() and not ln.strip().startswith("#")]
-    return text, keys
+# ------------------------------------------------- synthetic (tests)
+def _seal_gcm(value: str, nonce: bytes) -> str:
+    return base64.b64encode(
+        nonce + _aes_gcm_encrypt(_NATIVE_KEY, nonce,
+                                 value.encode("utf-8"))).decode()
 
 
-# ---------------------------------------------------------------- CLI
-def main(argv):
-    cmd = argv[1] if len(argv) > 1 else "catalog"
-    if cmd == "catalog":
-        out_path = argv[2] if len(argv) > 2 else "catalogo-completo.json"
-        doc = fetch_and_decrypt()
-        with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(doc, f, indent=1, ensure_ascii=False)
-        print("LIVE catalog written to %s" % out_path)
-        print(json.dumps(catalog_stats(doc), indent=1, ensure_ascii=False))
-        return 0
-    if cmd == "asl":
-        if len(argv) < 3:
-            print("usage: asltunnel.py asl <file.asl|CONFIG KEY text>", file=sys.stderr)
-            return 2
-        arg = argv[2]
-        if os.path.isfile(arg):
-            doc, notes = decode_asl_file(arg)
+def _seal_cfb(value: str) -> str:
+    data = value.encode("utf-8")
+    out, prev = bytearray(), _IV_E
+    for i in range(0, len(data), 16):
+        chunk = data[i:i + 16]
+        sealed = bytes(a ^ b for a, b in zip(
+            chunk, _aes_encrypt_block(_KEY_E, prev)))
+        out += sealed
+        if len(chunk) == 16:
+            prev = sealed
+    return base64.b64encode(bytes(out)).decode()
+
+
+def _seal_file(doc: dict, iv: bytes = bytes(range(16))) -> str:
+    plain = _PREFIX.encode("utf-8") + json.dumps(doc).encode("utf-8")
+    return base64.b64encode(
+        iv + _aes_cbc_encrypt(_NATIVE_KEY, iv, plain)).decode()
+
+
+def _synthetic() -> str:
+    """Deterministic .asl sealed with the real method (self-test)."""
+    server = {"Name": _seal_cfb("Synthetic"), "Flag": "NOOB_DEV",
+              "isImportedServer": True}
+    profile = {
+        "TunnelType": 0, "Payload": _seal_gcm("GET / HTTP/1.1", bytes(12)),
+        "SNIHost": _seal_gcm("example.invalid", bytes([1]) * 12),
+        "isPassON": False, "MyPass": "", "NoobDev": 3,
+        "Server": json.dumps(server),
+    }
+    return _seal_file(profile)
+
+
+def _self_test() -> str:
+    seed = Path(__file__).with_name("noobdev.js").read_bytes()
+    doc = decode(seed)
+    assert doc["Version"] == "1.0.1", doc.get("Version")
+    assert len(doc["Servers"]) == 1 and len(doc["Tweaks"]) == 1
+    assert "decryptionStatus" not in doc
+    assert "DefUpdateURL" not in doc and "updater" not in doc
+    opened = decode_file(_synthetic())
+    assert opened["Payload"] == "GET / HTTP/1.1"
+    assert opened["SNIHost"] == "example.invalid"
+    assert json.loads(opened["Server"])["Name"] == "Synthetic"
+    assert "decryptionStatus" not in opened
+    return ("self-test OK: seed noobdev.js Version 1.0.1, 1 servidor / "
+            "1 tweak, 27/27 campos abiertos, sin APIs de descarga; "
+            ".asl sintético (CBC modo 1 + GCM modo 0 + Server CFB) "
+            "abre completo; falta muestra real")
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Decodificador ASL TUNNEL VPN 3.0 "
+                    "(com.asltunnel.vpn): catálogo y archivos .asl.")
+    parser.add_argument("command", nargs="?", default="catalog",
+                        choices=("catalog", "asl", "self-test"))
+    parser.add_argument("path", nargs="?", default=None,
+                        help="Archivo .asl (comando asl) o salida (catalog).")
+    parser.add_argument("--url", nargs="?", const=CATALOG_URL, default=None,
+                        help="Descarga el catálogo vivo (URL por defecto).")
+    parser.add_argument("--file", default=None,
+                        help="Lee un cuerpo de catálogo local.")
+    parser.add_argument("--password", default=None,
+                        help="Contraseña de exportación, si el .asl la pide.")
+    parser.add_argument("-o", "--output", default=None)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "self-test":
+            print(_self_test())
+            return 0
+        if args.command == "asl":
+            if not args.path:
+                parser.error("usa: asltunnel.py asl <archivo.asl>")
+                return 2
+            doc = decode_file(Path(args.path).read_bytes(),
+                              password=args.password)
+            out = json.dumps(doc, ensure_ascii=False, indent=2,
+                             allow_nan=False) + "\n"
         else:
-            doc, notes = decode_asl_text(arg)
-        print(json.dumps(doc, indent=1, ensure_ascii=False))
-        for n in notes:
-            print("# " + n, file=sys.stderr)
-        return 0
-    if cmd == "asl-encode":
-        if len(argv) < 4:
-            print("usage: asltunnel.py asl-encode <config.json> <out.asl>", file=sys.stderr)
-            return 2
-        with open(argv[2], "r", encoding="utf-8") as f:
-            doc = json.load(f)
-        with open(argv[3], "w", encoding="utf-8") as f:
-            f.write(encode_asl(doc))
-        print("wrote %s" % argv[3])
-        return 0
-    if cmd == "ovpn":
-        if len(argv) < 3:
-            print("usage: asltunnel.py ovpn <file.ovpn>", file=sys.stderr)
-            return 2
-        text, keys = read_ovpn(argv[2])
-        print("lines: %d, directives: %d" % (len(text.splitlines()), len(keys)))
-        for ln in keys[:20]:
-            print("  " + ln)
-        return 0
-    print("unknown command: %s" % cmd, file=sys.stderr)
-    return 2
+            if args.url:
+                raw = fetch_catalog(args.url)
+            elif args.file:
+                raw = Path(args.file).read_bytes()
+            else:
+                raw = fetch_catalog()
+            out = json.dumps(decode(raw), ensure_ascii=False, indent=2,
+                             allow_nan=False) + "\n"
+    except DecodeError as exc:
+        print(f"error [{exc.code}]: {exc}", file=sys.stderr)
+        return 1
+    except Exception as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if args.output:
+        Path(args.output).write_text(out, encoding="utf-8")
+        print(f"guardado en {args.output}")
+    else:
+        sys.stdout.write(out)
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    raise SystemExit(main())

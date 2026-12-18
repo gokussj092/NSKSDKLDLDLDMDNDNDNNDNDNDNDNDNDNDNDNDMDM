@@ -1,0 +1,1 @@
+{"python": ">=3.10", "runtime": ["pycryptodome==3.23.0"], "worker_optional": []}

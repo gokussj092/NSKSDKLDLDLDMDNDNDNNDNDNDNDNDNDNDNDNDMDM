@@ -1,4 +1,4 @@
-"""MNR build 31: JDK-derived whole documents, online references and isolated routes."""
+"""MNR build 37: JDK-derived whole documents, online references and isolated routes."""
 from __future__ import annotations
 import json
 import os
@@ -54,6 +54,27 @@ class MnrTests(unittest.TestCase):
         self.assertEqual(count,18)  # 11 server + 6 network + unknownCipher carrier
         self.assertIs(actual['Networks'][0]['wsPayload'],True)
         self.assertEqual(actual['Networks'][0]['unknownCipher'],'host.example.invalid')
+
+    def test_generic_recursive_scan_sealed_reporting_and_data_only(self):
+        field=self.field_values[0]
+        sealed=chr(0x2000)*32
+        catalog={'Version':'synthetic',
+            'Servers':[{'Name':'s','ServerIP':field,
+                        'nested':{'deep':[field,sealed]}}],
+            'Networks':[{'Name':'n','Payload':field}],
+            'updater':'https://example.invalid/x','Banner_ID':'ad'}
+        actual=codec.decode_catalog(
+            seal(json.dumps(catalog,ensure_ascii=False),'catalog'))
+        self.assertEqual(actual['Servers'][0]['ServerIP'],
+                         'host.example.invalid')
+        self.assertEqual(actual['Servers'][0]['nested']['deep'][0],
+                         'host.example.invalid')
+        self.assertEqual(actual['Servers'][0]['nested']['deep'][1],sealed)
+        self.assertEqual(actual['decryptionStatus'],
+            {'complete':False,'unresolvedFields':1,
+             'locations':['$.Servers[0].nested.deep[1]']})
+        self.assertNotIn('updater',actual)
+        self.assertNotIn('Banner_ID',actual)
 
     def test_unicode_cipher_digits_are_preserved_without_stripping(self):
         value=self.field_values[1]

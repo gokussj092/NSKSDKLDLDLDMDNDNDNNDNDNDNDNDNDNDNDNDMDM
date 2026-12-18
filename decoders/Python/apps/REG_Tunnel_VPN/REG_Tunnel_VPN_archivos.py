@@ -1,49 +1,28 @@
 #!/usr/bin/env python3
-"""REG Tunnel VPN v1.9.28.1: decodificador de archivos de perfil .reg.
+"""REG Tunnel VPN v1.11.27.1 (versionCode 102): .reg file decoder.
 
-Python 3.10+, solo biblioteca estándar: Argon2id (RFC 9106) y AES-256-GCM
-están implementados en Python puro en este archivo (verificados contra
-argon2-cffi y PyCryptodome). Un descifrado tarda ~15-20 s.
-Package io.isvsoft.pub.regtunnelvpn, versionCode 101, versionName v1.9.28.1.
+Package io.isvsoft.pub.regtunnelvpn. Python 3.10+, standard library
+only (Argon2id + AES-256-GCM in pure Python; fast path used for inner
+fields when argon2-cffi/PyCryptodome are available).
 
-Formato .reg (importación declarada en el manifest: application/x-reg,
-application/octet-stream, pathPattern .*\\.reg). Al importar, la app pasa
-el contenido del archivo como texto por Libv2ray.do_() (Hometab.Companion.a
-en com/v2ray/ang/Hometab.java: si do_() falla, devuelve el texto tal cual).
-do_() es el Go DO() de libgojni.so: el mismo sobre Argon2id + AES-256-GCM
-que el catálogo incluido (assets/configfile.json), con la clave K2:
-
-    Base64( salt[16] || nonce[12] || AES-256-GCM(key, nonce, AAD=salt) )
-    key = Argon2id(K2, salt, time=3, memory=8192 KiB, threads=1, 32 B)
-    K2 = "VENghqlinlpXUH5iVjNtL51WUqoeq/qB" (libgojni.so .rodata 0x365e14)
-
-K2 es una constante de formato de la app, no una credencial de cuenta.
-El texto descifrado es el perfil/config en JSON (el mismo esquema
-Servers/Networks del catálogo) o, para perfiles sueltos, el JSON del
-perfil. Las protecciones (contraseña, HWID, bloqueo de red) viven DENTRO
-del JSON descifrado y se verifican después del descifrado, no forman
-parte de la derivación de la clave.
-
-ESTADO DE VERIFICACIÓN: el sobre K2 está VERIFICADO contra la propia
-librería de la app: assets/configfile.json (el mismo sobre) abre con K2
-(tag GCM auténtico, JSON válido, Version "1.01", 1 Server, 1 Network) y
-el round-trip cifrar/descifrar con K2 es exacto. Lo que FALTA es la
-confirmación de extremo a extremo con un archivo .reg real exportado por
-la app en un teléfono (no existe ninguna muestra .reg en este análisis);
-si un .reg real no abre con este script, el bloqueador es que el archivo
-no usa este sobre o usa otra clave, y habría que contrastarlo con ese
-archivo concreto. Los archivos .sks están EXCLUIDOS por indicación de
-Pedro y no se implementan aquí (esta app tampoco los usa).
-
-CORRECCIÓN 2026-12-17: la app actualizada usa un núcleo Go nuevo
-(verificado en AT NET VPN v1.11.27.1, misma familia): DO()/EO() con
-clave nueva de 32 B (constante KEY_FIELD_NEW de abajo, .rodata
-0x365667 del libgojni.so nuevo) y Argon2id memory=1024 KiB, y
-Encrypt() inserta una letra ASCII aleatoria en el índice 3 del
-Base64. Este decodificador prueba primero las claves nuevas
-(memory=1024) y después K2/K1 (memory=8192), con y sin marcador.
-Sigue pendiente una muestra .reg real exportada por la app
-actualizada para cerrar la verificación extremo a extremo.
+The manifest declares .reg import (application/x-reg,
+application/octet-stream, pathPattern .*\\.reg). The file is the same
+envelope as the bundled asset: Base64 with one marker letter inserted
+at index 3, then salt[16] || nonce[12] || AES-256-GCM(key, nonce,
+AAD=salt), key = Argon2id(KEY_FIELD_NEW, salt, time=3,
+memory=1024 KiB, threads=1, 32 B); KEY_FIELD_NEW is the DO()/EO()
+constant in build 102 libgojni.so .rodata 0x36566d (value only in the
+constant below). Pre-rotation K2/K1 (memory=8192 KiB, absent from
+build 102) and KEY_LIVE_NEW are tried as fallbacks so old files still
+open. The decrypted JSON keeps every key; inner field envelopes are
+opened with a generic recursive scan (no whitelist) and any sealed
+value stays as received, reported in decryptionStatus. Plain
+lookalikes excluded: hex-64 SlowDNSKey, V2rayUUID tokens up to 76
+chars. Verified against build 102: bundled configfile.json (Version
+3.62, 24 Servers, 566 Networks) opens with KEY_FIELD_NEW, its only 3
+envelope-shaped fields are the Networks[0] template fields, reported
+sealed; synthetic .reg round-trip exact. A real exported .reg sample
+is still pending end-to-end confirmation. No .sks (excluded).
 """
 from __future__ import annotations
 
@@ -76,8 +55,8 @@ KEY_FILE = b"VENghqlinlpXUH5iVjNtL51WUqoeq/qB"
 # K1 is also accepted as a fallback (the live-catalog key); a .reg file
 # should open with K2, but the envelope is identical.
 KEY_LIVE = b"55wM74DfCDIEaQ7nZPvsGmbw8qq6UFAh"
-KEY_FIELD_NEW = b"aNVGgULB6iZ9ZOD3CSslupjITOtE6738"  # new core DO()/EO(), .rodata 0x365667
-KEY_LIVE_NEW = b"GGqgFos9MX+3MVXy3lW6KrOZaUxyvDew"  # new core decrypt()/Encrypt(), .rodata 0x365647
+KEY_FIELD_NEW = b"aNVGgULB6iZ9ZOD3CSslupjITOtE6738"  # build 102 DO()/EO(), .rodata 0x36566d
+KEY_LIVE_NEW = b"GGqgFos9MX+3MVXy3lW6KrOZaUxyvDew"  # build 102 decrypt()/Encrypt(), .rodata 0x36564d
 
 
 class DecodeError(ValueError):
@@ -483,6 +462,133 @@ def decrypt_envelope(blob: bytes) -> tuple[bytes, str]:
     raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con la clave nueva ni con K2/K1.")
 
 
+
+# --- Inner field envelopes: generic recursive scan, no whitelist ---
+try:
+    from argon2.low_level import Type as _Argon2Type, hash_secret_raw as _argon2_fast
+    from Crypto.Cipher import AES as _AES_FAST
+    _FAST_CRYPTO = True
+except Exception:  # pragma: no cover - optional dependency
+    _FAST_CRYPTO = False
+
+
+def _is_field_envelope(value, field=None) -> bool:
+    """Envelope-shaped string: standard Base64, multiple of 4, at
+    least 60 chars. Plain lookalikes verified in build 102 catalogs
+    are excluded: hex-64 SlowDNSKey, V2rayUUID tokens up to 76."""
+    if not isinstance(value, str):
+        return False
+    normalized = value.replace("\r", "").replace("\n", "")
+    if len(normalized) < 60 or len(normalized) % 4:
+        return False
+    if re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized) is None:
+        return False
+    if field == "SlowDNSKey" and re.fullmatch(r"[0-9a-f]{64}", normalized):
+        return False
+    if field == "V2rayUUID" and len(normalized) <= 76:
+        return False
+    return True
+
+
+def _open_field(value: str) -> str:
+    raw = base64.b64decode(value.replace("\r", "").replace("\n", ""),
+                           validate=True)
+    salt, nonce = raw[:16], raw[16:28]
+    last_error = None
+    for password, memory_kib in ((KEY_FIELD_NEW, ARGON_MEMORY_KIB_NEW),
+                                 (KEY_FILE, ARGON_MEMORY_KIB)):
+        try:
+            if _FAST_CRYPTO:
+                key = _argon2_fast(password, salt, time_cost=ARGON_TIME,
+                                   memory_cost=memory_kib,
+                                   parallelism=ARGON_THREADS,
+                                   hash_len=ARGON_KEY_LEN,
+                                   type=_Argon2Type.ID, version=19)
+                cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
+                cipher.update(salt)
+                return cipher.decrypt_and_verify(
+                    raw[28:-16], raw[-16:]).decode("utf-8")
+            key = _argon2id(password, salt, time_cost=ARGON_TIME,
+                            memory_kib=memory_kib,
+                            parallelism=ARGON_THREADS,
+                            tag_len=ARGON_KEY_LEN)
+            return _aes_gcm_decrypt(key, nonce, raw[28:-16], raw[-16:],
+                                    aad=salt).decode("utf-8")
+        except Exception as exc:
+            last_error = exc
+    raise last_error
+
+
+def _decode_one_field(value: str) -> tuple[bool, str | None]:
+    try:
+        return True, _open_field(value)
+    except Exception:
+        return False, None
+
+
+def _field_path(path):
+    return path
+
+
+def decode_fields(doc: dict, workers: int = 0,
+                  strict: bool = False) -> tuple[dict, dict]:
+    """Open every envelope-shaped string anywhere in the document;
+    keep every key; sealed values stay as received and are reported
+    by location in stats and decryptionStatus. Stats carry counts
+    and locations only, never values."""
+    locations = []
+
+    def collect(node, path, key=""):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                collect(v, f"{path}.{k}" if path else str(k), k)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                collect(v, f"{path}[{i}]", key)
+        elif _is_field_envelope(node, key):
+            locations.append((node, _field_path(path)))
+
+    collect(doc, "")
+    order = list(dict.fromkeys(value for value, _ in locations))
+    if not order:
+        return doc, {"locations": 0, "unique": 0, "decoded": 0,
+                     "failed": 0, "failed_fields": []}
+    if workers and workers > 1 and len(order) > 8 and _FAST_CRYPTO:
+        from multiprocessing import Pool
+        with Pool(processes=workers) as pool:
+            results = pool.map(_decode_one_field, order)
+    else:
+        results = [_decode_one_field(value) for value in order]
+    plain = {value: text for value, (ok, text) in zip(order, results) if ok}
+    failed_fields = [path for value, path in locations if value not in plain]
+    if failed_fields and strict:
+        raise DecodeError(
+            "FIELD_DECRYPT_FAILED",
+            f"{len(failed_fields)} campos protegidos no verifican el tag GCM.",
+        )
+
+    def apply(node):
+        if isinstance(node, dict):
+            return {k: plain.get(v, v) if isinstance(v, str) else apply(v)
+                    for k, v in node.items()}
+        if isinstance(node, list):
+            return [plain.get(v, v) if isinstance(v, str) else apply(v)
+                    for v in node]
+        return node
+
+    result = apply(doc)
+    if failed_fields:
+        result["decryptionStatus"] = {"complete": False,
+                                      "unresolvedFields": len(failed_fields),
+                                      "locations": failed_fields}
+    return result, {"locations": len(locations), "unique": len(order),
+                    "decoded": len(locations) - len(failed_fields),
+                    "failed": len(failed_fields),
+                    "failed_unique": len(order) - len(plain),
+                    "decoded_unique": len(plain),
+                    "failed_fields": failed_fields}
+
+
 def _unique(pairs):
     result = {}
     for key, value in pairs:
@@ -533,12 +639,12 @@ def decode(data: bytes | str) -> dict:
     Also accepts the bundled asset configfile.json (same envelope)."""
     text = _text(data)
     if text.startswith("{"):
-        return _json(text.encode("utf-8"))
+        return decode_fields(_json(text.encode("utf-8")))[0]
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, _key = decrypt_envelope(blob)
-            return _json(plain)
+            return decode_fields(_json(plain))[0]
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:
@@ -550,12 +656,12 @@ def decode_with_key(data: bytes | str) -> tuple[dict, str]:
     """Like decode(), but also returns which key opened the envelope ("K2"/"K1")."""
     text = _text(data)
     if text.startswith("{"):
-        return _json(text.encode("utf-8")), "plain"
+        return decode_fields(_json(text.encode("utf-8")))[0], "plain"
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, key = decrypt_envelope(blob)
-            return _json(plain), key
+            return decode_fields(_json(plain))[0], key
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:

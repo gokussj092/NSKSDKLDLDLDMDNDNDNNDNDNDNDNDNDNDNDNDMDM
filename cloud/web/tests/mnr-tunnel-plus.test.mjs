@@ -47,9 +47,9 @@ test("MNR catalog publishes the original icon, Cloud-only STP and persistent ava
   assert(current.apps.length>=61, 'catalog must retain existing apps');
   const card=current.apps.find(x=>x.id==="mnr-tunnel-plus");
   assert.equal(card.name,"MNR TUNNEL PLUS");assert.equal(card.decodeEnabled,true);
-  assert.equal(card.iconSha256,"dc8116de257a2213a8d03302305a16d5889d35e3af78f1afb05fa79f6c5db030");
-  assert.equal(iconFor(card.id).bytes.length,297447);
-  assert.deepEqual(current.formats.find(x=>x.suffix==="stp"),{suffix:"stp",name:"MNR TUNNEL PLUS 3.1",kind:"file",offlineSupported:false,cloudSupported:true,credentialFields:[]});
+  assert.equal(card.iconSha256,"c13003a3b7198a5957e2e4de182c4983ef82d4f7daa508b06f5f61ce8352f33e"); // served icon normalized to <=192px from the 512px build-37 PLUS logo 556fcfe8
+  assert.equal(iconFor(card.id).bytes.length,18632);
+  assert.deepEqual(current.formats.find(x=>x.suffix==="stp"),{suffix:"stp",name:"MNR TUNNEL PLUS 3.7",kind:"file",offlineSupported:false,cloudSupported:true,credentialFields:[]});
   const root=await mkdtemp(join(tmpdir(),"spdecode-mnr-"));t.after(()=>rm(root,{recursive:true,force:true}));
   const env={CLOUD_API_ENABLED:"true",CLOUD_SERVER_VPN_ENABLED:"true"};
   await updateProvider("bd-net-vpn",false,env,{root});await updateProvider(card.id,false,env,{root});
@@ -149,7 +149,7 @@ test("MNR full catalog broker forwards fixed source bytes through the authentica
   t.mock.method(dns,"lookup",async()=>[{address:"93.184.216.34",family:4}]);
   t.mock.method(https,"request",(url,options,callback)=>{
     assert.equal(url.href,"https://raw.githubusercontent.com/buttacuore2025/up/refs/heads/main/plusfast");
-    assert.equal(options.headers["User-Agent"],"MNR TUNNEL PLUS/3.1");
+    assert.equal(options.headers["User-Agent"],"MNR TUNNEL PLUS/3.7");
     const req=new EventEmitter();req.destroy=()=>{};req.end=()=>queueMicrotask(()=>{
       const res=new EventEmitter();res.statusCode=200;res.headers={};res.resume=()=>{};callback(res);res.emit("data",bytes);res.emit("end");
     });return req;

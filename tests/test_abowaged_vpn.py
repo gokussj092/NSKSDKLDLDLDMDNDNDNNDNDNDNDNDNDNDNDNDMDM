@@ -1,8 +1,14 @@
-"""Synthetic JDK fixtures and real isolated worker contract for AboWaged 1.0."""
+"""Synthetic JDK fixtures and real isolated worker contract for AboWaged 1.0.
+
+Revalidated 2026-12-18 (CAT 143 base, repetition of the integrated build):
+generic recursive field scan, result-only JSON (no download APIs / ad IDs),
+sealed fields reported in decryptionStatus instead of false success.
+"""
 from __future__ import annotations
 import base64
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -32,11 +38,48 @@ class AboWagedTests(unittest.TestCase):
 
     def test_complete_catalog_and_unknown_fields(self):
         v=FIXTURE["catalog"]
-        actual=codec.decode_catalog(v["cipher"].encode())
-        self.assertEqual(actual,v["expected"])
+        actual,stats=codec.decode_catalog_with_stats(v["cipher"].encode())
+        # Result-only: download APIs / ad IDs never leave the decoder.
+        expected={k:val for k,val in v["expected"].items()
+                  if k not in codec.DROP_KEYS}
+        self.assertEqual(actual,expected)
+        for key in codec.DROP_KEYS:
+            self.assertNotIn(key,actual)
+        self.assertEqual(stats["failed"],0)
+        self.assertNotIn("decryptionStatus",actual)
         self.assertEqual(actual["unknown"]["Payload"],"ordinary Base64: YWJjZA==")
         self.assertEqual(actual["Servers"][0]["unknown"]["Password"],"untouched")
         self.assertIsNone(actual["Servers"][0]["WebPass"])
+
+    def test_generic_scan_opens_unknown_envelope_and_keeps_plain_flag(self):
+        # No whitelist: an envelope under an unknown key opens; the plain
+        # Base64-looking Tweaks Flag "noob" is data, not a sealed field.
+        envelope=FIXTURE["primitives"][0]["cipher"]
+        plain=FIXTURE["primitives"][0]["plain"]
+        doc={"Servers":[{"Name":"s","Flag":"noob","mystery":{"deep":[envelope]}}],
+             "Tweaks":[{"Name":"t","Flag":"noob"}]}
+        actual,stats=codec.scan_fields(doc,("J",))
+        self.assertEqual(actual["Servers"][0]["mystery"]["deep"],[plain])
+        self.assertEqual(actual["Servers"][0]["Flag"],"noob")
+        self.assertEqual(actual["Tweaks"][0]["Flag"],"noob")
+        self.assertEqual((stats["decoded"],stats["failed"]),(1,0))
+
+    def test_sealed_catalog_field_is_reported_not_complete(self):
+        doc={"Version":"9.9","Tweaks":[],
+             "Servers":[{"Name":"s","SSHHost":"AAAAAAAAAAAAAAAAAAAAAA=="}]}
+        cipher=_xxtea_catalog(json.dumps(doc).encode())
+        actual,stats=codec.decode_catalog_with_stats(cipher)
+        self.assertEqual(actual["Servers"][0]["SSHHost"],
+                         "AAAAAAAAAAAAAAAAAAAAAA==")
+        self.assertEqual(actual["decryptionStatus"],{
+            "complete":False,"unresolvedFields":1,
+            "locations":["Servers[0].SSHHost"]})
+        self.assertEqual((stats["decoded"],stats["failed"]),(0,1))
+        bundle=json.loads(catalogs.run(catalogs.pack_catalogs(
+            cipher,FIXTURE["udp"]["cipher"].encode())))
+        self.assertFalse(bundle["complete"])
+        self.assertEqual(bundle["decryptionStatus"]["locations"],
+                         ["catalogs.servers.Servers[0].SSHHost"])
 
     def test_complete_udp_with_utf16_surrogate_pair(self):
         v=FIXTURE["udp"]
@@ -48,8 +91,10 @@ class AboWagedTests(unittest.TestCase):
     def test_both_sources_are_required_in_bundle(self):
         a=FIXTURE["catalog"]["cipher"].encode();b=FIXTURE["udp"]["cipher"].encode()
         packed=catalogs.pack_catalogs(a,b)
+        servers={k:val for k,val in FIXTURE["catalog"]["expected"].items()
+                 if k not in codec.DROP_KEYS}
         expected={"provider":"abowaged-vpn","complete":True,"catalogs":{
-            "servers":FIXTURE["catalog"]["expected"],"udp":FIXTURE["udp"]["expected"]}}
+            "servers":servers,"udp":FIXTURE["udp"]["expected"]}}
         self.assertEqual(json.loads(catalogs.run(packed)),expected)
         bundle=json.loads(packed);del bundle["catalogs"]["udp"]
         with self.assertRaises(ValueError):catalogs.run(json.dumps(bundle).encode())
@@ -108,6 +153,27 @@ class AboWagedTests(unittest.TestCase):
         from spdecode.registry import get_decoder,get_supported_extension
         self.assertEqual(get_supported_extension("EXAMPLE.AWG"),"awg")
         self.assertTrue(get_decoder("awg").script.endswith("apps/AboWaged_VPN/file_decoder.py"))
+
+
+def _xxtea_catalog(data: bytes) -> bytes:
+    """Inverse of codec.decrypt_catalog_bytes, for synthetic fixtures."""
+    words=(len(data)+7)//4
+    values=list(struct.unpack(f"<{words}I",data.ljust(words*4,b"\0")))
+    values[-1]=len(data)
+    key=struct.unpack("<4I",codec.CATALOG_KEY); mask=0xffffffff
+    total=0; z=values[-1]
+    def mx(y,z,position,e,total):
+        return ((((z>>5)^(y<<2))+((y>>3)^(z<<4)))^
+                ((total^y)+(key[(position&3)^e]^z)))&mask
+    for _ in range(6+52//words):
+        total=(total+codec.CATALOG_DELTA)&mask; e=(total>>2)&3
+        for position in range(words-1):
+            y=values[position+1]
+            values[position]=(values[position]+mx(y,z,position,e,total))&mask
+            z=values[position]
+        values[-1]=(values[-1]+mx(values[0],z,words-1,e,total))&mask
+        z=values[-1]
+    return base64.b64encode(struct.pack(f"<{words}I",*values))
 
 
 if __name__=="__main__":unittest.main()

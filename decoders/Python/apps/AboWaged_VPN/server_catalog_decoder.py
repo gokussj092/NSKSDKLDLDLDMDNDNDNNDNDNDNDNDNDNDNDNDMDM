@@ -8,9 +8,13 @@ from pathlib import Path
 import sys
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 if __package__:
-    from .codec import DecodeError, MAX_BYTES, _input, _json, decode_catalog, decode_udp, render
+    from .codec import (DecodeError, MAX_BYTES, _input, _json, decode_catalog,
+                    decode_catalog_with_stats, decode_udp,
+                    decode_udp_with_stats, render)
 else:
-    from codec import DecodeError, MAX_BYTES, _input, _json, decode_catalog, decode_udp, render
+    from codec import (DecodeError, MAX_BYTES, _input, _json, decode_catalog,
+                   decode_catalog_with_stats, decode_udp,
+                   decode_udp_with_stats, render)
 
 SOURCES = {
     "servers": "https://raw.githubusercontent.com/th3fre/Testing/refs/heads/main/Elk.txt",
@@ -39,8 +43,9 @@ def run(data: bytes) -> str:
                 obj["kind"] != BUNDLE_KIND or not isinstance(obj["catalogs"], dict) or
                 set(obj["catalogs"]) != {"servers", "udp"}):
             raise DecodeError("Bundle de catálogo inválido.")
-        sources = {}
-        for name, method in (("servers", decode_catalog), ("udp", decode_udp)):
+        sources, sealed = {}, []
+        for name, method in (("servers", decode_catalog_with_stats),
+                             ("udp", decode_udp_with_stats)):
             encoded = obj["catalogs"][name]
             if not isinstance(encoded, str):
                 raise DecodeError("Fuente Base64 inválida.")
@@ -48,8 +53,18 @@ def run(data: bytes) -> str:
                 raw = base64.b64decode(encoded, validate=True)
             except ValueError as exc:
                 raise DecodeError("Fuente Base64 inválida.") from exc
-            sources[name] = method(raw)
-        return render({"provider": "abowaged-vpn", "complete": True, "catalogs": sources})
+            sources[name], stats = method(raw)
+            sealed.extend(f"catalogs.{name}.{loc}"
+                          for loc in stats["failed_fields"])
+        bundle = {"provider": "abowaged-vpn", "complete": not sealed,
+                  "catalogs": sources}
+        if sealed:
+            # Partial honest: sealed fields stay encoded inside their
+            # catalog and are reported here, never as complete success.
+            bundle["decryptionStatus"] = {
+                "complete": False, "unresolvedFields": len(sealed),
+                "locations": sorted(sealed)}
+        return render(bundle)
     return render(decode_udp(data) if text.startswith("[") else decode_catalog(data))
 
 

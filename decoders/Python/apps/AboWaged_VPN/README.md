@@ -43,8 +43,10 @@ de contraseña ni un parámetro `password` a este motor.
 ## Compatibilidad comprobada
 
 El catálogo del APK contiene **1 servidor / 1 ajuste**, versión **1.0**.
-La fuente remota consultada el **2026-10-23** contiene **12 servidores / 257
-ajustes**, versión **4.6.3**; el selector adicional contiene **2 servidores UDP**.
+La fuente remota revalidada el **2026-12-18** contiene **12 servidores / 254
+ajustes**, versión **4.8.7**; el selector adicional contiene **2 servidores UDP**.
+El APKS recibido ese día es **repetición** del build integrado (base.apk
+byte-idéntico), sin tarjeta ni conteos nuevos.
 Los tres documentos completos coinciden con JDK independiente, incluidos
 campos vacíos, tipos y estructuras anidadas. El CLI HTTPS y worker entregan el
 bundle completo, **102521 bytes** en la muestra observada.
@@ -53,8 +55,15 @@ bundle completo, **102521 bytes** en la muestra observada.
 bloqueo personalizado. **Pendiente una exportación real del usuario**; no se
 presenta esa prueba sintética como una importación real en el teléfono.
 
-Se descifran únicamente los campos y ubicaciones confirmados en el APK. Los
-desconocidos permanecen intactos. `Server` en el perfil sigue siendo una cadena
+El descifrado de campos es un **escaneo genérico recursivo sin whitelist**:
+todo sobre con forma de cifrado en cualquier ubicación se abre (catálogo:
+J/CBC; perfil: J y luego F), incluidos JSON anidados en cadenas. El JSON de
+resultado es solo datos: fuera `DefUpdateURL`, `updater`, `cardLink` y los
+cinco IDs de anuncios. Un campo que no abra queda codificado y se reporta
+en `decryptionStatus` (parcial honesto, `complete:false` en el bundle),
+nunca como éxito completo. En la revalidación 2026-12-18 abrieron
+**736/736 campos de datos, 0 sellados** (más 8 sobres de API/anuncios
+retirados del resultado); el seed del APK abre 27/27. `Server` en el perfil sigue siendo una cadena
 JSON, con sus campos internos abiertos; no se cambia a un objeto. No se
 modifican nombres, placeholders ni credenciales de conexión según `NoobLevel`;
 se entrega el catálogo almacenado descifrado. Los servidores observados usan

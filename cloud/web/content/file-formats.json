@@ -1203,7 +1203,9 @@
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
-      "credentialFields": []
+      "credentialFields": [
+        "password"
+      ]
     },
     {
       "suffix": "awg",
@@ -1980,7 +1982,7 @@
     },
     {
       "suffix": "reg",
-      "name": "REG Tunnel VPN v1.9.28.1",
+      "name": "REG Tunnel VPN v1.11.27.1",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -2116,7 +2118,7 @@
     },
     {
       "suffix": "stp",
-      "name": "MNR TUNNEL PLUS 3.1",
+      "name": "MNR TUNNEL PLUS 3.7",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,

@@ -115,7 +115,7 @@ const PROVIDERS = Object.freeze({
   "jyfast-vpn-ultra": {url:JYFAST_SOURCES.free,agent:"JyFast VPN Ultra/9",headers:{"X-IGNIX-SIG":"10c7440b8feac5cee6a54959e7599ff26bd27153"}},
   "tunneldoom-vpn": {url:"https://free.tunneldoom.space/config.json",agent:"Dalvik/2.1.0"},
   "mtm-tunnel-lite": {url:"https://xtmtunnel.xyz/updater/527543543860c45bf4238f2a1b56c3",agent:"Dalvik/2.1.0"},
-  "mnr-tunnel-plus": {url:"https://raw.githubusercontent.com/buttacuore2025/up/refs/heads/main/plusfast",agent:"MNR TUNNEL PLUS/3.1"},
+  "mnr-tunnel-plus": {url:"https://raw.githubusercontent.com/buttacuore2025/up/refs/heads/main/plusfast",agent:"MNR TUNNEL PLUS/3.7"},
   "bd-net-vpn": {url:"https://raw.githubusercontent.com/panigbatanc/BDNET2023/main/JSONDEC2025",agent:"BD NET VPN/PrinceBuild111"},
   "aura-net-vpn": {url:"https://strongteam.co/api/auranetv2/",agent:"Go-http-client/1.1",
     headers:{"Content-Type":"application/x-www-form-urlencoded"},
@@ -218,7 +218,7 @@ const PROVIDERS = Object.freeze({
   // Live catalog validated 2026-11-27 (Version 5.8, 6 servers all PREMIUM, 13 networks).
   // Plain GET, no headers — exactly like the app.
   "exoticfast-vpn": {url:"https://exoticfastvip.xyz/api/app?json=21dbd51eae6e8e810f71",agent:"SP-DECODE/1.0 (+https://spdecode.xyz)"},
-  // Live catalog validated 2026-11-27 (Version 20.10, 35 servers all free, 292 tweaks).
+  // Live catalog revalidated 2026-12-18 (Version 20.14, 35 servers all free, 293 tweaks, 3929/3929 fields open).
   // Plain GET, no headers, no auth — exactly like the app.
   "asl-tunnel": {url:"https://raw.githubusercontent.com/th3fre/Testing/refs/heads/main/Alt",agent:"SP-DECODE/1.0 (+https://spdecode.xyz)"},
   // Live catalog validated 2026-11-27 (VPNGate public feed — the app's own

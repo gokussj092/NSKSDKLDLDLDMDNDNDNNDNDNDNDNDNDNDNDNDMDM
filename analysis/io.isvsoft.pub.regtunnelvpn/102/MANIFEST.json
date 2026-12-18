@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "package_name": "io.isvsoft.pub.regtunnelvpn",
+  "version_code": 102,
+  "app_name": "REG Tunnel VPN",
+  "version_name": "v1.11.27.1",
+  "status": "PARTIAL_HONEST_TEMPLATE_FIELDS",
+  "previous": {"version_code": 101, "version_name": "v1.9.28.1"},
+  "inputs": [
+    {"path": "REG_Tunnel_VPN_v1.11.27.1_29_3m7t.apks",
+     "sha256": "408c6b14d018e54efda4384b4d368c87af1fff2329c705ec2bebf86d505625cb"},
+    {"path": "base.apk",
+     "sha256": "98f8522a22c197c0ffd02630c5b870b62ad65952e2bc33273b89fecb4cff0746"},
+    {"path": "split_config.arm64_v8a.apk",
+     "sha256": "77241bb222c12324c7f909b2e8bfc03399c030cec6f9c3ea4cd1dc9d3afbcd09"},
+    {"path": "assets/configfile.json",
+     "sha256": "7175cecf8fa92bf8b89708f1d87c897c4d0f752b3b60e466eae01226c9c1d8c9"}
+  ],
+  "targets": [
+    {"kind": "catalog", "status": "VERIFIED_LIVE", "version": "3.96",
+     "servers": 22, "networks": 573, "fields_open": 172,
+     "fields_total": 175, "sealed": 3, "default_enabled": true},
+    {"kind": "embedded", "version": "3.62", "servers": 24,
+     "networks": 566, "sealed_template_fields": 3},
+    {"kind": "files", "extensions": ["reg"],
+     "real_sample_verified": false},
+    {"kind": "text", "prefixes": []}
+  ],
+  "limitations": [
+    "Real exported .reg sample still pending.",
+    "Networks[0] template fields (live and asset) do not authenticate with any known key; reported in decryptionStatus."
+  ]
+}

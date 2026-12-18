@@ -1,97 +1,41 @@
 #!/usr/bin/env python3
-"""REG Tunnel VPN v1.9.28.1: catalog decoder, local or explicit HTTPS.
+"""REG Tunnel VPN v1.11.27.1 (versionCode 102): catalog decoder.
 
-Python 3.10+, solo biblioteca estándar: Argon2id (RFC 9106) y AES-256-GCM
-están implementados en Python puro en este archivo (verificados contra
-argon2-cffi y PyCryptodome). Un descifrado tarda ~15-20 s.
-Package io.isvsoft.pub.regtunnelvpn, versionCode 101, versionName v1.9.28.1.
+Package io.isvsoft.pub.regtunnelvpn, minSdk 32. Python 3.10+, standard
+library only for the outer envelope (Argon2id RFC 9106 + AES-256-GCM
+in pure Python; argon2-cffi/PyCryptodome fast path for field
+envelopes when available).
 
-Catalog source recovered from the Go core (libgojni.so, AndroidLibXrayLite):
-the app checks for updates with CU() and downloads the catalog with a POST,
-not a GET. The exact request, as the app builds it in CU()
-(github.com/2dust/AndroidLibXrayLite.CU, libgojni.so):
-
-    POST https://strongteam.co/api/regtunnel/
-    Content-Type: application/x-www-form-urlencoded
-    User-Agent: Go-http-client/1.1
-    Body (url.Values, one field): hash=xsandokBCUpdatex
-
-No auth, no cookies, no extra headers. The server answers HTTP 200,
-Content-Type text/plain, gzip-compressed; the body is a single line of
-Base64 (942201 bytes on 2026-11-13, deterministic across requests and
-User-Agents). The body is one Argon2id + AES-256-GCM envelope (the same
-envelope the app's Encrypt() produces):
-
-    Base64( salt[16] || nonce[12] || AES-256-GCM(key, nonce, AAD=salt) )
-    key = Argon2id(password, salt, time=3, memory=8192 KiB, threads=1, 32 B)
-
-Two 32-byte passwords live in libgojni.so .rodata (adjacent constants):
-  K1 "55wM74DfCDIEaQ7nZPvsGmbw8qq6UFAh" -- used by decrypt()/Encrypt(),
-     i.e. the live catalog path (CU calls decrypt on the HTTP response).
-  K2 "VENghqlinlpXUH5iVjNtL51WUqoeq/qB" -- used by DO()/do_(), i.e. the
-     bundled asset and the .reg file strings (Hometab.Companion.a).
-This decoder tries K1 first, then K2, and reports which key opened the
-envelope. The decrypted JSON is the Sandok/Ultra-family schema:
-Version (str), ReleaseNotes, Telegram, WhatsApp, Facebook, DefOVPNUser,
-DefOVPNPass, HysteriaUser, HysteriaOBFS, DefaultOVPNCert, isTimerOn,
-timetoadd, Servers[] and Networks[] (NOT the XXTEA-family
-Free_servers/Payloads schema of the other providers).
-
-Bundled asset assets/configfile.json opens with K2 (verified: GCM tag
-authenticates, JSON parses, Version "1.01", 1 Server, 1 Network).
-
-LIVE STATUS (2026-11-14): the endpoint above answers HTTP 200 with a
-905541-byte Base64 body (SHA-256 d13d3df0777b4bde653abe9b9c321b03fe9b7ffe13f4918381ebaf1f16928ff1,
-deterministic across requests on 2026-11-14), but that live body does NOT
-verify with K1 nor K2 (nor Argon2i, ChaCha20-Poly1305, XXTEA/Princie!,
-scrypt, alternative salt/nonce layouts, or an Argon2 parameter grid).
-The server appears to have rotated the live-catalog key/format after
-this APK version, or the live payload uses a key not present in
-v1.9.28.1 -- the same situation as RNV Tunnel VPN and AT NET VPN
-(same StrongTeam family, same keys K1/K2, same hash body; only the
-endpoint differs: /api/regtunnel/ instead of /api/atnetvpn/). This
-script therefore reports the live download honestly (size +
-"LIVE_DECRYPT_FAILED") instead of pretending it opened, and it still
-opens any K1/K2 envelope -- the bundled asset and any future live
-payload encrypted with the app keys. If the server returns a K1/K2
-payload again, this script opens it unchanged. A real .reg file
-exported by the app is still needed to confirm the file decoder end
-to end (see REG_Tunnel_VPN_archivos.py).
-Note: Cloudflare truncates the chunked body on about half the requests
-(http.client.IncompleteRead) and ignores Range on this POST endpoint, so
-fetch_catalog() retries the whole POST until a complete body arrives.
-
-The icon URL is separate and unrelated to the catalog:
-https://strongteam.co/nets/<icon name> (NetworkIconCache, Java).
-
-CORRECCIÓN 2026-12-17 (clave nueva + letra marcador; pendiente de
-despliegue, nada de esto está en producción todavía): el análisis
-original no retiró la letra ASCII aleatoria que Encrypt() inserta en
-el índice 3 del Base64 (longitud 1 mod 4), así que el cuerpo guardado
-catalog_sample.b64 sí abre con K1 (memory=8192 KiB) al retirarla:
-Version 1.41, 21 servidores,
-542 redes. La app actualizada (núcleo Go nuevo,
-verificado en el libgojni.so arm64 de AT NET VPN v1.11.27.1, misma
-familia) usa endpoint y cuerpo nuevos y claves nuevas:
+Update of the build integrated in CAT 129 without this APK: build 102
+confirms in its own libgojni.so arm64 the rotated endpoint, body and
+keys (pre-rotation pair absent from the binary, kept only as fallback
+for old catalogs/assets/files):
 
     POST https://strongteam.co/api/regtunnelnew/
-    Body: hash=xsandokUpdatex
-    key = Argon2id(password, salt, time=3, memory=1024 KiB, threads=1, 32 B)
+    Content-Type: application/x-www-form-urlencoded
+    User-Agent: Go-http-client/1.1
+    Body (one form field): hash=xsandokUpdatex
 
-Las claves nuevas (32 B, constantes de formato; sus valores viven
-solo en las constantes KEY_*_NEW de abajo) están en .rodata del
-libgojni.so nuevo: KEY_LIVE_NEW en 0x365647 (decrypt()/Encrypt(),
-catálogo en vivo) y KEY_FIELD_NEW en 0x365667 (DO()/EO(), asset,
-archivos y sobres de campo). El cuerpo en vivo guardado el
-2026-12-17 abre con KEY_LIVE_NEW al retirar el marcador: Version
-3.95, 22 servidores, 573
-redes. Los sobres de campo EO abren con KEY_FIELD_NEW:
-172/175 sobres únicos (175 ubicaciones); quedan 3 sin abrir en Networks[0] (Payload/SNI/V2rayConfig, plantilla UDP Hysteria compartida con AT NET; no verifican con ninguna clave conocida). Este decodificador prueba primero las claves
-nuevas (memory=1024) y después K1/K2 (memory=8192), así que abre
-catálogos viejos y nuevos. El endpoint/cuerpo nuevos se infieren del
-CU() del núcleo nuevo (AT NET: /api/atnetvpnnew/, hash=xsandokUpdatex)
-y del cuerpo guardado del lote; la versión de app de REG Tunnel VPN
-que los usa aún no está registrada.
+The response is Base64 with one marker letter inserted at index 3;
+removing it gives Base64(salt[16] || nonce[12] || AES-256-GCM(key,
+nonce, AAD=salt)), key = Argon2id(password, salt, time=3,
+memory=1024 KiB, threads=1, 32 B). KEY_LIVE_NEW (decrypt()/Encrypt(),
+.rodata 0x36564d) opens the live catalog; KEY_FIELD_NEW (DO()/EO(),
+.rodata 0x36566d) opens the bundled asset, .reg files and the inner
+field envelopes. Their values live only in the KEY_* constants below.
+
+Live verified 2026-12-18 (two identical downloads): Version 3.96,
+22 Servers, 573 Networks, generic recursive scan 172/175 field
+envelopes open; the 3 sealed are the Networks[0] template fields
+(Payload/SNI/V2rayConfig, shared with AT NET/RNV, authenticate with
+no known key) and are reported in decryptionStatus, never dropped.
+Bundled asset assets/configfile.json: Version 3.62, 24/566, opens
+with KEY_FIELD_NEW, same 3 template fields sealed. Plain lookalikes
+excluded with evidence from this build: hex-64 SlowDNSKey and
+38/76-char V2rayUUID tokens. decode() opens only the outer envelope
+(the supplied bridge then calls decode_fields); the CLI opens fields
+by default. Result JSON is data only. A real exported .reg sample is
+still pending (see REG_Tunnel_VPN_archivos.py).
 """
 from __future__ import annotations
 
@@ -130,11 +74,11 @@ ARGON_MEMORY_KIB_NEW = 1024  # new core (KEY_*_NEW)
 ARGON_THREADS = 1
 ARGON_KEY_LEN = 32
 # The two 32-byte format passwords in libgojni.so .rodata (0x365df4, 0x365e14).
-# They are app format constants, not account credentials.
+# Pre-rotation pair (absent from build 102, fallback only).
 KEY_LIVE = b"55wM74DfCDIEaQ7nZPvsGmbw8qq6UFAh"   # K1: decrypt()/Encrypt()
 KEY_BUNDLED = b"VENghqlinlpXUH5iVjNtL51WUqoeq/qB"  # K2: DO()/do_()
-KEY_LIVE_NEW = b"GGqgFos9MX+3MVXy3lW6KrOZaUxyvDew"  # new core decrypt()/Encrypt(), .rodata 0x365647
-KEY_FIELD_NEW = b"aNVGgULB6iZ9ZOD3CSslupjITOtE6738"  # new core DO()/EO(), .rodata 0x365667
+KEY_LIVE_NEW = b"GGqgFos9MX+3MVXy3lW6KrOZaUxyvDew"  # build 102 decrypt()/Encrypt(), .rodata 0x36564d
+KEY_FIELD_NEW = b"aNVGgULB6iZ9ZOD3CSslupjITOtE6738"  # build 102 DO()/EO(), .rodata 0x36566d
 LIST_FIELDS = ("Servers", "Networks")
 
 # Fast path for field decoding (argon2-cffi + PyCryptodome). The pure
@@ -619,72 +563,82 @@ def _decode_one_field(value: str) -> tuple[bool, str | None]:
         return False, None
 
 
+def _field_path(path):
+    return path
+
+
 def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dict, dict]:
-    """Decode every protected field envelope in a catalog document.
-    Requires argon2-cffi + PyCryptodome. In strict mode a single bad
-    tag aborts the whole document instead of returning partial
-    credentials. In lenient mode it decodes every envelope that
-    opens, leaves the ones that fail encoded as-is, and reports them
-    by location in the stats. Plain (non-envelope) values are
-    preserved untouched. Returns (decoded document, stats); stats
-    carry counts and locations only, never credential values."""
+    """Generic recursive field scan (no field-name whitelist).
+
+    Every envelope-shaped string anywhere in the document is tried
+    (known plain lookalikes excluded by _is_field_envelope); every key
+    is kept, opened values replace the envelope in place, and a shaped
+    value that does not authenticate stays exactly as received and is
+    reported by location in the stats and in decryptionStatus (never
+    dropped or trimmed). Stats carry counts/locations only, never
+    values: locations/unique/decoded/failed/failed_fields, where
+    decoded/failed count locations. In strict mode any sealed field
+    raises before anything is applied. Requires argon2-cffi +
+    PyCryptodome (the pure-Python path is only for the outer
+    envelope)."""
     if not _FAST_CRYPTO:
         raise DecodeError(
             "FAST_CRYPTO_REQUIRED",
             "Decodificar los campos protegidos requiere argon2-cffi y "
             "PyCryptodome. Instálalos y repite con --fields.",
         )
-    order: list[str] = []
-    seen: set[str] = set()
-    locations: dict[str, list[str]] = {}
+    locations = []
 
-    def collect(value, where, field):
-        if _is_field_envelope(value, field):
-            locations.setdefault(value, []).append(where)
-            if value not in seen:
-                seen.add(value)
-                order.append(value)
+    def collect(node, path, key=""):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                collect(v, f"{path}.{k}" if path else str(k), k)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                collect(v, f"{path}[{i}]", key)
+        elif _is_field_envelope(node, key):
+            locations.append((node, _field_path(path)))
 
-    for name in TOP_FIELDS:
-        collect(doc.get(name), f"top.{name}", name)
-    for index, record in enumerate(doc.get("Servers", [])):
-        for name in SERVER_FIELDS:
-            collect(record.get(name), f"server[{index}].{name}", name)
-    for index, record in enumerate(doc.get("Networks", [])):
-        for name in NETWORK_FIELDS:
-            collect(record.get(name), f"network[{index}].{name}", name)
+    collect(doc, "")
+    order = list(dict.fromkeys(value for value, _ in locations))
     if not order:
-        return doc, {"unique": 0, "decoded": 0, "failed": 0, "failed_fields": []}
-    if workers and workers > 1:
+        return doc, {"locations": 0, "unique": 0, "decoded": 0,
+                     "failed": 0, "failed_fields": []}
+    if workers and workers > 1 and len(order) > 8:
         from multiprocessing import Pool
         with Pool(processes=workers) as pool:
             results = pool.map(_decode_one_field, order)
     else:
         results = [_decode_one_field(value) for value in order]
-    failed = [value for value, (ok, _plain) in zip(order, results) if not ok]
-    failed_fields = sorted({loc for value in failed for loc in locations.get(value, [])})
-    if failed and strict:
+    plain = {value: text for value, (ok, text) in zip(order, results) if ok}
+    failed_fields = [path for value, path in locations if value not in plain]
+    if failed_fields and strict:
         raise DecodeError(
             "FIELD_DECRYPT_FAILED",
-            f"{len(failed)} de {len(order)} campos protegidos no verifican "
-            "el tag GCM. El documento no se devuelve parcial.",
+            f"{len(failed_fields)} campos protegidos no verifican el tag "
+            "GCM. El documento no se devuelve parcial.",
         )
-    plain = {value: text for value, (ok, text) in zip(order, results) if ok}
 
-    def apply(record, names):
-        out = record.copy()
-        for name in names:
-            value = record.get(name)
-            if isinstance(value, str) and value in plain:
-                out[name] = plain[value]
-        return out
+    def apply(node):
+        if isinstance(node, dict):
+            return {k: plain.get(v, apply(v)) if isinstance(v, str) else apply(v)
+                    for k, v in node.items()}
+        if isinstance(node, list):
+            return [plain.get(v, v) if isinstance(v, str) else apply(v)
+                    for v in node]
+        return node
 
-    result = apply(doc, TOP_FIELDS)
-    result["Servers"] = [apply(record, SERVER_FIELDS) for record in doc.get("Servers", [])]
-    result["Networks"] = [apply(record, NETWORK_FIELDS) for record in doc.get("Networks", [])]
-    return result, {"unique": len(order), "decoded": len(plain), "failed": len(failed),
+    result = apply(doc)
+    if failed_fields:
+        result["decryptionStatus"] = {"complete": False,
+                                      "unresolvedFields": len(failed_fields),
+                                      "locations": failed_fields}
+    return result, {"locations": len(locations), "unique": len(order),
+                    "decoded": len(locations) - len(failed_fields),
+                    "failed": len(failed_fields),
+                    "failed_unique": len(order) - len(plain),
+                    "decoded_unique": len(plain),
                     "failed_fields": failed_fields}
-
 
 def decode_fields_sample(doc: dict, servers: int = 3, networks: int = 3) -> dict:
     """Decode the protected fields of a small sample (top fields + the
@@ -828,7 +782,7 @@ def _proxy_for(host: str):
 
 
 def fetch_catalog(url: str = CATALOG_URL, retries: int = 8) -> bytes:
-    """POST exactly as the app does (CU): form hash=xsandokBCUpdatex,
+    """POST exactly as the app does (CU): form hash=xsandokUpdatex,
     Content-Type form-urlencoded, Go User-Agent, no auth. The response is
     deterministic. Implemented with http.client (not urllib): in this
     environment urllib's opener truncates the chunked body on most

@@ -2,8 +2,8 @@
   "id": "reg-tunnel",
   "name": "REG Tunnel VPN",
   "package": "io.isvsoft.pub.regtunnelvpn",
-  "versionName": "v1.9.28.1",
-  "versionCode": 101,
+  "versionName": "v1.11.27.1",
+  "versionCode": 102,
   "engine": "python",
   "entrypoint": "REG_Tunnel_VPN.py",
   "fileDecoder": "REG_Tunnel_VPN_archivos.py",
@@ -14,14 +14,26 @@
   "dependencies": [],
   "credentials": [],
   "catalog": {
-    "status": "VERIFIED_PENDING_DEPLOY",
+    "status": "VERIFIED_LIVE",
     "method": "POST",
     "url": "https://strongteam.co/api/regtunnelnew/",
-    "version": "3.95",
+    "version": "3.96",
     "servers": 22,
     "networks": 573,
-    "payloads": null,
-    "note": "Corrección 2026-12-17: el cuerpo guardado abre con K1 al retirar la letra marcador del índice 3 (Version 1.41, 21/542). Catálogo nuevo /api/regtunnelnew/ hash=xsandokUpdatex abre con clave nueva (memory=1024 KiB): Version 3.95, 22 servidores, 573 redes; campos EO 172/175 sobres únicos, 3 sin abrir en Networks[0]. Pendiente de despliegue."
+    "liveVersion": "3.96",
+    "liveServers": 22,
+    "liveNetworks": 573,
+    "embeddedVersion": "3.62",
+    "embeddedServers": 24,
+    "embeddedNetworks": 566,
+    "note": "Build v1.11.27.1/code 102 checked 2026-12-18: endpoint, form body hash=xsandokUpdatex and both rotated keys confirmed in libgojni.so arm64 (pre-rotation pair absent, kept as fallback). Live Version 3.96, 22 servers, 573 networks, generic recursive scan 172/175 field envelopes open, 3 Networks[0] template fields sealed reported in decryptionStatus. Bundled asset Version 3.62, 24/566, opens with field key, same 3 template fields. Plain lookalikes excluded: hex-64 SlowDNSKey, 38/76-char V2rayUUID tokens."
+  },
+  "files": {
+    "extensions": [
+      "reg"
+    ],
+    "realFileSampleVerified": false,
+    "note": "Synthetic .reg round-trip verified; real exported sample pending."
   },
   "realSampleVerified": false,
   "deployment": "pending"

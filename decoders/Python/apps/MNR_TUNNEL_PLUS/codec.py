@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""MNR TUNNEL PLUS 3.6: catalogs, .stp/clipboard and Firebase references.
+"""MNR TUNNEL PLUS 3.7 (com.hamo.vpn, versionCode 37): catalogs,
+.stp/clipboard and Firebase references.
 
 Standalone Python + PyCryptodome. No APK, user password or device ID needed.
 """
@@ -35,6 +36,13 @@ SERVER_FIELDS = frozenset(('ServerIP', 'ServerUser', 'ServerPass', 'v2rayurl', '
 # como el script verificado, para que un campo nuevo no quede cifrado.
 NETWORK_FIELDS = frozenset(('Payload', 'SNI', 'dnsKey', 'ProxyIP',
                            'PREFIX', 'DNS_RESOLVER_MANUAL'))
+
+# Download APIs / ad IDs: never in the result JSON (owner rule).
+# The 3.7 catalog (asset 13.9 and live 19.2) carries none of these;
+# they are dropped at the top level if a future catalog adds them.
+_DROP_KEYS = ('DefUpdateURL', 'updater', 'cardLink', 'Banner_ID',
+              'AppOpenAd', 'Interstitial_ID', 'RewardAd_ID',
+              'RewardInter_ID')
 
 
 class DecodeError(ValueError):
@@ -112,6 +120,70 @@ def _is_field_carrier(value) -> bool:
             all(c in FIELD_ALPHABET for c in value))
 
 
+def decode_fields(doc: dict, strict: bool = False):
+    """Generic recursive field scan with counts (no values in stats).
+
+    Opens every U+2000..U+200F carrier string anywhere in the document
+    (not only the known Servers/Networks slots), keeps every key, and
+    reports a carrier that stays sealed by location instead of dropping
+    it or failing the whole catalog. The result JSON is data only, plus
+    decryptionStatus when something stayed sealed.
+    """
+    locations = []
+
+    def walk(node, path):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                walk(value, path + '.' + key)
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                walk(value, '%s[%d]' % (path, index))
+        elif isinstance(node, str) and node and all(
+                c in FIELD_ALPHABET for c in node):
+            locations.append(path)
+
+    # Resolve each carrier in place; identical carriers decode once.
+    cache = {}
+    failed = []
+
+    def resolve(node, path):
+        if isinstance(node, dict):
+            for key in list(node):
+                node[key] = resolve(node[key], path + '.' + key)
+            return node
+        if isinstance(node, list):
+            for index in range(len(node)):
+                node[index] = resolve(node[index], '%s[%d]' % (path, index))
+            return node
+        if isinstance(node, str) and node and all(
+                c in FIELD_ALPHABET for c in node):
+            if node not in cache:
+                try:
+                    cache[node] = decrypt_layer(
+                        node, FIELD_SECRET, FIELD_ALPHABET)
+                except ValueError:
+                    cache[node] = None
+            if cache[node] is None:
+                failed.append(path)
+                return node
+            return cache[node]
+        return node
+
+    walk(doc, '$')
+    resolve(doc, '$')
+    stats = {'locations': len(locations), 'unique': len(cache),
+             'decoded': len(locations) - len(failed),
+             'failed': len(failed), 'failed_fields': failed}
+    if failed:
+        doc['decryptionStatus'] = {'complete': False,
+                                   'unresolvedFields': len(failed),
+                                   'locations': failed[:50]}
+    if strict and failed:
+        raise DecodeError('Campos internos sin abrir: '
+                          + ', '.join(failed[:10]))
+    return doc, stats
+
+
 def decode_catalog(data: bytes) -> dict:
     try:
         obj = _outer(data, 'devpro')
@@ -121,20 +193,24 @@ def decode_catalog(data: bytes) -> dict:
             rows = obj.get(name)
             if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
                 raise DecodeError('Lista de catálogo inválida.')
+            known = SERVER_FIELDS if name == 'Servers' else NETWORK_FIELDS
             for row in rows:
                 if not isinstance(row.get('Name'), str):
                     raise DecodeError('Perfil sin nombre.')
-                # Como el script verificado: se descifra cualquier valor
-                # con portador U+2000, no solo los campos conocidos.
-                known = SERVER_FIELDS if name == 'Servers' else NETWORK_FIELDS
-                for field, value in list(row.items()):
+                for field, value in row.items():
                     if field in known and not isinstance(value, str):
                         raise DecodeError('Campo de catálogo inválido.')
-                    if _is_field_carrier(value):
-                        row[field] = decrypt_layer(value, FIELD_SECRET, FIELD_ALPHABET)
+        # Escaneo genérico recursivo: cualquier portador U+2000 en
+        # cualquier parte del documento, no solo los campos conocidos.
+        # Un portador que no abre queda codificado y se reporta en
+        # decryptionStatus (parcial honesto), nunca se inventa ni se
+        # descarta en silencio.
+        obj, _stats = decode_fields(obj)
+        for key in _DROP_KEYS:
+            obj.pop(key, None)
         return _validate(obj)
     except (ValueError, UnicodeError, RecursionError, TypeError, OverflowError) as exc:
-        raise DecodeError('Catálogo inválido o incompatible con MNR TUNNEL PLUS 3.6.') from exc
+        raise DecodeError('Catálogo inválido o incompatible con MNR TUNNEL PLUS 3.7.') from exc
 
 
 def decode_profile(data: bytes) -> dict:
@@ -150,7 +226,7 @@ def decode_profile(data: bytes) -> dict:
             raise DecodeError('El documento no contiene un perfil MNR.')
         return obj
     except (ValueError, UnicodeError, RecursionError, TypeError, OverflowError) as exc:
-        raise DecodeError('Perfil inválido o incompatible con MNR TUNNEL PLUS 3.1.') from exc
+        raise DecodeError('Perfil inválido o incompatible con MNR TUNNEL PLUS 3.7.') from exc
 
 
 def is_profile_text(value: str) -> bool:

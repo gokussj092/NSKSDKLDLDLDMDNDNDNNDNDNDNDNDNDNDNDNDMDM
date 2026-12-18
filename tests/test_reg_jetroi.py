@@ -129,7 +129,7 @@ class RegJetRoiTests(unittest.TestCase):
                 self.assertEqual(result["decryptionStatus"]["complete"], False)
                 self.assertEqual(
                     result["decryptionStatus"]["locations"],
-                    ["network[0].Payload"])
+                    ["Networks[0].Payload"])
 
     def test_file_modules_open_new_field_key_envelope(self):
         for pid, module in FILE_MODULES.items():

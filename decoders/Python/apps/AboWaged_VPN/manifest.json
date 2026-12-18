@@ -6,25 +6,39 @@
   "versionCode": 1,
   "engine": "python",
   "entrypoint": "file_decoder.py",
-  "extensions": ["awg"],
-  "dependencies": ["pycryptodome==3.23.0"],
+  "extensions": [
+    "awg"
+  ],
+  "dependencies": [
+    "pycryptodome==3.23.0"
+  ],
   "credentials": [],
   "customPassword": {
     "cryptographicallyRequired": false,
     "kind": "post_decryption_application_lock",
-    "preservedFields": ["isPassON", "MyPass"]
+    "preservedFields": [
+      "isPassON",
+      "MyPass"
+    ]
   },
   "catalog": {
     "entrypoint": "server_catalog_decoder.py",
     "status": "validated",
     "providerId": "abowaged-vpn",
-    "sources": ["servers", "udp"],
+    "sources": [
+      "servers",
+      "udp"
+    ],
     "bundleKind": "spdecode-abowaged-vpn-catalogs-v1",
     "realCatalogsVerified": true,
-    "observedMainVersion": "4.6.3",
+    "observedMainVersion": "4.8.7",
     "observedServers": 12,
-    "observedTweaks": 257,
-    "observedUdpServers": 2
+    "observedTweaks": 254,
+    "observedUdpServers": 2,
+    "observedDataFieldsOpen": 736,
+    "observedDataFieldsSealed": 0,
+    "revalidated": "2026-12-18",
+    "repetitionOfIntegratedBuild": true
   },
   "icon": {
     "path": "AboWaged_VPN.png",

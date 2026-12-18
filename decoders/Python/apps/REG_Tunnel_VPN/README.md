@@ -1,110 +1,72 @@
-# REG Tunnel VPN v1.9.28.1 — decodificador de catálogo y archivos `.reg`
+# REG Tunnel VPN v1.11.27.1 — catálogo vivo y archivos `.reg`
 
-Package `io.isvsoft.pub.regtunnelvpn`, versionCode 101, versionName v1.9.28.1,
-minSdk 32. App: REG Tunnel VPN. Analizada en su versión pública de Google Play
-(APKPure, XAPK arm64-v8a, 54.479.819 B, SHA-256
-`b65403b1ff1a64e178de305261be97c638babe380609633f49581cf5ca57e629`, coincide
-exacto con el publicado por APKPure).
+Package `io.isvsoft.pub.regtunnelvpn`, versionCode **102**,
+versionName `v1.11.27.1`, minSdk 32. Actualización del build
+integrado (v1.9.28.1 / 101): la tarjeta `reg-tunnel` se encendió en
+CAT 129 con la clave rotada verificada en vivo sin este APK; este
+build confirma en su propio binario lo que CAT 129 infirió de la
+familia StrongTeam. No es repetición ni app nueva; sin cambio de
+conteos (183 apps / 329 formatos / 107 supplied en CAT 143).
 
-## Resultado en vivo: catálogo indescifrable (fallo honesto, como RNV/AT NET)
+## Método (verificado en este APK)
 
-REG Tunnel es de la misma familia StrongTeam que RNV Tunnel VPN (tanda 3) y
-AT NET VPN (tanda 5): mismo núcleo Go (`libgojni.so`, `AndroidLibXrayLite`),
-mismas claves K1/K2, mismo cuerpo `hash=xsandokBCUpdatex`. La única diferencia
-es el endpoint: **`/api/regtunnel/`** en vez de `/api/atnetvpn/`.
-
-- Catálogo: `POST https://strongteam.co/api/regtunnel/`,
+- Catálogo: `POST https://strongteam.co/api/regtunnelnew/`,
   `Content-Type: application/x-www-form-urlencoded`,
-  `User-Agent: Go-http-client/1.1`, cuerpo `hash=xsandokBCUpdatex`.
-- Respuesta en vivo (2026-11-14, dos descargas): HTTP 200, cuerpo Base64 de
-  **905.541 B** (SHA-256
-  `d13d3df0777b4bde653abe9b9c321b03fe9b7ffe13f4918381ebaf1f16928ff1`,
-  determinístico entre peticiones), pero **NO verifica con K1 ni K2**
-  (tampoco Argon2i, ChaCha20-Poly1305, XXTEA/Princie!, scrypt, otros layouts
-  ni rejilla de parámetros Argon2). El servidor parece haber rotado la clave
-  del catálogo en vivo tras v1.9.28.1, igual que RNV y AT NET.
-- El script lo reporta como `LIVE_DECRYPT_FAILED` (sale con código 1) en
-  vez de inventar servidores. Si el servidor vuelve a servir un sobre K1/K2,
-  el script lo abre sin cambios.
+  `User-Agent: Go-http-client/1.1`, cuerpo `hash=xsandokUpdatex`
+  (endpoint y body presentes en `libgojni.so` arm64 de este build).
+- Sobre: Base64 con una letra marcador en el índice 3; al retirarla,
+  `salt[16] || nonce[12] || AES-256-GCM(key, nonce, AAD=salt)`,
+  clave = Argon2id(password, salt, time=3, memory=1024 KiB,
+  threads=1, 32 B).
+- Claves de formato rotadas en `.rodata`: viva en 0x36564d
+  (`decrypt()`/`Encrypt()`), de campos/archivos en 0x36566d
+  (`DO()`/`EO()`); sus valores viven solo en las constantes `KEY_*`
+  de los scripts. La pareja pre-rotación ya no está en el binario y
+  queda solo como fallback (memory=8192 KiB) para catálogos, assets
+  y archivos viejos.
+- Campos internos: sobres EO con la clave de campos. Escaneo
+  **genérico recursivo** (sin whitelist de nombres): todo valor con
+  forma de sobre se intenta abrir, ninguna clave se descarta, y lo
+  sellado queda tal cual y se reporta en `decryptionStatus`.
+  Parecidos planos excluidos con evidencia de este build:
+  `SlowDNSKey` hex de 64 caracteres y tokens `V2rayUUID` de 38/76.
+  El JSON de resultado lleva solo datos.
 
-## Método (verificado en ESTE APK, nada reutilizado sin verificar)
+## Evidencia (2026-12-18)
 
-Sobre: `Base64( salt[16] || nonce[12] || AES-256-GCM(key, nonce, AAD=salt) )`,
-clave = Argon2id(password, salt, time=3, memory=8192 KiB, threads=1, 32 B).
-Esquema Sandok/Ultra (`Servers[]`/`Networks[]`).
+- Vivo: HTTP 200, 588,909 B, SHA-256
+  `fd253a1743b65c735f446e5df57a5201df0e01522aa2775f47b030ac58635885`
+  (dos descargas idénticas), Version **3.96** (antes 3.95),
+  **22 servidores / 573 redes**, **172/175 campos abiertos**; los
+  únicos 3 sellados son la plantilla `Networks[0]`
+  (Payload/SNI/V2rayConfig, compartida con AT NET/RNV; no autentican
+  con ninguna clave conocida) y se reportan en `decryptionStatus`.
+  Parcial honesto por esa plantilla, igual que en CAT 129.
+- Asset build 102 `assets/configfile.json`: 566,352 B, SHA-256
+  `7175cecf8fa92bf8b89708f1d87c897c4d0f752b3b60e466eae01226c9c1d8c9`,
+  Version **3.62**, **24/566**, abre con la clave de campos, mismos
+  3 plantilla sellados reportados. Sustituye al asset viejo
+  (Version 1.01) que seguía en el repo.
+- Icono: mismo arte que el integrado (512px, otro recorte); se
+  conserva el integrado.
 
-Claves (constantes de formato, no credenciales), en `libgojni.so` `.rodata`,
-en los mismos offsets que RNV/ATNET:
+## Rutas
 
-- K1 `55wM74DfCDIEaQ7nZPvsGmbw8qq6UFAh` (offset 0x365df4) — `decrypt()`/
-  `Encrypt()`, catálogo en vivo.
-- K2 `VENghqlinlpXUH5iVjNtL51WUqoeq/qB` (offset 0x365e14) — `DO()`/`do_()`,
-  asset y archivos `.reg`.
-
-El asset incluido `assets/configfile.json` es **byte por byte idéntico al de
-RNV** (SHA-256 `b7e47d6e…`) y abre con K2: Version 1.01, 1 Server, 1 Network
-(tag GCM auténtico). Las claves de Marvs SSH/T20-VPN NO están en esta
-librería.
-
-Petición exacta replicada en el script (http.client + túnel CONNECT, como
-RNV): urllib trunca el cuerpo fragmentado; Cloudflare ignora `Range` en
-este POST, así que el script reintenta el POST completo hasta 8 veces.
-
-## Archivos `.reg`
-
-El manifest declara la importación `.reg` (`application/x-reg`,
-`application/octet-stream`, `.*\.reg`) en `ConfigFileParser` (acción VIEW).
-Al importar, la app lee el archivo como texto: si `Libv2ray.parseConfig(str)`
-lo acepta, sigue la ruta V2Ray; si no, pasa por `Hometab.Companion.a(str)` →
-`Libv2ray.do_(str)` (si falla, devuelve el texto tal cual) y lo interpreta
-como JSON (verificado en el DEX descompilado de ESTE APK:
-`ConfigFileParser.java:101`, `Hometab.java:154`). La exportación usa
-`Libv2ray.encrypt(Gson(NetworkList))` (`NetworkAdapter.java:245`).
-
-`REG_Tunnel_VPN_archivos.py` abre `.reg` con K2 (y K1 como respaldo), mismo
-sobre que el catálogo. Los archivos `.sks` están EXCLUIDOS por indicación de
-Pedro (esta app tampoco los usa).
-
-## Textos
-
-Sin esquema URI propio: solo `v2rayng://` genérico (`install-config`,
-`install-sub`) en `UrlSchemeActivity`, más `text/plain` por SEND. Los enlaces
-estándar vmess/vless/ss/trojan ya los cubre SP-DECODE.
+- **Archivo**: `.reg` (`application/x-reg` en el manifiesto), mismo
+  sobre que el asset; sintético verificado con campos internos
+  abiertos; **falta muestra real exportada**.
+- **Texto**: sin esquema propio (núcleo v2rayng genérico);
+  `textPrefixes: []` se mantiene.
+- **Nube/catálogo vivo**: tarjeta existente `reg-tunnel` CONNECTED,
+  sin cambio de endpoint ni de broker.
 
 ## Archivos
 
 | Archivo | Descripción |
 |---|---|
-| `REG_Tunnel_VPN.py` | Decodificador de catálogo (stdlib puro; `--url`/`--file`/`--stdin`/`--self-test`/`-o`). SHA-256 `8d883bd4…` |
-| `REG_Tunnel_VPN_archivos.py` | Decodificador `.reg` (stdlib puro; K2 + K1). SHA-256 `24b4e2bb…` |
-| `REG_Tunnel_VPN.png` | Icono 512×512 RGBA (del XAPK). SHA-256 `8ee9e316…` |
-| `configfile.json` | Asset incluido (abre con K2; `--self-test`). SHA-256 `b7e47d6e…` |
-| `catalog_sample.b64` | Cuerpo vivo que NO abre (905.541 B, SHA-256 `d13d3df0…`) |
+| `REG_Tunnel_VPN.py` | Catálogo (stdlib puro; `--url`/`--file`/`--stdin`/`--self-test`) |
+| `REG_Tunnel_VPN_archivos.py` | Archivos `.reg` (mismo sobre; campos internos abiertos) |
+| `configfile.json` | Asset build 102 (Version 3.62, 24/566) |
+| `catalog_sample.b64` | Cuerpo vivo viejo guardado (sin cambios) |
+| `manifest.json` | Registro build 102 |
 | `README.md` | Este archivo |
-
-## Verificación
-
-- `py_compile` OK en ambos scripts.
-- `REG_Tunnel_VPN.py --self-test`: OK (K2, v1.01, 1 servidor, 1 red).
-- `REG_Tunnel_VPN_archivos.py --self-test`: OK (K2, v1.01, 1 servidor, 1 red).
-- Round-trip cifrar/descifrar exacto con K1 y con K2 (perfil sintético).
-- `REG_Tunnel_VPN.py --url` en vivo (2 veces): descarga completa (905.541 B)
-  + `LIVE_DECRYPT_FAILED` honesto.
-- `REG_Tunnel_VPN.py catalog_sample.b64`: mismo fallo consistente.
-- Sin cobertura previa en el repo SP-DECODE (clon sparse
-  `feat/nuevas-integraciones`, 86 apps; sin carpeta de REG Tunnel ni
-  menciones a `regtunnel`).
-
-## Pendiente
-
-Un archivo `.reg` real exportado por la app en un teléfono cerraría la
-verificación extremo a extremo del decodificador de archivos (el sobre K2
-ya está verificado contra el asset incluido y por round-trip). Si el
-servidor vuelve a servir un sobre K1/K2, el catálogo vivo se abrirá con
-estos mismos scripts sin cambios.
-
-## Corrección 2026-12-17 — letra marcador + clave nueva
-
-Corrección 2026-12-17: el cuerpo guardado abre con K1 al retirar la letra marcador del índice 3 (Version 1.41, 21/542). Catálogo nuevo /api/regtunnelnew/ hash=xsandokUpdatex abre con clave nueva (memory=1024 KiB): Version 3.95, 22 servidores, 573 redes; campos EO 172/175 sobres únicos, 3 sin abrir en Networks[0]. Pendiente de despliegue.
-
-Las claves nuevas son constantes de formato del núcleo Go nuevo (verificadas en el `libgojni.so` arm64 de AT NET VPN v1.11.27.1, misma familia): viva en `.rodata` 0x365647 y de campos/archivos en 0x365667, Argon2id time=3, memory=1024 KiB, threads=1. `Encrypt()` inserta una letra ASCII aleatoria en el índice 3 del Base64. El decodificador prueba primero las claves nuevas y después K1/K2 (memory=8192 KiB), y `decode_fields()` abre los sobres EO de campo. Sin despliegue todavía; no se afirma nada en producción.

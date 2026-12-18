@@ -1,129 +1,109 @@
-# ANALYSIS — ASL TUNNEL 3.0 (`com.asltunnel.vpn`, vc 3)
+# ANALYSIS — ASL TUNNEL VPN 3.0 (`com.asltunnel.vpn`, versionCode 3)
 
-- Observed: 2026-11-27. APKS `ASL_TUNNEL_VPN_3.0_3_m241.apks`
-  (49,672,320 B), SHA-256
-  `825bb4b5d363ab6419cffb2ec1cec65619b9c9b89ea874785c1638ccef64ee55`.
-- Status: catalog VERIFIED_REAL; `.asl` file VERIFIED_SYNTHETIC;
-  standard texts VERIFIED_REAL (generic handling); `asl://` PENDING.
-- Platform: v2rayNG fork (NoobDev) + Sandok/Ultra layers. Native
-  libraries live in `split_config.arm64_v8a.apk` (incl. `libwg-pro.so`,
-  where the native NoobCrypt lives).
+Revalidation: 2026-12-18, against remote CAT 143 (head `17d3792d`,
+183 apps / 329 formats / 107 supplied). Status: catalog
+VERIFIED_REAL (live), file VERIFIED_SYNTHETIC, text generic,
+`asl://` cloud PENDING (not registered).
 
-## Objective
+## Identity / repetition
 
-Decode the live catalog and the `.asl` file format ASL TUNNEL
-imports, so SP-DECODE Cloud can serve the catalog and decode `.asl`
-files. Text links are the standard v2rayNG set and need no new code.
+- Received `ASL_TUNNEL_VPN_3.0_17_47oh.apks`, 49,672,320 B,
+  SHA-256 `8da124a383aa7dd136b9b5b82d9fe58e3c8c4241c40e36196386c181a48d3360`
+  (base + splits arm64/es/xhdpi). Binary manifest: package
+  `com.asltunnel.vpn`, versionName 3.0, **versionCode 3**,
+  minSdk 23, targetSdk 36. Base APK SHA-256
+  `cac0fc031610ec876d48fc367f8098a489ae6607f80dab06f07bb3b40e1709fe`.
+- **REPETITION, not a new app and not an update**: same build as the
+  2026-11-27 integration (same versionCode, same .apks size
+  49,672,320 B recorded in the previous expediente). Card
+  `asl-tunnel`, `.asl` format and icon route already exist in
+  CAT 143; counts do not change. Do not repeat until a really newer
+  build.
 
-## What was observed
+## Defects found on revalidation (fixed in this staging)
 
-- Catalog fetch: plain HTTP GET, no headers, no auth (class `LSu`,
-  runnable `LN.run`). Response HTTP 200, 462,840 bytes, fetched twice
-  with identical content. SHA-256 of the live response:
-  `c89f2e39cb777047b78e76e76799557b836f15db185f5907a4017698bdd068e7`.
-- Live catalog: Version 20.10, 35 servers (all NoobLevel 0 = free),
-  292 tweaks (124 with Payload). Protocols: OVPN 8, SSH 8, DNS 5,
-  Hysteria/UDP 4, V2Ray/ULTRA 10.
-- Bundled catalog: APK resource `res/raw/noobdev.js`, Version 1.0.1,
-  1 server PREMIUM + 1 tweak, `unlimited: true`.
-- Related endpoint (NOT the catalog): the app checks updates at a
-  separate API host (see `asltunnel.py` notes in the work dir); it is
-  not part of this integration.
+1. **Native key wrong form.** The old decoder used the 32 ASCII
+   characters `0123456789abcdef1032547698badcfe` as the NoobCrypt
+   key. The bytes at `libwg-pro.so` .rodata `0x185223` in this APK
+   are the hex-decoded 32 bytes
+   `0123456789abcdef1032547698badcfe554433221100aabbccddeeff99887766`
+   (verified by direct byte search; the ASCII form does not occur).
+   The old synthetic round-trip sealed and opened with the same
+   wrong key, masking it: a real exported `.asl` would not open.
+2. **Catalog whitelist + download APIs in result.** The old decoder
+   decrypted only whitelisted fields and left
+   `DefUpdateURL`/`updater`/`cardLink` and the five ad-unit IDs in
+   the JSON. Now: generic recursive scan, data-only result, sealed
+   fields reported in `decryptionStatus`.
+3. **Icon was a JEZ PROXY leftover.** The repo `asl-tunnel.png` came
+   from the launcher mipmap (`ic_launcher.png` = JEZ PROXY artwork).
+   The ASL artwork is `res/drawable/icon.png` (512×512), now used
+   byte-identical.
 
-## Method (observation -> hypothesis -> verification)
+## Catalog (live)
 
-### Envelope
+- Plain GET, no app headers, no auth:
+  `https://raw.githubusercontent.com/th3fre/Testing/refs/heads/main/Alt`.
+  Fetched twice 2026-12-18: HTTP 200, 464,408 B, identical SHA-256
+  `8c4ed65aef6f75191d650f78b7a4dbe4e49d88dc972d7129a4b5be281dea449f`.
+- Outer: Base64 → XXTEA-custom (delta `0x9A7393B4`, key = first
+  16 bytes of UTF-8(33 × U+3164), LE words, trailing length word)
+  → JSON.
+- Fields: E = AES-256-CFB128 (top level + Servers incl. nested
+  V2ray/SlowDNS/UDP; key SHA-256 of 83-char space/apostrophe/dot
+  literal, fixed IV `4e6a2c81…f2479`); F = AES-256-CBC/PKCS7
+  (Tweaks; key hex(MD5 of 63-char space/dot literal) ASCII, fixed
+  IV `3c7f1a9d…f1362`). Generic recursive scan tries F (padding
+  authenticates) then E (UTF-8 printable; Unicode Cf allowed — the
+  live `Message` contains U+200B and is real text).
+- Live: Version **20.14**, **35 servers** (all NoobLevel 0;
+  protocols 0×11, 4×10, 1×6, 3×4, 2×4), **293 tweaks** (125 with
+  Payload), **3,929/3,929 field envelopes open, 0 sealed** (707
+  unique envelopes; 293 plain `NOOB_DEV` Flag strings remain).
+- Seed `res/raw/noobdev.js`: Version 1.0.1, 1 server / 1 tweak,
+  27/27 envelopes open, 0 sealed.
+- Result JSON drops `DefUpdateURL`, `updater`, `cardLink`,
+  `Banner_ID`, `AppOpenAd`, `Interstitial_ID`, `RewardAd_ID`,
+  `RewardInter_ID`; every other key preserved.
 
-- Observation: the response body is one line of Base64. Hypothesis:
-  Base64 -> XXTEA (custom delta, fixed 16-byte key recovered from the
-  app code) -> JSON, with the plaintext length in the last word.
-  Verification: `decrypt_alt` in `asltunnel.py` yields 347,124 bytes
-  of JSON. Key values live only in the decoder script, never in this
-  dossier.
+## File (`.asl`)
 
-### Field layers
+- Export (`ExportActivity.n`): inner profile fields sealed with
+  `Xp1.m(0, …)` = NoobCrypt mode 0 AES-256-GCM
+  (`Base64(nonce[12] || ct || tag[16])`, native key); embedded
+  Server JSON Name/Flag/Info sealed with catalog cipher E
+  (`ExportActivity.j`, `Lln.M`); final outer seal `Xp1.m(1, …)` =
+  mode 1 `Base64(IV[16] || AES-256-CBC("ASL TUNNEL VPN" || JSON))`,
+  random IV. `Xp1.m/k` are reflection wrappers over the native
+  `Nbencrypt`/`Nbdecrypt`.
+- Generic file scan: GCM (tag) → F/CBC (padding) → E/CFB
+  (printable), every Base64-shaped string, sealed reported in
+  `decryptionStatus`. Custom-server shape (CFB fields) opens by the
+  same scan, no key whitelist.
+- `isPassON`/`MyPass` is an app gate, not encryption: supplied
+  password is verified against `MyPass`
+  (`PASSWORD_REQUIRED`/`AUTH_FAILED`; engine stdin credentials,
+  exit 3; format declares `credentialFields: ["password"]`).
+- VERIFIED_SYNTHETIC only: deterministic round-trips sealed with
+  the real method and correct key. **Real exported `.asl` missing.**
+  Old expediente fixtures were sealed with the wrong ASCII key and
+  were regenerated.
 
-- Observation: server/top-level string fields and tweak fields are
-  opaque Base64. Hypothesis: servers use AES/CFB (fixed key/IV
-  recovered from the app code); tweaks use AES/CBC (fixed key/IV
-  recovered from the app code); nested `V2ray`/`SlowDNS`/`UDP`
-  sub-objects use the same AES/CFB as servers. Verification: all
-  fields decrypt to readable text — 38 nested values, 0 failures.
-  Tweak `Flag` is PLAINTEXT (`NOOB_DEV`) and is never decrypted.
-- No encrypted or encoded value remains in the delivered JSON.
+## Text / cloud
 
-### `.asl` format (reversed from the native library)
+- `vmess://`, `vless://`, `trojan://`, `ss://`: standard v2rayNG
+  imports, handled generically. No own offline text scheme.
+- `asl://<20 chars>`: cloud-export link; `ExportActivity.l`
+  generates the 20-char id. Resolution endpoint never identified,
+  no real link sample: **not registered, not connected**. Pending a
+  real `asl://` link.
+- `.ovpn`: standard OpenVPN profile, not registered.
 
-- Observation: import filter `.*\.asl` -> `d0(Uri)` reads the file as
-  one string -> `S()` calls native `NoobCrypt.Nbdecrypt(String, int)`.
-  Hypothesis (mode 1): Base64 -> IV[16] + AES-256-CBC -> the marker
-  `ASL TUNNEL VPN` + JSON, with a fixed 32-byte ASCII key from
-  `libwg-pro.so` `.rodata`. Verification: native disassembly
-  (`nbdecrypt_annotated.asm`, `nbencrypt.asm` in the work dir) confirms
-  the layout; round-trip (encode -> decode -> identical) passes for
-  both shapes (see below). Key values live only in the decoder script.
-- Two shapes: the Q() import config (plaintext fields) and the LCl.b
-  custom-server object (string fields AES/CFB-encrypted, same scheme
-  as the catalog server fields). The decoder tells them apart by keys
-  that only the server shape has (`ProxyPort` is shared by both and is
-  NOT a discriminator) and decrypts only the server shape.
-- Import checks (reported, not enforced by the decoder): `ExpireDate`
-  (ms epoch, 0 = no expiry), `DeviceID` (`;`-separated allowlist,
-  empty = any device), `RootBlock` (refuses rooted devices),
-  `PSInstall` (requires Play installer), `isPassON` (prompts for the
-  password in `MyPass`).
-- Other NoobCrypt modes (0 = AES-256-GCM, 2 = ChaCha20, 3 =
-  ChaCha20-Poly1305) share the key table but their nonce/tag layouts
-  were not mapped; `.asl` uses mode 1 only.
+## HMAC audit
 
-## Files and texts
-
-- `.asl` — VERIFIED_SYNTHETIC (round-trip, both shapes). No real
-  user-exported file yet.
-- `.ovpn` — standard OpenVPN profile, no app-specific crypto. NOT
-  registered (generic format).
-- `vmess://`, `vless://`, `trojan://`, `ss://` — standard v2rayNG
-  import (scheme table, import handler; the app also generates
-  `vless://...#Noob_XHTTP` / `#Noob_V2ray`). Already handled
-  generically; no new entries.
-- `asl://<20 chars>` — the app's own cloud-export link
-  (`ExportActivity.l`, "Uploading to cloud"). Its resolution endpoint
-  was NOT identified (no real exported link sample). Documented, NOT
-  implemented, NOT registered. Pending a real `asl://` link.
-
-## HMAC audit (policy §2.2)
-
-- File/catalog: NOT_OBSERVED — XXTEA envelope, AES/CFB, AES/CBC, all
-  with no MAC.
-- Transport VPN: NOT_OBSERVED — no HMAC in the reviewed paths.
-- Connection authentication: NOT_OBSERVED — no evidence any HMAC
-  authenticates a connection; no live login/connection attempted.
-- "NOT_OBSERVED" covers only the reviewed paths; it does not prove
-  universal absence.
-
-## Excluded finding
-
-- A third-party service token was observed in the app code during the
-  analysis (alongside a VirusTotal API use). It is NOT included in this
-  dossier, in any staged file, or in any fixture — only this note that
-  a third-party token was observed and excluded.
-
-## Data quirks (kept verbatim)
-
-- One Hysteria server uses `~` as a host separator; one GCP OVPN
-  server's host ends with a literal `"` character.
-- Catalog message announces "New Update" (GCP ONLINE) and links the
-  app's Telegram group; `defTime 30`, `addTime 180`, `bonus 120`.
-
-## Failed / negative attempts
-
-- Invalid `.asl` (bad Base64 / wrong marker): rejected with
-  "Invalid config: does not belong to this app".
-- The bundled catalog (v1.0.1) decrypts with the same envelope, but
-  it is NOT the live catalog (1 server vs 35).
-
-## What is still pending
-
-1. A real user-exported `.asl` file and/or CONFIG KEY.
-2. A real `asl://` link, to identify the cloud resolution endpoint.
-3. A real-phone confirmation that an imported `.asl` opens the server.
+No HMAC observed in the catalog envelope (XXTEA + AES/CFB + AES/CBC,
+no MAC), the `.asl` outer layer (AES-CBC, no MAC) or text imports.
+Inner `.asl` fields use AES-GCM, whose tag authenticates those
+fields only. No evidence any HMAC/GCM tag authenticates a VPN
+connection; no live login or connection was attempted. Scope:
+catalog/file code paths reviewed in this APK.

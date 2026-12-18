@@ -972,8 +972,8 @@
       "appDir": "REG_Tunnel_VPN",
       "name": "REG Tunnel VPN",
       "package": "io.isvsoft.pub.regtunnelvpn",
-      "versionCode": 101,
-      "versionName": "v1.9.28.1",
+      "versionCode": 102,
+      "versionName": "v1.11.27.1",
       "catalogModule": "REG_Tunnel_VPN.py",
       "extensions": [
         "reg"
@@ -2682,6 +2682,30 @@
       ],
       "sourceIcon": "NinetyNet_VPN.png",
       "icon": "90net-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "mnr-tunnel-pro",
+      "appDir": "MNR_TUNNEL_PRO",
+      "name": "MNR TUNNEL PRO",
+      "package": "com.mnrtunnel.udp",
+      "versionCode": 36,
+      "versionName": "3.2",
+      "catalogModule": "MNR_TUNNEL_PRO.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": "MNR_TUNNEL_PRO_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://raw.githubusercontent.com/buttacuore2025/up/refs/heads/main/mnrprojson",
+          "agent": "Mozilla",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "MNR_TUNNEL_PRO.png",
+      "icon": "mnr-tunnel-pro.png",
       "catalogState": "CONNECTED"
     }
   ]

@@ -2,8 +2,8 @@
   "id": "mnr-tunnel-plus",
   "name": "MNR TUNNEL PLUS",
   "package": "com.hamo.vpn",
-  "versionName": "3.6",
-  "versionCode": 36,
+  "versionName": "3.7",
+  "versionCode": 37,
   "engine": "python",
   "entrypoint": "file_decoder.py",
   "extensions": ["stp"],
@@ -24,7 +24,7 @@
   "catalog": {
     "status": "verified",
     "embedded": {"version": "13.9", "servers": 13, "networks": 94, "encryptedFields": 507},
-    "remote": {"version": "16.6", "servers": 30, "networks": 98, "encryptedFields": 702}
+    "remote": {"version": "19.2", "servers": 31, "networks": 101, "encryptedFields": 737}
   },
   "realFileSampleVerified": false,
   "syntheticProfileDocumentsVerified": 2,
