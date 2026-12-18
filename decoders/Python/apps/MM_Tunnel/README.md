@@ -1,4 +1,38 @@
-# MM Tunnel (Marvs UDP) v1.11.06.1
+# MM Tunnel (Marvs UDP) v1.12.14.1
+
+Package `co.strongteam.marvsudp`, versionCode 58, versionName v1.12.14.1
+(Play APKS aportado por el propietario, 2026-12-18; staging, no pusheado
+ni desplegado). Actualización del build 48 de abajo, no app nueva.
+
+## Rotación build 58
+
+- Endpoint nuevo `POST https://strongteam.co/api/mmtunnelnew/` con el
+  mismo cuerpo `hash=xsandokUpdatex` (confirmado en el `libgojni.so`
+  arm64 de este build; el endpoint viejo `/api/mmtunnel/` queda atrás).
+- Vivo/export: misma clave FILE de siempre pero Argon2id memory
+  16384 -> **1024 KiB**. Asset/campos: clave nueva de 32 B
+  (`FIELD_SECRET_NEW` en los decodificadores, `.rodata` 0x365742, justo
+  después de la clave FILE en 0x365722) a m=1024. Las combinaciones
+  pre-rotación (m=16384) quedan como respaldo: catálogos, assets y
+  `.mmt` viejos siguen abriendo.
+- Vivo verificado 2026-12-18: HTTP 200, 964,169 B, **Version 4.11,
+  34 servidores / 866 redes**, 14 claves superiores, 20,609 campos
+  escalares, nada quitado. Sobres de campo (escaneo genérico recursivo,
+  SlowDNSKey hex-64 y V2rayUUID corto en claro excluidos, patrón JetRoi): 509 ubicaciones / 509 únicos,
+  **471 abiertos, 38 sellados** (37 del subset Egipto
+  Payload/SNI/CustomProxy que ya no abría en build 48 +
+  `Networks[765].V2rayAddress`; la clave
+  no está en el APK). Parcial honesto: los sellados quedan codificados
+  y se reportan en `decryptionStatus`, nunca se quitan.
+- Asset build 58: Version 3.01, 22 servidores / 820 redes, 44 sobres,
+  7 abiertos / 37 sellados (el mismo subset Egipto).
+- Archivo `.mmt` (única extensión, intent `application/x-mmt`):
+  round-trips sintéticos rotado + pre-rotación + JSON plano verificados
+  (`test_mm_tunnel_v58.py` 6/6); falta muestra `.mmt` real exportada.
+- Texto: sin esquema propio, solo `v2rayng://` genérico.
+- Icono nuevo 512x512 (`res/drawable/icon.png` del base.apk).
+
+---
 
 Package `co.strongteam.marvsudp`, versionCode 48, versionName v1.11.06.1.
 En Google Play y APKPure figura como "MM Tunnel" (desarrollador sando--k).

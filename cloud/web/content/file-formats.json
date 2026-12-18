@@ -1455,6 +1455,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "fly",
+      "name": "FLY NET VPN",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "fnf",
       "name": "FNF VPN Pro 2.0",
       "kind": "file",
@@ -1727,7 +1735,7 @@
     },
     {
       "suffix": "mmt",
-      "name": "MM Tunnel v1.11.06.1",
+      "name": "MM Tunnel v1.12.14.1",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,

@@ -53,3 +53,20 @@ NO prueba compatibilidad con una version real ni conectividad remota.
 - Falta un .bbtun REAL exportado por la app en un telefono para confirmar el decodificador de archivos de extremo a extremo (hoy solo muestra sintetica sellada con el mismo metodo).
 - Los iconos de red se descargan de una ruta de iconos del mismo dominio (no forma parte del catalogo).
 - En Play y APKPure figura como RH Tunnel Secure (antes Marvs V2Ray).
+
+## Revalidacion 2026-12-18
+
+- Muestra: APKS RHV1 recibido de nuevo, mismo build 22; asset
+  byte-identico al expediente (repeticion, no actualizacion).
+- Catalogo en vivo: Version 3.34, 17 servidores / 232 redes, cuerpo
+  336.865 B SHA-256
+  `94f2cb7fe81d5b8238120750a478334ac5e8d15a0511cffa98b077794f152102`;
+  escaneo generico recursivo 1.562 sobres / 1.562 unicos,
+  **1.562/1.562 abiertos, 0 sellados**. Asset 1.24, 10/32, 314/314.
+- Tests nuevos del decoder (`test_marvs_v2ray.py`, sinteticos, via
+  rapida): 5/5 OK — escaneo generico abre campos desconocidos/anidados
+  sin quitar claves, sobre sellado reportado por ubicacion, falsos
+  positivos planos excluidos, perfil `.bbtun` abre campos internos
+  anidados.
+- Archivos/texto sin cambio de estado: `.bbtun` VERIFIED_SYNTHETIC
+  (falta muestra real), sin esquema de texto propio.

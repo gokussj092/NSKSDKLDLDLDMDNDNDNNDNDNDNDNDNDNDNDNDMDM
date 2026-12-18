@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "package_name": "co.strongteam.marvsudp",
+  "app_name": "MM Tunnel",
+  "version_name": "v1.12.14.1",
+  "version_code": 58,
+  "observed_at": "2026-12-18",
+  "source_category": "play_apks_supplied_by_owner",
+  "authorization_note": "APKS de Play aportado por el propietario para SP-DECODE. Sin credenciales de usuario ni perfiles reales en el expediente.",
+  "status": "PARTIAL",
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "PARTIAL",
+      "detail": "Live Version 4.11 via POST /api/mmtunnelnew/ hash=xsandokUpdatex, FILE_SECRET Argon2id m=1024, marker index 3; 34 servers/866 networks; 509 field envelopes (509 unique), 471 open, 38 sealed (37 Egypt subset + V2rayAddress) reported in decryptionStatus, nothing dropped"
+    },
+    {
+      "kind": "files",
+      "status": "VERIFIED_SYNTHETIC",
+      "detail": ".mmt rotated (FILE m=1024 + marker) and pre-rotation (m=16384) round-trips + plain JSON; real exported .mmt still missing"
+    },
+    {
+      "kind": "text",
+      "status": "VERIFIED",
+      "detail": "no own URI scheme; only generic v2rayng://"
+    },
+    {
+      "kind": "export",
+      "status": "PENDING",
+      "detail": "no share-by-code/device registration observed"
+    }
+  ],
+  "inputs": [
+    {
+      "type": "apks",
+      "name": "MM_Tunnel_v1.12.14.1_4_8690.apks",
+      "size_bytes": 47684003,
+      "sha256": "754f70d79d9248d8b8f608ea09f1db30a8569f418d8febdfd5fbf39e5281d884",
+      "note": "base+arm64-v8a+es+xhdpi; filename _4_ is not versionCode (manifest versionCode=58); not stored in Git"
+    },
+    {
+      "type": "asset",
+      "name": "assets/configfile.json (build 58)",
+      "size_bytes": 815796,
+      "sha256": "8629f43fd7d442c96781f441742d3f36c60663bcceb10fee0000f2bf8745d2df",
+      "note": "opens with FIELD_SECRET_NEW m=1024; Version 3.01, 22 servers, 820 networks, 44 envelopes, 7 open / 37 sealed"
+    },
+    {
+      "type": "sample",
+      "name": "live catalog body 2026-12-18",
+      "size_bytes": 964169,
+      "sha256": "e3c9be69343e106e1cc3d12155577e021550d078a886084afab787c8aae2922d",
+      "note": "POST /api/mmtunnelnew/ response as-is (Base64+marker); not stored in Git"
+    },
+    {
+      "type": "native",
+      "name": "lib/arm64-v8a/libgojni.so",
+      "size_bytes": 30739728,
+      "sha256": "81dd77d86273b88201cb05f1d246d4b74899011a4b4cade1f9a8111a7e64a531",
+      "note": "endpoint/hash in .rodata; FILE_SECRET at 0x365722, FIELD_SECRET_NEW (32 B) at 0x365742; values only in decoder constants"
+    }
+  ],
+  "code_paths": [
+    "decoders/Python/apps/MM_Tunnel/Marvs_UDP.py",
+    "decoders/Python/apps/MM_Tunnel/Marvs_UDP_archivos.py",
+    "decoders/Python/apps/MM_Tunnel/codec.py",
+    "decoders/Python/apps/MM_Tunnel/manifest.json",
+    "decoders/Python/apps/MM_Tunnel/README.md",
+    "decoders/Python/apps/MM_Tunnel/test_mm_tunnel_v58.py"
+  ],
+  "limitations": [
+    "38 live field envelopes stay sealed (key not in APK): same Egypt subset as build 48 plus Networks[765].V2rayAddress. Kept encoded, counted with locations.",
+    "Real .mmt exported on a phone still missing (synthetic round-trip with real method + asset).",
+    "Already integrated as MM Tunnel build 48; this is a rotation/version/icon update, not a new app. CATALOG_VERSION bump and deploy are coordinator decisions."
+  ],
+  "connection_authentication": {
+    "file_catalog_integrity": {
+      "status": "NOT_OBSERVED",
+      "note": "AES-256-GCM AEAD tags, no HMAC."
+    },
+    "cryptographic_derivation": {
+      "status": "NOT_OBSERVED",
+      "note": "Argon2id derivation, no HMAC."
+    },
+    "vpn_transport": {
+      "status": "NOT_OBSERVED",
+      "note": "VPN transport not reviewed."
+    },
+    "connection_authentication": {
+      "status": "NOT_OBSERVED",
+      "note": "No HMAC connection authentication observed."
+    }
+  },
+  "dependencies": {
+    "lockfile": "dependencies.lock.json",
+    "note": "See DEPENDENCIES.md."
+  }
+}

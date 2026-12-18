@@ -85,7 +85,9 @@ class MarvsSshT20Tests(unittest.TestCase):
 
     def test_decode_fields_opens_sealed_and_preserves_plain(self):
         decoded, stats = MODULE.decode_fields(synthetic_doc(), workers=1, strict=True)
-        self.assertEqual(stats, {"unique": 4, "decoded": 4, "failed": 0, "failed_fields": []})
+        self.assertEqual(stats, {"unique": 4, "decoded": 4, "failed": 0,
+                                 "failed_unique": 0, "locations": 4,
+                                 "failed_fields": []})
         self.assertEqual(decoded["Servers"][0]["ServerIPHost"], "server.example.invalid")
         self.assertEqual(decoded["Servers"][0]["OVPNUser"], "synthetic-user")
         self.assertIn("example.invalid", decoded["Networks"][0]["Payload"])
@@ -104,7 +106,7 @@ class MarvsSshT20Tests(unittest.TestCase):
         self.assertNotIn(sealed[:24], str(ctx.exception))
         decoded, stats = MODULE.decode_fields(doc, workers=1, strict=False)
         self.assertEqual(stats["failed"], 1)
-        self.assertEqual(stats["failed_fields"], ["server[0].ServerIPHost"])
+        self.assertEqual(stats["failed_fields"], ["Servers[0].ServerIPHost"])
         self.assertEqual(decoded["Servers"][0]["OVPNUser"], "synthetic-user")
 
     def test_bridge_catalog_decodes_marker_and_fields(self):
@@ -123,6 +125,35 @@ class MarvsSshT20Tests(unittest.TestCase):
         for candidate in (blob, blob[:3] + "Z" + blob[3:]):
             doc, key = FILE_MODULE.decode_with_key(candidate)
             self.assertEqual((key, doc), ("K1", profile))
+
+    def test_generic_scan_opens_non_whitelisted_and_empty_fields(self):
+        # 2026-12-18 repeat revalidation: decode_fields scans every
+        # string recursively, so a renamed/new field and a 60-char
+        # empty-plaintext V2rayUUID envelope both open; a plain
+        # 64-hex SlowDNSKey lookalike is preserved, not sealed.
+        doc = synthetic_doc()
+        doc["Servers"][0]["RenamedFutureField"] = seal_field("future.example.invalid")
+        doc["Servers"][0]["V2rayUUID"] = seal_field("")
+        doc["Servers"][0]["SlowDNSKey"] = "a" * 64
+        decoded, stats = MODULE.decode_fields(doc, workers=1, strict=True)
+        self.assertEqual(stats["failed"], 0)
+        self.assertEqual(decoded["Servers"][0]["RenamedFutureField"],
+                         "future.example.invalid")
+        self.assertEqual(decoded["Servers"][0]["V2rayUUID"], "")
+        self.assertEqual(decoded["Servers"][0]["SlowDNSKey"], "a" * 64)
+
+    def test_t20_file_inner_fields_open(self):
+        profile = {"Name": "Synthetic", "TunnelType": "SSH",
+                   "Payload": seal_field("GET / HTTP/1.1\r\nHost: inner.example.invalid\r\n\r\n"),
+                   "SNI": "plain.example.invalid"}
+        plain = json.dumps(profile).encode("utf-8")
+        blob = FILE_MODULE._encrypt_blob(plain, FILE_MODULE.KEY_FILE,
+                                         os.urandom(16), os.urandom(12))
+        doc, key = FILE_MODULE.decode_with_key(blob)
+        self.assertEqual(key, "K1")
+        self.assertIn("inner.example.invalid", doc["Payload"])
+        self.assertEqual(doc["SNI"], "plain.example.invalid")
+        self.assertNotIn("decryptionStatus", doc)
 
     def test_catalog_no_longer_pending_by_default(self):
         policy = (ROOT / "cloud/web/lib/catalog-provider-policy.mjs").read_text()

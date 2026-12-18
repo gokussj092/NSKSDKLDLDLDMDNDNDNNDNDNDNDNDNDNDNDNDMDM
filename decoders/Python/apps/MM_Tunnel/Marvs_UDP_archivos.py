@@ -44,7 +44,7 @@ ESTADO DE VERIFICACION: el sobre esta VERIFICADO contra la propia
 libreria de la app: assets/configfile.json (el mismo sobre,
 FIELD_SECRET, sin marcadora) abre (tag GCM autentico, JSON valido,
 Version "1.01", 34 Servers, 555 Networks), el catalogo en vivo
-(POST https://strongteam.co/api/mmtunnel/) abre con FILE_SECRET sin la
+(POST https://strongteam.co/api/mmtunnelnew/) abre con FILE_SECRET sin la
 marcadora (Version "2.71", 37 Servers, 818 Networks), el round-trip
 cifrar/descifrar es exacto con AMBAS claves (FILE con marcadora y
 FIELD sin ella), y la criptografia en Python puro reproduce byte a byte
@@ -77,7 +77,8 @@ MASK32 = (1 << 32) - 1
 
 # Argon2id parameters, fixed in the Go core (DO/Encrypt).
 ARGON_TIME = 3
-ARGON_MEMORY_KIB = 16384
+ARGON_MEMORY_KIB = 16384  # pre-rotation core (build <=48)
+ARGON_MEMORY_KIB_NEW = 1024  # rotated core (build 58, v1.12.14.1)
 ARGON_THREADS = 1
 ARGON_KEY_LEN = 32
 # FILE_SECRET: the .mmt/export key (Encrypt()/decrypt()), libgojni.so .rodata 0x365e74.
@@ -86,6 +87,7 @@ ARGON_KEY_LEN = 32
 # App format constants, not account credentials.
 FILE_SECRET = b"iOi/hqT/TocUv0UbDImfWPGR1mfSdzzX"
 FIELD_SECRET = b"NewDecryptLibPassword"
+FIELD_SECRET_NEW = b"DONJLazEv8JDnaBQuS/qqbH37sfIdRT2"
 
 # Fast path (argon2-cffi + PyCryptodome): ~0.3 s per envelope instead of
 # ~88 s with the pure stdlib Argon2id below. Optional; the script stays
@@ -141,18 +143,18 @@ def _envelope_attempts(text: str) -> list[tuple[bytes, bytes, str]]:
     marker = (len(compact) % 4 == 1 and len(compact) > 3
               and compact[3] in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
     stripped = _b64(compact[:3] + compact[4:]) if marker else None
-    attempts: list[tuple[bytes, bytes, str]] = []
+    # Build 58 rotation (see Marvs_UDP.py): export FILE_SECRET at
+    # m=1024, asset/field FIELD_SECRET_NEW at m=1024, old combos fallback.
+    attempts: list[tuple[bytes, bytes, str, int]] = []
     if marker and stripped is not None:
-        attempts.append((stripped, FILE_SECRET, "FILE"))
+        attempts.append((stripped, FILE_SECRET, "FILE", ARGON_MEMORY_KIB_NEW))
     if plain is not None:
-        if marker:
-            attempts.append((plain, FIELD_SECRET, "FIELD"))
-            attempts.append((plain, FILE_SECRET, "FILE"))
-        else:
-            attempts.append((plain, FIELD_SECRET, "FIELD"))
-            attempts.append((plain, FILE_SECRET, "FILE"))
-            if stripped is not None:
-                attempts.append((stripped, FILE_SECRET, "FILE"))
+        attempts.append((plain, FIELD_SECRET_NEW, "FIELD", ARGON_MEMORY_KIB_NEW))
+        attempts.append((plain, FILE_SECRET, "FILE", ARGON_MEMORY_KIB_NEW))
+        attempts.append((plain, FIELD_SECRET, "FIELD", ARGON_MEMORY_KIB))
+        attempts.append((plain, FILE_SECRET, "FILE", ARGON_MEMORY_KIB))
+    if marker and stripped is not None:
+        attempts.append((stripped, FILE_SECRET, "FILE", ARGON_MEMORY_KIB))
     if not attempts:
         raise DecodeError("FORMAT_ERROR", "Se esperaba Base64 estándar del archivo .mmt.")
     return attempts
@@ -482,24 +484,24 @@ def _aes_gcm_encrypt(key, nonce, plaintext, aad=b""):
     return bytes(ct), tag
 
 
-def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes) -> str:
+def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes, memory_kib: int = ARGON_MEMORY_KIB) -> str:
     """Inverse of decrypt_envelope (mirrors AndroidLibXrayLite.Encrypt)."""
     if _FAST_CRYPTO:
         key = _argon2_fast(password, salt, time_cost=ARGON_TIME,
-                           memory_cost=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                           memory_cost=memory_kib, parallelism=ARGON_THREADS,
                            hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
         cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
         cipher.update(salt)
         ciphertext, tag = cipher.encrypt_and_digest(plaintext)
         return base64.b64encode(salt + nonce + ciphertext + tag).decode("ascii")
     key = _argon2id(password, salt, time_cost=ARGON_TIME,
-                    memory_kib=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                    memory_kib=memory_kib, parallelism=ARGON_THREADS,
                     tag_len=ARGON_KEY_LEN)
     ciphertext, tag = _aes_gcm_encrypt(key, nonce, plaintext, aad=salt)
     return base64.b64encode(salt + nonce + ciphertext + tag).decode("ascii")
 
 
-def decrypt_envelope(blob: bytes, password: bytes) -> bytes:
+def decrypt_envelope(blob: bytes, password: bytes, memory_kib: int = ARGON_MEMORY_KIB) -> bytes:
     """Open one Argon2id + AES-256-GCM envelope with the given password.
     Fast path (~0.3 s) when argon2-cffi + PyCryptodome are available,
     otherwise pure stdlib (~90 s at m=16384)."""
@@ -509,7 +511,7 @@ def decrypt_envelope(blob: bytes, password: bytes) -> bytes:
     ciphertext, tag = rest[:-16], rest[-16:]
     if _FAST_CRYPTO:
         key = _argon2_fast(password, salt, time_cost=ARGON_TIME,
-                           memory_cost=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                           memory_cost=memory_kib, parallelism=ARGON_THREADS,
                            hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
         cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
         cipher.update(salt)
@@ -518,7 +520,7 @@ def decrypt_envelope(blob: bytes, password: bytes) -> bytes:
         except ValueError as exc:
             raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con esta clave.") from exc
     key = _argon2id(password, salt, time_cost=ARGON_TIME,
-                    memory_kib=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                    memory_kib=memory_kib, parallelism=ARGON_THREADS,
                     tag_len=ARGON_KEY_LEN)
     try:
         return _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=salt)
@@ -587,9 +589,9 @@ def decode_with_key(data: bytes | str) -> tuple[dict, str]:
     if text.startswith("{"):
         return _json(text.encode("utf-8")), "plain"
     last_error: DecodeError | None = None
-    for blob, password, name in _envelope_attempts(text):
+    for blob, password, name, memory_kib in _envelope_attempts(text):
         try:
-            plain = decrypt_envelope(blob, password)
+            plain = decrypt_envelope(blob, password, memory_kib)
             return _json(plain), name
         except DecodeError as exc:
             last_error = exc
@@ -644,13 +646,13 @@ def main(argv=None) -> int:
                        "Payload": "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
                        "SNI": "example.com"}
             plain = json.dumps(profile, ensure_ascii=False).encode("utf-8")
-            blob_file = _encrypt_blob(plain, FILE_SECRET, _os.urandom(16), _os.urandom(12))
+            blob_file = _encrypt_blob(plain, FILE_SECRET, _os.urandom(16), _os.urandom(12), ARGON_MEMORY_KIB_NEW)
             letter = _random.choice(_string.ascii_letters)
             exported = blob_file[:3] + letter + blob_file[3:]
             _doc, _k = decode_with_key(exported)
             assert _k == "FILE" and _doc == profile, "round-trip FILE con marcadora failed"
             print(json.dumps({"round_trip": "OK", "key": _k, "marker": True}, ensure_ascii=False))
-            blob_field = _encrypt_blob(plain, FIELD_SECRET, _os.urandom(16), _os.urandom(12))
+            blob_field = _encrypt_blob(plain, FIELD_SECRET_NEW, _os.urandom(16), _os.urandom(12), ARGON_MEMORY_KIB_NEW)
             _doc, _k = decode_with_key(blob_field)
             assert _k == "FIELD" and _doc == profile, "round-trip FIELD failed"
             print(json.dumps({"round_trip": "OK", "key": _k, "marker": False}, ensure_ascii=False))

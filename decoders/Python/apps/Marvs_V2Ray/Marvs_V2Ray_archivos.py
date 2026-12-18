@@ -40,7 +40,9 @@ a byte la de argon2-cffi / PyCryptodome. La muestra muestra.bbtun
 (sellada aquí con el mismo método de exportación, clave en vivo + letra
 marcadora) abre y es idéntica al original. Lo que FALTA es la
 confirmación de extremo a extremo con un archivo .bbtun real exportado
-por la app en un teléfono; si un .bbtun real no abre con este script, el
+por la app en un teléfono (sigue faltando tras la revalidación
+2026-12-18 del mismo build RHV1/código 22, asset byte-idéntico); si un
+.bbtun real no abre con este script, el
 bloqueador es que el archivo no usa este sobre o usa otra clave, y habría
 que contrastarlo con ese archivo concreto. Los archivos .sks están
 EXCLUIDOS por indicación de Pedro y no se implementan aquí (esta app
@@ -484,11 +486,22 @@ def decrypt_envelope(blob: bytes) -> tuple[bytes, str]:
     raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con la clave en vivo ni con la de campos.")
 
 
-def _is_field_envelope(value) -> bool:
+def _is_field_envelope(value, field=None) -> bool:
+    """True for an EO field envelope: standard Base64, length multiple
+    of 4, at least 60 chars. Plain lookalikes are excluded (plain
+    SlowDNSKey hex-64), same predicate as the catalog decoder.
+    V2rayUUID holds short real envelopes here (60/72/76 chars), so it
+    gets no length exclusion."""
     if not isinstance(value, str):
         return False
     normalized = value.replace("\r", "").replace("\n", "")
-    return len(normalized) >= 60 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized) is not None
+    if len(normalized) < 60 or len(normalized) % 4:
+        return False
+    if re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized) is None:
+        return False
+    if field == "SlowDNSKey" and re.fullmatch(r"[0-9a-f]{64}", normalized):
+        return False
+    return True
 
 
 def _open_field(value: str) -> str:
@@ -509,24 +522,35 @@ def _open_field(value: str) -> str:
 
 
 def _decode_profile_fields(doc: dict) -> dict:
-    """Decode field envelopes inside a .bbtun PROFILE (flat dict).
+    """Decode field envelopes inside a .bbtun PROFILE, recursively.
 
     Regla SP-DECODE (2026-11-15): el JSON de resultado lleva solo los
     datos, todo descifrado. Un perfil real puede traer campos cifrados
-    con la clave de campos (en el asset, p. ej. BugDNS va cifrado).
+    con la clave de campos (en el asset, p. ej. BugDNS va cifrado),
+    tambien anidados en objetos/listas: el escaneo es generico
+    recursivo, sin whitelist de nombres, y conserva cada clave.
     Catalog-shaped docs (Servers/Networks) are left alone: the catalog
     script (Marvs_V2Ray.py --fields) decodes those. Envelopes that do
     not open stay as-is (no inventar contenido)."""
     if not isinstance(doc, dict) or "Servers" in doc or "Networks" in doc:
         return doc
-    out = dict(doc)
-    for key, value in doc.items():
-        if _is_field_envelope(value):
-            try:
-                out[key] = _open_field(value)
-            except Exception:
-                pass
-    return out
+    cache: dict[str, str] = {}
+
+    def apply(node, field=None):
+        if _is_field_envelope(node, field):
+            if node not in cache:
+                try:
+                    cache[node] = _open_field(node)
+                except Exception:
+                    cache[node] = node
+            return cache[node]
+        if isinstance(node, dict):
+            return {name: apply(value, name) for name, value in node.items()}
+        if isinstance(node, list):
+            return [apply(value, field) for value in node]
+        return node
+
+    return apply(doc)
 
 
 def _unique(pairs):

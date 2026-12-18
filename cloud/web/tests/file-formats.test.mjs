@@ -45,7 +45,7 @@ test("extension precedence, native/cloud overlap and credential metadata",()=>{
   assert.equal(candidates("backup.sksrv.png")[0].suffix,"sksrv.png");
   assert.equal(formats.find(x=>x.suffix==="npvs").credentialFields.join(","),"password,publicKey,recipientKey");
   assert.equal(formats.find(x=>x.suffix==="hc").credentialFields.join(","),"password,hwid");
-  assert.equal(formats.find(x=>x.suffix==="mmt").name,"MM Tunnel v1.11.06.1");
+  assert.equal(formats.find(x=>x.suffix==="mmt").name,"MM Tunnel v1.12.14.1");
   assert.deepEqual(formats.find(x=>x.suffix==="mmt").credentialFields,[]);
   assert.equal(formats.find(x=>x.suffix==="1ftnl").offlineSupported,false);
   assert.equal(formats.find(x=>x.suffix==="1ftnl").cloudSupported,true);
@@ -200,7 +200,9 @@ test("schema rejects duplicate, invented or executable fields",()=>{
   const invalid=clone();invalid.formats[0].suffix="../etc/passwd";
   assert.throws(()=>validatePublicFormats(invalid));
   const order=clone();order.formats.reverse();
-  assert.throws(()=>validatePublicFormats(order));
+  // CAT 125 self-heal: shuffled input validates back into canonical order
+  assert.deepEqual(validatePublicFormats(order).map(f=>f.suffix),
+    publicFormats().map(f=>f.suffix));
   const unknown=clone();unknown.formats[0].credentialFields=["arbitraryCode"];
   assert.throws(()=>validatePublicFormats(unknown));
 });

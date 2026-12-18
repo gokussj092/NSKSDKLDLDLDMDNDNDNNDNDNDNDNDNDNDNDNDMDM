@@ -55,3 +55,43 @@ pendiente de despliegue; no se afirma nada en producción.
 - Pendiente: muestra `.t20` real exportada (el marcador en archivos
   se infiere de `Encrypt()` y de las hermanas, sin muestra real);
   despliegue y prueba en dispositivo tras el push autorizado.
+
+## Revalidación 2026-12-18 — APKS T20-VPN v1.10.5.3 (repetición, staging sin push)
+
+Estado: **completo** (catálogo vivo + asset + archivo sintético);
+muestra `.t20` real todavía pendiente. No pusheado, no desplegado.
+CAT 135 ya estaba pusheado (`8039dc12`) al preparar este staging, así
+que esta entrega iría en el siguiente CAT coordinado, no en el 135.
+
+- Identidad: `T20-VPN_v1.10.5.3_0_1hps.apks` sha256
+  `77002bbbf9603cfdc64953ad885b0db54521a885ab97b89b410625058ac7c9da`
+  (base `5282a575…`, arm64 `50333465…`, es, xhdpi). Manifest:
+  package `vpn.marvs.ssh`, versionCode **47**, versionName
+  **v1.10.5.3** — misma build ya integrada como Marvs SSH / T20-VPN.
+  `assets/configfile.json` byte-idéntico al del repo (sha256
+  `1b8725e2…`); claves de formato presentes en `libgojni.so` en los
+  mismos offsets 0x365e07/0x365e27 (verificado por presencia, sin
+  registrar valores); endpoint `/api/t20/` y hash sin cambios.
+- Base remota verificada por API: `ci/unity-ads-online-qa` @
+  `8039dc12c0c75300b9900b826793f203e3ff8408` (CAT 135); overlay
+  local CAT 135 byte-idéntico 77/77 contra ese head.
+- Método sin cambios: POST form hash, sobre con letra marcador en
+  índice 3, Argon2id t=3/m=8192/p=1 + AES-256-GCM AAD=salt (K1 vivo/
+  export, K2 asset/archivo/campos EO). HMAC: no hay HMAC separado;
+  integridad = tag GCM del sobre y de cada campo; no se verificó
+  autenticación al establecer la conexión VPN.
+- Vivo 2026-12-18: 485,893 B, sha256 `431e91aa…`, Version **5.99**,
+  **31 servidores / 280 redes**, 5,483 cadenas totales, escaneo
+  genérico recursivo: **2,003 sobres únicos / 2,009 ubicaciones**,
+  mismo conjunto que la whitelist anterior (0 fuera de ella).
+  `V2rayUUID` de 60 chars = sobre de texto vacío, abre a "" (sin
+  exclusión tipo JetRoi); `SlowDNSKey` vivo son sobres de 144 chars.
+- Asset: Version 1.01, 1 servidor / 1 red, 17 campos internos.
+- Cambios en staging: `decode_fields()` genérico recursivo (stats
+  con `locations`/`failed_unique`), `.t20` con campos internos EO
+  genéricos + `decryptionStatus` honesto si algo no abre, tests
+  nuevos (campo renombrado, V2rayUUID vacío, SlowDNSKey hex plano,
+  inner `.t20`), manifest/README actualizados. Sin cambios de
+  registro, icono, formatos ni `CATALOG_VERSION` (bump +1 una sola
+  vez en la entrega coordinada).
+- Pendiente: muestra `.t20` real; no repetir hasta build >47.

@@ -346,6 +346,14 @@ _C8_FILE_ENGINES = {
     # .vel needs no _C8 entry: its supplied FILE_ROUTES override renames
     # the frozen C0 ultra.py route (kept as fallback below).
     "bcnet": ("decoders/Python/apps/JetRoi/JetRoi_archivos.py", "BC Net Lite v1.11.27.1"),
+    # C8 (2026-12-18): FLY NET VPN FlynetV4 (co.strongteam.civ3udp code
+    # 112) real export suffix is .fly (application/x-fly), not registered
+    # before; .flynet/.flynetvpn were already frozen C0 ultra.py routes
+    # with the same keys. The supplied FILE_ROUTES override these entries
+    # in load_runtime_file_engines(); this entry keeps the C0/C8
+    # inventory test consistent. Live card: GET /api/flynet/v1/ with
+    # User-Agent "FLY NET VPN", Version 2.19, 15/232, 699/699 fields.
+    "fly": ("decoders/Python/apps/FlyNet_VPN/FlyNet_VPN_archivos.py", "FLY NET VPN FlynetV4"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -373,7 +381,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel"})
+_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:

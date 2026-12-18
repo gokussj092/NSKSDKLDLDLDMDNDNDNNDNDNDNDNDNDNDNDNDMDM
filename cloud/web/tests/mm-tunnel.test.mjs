@@ -27,7 +27,7 @@ test("MM refuses same-origin and foreign redirects",async t=>{
  enabled(t);let location="https://strongteam.co/jdavidag/update/main/Config";
  t.mock.method(dns,"lookup",async()=>[{address:"93.184.216.34",family:4}]);
  t.mock.method(https,"request",(url,options,callback)=>{
-  assert.equal(url.href,"https://strongteam.co/api/mmtunnel/");
+  assert.equal(url.href,"https://strongteam.co/api/mmtunnelnew/");
   const req=new EventEmitter();req.destroy=()=>{};
   req.end=body=>{
       assert.equal(options.method,"POST");
@@ -46,12 +46,12 @@ test("MM original PNG, mmt metadata and card follow availability",()=>{
   assert.ok(CATALOG_VERSION>=73);assert.ok(doc.apps.length>=67);
   const card=doc.apps.find(x=>x.id==="mm-tunnel");
   assert.equal(card.name,"MM Tunnel");assert.equal(card.decodeEnabled,true);
-  assert.equal(card.iconSha256,"be2bb0a69da20838aaa46c388ab898a33b84cab59ccdad7413b76eac21b7b211");
-  assert.equal(iconFor("mm-tunnel").bytes.length,109337);
+  assert.equal(card.iconSha256,"5f9d31a4bb08c0911aaf3403db1f8020fedfbff9be1e6f7b26b98ade7ed8e996");
+  assert.equal(iconFor("mm-tunnel").bytes.length,16045);
   assert(PUBLIC_PROVIDER_IDS.includes("mm-tunnel"));
   assert.equal(catalog({availability:{"mm-tunnel":false}}).apps.find(x=>x.id==="mm-tunnel").decodeEnabled,false);
-  assert.equal(doc.formats.length,315);
-  assert(doc.formats.some(x=>x.suffix==="mmt" && x.name==="MM Tunnel v1.11.06.1"));
+  assert.equal(doc.formats.length,321);
+  assert(doc.formats.some(x=>x.suffix==="mmt" && x.name==="MM Tunnel v1.12.14.1"));
   assert(!JSON.stringify(card).includes("https://"));
 });
 
@@ -97,7 +97,7 @@ test("authenticated MM broker forwards all bytes and returns the complete worker
     assert.equal(host,"strongteam.co");return [{address:"93.184.216.34",family:4}];
   });
   t.mock.method(https,"request",(url,options,callback)=>{
-    assert.equal(url.href,"https://strongteam.co/api/mmtunnel/");
+    assert.equal(url.href,"https://strongteam.co/api/mmtunnelnew/");
     assert.equal(options.headers["User-Agent"],"Go-http-client/1.1");
     assert.equal(options.headers.Authorization,undefined);
     const req=new EventEmitter();req.destroy=()=>{};

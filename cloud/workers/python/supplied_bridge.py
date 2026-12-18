@@ -302,7 +302,8 @@ def decode_one(item, raw):
             result["decryptionStatus"]={"complete":False,"unresolvedFields":stats["failed"],
                                        "locations":stats["failed_fields"]}
     elif app in {"Marvs_V2Ray", "Bee_VPN", "VLX_Tunnel_VPN", "MehafVPN",
-                 "Velmora_VPN", "Marvs_SSH", "REG_Tunnel_VPN", "JetRoi"}:
+                 "Velmora_VPN", "Marvs_SSH", "REG_Tunnel_VPN", "JetRoi",
+                 "FlyNet_VPN"}:
         # The catalog envelope opens with decode(); the protected field
         # envelopes need decode_fields (same pattern as MM_Tunnel, but
         # workers=4: 1,496 / 328 (Bee v1.11.27.1, Argon2id m=1024) / 4,518 / 2,003 envelopes; workers=2

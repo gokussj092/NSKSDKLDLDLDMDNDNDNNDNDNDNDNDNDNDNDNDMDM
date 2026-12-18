@@ -4,7 +4,7 @@
   "app_name": "RH Tunnel Secure (Marvs V2Ray)",
   "version_name": "RHV1",
   "version_code": 22,
-  "observed_at": "2026-11-15",
+  "observed_at": "2026-12-18",
   "source_category": "public_store_xapk",
   "authorization_note": "XAPK publico de APKPure; muestras aportadas por el propietario (archivo real de Pedro solo en WyrVPN) o sinteticas selladas con el metodo real. Sin credenciales de usuario ni perfiles reales en el expediente.",
   "status": "PARTIAL",
@@ -22,7 +22,7 @@
     {
       "kind": "catalog",
       "status": "VERIFIED",
-      "detail": "GET estatico, sobre Argon2id + AES-256-GCM con letra marcadora, Version 2.74 en vivo"
+      "detail": "GET estatico, sobre Argon2id + AES-256-GCM con letra marcadora; revalidado 2026-12-18: Version 3.34 en vivo, 17 servidores/232 redes, escaneo generico recursivo 1562/1562 campos abiertos, 0 sellados (repeticion del mismo build 22)"
     },
     {
       "kind": "export",
@@ -42,17 +42,17 @@
       "type": "operational_script",
       "name": "Marvs_V2Ray.py",
       "kind": "catalogo",
-      "sha256": "5edb448085be9395fad392980efe74d10e4d0cbecf898971a14ed60238c5e745",
-      "path": "~/workspace/catalogs/marvsv2ray/Marvs_V2Ray.py",
-      "note": "Script operativo (contiene las constantes de formato). No se copia a analysis/."
+      "sha256": "c78921d9b3185b4772c16f719b92aa6cb5fe1df831ced2e0a6f2454e03dbb53e",
+      "path": "decoders/Python/apps/Marvs_V2Ray/Marvs_V2Ray.py",
+      "note": "Script operativo refrescado 2026-12-18: escaneo generico recursivo de campos + stats (contiene las constantes de formato)."
     },
     {
       "type": "operational_script",
       "name": "Marvs_V2Ray_archivos.py",
       "kind": "archivos",
-      "sha256": "843412da7bdb32a85416d45afa8ee87a1269766783e070778010b244063fb81d",
-      "path": "~/workspace/catalogs/marvsv2ray/Marvs_V2Ray_archivos.py",
-      "note": "Script operativo (contiene las constantes de formato). No se copia a analysis/."
+      "sha256": "c1dd4d775605e083cf0d1b597e8503128ed4ff5840a5b02c857e75d6020292df",
+      "path": "decoders/Python/apps/Marvs_V2Ray/Marvs_V2Ray_archivos.py",
+      "note": "Script operativo refrescado 2026-12-18: campos internos del perfil recursivos (contiene las constantes de formato)."
     },
     {
       "type": "sample",
@@ -71,6 +71,19 @@
       "name": "configfile.json",
       "sha256": "39ceb516b67ce5e0b36f8436d9e38f0c56751d9896a0e1eedef33f712d1809c1",
       "note": "asset incluido del APK (Version 1.24, 10 servidores, 32 redes)"
+    },
+    {
+      "type": "apks",
+      "name": "RH_Tunnel_Secure_RHV1_3_g3my.apks",
+      "size_bytes": 42551786,
+      "sha256": "440df30e7d6381adf40ff049f2785146d40fb53c550671567c2af7c2efaf015f",
+      "note": "Recibido 2026-12-18; REPETICION: mismo package vpn.marvs.v2ray, versionCode 22, versionName RHV1; base.apk SHA-256 e4d53e2b5636d2990089182ae3acc9a2511abe68e7a270e36a03f2f49ee88a5a, split arm64 SHA-256 4cedd54e7d1db083b2c0a350440b917a2ca25ee286c46e7000b7964467317653, asset configfile.json byte-identico al de 2026-11-15. No se guarda en Git."
+    },
+    {
+      "type": "sample",
+      "name": "catalogo en vivo 2026-12-18",
+      "sha256": "94f2cb7fe81d5b8238120750a478334ac5e8d15a0511cffa98b077794f152102",
+      "note": "cuerpo en vivo 2026-12-18 (336865 B, Version 3.34, 17/232, 1562/1562 campos, 0 sellados)"
     }
   ],
   "tooling": [
@@ -122,7 +135,7 @@
     "decoders/Python/apps/Marvs_V2Ray/Marvs_V2Ray_archivos.py",
     "analysis/platform/supplied-integrations (registro; las APIs de descarga viven en el script operativo y en el registro, no en este expediente)"
   ],
-  "code_paths_note": "Las rutas decoders/Python/apps/<Proveedor>/ son las rutas PREVISTAS de integracion (Fase 2 del parche); a 2026-11-15 aun no estan integradas ni subidas. No se afirma integracion.",
+  "code_paths_note": "Integrado como marvs-v2ray CONNECTED (supplied-integrations, .bbtun en file-formats, supplied_bridge decode_fields workers=4); revalidacion 2026-12-18 sin cambio de registro.",
   "evidence_refs": [
     "~/workspace/catalogs/marvsv2ray/README.md",
     "~/workspace/catalogs/marvsv2ray/TESTING.md",
@@ -147,7 +160,7 @@
   ],
   "unresolved_questions": [
     ".bbtun real exportado por la app RHV1.",
-    "Re-verificar cuando el servidor sirva una version nueva del catalogo (hoy 2.74) o la app se actualice (hoy RHV1 / build 22)."
+    "Re-verificar cuando la app se actualice a una build realmente mas nueva que RHV1/codigo 22 (la entrega 2026-12-18 fue repeticion)."
   ],
   "connection_authentication": {
     "file_catalog_integrity": {

@@ -1,0 +1,50 @@
+{
+  "package": "co.strongteam.civ3udp",
+  "versionName": "FlynetV4",
+  "versionCode": 112,
+  "status": "VERIFIED_LIVE",
+  "validatedOn": "2026-12-18",
+  "apksSha256": "529d8b5e740498771bbc9fb603a8be286960ab1ceb48a49646bad649e7a41d5e",
+  "baseApkSha256": "8806e705fb6717c730c7bf54eee308e3944282ee5c6b93c9731c4ee10b0cea61",
+  "arm64Sha256": "36524b47989cce2fde6624b37da52c62b6801a4a861c3fd5574e98ea6ec313f2",
+  "libgojniSha256": "88e00ba56ae443b39d4de81277accee9b05911d71fbdbdaf94bb6215842ffb8e",
+  "assetSha256": "22140359f1a01cbf08f962ca8d183791d134ebc5972329da3afc7ad974cf0067",
+  "live": {
+    "url": "https://strongteam.co/api/flynet/v1/",
+    "method": "GET",
+    "agent": "FLY NET VPN",
+    "bodyBytes": 255704,
+    "bodySha256": "81855f1b5e2eed43491213b53c9cba886facf845b3adb8a80dcde078b756ee7a",
+    "version": "2.19",
+    "servers": 15,
+    "networks": 232,
+    "fieldOccurrences": 699,
+    "fieldUnique": 699,
+    "fieldOpen": 699,
+    "sealed": 0
+  },
+  "asset": {
+    "version": "1.01",
+    "servers": 13,
+    "networks": 176,
+    "fields": 130,
+    "open": 130
+  },
+  "file": {
+    "extensions": [
+      "fly",
+      "flynet",
+      "flynetvpn"
+    ],
+    "realSampleVerified": false
+  },
+  "text": {
+    "ownScheme": null,
+    "standard": [
+      "v2rayng://install-config",
+      "v2rayng://install-sub"
+    ]
+  },
+  "priorState": "frozen C0 ultra.py .flynet/.flynetvpn only; no live card/supplied/icon; .fly unregistered",
+  "remoteBase": "ci/unity-ads-online-qa@8039dc12c0c75300b9900b826793f203e3ff8408 (CAT 135)"
+}

@@ -59,6 +59,20 @@ live body OPENS with KEY_LIVE -- Version "2.74", 23 Servers, 211 Networks
 rotates the live key, this script reports the live download honestly
 instead of pretending it opened.
 
+REVALIDATED 2026-12-18 (RH Tunnel Secure RHV1 APKS received again: same
+package vpn.marvs.v2ray, versionCode 22, versionName RHV1, bundled asset
+byte-identical to the 2026-11-15 expediente -- a repeat, not a new build;
+endpoint and both format passwords confirmed present in this build's
+libgojni.so arm64): live body HTTP 200, 336,865 bytes, SHA-256
+94f2cb7fe81d5b8238120750a478334ac5e8d15a0511cffa98b077794f152102, opens
+with KEY_LIVE -- Version "3.34", 17 Servers, 232 Networks. A generic
+recursive scan of every string in the document (no field-name whitelist)
+finds 1,562 envelope locations / 1,562 unique, none outside the old
+whitelist field names, and 1,562/1,562 open with FIELD, 0 sealed, nothing
+dropped. Bundled asset still Version "1.24", 10/32, 314/314 fields open.
+decode_fields() now uses that generic recursive scan (CAT 127/128/134
+lesson) so a future renamed/new field cannot stay silently sealed.
+
 The icon URL is separate and unrelated to the catalog:
 https://strongteam.co/nets/<icon name> (NetworkIconCache, Java).
 """
@@ -526,11 +540,23 @@ def decrypt_envelope(blob: bytes) -> tuple[bytes, str]:
 
 
 
-def _is_field_envelope(value) -> bool:
+def _is_field_envelope(value, field=None) -> bool:
+    """True for an EO field envelope: standard Base64, length multiple
+    of 4, at least 60 chars (44-byte salt+nonce+tag overhead). Plain
+    lookalike seen in this family is excluded: a plain SlowDNSKey is
+    64 hex chars. NOTE: unlike JetRoi/Bee, V2rayUUID here holds SHORT
+    real envelopes (60/72/76 chars, verified live 2026-12-18: 15 of
+    them open), so no V2rayUUID length exclusion may be added."""
     if not isinstance(value, str):
         return False
     normalized = value.replace("\r", "").replace("\n", "")
-    return len(normalized) >= 60 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized) is not None
+    if len(normalized) < 60 or len(normalized) % 4:
+        return False
+    if re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized) is None:
+        return False
+    if field == "SlowDNSKey" and re.fullmatch(r"[0-9a-f]{64}", normalized):
+        return False
+    return True
 
 
 def _open_field_fast(value: str) -> str:
@@ -574,23 +600,25 @@ def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dic
     seen: set[str] = set()
     locations: dict[str, list[str]] = {}
 
-    def collect(value, where):
-        if _is_field_envelope(value):
-            locations.setdefault(value, []).append(where)
-            if value not in seen:
-                seen.add(value)
-                order.append(value)
+    # Every key is preserved and scanned: a whitelist would silently
+    # leave new/renamed fields sealed (CAT 127/128 lesson, Bee CAT 134).
+    def collect(node, where, field=None):
+        if _is_field_envelope(node, field):
+            locations.setdefault(node, []).append(where)
+            if node not in seen:
+                seen.add(node)
+                order.append(node)
+        elif isinstance(node, dict):
+            for name, value in node.items():
+                collect(value, f"{where}.{name}" if where else str(name), name)
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                collect(value, f"{where}[{index}]", field)
 
-    for name in TOP_FIELDS:
-        collect(doc.get(name), f"top.{name}")
-    for index, record in enumerate(doc.get("Servers", [])):
-        for name in SERVER_FIELDS:
-            collect(record.get(name), f"server[{index}].{name}")
-    for index, record in enumerate(doc.get("Networks", [])):
-        for name in NETWORK_FIELDS:
-            collect(record.get(name), f"network[{index}].{name}")
+    collect(doc, "")
     if not order:
-        return doc, {"unique": 0, "decoded": 0, "failed": 0, "failed_fields": []}
+        return doc, {"unique": 0, "decoded": 0, "failed": 0,
+                     "failed_unique": 0, "locations": 0, "failed_fields": []}
     if workers and workers > 1:
         from multiprocessing import Pool
         with Pool(processes=workers) as pool:
@@ -608,18 +636,19 @@ def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dic
         )
     plain = {value: text for value, (ok, text) in zip(order, results) if ok}
 
-    def apply(record, names):
-        out = record.copy()
-        for name in names:
-            value = record.get(name)
-            if isinstance(value, str) and value in plain:
-                out[name] = plain[value]
-        return out
+    def apply(node):
+        if isinstance(node, str) and node in plain:
+            return plain[node]
+        if isinstance(node, dict):
+            return {name: apply(value) for name, value in node.items()}
+        if isinstance(node, list):
+            return [apply(value) for value in node]
+        return node
 
-    result = apply(doc, TOP_FIELDS)
-    result["Servers"] = [apply(record, SERVER_FIELDS) for record in doc.get("Servers", [])]
-    result["Networks"] = [apply(record, NETWORK_FIELDS) for record in doc.get("Networks", [])]
-    return result, {"unique": len(order), "decoded": len(plain), "failed": len(failed),
+    result = apply(doc)
+    return result, {"unique": len(order), "decoded": len(plain),
+                    "failed": len(failed), "failed_unique": len(failed),
+                    "locations": sum(len(v) for v in locations.values()),
                     "failed_fields": failed_fields}
 
 
@@ -630,7 +659,7 @@ def decode_fields_sample(doc: dict, servers: int = 3, networks: int = 3) -> dict
     sample = {key: doc.get(key) for key in TOP_FIELDS if key in doc}
     sample["Servers"] = list(doc.get("Servers", []))[:servers]
     sample["Networks"] = list(doc.get("Networks", []))[:networks]
-    _decoded, stats = decode_fields(sample)
+    _decoded, stats = decode_fields(sample, strict=False)
     return stats
 
 

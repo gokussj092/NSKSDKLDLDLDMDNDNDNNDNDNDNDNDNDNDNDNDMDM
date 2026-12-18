@@ -157,3 +157,32 @@ sus propias claves; nada se reutilizó de ella sin verificarlo en ESTE
 APK (`libgojni.so` y `assets/configfile.json` de vpn.marvs.ssh):
 Marvs usa memoria Argon2 8192 KiB (verificado por desensamblado + tag
 GCM del asset) y claves distintas.
+
+## Revalidación 2026-12-18 — APKS T20-VPN v1.10.5.3 (repetición)
+
+El APKS recibido (`T20-VPN_v1.10.5.3_0_1hps.apks`, sha256
+`77002bbbf9603cfdc64953ad885b0db54521a885ab97b89b410625058ac7c9da`;
+splits base + arm64_v8a + es + xhdpi) es la **misma build ya
+integrada**: package `vpn.marvs.ssh`, versionCode 47, versionName
+v1.10.5.3, `assets/configfile.json` byte-idéntico al del repo, las
+dos claves de formato en los mismos offsets `.rodata` de
+`libgojni.so` (0x365e07 / 0x365e27) y el mismo endpoint
+`POST /api/t20/` con el mismo hash. No es app nueva ni build nueva.
+
+Delta de esta ronda (patrón CAT 135): `decode_fields()` deja la
+whitelist TOP/SERVER/NETWORK y escanea **todos los campos
+recursivamente**, sin quitar nada; el decodificador `.t20` abre
+también los campos internos EO con el mismo escaneo genérico
+(valores que no abren quedan verbatim con `decryptionStatus`).
+
+- Vivo 2026-12-18: 485,893 B, sha256
+  `431e91aa31d4b38ba665bd45b00b8b9270e147a54ac323676f6a0a7e1502b1db`,
+  Version **5.99**, **31 servidores / 280 redes**, 2,003 sobres de
+  campo únicos / 2,009 ubicaciones — exactamente el conjunto que
+  abría la whitelist, nada sellado fuera de ella.
+- Ojo: los `V2rayUUID` cortos (60 caracteres) son sobres EO de texto
+  vacío y **abren a ""**; aquí no aplica la exclusión de longitud de
+  JetRoi. Solo se excluye el lookalike `SlowDNSKey` plano de 64 hex.
+- Asset incluido: Version 1.01, 1/1, 17/17 campos internos abiertos.
+- Texto: sin esquema propio, solo `v2rayng://` genérico.
+- Falta muestra `.t20` real exportada en teléfono (honesto).

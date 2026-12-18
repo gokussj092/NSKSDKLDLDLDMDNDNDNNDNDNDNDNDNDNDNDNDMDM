@@ -1,4 +1,4 @@
-"""MM Tunnel builds 45/47: source-confirmed Argon2id/AES-GCM envelopes.
+"""MM Tunnel builds 45/47/58: source-confirmed Argon2id/AES-GCM envelopes.
 
 No Android/SO, user password, network, clock or device identity is needed.
 Only authentic inner fields are returned; malformed protected fields fail closed.
@@ -18,6 +18,7 @@ MAX_BYTES = 8 * 1024 * 1024
 MAX_FIELDS = 8192
 FILE_SECRET = b"iOi/hqT/TocUv0UbDImfWPGR1mfSdzzX"
 FIELD_SECRET = b"NewDecryptLibPassword"
+FIELD_SECRET_NEW = b"DONJLazEv8JDnaBQuS/qqbH37sfIdRT2"
 TOP_FIELDS = frozenset({
     "DefOVPNUser", "DefOVPNPass", "HysteriaUser", "HysteriaOBFS", "DefaultOVPNCert",
 })
@@ -85,12 +86,12 @@ def _base64(text: str) -> bytes:
     return raw
 
 
-def _open_with_secret(text: str, secret: bytes) -> str:
+def _open_with_secret(text: str, secret: bytes, memory_cost: int = 16384) -> str:
     if not isinstance(text, str) or len(text) > MAX_BYTES:
         raise DecodeError("INVALID_INPUT")
     raw = _base64(text)
     salt, nonce = raw[:16], raw[16:28]
-    key = hash_secret_raw(secret, salt, time_cost=3, memory_cost=16384,
+    key = hash_secret_raw(secret, salt, time_cost=3, memory_cost=memory_cost,
                           parallelism=1, hash_len=32, type=Type.ID, version=19)
     cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
     cipher.update(salt)
@@ -108,18 +109,34 @@ def open_envelope(text: str, *, exported: bool = False) -> str:
         if len(text) < 4 or text[3] not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ":
             raise DecodeError("INVALID_EXPORT_MARKER")
         text = text[:3] + text[4:]
-    return _open_with_secret(text, FILE_SECRET if exported else FIELD_SECRET)
+        # Build 58: same FILE_SECRET, Argon2id memory 16384 -> 1024 KiB.
+        combos = ((FILE_SECRET, 1024), (FILE_SECRET, 16384))
+    else:
+        # Build 58 field/asset key FIELD_SECRET_NEW at m=1024; old fallback.
+        combos = ((FIELD_SECRET_NEW, 1024), (FIELD_SECRET, 16384))
+    last = None
+    for secret, memory_cost in combos:
+        try:
+            return _open_with_secret(text, secret, memory_cost)
+        except DecodeError as exc:
+            last = exc
+    raise last
 
 
-def _envelope_shaped(value) -> bool:
+def _envelope_shaped(value, field=None) -> bool:
     # Plaintext is permitted by Hometab.Companion.a, but only values without
     # envelope shape stay plaintext. A shaped Base64 value anywhere in the
     # document is an EO field envelope and must open; see decode_fields.
     if not isinstance(value, str):
         return False
     normalized = value.replace("\r", "").replace("\n", "")
-    return (len(normalized) >= 60
-            and bool(re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized)))
+    if len(normalized) < 60 or len(normalized) % 4:
+        return False
+    if field == "SlowDNSKey" and re.fullmatch(r"[0-9a-fA-F]{64}", normalized):
+        return False
+    if field == "V2rayUUID" and len(normalized) <= 76:
+        return False
+    return bool(re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized))
 
 
 def decode_fields(obj, *, profile=False):
@@ -163,12 +180,12 @@ def decode_fields(obj, *, profile=False):
                 raise DecodeError(f"FIELD_DECRYPT_FAILED:{path}") from exc
         return cache[normalized]
 
-    def walk(value, path):
+    def walk(value, path, field=None):
         if isinstance(value, dict):
-            return {key: walk(item, f"{path}/{key}") for key, item in value.items()}
+            return {key: walk(item, f"{path}/{key}", key) for key, item in value.items()}
         if isinstance(value, list):
-            return [walk(item, f"{path}[{index}]") for index, item in enumerate(value)]
-        if _envelope_shaped(value):
+            return [walk(item, f"{path}[{index}]", field) for index, item in enumerate(value)]
+        if _envelope_shaped(value, field):
             clear = open_cached(value, path)
             # A decrypted value may itself be a nested envelope; open it too.
             # Decrypted plaintext that merely looks like Base64 (for example a
@@ -188,18 +205,18 @@ def decode_fields(obj, *, profile=False):
     # Final audit: no envelope-shaped value from the source document may
     # remain. walk() either opened it or raised, so this only guards
     # against future edits weakening that contract.
-    def audit(source, decoded, path):
+    def audit(source, decoded, path, field=None):
         if isinstance(source, dict):
             if list(source) != list(decoded):
                 raise DecodeError(f"FIELD_AUDIT_FAILED:{path}")
             for key in source:
-                audit(source[key], decoded[key], f"{path}/{key}")
+                audit(source[key], decoded[key], f"{path}/{key}", key)
         elif isinstance(source, list):
             if len(source) != len(decoded):
                 raise DecodeError(f"FIELD_AUDIT_FAILED:{path}")
             for index, item in enumerate(source):
-                audit(item, decoded[index], f"{path}[{index}]")
-        elif _envelope_shaped(source) and decoded == source:
+                audit(item, decoded[index], f"{path}[{index}]", field)
+        elif _envelope_shaped(source, field) and decoded == source:
             raise DecodeError(f"FIELD_AUDIT_FAILED:{path}")
 
     audit(obj, result, "")
@@ -214,8 +231,11 @@ def _open_document(text: str) -> str:
     attempts = (
         lambda: open_envelope(text, exported=True),
         lambda: open_envelope(text),
-        lambda: _open_with_secret(text, FILE_SECRET),
-        lambda: _open_with_secret(text[:3] + text[4:], FIELD_SECRET)
+        lambda: _open_with_secret(text, FILE_SECRET, 1024),
+        lambda: _open_with_secret(text, FILE_SECRET, 16384),
+        lambda: _open_with_secret(text[:3] + text[4:], FIELD_SECRET_NEW, 1024)
+        if len(text) > 3 else (_ for _ in ()).throw(DecodeError("INVALID_INPUT")),
+        lambda: _open_with_secret(text[:3] + text[4:], FIELD_SECRET, 16384)
         if len(text) > 3 else (_ for _ in ()).throw(DecodeError("INVALID_INPUT")),
     )
     last_error = None

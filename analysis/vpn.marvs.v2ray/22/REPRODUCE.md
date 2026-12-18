@@ -53,3 +53,16 @@ Las muestras (reales o sinteticas) y sus hashes estan en `MANIFEST.json`
 
 Ver `tools/README.md`: cada script indica su entrada (ruta al jadx o al
 `.so` extraido) y su proposito. Ninguno contiene claves ni endpoints.
+
+## 6. Revalidacion 2026-12-18
+
+```sh
+cd decoders/Python/apps/Marvs_V2Ray
+~/workspace/http-custom-update/venv/bin/python -m unittest test_marvs_v2ray -v
+~/workspace/http-custom-update/venv/bin/python Marvs_V2Ray.py --url --fields --workers 4 --out /tmp/rh-catalogo.json
+```
+
+La descarga en vivo puede truncarse con el cliente HTTP de Python
+(cuerpo chunked); descargar el cuerpo con curl replicando la peticion
+de la app y decodificar el archivo local da el mismo resultado
+(Version 3.34, 17/232, 1.562/1.562 campos, 0 sellados el 2026-12-18).

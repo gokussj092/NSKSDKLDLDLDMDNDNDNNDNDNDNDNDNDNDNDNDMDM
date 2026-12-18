@@ -1,0 +1,48 @@
+{
+  "catalog": {
+    "assetNetworks": 176,
+    "assetServers": 13,
+    "assetVersion": "1.01",
+    "entrypoint": "FlyNet_VPN.py",
+    "liveNetworks": 232,
+    "liveServers": 15,
+    "liveVerified": true,
+    "liveVersion": "2.19",
+    "method": "GET with User-Agent 'FLY NET VPN' (no form body/hash; other agents get 404 Invalid App Code); body Base64 without marker letter; Argon2id (t=3, m=8192 KiB, p=1, 32 B) + AES-256-GCM (AAD=salt), KEY_LIVE live/export, KEY_FIELD asset+fields (same constants as frozen C0 ultra.py flynetvpn profile, no rotation). Verified live 2026-12-18: Version 2.19, 15 servers, 232 networks, 699 field-envelope locations (699 unique), 699/699 open, 0 sealed. Asset configfile.json Version 1.01, 13 servers, 176 networks, 130/130 field envelopes open.",
+    "notes": "Prior state: only frozen C0 ultra.py .flynet/.flynetvpn file route, no live card/supplied/icon, real export suffix .fly unregistered. This staging adds the live card, .fly (formats 320->321) and supplied FILE_ROUTES override with C0 fallback for .flynet/.flynetvpn. Generic recursive field scan preserves every key (no whitelist), nothing dropped.",
+    "status": "complete",
+    "url": "https://strongteam.co/api/flynet/v1/",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (fast path optional: argon2-cffi + PyCryptodome for inner field envelopes)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "FlyNet_VPN.py",
+  "files": {
+    "entrypoint": "FlyNet_VPN_archivos.py",
+    "extensions": [
+      "fly",
+      "flynet",
+      "flynetvpn"
+    ],
+    "method": "Base64 (salt[16] || nonce[12] || AES-256-GCM, Argon2id m=8192 KiB), KEY_LIVE on export, KEY_FIELD import fallback, marker letter at index 3 tolerated, plain JSON accepted; inner EO field envelopes decoded recursively.",
+    "notes": "VERIFIED_SYNTHETIC: round-trips sealed with the real method (FILE with/without marker, FIELD without) plus asset configfile.json (FlynetV4/code 112) opens with KEY_FIELD and its 130 inner fields decode. A REAL .fly exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "fly-net-vpn.png",
+    "sha256": "5ebada98258e7388ab7aadef2966fd980dcbee7e543c674324b8f526f796fa4f",
+    "source": "192x192 xxxhdpi ic_launcher.webp from base.apk converted to PNG"
+  },
+  "id": "fly-net-vpn",
+  "name": "FLY NET VPN",
+  "package": "co.strongteam.civ3udp",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "No own URI scheme; the manifest only declares the generic v2rayng://install-config and v2rayng://install-sub.",
+  "versionCode": 112,
+  "versionName": "FlynetV4"
+}

@@ -57,6 +57,17 @@ from pathlib import Path
 import re
 import sys
 
+# Fast path for inner EO field envelopes (same optional deps as the
+# catalog decoder). Without it the outer envelope still opens with
+# the pure-stdlib crypto below and any inner envelopes are reported
+# in decryptionStatus instead of being silently left sealed.
+try:
+    from argon2.low_level import Type as _Argon2Type, hash_secret_raw as _argon2_fast
+    from Crypto.Cipher import AES as _AES_FAST
+    _FAST_CRYPTO = True
+except Exception:  # pragma: no cover - optional dependency
+    _FAST_CRYPTO = False
+
 MAX_BYTES = 8 * 1024 * 1024
 MAX_DEPTH = 64
 MAX_NODES = 1_000_000
@@ -522,17 +533,95 @@ def _json(data):
     return _validate(doc)
 
 
+def _is_field_envelope(value, field=None) -> bool:
+    """EO inner-field envelope (see Marvs_SSH.py): Base64, multiple of
+    4, >=60 chars. Plain 64-hex SlowDNSKey lookalikes are excluded;
+    short V2rayUUID envelopes (empty plaintext) are NOT excluded."""
+    if not isinstance(value, str):
+        return False
+    normalized = value.replace("\r", "").replace("\n", "")
+    if len(normalized) < 60 or len(normalized) % 4:
+        return False
+    if re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized) is None:
+        return False
+    if field == "SlowDNSKey" and re.fullmatch(r"[0-9a-f]{64}", normalized):
+        return False
+    return True
+
+
+def _open_inner_field(value: str) -> str:
+    raw = base64.b64decode(value.replace("\r", "").replace("\n", ""), validate=True)
+    salt, nonce = raw[:16], raw[16:28]
+    key = _argon2_fast(KEY_ALT, salt, time_cost=ARGON_TIME,
+                       memory_cost=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                       hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
+    cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
+    cipher.update(salt)
+    return cipher.decrypt_and_verify(raw[28:-16], raw[-16:]).decode("utf-8")
+
+
+def decode_inner_fields(doc: dict) -> dict:
+    """Open every inner EO envelope in the decrypted profile/catalog
+    JSON, recursively and without a field-name whitelist. Values that
+    do not open (or cannot be attempted without the fast path) stay
+    verbatim and are reported by location in decryptionStatus; plain
+    values are preserved untouched. No field is dropped."""
+    locations: dict[str, list[str]] = {}
+
+    def collect(node, where, field=None):
+        if _is_field_envelope(node, field):
+            locations.setdefault(node, []).append(where)
+        elif isinstance(node, dict):
+            for name, value in node.items():
+                collect(value, f"{where}.{name}" if where else str(name), name)
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                collect(value, f"{where}[{index}]", field)
+
+    collect(doc, "")
+    if not locations:
+        return doc
+    plain: dict[str, str] = {}
+    failed: list[str] = []
+    for value in locations:
+        if not _FAST_CRYPTO:
+            failed.append(value)
+            continue
+        try:
+            plain[value] = _open_inner_field(value)
+        except Exception:
+            failed.append(value)
+
+    def apply(node):
+        if isinstance(node, str) and node in plain:
+            return plain[node]
+        if isinstance(node, dict):
+            return {name: apply(value) for name, value in node.items()}
+        if isinstance(node, list):
+            return [apply(value) for value in node]
+        return node
+
+    result = apply(doc)
+    if failed:
+        result["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": len(failed),
+            "locations": sorted({loc for v in failed for loc in locations[v]}),
+        }
+    return result
+
+
 def decode(data: bytes | str) -> dict:
     """Offline API: decrypt a .t20 file (Base64 envelope) and return the dict.
     Also accepts the bundled asset configfile.json (same envelope, K2)."""
     text = _text(data)
     if text.startswith("{"):
-        return _json(text.encode("utf-8"))
+        return decode_inner_fields(_json(text.encode("utf-8")))
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, _key = decrypt_envelope(blob)
-            return _json(plain)
+            return decode_inner_fields(_json(plain))
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:
@@ -544,12 +633,12 @@ def decode_with_key(data: bytes | str) -> tuple[dict, str]:
     """Like decode(), but also returns which key opened the envelope ("K1"/"K2")."""
     text = _text(data)
     if text.startswith("{"):
-        return _json(text.encode("utf-8")), "plain"
+        return decode_inner_fields(_json(text.encode("utf-8"))), "plain"
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, key = decrypt_envelope(blob)
-            return _json(plain), key
+            return decode_inner_fields(_json(plain)), key
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:

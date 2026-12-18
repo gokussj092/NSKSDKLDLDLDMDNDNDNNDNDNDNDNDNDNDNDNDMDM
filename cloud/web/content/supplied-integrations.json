@@ -730,8 +730,8 @@
       "appDir": "MM_Tunnel",
       "name": "MM Tunnel",
       "package": "co.strongteam.marvsudp",
-      "versionCode": 48,
-      "versionName": "v1.11.06.1",
+      "versionCode": 58,
+      "versionName": "v1.12.14.1",
       "catalogModule": "Marvs_UDP.py",
       "extensions": [
         "mmt"
@@ -741,7 +741,7 @@
       "requests": [
         {
           "name": "servers",
-          "url": "https://strongteam.co/api/mmtunnel/",
+          "url": "https://strongteam.co/api/mmtunnelnew/",
           "agent": "Go-http-client/1.1",
           "method": "POST",
           "headers": {
@@ -2374,6 +2374,34 @@
       ],
       "sourceIcon": "Velmora_VPN.png",
       "icon": "velmora-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "fly-net-vpn",
+      "appDir": "FlyNet_VPN",
+      "name": "FLY NET VPN",
+      "package": "co.strongteam.civ3udp",
+      "versionCode": 112,
+      "versionName": "FlynetV4",
+      "catalogModule": "FlyNet_VPN.py",
+      "extensions": [
+        "fly",
+        "flynet",
+        "flynetvpn"
+      ],
+      "textPrefixes": [],
+      "fileModule": "FlyNet_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/flynet/v1/",
+          "agent": "FLY NET VPN",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "FlyNet_VPN.png",
+      "icon": "fly-net-vpn.png",
       "catalogState": "CONNECTED"
     }
   ]

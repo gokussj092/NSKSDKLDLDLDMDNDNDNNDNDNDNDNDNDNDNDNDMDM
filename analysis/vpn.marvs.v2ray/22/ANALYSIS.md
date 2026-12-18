@@ -86,3 +86,26 @@ sin verificar).
 
 - .bbtun real exportado por la app RHV1.
 - Re-verificar cuando el servidor sirva una version nueva del catalogo (hoy 2.74) o la app se actualice (hoy RHV1 / build 22).
+
+## Revalidacion 2026-12-18 (repeticion, mismo build)
+
+APKS `RH_Tunnel_Secure_RHV1_3_g3my.apks` recibido de nuevo: paquete
+`vpn.marvs.v2ray`, versionCode 22, versionName `RHV1` (el `_3_` del
+nombre de archivo no es el versionCode), extension `.bbtun` declarada en
+el manifest, asset `configfile.json` byte-identico al de 2026-11-15
+(SHA-256 en MANIFEST.json) y endpoint + ambas contrasenas de formato
+confirmados presentes en el `libgojni.so` arm64 de este build. Es
+REPETICION de la app ya integrada como `marvs-v2ray` (CONNECTED), no app
+nueva ni actualizacion; no repetir hasta una build realmente mas nueva.
+
+Catalogo en vivo 2026-12-18: HTTP 200, 336.865 B, SHA-256
+`94f2cb7fe81d5b8238120750a478334ac5e8d15a0511cffa98b077794f152102`,
+Version 3.34, 17 servidores / 232 redes. Escaneo generico recursivo de
+todos los strings (sin whitelist de nombres): 1.562 sobres / 1.562
+unicos, ninguno fuera de los nombres de la whitelist anterior,
+1.562/1.562 abiertos, 0 sellados, nada quitado. Asset: 1.24, 10/32,
+314/314. El decoder de catalogo paso de whitelist a escaneo generico
+recursivo + stats y el de archivos descifra los campos internos del
+perfil recursivamente; sin cambio de registro (id, extension, icono y
+ruta ya existian). Texto: sin esquema propio, solo v2rayng:// generico.
+Sigue faltando un `.bbtun` real exportado.
