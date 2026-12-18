@@ -71,7 +71,14 @@ test("all supplied catalog methods reach pinned fixed sources and operator contr
   assert(calls.slice(before).every(x=>x.options.lookup));
  }
  const requestFor=id=>calls.find(x=>x.url.href===suppliedRequests(id)[0].url);
- assert.equal(requestFor("at-net-vpn").body.toString(),"hash=xsandokBCUpdatex");
+ assert.equal(requestFor("at-net-vpn").body.toString(),"hash=xsandokUpdatex");
+ assert.equal(requestFor("at-net-vpn").url.href,"https://strongteam.co/api/atnetvpnnew/");
+ assert.equal(requestFor("rnv-tunnel-vpn").body.toString(),"hash=xsandokUpdatex");
+ assert.equal(requestFor("rnv-tunnel-vpn").url.href,"https://strongteam.co/api/rnvtunnelnew/");
+ assert.equal(requestFor("reg-tunnel").body.toString(),"hash=xsandokUpdatex");
+ assert.equal(requestFor("reg-tunnel").url.href,"https://strongteam.co/api/regtunnelnew/");
+ assert.equal(requestFor("jetroi").body.toString(),"hash=xsandokUpdatex");
+ assert.equal(requestFor("jetroi").url.href,"https://strongteam.co/api/bcnetlitenew/");
  assert.equal(requestFor("shield-tunnel").body.toString(),"hash=xsandokUpdatex");
  assert.equal(requestFor("dtunnel-mod").options.headers["dtunnel-token"],"synthetic-authorized-account");
  assert(!JSON.stringify(catalog()).includes("synthetic-authorized-account"));

@@ -97,10 +97,18 @@ def _text(data: bytes | str) -> str:
 
 
 def _base64_candidates(text: str) -> list[bytes]:
+    # Encrypt() inserts one random ASCII letter at index 3 after Base64
+    # encoding (length 1 mod 4): dropping that marker is tried FIRST,
+    # then the text as-is and dropping a leading/trailing byte. The
+    # catalog body and the sister apps' exports both carry the marker;
+    # a real exported .t20 sample is still pending to confirm it here.
     compact = re.sub(r"[ \t\r\n]", "", text)
     out: list[bytes] = []
     seen: set[bytes] = set()
-    for cand in (compact, compact[1:], compact[:-1]):
+    cands = [compact, compact[1:], compact[:-1]]
+    if len(compact) % 4 == 1 and len(compact) > 4:
+        cands.insert(0, compact[:3] + compact[4:])
+    for cand in cands:
         if not cand or len(cand) % 4 == 1:
             continue
         if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", cand):
@@ -113,7 +121,7 @@ def _base64_candidates(text: str) -> list[bytes]:
             seen.add(blob)
             out.append(blob)
     if not out:
-        raise DecodeError("FORMAT_ERROR", "Se esperaba Base64 estándar del archivo .rnv.")
+        raise DecodeError("FORMAT_ERROR", "Se esperaba Base64 estándar del archivo .t20.")
     return out
 
 

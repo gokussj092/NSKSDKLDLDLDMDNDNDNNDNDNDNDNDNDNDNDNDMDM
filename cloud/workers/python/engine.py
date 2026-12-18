@@ -113,7 +113,7 @@ _C8_FILE_ENGINES = {
     # C8 Tier A (2026-11-14 integration): eleven new app file decoders.
     "rev": ("decoders/Python/apps/Hunter_VPN/Hunter_VPN_archivos.py", "Rev Hunter 48"),
     "custom": ("decoders/Python/apps/Hunter_VPN/Hunter_VPN_archivos.py", "Rev Hunter 48"),
-    "atnet": ("decoders/Python/apps/AT_NET_VPN/AT_NET_VPN_archivos.py", "AT NET VPN v1.9.28.1"),
+    "atnet": ("decoders/Python/apps/AT_NET_VPN/AT_NET_VPN_archivos.py", "AT NET VPN v1.11.27.1"),
     "hamaratnl": ("decoders/Python/apps/HAMARA_TUNNEL_LITE/HAMARA_TUNNEL_LITE_archivos.py", "HAMARA TUNNEL LITE 2.9"),
     "bvv": ("decoders/Python/apps/Binke_Volt/Binke_Volt_archivos.py", "Binke Volt 1.1"),
     "zvn": ("decoders/Python/apps/Zam_VIP_NET/Zam_VIP_NET_archivos.py", "Zam VIP NET 42.0"),

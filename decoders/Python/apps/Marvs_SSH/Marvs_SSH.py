@@ -47,21 +47,26 @@ Free_servers/Payloads schema of the other providers).
 Bundled asset assets/configfile.json opens with K2 (verified: GCM tag
 authenticates, JSON parses, Version "1.01", 1 Server, 1 Network).
 
-LIVE STATUS (2026-11-14): the endpoint above answers HTTP 200 with the
-416,145-byte Base64 body, but that live body does NOT verify with K1 nor
-K2 (nor Argon2i, Argon2id m=16384, nor the RNV/ATNET K1/K2 keys). The
-server appears to have rotated the live-catalog key after this APK
-version, exactly like RNV Tunnel VPN and AT NET VPN (same StrongTeam
-family, same symptom). This script therefore reports the live download
-honestly (size + "LIVE_DECRYPT_FAILED") instead of pretending it opened,
-and it still opens any K1/K2 envelope -- the bundled asset and any future
-live payload encrypted with the app keys. If the server returns a K1/K2
-payload again, this script opens it unchanged. A real .t20 file exported
-by the app is still needed to confirm the file decoder end to end (see
-Marvs_SSH_archivos.py). Note: urllib truncates the chunked body on most
-requests (IncompleteRead at ~300 KiB); http.client with an explicit proxy
-CONNECT tunnel (set_tunnel) completes it every time, and Cloudflare
-ignores Range on this POST endpoint, so resume-by-ranges does not apply.
+MARKER LETTER (corrected 2026-12-17): Encrypt() inserts one random
+ASCII letter at index 3 of the Base64 AFTER encoding (the
+AndroidLibXrayLite.randomLetter step the sister apps MM Tunnel and
+Marvs V2Ray already handle), so the live body length is 1 mod 4. The
+original analysis missed that step and concluded the live key had been
+rotated; it had not. Dropping the index-3 letter, the saved 2026-11-14
+body (catalog_sample.b64, 416,145 bytes) opens with K1 (Version "4.87",
+25 Servers, 248 Networks), and the 2026-12-17 live body (480,949
+bytes, SHA-256 39b04d60367f310630ff5e2ee2548b108253175dc1c668c051450cd
+936507841) opens with K1 too (Version "5.96", 31 Servers, 279
+Networks). The protected field envelopes inside (ServerIPHost,
+OVPNUser/Pass, Payload, SNI, V2rayConfig, ...) are EO envelopes under
+K2: decode_fields() opens them (2,003 unique envelopes / 2,009
+locations in the 5.96 catalog, 0 failures, verified 2026-12-17).
+A real .t20 file exported by the app is still needed to confirm the
+file decoder end to end (see Marvs_SSH_archivos.py). Note: urllib
+truncates the chunked body on most requests (IncompleteRead at
+~300 KiB); http.client with an explicit proxy CONNECT tunnel
+(set_tunnel) completes it every time, and Cloudflare ignores Range on
+this POST endpoint, so resume-by-ranges does not apply.
 
 The icon URL is separate and unrelated to the catalog:
 https://strongteam.co/nets/<icon name> (NetworkIconCache, Java).
@@ -113,8 +118,25 @@ ARGON_KEY_LEN = 32
 # constants, .rodata offsets 0x365e07 and 0x365e27).
 # They are app format constants, not account credentials.
 KEY_LIVE = b"/PiXB5X3ZU8j7vZaZOiCqgo2r4l74c27"   # K1: decrypt()/Encrypt()
-KEY_BUNDLED = b"WoxBk8Vf9VJMiJ1sOTnntC91n6H+kZjC"  # K2: DO()/do_()
+KEY_BUNDLED = b"WoxBk8Vf9VJMiJ1sOTnntC91n6H+kZjC"  # K2: DO()/do_() + EO fields
 LIST_FIELDS = ("Servers", "Networks")
+
+# Fast path for field decoding (argon2-cffi + PyCryptodome). The pure
+# stdlib Argon2id below needs ~15-20 s per envelope, so decoding the
+# 2,003 field envelopes is only feasible with the fast path.
+try:
+    from argon2.low_level import Type as _Argon2Type, hash_secret_raw as _argon2_fast
+    from Crypto.Cipher import AES as _AES_FAST
+    _FAST_CRYPTO = True
+except Exception:  # pragma: no cover - optional dependency
+    _FAST_CRYPTO = False
+
+TOP_FIELDS = ("DefaultOVPNCert",)
+SERVER_FIELDS = ("ServerIPHost", "OVPNUser", "OVPNPass", "UDP_obfs", "UDP_user",
+                 "Default_cert", "CustomCertificate", "SlowDNSHost", "SlowDNSKey",
+                 "V2rayUUID", "V2rayPath", "H2pass", "ServerInfo", "TrojanPass")
+NETWORK_FIELDS = ("Payload", "SNI", "CustomProxy", "V2rayConfig", "V2rayAddress",
+                  "V2rayHost", "V2raySNI", "VinJect", "Info", "BugDNS")
 
 
 class DecodeError(ValueError):
@@ -138,14 +160,19 @@ def _text(data: bytes | str) -> str:
 
 
 def _base64_candidates(text: str) -> list[bytes]:
-    """Decode the Base64 body. The live response is 416145 bytes on
-    2026-11-14 (416144 Base64 chars + trailing newline); try the body
-    as-is first, then dropping a leading/trailing byte, and return every
-    decoding. Duplicate decodings (same bytes) are returned only once."""
+    """Decode the Base64 body. Encrypt() inserts one random ASCII letter
+    at index 3 after Base64 encoding, so a live body is 1 mod 4 long
+    (480,949 chars on 2026-12-17): when the length is 1 mod 4, dropping
+    the index-3 marker is tried FIRST (each wrong candidate costs a
+    full Argon2id derivation per key), then the body as-is and dropping
+    a leading/trailing byte. Duplicate decodings are returned once."""
     compact = re.sub(r"[ \t\r\n]", "", text)
     out: list[bytes] = []
     seen: set[bytes] = set()
-    for cand in (compact, compact[1:], compact[:-1]):
+    cands = [compact, compact[1:], compact[:-1]]
+    if len(compact) % 4 == 1 and len(compact) > 4:
+        cands.insert(0, compact[:3] + compact[4:])
+    for cand in cands:
         if not cand or len(cand) % 4 == 1:
             continue
         if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", cand):
@@ -512,11 +539,116 @@ def decrypt_envelope(blob: bytes) -> tuple[bytes, str]:
             continue
     raise DecodeError(
         "LIVE_DECRYPT_FAILED",
-        "El cuerpo remoto no verifica con K1 ni K2 (ni con las variantes "
-        "probadas: Argon2i, Argon2id m=16384, ni las claves K1/K2 de "
-        "RNV/ATNET). El servidor parece haber rotado la clave del "
-        "catálogo en vivo.",
+        "El sobre no verifica con K1 ni K2 (con y sin la letra marcador "
+        "del índice 3).",
     )
+
+
+def _is_field_envelope(value) -> bool:
+    if not isinstance(value, str):
+        return False
+    normalized = value.replace("\r", "").replace("\n", "")
+    return len(normalized) >= 60 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", normalized) is not None
+
+
+def _open_field_fast(value: str) -> str:
+    """Open one EO field envelope (K2, the field/bundled key). Fast path only."""
+    raw = base64.b64decode(value.replace("\r", "").replace("\n", ""), validate=True)
+    salt, nonce = raw[:16], raw[16:28]
+    key = _argon2_fast(KEY_BUNDLED, salt, time_cost=ARGON_TIME,
+                       memory_cost=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                       hash_len=ARGON_KEY_LEN, type=_Argon2Type.ID, version=19)
+    cipher = _AES_FAST.new(key, _AES_FAST.MODE_GCM, nonce=nonce)
+    cipher.update(salt)
+    return cipher.decrypt_and_verify(raw[28:-16], raw[-16:]).decode("utf-8")
+
+
+def _decode_one_field(value: str) -> tuple[bool, str | None]:
+    """Module-level worker for multiprocessing: (ok, plaintext)."""
+    try:
+        return True, _open_field_fast(value)
+    except Exception:
+        return False, None
+
+
+def decode_fields(doc: dict, workers: int = 0, strict: bool = True) -> tuple[dict, dict]:
+    """Decode every protected field envelope in a catalog document.
+    Requires argon2-cffi + PyCryptodome: 2,003 unique envelopes in the
+    5.96 catalog x ~15-20 s in pure stdlib is not viable. In strict mode
+    it fails closed: a single bad tag aborts the whole document instead
+    of returning partial credentials. In lenient mode it decodes every
+    envelope that opens, leaves the ones that fail encoded as-is, and
+    reports them by location in the stats. Plain (non-envelope) values
+    are preserved untouched. Returns (decoded document, stats); stats
+    carry counts and locations only, never credential values."""
+    if not _FAST_CRYPTO:
+        raise DecodeError(
+            "FAST_CRYPTO_REQUIRED",
+            "Decodificar los campos protegidos requiere argon2-cffi y "
+            "PyCryptodome (2,003 sobres x ~15-20 s en stdlib puro no es "
+            "viable). Instálalos y repite con --fields.",
+        )
+    order: list[str] = []
+    seen: set[str] = set()
+    locations: dict[str, list[str]] = {}
+
+    def collect(value, where):
+        if _is_field_envelope(value):
+            locations.setdefault(value, []).append(where)
+            if value not in seen:
+                seen.add(value)
+                order.append(value)
+
+    for name in TOP_FIELDS:
+        collect(doc.get(name), f"top.{name}")
+    for index, record in enumerate(doc.get("Servers", [])):
+        for name in SERVER_FIELDS:
+            collect(record.get(name), f"server[{index}].{name}")
+    for index, record in enumerate(doc.get("Networks", [])):
+        for name in NETWORK_FIELDS:
+            collect(record.get(name), f"network[{index}].{name}")
+    if not order:
+        return doc, {"unique": 0, "decoded": 0, "failed": 0, "failed_fields": []}
+    if workers and workers > 1:
+        from multiprocessing import Pool
+        with Pool(processes=workers) as pool:
+            results = pool.map(_decode_one_field, order)
+    else:
+        results = [_decode_one_field(value) for value in order]
+    failed = [value for value, (ok, _plain) in zip(order, results) if not ok]
+    failed_fields = sorted({loc for value in failed for loc in locations.get(value, [])})
+    if failed and strict:
+        raise DecodeError(
+            "FIELD_DECRYPT_FAILED",
+            f"{len(failed)} de {len(order)} campos protegidos no verifican "
+            "el tag GCM. El documento no se devuelve parcial.",
+        )
+    plain = {value: text for value, (ok, text) in zip(order, results) if ok}
+
+    def apply(record, names):
+        out = record.copy()
+        for name in names:
+            value = record.get(name)
+            if isinstance(value, str) and value in plain:
+                out[name] = plain[value]
+        return out
+
+    result = apply(doc, TOP_FIELDS)
+    result["Servers"] = [apply(record, SERVER_FIELDS) for record in doc.get("Servers", [])]
+    result["Networks"] = [apply(record, NETWORK_FIELDS) for record in doc.get("Networks", [])]
+    return result, {"unique": len(order), "decoded": len(plain), "failed": len(failed),
+                    "failed_fields": failed_fields}
+
+
+def decode_fields_sample(doc: dict, servers: int = 3, networks: int = 3) -> dict:
+    """Decode the protected fields of a small sample (top fields + the
+    first N servers/networks) to prove the field envelopes open.
+    Returns stats (counts only, never credential values)."""
+    sample = {key: doc.get(key) for key in TOP_FIELDS if key in doc}
+    sample["Servers"] = list(doc.get("Servers", []))[:servers]
+    sample["Networks"] = list(doc.get("Networks", []))[:networks]
+    _decoded, stats = decode_fields(sample)
+    return stats
 
 
 def _unique(pairs):
@@ -726,6 +858,14 @@ def main(argv=None) -> int:
                         help="Descarga explícita; por defecto usa el endpoint original")
     source.add_argument("--stdin", action="store_true", help="Leer la respuesta cifrada desde stdin")
     parser.add_argument("-o", "--output", type=Path, help="Guardar JSON completo; por defecto stdout")
+    parser.add_argument("--fields", action="store_true",
+                        help="Decodificar los campos protegidos (requiere argon2-cffi + PyCryptodome; es la salida por defecto cuando la vía rápida está disponible)")
+    parser.add_argument("--fields-partial", action="store_true",
+                        help="Como --fields, pero devuelve lo que abre y reporta lo que falla")
+    parser.add_argument("--no-fields", action="store_true",
+                        help="No decodificar los sobres de campo (salida con el sobre exterior abierto y los campos cifrados)")
+    parser.add_argument("--workers", type=int, default=0,
+                        help="Procesos paralelos para --fields (0 = secuencial)")
     parser.add_argument("--self-test", action="store_true",
                         help="Verifica el sobre con el asset incluido (requiere configfile.json junto al script)")
     args = parser.parse_args(argv)
@@ -741,6 +881,28 @@ def main(argv=None) -> int:
             print(json.dumps({"self_test": "OK", "key": key, "version": doc.get("Version"),
                               "servers": len(doc.get("Servers", [])),
                               "networks": len(doc.get("Networks", []))}, ensure_ascii=False))
+            # Round-trip: seal a small catalog JSON with the live key
+            # exactly as Encrypt() does (marker letter at index 3) and
+            # open it again; the marker handling must not break it.
+            import os as _os
+            import random as _random
+            _sample = {"Version": "9.99", "Servers": [{"Name": "Test"}],
+                       "Networks": [{"Name": "TestNet"}]}
+            _plain = json.dumps(_sample, ensure_ascii=False).encode("utf-8")
+            _blob = _encrypt_blob(_plain, KEY_LIVE, _os.urandom(16), _os.urandom(12))
+            _letter = _random.choice("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+            _marked = _blob[:3] + _letter + _blob[3:]
+            _doc, _k = decode_with_key(_marked)
+            assert _k == "K1" and _doc == _sample, "round-trip with marker failed"
+            print(json.dumps({"round_trip": "OK", "key": _k, "marker": True}, ensure_ascii=False))
+            # Field sample from the asset (fast path only).
+            if _FAST_CRYPTO:
+                _stats = decode_fields_sample(doc)
+                print(json.dumps({"field_sample": "OK", **_stats}, ensure_ascii=False))
+            else:
+                print(json.dumps({"field_sample": "SKIPPED",
+                                  "message": "argon2-cffi/PyCryptodome no disponibles"},
+                                 ensure_ascii=False))
             return 0
         if args.url is not None:
             raw = fetch_catalog(args.url)
@@ -751,6 +913,22 @@ def main(argv=None) -> int:
         else:
             parser.error("se requiere un archivo, --url o --stdin (o --self-test)")
         doc, key = decode_with_key(raw)
+        # Regla SP-DECODE (2026-11-15): el JSON de resultado lleva solo los
+        # datos del catálogo, todo descifrado. Por defecto también se
+        # decodifican los sobres de campo (vía rápida); --no-fields deja la
+        # salida con el sobre exterior abierto y los campos cifrados.
+        if args.fields or args.fields_partial:
+            doc, stats = decode_fields(doc, workers=args.workers, strict=bool(args.fields))
+            print(json.dumps({"fields": stats}, ensure_ascii=False), file=sys.stderr)
+        elif getattr(args, "no_fields", False):
+            pass
+        elif _FAST_CRYPTO:
+            doc, stats = decode_fields(doc, workers=args.workers, strict=True)
+            print(json.dumps({"fields": stats}, ensure_ascii=False), file=sys.stderr)
+        else:
+            print(json.dumps({"fields": {"warning": "FAST_CRYPTO_MISSING",
+                                         "message": "Sin argon2-cffi/PyCryptodome los sobres de campo NO se descifraron; el resultado lleva los campos cifrados. Instala la vía rápida y repite."}},
+                             ensure_ascii=False), file=sys.stderr)
         rendered = json.dumps(doc, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         if args.output:
             args.output.write_text(rendered, encoding="utf-8")

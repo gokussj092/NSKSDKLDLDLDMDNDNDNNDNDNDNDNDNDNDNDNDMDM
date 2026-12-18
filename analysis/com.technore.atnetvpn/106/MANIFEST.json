@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "package_name": "com.technore.atnetvpn",
+  "version_code": 106,
+  "app_name": "AT NET VPN",
+  "version_name": "v1.11.27.1",
+  "status": "VERIFIED_LIVE",
+  "source_category": "owner-authorized analysis lot (APK v1.11.27.1 + live catalog capture)",
+  "authorization_note": "Owner explicitly authorized processing SP-DECODE repo content to integrate the 5 rotated-key apps; no push/deploy in this lot (coordinator bumps CAT once).",
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "CONNECTED",
+      "endpoint": "https://strongteam.co/api/atnetvpnnew/"
+    },
+    {
+      "kind": "files",
+      "extensions": [
+        "atnet"
+      ]
+    },
+    {
+      "kind": "text",
+      "prefixes": []
+    }
+  ],
+  "inputs": [
+    {
+      "path": "decoders/Python/apps/AT_NET_VPN/AT_NET_VPN.py",
+      "sha256": "67b9b3ce448f6d0e21316aa24326cc2bdfd59aeefb99877def3d391f19845607"
+    },
+    {
+      "path": "decoders/Python/apps/AT_NET_VPN/AT_NET_VPN_archivos.py",
+      "sha256": "e510ba05bb01d701a2b433275ae76044e685caa6930f1e8010836e784ee8bf60"
+    }
+  ],
+  "evidence": {
+    "live_catalog": {
+      "version": "6.22",
+      "servers": 40,
+      "networks": 577,
+      "body_sha256": "d4acf43427bbeaf52b8f9d25fe75af6ba030b8c59a0fc1ff5943578bfef6890c",
+      "inner_fields": "all opened except 3 template Networks[0] fields counted in decryptionStatus"
+    },
+    "bundled_asset": {
+      "version": "3.62",
+      "servers": 24,
+      "networks": 566
+    },
+    "rnv_sibling": {
+      "endpoint": "https://strongteam.co/api/rnvtunnelnew/",
+      "version": "4.32",
+      "servers": 27,
+      "networks": 503,
+      "body_sha256": "075f13718efcab4b092daaf0e3f34612828a3142ef038771b9d63ded144f02fc",
+      "inner_fields": "all opened, 0 unresolved"
+    }
+  },
+  "dependencies": [
+    {
+      "lockfile": "requirements.txt",
+      "purpose": "argon2-cffi in worker image (pure-Python fallback in scripts)"
+    }
+  ],
+  "code_paths": [
+    "cloud/web/content/supplied-integrations.json",
+    "cloud/web/content/file-formats.json",
+    "cloud/web/tests/supplied-integrations.test.mjs",
+    "cloud/workers/python/engine.py",
+    "decoders/Python/apps/AT_NET_VPN/AT_NET_VPN.py",
+    "decoders/Python/apps/AT_NET_VPN/AT_NET_VPN_archivos.py",
+    "decoders/Python/apps/RNV_Tunnel_VPN/RNV_Tunnel_VPN.py",
+    "decoders/Python/apps/RNV_Tunnel_VPN/RNV_Tunnel_VPN_archivos.py"
+  ],
+  "limitations": [
+    "No real exported .atnet/.rnv file yet (synthetic round-trip only).",
+    "RNV current APK build not in lot; versionName/versionCode remain v1.9.28.1/101.",
+    "AT Networks[0] template Payload/SNI/V2rayConfig do not verify with any known key; counted in decryptionStatus."
+  ],
+  "connection_authentication": {
+    "catalog_hmac": "none observed; AES-256-GCM tag authenticates envelope and each inner field",
+    "transport": "HTTPS POST, form hash field, Go User-Agent; no auth/cookies",
+    "vpn_connection": "not assessed in this lot"
+  }
+}

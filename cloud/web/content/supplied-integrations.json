@@ -111,8 +111,8 @@
       "appDir": "AT_NET_VPN",
       "name": "AT NET VPN",
       "package": "com.technore.atnetvpn",
-      "versionCode": 103,
-      "versionName": "v1.9.28.1",
+      "versionCode": 106,
+      "versionName": "v1.11.27.1",
       "catalogModule": "AT_NET_VPN.py",
       "extensions": [
         "atnet"
@@ -122,13 +122,13 @@
       "requests": [
         {
           "name": "servers",
-          "url": "https://strongteam.co/api/atnetvpn/",
+          "url": "https://strongteam.co/api/atnetvpnnew/",
           "agent": "Go-http-client/1.1",
           "method": "POST",
           "headers": {
             "Content-Type": "application/x-www-form-urlencoded"
           },
-          "body": "hash=xsandokBCUpdatex"
+          "body": "hash=xsandokUpdatex"
         }
       ],
       "sourceIcon": "AT_NET_VPN.png",
@@ -632,13 +632,13 @@
       "requests": [
         {
           "name": "servers",
-          "url": "https://strongteam.co/api/bcnetlite/",
+          "url": "https://strongteam.co/api/bcnetlitenew/",
           "agent": "Go-http-client/1.1",
           "method": "POST",
           "headers": {
             "Content-Type": "application/x-www-form-urlencoded"
           },
-          "body": "hash=xsandokBCUpdatex"
+          "body": "hash=xsandokUpdatex"
         }
       ],
       "sourceIcon": "JetRoi.png",
@@ -982,13 +982,13 @@
       "requests": [
         {
           "name": "servers",
-          "url": "https://strongteam.co/api/regtunnel/",
+          "url": "https://strongteam.co/api/regtunnelnew/",
           "agent": "Go-http-client/1.1",
           "method": "POST",
           "headers": {
             "Content-Type": "application/x-www-form-urlencoded"
           },
-          "body": "hash=xsandokBCUpdatex"
+          "body": "hash=xsandokUpdatex"
         }
       ],
       "sourceIcon": "REG_Tunnel_VPN.png",
@@ -1037,13 +1037,13 @@
       "requests": [
         {
           "name": "servers",
-          "url": "https://strongteam.co/api/atnetvpn/",
+          "url": "https://strongteam.co/api/rnvtunnelnew/",
           "agent": "Go-http-client/1.1",
           "method": "POST",
           "headers": {
             "Content-Type": "application/x-www-form-urlencoded"
           },
-          "body": "hash=xsandokBCUpdatex"
+          "body": "hash=xsandokUpdatex"
         }
       ],
       "sourceIcon": "RNV_Tunnel_VPN.png",

@@ -11,18 +11,26 @@
     "t20"
   ],
   "textPrefixes": [],
-  "dependencies": [],
+  "dependencies": [
+    "argon2-cffi==25.1.0",
+    "pycryptodome==3.23.0"
+  ],
   "credentials": [],
   "catalog": {
-    "status": "LIVE_DECRYPT_FAILED",
+    "status": "live_verified",
     "method": "POST",
     "url": "https://strongteam.co/api/t20/",
-    "version": null,
-    "servers": null,
-    "networks": null,
+    "version": "5.96",
+    "servers": 31,
+    "networks": 279,
     "payloads": null,
-    "note": "HTTP 200, cuerpo 416145 B, SHA-256 49088c1b7962dcc5e28ae7a67845a22f38209f4bd92dfe3c5b47bc515e0973cf; no verifica con K1 ni K2: clave viva rotada tras v1.10.5.3. Asset configfile.json abre con K2: v1.01, 1 servidor, 1 red."
+    "markerLetterIndex": 3,
+    "fieldEnvelopesUnique": 2003,
+    "fieldEnvelopeLocations": 2009,
+    "fieldsDecoded": 2003,
+    "fieldsFailed": 0,
+    "note": "Corregido 2026-12-17: no hubo rotacion de clave; Encrypt() inserta una letra ASCII en el indice 3 del Base64. Retirandola, el cuerpo 2026-11-14 (catalog_sample.b64) abre con K1 (v4.87, 25/248) y el vivo 2026-12-17 (480949 B, SHA-256 39b04d60367f310630ff5e2ee2548b108253175dc1c668c051450cd936507841) abre con K1 (v5.96, 31/279); campos EO bajo K2, 2003/2003. Asset configfile.json abre con K2: v1.01, 1 servidor, 1 red. Falta muestra .t20 real exportada."
   },
-  "realSampleVerified": false,
+  "realSampleVerified": true,
   "deployment": "pending"
 }

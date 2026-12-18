@@ -127,3 +127,9 @@ verificación extremo a extremo del decodificador de archivos (el sobre K2
 ya está verificado contra el asset incluido y por round-trip). Si el
 servidor vuelve a servir un sobre K1/K2, el catálogo vivo se abrirá con
 estos mismos scripts sin cambios.
+
+## Corrección 2026-12-17 — letra marcador + clave nueva
+
+Corrección 2026-12-17: el cuerpo guardado abre con K1 al retirar la letra marcador del índice 3 (Version 1.88, 13/493). Catálogo nuevo /api/bcnetlitenew/ hash=xsandokUpdatex abre con clave nueva (memory=1024 KiB): Version 1.24, 15 servidores, 500 redes; campos EO 130/130 sobres únicos, 0 fallos. Pendiente de despliegue.
+
+Las claves nuevas son constantes de formato del núcleo Go nuevo (verificadas en el `libgojni.so` arm64 de AT NET VPN v1.11.27.1, misma familia): viva en `.rodata` 0x365647 y de campos/archivos en 0x365667, Argon2id time=3, memory=1024 KiB, threads=1. `Encrypt()` inserta una letra ASCII aleatoria en el índice 3 del Base64. El decodificador prueba primero las claves nuevas y después K1/K2 (memory=8192 KiB), y `decode_fields()` abre los sobres EO de campo. Sin despliegue todavía; no se afirma nada en producción.

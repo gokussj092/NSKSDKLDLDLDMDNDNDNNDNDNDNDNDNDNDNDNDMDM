@@ -1,43 +1,23 @@
 #!/usr/bin/env python3
-"""AT NET VPN v1.9.28.1: decodificador de archivos de perfil .atnet.
+"""AT NET VPN v1.11.27.1 (versionCode 106): decodificador de archivos de perfil .atnet.
 
-Python 3.10+, solo biblioteca estándar: Argon2id (RFC 9106) y AES-256-GCM
-están implementados en Python puro en este archivo (verificados contra
-argon2-cffi y PyCryptodome). Un descifrado tarda ~15-20 s.
-Package com.technore.atnetvpn, versionCode 103, versionName v1.9.28.1.
+Python 3.10+, solo biblioteca estándar (Argon2id RFC 9106 y
+AES-256-GCM en Python puro; el worker usa argon2-cffi para la misma
+primitiva).
 
-Formato .atnet (importación declarada en el manifest: application/x-atnet,
-application/octet-stream, pathPattern .*\\.atnet). Al importar,
-ConfigFileParser (com/v2ray/ang/ui/ConfigFileParser.java) lee el archivo
-como texto UTF-8; si Libv2ray.parseConfig() lo rechaza como config v2ray
-plano, pasa por Hometab.Companion.a (com/v2ray/ang/Hometab.java), que
-llama a Libv2ray.do_() y, si do_() falla, devuelve el texto tal cual.
-do_() es el Go DO() de libgojni.so: el mismo sobre Argon2id + AES-256-GCM
-que el catálogo incluido (assets/configfile.json), con la clave K2:
+El archivo .atnet es el mismo sobre que el asset incluido
+(assets/configfile.json): Base64(salt[16] || nonce[12] ||
+AES-256-GCM(key, nonce, AAD=salt)), key = Argon2id(K2, salt, time=3,
+memory=1024 KiB, threads=1, 32 B) con la K2 rotada verificada
+2026-12-17; la pareja pre-rotación de v1.9.28.1 (memory=8192 KiB)
+queda como fallback para archivos/assets viejos. Los campos internos
+del perfil que sean sobres K2 se abren todos
+(decrypt_catalog_fields); un valor con forma de sobre que no
+autentica queda tal cual y se cuenta en decryptionStatus.
 
-    Base64( salt[16] || nonce[12] || AES-256-GCM(key, nonce, AAD=salt) )
-    key = Argon2id(K2, salt, time=3, memory=8192 KiB, threads=1, 32 B)
-    K2 = "VENghqlinlpXUH5iVjNtL51WUqoeq/qB" (libgojni.so de este APK, file offset 0x365e0e)
-
-K2 es una constante de formato de la app, no una credencial de cuenta.
-El texto descifrado es el perfil/config en JSON (el mismo esquema
-Servers/Networks del catálogo) o, para perfiles sueltos, el JSON del
-perfil. Las protecciones (contraseña, HWID, bloqueo de red) viven DENTRO
-del JSON descifrado y se verifican después del descifrado, no forman
-parte de la derivación de la clave.
-
-ESTADO DE VERIFICACIÓN: el sobre K2 está VERIFICADO contra la propia
-librería de la app: assets/configfile.json (el mismo sobre; el asset de
-AT NET es byte a byte idéntico al de RNV Tunnel VPN v1.9.28.1, mismo
-SHA-256) abre con K2 (tag GCM auténtico, JSON válido, Version "1.01",
-1 Server, 1 Network) y el round-trip cifrar/descifrar con K2 es exacto.
-Lo que FALTA es la confirmación de extremo a extremo con un archivo
-.atnet real exportado por la app en un teléfono (no existe ninguna
-muestra .atnet en este análisis); si un .atnet real no abre con este
-script, el bloqueador es que el archivo no usa este sobre o usa otra
-clave, y habría que contrastarlo con ese archivo concreto. Los archivos
-.sks están EXCLUIDOS por indicación de Pedro y no se implementan aquí
-(esta app tampoco los usa).
+Verificado: asset incluido y campos internos del catálogo en vivo
+abren con la K2 rotada. Pendiente: confirmación extremo a extremo
+con un archivo .atnet real exportado por la app.
 """
 from __future__ import annotations
 
@@ -60,7 +40,8 @@ MASK32 = (1 << 32) - 1
 
 # Argon2id parameters, fixed in the Go core (DO/Encrypt).
 ARGON_TIME = 3
-ARGON_MEMORY_KIB = 8192
+ARGON_MEMORY_KIB = 8192  # pre-rotation envelopes (v1.9.28.1)
+ARGON_MEMORY_KIB_NEW = 1024  # rotated-key envelopes (verified 2026-12-17)
 ARGON_THREADS = 1
 ARGON_KEY_LEN = 32
 # K2: the .atnet/file key (DO()/do_()), this APK's libgojni.so file offset 0x365e0e.
@@ -69,6 +50,9 @@ KEY_FILE = b"VENghqlinlpXUH5iVjNtL51WUqoeq/qB"
 # K1 is also accepted as a fallback (the live-catalog key); a .atnet file
 # should open with K2, but the envelope is identical.
 KEY_LIVE = b"55wM74DfCDIEaQ7nZPvsGmbw8qq6UFAh"
+KEY_FILE_NEW = b"aNVGgULB6iZ9ZOD3CSslupjITOtE6738"  # K2 rotated: DO()/do_(), inner fields
+KEY_LIVE_NEW = b"GGqgFos9MX+3MVXy3lW6KrOZaUxyvDew"  # K1 rotated: decrypt()/Encrypt()
+FIELD_KEYS = ((KEY_FILE_NEW, ARGON_MEMORY_KIB_NEW), (KEY_FILE, ARGON_MEMORY_KIB))
 
 
 class DecodeError(ValueError):
@@ -95,7 +79,9 @@ def _base64_candidates(text: str) -> list[bytes]:
     compact = re.sub(r"[ \t\r\n]", "", text)
     out: list[bytes] = []
     seen: set[bytes] = set()
-    for cand in (compact, compact[1:], compact[:-1]):
+    # Rotated live body: one marker char inserted at index 3
+    # (decrypt() rebuilds body[:3] + body[4:]); try that first.
+    for cand in (compact[:3] + compact[4:], compact, compact[1:], compact[:-1]):
         if not cand or len(cand) % 4 == 1:
             continue
         if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", cand):
@@ -439,7 +425,7 @@ def _aes_gcm_encrypt(key, nonce, plaintext, aad=b""):
 
 def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes) -> str:
     """Inverse of decrypt_catalog_bytes (mirrors AndroidLibXrayLite.Encrypt)."""
-    key = _argon2id(password, salt, time_cost=3, memory_kib=8192,
+    key = _argon2id(password, salt, time_cost=3, memory_kib=ARGON_MEMORY_KIB_NEW,
                     parallelism=1, tag_len=32)
     ciphertext, tag = _aes_gcm_encrypt(key, nonce, plaintext, aad=salt)
     return base64.b64encode(salt + nonce + ciphertext + tag).decode("ascii")
@@ -452,15 +438,120 @@ def decrypt_envelope(blob: bytes) -> tuple[bytes, str]:
         raise DecodeError("TRUNCATED", "El sobre cifrado es demasiado corto (mínimo 44 bytes).")
     salt, nonce, rest = blob[:16], blob[16:28], blob[28:]
     ciphertext, tag = rest[:-16], rest[-16:]
-    for password, name in ((KEY_FILE, "K2"), (KEY_LIVE, "K1")):
+    for password, name, memory_kib in (
+            (KEY_FILE_NEW, "K2", ARGON_MEMORY_KIB_NEW),
+            (KEY_FILE, "K2-old", ARGON_MEMORY_KIB),
+            (KEY_LIVE_NEW, "K1", ARGON_MEMORY_KIB_NEW),
+            (KEY_LIVE, "K1-old", ARGON_MEMORY_KIB)):
         key = _argon2id(password, salt, time_cost=ARGON_TIME,
-                        memory_kib=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                        memory_kib=memory_kib, parallelism=ARGON_THREADS,
                         tag_len=ARGON_KEY_LEN)
         try:
             return _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=salt), name
         except ValueError:
             continue
     raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con K2 ni K1.")
+
+
+
+# --- Inner field envelopes (rotated-key family, verified 2026-12-17) ---
+# Servers[]/Networks[] string fields are themselves K2 envelopes
+# (ServerIPHost, OVPNUser, OVPNPass, UDP_obfs, CustomCertificate,
+# SlowDNSHost, SlowDNSKey and, on some networks, Payload, SNI,
+# V2rayConfig, BugDNS). Returning the outer document alone left them
+# sealed. Every envelope-shaped value is opened here; a shaped value
+# that does not authenticate stays exactly as received and is counted
+# in decryptionStatus (never silently dropped or trimmed). Known
+# clear values that merely look like Base64 are excluded up front:
+# SlowDNSKey as 64 hex chars and V2rayUUID as 38/76-char tokens.
+def _fast_argon2id(password, salt, memory_kib):
+    try:
+        from argon2.low_level import Type, hash_secret_raw
+    except ImportError:
+        return _argon2id(password, salt, time_cost=ARGON_TIME,
+                         memory_kib=memory_kib, parallelism=ARGON_THREADS,
+                         tag_len=ARGON_KEY_LEN)
+    return hash_secret_raw(secret=password, salt=salt, time_cost=ARGON_TIME,
+                           memory_cost=memory_kib, parallelism=ARGON_THREADS,
+                           hash_len=ARGON_KEY_LEN, type=Type.ID)
+
+
+def _looks_like_envelope(key, value):
+    if not isinstance(value, str) or len(value) < 60 or len(value) % 4:
+        return False
+    if key == "SlowDNSKey" and re.fullmatch(r"[0-9a-fA-F]{64}", value):
+        return False
+    if key == "V2rayUUID" and len(value) in (38, 76):
+        return False
+    try:
+        blob = base64.b64decode(value, validate=True)
+    except (ValueError, binascii.Error):
+        return False
+    return len(blob) >= 44
+
+
+def _decrypt_one_field(value):
+    try:
+        blob = base64.b64decode(value, validate=True)
+    except (ValueError, binascii.Error):
+        return None
+    salt, nonce, rest = blob[:16], blob[16:28], blob[28:]
+    ciphertext, tag = rest[:-16], rest[-16:]
+    for password, memory_kib in FIELD_KEYS:
+        key = _fast_argon2id(password, salt, memory_kib)
+        try:
+            plain = _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=salt)
+        except ValueError:
+            continue
+        try:
+            return plain.decode("utf-8")
+        except UnicodeError:
+            return None
+    return None
+
+
+def decrypt_catalog_fields(doc, workers=4):
+    """Open every inner K2 field envelope in place; preserve all keys."""
+    locations = []
+
+    def collect(node, path):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if _looks_like_envelope(key, value):
+                    locations.append((node, key, value,
+                                      f"{path}.{key}" if path else str(key)))
+                else:
+                    collect(value, f"{path}.{key}" if path else str(key))
+        elif isinstance(node, list):
+            for index, item in enumerate(node):
+                if _looks_like_envelope("", item):
+                    locations.append((node, index, item, f"{path}[{index}]"))
+                else:
+                    collect(item, f"{path}[{index}]")
+
+    collect(doc, "")
+    if not locations:
+        return doc
+    unique = list(dict.fromkeys(value for _n, _k, value, _p in locations))
+    if workers and workers > 1 and len(unique) > 8:
+        from multiprocessing import Pool
+        with Pool(processes=workers) as pool:
+            opened = dict(zip(unique, pool.map(_decrypt_one_field, unique,
+                                               chunksize=16)))
+    else:
+        opened = {value: _decrypt_one_field(value) for value in unique}
+    unresolved = []
+    for node, key, value, path in locations:
+        plain = opened.get(value)
+        if plain is None:
+            unresolved.append(path)
+        else:
+            node[key] = plain
+    if unresolved:
+        doc["decryptionStatus"] = {"complete": False,
+                                   "unresolvedFields": len(unresolved),
+                                   "locations": unresolved[:50]}
+    return doc
 
 
 def _unique(pairs):
@@ -513,12 +604,12 @@ def decode(data: bytes | str) -> dict:
     Also accepts the bundled asset configfile.json (same envelope)."""
     text = _text(data)
     if text.startswith("{"):
-        return _json(text.encode("utf-8"))
+        return decrypt_catalog_fields(_json(text.encode("utf-8")))
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, _key = decrypt_envelope(blob)
-            return _json(plain)
+            return decrypt_catalog_fields(_json(plain))
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:
@@ -530,12 +621,12 @@ def decode_with_key(data: bytes | str) -> tuple[dict, str]:
     """Like decode(), but also returns which key opened the envelope ("K2"/"K1")."""
     text = _text(data)
     if text.startswith("{"):
-        return _json(text.encode("utf-8")), "plain"
+        return decrypt_catalog_fields(_json(text.encode("utf-8"))), "plain"
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, key = decrypt_envelope(blob)
-            return _json(plain), key
+            return decrypt_catalog_fields(_json(plain)), key
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:

@@ -14,14 +14,14 @@
   "dependencies": [],
   "credentials": [],
   "catalog": {
-    "status": "LIVE_DECRYPT_FAILED",
+    "status": "VERIFIED_PENDING_DEPLOY",
     "method": "POST",
-    "url": "https://strongteam.co/api/regtunnel/",
-    "version": null,
-    "servers": null,
-    "networks": null,
+    "url": "https://strongteam.co/api/regtunnelnew/",
+    "version": "3.95",
+    "servers": 22,
+    "networks": 573,
     "payloads": null,
-    "note": "HTTP 200, cuerpo Base64 905541 B, SHA-256 d13d3df0777b; no verifica con K1 ni K2: clave viva rotada tras v1.9.28.1. Asset configfile.json abre con K2: v1.01, 1 servidor, 1 red (byte-identico al de RNV, SHA-256 b7e47d6e6df75f8d8d31113fca0a1e82ecbea65701d499e64f0bcfb440450d77)."
+    "note": "Corrección 2026-12-17: el cuerpo guardado abre con K1 al retirar la letra marcador del índice 3 (Version 1.41, 21/542). Catálogo nuevo /api/regtunnelnew/ hash=xsandokUpdatex abre con clave nueva (memory=1024 KiB): Version 3.95, 22 servidores, 573 redes; campos EO 172/175 sobres únicos, 3 sin abrir en Networks[0]. Pendiente de despliegue."
   },
   "realSampleVerified": false,
   "deployment": "pending"

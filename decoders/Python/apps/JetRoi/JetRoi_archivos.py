@@ -42,6 +42,16 @@ contrastarlo con ese archivo concreto. Los archivos .sks están EXCLUIDOS
 por indicación de Pedro y no se implementan aquí (esta app tampoco los usa).
 Sin esquema URI propio: solo v2rayng:// genérico (install-config /
 install-sub) + text/plain por SEND.
+
+CORRECCIÓN 2026-12-17: la app actualizada usa un núcleo Go nuevo
+(verificado en AT NET VPN v1.11.27.1, misma familia): DO()/EO() con
+clave nueva de 32 B (constante KEY_FIELD_NEW de abajo, .rodata
+0x365667 del libgojni.so nuevo) y Argon2id memory=1024 KiB, y
+Encrypt() inserta una letra ASCII aleatoria en el índice 3 del
+Base64. Este decodificador prueba primero las claves nuevas
+(memory=1024) y después K2/K1 (memory=8192), con y sin marcador.
+Sigue pendiente una muestra .bccnet real exportada por la app
+actualizada para cerrar la verificación extremo a extremo.
 """
 from __future__ import annotations
 
@@ -64,7 +74,8 @@ MASK32 = (1 << 32) - 1
 
 # Argon2id parameters, fixed in the Go core (DO/Encrypt).
 ARGON_TIME = 3
-ARGON_MEMORY_KIB = 8192
+ARGON_MEMORY_KIB = 8192  # old core (K1/K2)
+ARGON_MEMORY_KIB_NEW = 1024  # new core (KEY_*_NEW)
 ARGON_THREADS = 1
 ARGON_KEY_LEN = 32
 # K2: the .bccnet/file key (DO()/do_()), libgojni.so .rodata 0x1356c4.
@@ -73,6 +84,8 @@ KEY_FILE = b"VENghqlinlpXUH5iVjNtL51WUqoeq/qB"
 # K1 is also accepted as a fallback (the live-catalog key); a .bccnet file
 # should open with K2, but the envelope is identical.
 KEY_LIVE = b"55wM74DfCDIEaQ7nZPvsGmbw8qq6UFAh"
+KEY_FIELD_NEW = b"aNVGgULB6iZ9ZOD3CSslupjITOtE6738"  # new core DO()/EO(), .rodata 0x365667
+KEY_LIVE_NEW = b"GGqgFos9MX+3MVXy3lW6KrOZaUxyvDew"  # new core decrypt()/Encrypt(), .rodata 0x365647
 
 
 class DecodeError(ValueError):
@@ -99,7 +112,11 @@ def _base64_candidates(text: str) -> list[bytes]:
     compact = re.sub(r"[ \t\r\n]", "", text)
     out: list[bytes] = []
     seen: set[bytes] = set()
-    for cand in (compact, compact[1:], compact[:-1]):
+    cands = [compact, compact[1:], compact[:-1]]
+    if len(compact) % 4 == 1 and len(compact) > 4:
+        # Encrypt() inserts one random ASCII letter at index 3.
+        cands.insert(0, compact[:3] + compact[4:])
+    for cand in cands:
         if not cand or len(cand) % 4 == 1:
             continue
         if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", cand):
@@ -441,9 +458,10 @@ def _aes_gcm_encrypt(key, nonce, plaintext, aad=b""):
     return bytes(ct), tag
 
 
-def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes) -> str:
+def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes,
+                  memory_kib: int = ARGON_MEMORY_KIB) -> str:
     """Inverse of decrypt_catalog_bytes (mirrors AndroidLibXrayLite.Encrypt)."""
-    key = _argon2id(password, salt, time_cost=3, memory_kib=8192,
+    key = _argon2id(password, salt, time_cost=3, memory_kib=memory_kib,
                     parallelism=1, tag_len=32)
     ciphertext, tag = _aes_gcm_encrypt(key, nonce, plaintext, aad=salt)
     return base64.b64encode(salt + nonce + ciphertext + tag).decode("ascii")
@@ -451,20 +469,26 @@ def _encrypt_blob(plaintext: bytes, password: bytes, salt: bytes, nonce: bytes) 
 
 def decrypt_envelope(blob: bytes) -> tuple[bytes, str]:
     """Open one Argon2id + AES-256-GCM envelope. Returns (plaintext, key name).
-    Tries K2 (files) first, then K1 (live catalog key). Pure stdlib crypto."""
+    Tries the new field/file key ("K2N", memory=1024), the old
+    file key ("K2", memory=8192), then the live keys. Pure
+    stdlib crypto."""
     if len(blob) < 44:
         raise DecodeError("TRUNCATED", "El sobre cifrado es demasiado corto (mínimo 44 bytes).")
     salt, nonce, rest = blob[:16], blob[16:28], blob[28:]
     ciphertext, tag = rest[:-16], rest[-16:]
-    for password, name in ((KEY_FILE, "K2"), (KEY_LIVE, "K1")):
+    for password, memory_kib, name in (
+            (KEY_FIELD_NEW, ARGON_MEMORY_KIB_NEW, "K2N"),
+            (KEY_FILE, ARGON_MEMORY_KIB, "K2"),
+            (KEY_LIVE_NEW, ARGON_MEMORY_KIB_NEW, "K1N"),
+            (KEY_LIVE, ARGON_MEMORY_KIB, "K1")):
         key = _argon2id(password, salt, time_cost=ARGON_TIME,
-                        memory_kib=ARGON_MEMORY_KIB, parallelism=ARGON_THREADS,
+                        memory_kib=memory_kib, parallelism=ARGON_THREADS,
                         tag_len=ARGON_KEY_LEN)
         try:
             return _aes_gcm_decrypt(key, nonce, ciphertext, tag, aad=salt), name
         except ValueError:
             continue
-    raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con K2 ni K1.")
+    raise DecodeError("DECRYPT_FAILED", "El tag GCM no verifica con la clave nueva ni con K2/K1.")
 
 
 def _unique(pairs):

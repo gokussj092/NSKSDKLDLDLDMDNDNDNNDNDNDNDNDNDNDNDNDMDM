@@ -21,3 +21,8 @@ Clave remota pendiente de analizar en una app actualizada, según confirmación 
 Catálogo desactivado por defecto, activable y desactivable desde el panel. La elección se persiste de forma independiente; cuando faltan broker/configuración, el estado técnico permanece no disponible. Las rutas de archivo y texto no se modifican.
 
 Prueba reproducible: `node analysis/platform/supplied-integrations/2026-11-14/tools/check_catalog_controls.mjs`. Evidencia compartida: `analysis/platform/supplied-integrations/2026-11-14/generated/catalog-controls-proof.json`.
+
+
+## Addendum 2026-12-17 — clave rotada
+
+Catálogo en vivo verificado en `api/rnvtunnelnew/` (POST, mismo método familia AT NET v1.11.27.1): Version 4.32, 27 Servers, 503 Networks, todos los campos internos abiertos. El APK nuevo de RNV no estaba en el lote; este expediente sigue en build 101 hasta comprobarlo. Detalle en `analysis/com.technore.atnetvpn/106/`.
