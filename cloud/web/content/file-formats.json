@@ -2516,7 +2516,9 @@
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
-      "credentialFields": []
+      "credentialFields": [
+        "password"
+      ]
     },
     {
       "suffix": "rt",

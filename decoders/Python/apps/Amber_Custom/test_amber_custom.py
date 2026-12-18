@@ -13,7 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from amber_custom import (  # noqa: E402
-    DecodeError, build_vless_link, decrypt_rr, derive_key, encrypt_rr,
+    DecodeError, PasswordRequired, build_vless_link, decrypt_rr,
+    derive_key, encrypt_rr,
 )
 
 REAL_RR = Path(__file__).resolve().parent.parent / "drive" / "danaelssh-bababa.rr"
@@ -74,6 +75,24 @@ class TestAmberCustom(unittest.TestCase):
         link = build_vless_link(SYNTHETIC["profile"])
         self.assertTrue(link.startswith("vless://11111111-2222-3333-4444-555555555555@203.0.113.10:443?"))
         self.assertIn("sni=ejemplo.test", link)
+
+    def test_rr02_roundtrip(self):
+        import hashlib
+        import os
+
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+        salt, nonce = os.urandom(16), os.urandom(12)
+        key = hashlib.pbkdf2_hmac(
+            "sha256", b"clave-de-prueba", salt, 150000, 32)
+        plain = json.dumps(SYNTHETIC).encode()
+        blob = b"RR02" + salt + nonce + AESGCM(key).encrypt(
+            nonce, plain, b"RR02-AMBER-CONFIG-V2")
+        self.assertEqual(decrypt_rr(blob, password="clave-de-prueba"), SYNTHETIC)
+        with self.assertRaises(PasswordRequired):
+            decrypt_rr(blob)
+        with self.assertRaises(DecodeError):
+            decrypt_rr(blob, password="incorrecta")
 
     def test_bad_magic(self):
         with self.assertRaises(DecodeError):

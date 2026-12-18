@@ -64,3 +64,32 @@ Requiere: `cryptography`, Python >= 3.10. Sin acceso a red.
 - `danaelssh-bababa.json` — resultado descifrado del archivo real
   (solo datos descifrados, sin APIs de descarga).
 - `manifest.json`, `REPORT.md`.
+
+## Actualizacion 2026-12-18 — RR02 y RR03 (build nueva 1.2.7)
+
+Mismo versionCode 14, APK distinto
+(`app-arm64-v8a-release.apk`, SHA-256
+`0889d367c00aca1db7a7d19dad3ee271142db1501b832f671524403279b0d0b1`).
+Agrega dos generaciones (extraido de `O0/F.java`, `O0/p0.java`,
+`O0/I.java`):
+
+- **RR02** (contrasena del exportador):
+  `"RR02" || salt[16] || nonce[12] || ciphertext || tag[16]`,
+  clave PBKDF2-HMAC-SHA256(password, salt, 150000, 32),
+  AAD `RR02-AMBER-CONFIG-V2`. En SP-DECODE la contrasena llega por
+  stdin (`worker_bridge.py`, `credentialFields: ["password"]`).
+- **RR03** (clave en servidor):
+  `"RR03" || fileId[16] || nonce[12] || ciphertext || tag[16]`,
+  AAD `"RR03" || fileId`. La clave por archivo se pide a
+  `POST https://api.amberss.site/api/rr-key` con ECDH efimero P-256
+  y firma ECDSA de una clave de dispositivo recien generada
+  (`rrkey|fileId|ts|b64url(sha256(epk))`); la respuesta la trae
+  envuelta con HKDF-SHA256 (salt `amber-rrkey-v1-salt`, info
+  `amber-rrkey-v1-key`) + AES-GCM (AAD = fileIdHex). El servidor la
+  entrega sin aprovisionamiento, pero impone un limite de
+  dispositivos por archivo (`Device limit reached for this file`).
+
+Verificado con muestra real RR03 (2026-12-18): 42 campos de perfil +
+6 de envelope, 0 sellados. RR02: round-trip sintetico; sin muestra
+real todavia. Sigue sin catalogo en vivo (el servidor es solo de
+claves) y sin esquema de texto propio.
