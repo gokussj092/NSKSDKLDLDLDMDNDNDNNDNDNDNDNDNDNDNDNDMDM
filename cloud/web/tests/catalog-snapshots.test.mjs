@@ -59,7 +59,24 @@ test("expiry pruning removes retired objects but preserves a still valid snapsho
 test("rate limits carry authenticated retry delay and do not create a download lease",async()=>{
  const request=new Request("https://api.example.org/api/v1/server-vpn/manifest",{method:"POST",body:'{"knownVersion":0}'});
  bindVerifiedRequest(request,{key:"k",jti:"j",hpke:true});
- const redis={eval:async()=>121,set:async()=>assert.fail("lease must not be written")};
+ const redis={eval:async()=>601,set:async()=>assert.fail("lease must not be written")};
  const response=await catalogChunkRequest("manifest",request,{env:{CLOUD_CATALOG_CHUNKS_ENABLED:"true"},storeProvider:async()=>redis});
  assert.equal(response.status,429);assert.equal(response.headers.get("Retry-After"),"60");assert.equal((await response.json()).error.retryAfterMillis,60000);
+});
+test("quota pressure retires the oldest snapshot instead of failing publication",async t=>{
+ const root=await directory(t),old=await publishSnapshot(...input(),{root,now:1000});
+ const quota=old.core.totalLogicalBytes;
+ const current=await publishSnapshot(...input(74),{root,now:2000,quotaBytes:quota});
+ assert.equal((await loadManifest(current.snapshotId,{root,now:2000})).snapshotId,current.snapshotId);
+ await assert.rejects(()=>loadManifest(old.snapshotId,{root,now:2000}),{code:"CATALOG_SNAPSHOT_EXPIRED"});
+});
+test("chunk API surfaces server failures as retryable 503, not terminal 400",async()=>{
+ const request=new Request("https://api.example.org/api/v1/server-vpn/manifest",{method:"POST",body:'{"knownVersion":0}'});
+ bindVerifiedRequest(request,{key:"k",jti:"j",hpke:true});
+ const redis={eval:async()=>1,set:async()=>{}};
+ const response=await catalogChunkRequest("manifest",request,{
+  env:{CLOUD_CATALOG_CHUNKS_ENABLED:"true"},storeProvider:async()=>redis,
+  publish:async()=>{throw Object.assign(Error("busy"),{code:"PROVIDER_BUSY"});}});
+ assert.equal(response.status,503);
+ assert.equal((await response.json()).error.code,"SERVICE_UNAVAILABLE");
 });

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtemp,readFile,writeFile,rm} from "node:fs/promises";
+import {mkdtemp,readFile,writeFile,rm,utimes} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {
@@ -282,4 +282,14 @@ test("individual catalog maintenance stays independent from the administrative a
  const result=catalog({version:catalogVersion,availability:available,methodStates:status});
  assert.equal(result.apps.find(app=>app.id===id).maintenance,false);
  assert.equal(result.apps.find(app=>app.id===id).decodeEnabled,true);
+});
+
+test("a stale provider lock left by a restarted writer is recovered",async t=>{
+  const root=await fixture(t),opts={root};
+  const lock=join(root,"switches.lock");
+  await writeFile(lock,"");
+  const old=new Date(Date.now()-120_000);
+  await utimes(lock,old,old);
+  const overview=await updateProvider("http-jireh",false,env,opts);
+  assert.equal(overview.providers.find(x=>x.id==="http-jireh").enabled,false);
 });

@@ -35,7 +35,7 @@ export function displayVersion(env=process.env){
  if(!/^[1-9][0-9]{0,8}$/.test(value))invalid();
  return value;
 }
-export async function publishSnapshot(metadata,icons,{root=snapshotRoot(),now=Date.now()}={}){
+export async function publishSnapshot(metadata,icons,{root=snapshotRoot(),now=Date.now(),quotaBytes=256*1024*1024}={}){
  const previous=locks.get(root)||Promise.resolve();let release;
  const current=new Promise(resolve=>{release=resolve;});locks.set(root,current);
  await previous.catch(()=>{});
@@ -55,11 +55,32 @@ export async function publishSnapshot(metadata,icons,{root=snapshotRoot(),now=Da
    seen.add(app.iconSha256);objects.push({type:"icon",bytes});
   }
   const total=objects.reduce((n,x)=>n+x.bytes.length,0);if(total>MAX_TOTAL)invalid("CATALOG_MEMORY_LIMIT");
-  // Bounded disk quota. Expired snapshots were pruned above; never
-  // delete a still resumable snapshot to make an incomplete publication fit.
-  const names=await readdir(root);let disk=0;
-  for(const name of names){if(!/^(?:object-|manifest-|index-)[a-f0-9]{64}$/.test(name))continue;disk+=(await stat(join(root,name))).size;}
-  if(disk+total>256*1024*1024)invalid("CATALOG_STORAGE_LIMIT");
+  // Bounded disk quota, accounting only for objects not already on disk
+  // (reused icons must not be counted twice). Expired snapshots were pruned
+  // above; if old resumable snapshots still fill the quota, retire the
+  // oldest ones instead of failing every new manifest forever at 0 bytes:
+  // an interrupted old download can re-request a fresh manifest, while a
+  // hard quota failure blocks the catalog for every client.
+  const diskUsage=async()=>{let disk=0;for(const name of await readdir(root)){
+    if(/^(?:object-|manifest-|index-)[a-f0-9]{64}$/.test(name))disk+=(await stat(join(root,name))).size;}return disk;};
+  const missingBytes=async()=>{let missing=0;for(const {bytes} of objects){
+    const sha256=hash(bytes);let valid=false;
+    try{valid=hash(await readFile(join(root,"object-"+sha256)))===sha256;}catch{}
+    if(!valid)missing+=bytes.length;}return missing;};
+  let needed=await missingBytes();
+  while(await diskUsage()+needed>quotaBytes){
+    const manifests=[];
+    for(const name of await readdir(root)){
+      if(!/^manifest-[a-f0-9]{64}$/.test(name))continue;
+      try{const core=JSON.parse(await readFile(join(root,name)));
+        manifests.push({name,validUntil:core.validUntil||0});}catch{manifests.push({name,validUntil:0});}
+    }
+    if(!manifests.length)invalid("CATALOG_STORAGE_LIMIT");
+    manifests.sort((a,b)=>a.validUntil-b.validUntil);
+    await unlink(join(root,manifests[0].name)).catch(()=>{});
+    await pruneExpired(root,now);
+    needed=await missingBytes();
+  }
   const descriptors=[];
   for(const {type,bytes} of objects){
    const sha256=hash(bytes),path=join(root,"object-"+sha256);

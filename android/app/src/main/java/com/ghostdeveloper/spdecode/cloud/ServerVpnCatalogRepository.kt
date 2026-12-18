@@ -287,7 +287,14 @@ internal class ServerVpnCatalogRepository(
                     downloader?.download(knownVersion,onTransfer)
                         ?:client.serverVpnCatalog(knownVersion,onTransfer)
                 }catch(error:CloudDecodeClient.Failure) {
-                    if(!chunked || error.code!="CATALOG_CHUNKS_UNSUPPORTED")throw error
+                    // Any chunk-route failure (unsupported, snapshot storage,
+                    // lease/version conflict, retryable server error) falls
+                    // back to the legacy envelope instead of leaving the
+                    // transfer dialog stuck at 0.00 MiB. Auth/integrity
+                    // failures still fail closed on both routes.
+                    val chunkRouteFailure=error.code.startsWith("CATALOG_") ||
+                        error.httpStatus in setOf(404,409,410,429,500,502,503,504)
+                    if(!chunked || !chunkRouteFailure)throw error
                     chunked=false;downloader=null
                     client.serverVpnCatalog(knownVersion,onTransfer)
                 }

@@ -3,7 +3,7 @@
  * catalog version in the dedicated isolated Docker volume. Never store URLs,
  * passwords, decoded payloads, device identifiers or admin sessions here.
  */
-import {readFile,open,rename,unlink,access} from "node:fs/promises";
+import {readFile,open,rename,unlink,access,stat} from "node:fs/promises";
 import {join} from "node:path";
 import {randomUUID,createHash} from "node:crypto";
 import {providerIds,providerEnabled} from "./server-vpn-provider.mjs";
@@ -229,14 +229,22 @@ export async function providerOverview(env=process.env,{root=ROOT,syncCatalog=fa
   };
 }
 // Cross-request lock, needed because Next.js splits API routes into bundles.
-// A crashed writer may leave a lock; only the owner removes it, or operator cleans it.
+// The critical section only reads/writes the small switches file, so a lock
+// older than 30s can only be left by a crashed/restarted writer (for example
+// a deploy restarting web mid-sync). Recover it instead of failing every
+// catalog manifest forever with PROVIDER_BUSY; open("wx") still arbitrates
+// between concurrent recoverers.
 async function locked(callback,root=ROOT){
   const LOCK=join(root,"switches.lock");
   let file;
-  for(let i=0;i<15;i++){
+  for(let i=0;i<50;i++){
     try{file=await open(LOCK,"wx",0o600);break;}
     catch(e){
       if(e?.code!=="EEXIST")throw e;
+      try{
+        const info=await stat(LOCK);
+        if(Date.now()-info.mtimeMs>30_000){await unlink(LOCK);continue;}
+      }catch(error){if(error?.code==="ENOENT")continue;throw error;}
       await new Promise(resolve=>setTimeout(resolve,100));
     }
   }
