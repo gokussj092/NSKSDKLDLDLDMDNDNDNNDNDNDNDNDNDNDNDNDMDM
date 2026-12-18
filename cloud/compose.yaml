@@ -8,15 +8,16 @@ services:
     environment:
       NODE_ENV: production
       WORKER_INTERNAL_URL: http://decoder-worker:8787
-      # CAT 123: chunked catalog download is HARD OFF - shipped APKs stall at
-      # 0.00 MiB before the manifest, and CAT 122's compose default could be
-      # overridden by a stale CLOUD_CATALOG_CHUNKS_ENABLED=true in the VPS env
-      # file, keeping the broken chunk route live after deploy. Literal false:
-      # no env override. Manifest returns CATALOG_CHUNKS_UNSUPPORTED and
-      # shipped APKs fall back to the legacy envelope (icons now <=192px).
-      # Re-enable only by changing this line after the chunk route is
-      # verified end-to-end with logs.
-      CLOUD_CATALOG_CHUNKS_ENABLED: "false"
+      # CAT 124: chunked catalog download back ON, literal true. Root cause
+      # of the 0.00 MiB stall was NOT the chunk route: CAT 117 inserted the
+      # "onessh" file format out of order in content/file-formats.json, so
+      # catalog() threw FORMATS_ORDER_INVALID and BOTH catalog routes (legacy
+      # op=10 and manifest op=19) returned 503 for every user. CAT 122/123
+      # disabling chunks made it worse: shipped APKs <=1.1.40 have NO
+      # chunks->legacy fallback, so CATALOG_CHUNKS_UNSUPPORTED is terminal
+      # for anyone with chunked/background download enabled. Keep literal
+      # true so a stale VPS env value cannot turn the route off again.
+      CLOUD_CATALOG_CHUNKS_ENABLED: "true"
       CLOUD_SERVER_VPN_CACHE_ENABLED: ${CLOUD_SERVER_VPN_CACHE_ENABLED:-true}
       CLOUD_SERVER_VPN_CACHE_REVISION: ${CLOUD_SERVER_VPN_CACHE_REVISION:-1}
       CLOUD_SERVER_VPN_CACHE_ROOT: /app/server-vpn-results

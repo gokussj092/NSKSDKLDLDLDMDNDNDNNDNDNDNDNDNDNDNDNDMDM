@@ -30,7 +30,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("client.serverVpnCatalog(knownVersion,onTransfer)",repository)
         self.assertIn("RadioButton(selected=catalogDownloadChunks==value",read(prefix+"FunctionalSettingsPanel.kt"))
         self.assertIn('putBoolean("download-by-chunks",value)',read(prefix+"MainActivity.kt"))
-        self.assertIn('CLOUD_CATALOG_CHUNKS_ENABLED: "false"',read("cloud/compose.yaml"))
+        self.assertIn('CLOUD_CATALOG_CHUNKS_ENABLED: "true"',read("cloud/compose.yaml"))
         self.assertIn("spdecodeAdsEveryFileQa=false",read(".github/workflows/android-unity-ads-online-qa.yml"))
 
     def test_production_apk_qa_only_coming_soon(self):
