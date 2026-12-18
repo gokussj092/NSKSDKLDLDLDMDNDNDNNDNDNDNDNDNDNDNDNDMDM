@@ -1,4 +1,4 @@
-"""Tests for Custom v1.4 (xyz.arjienx.custom, versionCode 455).
+"""Tests for Custom v1.4 (xyz.arjienx.custom, versionCode 525).
 
 Vectors SYNTHETIC only: TEST-NET hosts (192.0.2.x), test users and
 test passwords, no real servers, no real credentials, no network.
@@ -16,6 +16,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import codec
+import cst1_decoder
 import file_decoder
 import server_catalog_decoder
 import text_decoder
@@ -98,7 +99,7 @@ class TestCstFile(unittest.TestCase):
         self.assertIsNotNone(doc)
         self.assertEqual(doc["app"], "Custom")
         self.assertEqual(doc["package"], "xyz.arjienx.custom")
-        self.assertEqual(doc["versionCode"], 455)
+        self.assertEqual(doc["versionCode"], 525)
         self.assertEqual(len(doc["profiles"]), 1)
         self.assertEqual(doc["profiles"][0]["s"]["h"], "192.0.2.10")
         self.assertEqual(doc["errors"], [])
@@ -157,7 +158,7 @@ class TestTextDecoder(unittest.TestCase):
             self.assertIsNotNone(out)
             doc = json.loads(out)
             self.assertEqual(doc["profiles"][0], profile)
-            self.assertEqual(doc["versionCode"], 455)
+            self.assertEqual(doc["versionCode"], 525)
 
     def test_positive_file_decoder_decode_text_shares_impl(self):
         profile = load_profile()
@@ -206,6 +207,39 @@ class TestFixturesSanitized(unittest.TestCase):
             self.assertNotIn("surf2sawa", text)
             self.assertNotIn("mypocketdoctor", text)
             self.assertNotIn("xkyun", text)
+
+
+class TestCst1Build525(unittest.TestCase):
+    """Build 525: flags byte, rotated second table, dot metadata."""
+
+    def test_positive_525_envelope_roundtrip(self):
+        blob = cst1_decoder.encrypt_envelope("arjienx://C1synthetic", flags=3)
+        self.assertEqual(blob[4], 3)
+        self.assertEqual(cst1_decoder.decrypt_cst_bytes(blob),
+                         "arjienx://C1synthetic")
+
+    def test_positive_525_link_with_metadata_roundtrip(self):
+        obj = {"version": 6, "remarks": "synthetic", "locked": True,
+               "tunnel": {"enabled": True, "type": "XRAY"},
+               "linkMetadata": {"remarks": "synthetic", "binaryName": "",
+                                "tunnel": {"enabled": True, "type": "XRAY",
+                                           "username": "", "password": ""}}}
+        link = cst1_decoder.encode_link(obj)
+        self.assertIn(".", link)
+        self.assertEqual(cst1_decoder.decode_link(link), obj)
+        self.assertEqual(codec.decode_link(link), obj)
+
+    def test_positive_475_envelope_still_opens(self):
+        # Seal with the 475 layout/table, open with the 525 decoder.
+        import os as _os
+        salt, iv = _os.urandom(16), _os.urandom(16)
+        k1, k2 = cst1_decoder.derive_keys(
+            cst1_decoder.CERT_SHA256_HEX, cst1_decoder.PACKAGE, salt,
+            cst1_decoder._TABLE_B_475)
+        ct = cst1_decoder._aes_ctr(k1, iv, b"legacy-475")
+        blob = b"CST1" + salt + iv + ct
+        blob += cst1_decoder._hmac(k2, blob)
+        self.assertEqual(cst1_decoder.decrypt_envelope(blob), b"legacy-475")
 
 
 if __name__ == "__main__":

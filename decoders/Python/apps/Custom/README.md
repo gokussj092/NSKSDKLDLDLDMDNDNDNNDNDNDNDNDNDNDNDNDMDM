@@ -1,6 +1,6 @@
 # Custom 1.4 — live plain-text catalog + `.cst` files + proprietary links
 
-- **App:** Custom, package `xyz.arjienx.custom`, versionCode 455,
+- **App:** Custom, package `xyz.arjienx.custom`, versionCode 525 (builds 455/475 also decode),
   versionName 1.4, by Arjienx.
 - **Catalog (live):** the app's "Arjienx Imports" list is a plain-text
   file, not an encrypted endpoint:
@@ -27,6 +27,14 @@
   instead of failing the whole catalog. The feed rotates: re-checked
   2026-12-07 ~02:20, 13 lines, none opening with the release cert
   (feed re-sealed under an unknown cert).
+- **Live verification 2026-12-18 (CAT 131, build 525):** CST1
+  envelope gained a flags byte after the magic and the master-secret
+  second table rotated (seeds, first table and cert material
+  unchanged); locked links append `.` + base64url plain-JSON metadata,
+  preserved as `linkMetadata`. Real `.cst` sample decodes complete
+  (profile v6, 0 sealed); live feed **14/14 lines decode** (8 backend
+  templates + 6 real profiles, 146 fields). Build 475 envelopes still
+  open via HMAC-selected fallback.
 - **`.cst` files:** magic `CC 5A E1 07`, version `01`, salt 32 B,
   nonce 12 B, AES-256-GCM (AAD = the 49 header bytes). Plaintext:
   uint32 BE length + raw DEFLATE of the import text, padded to a

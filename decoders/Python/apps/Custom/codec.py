@@ -163,7 +163,7 @@ except ImportError:  # standalone: no parent package
 APP = "Custom"
 PACKAGE = "xyz.arjienx.custom"
 VERSION_NAME = "1.4"
-VERSION_CODE = 455
+VERSION_CODE = 525
 
 CATALOG_URL = "https://cdn.jsdelivr.net/gh/arjienx/imports@main/custom"
 CATALOG_UA = "Mozilla/5.0"

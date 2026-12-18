@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Custom 1.4 (xyz.arjienx.custom, versionCode 475) -- CST1 file/link codec.
+"""Custom 1.4 (xyz.arjienx.custom, versionCode 525) -- CST1 file/link codec.
 
 Decodes the CST1 format introduced in Custom 1.4 (build 475), which
 replaces the old CC 5A E1 07 / AES-256-GCM .cst format of build 455.
@@ -59,7 +59,7 @@ import sys
 APP = "Custom"
 PACKAGE = "xyz.arjienx.custom"
 VERSION_NAME = "1.4"
-VERSION_CODE = 475
+VERSION_CODE = 525
 
 # Lowercase hex SHA-256 of the release signing certificate (the first
 # entry of the app's expected-signature list). NOT the certificate of
@@ -75,8 +75,14 @@ _SEED_A = [-1640531527, 2135587861, -207830944, 1559087156, 978398365]
 _SEED_B = [510365485, -1266806443, -1603456063, -1028477387, 668265263]
 _TABLE_A = bytes.fromhex(
     "e53f2c110bd62926a8cfe25eaa39726a59d276a1582e375a8450a7bb8d6f7064")
-_TABLE_B = bytes.fromhex(
+_TABLE_B_475 = bytes.fromhex(
     "5c9ccf759d94b33e71e88393db53659791308a651859dba7de13763e49af3fab")
+# Build 525 rotated the second table (seeds, first table and the
+# expected-cert material are unchanged) and inserted a flags byte
+# after the magic: salt/IV/ciphertext shift by one byte.
+_TABLE_B_525 = bytes.fromhex(
+    "457736a8572f3290012d60c8094d5b9a843519835165618b4d2a724c40ac7b0c")
+_TABLE_B = _TABLE_B_525
 
 
 # ---------------------------------------------------------------- ChaCha-like stream (same quarter-round as the old format)
@@ -120,10 +126,10 @@ def _mix_stream(seed, n):
     return bytes(out)
 
 
-def _master_secret():
+def _master_secret(table_b=_TABLE_B_525):
     s1 = _mix_stream(_SEED_A, 32)
     s2 = _mix_stream(_SEED_B, 32)
-    return bytes(_TABLE_A[i] ^ s1[i] ^ _TABLE_B[i] ^ s2[i]
+    return bytes(_TABLE_A[i] ^ s1[i] ^ table_b[i] ^ s2[i]
                  for i in range(32))
 
 
@@ -131,11 +137,11 @@ def _hmac(key, msg):
     return hmac_mod.new(key, msg, hashlib.sha256).digest()
 
 
-def derive_keys(cert=CERT_SHA256_HEX, pkg=PACKAGE, salt=None):
+def derive_keys(cert=CERT_SHA256_HEX, pkg=PACKAGE, salt=None, table_b=_TABLE_B_525):
     """-> (aes_key, mac_key) for one envelope (salt = bytes 4..20)."""
     if salt is None or len(salt) != 16:
         raise ValueError("derive_keys needs the 16-byte salt")
-    secret = _master_secret()
+    secret = _master_secret(table_b)
     material = (pkg + "|" + cert).encode("utf-8")
     prk = _hmac(secret, material)
     k1 = _hmac(prk, b"\x01" + salt)
@@ -155,25 +161,33 @@ def _aes_ctr(key, iv, data):
 # ---------------------------------------------------------------- CST1 envelope
 
 def decrypt_envelope(data, cert=CERT_SHA256_HEX, pkg=PACKAGE):
-    """Decrypt CST1 envelope bytes -> plaintext bytes (tag verified)."""
+    """Decrypt CST1 envelope bytes -> plaintext bytes (tag verified).
+
+    Build 525 envelope: magic + flags byte + salt 16 + IV 16 + ct +
+    HMAC tag, master secret with the rotated second table. Build 475
+    envelope (no flags byte, old table) is tried as fallback; the
+    HMAC tag decides which generation a blob belongs to.
+    """
     if len(data) < CST1_MIN_LEN or data[:4] != CST1_MAGIC:
         raise ValueError("not a CST1 envelope (bad magic or too short)")
-    salt, iv = data[4:20], data[20:36]
-    ct, tag = data[36:-32], data[-32:]
-    k1, k2 = derive_keys(cert, pkg, salt)
-    expect = _hmac(k2, data[:-32])
-    if not hmac_mod.compare_digest(expect, tag):
-        raise ValueError("auth failed (HMAC tag mismatch)")
-    return _aes_ctr(k1, iv, ct)
+    attempts = []
+    if len(data) >= CST1_MIN_LEN + 1:
+        attempts.append((data[5:21], data[21:37], data[37:-32], _TABLE_B_525))
+    attempts.append((data[4:20], data[20:36], data[36:-32], _TABLE_B_475))
+    for salt, iv, ct, table_b in attempts:
+        k1, k2 = derive_keys(cert, pkg, salt, table_b)
+        if hmac_mod.compare_digest(_hmac(k2, data[:-32]), data[-32:]):
+            return _aes_ctr(k1, iv, ct)
+    raise ValueError("auth failed (HMAC tag mismatch)")
 
 
-def encrypt_envelope(text, cert=CERT_SHA256_HEX, pkg=PACKAGE):
-    """Build a CST1 envelope from import text (bytes or str)."""
+def encrypt_envelope(text, cert=CERT_SHA256_HEX, pkg=PACKAGE, flags=0):
+    """Build a build-525 CST1 envelope from import text (bytes or str)."""
     raw = text.encode("utf-8") if isinstance(text, str) else bytes(text)
     salt, iv = os.urandom(16), os.urandom(16)
-    k1, k2 = derive_keys(cert, pkg, salt)
+    k1, k2 = derive_keys(cert, pkg, salt, _TABLE_B_525)
     ct = _aes_ctr(k1, iv, raw)
-    blob = CST1_MAGIC + salt + iv + ct
+    blob = CST1_MAGIC + bytes([flags]) + salt + iv + ct
     return blob + _hmac(k2, blob)
 
 
@@ -195,21 +209,44 @@ def _b64url_dec(s):
 
 
 def decode_link(link, cert=CERT_SHA256_HEX, pkg=PACKAGE):
-    """Decode an arjienx://C1... share link -> the v5 JSON dict."""
+    """Decode an arjienx://C1... share link -> the JSON dict.
+
+    Build 525 locked links append "." + base64url(plain JSON metadata:
+    remarks/binaryName/tunnel summary); when present it is preserved
+    verbatim under "linkMetadata" so no field is dropped.
+    """
     link = link.strip()
     if not link.startswith("arjienx://C1"):
         raise ValueError("not a C1 share link: %s" % link[:40])
-    env = _b64url_dec(link[len("arjienx://C1"):])
+    payload = link[len("arjienx://C1"):]
+    metadata = None
+    if "." in payload:
+        payload, meta_b64 = payload.split(".", 1)
+        metadata = json.loads(_b64url_dec(meta_b64).decode("utf-8"))
+    env = _b64url_dec(payload)
     text = decrypt_envelope(env, cert, pkg).decode("utf-8")
-    return json.loads(text)
+    obj = json.loads(text)
+    if metadata is not None and isinstance(obj, dict):
+        obj = dict(obj)
+        obj["linkMetadata"] = metadata
+    return obj
 
 
 def encode_link(obj, cert=CERT_SHA256_HEX, pkg=PACKAGE):
-    """Encode a v5 config dict -> arjienx://C1... share link."""
+    """Encode a config dict -> arjienx://C1... share link (build 525)."""
+    metadata = None
+    if isinstance(obj, dict) and "linkMetadata" in obj:
+        obj = dict(obj)
+        metadata = obj.pop("linkMetadata")
     text = obj if isinstance(obj, str) else json.dumps(
         obj, separators=(",", ":"), ensure_ascii=False)
     env = encrypt_envelope(text, cert, pkg)
-    return "arjienx://C1" + base64.urlsafe_b64encode(env).decode().rstrip("=")
+    link = "arjienx://C1" + base64.urlsafe_b64encode(env).decode().rstrip("=")
+    if metadata is not None:
+        meta = json.dumps(metadata, separators=(",", ":"),
+                          ensure_ascii=False).encode("utf-8")
+        link += "." + base64.urlsafe_b64encode(meta).decode().rstrip("=")
+    return link
 
 
 def decrypt_text(text, cert=CERT_SHA256_HEX, pkg=PACKAGE):
