@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """TunnelDOOM full offline catalog reader and fixed-source CLI downloader.
 
-Build 435 (4.3.5) source validated with a complete real catalog (Version 531,
-391 servers) on 2026-11-27. The only change vs build 432 is the fixed source
-host: https://free.tunneldoom.space/config.json — the 4.3.2 host
-https://web.tunneldoom.space/config.json no longer answers (connection closed).
-Crypto (StringCrypter envelope + NoobCrypt fields) is unchanged.
+Build 436 (4.3.6) re-validated 2026-12-18 with a complete real catalog
+(Version 560, 398 servers, 5,174/5,174 fields open, 0 sealed; two identical
+downloads). Source and crypto unchanged since build 435:
+https://free.tunneldoom.space/config.json (plain literal in classes4.dex),
+StringCrypter envelope + NoobCrypt fields, now opened by a generic
+recursive scan with sealed fields reported in decryptionStatus.
 """
 from __future__ import annotations
 import argparse

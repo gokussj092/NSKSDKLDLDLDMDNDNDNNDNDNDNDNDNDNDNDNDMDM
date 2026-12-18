@@ -15,9 +15,11 @@ del perfil que sean sobres K2 se abren todos
 (decrypt_catalog_fields); un valor con forma de sobre que no
 autentica queda tal cual y se cuenta en decryptionStatus.
 
-Verificado: asset incluido y campos internos del catálogo en vivo
-abren con la K2 rotada. Pendiente: confirmación extremo a extremo
-con un archivo .atnet real exportado por la app.
+Verificado: asset incluido del build 106 (Version 3.62, 24/566) y
+campos internos del catálogo en vivo (Version 6.23, 274/277; 3
+plantilla sellados reportados) abren con la K2 rotada, revalidado
+2026-12-18. Pendiente: confirmación extremo a extremo con un
+archivo .atnet real exportado por la app.
 """
 from __future__ import annotations
 
@@ -510,8 +512,14 @@ def _decrypt_one_field(value):
     return None
 
 
-def decrypt_catalog_fields(doc, workers=4):
-    """Open every inner K2 field envelope in place; preserve all keys."""
+def _open_fields(doc, workers=4):
+    """Open every inner K2 field envelope in place; preserve all keys.
+
+    Generic recursive scan: any envelope-shaped string anywhere in the
+    document is tried, known plain lookalikes are excluded up front,
+    and a shaped value that does not authenticate stays exactly as
+    received and is counted in decryptionStatus (never dropped).
+    Returns counts only (no values)."""
     locations = []
 
     def collect(node, path):
@@ -531,7 +539,8 @@ def decrypt_catalog_fields(doc, workers=4):
 
     collect(doc, "")
     if not locations:
-        return doc
+        return {"locations": 0, "unique": 0, "decoded": 0,
+                "failed": 0, "failed_fields": []}
     unique = list(dict.fromkeys(value for _n, _k, value, _p in locations))
     if workers and workers > 1 and len(unique) > 8:
         from multiprocessing import Pool
@@ -551,8 +560,31 @@ def decrypt_catalog_fields(doc, workers=4):
         doc["decryptionStatus"] = {"complete": False,
                                    "unresolvedFields": len(unresolved),
                                    "locations": unresolved[:50]}
+    return {"locations": len(locations),
+            "unique": len(unique),
+            "decoded": len(locations) - len(unresolved),
+            "failed": len(unresolved),
+            "failed_fields": unresolved}
+
+
+def decrypt_catalog_fields(doc, workers=4):
+    """Open every inner field envelope in place; return the document."""
+    _open_fields(doc, workers=workers)
     return doc
 
+
+def decode_fields(doc, workers=4, strict=False):
+    """Generic recursive field scan with counts (no values in stats).
+
+    Opens every envelope-shaped string anywhere in the document, keeps
+    every key, and reports sealed values by location. The result JSON
+    is data only (plus decryptionStatus when something stayed sealed)."""
+    stats = _open_fields(doc, workers=workers)
+    if strict and stats["failed"]:
+        raise DecodeError("FIELD_DECRYPT_FAILED",
+                          "Campos internos sin abrir: "
+                          + ", ".join(stats["failed_fields"][:10]))
+    return doc, stats
 
 def _unique(pairs):
     result = {}

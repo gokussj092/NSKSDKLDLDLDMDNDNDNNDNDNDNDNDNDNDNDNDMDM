@@ -106,7 +106,7 @@ _C8_FILE_ENGINES = {
     "mtp": ("decoders/Python/apps/My_Tunnel_Proxy/file_decoder.py", "My Tunnel Proxy"),
     "roy": ("decoders/Python/apps/Royal_Tunnel_VPN/file_decoder.py", "Royal Tunnel VPN 7.0"),
     "aro": ("decoders/Python/apps/AustroPlus_VPN/file_decoder.py", "AustroPlus VPN 13.0.1"),
-    "sks": ("decoders/Python/apps/HTTP_FenixVPN/file_decoder.py", "HTTP FenixVPN 19.4 / HTTP Jireh 2.0 / HTTP SocketClay 3.4.0 / TunnelDOOM VPN 4.2.4–4.3.0"),
+    "sks": ("decoders/Python/apps/HTTP_FenixVPN/file_decoder.py", "HTTP FenixVPN 19.4 / HTTP Jireh 2.0 / HTTP SocketClay 3.4.0 / TunnelDOOM VPN 4.2.4–4.3.6"),
     "tut": ("decoders/Python/apps/Tunneltweak/file_decoder.py", "Tunneltweak 6.2.1"),
     "actun": ("decoders/Python/apps/AC_TUNNEL_VPN/file_decoder.py", "AC TUNNEL VPN 1.4"),
     "4ulite": ("decoders/Python/apps/4U_TUNNEL_LITE/file_decoder.py", "4U TUNNEL LITE"),
@@ -120,7 +120,7 @@ _C8_FILE_ENGINES = {
     "reg": ("decoders/Python/apps/REG_Tunnel_VPN/REG_Tunnel_VPN_archivos.py", "REG Tunnel VPN v1.9.28.1"),
     "bccnet": ("decoders/Python/apps/JetRoi/JetRoi_archivos.py", "BC Net Lite v1.11.27.1"),
     "fat": ("decoders/Python/apps/Fat_Tunnel_Lite/Fat_Tunnel_Lite_archivos.py", "Fat Tunnel Lite V1.12"),
-    "rnv": ("decoders/Python/apps/RNV_Tunnel_VPN/RNV_Tunnel_VPN_archivos.py", "RNV Tunnel VPN v1.9.28.1"),
+    "rnv": ("decoders/Python/apps/RNV_Tunnel_VPN/RNV_Tunnel_VPN_archivos.py", "RNV Tunnel VPN v1.11.27.1"),
     "rjc": ("decoders/Python/apps/RJC_Tunnel_VPN/RJC_Tunnel_VPN_archivos.py", "RJC Tunnel VPN RJC-19"),
     # C8 family overrides (2026-11-14 integration): the verified app-specific
     # decoder takes priority; the frozen C0 family engine stays as fallback.
@@ -399,6 +399,14 @@ _C8_FILE_ENGINES = {
     # TSM King PRO .tsm already registered C0; supplied override renames it
     # and "tsm" joins _C8_GENERIC_FALLBACK below.
     "bottle": ("decoders/Python/apps/Bottle_Tunnel_VIP/Bottle_Tunnel_VIP_archivos.py", "Bottle Tunnel VIP v1.7"),
+    # C8 (CAT 143 staging, 2026-12-18): 90NET VPN 3.0
+    # (com.ninetynetvpn.org code 30) NEW app CONNECTED, suffix .90net
+    # (formats 328->329, supplied 106->107). Live GET raw.githubusercontent
+    # 90netold.js 200 verified twice: Version 4.0.64, 37 Servers/115
+    # Tweaks, 1820/1820 fields, 0 sealed; asset 1/1, 29/29. .90net =
+    # NoobCrypt mode 1 CBC + mode 0 GCM inner; real sample still missing.
+    # 90net:// cloud reference not registered (Firebase object id).
+    "90net": ("decoders/Python/apps/NinetyNet_VPN/NinetyNet_VPN_archivos.py", "90NET VPN 3.0"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -1061,7 +1069,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel") and
+        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn") and
             isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
             provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
             and structured.get("complete") is False)

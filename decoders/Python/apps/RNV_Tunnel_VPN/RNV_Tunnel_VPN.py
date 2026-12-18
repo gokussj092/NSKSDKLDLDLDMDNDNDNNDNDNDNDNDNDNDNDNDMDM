@@ -21,12 +21,21 @@ time=3, memory=1024 KiB, threads=1, 32 B), with the rotated K1 (live)
 and K2 (bundled/files/inner fields) format passwords; the
 pre-rotation v1.9.28.1 pair (memory=8192 KiB) stays as fallback.
 
-Live catalog verified 2026-12-17: Version 4.32, 27 Servers,
-503 Networks, every inner K2 field envelope opened by decode()
-(decrypt_catalog_fields; unresolved shaped values are counted in
-decryptionStatus, never dropped). The current RNV APK build was not
-in the analysis lot, so versionName/versionCode below remain the
-last verified APK (v1.9.28.1 / 101) until that build is checked.
+Build checked 2026-12-18: v1.11.27.1 / versionCode 103
+(io.isvsoft.pub.rnvtunnelvpn). Endpoint, form body and both rotated
+format keys confirmed in this build's libgojni.so (arm64 .rodata
+0x36564d / 0x36566d); the pre-rotation pair is absent from the binary
+and stays only as a fallback for old files/catalogs. Bundled asset
+assets/configfile.json: Version 3.62, 24 Servers, 566 Networks,
+opens with K2; its only envelope-shaped fields are the 3
+Networks[0] template values (Payload/SNI/V2rayConfig), which do not
+authenticate and are reported in decryptionStatus, never dropped
+(same template pattern as AT NET / REG). Live catalog verified
+2026-12-18: Version 4.33, 27 Servers, 503 Networks, 220/220 inner
+K2 field envelopes opened by the generic recursive scan, 0 sealed.
+Plain lookalikes excluded with evidence from this build: SlowDNSKey
+as 64 hex chars (asset) and V2rayUUID 38/76-char plain tokens (live;
+the one Base64-decodable 76-char token does not authenticate).
 A real exported .rnv file is still pending end-to-end confirmation
 (see RNV_Tunnel_VPN_archivos.py).
 """
@@ -540,7 +549,7 @@ def _decrypt_one_field(value):
     return None
 
 
-def decrypt_catalog_fields(doc, workers=4):
+def _open_fields(doc, workers=4):
     """Open every inner K2 field envelope in place; preserve all keys."""
     locations = []
 
@@ -561,7 +570,8 @@ def decrypt_catalog_fields(doc, workers=4):
 
     collect(doc, "")
     if not locations:
-        return doc
+        return {"locations": 0, "unique": 0, "decoded": 0,
+                "failed": 0, "failed_fields": []}
     unique = list(dict.fromkeys(value for _n, _k, value, _p in locations))
     if workers and workers > 1 and len(unique) > 8:
         from multiprocessing import Pool
@@ -581,7 +591,32 @@ def decrypt_catalog_fields(doc, workers=4):
         doc["decryptionStatus"] = {"complete": False,
                                    "unresolvedFields": len(unresolved),
                                    "locations": unresolved[:50]}
+    return {"locations": len(locations),
+            "unique": len(unique),
+            "decoded": len(locations) - len(unresolved),
+            "failed": len(unresolved),
+            "failed_fields": unresolved}
+
+
+def decrypt_catalog_fields(doc, workers=4):
+    """Open every inner field envelope in place; return the document."""
+    _open_fields(doc, workers=workers)
     return doc
+
+
+def decode_fields(doc, workers=4, strict=False):
+    """Generic recursive field scan with counts (no values in stats).
+
+    Opens every envelope-shaped string anywhere in the document, keeps
+    every key, and reports sealed values by location. The
+    result JSON is data only (plus decryptionStatus when something
+    stayed sealed)."""
+    stats = _open_fields(doc, workers=workers)
+    if strict and stats["failed"]:
+        raise DecodeError("FIELD_DECRYPT_FAILED",
+                          "Campos internos sin abrir: "
+                          + ", ".join(stats["failed_fields"][:10]))
+    return doc, stats
 
 
 def _unique(pairs):
@@ -645,12 +680,14 @@ def decode(data: bytes | str) -> dict:
     Accepts the raw HTTP body (Base64 text) or a local asset (configfile.json)."""
     text = _text(data)
     if text.startswith("{"):
-        return decrypt_catalog_fields(_catalog_json(text.encode("utf-8")))
+        doc, _stats = decode_fields(_catalog_json(text.encode("utf-8")))
+        return doc
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, _key = decrypt_envelope(blob)
-            return decrypt_catalog_fields(_catalog_json(plain))
+            doc, _stats = decode_fields(_catalog_json(plain))
+            return doc
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:
@@ -662,12 +699,14 @@ def decode_with_key(data: bytes | str) -> tuple[dict, str]:
     """Like decode(), but also returns which key opened the envelope ("K1"/"K2")."""
     text = _text(data)
     if text.startswith("{"):
-        return decrypt_catalog_fields(_catalog_json(text.encode("utf-8"))), "plain"
+        doc, _stats = decode_fields(_catalog_json(text.encode("utf-8")))
+        return doc, "plain"
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, key = decrypt_envelope(blob)
-            return decrypt_catalog_fields(_catalog_json(plain)), key
+            doc, _stats = decode_fields(_catalog_json(plain))
+            return doc, key
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """TunnelDOOM's bundled legacy SKS parser; reuse the verified canonical codec.
 
-No independent export from build 435 was supplied or observed in its UI.
-No ".sks" literal exists in the 4.3.5 DEX; same status as 4.3.2.
+No independent export from build 436 was supplied or observed in its UI.
+No ".sks" literal exists in the 4.3.6 DEX; same status as 4.3.2-4.3.5.
 """
 from pathlib import Path
 import sys

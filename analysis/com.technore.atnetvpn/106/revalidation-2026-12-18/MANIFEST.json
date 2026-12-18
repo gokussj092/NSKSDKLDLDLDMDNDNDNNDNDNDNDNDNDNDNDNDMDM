@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "package_name": "com.technore.atnetvpn",
+  "version_code": 106,
+  "app_name": "AT NET VPN",
+  "version_name": "v1.11.27.1",
+  "status": "REVALIDATED_LIVE_PARTIAL_TEMPLATE",
+  "previous": {
+    "version_code": 106,
+    "version_name": "v1.11.27.1",
+    "note": "same build as CAT 129; repetition, revalidation only"
+  },
+  "inputs": [
+    {
+      "path": "AT_NET_VPN_v1.11.27.1_5_jok4.apks (base.apk)",
+      "sha256": "e60fcb94123523de2157b69dec5d2ffadfd895a9b2715bdf47531c2af1ae6bfc"
+    },
+    {
+      "path": "split_config.arm64_v8a.apk",
+      "sha256": "19b48f3d220f0684a6bdc63a6c67a331e1c5f7c13326fb86840c6440a6bbb377"
+    },
+    {
+      "path": "assets/configfile.json",
+      "sha256": "7175cecf8fa92bf8b89708f1d87c897c4d0f752b3b60e466eae01226c9c1d8c9"
+    }
+  ],
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "VERIFIED_LIVE",
+      "version": "6.23",
+      "servers": 40,
+      "networks": 577,
+      "fields_open": 274,
+      "fields_total": 277,
+      "sealed_template_fields": 3,
+      "default_enabled": true
+    },
+    {
+      "kind": "embedded",
+      "version": "3.62",
+      "servers": 24,
+      "networks": 566,
+      "sealed_template_fields": 3
+    },
+    {
+      "kind": "files",
+      "extensions": [
+        "atnet"
+      ],
+      "real_sample_verified": false
+    },
+    {
+      "kind": "text",
+      "prefixes": []
+    }
+  ],
+  "limitations": [
+    "Real exported .atnet sample still pending.",
+    "Networks[0] template Payload/SNI/V2rayConfig do not authenticate with any known key; reported in decryptionStatus."
+  ]
+}

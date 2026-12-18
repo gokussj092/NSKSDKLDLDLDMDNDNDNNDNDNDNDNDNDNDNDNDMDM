@@ -15,9 +15,13 @@ del perfil que sean sobres K2 se abren todos
 (decrypt_catalog_fields); un valor con forma de sobre que no
 autentica queda tal cual y se cuenta en decryptionStatus.
 
-Verificado: asset incluido y campos internos del catálogo en vivo
-abren con la K2 rotada. Pendiente: confirmación extremo a extremo
-con un archivo .rnv real exportado por la app.
+Verificado 2026-12-18 con build v1.11.27.1 / código 103: el asset
+incluido (Version 3.62, 24 servidores / 566 redes) y los campos
+internos del catálogo en vivo (Version 4.33, 27/503, 220/220) abren
+con la K2 rotada, confirmada en libgojni.so de este build; los 3
+valores plantilla de Networks[0] del asset no autentican y se
+reportan en decryptionStatus. Pendiente: confirmación extremo a
+extremo con un archivo .rnv real exportado por la app.
 """
 from __future__ import annotations
 
@@ -510,7 +514,7 @@ def _decrypt_one_field(value):
     return None
 
 
-def decrypt_catalog_fields(doc, workers=4):
+def _open_fields(doc, workers=4):
     """Open every inner K2 field envelope in place; preserve all keys."""
     locations = []
 
@@ -531,7 +535,8 @@ def decrypt_catalog_fields(doc, workers=4):
 
     collect(doc, "")
     if not locations:
-        return doc
+        return {"locations": 0, "unique": 0, "decoded": 0,
+                "failed": 0, "failed_fields": []}
     unique = list(dict.fromkeys(value for _n, _k, value, _p in locations))
     if workers and workers > 1 and len(unique) > 8:
         from multiprocessing import Pool
@@ -551,7 +556,32 @@ def decrypt_catalog_fields(doc, workers=4):
         doc["decryptionStatus"] = {"complete": False,
                                    "unresolvedFields": len(unresolved),
                                    "locations": unresolved[:50]}
+    return {"locations": len(locations),
+            "unique": len(unique),
+            "decoded": len(locations) - len(unresolved),
+            "failed": len(unresolved),
+            "failed_fields": unresolved}
+
+
+def decrypt_catalog_fields(doc, workers=4):
+    """Open every inner field envelope in place; return the document."""
+    _open_fields(doc, workers=workers)
     return doc
+
+
+def decode_fields(doc, workers=4, strict=False):
+    """Generic recursive field scan with counts (no values in stats).
+
+    Opens every envelope-shaped string anywhere in the document, keeps
+    every key, and reports sealed values by location. The
+    result JSON is data only (plus decryptionStatus when something
+    stayed sealed)."""
+    stats = _open_fields(doc, workers=workers)
+    if strict and stats["failed"]:
+        raise DecodeError("FIELD_DECRYPT_FAILED",
+                          "Campos internos sin abrir: "
+                          + ", ".join(stats["failed_fields"][:10]))
+    return doc, stats
 
 
 def _unique(pairs):
@@ -604,12 +634,14 @@ def decode(data: bytes | str) -> dict:
     Also accepts the bundled asset configfile.json (same envelope)."""
     text = _text(data)
     if text.startswith("{"):
-        return decrypt_catalog_fields(_json(text.encode("utf-8")))
+        doc, _stats = decode_fields(_json(text.encode("utf-8")))
+        return doc
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, _key = decrypt_envelope(blob)
-            return decrypt_catalog_fields(_json(plain))
+            doc, _stats = decode_fields(_json(plain))
+            return doc
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:
@@ -621,12 +653,14 @@ def decode_with_key(data: bytes | str) -> tuple[dict, str]:
     """Like decode(), but also returns which key opened the envelope ("K2"/"K1")."""
     text = _text(data)
     if text.startswith("{"):
-        return decrypt_catalog_fields(_json(text.encode("utf-8"))), "plain"
+        doc, _stats = decode_fields(_json(text.encode("utf-8")))
+        return doc, "plain"
     last_error: DecodeError | None = None
     for blob in _base64_candidates(text):
         try:
             plain, key = decrypt_envelope(blob)
-            return decrypt_catalog_fields(_json(plain)), key
+            doc, _stats = decode_fields(_json(plain))
+            return doc, key
         except DecodeError as exc:
             last_error = exc
     if last_error is not None:

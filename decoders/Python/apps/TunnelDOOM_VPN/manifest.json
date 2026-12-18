@@ -2,8 +2,8 @@
   "id": "tunneldoom-vpn",
   "name": "TunnelDOOM VPN",
   "package": "com.tunneldoom.http",
-  "versionName": "4.3.2",
-  "versionCode": 432,
+  "versionName": "4.3.6",
+  "versionCode": 436,
   "engine": "python",
   "catalogEntrypoint": "server_catalog_decoder.py",
   "fileEntrypoint": "file_decoder.py",
@@ -25,21 +25,27 @@
       "servers": 1,
       "encryptedFields": 13,
       "completeParity": true,
-      "sourceBuild": 430
+      "sourceBuild": 436,
+      "sha256": "e662093ebcd6523e4065166fc4732b0d2021fa36baf810c4b67197ecbb0438b4",
+      "note": "Byte-identical to build 435 asset."
     },
     "remote": {
       "status": "verified",
       "enabled": true,
-      "sourceBuild": 432,
-      "version": "496",
-      "servers": 382,
-      "encryptedFields": 4966,
-      "ciphertextBytes": 651940,
+      "sourceBuild": 436,
+      "url": "https://free.tunneldoom.space/config.json",
+      "version": "560",
+      "servers": 398,
+      "encryptedFields": 5174,
+      "fieldsOpen": 5174,
+      "fieldsSealed": 0,
+      "uniqueEnvelopes": 478,
+      "ciphertextBytes": 648860,
       "completeParity": true,
       "observedHttpStatus": 200,
-      "ciphertextSha256": "f50f4ded7827abc0d904bd3d8008e71f8a15254d5ff0b892892af2778e00a552",
-      "observedAt": "2026-11-09T04:36:34.001214+00:00",
-      "plaintextJsonSha256": "8473e27a736194665c4ad828e06b31f0edd81652728e5f9b83979c7aedec7ac5"
+      "ciphertextSha256": "2c7191b010f10b43362d47869f376f0bff3603a316d50f4e81b19bc104232788",
+      "observedAt": "2026-12-18",
+      "note": "Two identical downloads. Generic recursive field scan, no whitelist; sealed known fields would be reported in decryptionStatus. Result JSON data only (download/updater/ad keys dropped; none present in Version 560)."
     }
   },
   "proprietaryTextFormatIdentified": false,
@@ -73,15 +79,22 @@
     {
       "versionName": "4.3.2",
       "versionCode": 432
+    },
+    {
+      "versionName": "4.3.5",
+      "versionCode": 435
+    },
+    {
+      "versionName": "4.3.6",
+      "versionCode": 436
     }
   ],
   "signerCertificateSha256": "12704504f5711f22d78ee436f38baeb90557c2fa72c4dfb281c766f59800461d",
   "distribution": {
-    "source": "https://apkpure.net/tunneldoom-vpn-internet-seguro/com.tunneldoom.http/download",
-    "sourceVersion427": "https://apkpure.net/tunneldoom-vpn-internet-seguro/com.tunneldoom.http/download/4.2.7",
-    "xapkSha256": "ccee7c659e666ab8d7bf428ba00f2a55a1ba7da731d0da034418fbe2e53c52d2",
-    "baseSha256": "c8fa18503ddaf2aaf8efea2d752935681ddf76e9a041c09bb1b6f1a2a7138276"
+    "source": "owner-supplied TunnelDOOM_VPN_4.3.6_6_bwwo.apks",
+    "apksSha256": "5bd4a26c6e4a9f9d6224934ab2988cd67063512617d5de891df52bb517ede597",
+    "baseSha256": "41f25f18a9035cffec7d1376453b93493cc92387f23cc23d8127daa64c78e3aa"
   },
-  "evidence": "analysis/com.tunneldoom.http/432/MANIFEST.json",
+  "evidence": "analysis/com.tunneldoom.http/436/MANIFEST.json",
   "apkSignatureCryptographicallyVerified": false
 }

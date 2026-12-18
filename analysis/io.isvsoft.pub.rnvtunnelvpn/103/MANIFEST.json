@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "package_name": "io.isvsoft.pub.rnvtunnelvpn",
+  "version_code": 103,
+  "app_name": "RNV Tunnel VPN",
+  "version_name": "v1.11.27.1",
+  "status": "COMPLETE_LIVE_PARTIAL_ASSET_TEMPLATE",
+  "previous": {"version_code": 101, "version_name": "v1.9.28.1"},
+  "inputs": [
+    {"path": "RNV_Tunnel_VPN_v1.11.27.1_9_4up7.apks (base.apk)",
+     "sha256": "49e262e002134c47cb42bc1a872944001e3cbef371a227649222d18afbe4be06"},
+    {"path": "split_config.arm64_v8a.apk",
+     "sha256": "2095115c36fe1d25f45c5864e5e354975b29f97524350ebacf09b38f43d5e27d"},
+    {"path": "assets/configfile.json",
+     "sha256": "7175cecf8fa92bf8b89708f1d87c897c4d0f752b3b60e466eae01226c9c1d8c9"}
+  ],
+  "targets": [
+    {"kind": "catalog", "status": "VERIFIED_LIVE", "version": "4.33",
+     "servers": 27, "networks": 503, "fields_open": 220, "fields_total": 220,
+     "sealed": 0, "default_enabled": true},
+    {"kind": "embedded", "version": "3.62", "servers": 24, "networks": 566,
+     "sealed_template_fields": 3},
+    {"kind": "files", "extensions": ["rnv"], "real_sample_verified": false},
+    {"kind": "text", "prefixes": []}
+  ],
+  "limitations": [
+    "Real exported .rnv sample still pending.",
+    "Bundled asset Networks[0] template fields do not authenticate; reported in decryptionStatus."
+  ]
+}

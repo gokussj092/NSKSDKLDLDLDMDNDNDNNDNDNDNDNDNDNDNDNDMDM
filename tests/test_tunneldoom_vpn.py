@@ -56,12 +56,39 @@ class TunnelDoomTests(unittest.TestCase):
         self.assertEqual(codec.decode_catalog(wrapped), self.expected)
         self.assertEqual(codec.decode_catalog(self.cipher.rstrip(b"=")), self.expected)
 
-    def test_corrupt_field_is_failure_and_never_returns_partial_json(self):
+    def test_corrupt_field_is_partial_honest_and_reported(self):
+        # Build 436: a sealed known field no longer kills the catalog; it
+        # stays encoded and is reported in decryptionStatus.
         broken = copy.deepcopy(self.encrypted)
         broken["Servers"][1]["Payload"] = "not-ciphertext"
         data = oracle([("seal", json.dumps(broken).encode())])[0]
-        with self.assertRaises(codec.DecodeError):
-            server_catalog_decoder.run(data)
+        result = json.loads(server_catalog_decoder.run(data))
+        self.assertEqual(result["Servers"][1]["Payload"], "not-ciphertext")
+        self.assertEqual(result["decryptionStatus"]["complete"], False)
+        self.assertEqual(result["decryptionStatus"]["unresolvedFields"], 1)
+        self.assertEqual(result["decryptionStatus"]["fields"],
+                         ["$.Servers[1].Payload"])
+        self.assertEqual(result["Servers"][0]["ServerIP"],
+                         self.expected["Servers"][0]["ServerIP"])
+
+    def test_generic_scan_opens_unknown_fields_and_drops_non_data(self):
+        # No whitelist: an encrypted field under a name the app does not use
+        # today still opens; plain lookalikes stay plain; download/ad keys
+        # never reach the result JSON.
+        doc = copy.deepcopy(self.encrypted)
+        sealed = oracle([("field-seal", b"generic-value")])[0].decode()
+        doc["Servers"][0]["FutureField"] = sealed
+        doc["Servers"][0]["Name"] = "1 Redicopel congelamegas"
+        doc["DefUpdateURL"] = "https://else.invalid/x"
+        doc["Banner_ID"] = "ca-app-pub-synthetic"
+        data = oracle([("seal", json.dumps(doc).encode())])[0]
+        result = codec.decode_catalog(data)
+        self.assertEqual(result["Servers"][0]["FutureField"], "generic-value")
+        self.assertEqual(result["Servers"][0]["Name"],
+                         "1 Redicopel congelamegas")
+        self.assertNotIn("DefUpdateURL", result)
+        self.assertNotIn("Banner_ID", result)
+        self.assertNotIn("decryptionStatus", result)
 
     def test_invalid_json_schema_duplicates_nonfinite_and_size_fail(self):
         for plain in [b'{}', b'{"Version":"1","Servers":[1]}',

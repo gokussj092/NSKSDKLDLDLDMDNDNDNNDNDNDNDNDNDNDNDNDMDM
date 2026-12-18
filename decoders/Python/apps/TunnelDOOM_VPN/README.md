@@ -1,3 +1,21 @@
+## Actualización 4.3.6 (build 436, 2026-12-18)
+
+Actualización de la tarjeta existente `tunneldoom-vpn` (no app nueva, no
+repetición: builds 424–435 ya integrados). Fuente y claves sin rotación:
+GET `https://free.tunneldoom.space/config.json` (literal en classes4.dex),
+sobre StringCrypter + campos NoobCrypt. Vivo verificado dos veces
+(648,860 B, mismo SHA-256): Version **560**, **398 servidores**,
+**5,174/5,174 campos abiertos, 0 sellados** (478 sobres únicos), con
+escaneo genérico recursivo sin whitelist; un campo conocido sellado se
+reporta en `decryptionStatus` (parcial honesto) en vez de tumbar el
+catálogo. JSON solo datos: claves de descarga/actualizador/anuncios fuera
+(ninguna presente en la Version 560). Asset `res/raw/noobdev.txt` e icono
+byte-idénticos a 4.3.5. Archivo `.sks`: parser legado Fenix, sintético
+verificado, **falta muestra real exportada** (sin literal `.sks` en el DEX
+436). Texto: sin esquema propio (solo enlaces V2Ray genéricos ss/hy2/vless
+de la ruta existente); nube individual: no identificada. Evidencia:
+[expediente 436](../../../../analysis/com.tunneldoom.http/436/ANALYSIS.md).
+
 ## Actualización del actualizador 4.3.2
 
 La fuente fija de build432 está corregida y verificada con catálogo real completo y paridad JCA. Evidencia y reproducción: [expediente](../../../../analysis/com.tunneldoom.http/432/ANALYSIS.md). No se certifica una exportación SKS actual ni un despliegue VPS desde esta prueba.

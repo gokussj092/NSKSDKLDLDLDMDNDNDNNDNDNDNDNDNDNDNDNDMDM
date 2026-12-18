@@ -1,0 +1,84 @@
+{
+  "app_name": "TunnelDOOM VPN",
+  "package_name": "com.tunneldoom.http",
+  "version_name": "4.3.6",
+  "version_code": 436,
+  "status": "VERIFIED",
+  "observed_at": "2026-12-18",
+  "schema_version": 1,
+  "source_category": "owner-supplied .apks",
+  "authorization_note": "Staging integration prepared on CAT 142 base; not pushed, not deployed, CATALOG_VERSION untouched (coordinator merges).",
+  "inputs": [
+    {
+      "name": "TunnelDOOM_VPN_4.3.6_6_bwwo.apks",
+      "sha256": "5bd4a26c6e4a9f9d6224934ab2988cd67063512617d5de891df52bb517ede597",
+      "size_bytes": 54766568,
+      "type": "apks"
+    },
+    {
+      "name": "base.apk",
+      "sha256": "41f25f18a9035cffec7d1376453b93493cc92387f23cc23d8127daa64c78e3aa",
+      "size_bytes": 50066245,
+      "type": "apk"
+    },
+    {
+      "url": "https://free.tunneldoom.space/config.json",
+      "sha256": "2c7191b010f10b43362d47869f376f0bff3603a316d50f4e81b19bc104232788",
+      "size_bytes": 648860,
+      "type": "live-catalog-envelope",
+      "note": "Downloaded twice 2026-12-18, identical. Envelope and decrypted catalog are NOT stored in this dossier."
+    },
+    {
+      "path": "res/raw/noobdev.txt",
+      "sha256": "e662093ebcd6523e4065166fc4732b0d2021fa36baf810c4b67197ecbb0438b4",
+      "type": "bundled-asset",
+      "note": "Byte-identical to build 435."
+    },
+    {
+      "sha256": "ce33bc4ef6b663f43af31dc72bc32d6d7981fd4cb33bc0d89bc9b1b699187980",
+      "type": "launcher-icon",
+      "note": "Byte-identical to integrated icon; not in overlay."
+    }
+  ],
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "VERIFIED_REAL",
+      "urlConfirmed": true,
+      "version": "560",
+      "servers": 398,
+      "fieldsOpen": 5174,
+      "fieldsSealed": 0,
+      "uniqueEnvelopes": 478
+    },
+    {
+      "kind": "files",
+      "extensions": [
+        "sks"
+      ],
+      "status": "PENDING",
+      "reason": "Legacy Fenix parser; no .sks literal in build-436 DEX and no real export supplied."
+    },
+    {
+      "kind": "text",
+      "prefixes": [],
+      "status": "VERIFIED",
+      "reason": "No proprietary text scheme in build-436 DEX (only generic ss/hy2/vless)."
+    },
+    {
+      "kind": "cloud",
+      "status": "VERIFIED",
+      "reason": "No individual cloud import identified."
+    }
+  ],
+  "network_requirements": "HTTPS GET https://free.tunneldoom.space/config.json, no auth, no custom headers.",
+  "connection_authentication": {
+    "status": "NOT_OBSERVED",
+    "scope": "No HMAC observed for catalog/file integrity or transport in reviewed paths; field integrity is AES-CBC PKCS#7 padding."
+  },
+  "limitations": [
+    "Real .sks export from build 436 still missing.",
+    "Live catalog moves; Version 560/398 servers at analysis time."
+  ],
+  "manual_steps": "A real .sks export from build 436, if the app can produce one."
+}

@@ -18,8 +18,8 @@ test("TunnelDOOM original PNG, public format and card follow availability",()=>{
   assert(CATALOG_VERSION>=65, 'catalog version must not regress');assert(doc.apps.length>=61, 'catalog must retain existing apps');
   const card=doc.apps.find(x=>x.id==="tunneldoom-vpn");
   assert.equal(card.name,"TunnelDOOM VPN");assert.equal(card.decodeEnabled,true);
-  assert.equal(card.iconSha256,"ce33bc4ef6b663f43af31dc72bc32d6d7981fd4cb33bc0d89bc9b1b699187980");
-  assert.equal(iconFor("tunneldoom-vpn").bytes.length,16328);
+  assert.equal(card.iconSha256,"11e4219f66d9b932f7478eddde4a56c07ab36a251935f744c2b85a77cef5cc49"); // served icon normalized to <=192px from the 1000px original ce33bc4e
+  assert.equal(iconFor("tunneldoom-vpn").bytes.length,6070);
   assert(PUBLIC_PROVIDER_IDS.includes("tunneldoom-vpn"));
   assert.equal(catalog({availability:{"tunneldoom-vpn":false}}).apps.find(x=>x.id==="tunneldoom-vpn").decodeEnabled,false);
   const format=doc.formats.find(x=>x.suffix==="sks");
@@ -139,7 +139,7 @@ test("TunnelDOOM reuses SKS without claiming generic JSON or invented text prefi
   assert(file.name.includes("TunnelDOOM VPN 4.2.4"));
   assert.equal(file.cloudSupported,true);
   assert.deepEqual(file.credentialFields,[]);
-  assert.equal(doc.formatCount,315);
+  assert.equal(doc.formatCount,329);
   assert(!doc.formats.some(x=>["doom","tdoom","json"].includes(x.suffix)));
   assert(!doc.textFormats.some(x=>/doom/i.test(x.prefix)));
   assert.equal(activeCatalogVersion({CLOUD_SERVER_VPN_CATALOG_VERSION:"54"}),CATALOG_VERSION);

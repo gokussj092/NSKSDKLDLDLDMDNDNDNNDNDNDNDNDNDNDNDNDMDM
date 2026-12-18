@@ -240,7 +240,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
       decoded.structuredJson.sources.some(x=>x?.status==="error") &&
       Array.isArray(decoded.warnings) && decoded.warnings.includes("PARTIAL_SOURCE_FAILURE");
     const partialHc=allowsHcPartial(kind,payload,decoded);
-    const partialDocnet=kind==="server-vpn"&&["docnet-vpn","mm-tunnel","katiba-vpn","teamhz-plus"].includes(payload?.providerId)&&
+    const partialDocnet=kind==="server-vpn"&&["docnet-vpn","mm-tunnel","katiba-vpn","teamhz-plus","tunneldoom-vpn"].includes(payload?.providerId)&&
       decoded.providerId===payload.providerId&&decoded.kind==="vpn_catalog"&&decoded.isPartial===true&&
       (payload.providerId==="docnet-vpn"?Array.isArray(decoded.structuredJson?.configs):
         decoded.structuredJson?.decryptionStatus?.complete===false&&

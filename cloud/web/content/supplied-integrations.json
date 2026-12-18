@@ -1027,8 +1027,8 @@
       "appDir": "RNV_Tunnel_VPN",
       "name": "RNV Tunnel VPN",
       "package": "io.isvsoft.pub.rnvtunnelvpn",
-      "versionCode": 101,
-      "versionName": "v1.9.28.1",
+      "versionCode": 103,
+      "versionName": "v1.11.27.1",
       "catalogModule": "RNV_Tunnel_VPN.py",
       "extensions": [
         "rnv"
@@ -2656,6 +2656,32 @@
       ],
       "sourceIcon": "TSM_King_PRO.png",
       "icon": "tsm-king-pro.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "90net-vpn",
+      "appDir": "NinetyNet_VPN",
+      "name": "90NET VPN",
+      "package": "com.ninetynetvpn.org",
+      "versionCode": 30,
+      "versionName": "3.0",
+      "catalogModule": "NinetyNet_VPN.py",
+      "extensions": [
+        "90net"
+      ],
+      "textPrefixes": [],
+      "fileModule": "NinetyNet_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://raw.githubusercontent.com/mrupco/net9vpn0/refs/heads/main/90netold.js",
+          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "NinetyNet_VPN.png",
+      "icon": "90net-vpn.png",
       "catalogState": "CONNECTED"
     }
   ]

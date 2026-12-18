@@ -22,9 +22,11 @@ K2 bundled/files/inner fields) sit adjacent in .rodata; the
 pre-rotation v1.9.28.1 pair (memory=8192 KiB) is kept as fallback so
 old assets/files still open.
 
-Live catalog verified 2026-12-17: Version 6.22, 40 Servers,
-577 Networks (3 template-network fields in Networks[0] do not verify
-with any known key and are counted in decryptionStatus).
+Live catalog verified 2026-12-17 (Version 6.22) and revalidated
+2026-12-18 against this same build 106 APKS: Version 6.23,
+40 Servers, 577 Networks, generic recursive scan 274/277 field
+envelopes open (3 template-network fields in Networks[0] do not
+verify with any known key and are counted in decryptionStatus).
 Servers[]/Networks[] string fields are themselves K2
 envelopes (ServerIPHost, OVPNUser, OVPNPass, UDP_obfs,
 CustomCertificate, SlowDNSHost, SlowDNSKey and, on some networks,
@@ -547,8 +549,14 @@ def _decrypt_one_field(value):
     return None
 
 
-def decrypt_catalog_fields(doc, workers=4):
-    """Open every inner K2 field envelope in place; preserve all keys."""
+def _open_fields(doc, workers=4):
+    """Open every inner K2 field envelope in place; preserve all keys.
+
+    Generic recursive scan: any envelope-shaped string anywhere in the
+    document is tried, known plain lookalikes are excluded up front,
+    and a shaped value that does not authenticate stays exactly as
+    received and is counted in decryptionStatus (never dropped).
+    Returns counts only (no values)."""
     locations = []
 
     def collect(node, path):
@@ -568,7 +576,8 @@ def decrypt_catalog_fields(doc, workers=4):
 
     collect(doc, "")
     if not locations:
-        return doc
+        return {"locations": 0, "unique": 0, "decoded": 0,
+                "failed": 0, "failed_fields": []}
     unique = list(dict.fromkeys(value for _n, _k, value, _p in locations))
     if workers and workers > 1 and len(unique) > 8:
         from multiprocessing import Pool
@@ -588,8 +597,31 @@ def decrypt_catalog_fields(doc, workers=4):
         doc["decryptionStatus"] = {"complete": False,
                                    "unresolvedFields": len(unresolved),
                                    "locations": unresolved[:50]}
+    return {"locations": len(locations),
+            "unique": len(unique),
+            "decoded": len(locations) - len(unresolved),
+            "failed": len(unresolved),
+            "failed_fields": unresolved}
+
+
+def decrypt_catalog_fields(doc, workers=4):
+    """Open every inner field envelope in place; return the document."""
+    _open_fields(doc, workers=workers)
     return doc
 
+
+def decode_fields(doc, workers=4, strict=False):
+    """Generic recursive field scan with counts (no values in stats).
+
+    Opens every envelope-shaped string anywhere in the document, keeps
+    every key, and reports sealed values by location. The result JSON
+    is data only (plus decryptionStatus when something stayed sealed)."""
+    stats = _open_fields(doc, workers=workers)
+    if strict and stats["failed"]:
+        raise DecodeError("FIELD_DECRYPT_FAILED",
+                          "Campos internos sin abrir: "
+                          + ", ".join(stats["failed_fields"][:10]))
+    return doc, stats
 
 def _unique(pairs):
     result = {}
@@ -722,7 +754,7 @@ def _proxy_for(host: str):
 
 
 def fetch_catalog(url: str = CATALOG_URL, retries: int = 8) -> bytes:
-    """POST exactly as the app does (CU): form hash=xsandokBCUpdatex,
+    """POST exactly as the app does (CU): form hash=xsandokUpdatex,
     Content-Type form-urlencoded, Go User-Agent, no auth. The response is
     deterministic. Implemented with http.client (not urllib): in this
     environment urllib's opener truncates the chunked body on most
