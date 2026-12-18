@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Tests DRX TUNNEL .drx (sinteticos, espejo exacto del APK 1.1).
 
-La muestra real DRX4 de 2026-12-18 (2TRIALDRXSKY) pide la passphrase
-del exportador, que no venia con el archivo: aqui se verifica su
-sobre (version 4, 600000 iteraciones) y el PASSWORD_REQUIRED /
-AUTH_FAILED, y el descifrado completo con vectores sinteticos
-construidos igual que Option1ProfileTransfer.encrypt.
+La muestra real DRX4 de 2026-12-18 (2TRIALDRXSKY) se verifico
+completa con la passphrase del exportador (no va en este archivo:
+DRX_SAMPLE + DRX_PASSWORD por entorno): sobre DRX4 600000
+iteraciones y capa interna hideJson (ServerCloudFront/SquidProxy)
+en claro. Sin passphrase se verifica PASSWORD_REQUIRED/AUTH_FAILED,
+y el resto con vectores sinteticos espejo de
+Option1ProfileTransfer.encrypt y FileUtils.hideJson.
 """
 import base64
 import gzip
@@ -17,7 +19,7 @@ import struct
 import unittest
 
 from drx_tunnel import (AuthFailed, PasswordRequired, count_fields,
-                        decode_text, decrypt_drx)
+                        decode_text, decrypt_drx, hide_json, show_json)
 
 PROFILE = {
     "Format": "drx-option1-profile",
@@ -88,6 +90,44 @@ class DrxTunnelTest(unittest.TestCase):
         blob = _encrypt_drx4(PROFILE, PASS, iterations=100_000)
         self.assertEqual(json.loads(decode_text(blob, PASS)), PROFILE)
 
+    def test_hide_show_json_round_trip(self):
+        # Espejo FileUtils.hideJson/showJson: +4669 dos veces por
+        # unidad UTF-16, XXTEA (DELTA 772515655) clave "4669", Base64.
+        for text in ("vless://u@example.com:443?security=tls&type=ws#n",
+                     "[Default]", "a", "GET / HTTP/1.1[crlf]",
+                     "contrasena-n-\U0001f512", "x" * 500):
+            self.assertEqual(show_json(hide_json(text)), text)
+        self.assertEqual(hide_json(""), "")
+        self.assertEqual(show_json(""), "")
+        # Valores ya en claro no son blobs validos: no se tocan.
+        for plain in ("203.0.113.7", "example.com", "admin123"):
+            self.assertIsNone(show_json(plain))
+
+    def test_inner_hidden_fields_decrypted(self):
+        link = ("vless://00000000-0000-0000-0000-000000000000"
+                "@example.com:443?encryption=none&security=tls"
+                "&type=ws&host=example.com&path=%2Fws#Trial")
+        stored = json.loads(json.dumps(PROFILE))
+        stored["Servers"] = [{"Name": "S1", "server_protocol": "VLESS",
+                              "ServerIP": hide_json("203.0.113.7"),
+                              "ServerCloudFront": hide_json(link),
+                              "Username": hide_json("user1"),
+                              "Password": hide_json("pass1")}]
+        stored["Networks"] = [{"Name": "N1", "proto_spin": 8,
+                               "SNI": hide_json("example.com"),
+                               "SquidProxy": hide_json("[Default]")}]
+        result = decrypt_drx(_encrypt_drx4(stored, PASS,
+                                           iterations=100_000), PASS)
+        self.assertEqual(result["Servers"][0]["ServerCloudFront"], link)
+        self.assertEqual(result["Servers"][0]["ServerIP"], "203.0.113.7")
+        self.assertEqual(result["Servers"][0]["Username"], "user1")
+        self.assertEqual(result["Servers"][0]["Password"], "pass1")
+        self.assertEqual(result["Networks"][0]["SNI"], "example.com")
+        self.assertEqual(result["Networks"][0]["SquidProxy"], "[Default]")
+        # JSON plano con blobs hideJson tambien se abre completo.
+        plain = decrypt_drx(json.dumps(stored))
+        self.assertEqual(plain["Servers"][0]["ServerCloudFront"], link)
+
     def test_real_sample_envelope(self):
         # Muestra real 2026-12-18: sobre DRX4 valido, passphrase ausente.
         sample = os.environ.get("DRX_SAMPLE")
@@ -100,6 +140,15 @@ class DrxTunnelTest(unittest.TestCase):
         self.assertEqual(struct.unpack(">I", raw[1:5])[0], 600_000)
         with self.assertRaises(PasswordRequired):
             decrypt_drx(text)
+        password = os.environ.get("DRX_PASSWORD")
+        if password:
+            result = decrypt_drx(text, password)
+            self.assertEqual(len(result["Servers"]), 2)
+            for server in result["Servers"]:
+                self.assertTrue(
+                    server["ServerCloudFront"].startswith("vless://"))
+            self.assertEqual(result["Networks"][0]["SquidProxy"],
+                             "[Default]")
 
 
 if __name__ == "__main__":
