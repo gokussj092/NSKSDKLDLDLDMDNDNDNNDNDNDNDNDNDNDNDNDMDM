@@ -36,7 +36,11 @@ internal fun HcProtectedImportDialog(
     // not the 32-hex HTTP Custom shape; callers may widen the pattern.
     hwidPattern:Regex=Regex("[0-9a-fA-FhH]{32}"),
     hwidMaxLength:Int=32,
+    // App that owns the lock. OneSSH/Hex Custom/Tunneltweak reuse this
+    // dialog; they must not be labelled HTTP Custom.
+    appName:String="HTTP Custom",
 ) {
+    val isHttpCustom=appName=="HTTP Custom"
     var password by remember(filename) { mutableStateOf("") }
     var hwid by remember(filename) { mutableStateOf("") }
     val hwidValid=hwid.trim().matches(hwidPattern)
@@ -51,7 +55,8 @@ internal fun HcProtectedImportDialog(
         onDismissRequest={dismiss()},
         properties=DialogProperties(securePolicy=SecureFlagPolicy.SecureOn),
         icon={Icon(Icons.Outlined.Lock,null,tint=Color(0xFFF7F7F7))},
-        title={Text(stringResource(R.string.hc_auth_title),
+        title={Text(if(isHttpCustom)stringResource(R.string.hc_auth_title)
+            else appName,
             color=Color(0xFFF7F7F7),fontWeight=FontWeight.SemiBold)},
         text={
             Column(
@@ -82,8 +87,10 @@ internal fun HcProtectedImportDialog(
                         singleLine=true,
                         modifier=Modifier.fillMaxWidth(),
                         textStyle=TextStyle(color=Color(0xFFF7F7F7)),
-                        label={Text(stringResource(R.string.hc_auth_hwid))},
-                        supportingText={Text(stringResource(R.string.hc_auth_hwid_hint))},
+                        label={Text(if(isHttpCustom)
+                            stringResource(R.string.hc_auth_hwid) else "HWID")},
+                        supportingText=if(isHttpCustom)({Text(
+                            stringResource(R.string.hc_auth_hwid_hint))}) else null,
                         keyboardOptions=KeyboardOptions(
                             capitalization=KeyboardCapitalization.None,
                             autoCorrectEnabled=false),

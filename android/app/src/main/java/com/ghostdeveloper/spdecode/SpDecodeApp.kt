@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -157,6 +156,8 @@ internal fun SpDecodeApp(
     onAppAnalysisPick:()->Unit={},
     onAppAnalysisRefresh:()->Unit={},
     adsBanner:@Composable ()->Unit={},
+    adsInlineBanner:@Composable (Int)->Unit={},
+    adsPreloadInline:(Int)->Unit={},
 ){
     var dialog by remember{mutableStateOf<String?>(null)}
     var confirmCatalogPostpone by remember(pendingServerVpnCatalogVersion){mutableStateOf(false)}
@@ -202,7 +203,7 @@ internal fun SpDecodeApp(
                             onPick=onAppAnalysisPick,onRefresh=onAppAnalysisRefresh)
                     3->ServerVpnScreen(busy,serverVpnApps,serverVpnLoading && catalogTransfer==null,serverVpnUnavailable,
                         onDecodeServerCatalog,onDecodeServerApp,onExternalLink,catalogProgress,
-                        adsInlineBanner=adsBanner)
+                        adsInlineBanner=adsInlineBanner,adsPreloadInline=adsPreloadInline)
                     else->FunctionalSettingsPanel(language=selectedLanguage,
                         maskCredentials=hideCredentials,
                         telegramCreditUsername=telegramCreditUsername,
@@ -1046,7 +1047,8 @@ private fun ServerVpnScreen(
     onDecodeApp:(String)->Unit,
     onExternalLink:(String)->Unit,
     catalogProgress:Int?=null,
-    adsInlineBanner:@Composable ()->Unit={},
+    adsInlineBanner:@Composable (Int)->Unit={},
+    adsPreloadInline:(Int)->Unit={},
 ) {
     var selected by rememberSaveable { mutableStateOf(false) }
     var selectedId by rememberSaveable { mutableStateOf("") }
@@ -1089,6 +1091,14 @@ private fun ServerVpnScreen(
     }
     val visibleApps=remember(apps,query,filter,favoriteIds,newProviderIds) {
         ServerVpnDirectory.visible(apps,query,filter,favoriteIds,newProviderIds)
+    }
+    // Preload the first inline ad slots for whichever filter is showing
+    // (All, Enabled, New, SSH accounts, Favorites) so the ad is already
+    // filled in its position before the user scrolls to it. The host
+    // caps how many slots it actually loads ahead.
+    LaunchedEffect(visibleApps.size,filter) {
+        if(visibleApps.isNotEmpty())
+            adsPreloadInline(maxOf(1,visibleApps.size/8))
     }
     Column(Modifier.fillMaxSize().padding(horizontal=20.dp,vertical=12.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -1235,7 +1245,8 @@ private fun ServerVpnScreen(
                     verticalArrangement=Arrangement.spacedBy(9.dp),
                     contentPadding=PaddingValues(bottom=20.dp),
                 ) {
-                    itemsIndexed(visibleApps,key={_,app->app.id}) { index,app ->
+                    visibleApps.forEachIndexed { index,app ->
+                        item(key=app.id) {
                         val expanded=selectedId==app.id
                         Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
                             Surface(
@@ -1325,11 +1336,23 @@ private fun ServerVpnScreen(
                                     }
                                 }
                             }
-                            // Embedded ad in the list every 8 apps (not after
-                            // the last one). Same banner unit/consent/premium
-                            // gates as the anchored banner; 0dp on no-fill.
-                            if((index+1)%8==0 && index!=visibleApps.lastIndex)
-                                adsInlineBanner()
+                        }
+                        }
+                        // Embedded ad as its own list item with a stable
+                        // slot key, every 8 apps. Short filtered lists
+                        // (New, SSH accounts, Enabled, Favorites) still
+                        // get one ad at the end instead of none. The host
+                        // retains the loaded ad per slot with reserved
+                        // height, so it stays filled in place while the
+                        // list scrolls instead of collapsing/restarting.
+                        val adSlot=when{
+                            (index+1)%8==0 && index!=visibleApps.lastIndex ->
+                                (index+1)/8-1
+                            index==visibleApps.lastIndex && visibleApps.size<=8 -> 0
+                            else -> null
+                        }
+                        if(adSlot!=null) item(key="inline-ad-$adSlot") {
+                            adsInlineBanner(adSlot)
                         }
                     }
                 }

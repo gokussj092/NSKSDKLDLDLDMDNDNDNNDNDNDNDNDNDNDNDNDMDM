@@ -497,7 +497,8 @@ internal class CloudDecodeClient(context: Context) {
         require(BuildConfig.SPDECODE_CLOUD_ENABLED)
         requireLegalConsent()
         val credentials=HttpCustomCloudPrompt.ask(false,true,"OneSSH Cloud.onessh",
-            hwidPattern=Regex("[A-Za-z0-9-]{4,128}"),hwidMaxLength=128)
+            hwidPattern=Regex("[A-Za-z0-9-]{4,128}"),hwidMaxLength=128,
+            appName="OneSSH")
             ?:throw CancellationException("Cloud import cancelled")
         val hwid=credentials.hwid?.trim().orEmpty()
         if(hwid.isEmpty())throw IOException("CLOUD_INVALID_INPUT")
@@ -512,7 +513,7 @@ internal class CloudDecodeClient(context: Context) {
         }catch(failure:Failure) {
             if(failure.code!="PASSWORD_REQUIRED")
                 throw failure
-            val retry=HttpCustomCloudPrompt.ask(true,false,"OneSSH Cloud.onessh")
+            val retry=HttpCustomCloudPrompt.ask(true,false,"OneSSH Cloud.onessh",appName="OneSSH")
                 ?:throw CancellationException("Cloud import cancelled")
             try { submit(retry.password) }
             finally { retry.password?.fill(0) }
@@ -630,7 +631,7 @@ internal class CloudDecodeClient(context: Context) {
             throw IOException("CLOUD_INVALID_INPUT")
         }
         try {
-            val credentials=HttpCustomCloudPrompt.ask(true,false,"Hex Custom Cloud.hexcm")
+            val credentials=HttpCustomCloudPrompt.ask(true,false,"Hex Custom Cloud.hexcm",appName="Hex Custom")
                 ?:throw CancellationException("Cloud import cancelled")
             try {
                 val password=credentials.password?:throw IOException("CLOUD_CREDENTIALS_NOT_ALLOWED")
@@ -696,7 +697,7 @@ internal class CloudDecodeClient(context: Context) {
             val wrapper=runCatching{JSONObject(bytes.toString(Charsets.UTF_8))}.getOrNull()
             if(wrapper==null || wrapper.optString("config").isBlank())
                 throw IOException("CLOUD_INVALID_JSON")
-            val credentials=HttpCustomCloudPrompt.ask(true,false,"Tunneltweak Cloud.tut")
+            val credentials=HttpCustomCloudPrompt.ask(true,false,"Tunneltweak Cloud.tut",appName="Tunneltweak")
                 ?:throw CancellationException("Cloud import cancelled")
             try {
                 val password=credentials.password?:throw IOException("CLOUD_CREDENTIALS_NOT_ALLOWED")

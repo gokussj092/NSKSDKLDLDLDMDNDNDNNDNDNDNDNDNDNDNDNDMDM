@@ -41,6 +41,12 @@ internal interface OnlineAds {
     /** Anchored embedded banner above the bottom navigation; empty when
      * consent/premium/no-fill does not permit showing it. */
     @Composable fun Banner() {}
+    /** Embedded banner inside a scrolling list. [slot] is the stable
+     * position of the ad in the list (0 = first ad); the host retains the
+     * loaded ad per slot so scrolling away and back never restarts it. */
+    @Composable fun InlineBanner(slot:Int) {}
+    /** Start loading the first [count] inline slots ahead of scroll. */
+    fun preloadInlineBanners(count:Int) {}
     fun showPrivacyOptions(activity:Activity)
     fun stop()
 }

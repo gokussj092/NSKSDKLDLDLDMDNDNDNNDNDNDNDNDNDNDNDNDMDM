@@ -872,6 +872,13 @@ class MainActivity : ComponentActivity() {
                 onAppAnalysisPick={appAnalysisPicker.launch(arrayOf("application/vnd.android.package-archive","application/octet-stream","*/*"))},
                 onAppAnalysisRefresh={refreshAppAnalysis()},
                 adsBanner={ if(BuildConfig.SPDECODE_ADS_ENABLED) onlineAds?.Banner() },
+                adsInlineBanner={ slot->
+                    if(BuildConfig.SPDECODE_ADS_ENABLED) onlineAds?.InlineBanner(slot)
+                },
+                adsPreloadInline={ count->
+                    if(BuildConfig.SPDECODE_ADS_ENABLED)
+                        onlineAds?.preloadInlineBanners(count)
+                },
                 onCancel={cancelImport()},
                 onReveal={reveal=it},
                 onCopy={format->result?.let { entry ->scope.launch {

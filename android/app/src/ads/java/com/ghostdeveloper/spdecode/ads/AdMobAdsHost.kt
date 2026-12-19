@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import android.view.ViewGroup
 import android.widget.Toast
 import com.ghostdeveloper.spdecode.BuildConfig
 import com.ghostdeveloper.spdecode.OnlineAds
@@ -33,20 +34,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -93,6 +89,22 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
     private val consumed=mutableSetOf<String>()
     private var consentRequested=false
     private val bannerReady=mutableStateOf(false)
+    private var hostActivity:WeakReference<Activity>?=null
+    /** One retained AdView per banner position (anchored = -1, inline
+     * list slots = 0,1,2...). LazyColumn disposes off-screen items while
+     * scrolling; destroying the AdView there meant every inline ad
+     * restarted loading from 0dp and was gone before it ever filled.
+     * Retaining the view + loaded state in the host lets the same loaded
+     * ad reattach in its position, already filled, while the list moves. */
+    private class BannerSlot(val adView:AdView,val adSize:AdSize){
+        val loaded=mutableStateOf(false)
+        var loading=false
+        var attempt=0
+        var retryJob:Job?=null
+    }
+    private val bannerSlots=mutableMapOf<Int,BannerSlot>()
+    private val bannerScope=CoroutineScope(Dispatchers.Main)
+    private var pendingInlinePreload=0
     private var mobileAdsInit=false
     private var stopped=false
     private var loading=false
@@ -177,6 +189,8 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
         const val LOAD_RETRY_MS=45_000L
         const val LOAD_COOLDOWN_MS=60_000L
         const val DEFERRED_AD_TTL_MS=30_000L
+        const val MAX_RETAINED_INLINE_SLOTS=6
+        const val MAX_PRELOAD_INLINE_SLOTS=3
     }
     private fun requestLoadWhenReady(){
         if(adsSuppressed())return
@@ -254,6 +268,7 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
     private val consentInformation=UserMessagingPlatform.getConsentInformation(context.applicationContext)
 
     override fun initialize(activity:Activity) {
+        hostActivity=WeakReference(activity)
         if(stopped||!BuildConfig.SPDECODE_ADS_ENABLED)return
         if(adsSuppressed()){
             // Saved session not verified yet (account() race at onResume):
@@ -311,6 +326,7 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
                 MobileAds.initialize(appContext){
                     Log.i(LOG_TAG,"admob_init_ok")
                     bannerReady.value=true
+                    fulfillInlinePreload()
                     requestLoadWhenReady()
                 }
             }catch(_:RuntimeException){
@@ -320,58 +336,129 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
             }
         }else{
             bannerReady.value=true
+            fulfillInlinePreload()
             requestLoadWhenReady()
         }
+    }
+
+    private fun bannerAdSize():AdSize{
+        val widthDp=appContext.resources.configuration.screenWidthDp
+            .takeIf{it>0}?:(appContext.resources.displayMetrics.widthPixels/
+                appContext.resources.displayMetrics.density).toInt()
+        return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(appContext,widthDp)
+    }
+    private fun bannerContext():Context=
+        hostActivity?.get()?.takeIf{!it.isFinishing&&!it.isDestroyed}?:appContext
+    private fun bannerSlot(slot:Int):BannerSlot?{
+        val unitId=BuildConfig.SPDECODE_ADMOB_BANNER_ID
+        if(unitId.isEmpty()||stopped||!bannerReady.value||adsSuppressed()||
+            !consentInformation.canRequestAds())return null
+        bannerSlots[slot]?.let{return it}
+        val adSize=bannerAdSize()
+        val adView=AdView(bannerContext())
+        adView.setAdSize(adSize)
+        adView.adUnitId=unitId
+        val state=BannerSlot(adView,adSize)
+        bannerSlots[slot]=state
+        adView.adListener=object:AdListener(){
+            override fun onAdLoaded(){
+                state.loading=false
+                state.loaded.value=true
+                Log.i(LOG_TAG,"admob_banner_loaded_$slot")
+            }
+            override fun onAdFailedToLoad(error:LoadAdError){
+                state.loading=false
+                Log.w(LOG_TAG,"admob_banner_failed_${slot}_code_${error.code}")
+                scheduleBannerRetry(slot,state)
+            }
+        }
+        evictDistantInlineSlots(slot)
+        loadBanner(state)
+        return state
+    }
+    /** Keep only the nearest inline slots retained; a long catalog must
+     * not accumulate one live AdView per ad position forever. */
+    private fun evictDistantInlineSlots(current:Int){
+        if(current<0)return
+        while(bannerSlots.keys.count{it>=0}>MAX_RETAINED_INLINE_SLOTS){
+            val victim=bannerSlots.keys.filter{it>=0&&it!=current}
+                .maxByOrNull{kotlin.math.abs(it-current)}?:return
+            val state=bannerSlots.remove(victim)?:return
+            state.retryJob?.cancel()
+            (state.adView.parent as? ViewGroup)?.removeView(state.adView)
+            state.adView.destroy()
+        }
+    }
+    private fun loadBanner(state:BannerSlot){
+        if(stopped||state.loading||state.loaded.value||adsSuppressed()||
+            !consentInformation.canRequestAds())return
+        state.loading=true
+        try{state.adView.loadAd(AdRequest.Builder().build())}
+        catch(_:RuntimeException){
+            state.loading=false
+            scheduleBannerRetry(-2,state)
+        }
+    }
+    /** No-fill retry lives in the host, not in composition: scrolling the
+     * slot off-screen must not cancel the retry or the load. Backoff
+     * 60s, 120s, ... capped at 5 min, same as before. */
+    private fun scheduleBannerRetry(slot:Int,state:BannerSlot){
+        if(stopped||state.loaded.value)return
+        state.retryJob?.cancel()
+        state.retryJob=bannerScope.launch{
+            delay(minOf(60_000L*(state.attempt+1),300_000L))
+            state.attempt++
+            Log.i(LOG_TAG,"admob_banner_retry_${slot}_${state.attempt}")
+            loadBanner(state)
+        }
+    }
+    override fun preloadInlineBanners(count:Int){
+        if(count<=0)return
+        pendingInlinePreload=maxOf(pendingInlinePreload,count)
+        fulfillInlinePreload()
+    }
+    private fun fulfillInlinePreload(){
+        // Only the first slots ahead of the scroll position: preloading a
+        // whole 200-app catalog would burn requests nobody sees.
+        for(slot in 0 until minOf(pendingInlinePreload,MAX_PRELOAD_INLINE_SLOTS))
+            bannerSlot(slot)
     }
 
     /** Anchored adaptive AdMob banner, embedded above the bottom
      * navigation. Hidden for premium, before UMP consent, without a
      * configured banner unit, or on no-fill (no empty black strip). */
     @Composable
-    override fun Banner() {
-        val unitId=BuildConfig.SPDECODE_ADMOB_BANNER_ID
-        if(unitId.isEmpty()||!bannerReady.value||adsSuppressed()||
-            !consentInformation.canRequestAds())return
-        val context=LocalContext.current
-        val widthDp=LocalConfiguration.current.screenWidthDp
-        var loaded by remember{mutableStateOf(false)}
-        var failed by remember{mutableStateOf(false)}
-        var attempt by remember{mutableIntStateOf(0)}
-        val adSize=remember(widthDp){
-            AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context,widthDp)
+    override fun Banner()=RetainedBanner(slot=-1,reserveHeight=false)
+
+    /** Inline banner inside the Servers VPN list. Its height is reserved
+     * from the start and the loaded ad is retained per slot, so it is
+     * already filled in its position and stays visible while scrolling
+     * instead of collapsing to 0dp and restarting on every pass. */
+    @Composable
+    override fun InlineBanner(slot:Int){
+        // Load the next slot ahead so it is filled before it scrolls in.
+        LaunchedEffect(slot,bannerReady.value){
+            if(bannerReady.value)bannerSlot(slot+1)
         }
-        val adView=remember(context,unitId,adSize){AdView(context)}
-        DisposableEffect(adView){onDispose{adView.destroy()}}
-        // No-fill is not permanent: retry with backoff (60s, 120s, ... capped
-        // 5 min) while composed, instead of staying dark all session. The
-        // strip stays 0dp until a load succeeds, so no empty black bar.
-        LaunchedEffect(failed,attempt){
-            if(failed&&!loaded){
-                delay(minOf(60_000L*(attempt+1),300_000L))
-                failed=false
-                attempt++
-                Log.i(LOG_TAG,"admob_banner_retry_$attempt")
-                adView.loadAd(AdRequest.Builder().build())
-            }
+        RetainedBanner(slot=slot,reserveHeight=true)
+    }
+
+    @Composable
+    private fun RetainedBanner(slot:Int,reserveHeight:Boolean){
+        if(!bannerReady.value||adsSuppressed()||
+            !consentInformation.canRequestAds())return
+        val state=bannerSlot(slot)?:return
+        DisposableEffect(state){
+            // Detach only: never destroy on dispose. LazyColumn disposes
+            // off-screen items during scroll; the retained loaded ad must
+            // survive and reattach in the same position.
+            onDispose{(state.adView.parent as? ViewGroup)?.removeView(state.adView)}
         }
         Box(Modifier.fillMaxWidth().background(Color.Black)
-            .height(if(loaded)adSize.height.dp else 0.dp)){
+            .height(if(reserveHeight||state.loaded.value)state.adSize.height.dp else 0.dp)){
             AndroidView(factory={
-                adView.apply{
-                    setAdSize(adSize)
-                    adUnitId=unitId
-                    adListener=object:AdListener(){
-                        override fun onAdLoaded(){
-                            loaded=true
-                            Log.i(LOG_TAG,"admob_banner_loaded")
-                        }
-                        override fun onAdFailedToLoad(error:LoadAdError){
-                            failed=true
-                            Log.w(LOG_TAG,"admob_banner_failed_code_${error.code}")
-                        }
-                    }
-                    loadAd(AdRequest.Builder().build())
-                }
+                (state.adView.parent as? ViewGroup)?.removeView(state.adView)
+                state.adView
             },modifier=Modifier.fillMaxWidth())
         }
     }
@@ -555,6 +642,13 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
     /** Called when consent is withdrawn or the owning Activity is destroyed. */
     override fun stop(){
         stopped=true
+        pendingInlinePreload=0
+        bannerSlots.values.forEach{state->
+            state.retryJob?.cancel()
+            (state.adView.parent as? ViewGroup)?.removeView(state.adView)
+            state.adView.destroy()
+        }
+        bannerSlots.clear()
         bannerReady.value=false
         enabled=false
         loading=false
