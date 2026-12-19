@@ -26,6 +26,8 @@ test("Cloud catalog advertises bounded file, text and online reference formats",
  for(const prefix of ["xhypher://","xhyphertunnelpro://"])
    assert(formats.some(x=>x.prefix===prefix && x.suffix==="xhypher" && x.kind==="text"));
  assert(formats.some(x=>x.prefix==="npvt-vless://"));
+for(const prefix of ["nm-dns://","nm-vless://","nm-vmess://","nm-trojan://","nm-socks://","nm-ss://","nm-ssr://","nm-ssh://","nm-wireguard://","nm-trojan-go://","nm-xray-json://"])
+  assert(formats.some(x=>x.prefix===prefix && x.kind==="text"));
  for(const prefix of ["dark://","darktunnel://","dtunnel://","dt://"])
    assert(formats.some(x=>x.prefix===prefix && x.suffix==="dark" &&
      x.name==="Dark Tunnel" && x.kind==="text"));

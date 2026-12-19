@@ -92,6 +92,66 @@
       "kind": "cloud"
     },
     {
+      "prefix": "nm-dns://",
+      "name": "NetMod DNS",
+      "suffix": "nm",
+      "kind": "text"
+    },
+    {
+      "prefix": "nm-vless://",
+      "name": "NetMod VLESS",
+      "suffix": "nm",
+      "kind": "text"
+    },
+    {
+      "prefix": "nm-vmess://",
+      "name": "NetMod VMESS",
+      "suffix": "nm",
+      "kind": "text"
+    },
+    {
+      "prefix": "nm-trojan://",
+      "name": "NetMod TROJAN",
+      "suffix": "nm",
+      "kind": "text"
+    },
+    {
+      "prefix": "nm-socks://",
+      "name": "NetMod SOCKS",
+      "suffix": "nm",
+      "kind": "text"
+    },
+    {
+      "prefix": "nm-ss://",
+      "name": "NetMod SS",
+      "suffix": "nm",
+      "kind": "text"
+    },
+    {
+      "prefix": "nm-ssr://",
+      "name": "NetMod SSR",
+      "suffix": "nm",
+      "kind": "text"
+    },
+    {
+      "prefix": "nm-ssh://",
+      "name": "NetMod SSH",
+      "suffix": "nm",
+      "kind": "text"
+    },
+    {
+      "prefix": "nm-wireguard://",
+      "name": "NetMod WIREGUARD",
+      "suffix": "nm",
+      "kind": "text"
+    },
+    {
+      "prefix": "nm-trojan-go://",
+      "name": "NetMod TROJAN-GO",
+      "suffix": "nm",
+      "kind": "text"
+    },
+    {
       "prefix": "nm-xray-json://",
       "name": "NetModSyna Xray JSON",
       "suffix": "nm-xray-json",
