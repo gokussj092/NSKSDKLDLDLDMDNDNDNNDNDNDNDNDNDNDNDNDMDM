@@ -1,0 +1,25 @@
+{
+ "package": "com.mktunnel.vpn",
+ "versionName": "1.0.25",
+ "versionCode": 25,
+ "apksSha256": "2ec234d47da3bc8c9630d81f2a68122467eb72adc310dee963262bcab6fc1631",
+ "baseApkSha256": "551559819b8fd51d4ee6c658d124288f2d6dc0772275c8bc48f90d44d29c43ae",
+ "catalog": {
+  "version": "1.2.93",
+  "servers": 1,
+  "networks": 2,
+  "fieldsOpen": 75,
+  "fieldsTotal": 75,
+  "fieldsSealed": 0,
+  "url": "https://mktunnelvpn.xyz/api/v1/config/sync",
+  "networksUrl": "https://mktunnelvpn.xyz/api/v1/networks/local?country=BD",
+  "syncBodyBytes": 1875,
+  "networksBodyBytes": 795,
+  "networksBodySha256": "ee5501c955455462c0ea7cc8da92d2efa3aa6316d5453c83193b150fb975605a",
+  "presetConfigsLive": 0,
+  "localPresetIds": 73
+ },
+ "iconSha256": "f628b71dd3498362b6eaa2a8f0a1186f4d7e82cf429da22f0c4899d797e95876",
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

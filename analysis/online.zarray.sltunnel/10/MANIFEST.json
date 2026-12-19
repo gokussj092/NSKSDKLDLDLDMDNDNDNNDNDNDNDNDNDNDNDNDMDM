@@ -1,0 +1,68 @@
+{
+ "package": "online.zarray.sltunnel",
+ "versionName": "10.0.0",
+ "versionCode": 10,
+ "apksSha256": "740b34d68e02d8f3cc0752f0be3f4e5d52eedec7325dab4158dd15e7efb89463",
+ "baseApkSha256": "c95a5ddffa63dcd1f855e7bd38a7a63951c2bb2071141136aadea1939ddd875f",
+ "catalog": {
+  "version": "5.7",
+  "updated": "2026-01-15T12:00:00Z",
+  "entries": 130,
+  "nestedServers": 357,
+  "fieldsOpen": 4382,
+  "fieldsTotal": 4382,
+  "fieldsSealed": 0,
+  "url": "https://api.zarray.online:2096/api/v3/configs/",
+  "types": {
+   "version": {
+    "bodyBytes": 130,
+    "bodySha256": "74cd7e5b336010d4ec182b0d790ea298450c278756826927377a0f24c018fd34"
+   },
+   "ssh": {
+    "entries": 11,
+    "servers": 44,
+    "bodyBytes": 13922,
+    "bodySha256": "8f786394fc4cb290dd1848e51a275b48d03dfaad012fbe4d1e9bfdc87c91f453"
+   },
+   "ssl": {
+    "entries": 24,
+    "servers": 24,
+    "bodyBytes": 15450,
+    "bodySha256": "49eac6d0334a8d81925f27b179df614245b10f16b9e68a568549a532f82f267d"
+   },
+   "ssl_ovpn": {
+    "entries": 26,
+    "servers": 78,
+    "bodyBytes": 27742,
+    "bodySha256": "3cc02a469522fc630305dab1dfc30be0a230b9276aecf8e4caa985e0ef7ac2da"
+   },
+   "openvpn": {
+    "entries": 26,
+    "servers": 96,
+    "bodyBytes": 30158,
+    "bodySha256": "0d5428e7e0aec4df279fb1a8427e0c7624812da3c73554cd2e80adec5bd716a7"
+   },
+   "hy2": {
+    "entries": 1,
+    "servers": 5,
+    "bodyBytes": 2006,
+    "bodySha256": "d85d6e412629f954d169f64e5f9aa73823db2191a1d41f02138a59c0533f6274"
+   },
+   "xray": {
+    "entries": 17,
+    "servers": 85,
+    "bodyBytes": 56546,
+    "bodySha256": "2c64f9222d1dbb19b3a0b02cea461b14a41a099b0fd9dc1df762254f2a0b022c"
+   },
+   "dnstt": {
+    "entries": 25,
+    "servers": 25,
+    "bodyBytes": 15194,
+    "bodySha256": "a8896d5c2128d024c238bca6be40c5cdd65f9a7c71644984c01603d0c9de22c4"
+   }
+  }
+ },
+ "iconSha256": "0202a8a5da582cab1df30027d11fcf910473ea12c3e101f9f35be433c605a7e4",
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

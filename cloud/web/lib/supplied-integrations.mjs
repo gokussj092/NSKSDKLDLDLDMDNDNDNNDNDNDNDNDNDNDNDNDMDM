@@ -1,15 +1,15 @@
 /** Backend-only source inventory for the owner's 2026-11-14 application batches. */
 import {readFileSync,existsSync} from "node:fs";
 import {join} from "node:path";
-import {randomBytes,randomUUID} from "node:crypto";
+import {randomBytes,randomUUID,createHmac} from "node:crypto";
 import {DEFAULT_DTUNNEL_REQUEST_ID} from "./dtunnel-credentials.server.mjs";
 import {PENDING_CATALOGS} from "./catalog-provider-policy.mjs";
 
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
-if(document.schemaVersion!==1||document.apps.length!==112||
-   new Set(document.apps.map(x=>x.id)).size!==112)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==115||
+   new Set(document.apps.map(x=>x.id)).size!==115)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS
@@ -34,6 +34,10 @@ export function suppliedRequests(id,env=process.env){
   if(r.secretHeader)headers[r.secretHeader.header]=(r.secretHeader.prefix??"")+credential(id,r,env);
   if(r.sessionHeaders)Object.assign(headers,{"X-App-Device":randomUUID().replaceAll("-",""),
    "X-App-Ts":String(Math.floor(Date.now()/1000)),"X-App-Nonce":randomBytes(8).toString("hex")});
+  if(r.zarraySignedHeaders){ // SL Tunnel 10.0.0: firma VpsConfigProvider v3 (sin AppCheck: el cliente pasa token null y el servidor responde 200 solo con firma).
+   const apiKey="fc045b3a325c1e4f100218705bfeebdec0af9ee7ddbaba81dea125a5f0e72ab6",ts=String(Math.floor(Date.now()/1000)),nonce=randomUUID();
+   headers["X-Api-Key"]=apiKey;headers["X-Timestamp"]=ts;headers["X-Nonce"]=nonce;
+   headers["X-Signature"]=createHmac("sha256","5cc93a375d89ca241144399202c9e1fd9d1650e954936982e5ae7088e881c564").update(apiKey+"|"+ts+"|"+nonce).digest("hex");}
   return {name:r.name,url:r.url,agent:r.agent,headers,method:r.method,body:r.body?Buffer.from(r.body):null};
  });
 }

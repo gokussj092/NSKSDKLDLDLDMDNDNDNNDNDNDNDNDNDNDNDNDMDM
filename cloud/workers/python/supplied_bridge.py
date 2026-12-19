@@ -189,10 +189,12 @@ def decode_one(item, raw):
     if app == "FMT_VPN":
         return document(module.clean_catalog(module.decrypt_catalog_blob(raw.decode("utf-8-sig"))))
     if app == "HTTP_Tweak":
-        # Public plain JSON (servers + tweaks); nothing to decrypt. The
-        # tweaks file is legitimately {} today, so parse directly instead
-        # of document(), which rejects empty documents.
-        return json.loads(raw.decode("utf-8-sig"))
+        # Public plain JSON (servers + tweaks); decode_catalog keeps
+        # every field, generic-scans nested envelopes and reports
+        # sealed ones. Tweaks is legitimately {} today, which
+        # document() would reject as empty.
+        result = module.decode_catalog(raw)
+        return result if result else {}
     if app == "RH_Tunnel_Lite":
         return document(module.parse_catalog(raw.decode("utf-8-sig")))
     if app == "JK_VPN":
@@ -406,8 +408,12 @@ def catalog(provider, payload):
                 complete = False
             return {"provider": provider, "complete": complete,
                     "catalogs": catalogs}
-        return {"provider": provider, "complete": True,
-                "catalogs": {name: decode_one(item, data) for name, data in sources.items()}}
+        catalogs = {name: decode_one(item, data) for name, data in sources.items()}
+        complete = not any(isinstance(c, dict) and
+                           c.get("decryptionStatus", {}).get("complete") is False
+                           for c in catalogs.values())
+        return {"provider": provider, "complete": complete,
+                "catalogs": catalogs}
     return decode_one(item, payload)
 
 

@@ -132,6 +132,10 @@ _C8_FILE_ENGINES = {
     "rlb": ("decoders/Python/apps/Safe_Tunnel_VPN/Safe_Tunnel_VPN_archivos.py", "Safe Tunnel Vpn 1.5"),
     "mhr": ("decoders/Python/apps/Safe_Tunnel_VPN/Safe_Tunnel_VPN_archivos.py", "Safe Tunnel Vpn 1.5"),
     "tour": ("decoders/Python/apps/Tour_VPN/Tour_VPN_archivos.py", "Tour VPN 1.4"),
+    # MAYA TUN PRO 43.0 revalidation: stdlib .maya decoder, C0 fallback.
+    "maya": ("decoders/Python/apps/Maya_Tun_Pro/Maya_Tun_Pro_archivos.py", "MAYA TUN PRO 43.0"),
+    "xtun": ("decoders/Python/apps/MK_Tunnel_VPN/MK_Tunnel_VPN_archivos.py", "MK Tunnel VPN 1.0.25"),
+    "asly": ("decoders/Python/apps/Asly_Tunnel_VPN/Asly_Tunnel_VPN_archivos.py", "Asly Tunnel VPN v1.0.8.9"),
     "hsome": ("decoders/Python/apps/Handsome_Fast/Handsome_Fast_archivos.py", "Handsome Fast 2.2"),
     "v2box": ("decoders/Python/apps/V2Box/V2Box_archivos.py", "V2Box 6.2.3"),
     "ar": ("decoders/Python/apps/AR_PRO_VPN/AR_PRO_VPN_archivos.py", "AR PRO VPN 1.0"),
@@ -455,7 +459,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"noypivpn", "letsvpngo", "safetunnel", "bshield", "osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn", "mtv2ray", "mtv2raypro", "tsm"})
+_C8_GENERIC_FALLBACK = frozenset({"maya", "mina", "ar", "bee", "bshield", "eut", "flynet", "flynetvpn", "fnf", "hsome", "letsvpngo", "mtv2ray", "mtv2raypro", "noypivpn", "osp", "ost", "safetunnel", "t20", "tcx", "tsm", "ultra", "ultratunnel", "ut", "v2box", "vel", "wyr", "xui"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:
@@ -1013,6 +1017,12 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # Lets VPN Go .letsvpngo / Cloud Custom .cld: same honest-partial reporting.
         lets_unresolved = suffix in ("letsvpngo", "noypivpn") and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
         cld_unresolved = suffix == "cld" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        # MAYA TUN PRO .maya: same honest-partial reporting.
+        maya_unresolved = suffix == "maya" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        # MK Tunnel VPN .xtun: XTUN:: bloqueado en el servidor, sellado honesto.
+        xtun_unresolved = suffix == "xtun" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        # MinaProNet .mina: same honest-partial reporting (generic scan).
+        mina_unresolved = suffix == "mina" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
         result = {
             "apiVersion": "v1",
             "status": "success",
@@ -1026,8 +1036,8 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             # Keep output including trailing newline; no truncation or masking.
             "rawText": raw_text,
             "structuredJson": structured,
-            "isPartial": hc_unresolved or awg_unresolved or osp_unresolved or lets_unresolved or cld_unresolved,
-            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved or osp_unresolved or lets_unresolved or cld_unresolved else []),
+            "isPartial": awg_unresolved or cld_unresolved or hc_unresolved or lets_unresolved or maya_unresolved or mina_unresolved or osp_unresolved or xtun_unresolved,
+            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved or cld_unresolved or lets_unresolved or maya_unresolved or mina_unresolved or osp_unresolved or xtun_unresolved else []),
         }
         if compatible_export is not None:
             from exports.job import prepare
@@ -1100,7 +1110,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "noypi-vpn", "msy-vpn", "s-tunnel", "tour-vpn") and
+        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "noypi-vpn", "msy-vpn", "s-tunnel", "tour-vpn", "sl-tunnel", "maya-tun-pro", "mk-tunnel-vpn", "http-tweak", "asly-tunnel-vpn", "minapronet-vpn") and
             isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
             provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
             and structured.get("complete") is False)
@@ -1108,8 +1118,6 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
             "apiVersion":"v1","status":"success","kind":"vpn_catalog",
             "providerId":provider_id,"rawText":raw_text,
             "structuredJson":structured,
-            "isPartial":supplied_partial or (provider_id=="mkk-hyper" and isinstance(structured,dict) and structured.get("complete") is False),
-            "warnings":["ENCRYPTED_FIELDS_PENDING"] if supplied_partial else (["PARTIAL_SOURCE_FAILURE"] if provider_id=="mkk-hyper" and isinstance(structured,dict) and structured.get("complete") is False else (_opentunnel_warnings(structured) if provider_id=="opentunnel-ssh" else [])),
             "exporterCertified":False,
         }
 
@@ -1223,7 +1231,6 @@ def decode_text(text: str, *, timeout: int = TIMEOUT_SECONDS, credentials: dict 
             "kind": "text",
             "rawText": raw_text,
             "structuredJson": structured,
-            "isPartial": False,
             "warnings": [],
             "exporterCertified": False,
         }
@@ -1275,5 +1282,4 @@ def decode_catalog(contents: bytes, *, timeout: int = CATALOG_TIMEOUT_SECONDS) -
         return {
             "apiVersion": "v1", "status": "success", "kind": "nur_catalog",
             "rawText": text, "structuredJson": structured,
-            "isPartial": False, "warnings": [], "exporterCertified": False,
         }

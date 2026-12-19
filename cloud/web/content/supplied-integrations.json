@@ -1568,7 +1568,9 @@
       "versionCode": 88,
       "versionName": "88.0.0",
       "catalogModule": "MinaProNet.py",
-      "extensions": [],
+      "extensions": [
+        "mina"
+      ],
       "textPrefixes": [],
       "fileModule": "MinaProNet_archivos.py",
       "requests": [
@@ -2854,6 +2856,155 @@
       ],
       "sourceIcon": "NOYPI_VPN.png",
       "icon": "noypi-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "sl-tunnel",
+      "appDir": "SL_Tunnel",
+      "name": "SL Tunnel",
+      "package": "online.zarray.sltunnel",
+      "versionCode": 10,
+      "versionName": "10.0.0",
+      "catalogModule": "SL_Tunnel.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": "SL_Tunnel_archivos.py",
+      "requests": [
+        {
+          "name": "version",
+          "url": "https://api.zarray.online:2096/api/v3/configs/version",
+          "agent": "SentinelTunnel/1.0",
+          "method": "GET",
+          "headers": {},
+          "zarraySignedHeaders": true
+        },
+        {
+          "name": "ssh",
+          "url": "https://api.zarray.online:2096/api/v3/configs/ssh",
+          "agent": "SentinelTunnel/1.0",
+          "method": "GET",
+          "headers": {},
+          "zarraySignedHeaders": true
+        },
+        {
+          "name": "ssl",
+          "url": "https://api.zarray.online:2096/api/v3/configs/ssl",
+          "agent": "SentinelTunnel/1.0",
+          "method": "GET",
+          "headers": {},
+          "zarraySignedHeaders": true
+        },
+        {
+          "name": "ssl_ovpn",
+          "url": "https://api.zarray.online:2096/api/v3/configs/ssl_ovpn",
+          "agent": "SentinelTunnel/1.0",
+          "method": "GET",
+          "headers": {},
+          "zarraySignedHeaders": true
+        },
+        {
+          "name": "openvpn",
+          "url": "https://api.zarray.online:2096/api/v3/configs/openvpn",
+          "agent": "SentinelTunnel/1.0",
+          "method": "GET",
+          "headers": {},
+          "zarraySignedHeaders": true
+        },
+        {
+          "name": "hy2",
+          "url": "https://api.zarray.online:2096/api/v3/configs/hy2",
+          "agent": "SentinelTunnel/1.0",
+          "method": "GET",
+          "headers": {},
+          "zarraySignedHeaders": true
+        },
+        {
+          "name": "xray",
+          "url": "https://api.zarray.online:2096/api/v3/configs/xray",
+          "agent": "SentinelTunnel/1.0",
+          "method": "GET",
+          "headers": {},
+          "zarraySignedHeaders": true
+        },
+        {
+          "name": "dnstt",
+          "url": "https://api.zarray.online:2096/api/v3/configs/dnstt",
+          "agent": "SentinelTunnel/1.0",
+          "method": "GET",
+          "headers": {},
+          "zarraySignedHeaders": true
+        }
+      ],
+      "sourceIcon": "SL_Tunnel.png",
+      "icon": "sl-tunnel.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "mk-tunnel-vpn",
+      "appDir": "MK_Tunnel_VPN",
+      "name": "MK Tunnel VPN",
+      "package": "com.mktunnel.vpn",
+      "versionCode": 25,
+      "versionName": "1.0.25",
+      "catalogModule": "MK_Tunnel_VPN.py",
+      "extensions": [
+        "xtun"
+      ],
+      "textPrefixes": [
+        "MKCONFIG::",
+        "XTUN::"
+      ],
+      "fileModule": "MK_Tunnel_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "sync",
+          "url": "https://mktunnelvpn.xyz/api/v1/config/sync",
+          "agent": "Dart/3.5 (dart:io)",
+          "method": "GET",
+          "headers": {
+            "Accept": "application/json",
+            "X-API-KEY": "mk_vpn_live_api_key_2026"
+          }
+        },
+        {
+          "name": "networks",
+          "url": "https://mktunnelvpn.xyz/api/v1/networks/local?country=BD",
+          "agent": "Dart/3.5 (dart:io)",
+          "method": "GET",
+          "headers": {
+            "Accept": "application/json",
+            "X-API-KEY": "mk_vpn_live_api_key_2026"
+          }
+        }
+      ],
+      "sourceIcon": "MK_Tunnel_VPN.png",
+      "icon": "mk-tunnel-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "asly-tunnel-vpn",
+      "appDir": "Asly_Tunnel_VPN",
+      "name": "Asly Tunnel VPN",
+      "package": "org.aslytunnelvpn.xyz",
+      "versionCode": 126,
+      "versionName": "v1.0.8.9",
+      "catalogModule": "Asly_Tunnel_VPN.py",
+      "extensions": [
+        "asly"
+      ],
+      "textPrefixes": [],
+      "fileModule": "Asly_Tunnel_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/asly/aslyv1.txt",
+          "agent": "Asly Tunnel VPN",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "Asly_Tunnel_VPN.png",
+      "icon": "asly-tunnel-vpn.png",
       "catalogState": "CONNECTED"
     }
   ]

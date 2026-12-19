@@ -1,87 +1,74 @@
 # MAYA TUN PRO — 43.0 (43)
 
-Paquete `maya.tun.udp`, dev NOOB DEVEVELOPER, Play 23 jul 2026; proveedor
-fijo `maya-tun-pro`, integrado en la nube siguiendo el patrón GCP/NetFlux
-(broker HTTPS fijo, worker aislado, contrato de documento completo,
-control administrativo individual). Python >=3.10 y
-`cryptography>=42.0`. Reutiliza la clave y la ruta de archivos
-existentes (`../../_noobcrypt.py`, `../../maya.py`); no necesita APK,
-SO, Android ni cuenta en runtime.
+Paquete `maya.tun.udp`, proveedor fijo `maya-tun-pro`. Python
+>=3.10, **solo biblioteca estándar** (revalidado 2026-12-18; la
+revisión anterior necesitaba `cryptography` y el módulo compartido
+`_noobcrypt`). No necesita APK, SO, Android ni cuenta en runtime.
+
+## Estado (revalidación 2026-12-18, repetición)
+
+La misma build 43.0/code 43 ya estaba integrada (tarjeta
+`maya-tun-pro`, `.maya`, `maya://`, icono y decoder); conteos sin
+cambio. Esta entrega refresca el decoder a stdlib puro, escaneo
+genérico recursivo con parcial honesto (`decryptionStatus`),
+resultado solo-datos e icono con bytes exactos del APK.
+
+- **Catálogo incluido** (`res/raw/noobdev.js`, 407.368 B, SHA-256
+  `4493030c…e05a`): **Version 1.0, 29 servidores / 337 tweaks,
+  2.179/2.179 campos abiertos, 0 sellados**.
+- **Catálogo vivo muerto**: el endpoint fijo
+  `https://jezvpn.xyz/api/app?json=38FD5AC7020E09D8203F` responde
+  **HTTP 302 a un video de YouTube** con cualquier User-Agent
+  (plano, nombre de la app, Dalvik, okhttp, navegador; verificado
+  2026-12-18). El broker rechaza redirecciones, así que la tarjeta
+  existente falla honesta en vez de servir el destino; no se crea
+  tarjeta nueva. Última verificación viva: 2026-11-22, Version
+  1.3.41, 27 servidores / 376 tweaks, 2.449/2.449 campos, 0
+  sellados. Si en el teléfono la app sí actualiza servidores, el
+  catálogo descargado/local tiene que venir por el canal; si no,
+  toca esperar a que el operador reviva el endpoint.
+- Sin puerta Play Integrity en la build: la descarga histórica era
+  un GET plano sin token; no es un catálogo solo-local gateado, es
+  un endpoint caído/redirigido.
 
 ## Métodos confirmados
 
 | Entrada | Descifrado | Salida |
 | --- | --- | --- |
-| Catálogo, sobre exterior (modo 5) | Base64 → AES-256-XTS, tweak = primeros 16 B, clave de 64 B derivada del `.rodata` de `libovpn3.so` | JSON con `Version`, `Servers`, `Tweaks` |
-| Campos de servidor y escalares (modo 0) | AES-256-GCM, Base64(nonce12 + ct + tag16), clave `maya` del repo | Nombres, hosts, banderas, puertos |
-| Campos de Tweaks/payloads (modos 1/4) | AES-256-CBC, Base64(IV16 + ct), PKCS#7 o `\n` final, clave `maya` | Payloads, SNI, CustomProxy |
-| Archivos `.maya` | Ruta C0 existente: `decoders/Python/maya.py` → `_noobcrypt.decrypt_profile` (Base64 → AES-CBC IV-prefijo → JSON; campos internos AES-GCM) | Perfil exportado |
-| Enlaces `maya://` (modo 3) | ChaCha20-Poly1305, Base64(nonce12 + ct + tag16), misma clave `maya` → bytes `.maya` → ruta de archivo existente | Perfil exportado |
+| Catálogo, sobre exterior (modo 5) | Base64 → AES-256-XTS (tweak = primeros 16 B, CTS), clave de 64 B derivada del `.rodata` de `libovpn3.so` | JSON con `Version`, `Servers`, `Tweaks` |
+| Campos internos (modo 0) | AES-256-GCM, Base64(nonce12 + ct + tag16), clave `maya` | Nombres, hosts, credenciales |
+| Campos internos (modos 1/4) | AES-256-CBC, Base64(IV16 + ct), PKCS#7 o `\n` final, clave `maya` | Payloads, SNI, CustomProxy |
+| Archivos `.maya` | Base64 → AES-256-CBC (IV prefijo) → JSON; campos internos con el mismo escaneo genérico. Adaptador `Maya_Tun_Pro_archivos.py` (override C8, ruta C0 congelada como fallback) | Perfil exportado |
+| Enlaces `maya://` (modo 3) | ChaCha20-Poly1305, Base64(nonce12 + ct + tag16), misma clave `maya` → bytes `.maya` → ruta de archivo | Perfil exportado |
 
-No se escribió un codec propio por campo ni se duplicó la lógica de
-`maya.py`/`_noobcrypt.py`: la clave `maya` se importa de
-`_noobcrypt.py` (byte-idéntica a la derivada por el código nativo
-43.0) y los archivos `.maya` siguen su ruta C0 congelada
-(`C0_FORMAT_MATRIX.csv` fila 80 → `decoders/Python/maya.py`). Este
-módulo **no trae `file_decoder.py` a propósito**: un wrapper sería
-código muerto — nada puede apuntar a él sin tocar la matriz congelada —
-y el precedente `RMP_TUNNEL_PRO` envía módulos solo-catálogo igual.
-El handler `maya://` vive en `codec.decode_text` y se cablea
-explícitamente en `text_bridge.py`, como `netfluxvpn://` lo hace con
-`file_decoder.decode_text`.
+Escaneo genérico recursivo sin whitelist: todo string con forma de
+sobre NoobCrypt en cualquier nivel se abre (un campo futuro
+también); un candidato que no abre queda codificado y se reporta
+en `decryptionStatus`. Resultado solo-datos: se retiran
+`DefUpdateURL`, `updater` y los IDs de anuncios (`Banner_ID`,
+`Interstitial_ID`, `RewardAd_ID`, `RewardInter_ID`, `AppOpenAd`);
+todo lo demás se conserva en orden, con vacíos, nulos y tipos
+desconocidos.
 
-**Estos formatos no autentican criptográficamente el ciphertext del
-sobre.** Padding, longitud y estructura validan el formato, no su
-autenticidad. Si falla el sobre exterior o faltan `Servers`/`Tweaks`,
-el lector rechaza el catálogo completo. HMAC de autenticación de
-conexión: `NOT_OBSERVED` (ver dossier).
-
-## Fuentes comprobadas
-
-Única URL del updater de este build (valor de `DefUpdateURL` descifrado
-del catálogo integrado):
-
-`https://jezvpn.xyz/api/app?json=38FD5AC7020E09D8203F`
-
-Lectura pública autorizada del 2026-11-22: **HTTP 200, 454,716 bytes,
-SHA-256 `131869d6…4806`, Version 1.3.41, 27 servidores y 376 tweaks**;
-2,449 campos Base64 internos, 0 sin descifrar. El catálogo no trae
-marca libre/premium (`NoobLevel` no separa libre/premium: hay
-servidores llamados PREMIUM en los tres niveles); el acceso se regula
-en la app por tiempo/recompensas. CLI HTTPS real, CLI stdin y worker
-aislado entregan el mismo documento completo con fixtures sintéticos;
-el catálogo en vivo se descifra en ~1.2 s por el mismo codec (límite
-del worker de catálogos: 120 s). No se guardan en Git catálogos reales,
-valores descifrados ni credenciales.
-
-Se preservan orden, metadatos, listas, valores vacíos, nulos y tipos
-desconocidos. Los JSON internos permanecen como texto exacto. No se
-eligen hosts, sustituyen marcadores ni inician conexiones VPN.
+**Estos formatos no autentican criptográficamente el sobre
+exterior.** Padding, longitud y estructura validan el formato, no
+su autenticidad. Si falla el sobre o faltan `Servers`/`Tweaks`, el
+lector rechaza el catálogo completo. HMAC de autenticación de
+conexión: `NOT_OBSERVED`.
 
 ## Uso
 
 ```bash
-python server_catalog_decoder.py --download
+python server_catalog_decoder.py --download   # hoy: 302, falla honesto
 python server_catalog_decoder.py copia-catalogo.txt
 python server_catalog_decoder.py --stdin < copia-catalogo.txt
+python Maya_Tun_Pro_archivos.py perfil.maya
+python codec.py            # self-test sintético
+python Maya_Tun_Pro_archivos.py --self-test
 ```
 
-Los lectores de catálogo exponen `run(data: bytes) -> str`; el texto
-expone `codec.decode_text("maya://...") -> str | None`. No se aportó
-una exportación real independiente; las rutas `.maya` y `maya://` se
-comprueban con fixtures sintéticos. No se certifica un roundtrip de
-exportador Android.
-
-## Cloud
-
-- Bridge privado, worker aislado, contrato de documento completo y
-  control administrativo individual. Una URL HTTPS fija, DNS IPv4
-  público validado, TLS y ninguna redirección; el cliente no puede
-  elegir destinos.
-- PNG del icono launcher del XAPK 43.0, remuestreado Lanczos 300×300 →
-  512×512 (**216,321 bytes**; el original 300×300 es 47,275 bytes).
-  Ver `manifest.json` → `icon.policy`: no son los bytes exactos del
-  APK; pendiente de confirmación del owner.
-- Catálogo mínimo **95**; conserva switches y versión persistente.
-  La entrega deja código en el árbol, sin push ni despliegue.
-- Dossier y pruebas: `analysis/maya.tun.udp/43/` y [pruebas](TESTING.md).
+No se aportó una exportación real `.maya` ni un enlace `maya://`
+real: ambas rutas están verificadas con fixtures sintéticos
+(`VERIFIED_SYNTHETIC`). Icono: `res/mipmap-xxxhdpi-v4/ic_launcher.png`
+192×192, bytes exactos del APK (sustituye el 512×512 remuestreado
+anterior). Dossier: `analysis/maya.tun.udp/43/` y [pruebas](TESTING.md).

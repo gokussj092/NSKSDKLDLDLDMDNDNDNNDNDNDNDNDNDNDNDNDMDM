@@ -1,0 +1,1 @@
+{"python":">=3.10","stdlibOnly":true,"optional":["argon2-cffi"]}

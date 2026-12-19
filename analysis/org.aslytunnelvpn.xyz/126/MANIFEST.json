@@ -1,0 +1,27 @@
+{
+ "package": "org.aslytunnelvpn.xyz",
+ "versionName": "v1.0.8.9",
+ "versionCode": 126,
+ "apksSha256": "cc6eee45d4393a8e901505598eb8b17b097716f56defc96dcb696f29ded4eef8",
+ "baseApkSha256": "17fe29565f0e7fad914bdbcf923628300e73513dd78369d6d2f41e6704b9e2a6",
+ "catalog": {
+  "version": "3.14",
+  "servers": 17,
+  "networks": 559,
+  "sslNetworks": 0,
+  "fieldsOpen": 692,
+  "fieldsTotal": 692,
+  "fieldsSealed": 0,
+  "url": "https://strongteam.co/api/asly/aslyv1.txt",
+  "bodyBytes": 542884,
+  "bodySha256": "35ac4a4c50af26ba18825d6815b696a1191286fa161b69a475fc862ca31bbb85",
+  "assetVersion": "1.01",
+  "assetServers": 1,
+  "assetNetworks": 540,
+  "assetFieldsOpen": 10,
+  "assetFieldsTotal": 10
+ },
+ "iconSha256": "d04b74661027012a3d1db0620560af43a60c4c3617768a8f854316ae92f0d928",
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

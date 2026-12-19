@@ -1,0 +1,54 @@
+{
+ "catalog": {
+  "entrypoint": "SL_Tunnel.py",
+  "liveEntries": 130,
+  "liveFieldLeaves": 4382,
+  "liveFieldsOpen": 4382,
+  "liveFieldsSealed": 0,
+  "liveNestedServers": 357,
+  "liveTypes": [
+   "version",
+   "ssh",
+   "ssl",
+   "ssl_ovpn",
+   "openvpn",
+   "hy2",
+   "xray",
+   "dnstt"
+  ],
+  "liveVerified": true,
+  "liveVersion": "5.7",
+  "method": "GET firmado https://api.zarray.online:2096/api/v3/configs/{tipo} x8 (VpsConfigProvider: X-Api-Key hex, X-Timestamp, X-Nonce UUID, X-Signature HMAC-SHA256 hex(HMAC_SECRET) sobre apiKey|timestamp|nonce, UA SentinelTunnel/1.0; broker supplied con zarraySignedHeaders). Sobre {data,iv,v:1} AES-256-GCM clave fija del APK -> JSON en claro, escaneo generico recursivo sin whitelist: 130 entradas / 357 servidores, 4382/4382 campos hoja, 0 sellados. Entradas openvpn/ssl_ovpn con ovpnConfig=client.ovpn reciben ovpnProfileTemplate (asset client.ovpn.enc SLOV descifrado). Resultado solo datos: sin IDs de anuncios ni APIs de descarga en el catalogo.",
+  "notes": "App NUEVA en SP-DECODE: sin tarjeta/supplied/icono/decoder en CAT 147 (82ed393e, 188/334/112/124); hermana de Sentinel Tunnel (mismo operador, paquete distinto). AppCheck/Play Integrity: el codigo puede mandar X-Firebase-AppCheck pero fetchDecryptedConfig pasa token null siempre y no hay SDK en uso; el servidor responde 200 completo solo con firma, no es solo-local y Pedro no tiene que enviar el catalogo por el canal.",
+  "status": "connected_live_verified",
+  "url": "https://api.zarray.online:2096/api/v3/configs/",
+  "validatedOn": "2026-12-18"
+ },
+ "dependencies": [
+  "Python >=3.10; standard library only"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "SL_Tunnel.py",
+ "files": {
+  "entrypoint": "SL_Tunnel_archivos.py",
+  "extensions": [],
+  "method": "Sin sufijo propio registrable: la app no exporta/importa archivos (sin intent-filter ni SAF; custom en JSON interno). El modulo abre el perfil SLOV v1 (SLOV+0x01+IV12+AES-256-GCM AAD cabecera, clave r XOR s; asset client.ovpn.enc real verificado) y JSON en claro. Sufijo generico .enc/.bin no registrado.",
+  "notes": "VERIFIED_SYNTHETIC round-trip SLOV + asset real client.ovpn.enc descifrado completo (8339 B). No hay muestra de archivo de usuario que pedir: la app no produce archivos de config.",
+  "realFileSampleVerified": false,
+  "supported": false
+ },
+ "icon": {
+  "file": "sl-tunnel.png",
+  "sha256": "0202a8a5da582cab1df30027d11fcf910473ea12c3e101f9f35be433c605a7e4",
+  "source": "res/mipmap-xxxhdpi-v4/ic_launcher.webp 192x192 de base.apk convertido a PNG 192x192"
+ },
+ "id": "sl-tunnel",
+ "name": "SL Tunnel",
+ "package": "online.zarray.sltunnel",
+ "realSampleVerified": false,
+ "textPrefixes": [],
+ "textPrefixesNote": "Sin esquema propio (sltunnel:// no existe): pega enlaces estandar vless:// vmess:// trojan:// ss:// (XrayUriParser), ya registrados genericamente, sin entradas de texto nuevas. Sin ruta cloud de configs que conectar (Firebase/OneSignal solo mensajeria).",
+ "versionCode": 10,
+ "versionName": "10.0.0"
+}

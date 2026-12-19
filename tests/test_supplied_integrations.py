@@ -18,7 +18,7 @@ from cloud.workers.python.supplied_bridge import BY_ID, ITEMS, FILE_ROUTES, load
 
 class SuppliedIntegrationTests(unittest.TestCase):
     def test_inventory_has_all_owner_batches_and_loadable_offline_codecs(self):
-        self.assertEqual(len(ITEMS), 112) # CAT 147: +tour-vpn/noypi-vpn # CAT 146: +safe-tunnel-vpn/cloud-custom
+        self.assertEqual(len(ITEMS), 115) # CAT 148: +sl-tunnel/mk-tunnel-vpn/asly-tunnel-vpn # CAT 147: +tour-vpn/noypi-vpn
         for item in ITEMS:
             with self.subTest(provider=item["id"]):
                 role = "catalogModule" if item.get("catalogModule") else "fileModule"

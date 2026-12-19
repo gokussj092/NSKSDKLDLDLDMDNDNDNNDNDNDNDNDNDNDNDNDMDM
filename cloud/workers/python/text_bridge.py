@@ -110,7 +110,10 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         # yet, so the payload shape is the repo's encode_text round-trip.
         module = importlib.import_module("decoders.Python.apps.HTTP_Tweak.HTTP_Tweak_archivos")
         try:
-            result = module.decode_text(value[len("httptweak://"):])
+            # decode_link = data-only result (base/api/source/github
+            # stripped, generic scan, sealed in decryptionStatus);
+            # decode_text alone returned the raw config with APIs.
+            result = module.decode_link(value)
         except Exception:
             return None
         return json.dumps(result, ensure_ascii=False, indent=2) if isinstance(result, (dict, list)) else result
@@ -164,6 +167,15 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         # unambiguous: a None result is final, never a fallback.
         module = importlib.import_module(
             "decoders.Python.apps.Tour_VPN.Tour_VPN_archivos")
+        return json.dumps(module.decode_text(value),
+                          ensure_ascii=False, indent=2)
+    if lowered.startswith(("mkconfig::", "xtun::")):
+        # MK Tunnel VPN 1.0.25: explicit dispatch to the app file
+        # decoder (MKCONFIG:: Base64 JSON opens complete; XTUN::
+        # is server-locked, honest sealed envelope). The prefixes
+        # are unambiguous: a None result is final, never a fallback.
+        module = importlib.import_module(
+            "decoders.Python.apps.MK_Tunnel_VPN.MK_Tunnel_VPN_archivos")
         return json.dumps(module.decode_text(value),
                           ensure_ascii=False, indent=2)
     if lowered.startswith("netfluxvpn://"):

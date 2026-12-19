@@ -587,6 +587,86 @@ def summarize_catalog(catalog: dict) -> dict:
     }
 
 
+_SCAN_PASSWORDS = (STAGE1_PASSWORD, SITE_CONFIG_PW)
+
+# ------------------------------------------------- generic sealed scan
+# Revalidation 2026-12-18: recursive, no whitelist. A string is a k()
+# envelope candidate only by exact shape (same [A-Z][0-9][a-z] garbage
+# triple at 5:8 and 23:26, Base64 charset elsewhere). Candidates that
+# open with a known app password are replaced by their clear JSON/text
+# and rescanned; candidates that do not open stay encoded and are
+# reported through decryptionStatus (honest partial). Plain lookalikes
+# (UUIDs, hex keys, ss:// links, Base64 without the garbage geometry)
+# are data, never sealed fields.
+_DATA_ONLY_DROP = frozenset({
+    "banner_ad", "interstitial_ad", "rewarded_ad", "rewarded_int_ad",
+    "app_open_ad", "admob_banner", "admob_interstitial",
+    "update_api", "auth_api", "notice_api", "defupdateurl", "updater",
+    "download_api", "download_url", "apk_url", "update_url",
+})
+
+
+def _is_k_envelope(text) -> bool:
+    if not isinstance(text, str):
+        return False
+    s = "".join(text.split())
+    if len(s) < 60 or s[5:8] != s[23:26]:
+        return False
+    g = s[5:8]
+    if not (g[0].isupper() and g[1].isdigit() and g[2].islower()):
+        return False
+    body = s[:5] + s[8:23] + s[26:]
+    return all(c.isalnum() or c in "+/=" for c in body)
+
+
+def decode_fields(value, _path="$", _stats=None):
+    """Open every k()-envelope field recursively; drop ad/download keys.
+
+    Returns (value, stats) with stats {opened, sealed, sealed_fields}.
+    """
+    if _stats is None:
+        _stats = {"opened": 0, "sealed": 0, "sealed_fields": []}
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            if isinstance(key, str) and key.lower() in _DATA_ONLY_DROP:
+                continue
+            out[key] = decode_fields(item, _path + "." + str(key), _stats)[0]
+        return out, _stats
+    if isinstance(value, list):
+        return [decode_fields(item, "%s[%d]" % (_path, i), _stats)[0]
+                for i, item in enumerate(value)], _stats
+    if _is_k_envelope(value):
+        compact = "".join(value.split())
+        for password in _SCAN_PASSWORDS:
+            try:
+                plain = k_decrypt(compact, password)
+            except Exception:
+                continue
+            if not plain or not all(c.isprintable() or c in "\r\n\t"
+                                    for c in plain):
+                continue
+            _stats["opened"] += 1
+            try:
+                parsed = json.loads(plain)
+            except ValueError:
+                return plain, _stats
+            return decode_fields(parsed, _path, _stats)[0], _stats
+        _stats["sealed"] += 1
+        _stats["sealed_fields"].append(_path)
+    return value, _stats
+
+
+def _with_decryption_status(result: dict, stats: dict) -> dict:
+    if stats["sealed"]:
+        result["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["sealed"],
+            "locations": stats["sealed_fields"],
+        }
+    return result
+
+
 def fetch_public_servers(url: str = PUBLIC_SERVERS_URL) -> dict:
     """Fuente secundaria viva: v2ray-verified.json (JSON plano)."""
     raw = fetch_url(url)
@@ -627,13 +707,15 @@ def decode_public_servers(data: bytes | str) -> dict:
     if not arr:
         raise DecodeError("BAD_JSON", "v2ray-verified.json esta vacio.")
     from collections import Counter
-    return {
-        "entries": len(arr),
-        "online": sum(1 for e in arr if isinstance(e, dict) and e.get("status") == "online"),
-        "countries": len({e.get("country") for e in arr if isinstance(e, dict)}),
-        "protocols": dict(Counter(e.get("protocol") for e in arr if isinstance(e, dict))),
-        "servers": arr,
+    servers, stats = decode_fields(arr, "$.servers")
+    result = {
+        "entries": len(servers),
+        "online": sum(1 for e in servers if isinstance(e, dict) and e.get("status") == "online"),
+        "countries": len({e.get("country") for e in servers if isinstance(e, dict)}),
+        "protocols": dict(Counter(e.get("protocol") for e in servers if isinstance(e, dict))),
+        "servers": servers,
     }
+    return _with_decryption_status(result, stats)
 
 
 # ------------------------------------------------------------- minapronet.site (metodo v19, DataPhreak)

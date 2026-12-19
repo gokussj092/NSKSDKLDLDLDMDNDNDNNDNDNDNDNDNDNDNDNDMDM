@@ -1,0 +1,40 @@
+{
+ "package": "com.wyrhub.tun",
+ "versionName": "1.8.24",
+ "versionCode": 652,
+ "minSdk": 32,
+ "targetSdk": 37,
+ "apks": "HTTP_Tweak_1.8.24_4_ccj4.apks",
+ "apksBytes": 56025070,
+ "apksSha256": "6cfbc4eba7f1c1d92a88ae649d4f683bf8869859b8ca188b2c2ec2383f27814a",
+ "baseApkSha256": "f6f3afcccc6a1914803d3589a65abb28d3e9dd87191bc5e0acff2c83d55b9266",
+ "splits": [
+  "base.apk",
+  "split_config.arm64_v8a.apk",
+  "split_config.xhdpi.apk"
+ ],
+ "catalog": {
+  "servers": 5,
+  "serversOnline": 5,
+  "tweaks": 0,
+  "fieldsOpen": 37,
+  "fieldsTotal": 37,
+  "fieldsSealed": 0,
+  "serversBytes": 1233,
+  "serversSha256": "281cca6a90a85ecbc64063b6d4707a3a23460aaaeb66d44d91247825c057693f",
+  "tweaksBytes": 3,
+  "validatedOn": "2026-12-18"
+ },
+ "assetConfigHt": {
+  "bytes": 1156,
+  "updatedAt": "2026-10-07 23:31:12",
+  "sha256": "90ad2351582ad7a3f119687d1a3386869a62835a6265faea2f716fff3892624b",
+  "rawLeaves": 72,
+  "cleanLeaves": 45,
+  "reencryptByteIdentical": true
+ },
+ "iconSha256": "5adf39f36bef081ec5555cdcc70b900c83efc91bdb11d71563ddda8543b0c7bb",
+ "realSampleVerified": false,
+ "deployment": "pending",
+ "previousBuild": "1.8.17/code 632 (analysis/com.wyrhub.tun/632/)"
+}

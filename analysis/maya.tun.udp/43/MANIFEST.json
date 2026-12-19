@@ -1,0 +1,26 @@
+{
+ "package": "maya.tun.udp",
+ "versionName": "43.0",
+ "versionCode": 43,
+ "apksSha256": "a089aa6d3fe4713fe5a9e9875c86c2102204bb069598d6cb76512729d6a92f74",
+ "baseApkSha256": "bef35f5113f9559278f16c0ef588ab83b7839b035e30a616cb9bb53f00de02f1",
+ "catalog": {
+  "liveStatus": "dead_redirect_youtube_2026-12-18",
+  "url": "https://jezvpn.xyz/api/app?json=38FD5AC7020E09D8203F",
+  "bundledVersion": "1.0",
+  "bundledServers": 29,
+  "bundledTweaks": 337,
+  "bundledFieldsOpen": 2179,
+  "bundledFieldsTotal": 2179,
+  "bundledFieldsSealed": 0,
+  "bundledBytes": 407368,
+  "bundledSha256": "4493030c59cbaa5687e09fa8f211481f42eaa30447388c15e50bd0ddd485e05a",
+  "lastLiveVersion": "1.3.41",
+  "lastLiveServers": 27,
+  "lastLiveTweaks": 376,
+  "lastLiveValidatedOn": "2026-11-22"
+ },
+ "iconSha256": "a0274ae3a8cb59ea5dce0abb1846355b30f1de2c4289725b5efa308278ce31b2",
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

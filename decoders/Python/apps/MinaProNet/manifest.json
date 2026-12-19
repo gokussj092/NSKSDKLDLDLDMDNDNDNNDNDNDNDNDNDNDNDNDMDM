@@ -1,0 +1,51 @@
+{
+ "catalog": {
+  "entrypoint": "MinaProNet.py",
+  "liveEntries": 374,
+  "liveOnline": 374,
+  "liveCountries": 39,
+  "liveProtocols": {
+   "ss": 348,
+   "vmess": 14,
+   "vless": 8,
+   "trojan": 4
+  },
+  "liveLeafFields": 7106,
+  "liveFieldsSealed": 0,
+  "liveVerified": true,
+  "status": "connected_live_verified_public_servers",
+  "url": "https://raw.githubusercontent.com/MinaDiNabil/update.link/refs/heads/main/v2ray-verified.json",
+  "validatedOn": "2026-12-18",
+  "method": "GET publico JSON plano (UA okhttp/4.12.0), 200 dos veces, 249939 B, SHA-256 dec03897d97f89710f86c826ae0a756f40d269731cc8c0e5bd20e2b899706d24; 374/374 online, 39 paises, 7106 campos hoja en claro, 0 sellados. Escaneo generico recursivo de sobres k() sin whitelist + solo-datos (fuera IDs de anuncios y APIs de descarga/actualizacion); un sellado futuro queda codificado con decryptionStatus.",
+  "notes": "REPETICION revalidada: misma build 88.0.0/code 88 ya integrada (tarjeta minapronet-vpn CONNECTED, .mina, decoder, icono, expediente 88). MinaConfig sigue MUERTO: updater/emergency/minapronet.json HTTP 404 (tambien jsDelivr) y minapronet.site responde update_required para v88 con firma valida; no se cablea. El unico catalogo vivo es el de servidores publicos. Play Integrity solo via Firebase AppCheck; el GET publico no pide token ni firma: no es solo-local y Pedro no tiene que enviar catalogo por el canal."
+ },
+ "dependencies": [
+  "Python >=3.10; standard library only"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "MinaProNet.py",
+ "files": {
+  "entrypoint": "MinaProNet_archivos.py",
+  "extensions": [
+   "mina"
+  ],
+  "method": ".mina = k(ConfigCustom JSON, clave de archivo): basura [A-Z][0-9][a-z] en 5-7 y 23-25, Base64, xde (Base64->reverse->ROT+20), PBKDF2-HmacSHA1 10000 + AES-256-CBC. decode() nuevo para supplied_bridge; escaneo generico recursivo de sobres k() anidados; pw/hwid/t son campos del JSON y se devuelven completos sin aplicar las protecciones de la app. La ruta legacy C0 mina.py queda como fallback (_C8_GENERIC_FALLBACK).",
+  "notes": "VERIFIED_SYNTHETIC: round-trip seal/open + anidado + sellado reportado. Falta muestra .mina real exportada por la app.",
+  "realFileSampleVerified": false,
+  "supported": true
+ },
+ "icon": {
+  "file": "minapronet-vpn.png",
+  "sha256": "8d53eeb7e41fe6381d765b35b453f48539d9d7fae3e72bb5649ee980fe89342a",
+  "source": "res/drawable/ic_launcher.png 1024x1024 de base.apk reducido a 512x512 (LANCZOS, pixel-identico al ya integrado)"
+ },
+ "id": "minapronet-vpn",
+ "name": "MinaProNet",
+ "package": "vpn.minapronet.com.eg",
+ "realSampleVerified": false,
+ "textPrefixes": [],
+ "textPrefixesNote": "Sin esquema propio de texto (manifiesto+DEX): enlaces V2Ray estandar pegados en la interfaz, nada que registrar. Nube por clave de 27 caracteres (Firebase Storage <clave>.mina): parse_cloud_key/format_cloud_key + fetch_cloud_config en el decoder; revalidado 2026-12-18 con clave inventada -> CLOUD_KEY_NOT_FOUND (404); falta una clave real, no se conecta como ruta de catalogo.",
+ "versionCode": 88,
+ "versionName": "88.0.0"
+}

@@ -419,6 +419,23 @@ def open_mina(text: str) -> dict:
             "expired": expired, "config": config}
 
 
+def decode(data) -> dict:
+    """Supplied-bridge entry point: .mina bytes/text -> clear config.
+
+    Generic recursive scan over the opened ConfigCustom (no whitelist):
+    nested k() envelopes open, ad/download keys drop, a future sealed
+    field stays encoded and is reported in decryptionStatus. The pw /
+    hwid / t protection fields are data and are returned complete; the
+    app-side checks are not applied here.
+    """
+    text = data.decode("utf-8-sig") if isinstance(data, (bytes, bytearray)) else str(data)
+    opened = open_mina(text.strip())
+    config, stats = decode_fields(opened["config"], "$.config")
+    result = {"status": opened["status"], "expired": opened["expired"],
+              "config": config}
+    return _with_decryption_status(result, stats)
+
+
 def seal_mina(config: dict | str, garbage: str | None = None) -> str:
     """Sella un ConfigCustom JSON como texto .mina (igual que exportTest)."""
     if isinstance(config, dict):
@@ -427,6 +444,86 @@ def seal_mina(config: dict | str, garbage: str | None = None) -> str:
     stage1 = xec(stage3)
     stripped = base64.b64encode(stage1.encode("utf-8")).decode("ascii")
     return _insert_garbage(stripped, garbage)
+
+
+_SCAN_PASSWORDS = (MINA_PASSWORD,)
+
+# ------------------------------------------------- generic sealed scan
+# Revalidation 2026-12-18: recursive, no whitelist. A string is a k()
+# envelope candidate only by exact shape (same [A-Z][0-9][a-z] garbage
+# triple at 5:8 and 23:26, Base64 charset elsewhere). Candidates that
+# open with a known app password are replaced by their clear JSON/text
+# and rescanned; candidates that do not open stay encoded and are
+# reported through decryptionStatus (honest partial). Plain lookalikes
+# (UUIDs, hex keys, ss:// links, Base64 without the garbage geometry)
+# are data, never sealed fields.
+_DATA_ONLY_DROP = frozenset({
+    "banner_ad", "interstitial_ad", "rewarded_ad", "rewarded_int_ad",
+    "app_open_ad", "admob_banner", "admob_interstitial",
+    "update_api", "auth_api", "notice_api", "defupdateurl", "updater",
+    "download_api", "download_url", "apk_url", "update_url",
+})
+
+
+def _is_k_envelope(text) -> bool:
+    if not isinstance(text, str):
+        return False
+    s = "".join(text.split())
+    if len(s) < 60 or s[5:8] != s[23:26]:
+        return False
+    g = s[5:8]
+    if not (g[0].isupper() and g[1].isdigit() and g[2].islower()):
+        return False
+    body = s[:5] + s[8:23] + s[26:]
+    return all(c.isalnum() or c in "+/=" for c in body)
+
+
+def decode_fields(value, _path="$", _stats=None):
+    """Open every k()-envelope field recursively; drop ad/download keys.
+
+    Returns (value, stats) with stats {opened, sealed, sealed_fields}.
+    """
+    if _stats is None:
+        _stats = {"opened": 0, "sealed": 0, "sealed_fields": []}
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            if isinstance(key, str) and key.lower() in _DATA_ONLY_DROP:
+                continue
+            out[key] = decode_fields(item, _path + "." + str(key), _stats)[0]
+        return out, _stats
+    if isinstance(value, list):
+        return [decode_fields(item, "%s[%d]" % (_path, i), _stats)[0]
+                for i, item in enumerate(value)], _stats
+    if _is_k_envelope(value):
+        compact = "".join(value.split())
+        for password in _SCAN_PASSWORDS:
+            try:
+                plain = k_decrypt(compact, password)
+            except Exception:
+                continue
+            if not plain or not all(c.isprintable() or c in "\r\n\t"
+                                    for c in plain):
+                continue
+            _stats["opened"] += 1
+            try:
+                parsed = json.loads(plain)
+            except ValueError:
+                return plain, _stats
+            return decode_fields(parsed, _path, _stats)[0], _stats
+        _stats["sealed"] += 1
+        _stats["sealed_fields"].append(_path)
+    return value, _stats
+
+
+def _with_decryption_status(result: dict, stats: dict) -> dict:
+    if stats["sealed"]:
+        result["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["sealed"],
+            "locations": stats["sealed_fields"],
+        }
+    return result
 
 
 def summarize_config(config: dict) -> dict:

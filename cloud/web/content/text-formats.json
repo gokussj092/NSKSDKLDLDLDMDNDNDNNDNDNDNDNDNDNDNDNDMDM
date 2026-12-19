@@ -302,6 +302,12 @@
       "kind": "cloud"
     },
     {
+      "prefix": "MKCONFIG::",
+      "name": "MK Tunnel VPN 1.0.25",
+      "suffix": "xtun",
+      "kind": "text"
+    },
+    {
       "prefix": "rmplite://",
       "name": "RMP Tunnel Lite",
       "suffix": "rmplite",
@@ -659,6 +665,12 @@
       "prefix": "vpn://",
       "name": "DTunnel Mod",
       "suffix": "vpn",
+      "kind": "text"
+    },
+    {
+      "prefix": "XTUN::",
+      "name": "MK Tunnel VPN 1.0.25",
+      "suffix": "xtun",
       "kind": "text"
     },
     {

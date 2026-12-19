@@ -1,0 +1,51 @@
+{
+ "catalog": {
+  "entrypoint": "HTTP_Tweak.py",
+  "liveFieldEnvelopes": 37,
+  "liveFieldsOpen": 37,
+  "liveFieldsSealed": 0,
+  "liveServers": 5,
+  "liveServersOnline": 5,
+  "liveTweaks": 0,
+  "liveVerified": true,
+  "liveVersion": "public_servers.json (sin version; 1233 B)",
+  "method": "GET raw.githubusercontent.com/Wyr-Hub/HTTPTweak/refs/heads/main/public_servers.json + public_tweaks.json (github.public_servers/public_tweaks del config.ht descifrado; Accept application/json). JSON publico en claro, sin cuenta/HWID/API key/Play Integrity: 200 dos veces 2026-12-18, servers 1233 B SHA-256 281cca6a90a85ecbc64063b6d4707a3a23460aaaeb66d44d91247825c057693f, 5/5 online (atl-global, atl-global-cf, vb-pl-1, vb-pl-2, vb-ca-1), 37/37 campos hoja, 0 sellados; tweaks {} 3 B. decode_catalog preserva todos los campos (sin whitelist), escaneo generico recursivo de sobres modo 2/JSON anidados, sellados en decryptionStatus, resultado solo datos (fuera IDs de anuncios y APIs de descarga).",
+  "notes": "ACTUALIZACION de tarjeta existente http-tweak (1.8.17/code 632 -> 1.8.24/code 652), sin cambio de conteos. Play Integrity SDK presente en el dex pero el catalogo publico responde 200 completo sin token/cabeceras: no es solo-local y Pedro no tiene que enviar el catalogo por el canal. El resto de la API (/v1/config/*, /v1/device/*, /v1/auth/*) requiere registro de dispositivo/API key y no se usa; catalogo de pago/suscripcion no accesible sin cuenta (parcial honesto de alcance, no del catalogo publico).",
+  "status": "connected_live_verified",
+  "url": "https://raw.githubusercontent.com/Wyr-Hub/HTTPTweak/refs/heads/main/public_servers.json",
+  "validatedOn": "2026-12-18"
+ },
+ "dependencies": [
+  "Python >=3.10; standard library only"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "HTTP_Tweak.py",
+ "files": {
+  "entrypoint": "HTTP_Tweak_archivos.py",
+  "extensions": [
+   "ht",
+   "htb",
+   "hts"
+  ],
+  "method": ".ht/.hts/.htb modo 2: Base64 -> blob modo(1)+clave16 dentro del archivo+ct CBC multiplo de 16; cifrado de bloque WyrLib 12 rondas (round keys/S-boxes/permutaciones fijas modo 2) + zlib JSON. Asset config.ht del build 652 (1156 B, SHA-256 90ad2351582ad7a3f119687d1a3386869a62835a6265faea2f716fff3892624b, updated_at 2026-10-07) y config.ht vivo (1197 B) descifran completo y re-cifran byte a byte con las tablas de 1.8.17: sin rotacion. Resultado solo datos: fuera base/api/source/github; escaneo generico recursivo; modo 6 (v6, tag 4 B) sin muestra real queda sellado reportado, no inventado. Rutas .ht/.htb ya registradas C0 (HTTPTWEAK.py modos 1-4) y supplied extensions [] a proposito: no se pisa la ruta congelada.",
+  "notes": "VERIFIED_REAL (asset+config vivo) + VERIFIED_SYNTHETIC (export): falta muestra real exportada .ht/.hts/.htb de usuario y muestra modo 6.",
+  "realFileSampleVerified": false,
+  "supported": true
+ },
+ "icon": {
+  "file": "http-tweak.png",
+  "sha256": "5adf39f36bef081ec5555cdcc70b900c83efc91bdb11d71563ddda8543b0c7bb",
+  "source": "res/mipmap-xxxhdpi-v4/ic_launcher.webp 192x192 de base.apk convertido a PNG 192x192 (sustituye el 512x512 anterior; HTTP_Tweak.png no existia en el appDir pese a sourceIcon)"
+ },
+ "id": "http-tweak",
+ "name": "HTTP Tweak",
+ "package": "com.wyrhub.tun",
+ "realSampleVerified": false,
+ "textPrefixes": [
+  "httptweak://"
+ ],
+ "textPrefixesNote": "httptweak:// confirmado en el config descifrado (link.config_prefix); payload asumido Base64 .ht modo 2 (round-trip sintetico), sin intent-filter de esquema en el manifest (solo App Links https://httptweak.com/app y HtFileHandlerActivity */* content/file): falta enlace real. Nube: share-by-code /app/share + /app/import/ y API /v1/config/export|import|protected_export|protected_import|convert requieren cuenta/dispositivo registrado; NO conectada, falta codigo/enlace real. Importa tambien .ovpn y enlaces v2ray estandar (ya cubiertos, no son formato propio).",
+ "versionCode": 652,
+ "versionName": "1.8.24"
+}

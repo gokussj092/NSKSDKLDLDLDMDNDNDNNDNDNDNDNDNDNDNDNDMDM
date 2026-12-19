@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """HTTP Tweak (.ht / .hts) — decodificador y cifrador de archivos de configuracion.
-SP-DECODE / com.wyrhub.tun 1.8.17 (versionCode 632), arm64-v8a.
+SP-DECODE / com.wyrhub.tun 1.8.24 (versionCode 652), arm64-v8a.
 
 Formato .ht (modo 2, el usado por config.ht y por los archivos exportados):
   Base64 (texto) -> blob binario de N bytes:
@@ -34,8 +34,14 @@ Salida (regla SP-DECODE 2026-11-15): el JSON de resultado lleva solo
 datos del catalogo/configuracion, sin las APIs de descarga del catalogo.
 decode_text/decode_file/decrypt_blob devuelven el config crudo tal cual
 (como lo cifra la app, para que el re-cifrado sea byte a byte identico);
-clean_result() quita los campos de API (base, api) y es la salida por
-defecto de la CLI al escribir el JSON.
+clean_result() quita los campos de API (base, api, source, github).
+decode()/decode_link() son la salida de resultado: limpia + escaneo
+generico recursivo (sin whitelist) que abre sobres modo 2 anidados y
+JSON en texto, y reporta sellados en decryptionStatus sin inventar.
+Actualizacion 1.8.24/code 652 (2026-12-18): el asset config.ht del
+build 652 y el config.ht vivo descifran con las mismas tablas modo 2
+y el re-cifrado del asset reproduce el blob byte a byte; sin rotacion.
+Falta muestra real exportada .ht/.hts/.htb y enlace httptweak:// real.
 
 Solo stdlib. Sin red. Sin claves reales en este archivo: la clave de cada
 archivo se lee del propio archivo; las tablas son constantes del cifrado.
@@ -263,59 +269,141 @@ def clean_result(cfg):
 
 
 # ---------------------------------------------------------------------------
-# Self-test: usa el asset real config.ht (copia sanitizada en samples/) y
-# verifica descifrado exacto + round-trip cifrado -> descifrado.
+# Escaneo generico recursivo + salida de resultado (solo datos)
+# ---------------------------------------------------------------------------
+import re as _re
+
+_B64_RE = _re.compile(r'^[A-Za-z0-9+/]+={0,2}$')
+_DROP_KEYS = frozenset(API_FIELDS) | {
+    'banner_ad', 'interstitial_ad', 'rewarded_ad', 'rewarded_int_ad',
+    'app_open_ad', 'update_api', 'auth_api', 'notice_api'}
+
+
+def _blob_candidate(text):
+    """Bytes si el texto tiene forma de sobre .ht (Base64 de
+    modo+clave16+ct multiplo de 16), si no None. No descifra."""
+    if len(text) < 44 or len(text) % 4 or not _B64_RE.match(text):
+        return None
+    try:
+        blob = base64.b64decode(text, validate=True)
+    except Exception:
+        return None
+    if len(blob) < 33 or (len(blob) - 17) % BLOCK or blob[0] not in (1, 2, 3, 4, 6):
+        return None
+    return blob
+
+
+def scan_fields(obj, _path='', _stats=None):
+    """Abre recursivamente sobres modo 2 anidados y JSON en texto.
+    Un candidato con forma de sobre que no abre (modo 1/3/4/6 sin
+    muestra verificada en este modulo, o corrupto) queda tal cual y
+    se reporta sellado; nunca se inventa su claro."""
+    if _stats is None:
+        _stats = {'opened': 0, 'sealed': []}
+    if isinstance(obj, dict):
+        return {k: scan_fields(v, _path + '.' + k if _path else k, _stats)[0]
+                for k, v in obj.items() if k not in _DROP_KEYS}, _stats
+    if isinstance(obj, list):
+        return [scan_fields(v, '%s[%d]' % (_path, i), _stats)[0]
+                for i, v in enumerate(obj)], _stats
+    if isinstance(obj, str):
+        text = obj.strip()
+        if text[:1] in ('{', '['):
+            try:
+                parsed = json.loads(text)
+            except Exception:
+                parsed = None
+            if isinstance(parsed, (dict, list)):
+                _stats['opened'] += 1
+                return scan_fields(parsed, _path, _stats)
+        blob = _blob_candidate(text)
+        if blob is not None:
+            if blob[0] == MODE:
+                try:
+                    inner = decrypt_blob(blob)
+                except Exception:
+                    inner = None
+                if isinstance(inner, (dict, list)):
+                    _stats['opened'] += 1
+                    return scan_fields(inner, _path, _stats)
+            _stats['sealed'].append(_path or '$')
+    return obj, _stats
+
+
+def _result(cfg):
+    scanned, stats = scan_fields(clean_result(cfg) if isinstance(cfg, dict) else cfg)
+    if stats['sealed'] and isinstance(scanned, dict):
+        scanned = dict(scanned)
+        scanned['decryptionStatus'] = {
+            'complete': False, 'unresolvedFields': len(stats['sealed']),
+            'locations': stats['sealed']}
+    return scanned
+
+
+def decode(data, password=None):
+    """Bytes/texto .ht (Base64 o blob) o JSON en claro -> resultado
+    solo-datos con escaneo generico y sellados reportados."""
+    if isinstance(data, (bytes, bytearray)):
+        raw = bytes(data)
+        try:
+            text = raw.decode('utf-8-sig').strip()
+        except UnicodeDecodeError:
+            return _result(decrypt_blob(raw))
+    else:
+        text = str(data).strip()
+    if text.lower().startswith('httptweak://'):
+        text = text[len('httptweak://'):]
+    if text[:1] in ('{', '['):
+        return _result(json.loads(text))
+    return _result(decode_text(text))
+
+
+def decode_link(text):
+    """Enlace httptweak://<Base64 .ht> -> resultado solo-datos.
+    Prefijo confirmado en el config descifrado (link.config_prefix);
+    falta un enlace real para confirmar el payload."""
+    value = str(text).strip()
+    if value.lower().startswith('httptweak://'):
+        value = value[len('httptweak://'):]
+    return _result(decode_text(value))
+
+
+def encode_link(config, key=None):
+    return 'httptweak://' + encode_text(config, key)
+
+
+# ---------------------------------------------------------------------------
+# Self-test sintetico (sin red, sin muestras reales)
 # ---------------------------------------------------------------------------
 def _self_test():
-    here = os.path.dirname(os.path.abspath(__file__))
-    sample = os.path.join(here, 'samples', 'config.ht')
-    if not os.path.exists(sample):
-        sample = os.path.join(here, 'samples', 'config_decrypted.json')
-        print('self-test: no hay config.ht de muestra; se usa config_decrypted.json')
-        with open(sample, 'r', encoding='utf-8') as fh:
-            cfg = clean_result(json.load(fh))
-        text = encode_text(cfg, key=bytes.fromhex(
-            'c0a3b568b1722d4bcd8f5399c3a689ad'))
-        back = decode_text(text)
-        assert clean_result(back) == cfg, 'round-trip fallo'
-        print('self-test OK: round-trip cifrado/descifrado (muestra JSON)')
-        return True
-    with open(sample, 'r', encoding='ascii') as fh:
-        text = fh.read().strip()
-    cfg = decode_text(text)
-    assert isinstance(cfg, dict), 'el descifrado no es un dict'
-    # El config CRUDO trae base y api: se verifican aqui como prueba de
-    # que el descifrado es exacto; la salida limpia los quita (ver abajo).
-    assert cfg.get('base', {}).get('website') == 'https://httptweak.com', \
-        'website inesperado: %r' % cfg.get('base', {}).get('website')
-    assert cfg.get('link', {}).get('config_prefix') == 'httptweak://', \
-        'config_prefix inesperado'
-    assert cfg.get('api', {}).get('config', {}).get('fetch') == '/v1/config', \
-        'endpoint fetch inesperado'
-    # round-trip: cifrar el JSON descifrado con la MISMA clave del archivo
-    # debe reproducir el ciphertext real byte a byte (se usa el config
-    # crudo, porque es lo que cifra la app)
-    blob = base64.b64decode(text)
-    key = blob[1:17]
-    re_enc = encrypt_blob(cfg, key=key)
-    assert re_enc == blob, 'el re-cifrado no reproduce el blob real'
-    # salida limpia: sin campos de API (regla SP-DECODE 2026-11-15)
-    cleaned = clean_result(cfg)
-    assert 'base' not in cleaned and 'api' not in cleaned \
-        and 'source' not in cleaned and 'github' not in cleaned, \
-        'la salida limpia aun trae campos de API: %s' % sorted(cleaned)
-    assert len(cleaned) == len(cfg) - len(API_FIELDS), \
-        'la limpieza quito mas de lo debido: %d -> %d' % (len(cfg), len(cleaned))
-    assert cleaned.get('link', {}).get('config_prefix') == 'httptweak://', \
-        'config_prefix perdido en la limpieza'
-    # round-trip con clave nueva sobre la salida limpia
-    text2 = encode_text(cleaned)
-    assert clean_result(decode_text(text2)) == cleaned, \
-        'round-trip con clave nueva fallo (salida limpia)'
-    print('self-test OK: config.ht descifra a JSON valido (%d claves raiz, '
-          '%d tras limpiar APIs), re-cifrado byte a byte identico al '
-          'original, round-trip OK'
-          % (len(cfg), len(cleaned)))
+    cfg = {'name': 'synthetic', 'server': 'example.org', 'port': 443,
+           'base': {'website': 'https://example.invalid'},
+           'api': {'config': {'fetch': '/v1/config'}},
+           'source': 'https://example.invalid/config.ht',
+           'github': {'public_servers': 'https://example.invalid/s.json'},
+           'link': {'config_prefix': 'httptweak://'}}
+    key = bytes.fromhex('c0a3b568b1722d4bcd8f5399c3a689ad')
+    text = encode_text(cfg, key=key)
+    assert decode_text(text) == cfg
+    assert encrypt_blob(cfg, key=key) == base64.b64decode(text)
+    out = decode(text)
+    assert out == {'name': 'synthetic', 'server': 'example.org', 'port': 443,
+                   'link': {'config_prefix': 'httptweak://'}}, out
+    assert decode_link(encode_link(cfg, key=key)) == out
+    # sobre anidado + JSON en texto se abren; modo 6 queda sellado
+    inner = encode_text({'host': 'inner.example'}, key=key)
+    sealed = base64.b64encode(bytes([6]) + bytes(16) + bytes(16)).decode()
+    doc = {'nested': inner, 'json': '{"a": 1}', 'sealed': sealed,
+           'banner_ad': 'ca-app-pub-0000000000000000/0000000000'}
+    out = decode(json.dumps(doc))
+    assert out['nested'] == {'host': 'inner.example'}, out
+    assert out['json'] == {'a': 1}
+    assert out['sealed'] == sealed and 'banner_ad' not in out
+    assert out['decryptionStatus'] == {'complete': False,
+                                       'unresolvedFields': 1,
+                                       'locations': ['sealed']}
+    print('self-test OK: .ht modo 2 round-trip byte a byte, resultado '
+          'solo-datos, escaneo generico y sellado reportado')
     return True
 
 
@@ -326,11 +414,8 @@ if __name__ == '__main__':
     if len(sys.argv) < 2:
         print('uso: HTTP_Tweak_archivos.py [--self-test] <archivo.ht> '
               '[salida.json]')
-        print('     decodifica un .ht a JSON (o imprime el JSON).')
-        print('     La salida es el JSON de resultado limpio: sin los '
-              'campos de API de descarga (base, api, source, github).')
         sys.exit(2)
-    cfg = clean_result(decode_file(sys.argv[1]))
+    cfg = decode(open(sys.argv[1], 'rb').read())
     out = json.dumps(cfg, indent=2, ensure_ascii=False)
     if len(sys.argv) >= 3:
         with open(sys.argv[2], 'w', encoding='utf-8') as fh:

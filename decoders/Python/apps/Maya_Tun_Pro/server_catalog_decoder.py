@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Download MAYA TUN PRO 43.0's fixed catalog or open an offline copy."""
+"""Download MAYA TUN PRO 43.0's fixed catalog or open an offline copy.
+
+Standard library only. Live note (2026-12-18): the fixed endpoint
+answers HTTP 302 to a YouTube video for every User-Agent tried, so
+``--download`` fails honestly (redirects are refused, exactly like
+the broker) until the operator revives it. The bundled catalog
+(``res/raw/noobdev.js``, Version 1.0, 29 servers / 337 tweaks,
+2,179/2,179 fields, 0 sealed) and any downloaded/local copy open
+through ``run(data)`` / a file / ``--stdin``.
+"""
 from __future__ import annotations
 import argparse
 from pathlib import Path
@@ -8,6 +17,7 @@ from urllib.request import Request, HTTPRedirectHandler, build_opener
 if __package__:
     from .codec import CATALOG_URL, DecodeError, MAX_BYTES, decode_catalog, render
 else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from codec import CATALOG_URL, DecodeError, MAX_BYTES, decode_catalog, render
 
 
@@ -18,10 +28,7 @@ class _NoRedirect(HTTPRedirectHandler):
 
 def download() -> bytes:
     # Plain GET, like the app (no headers, no auth). The User-Agent
-    # 'MAYA TUN PRO' matches the broker entry (server-vpn-provider.mjs);
-    # live control fetches with a default urllib UA and with no headers
-    # at all returned byte-identical blobs, so the result does not
-    # depend on it.
+    # 'MAYA TUN PRO' matches the broker entry (server-vpn-provider.mjs).
     request = Request(CATALOG_URL, headers={'User-Agent': 'MAYA TUN PRO', 'Accept-Encoding': 'identity'})
     try:
         with build_opener(_NoRedirect()).open(request, timeout=25) as response:

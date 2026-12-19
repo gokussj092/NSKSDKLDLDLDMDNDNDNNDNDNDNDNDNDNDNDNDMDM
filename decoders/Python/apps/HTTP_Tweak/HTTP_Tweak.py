@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """HTTP Tweak — catalogo publico de servidores.
-SP-DECODE / com.wyrhub.tun 1.8.17 (versionCode 632), arm64-v8a.
+SP-DECODE / com.wyrhub.tun 1.8.24 (versionCode 652), arm64-v8a.
 
 Origen del catalogo (verificado en vivo 2026-11-14):
   Primario: el JSON publico que la propia app lee de su repo GitHub
@@ -19,7 +19,9 @@ No requiere API key, registro ni HWID para el catalogo PUBLICO.
 El resto de la API (/v1/config/*, /v1/device/*, /v1/auth/*) si requiere
 registro de dispositivo / API key de usuario; no se usa aqui.
 
-Servidores en vivo (2026-11-14, los 5 online):
+Servidores en vivo (reverificado 2026-12-18, build 652, los 5 online;
+public_servers.json 1233 B SHA-256 281cca6a..., public_tweaks.json {}
+3 B; GET 200 dos veces sin cuenta/HWID/Play Integrity):
   atl-global     Global   SSH              15%
   atl-global-cf  Global   SSH              20%
   vb-pl-1        Poland   V2Ray Shadowsocks 34%
@@ -36,8 +38,8 @@ import urllib.error
 import urllib.request
 
 APP_PACKAGE = 'com.wyrhub.tun'
-APP_VERSION = '1.8.17'
-APP_VERSION_CODE = 632
+APP_VERSION = '1.8.24'
+APP_VERSION_CODE = 652
 
 PUBLIC_SERVERS_URL = ('https://raw.githubusercontent.com/Wyr-Hub/HTTPTweak/'
                       'refs/heads/main/public_servers.json')
@@ -89,33 +91,73 @@ def fetch_public_servers_page(url=PUBLIC_SERVERS_PAGE):
     return text.strip()
 
 
+def _archivos():
+    import importlib.util
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        'HTTP_Tweak_archivos.py')
+    spec = importlib.util.spec_from_file_location('HTTP_Tweak_archivos', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def decode_catalog(raw):
+    """Cuerpo de una fuente (servers o tweaks) -> documento solo-datos
+    con escaneo generico recursivo; sellados en decryptionStatus.
+    El catalogo publico es JSON en claro: nada que descifrar hoy
+    (37 campos hoja en servers, tweaks {}), 0 sellados."""
+    if isinstance(raw, (bytes, bytearray)):
+        text = bytes(raw).decode('utf-8-sig')
+    else:
+        text = str(raw)
+    doc = json.loads(text)
+    if not isinstance(doc, (dict, list)):
+        raise ValueError('catalogo HTTP Tweak no es un documento JSON')
+    scanned, stats = _archivos().scan_fields(doc)
+    if stats['sealed'] and isinstance(scanned, dict):
+        scanned = dict(scanned)
+        scanned['decryptionStatus'] = {
+            'complete': False, 'unresolvedFields': len(stats['sealed']),
+            'locations': stats['sealed']}
+    return scanned
+
+
+decode = decode_catalog
+
+
 def catalog(url=PUBLIC_SERVERS_URL):
-    doc = fetch_public_servers(url)
-    servers = []
-    for s in doc.get('servers', []):
-        servers.append({
-            'id': s.get('id'),
-            'country': s.get('country'),
-            'name': s.get('name'),
-            'tunnel_type': s.get('tunnel_type'),
-            'status': s.get('status'),
-            'load_percent': s.get('load_percent'),
-            'tier': s.get('tier', ''),
-            'tags': s.get('tags', []),
-        })
-    return {
-        'app': 'HTTP Tweak',
-        'package': APP_PACKAGE,
-        'version': APP_VERSION,
-        'version_code': APP_VERSION_CODE,
-        'tunnel_types': doc.get('tunnel_types', {}),
-        'servers': servers,
-        'servers_online': sum(1 for s in servers if s['status'] == 'online'),
-        'servers_total': len(servers),
-    }
+    doc = decode_catalog(json.dumps(fetch_public_servers(url)))
+    servers = doc.get('servers', [])
+    out = dict(doc)
+    out['app'] = 'HTTP Tweak'
+    out['package'] = APP_PACKAGE
+    out['version'] = APP_VERSION
+    out['version_code'] = APP_VERSION_CODE
+    out['servers_online'] = sum(1 for s in servers
+                                 if isinstance(s, dict)
+                                 and s.get('status') == 'online')
+    out['servers_total'] = len(servers)
+    return out
 
 
 def _self_test():
+    doc = {'tunnel_types': {'ssh': {'name': 'SSH'}},
+           'servers': [{'id': 'synthetic-1', 'country': 'Test',
+                        'name': 'Synthetic', 'tunnel_type': 'ssh',
+                        'status': 'online', 'load_percent': 1,
+                        'tier': '', 'tags': [], 'extra_kept': True}],
+           'banner_ad': 'ca-app-pub-0000000000000000/0000000000'}
+    out = decode_catalog(json.dumps(doc))
+    assert out['servers'][0]['extra_kept'] is True
+    assert 'banner_ad' not in out and 'decryptionStatus' not in out
+    assert decode_catalog(b'{}') == {}
+    print('self-test OK: catalogo sintetico solo-datos, campos '
+          'preservados, tweaks vacio OK')
+    return True
+
+
+def _live_test():
     print('self-test: catalogo en vivo desde %s' % PUBLIC_SERVERS_URL)
     cat = catalog()
     assert cat['servers_total'] >= 1, 'sin servidores'
@@ -149,10 +191,14 @@ def main(argv=None):
     ap.add_argument('--tweaks', action='store_true',
                     help='incluir tambien public_tweaks.json')
     ap.add_argument('--self-test', action='store_true',
+                    help='verificacion sintetica offline y salir')
+    ap.add_argument('--live-test', action='store_true',
                     help='verificar el catalogo en vivo y salir')
     args = ap.parse_args(argv)
     if args.self_test:
         return 0 if _self_test() else 1
+    if args.live_test:
+        return 0 if _live_test() else 1
     cat = catalog(args.url)
     if args.tweaks:
         cat['public_tweaks'] = fetch_public_tweaks()

@@ -1,0 +1,47 @@
+{
+ "catalog": {
+  "entrypoint": "Asly_Tunnel_VPN.py",
+  "liveFieldEnvelopes": 692,
+  "liveFieldsOpen": 692,
+  "liveFieldsSealed": 0,
+  "liveNetworks": 559,
+  "liveServers": 17,
+  "liveSslNetworks": 0,
+  "liveVerified": true,
+  "liveVersion": "3.14",
+  "method": "GET strongteam.co/api/asly/aslyv1.txt (CU, User-Agent 'Asly Tunnel VPN', sin auth/integridad). Base64(salt16||nonce12||AES-256-GCM(key,nonce,AAD=salt)), key=Argon2id(pw27,salt,t=3,m=8192KiB,p=1,32B); asset configfile.json y campos internos pw25. Escaneo generico recursivo sin whitelist: 692/692 abiertos, 0 sellados; asset 1.01 (1/540) 10/10.",
+  "notes": "App NUEVA: sin tarjeta/supplied/icono/decoder ni ruta .asly en CAT 147 (82ed393e, 188/334/112/124). Sin Play Integrity en el codigo y el servidor responde 200 completo sin cabeceras: no es solo-local, Pedro no tiene que enviar el catalogo por el canal. PairIP de licencia presente.",
+  "status": "connected_live_verified",
+  "url": "https://strongteam.co/api/asly/aslyv1.txt",
+  "validatedOn": "2026-12-18"
+ },
+ "dependencies": [
+  "Python >=3.10; standard library only (argon2-cffi optional fast path)"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "Asly_Tunnel_VPN.py",
+ "files": {
+  "entrypoint": "Asly_Tunnel_VPN_archivos.py",
+  "extensions": [
+   "asly"
+  ],
+  "method": ".asly = Libv2ray.encrypt(Gson(NetworkList)) (NetworkAdapter, application/x-asly, intent-filter .*\\.asly): mismo sobre Argon2id/AES-256-GCM con pw27; campos internos pw25, escaneo generico.",
+  "notes": "VERIFIED_SYNTHETIC: round-trip con el metodo real del build 126. Falta muestra .asly real exportada.",
+  "realFileSampleVerified": false,
+  "supported": true
+ },
+ "icon": {
+  "file": "asly-tunnel-vpn.png",
+  "sha256": "d04b74661027012a3d1db0620560af43a60c4c3617768a8f854316ae92f0d928",
+  "source": "res/mipmap-xxxhdpi-v4/ic_launcher.webp 192x192 convertido a PNG"
+ },
+ "id": "asly-tunnel-vpn",
+ "name": "Asly Tunnel VPN",
+ "package": "org.aslytunnelvpn.xyz",
+ "realSampleVerified": false,
+ "textPrefixes": [],
+ "textPrefixesNote": "Sin esquema de texto propio: solo v2rayng:// generico (UrlSchemeActivity). Sin ruta cloud que conectar: Firebase solo mensajeria; solo GET de catalogo y archivo .asly.",
+ "versionCode": 126,
+ "versionName": "v1.0.8.9"
+}
