@@ -926,6 +926,9 @@ dependencies {
         implementation("com.unity3d.ads-mediation:unityads-adapter:5.16.0")
         implementation("com.google.android.ump:user-messaging-platform:3.2.0")
         implementation("com.google.android.gms:play-services-ads:24.5.0")
+        // play-services-ads ships the empty listenablefuture variant;
+        // WorkManager needs the real ListenableFuture class.
+        implementation("com.google.guava:listenablefuture:1.0")
     }
     if(nativeOffline) {
         // Standalone APK: no Firebase, Play update, Room, WorkManager or Cloud SDK.
