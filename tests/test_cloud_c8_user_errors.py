@@ -96,6 +96,12 @@ class CloudUserErrorsContracts(unittest.TestCase):
             # (ads monetization); matches the Play Console declaration.
             "com.google.android.gms.permission.AD_ID",
         })
+        # The Cloud build replaces src/main with src/cloud manifest, so
+        # AD_ID must be explicit there too or Play warns it is missing
+        # and zeroes the advertising ID on Android 13+.
+        cloud_manifest=ET.parse(ROOT/"android/app/src/cloud/AndroidManifest.xml").getroot()
+        cloud_declared={item.attrib.get(android_name) for item in cloud_manifest.findall("uses-permission")}
+        self.assertIn("com.google.android.gms.permission.AD_ID",cloud_declared)
 
     def test_server_vpn_handoff_has_no_client_decoder_work(self):
         guide=(ROOT/"docs/cloud/SERVER_VPN_NEXT_CHAT_GUIDE.md").read_text("utf-8")

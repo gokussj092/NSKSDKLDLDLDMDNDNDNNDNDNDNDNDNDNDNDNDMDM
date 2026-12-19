@@ -51,7 +51,10 @@ class AndroidPlayCompatibility(unittest.TestCase):
         self.assertIn('enableEdgeToEdge(', gradle)
         self.assertIn('SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)', gradle)
         self.assertIn('window.decorView.systemUiVisibility=0', gradle)
-        self.assertIn('Modifier.fillMaxSize().background(Background).safeDrawingPadding()', app)
+        # System bars/cutout only, never IME: safeDrawingPadding() includes the
+        # keyboard inset and pushed banner+bottom tabs above the keyboard.
+        self.assertIn('Modifier.fillMaxSize().background(Background).statusBarsPadding().navigationBarsPadding().displayCutoutPadding()', app)
+        self.assertNotIn('.safeDrawingPadding()', app)
         self.assertNotIn('name="android:statusBarColor"', styles)
         self.assertNotIn('name="android:navigationBarColor"', styles)
 
