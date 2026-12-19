@@ -125,6 +125,7 @@ _C8_FILE_ENGINES = {
     # C8 family overrides (2026-11-14 integration): the verified app-specific
     # decoder takes priority; the frozen C0 family engine stays as fallback.
     "osp": ("decoders/Python/apps/OSP_Tunnel/OSP_Tunnel_archivos.py", "OSP Tunnel 3.7"),
+    "bshield": ("decoders/Python/apps/BShieldNet/file_decoder.py", "B SHIELD NET 2.9"),
     "hsome": ("decoders/Python/apps/Handsome_Fast/Handsome_Fast_archivos.py", "Handsome Fast 2.2"),
     "v2box": ("decoders/Python/apps/V2Box/V2Box_archivos.py", "V2Box 6.2.3"),
     "ar": ("decoders/Python/apps/AR_PRO_VPN/AR_PRO_VPN_archivos.py", "AR PRO VPN 1.0"),
@@ -436,7 +437,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn", "mtv2ray", "mtv2raypro", "tsm"})
+_C8_GENERIC_FALLBACK = frozenset({"bshield", "osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn", "mtv2ray", "mtv2raypro", "tsm"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:
@@ -988,6 +989,9 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # AboWaged .awg: sealed profile fields are reported in
         # decryptionStatus; never present them as a complete decode.
         awg_unresolved = suffix == "awg" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        # OSP Tunnel .osp: same honest-partial reporting (generic
+        # recursive scan, sealed fields stay encoded).
+        osp_unresolved = suffix == "osp" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
         result = {
             "apiVersion": "v1",
             "status": "success",
@@ -1001,8 +1005,8 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             # Keep output including trailing newline; no truncation or masking.
             "rawText": raw_text,
             "structuredJson": structured,
-            "isPartial": hc_unresolved or awg_unresolved,
-            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved else []),
+            "isPartial": hc_unresolved or awg_unresolved or osp_unresolved,
+            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved or osp_unresolved else []),
         }
         if compatible_export is not None:
             from exports.job import prepare
@@ -1075,7 +1079,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus") and
+        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro") and
             isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
             provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
             and structured.get("complete") is False)

@@ -115,3 +115,29 @@ PNG original exacto `res/i/cb.png`: **512×512, 25374 bytes**, SHA256
 `6a2ecaacc5fdf2a20f23cf31a58838854d7573dfb58c738274e150c31978e1e6`.
 No redibujado, conversión ni redimensionado. Ver `TESTING.md`, `manifest.json`
 y `docs/cloud/VIP_SNIPHER_90NET_HANDOFF_2026_10_31.md` para recuperación.
+
+## Revalidación 2026-12-18 (repetición build 29)
+
+APKS `VIP_SNIPHER_PRO_2.9_18_471k.apks` (SHA-256 `4e322b9c…db2af`):
+paquete `dev.renz.soft.vipsnipherpro`, **2.9 / versionCode 29**, el mismo
+build ya integrado (tarjeta `vip-snipher-pro`, `.vipsnipherpro` y
+`vipsnipherpro://` históricos RENZ). No es la familia `civ.snipher.*`
+(SNY/Aura son StrongTeam, otro método). Asset `res/aa/d.js` e icono
+`res/i/cb.png` byte-idénticos a los integrados.
+
+Cambio: escaneo genérico recursivo en `codec.py` — todo candidato
+Base64 del documento se prueba contra los tres modos (modo conocido
+primero), nada se quita y un candidato sellado queda textual con
+`decryptionStatus` (parcial honesto, mapeado a `isPartial` en el
+worker). Asset: Version **3.0.22, 14 servidores / 280 redes,
+1750/1750 campos abiertos, 0 sellados** (modo0 1300, modo1 422,
+modo2 28), salida idéntica a la del lector anterior.
+
+Vivo: sonda anónima 2026-12-18 al updater autenticado = **HTTP 404**
+(esperado sin autorización). El vivo autenticado **no se reverificó**
+en esta ronda porque el secreto de operador
+`SPDECODE_VIP_SNIPHER_AUTHORIZATION` no está en esta VM; la última
+prueba autenticada sigue siendo 2026-11-01 (8.0.61, 47/273).
+Archivo/texto: sintéticos verificados con el catálogo incluido;
+**falta muestra real exportada** `.vipsnipherpro`. Sin nube que
+conectar. Conteos sin cambio: 184 apps / 329 formatos / 108 supplied.

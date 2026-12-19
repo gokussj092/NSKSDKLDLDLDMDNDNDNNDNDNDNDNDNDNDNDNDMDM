@@ -1,18 +1,21 @@
-#!/usr/bin/env python3
 """B SHIELD NET 2.9 `.bshield` files and `bshieldnet://` / `bshield://` links.
 
 Explicit dispatch to the existing shared RENZ profile ``bshield``
-via ``bshieldnet.py`` in this same directory (no new profile, no
-new key material: the profile already lives in
-``decoders/Python/renz.py``). The canonical routes already serve
-these formats -- the frozen C0 file engine
-(``docs/cloud/C0_FORMAT_MATRIX.csv``: ``bshield`` ->
-``decoders/Python/renz.py``) and the generic RENZ text handler in
-``cloud/workers/python/text_bridge.py`` (``HANDLERS`` includes
-``decoders.Python.renz``) -- so this module is the app's explicit
-file/text entry point for tests and for the documented route, not a
-second decoder. It never invents a value: a payload that does not
-open with the ``bshield`` profile is rejected.
+via ``codec.decode_profile`` in this same directory (no new
+profile, no new key material: the profile already lives in
+``decoders/Python/renz.py``). Revalidated 2026-12-18 against the
+received Play APKS 2.9/code 29 (repetition of the integrated
+build; intent-filter ``file`` ``.*\\.bshield`` + ``content`` in
+``BSHIELDNETMain``, no scheme intent-filter). Inner fields open
+with the generic recursive scan (modes 0/1/2 by envelope shape,
+strict padding/UTF-8 validation); a sealed field stays encoded
+and is reported in ``decryptionStatus`` inside the config. This
+module is wired as the C8 override for ``.bshield`` and the
+explicit text dispatch for both schemes, with the frozen C0
+RENZ route kept as file fallback. It never invents a value: a
+payload that does not open with the ``bshield`` profile is
+rejected. No real ``.bshield`` export or real link has been
+supplied yet (VERIFIED_SYNTHETIC).
 """
 from pathlib import Path
 import argparse

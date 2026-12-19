@@ -47,6 +47,20 @@ the RENZ family shape (servers / networks / payload / SNI); because no
 real exported .tcx exists yet, the exact field names of a real profile
 are NOT asserted here — the decrypted JSON is shown verbatim.
 
+Revalidated 2026-12-18 against the received Play APKS (same
+1.0.15 / versionCode 115 build, arm64 split, same signing seed;
+.tcx intent-filter still in the manifest, no tcxtunnelplus://
+intent-filter): repeat of the integrated build, catalog still
+HTTP 404, no real sample yet.
+
+The decrypted profile then goes through the same generic recursive
+field scan as the catalog (TCx_Tunnel.decode_fields): every mode-0
+envelope string anywhere in the profile opens, plain lookalikes are
+never mangled, download-API / ad-ID keys are dropped (data-only
+result) and a field that does not open stays encoded and is reported
+in decryptionStatus (dict profiles; list profiles keep their shape
+and stats are available via decode_fields).
+
 No real .tcx sample exists yet (pending: a real file exported by the
 app, or a real tcxtunnelplus:// link).  The synthetic sample in
 ``sample.tcx`` was produced with the encrypt pipeline that the native
@@ -67,7 +81,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from TCx_Tunnel import (AES_IV, AES_KEY, XXTEA_DELTA, _SBOX, _aes_key_expand,
                         _b64_clean, _gf_mul, _prepare_xxtea_key,
-                        _xxtea_decrypt, _aes128_cbc_decrypt, decode as _catalog_decode)
+                        _xxtea_decrypt, _aes128_cbc_decrypt,
+                        decode as _catalog_decode, decode_fields)
 
 SCHEME = "tcxtunnelplus://"
 _M32 = 0xFFFFFFFF
@@ -159,7 +174,7 @@ def xxtea_encrypt(data, key16=AES_KEY):
 
 def encrypt_profile(profile_json):
     """profile_json (bytes/str/dict) -> 'tcxtunnelplus://<b64>' text."""
-    if isinstance(profile_json, dict):
+    if isinstance(profile_json, (dict, list)):
         raw = json.dumps(profile_json, ensure_ascii=False).encode("utf-8")
     elif isinstance(profile_json, str):
         raw = profile_json.encode("utf-8")
@@ -189,16 +204,32 @@ def decrypt_body(b64_text):
 
 
 def decrypt_text(text):
-    """Decrypt a 'tcxtunnelplus://...' text (or a bare cipher) -> JSON."""
+    """Decrypt a 'tcxtunnelplus://...' text (or a bare cipher) -> JSON
+    profile with every inner mode-0 field opened (generic scan)."""
     if isinstance(text, bytes):
         text = text.decode("utf-8", "ignore")
     text = text.strip()
     if text.startswith(SCHEME):
-        text = text[len(SCHEME):]
+        text = text[len(SCHEME):].strip()
     if text.startswith("{") or text.startswith("["):
         # Already-decrypted JSON (e.g. a plain profile).
-        return json.loads(text)
-    return decrypt_body(text)
+        profile = json.loads(text)
+    else:
+        profile = decrypt_body(text)
+    profile, stats = decode_fields(profile)
+    if stats["failed"] and isinstance(profile, dict):
+        profile["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["failed"],
+            "locations": stats["failed_fields"],
+        }
+    return profile
+
+
+def decode(data):
+    """Bridge entrypoint: .tcx file bytes / tcxtunnelplus:// text /
+    bare custom_payload.json cipher -> decrypted profile JSON."""
+    return decrypt_text(data)
 
 
 def decrypt_file(path):
@@ -251,7 +282,18 @@ def _self_test():
     array_raw = json.dumps([_SELFTEST_PROFILE], ensure_ascii=False).encode("utf-8")
     array_b64 = base64.b64encode(xxtea_encrypt(aes128_cbc_encrypt(array_raw))).decode()
     assert decrypt_body(array_b64) == [_SELFTEST_PROFILE]
-    print("self-test OK: .tcx round-trip + tcxtunnelplus:// + custom_payload.json form")
+    # 4) Generic scan: an inner mode-0 field inside the profile opens,
+    #    plain lookalikes stay untouched, download keys are dropped.
+    inner = encrypt_profile("payload-claro")[len(SCHEME):]
+    nested = dict(_SELFTEST_PROFILE, Payload=inner, SlowDNSKey="a" * 64,
+                  DefUpdateURL="https://example.invalid/update")
+    opened = decrypt_text(encrypt_profile(nested))
+    assert opened["Payload"] == "payload-claro", opened
+    assert opened["SlowDNSKey"] == "a" * 64, opened
+    assert "DefUpdateURL" not in opened, opened
+    assert "decryptionStatus" not in opened, opened
+    print("self-test OK: .tcx round-trip + tcxtunnelplus:// + "
+          "custom_payload.json form + generic inner-field scan")
     return True
 
 

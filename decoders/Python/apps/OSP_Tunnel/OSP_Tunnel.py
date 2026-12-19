@@ -12,11 +12,21 @@ App:        xyz.osptunnel.org 3.7 (build 37), familia RENZ / 7NET
 Catalogo:   GET https://raw.githubusercontent.com/MAKE-MONEY-MILLION-DOLLAR-PER-DAY/7net-Team/refs/heads/main/7net%2BAll_Team.js
             (Volley StringRequest, sin cabeceras ni auth; la app lo
             pide con el UA Dalvik de Android).
-            Respuesta: una sola linea Base64 (774.144 caracteres el
-            2026-11-14). Version del catalogo: 40.71.
-            81 servidores, 621 redes (networks), usuario/clave
-            ksksksk / kslsllsm. Sin distincion gratis/premium en los
-            datos (no hay campo IsPremium ni Category).
+            Respuesta: una sola linea Base64. Revalidado en vivo el
+            2026-12-18 con la peticion original (GET, UA Dalvik):
+            200 dos veces, 749.464 B, SHA-256 d01f2691...e6aed,
+            Version 41.51, 74 servidores, 615 redes (networks),
+            escaneo generico recursivo 4.704/4.704 campos abiertos,
+            0 sellados. Sin distincion gratis/premium en los datos
+            (no hay campo IsPremium ni Category) y sin claves de
+            API/descarga en el documento: el JSON de resultado es
+            solo datos, nada se quita.
+            Repeticion: el APKS recibido el 2026-12-18
+            (OSP_TUNNEL_3.7_15_jmxm.apks) es el mismo paquete
+            xyz.osptunnel.org 3.7 / versionCode 37 ya integrado;
+            seed/salt/IV en libovpn3.so arm64 en los mismos
+            offsets (0x27eb08 / 0x27eae8 / 0x27eb28). No repetir
+            hasta una build realmente mas nueva.
 
 Esquema (libovpn3.so, RenzUtils.decrypt, 3 modos; constantes .rodata):
   seed (32 B) = deb72221be4652c347f930e85adc29970ccd499cf42e361b3d6b14918912bf3b
@@ -65,6 +75,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import struct
 import sys
 import urllib.request
@@ -684,68 +695,170 @@ def decode_envelope(body_text):
     return json.loads(plain.decode("utf-8"))
 
 
-def _looks_encrypted(value):
-    """True si el string parece un cifrado Base64 de longitud valida
-    para los modos 0/1/2."""
-    if not isinstance(value, str) or value == "":
+_B64_RE = re.compile(r"[A-Za-z0-9+/]+={0,2}\Z")
+_HEX64_RE = re.compile(r"[0-9a-fA-F]{64}\Z")
+
+
+def _is_envelope(value):
+    """True si el string tiene la forma exacta de un sobre RENZ.
+
+    Formas reales (verificadas en el catalogo vivo 41.51: 4.704
+    campos, ninguno fuera de estas formas): Base64 estricto cuyo
+    crudo mide >= 16 B y multiplo de 16 (modo 0: bloque AES; modo
+    1: bloque Threefish de 32, tambien multiplo de 16) o multiplo
+    de 16 mas 4 con >= 36 B (modo 2: IV 16 + CT multiplo de 16 +
+    palabra de longitud XXTEA 4). Parecidos planos quedan fuera:
+    "true", "8080", "ovpn", UUID con guiones y la clave hex de 64
+    caracteres (PubKey SlowDNS ya descifrada) no son sobres.
+    """
+    if not isinstance(value, str) or len(value) < 24 or len(value) % 4:
+        return False
+    if _HEX64_RE.match(value) or not _B64_RE.match(value):
         return False
     try:
         raw = base64.b64decode(value, validate=True)
     except Exception:
         return False
-    return len(raw) >= 16 and len(raw) % 16 == 0
+    if len(raw) >= 16 and len(raw) % 16 == 0:
+        return True
+    return len(raw) >= 36 and len(raw) % 16 == 4
 
 
-# Campos que usan un modo distinto del 0 (verificado en el catalogo
-# vivo 2026-11-14: 4.794 campos, 0 sin descifrar con este mapeo).
-_MODE1_FIELDS = {"ServerIPHost", "SNIHost", "Payload",
-                 "CustomV2RAYConfig", "PATH", "V2RayHost"}
-_MODE2_FIELDS = {"Username", "Password"}
+def _open_field(value):
+    """Abre un sobre probando los modos que su forma permite.
 
-
-def _decode_field(name, value):
-    """Descifra un campo segun su nombre; si el modo mapeado no abre,
-    prueba los otros dos. Devuelve None solo si parece cifrado y
-    ningun modo lo abre (no se inventa nada)."""
-    if name in _MODE1_FIELDS:
-        order = (decrypt_mode1, decrypt_mode0, decrypt_mode2)
-    elif name in _MODE2_FIELDS:
-        order = (decrypt_mode2, decrypt_mode0, decrypt_mode1)
+    Devuelve el texto claro o None si ningun modo abre (sellado).
+    El orden sigue la forma: crudo % 16 == 4 solo puede ser modo
+    2; multiplo de 32 prueba modo 1 antes que modo 0; el resto,
+    modo 0 antes que modo 1. Un claro solo se acepta si es UTF-8
+    imprimible (con \n\r\t), como en el mapeo por nombre anterior.
+    """
+    raw_len = len(base64.b64decode(value, validate=True))
+    if raw_len % 16 == 4:
+        order = (decrypt_mode2,)
+    elif raw_len % 32 == 0:
+        order = (decrypt_mode1, decrypt_mode0)
     else:
-        order = (decrypt_mode0, decrypt_mode1, decrypt_mode2)
+        order = (decrypt_mode0, decrypt_mode1)
     for fn in order:
         try:
-            r = fn(value)
+            plain = fn(value)
         except Exception:
-            r = None
-        if r is not None:
-            try:
-                s = r.decode("utf-8")
-            except UnicodeDecodeError:
-                continue
-            if all(c in "\n\r\t" or ord(c) >= 32 for c in s):
-                return s
-    return None if _looks_encrypted(value) else value
+            plain = None
+        if not plain:
+            continue
+        try:
+            text = plain.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        if all(c in "\n\r\t" or ord(c) >= 32 for c in text):
+            return text
+    return None
+
+
+def decode_fields(doc, strict=False):
+    """Escaneo generico recursivo de campos con conteos.
+
+    Abre todo string con forma de sobre en cualquier nivel del
+    documento (sin whitelist de nombres: un campo futuro tambien
+    se abre), conserva todas las claves y valores, y un campo
+    sellado queda codificado tal cual y se reporta por ubicacion
+    en las stats (nunca se sustituye por None ni se inventa).
+    Un string descifrado que a su vez es JSON objeto/arreglo se
+    escanea por dentro y solo se re-serializa si algo abrio.
+    Devuelve (documento, stats) con conteos/ubicaciones, sin
+    valores. El documento de entrada no se muta.
+    """
+    stats = {"locations": 0, "unique": 0, "decoded": 0, "failed": 0,
+             "failed_fields": []}
+    cache = {}
+
+    def open_cached(value):
+        if value not in cache:
+            cache[value] = _open_field(value)
+            stats["unique"] += 1
+        return cache[value]
+
+    def walk(node, where, envelope=True):
+        if isinstance(node, dict):
+            return {name: walk(value, "%s.%s" % (where, name) if where
+                               else str(name))
+                    for name, value in node.items()}
+        if isinstance(node, list):
+            return [walk(value, "%s[%d]" % (where, index))
+                    for index, value in enumerate(node)]
+        if isinstance(node, str) and node:
+            if envelope and _is_envelope(node):
+                stats["locations"] += 1
+                opened = open_cached(node)
+                if opened is None:
+                    stats["failed"] += 1
+                    stats["failed_fields"].append(where)
+                    return node
+                stats["decoded"] += 1
+                return walk(opened, where, envelope=False)
+            stripped = node.strip()
+            if stripped[:1] in ("{", "["):
+                try:
+                    inner = json.loads(stripped)
+                except ValueError:
+                    inner = None
+                if isinstance(inner, (dict, list)):
+                    before = stats["decoded"]
+                    scanned = walk(inner, where)
+                    if stats["decoded"] > before:
+                        return json.dumps(scanned, ensure_ascii=False)
+            return node
+        return node
+
+    result = walk(doc, "")
+    if strict and stats["failed"]:
+        raise ValueError("campos internos sin abrir: "
+                         + ", ".join(stats["failed_fields"][:10]))
+    return result, stats
 
 
 def decode_value(value, field_name=None):
-    """Descifra un campo (o un dict/lista recursivamente) del catalogo.
-    El texto en claro se devuelve tal cual; un cifrado que no abre
-    se devuelve como None (no se inventa nada)."""
-    if isinstance(value, dict):
-        return {k: decode_value(v, k) for k, v in value.items()}
-    if isinstance(value, list):
-        return [decode_value(v, field_name) for v in value]
-    if not isinstance(value, str) or value == "":
-        return value
-    return _decode_field(field_name or "", value)
+    """Compatibilidad: descifra un valor o documento recursivamente.
+
+    El texto en claro se devuelve tal cual y un sobre sellado
+    queda codificado (antes devolvia None y se perdia el campo);
+    para conteos y ubicaciones de sellados usar decode_fields.
+    """
+    if isinstance(value, (dict, list)):
+        return decode_fields(value)[0]
+    if isinstance(value, str) and _is_envelope(value):
+        opened = _open_field(value)
+        return opened if opened is not None else value
+    return value
 
 
 def decode(body_text):
-    """Cuerpo crudo del catalogo -> dict legible (servidores y redes
-    con todos los campos descifrados)."""
-    envelope = decode_envelope(body_text)
-    return decode_value(envelope)
+    """Cuerpo crudo del catalogo -> dict legible solo-datos.
+
+    Abre el sobre exterior (modo 0) y todos los campos internos
+    con el escaneo generico; si algo queda sellado se reporta en
+    decryptionStatus (parcial honesto), sin quitar ningun campo.
+    Acepta tambien el documento ya en JSON claro (se escanea
+    igual). El catalogo no trae claves de API/descarga que
+    retirar: Version/Servers/Networks/Username/Password/Notes
+    son todos datos.
+    """
+    if isinstance(body_text, bytes):
+        body_text = body_text.decode("utf-8", "ignore")
+    text = body_text.strip()
+    if text.startswith("{"):
+        envelope = json.loads(text)
+    else:
+        envelope = decode_envelope(text)
+    result, stats = decode_fields(envelope)
+    if stats["failed"]:
+        result["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["failed"],
+            "locations": stats["failed_fields"],
+        }
+    return result
 
 
 def run(url=CATALOG_URL):
@@ -763,7 +876,8 @@ def run(url=CATALOG_URL):
     print("  Redes con SNIHost:", sum(1 for n in networks if n.get("SNIHost")))
     print("  Servidores V2Ray:", sum(1 for s in servers if s.get("V2Ray")))
     print("  Servidores SlowDNS:", sum(1 for s in servers if s.get("SlowDNS")))
-    print("  Usuario/clave:", data.get("Username"), "/", data.get("Password"))
+    status = data.get("decryptionStatus")
+    print("  Sellados:", status["unresolvedFields"] if status else 0)
     for s in servers[:3]:
         print("  -", s.get("Name"), "|", s.get("ServerIPHost"),
               "|", s.get("Subname"))
@@ -849,6 +963,31 @@ def self_test():
     check("modo 1 borde 0x00 (Payload red 352)",
           decrypt_mode1("sJFPJ0Q2o7Jd06tC3a4bZT+M50j7OSWNaMr5eDdJMdlPhDoLJlRGF+DVyn4BluAmL4pbLj9jcZ2dGfd3PhNYnpcil9OVV2OnMH5ZyUefsWBW6eX0ObQS8NaQQYx9vU/hDSZnuA7M3rglvAWGFVaVck6ZKefgXbXcT16CahH15Po=")
           == b"PUT http://www.mectel.com.mm HTTP/1.0[crlf]Host: http://www.mectel.com.mm[crlf]Connection: keep-alive[crlf][crlf]")
+    # Escaneo generico: campo futuro, anidado, sellado y parecidos
+    sealed = base64.b64encode(bytes(range(48))).decode("ascii")
+    doc = {"Version": "41.51",
+           "Servers": [{"Name": encrypt_mode0("VIP 01".encode()),
+                        "FutureField": encrypt_mode1(b"future.example"),
+                        "PubKey": "a" * 64, "UUID": "x" * 8 + "-" + "y" * 27,
+                        "Port": "8080", "Obfs": "ovpn", "Flag": "true"}],
+           "Networks": [{"Payload": sealed,
+                         "Nested": {"Deep": [encrypt_mode2(b"deep-user")]}}]}
+    out, stats = decode_fields(doc)
+    check("generico campo futuro", out["Servers"][0]["FutureField"] == "future.example")
+    check("generico anidado modo 2",
+          out["Networks"][0]["Nested"]["Deep"][0] == "deep-user")
+    check("sellado queda codificado y reportado",
+          out["Networks"][0]["Payload"] == sealed
+          and stats["failed"] == 1
+          and stats["failed_fields"] == ["Networks[0].Payload"])
+    check("parecidos planos intactos",
+          out["Servers"][0]["PubKey"] == "a" * 64
+          and out["Servers"][0]["Port"] == "8080"
+          and stats["locations"] == 4 and stats["decoded"] == 3)
+    check("decode() catalogo sintetico",
+          decode(encrypt_mode0(json.dumps(
+              {"Version": "41.51", "Servers": [], "Networks": []}
+          ).encode()))["Version"] == "41.51")
     print("SELF-TEST:", "TODO OK" if ok else "HAY FALLOS")
     return ok
 
@@ -880,7 +1019,13 @@ def main(argv):
         with open(args.raw_out, "w", encoding="utf-8") as f:
             json.dump(envelope, f, indent=1, ensure_ascii=False)
         print("Sobre descifrado guardado en", args.raw_out)
-    data = decode_value(envelope)
+    data, stats = decode_fields(envelope)
+    if stats["failed"]:
+        data["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["failed"],
+            "locations": stats["failed_fields"],
+        }
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1, ensure_ascii=False)
@@ -888,7 +1033,8 @@ def main(argv):
     print("Version:", data.get("Version"))
     print("Servidores:", len(data.get("Servers", [])))
     print("Redes:", len(data.get("Networks", [])))
-    print("Usuario/clave:", data.get("Username"), "/", data.get("Password"))
+    print("Campos:", "%d/%d abiertos, %d sellados"
+          % (stats["decoded"], stats["locations"], stats["failed"]))
     return 0
 
 

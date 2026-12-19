@@ -155,5 +155,44 @@
     "mirrorLatestVersionCode": 29,
     "googlePlaySource": "https://play.google.com/store/apps/details?id=dev.renz.soft.vipsnipherpro",
     "mirrorSource": "https://apkpure.net/vip-snipher-pro-tunneling/dev.renz.soft.vipsnipherpro/versions"
+  },
+  "revalidation20261218": {
+    "checkedOn": "2026-12-18",
+    "verdict": "REPEAT of build 29 already integrated (card vip-snipher-pro, .vipsnipherpro, vipsnipherpro:// historical RENZ); no new card/supplied/format, counts unchanged 184 apps/329 formats/108 supplied on CAT 144 cdc34918",
+    "input": {
+      "filename": "VIP_SNIPHER_PRO_2.9_18_471k.apks",
+      "sha256": "4e322b9ca1712f7cf91a25bf194b943157f4fedbb33b241bdaee499250cdb2af",
+      "baseApkSha256": "83b48bff2d4e14875058a6679b53178e32f6fe78d03cb8412a000eb9075dcece",
+      "package": "dev.renz.soft.vipsnipherpro",
+      "versionName": "2.9",
+      "versionCode": 29
+    },
+    "embedded": {
+      "resource": "res/aa/d.js",
+      "sha256": "ef42646432cb20c3519c9dbee6a545a2a533ecb4a5616880ac9ad7230bcc99fb",
+      "identicalToIntegrated": true,
+      "version": "3.0.22",
+      "servers": 14,
+      "networks": 280,
+      "fieldEnvelopes": 1750,
+      "fieldsDecoded": 1750,
+      "fieldsSealed": 0,
+      "mode0": 1300,
+      "mode1": 422,
+      "mode2": 28,
+      "genericRecursiveScan": true
+    },
+    "icon": {
+      "source": "base.apk:res/i/cb.png",
+      "sha256": "6a2ecaacc5fdf2a20f23cf31a58838854d7573dfb58c738274e150c31978e1e6",
+      "identicalToIntegrated": true
+    },
+    "routes": {
+      "file": ".vipsnipherpro historical RENZ route preserved; synthetic (bundled catalog as file) verified, real exported sample still pending",
+      "text": "vipsnipherpro:// historical RENZ route preserved; synthetic verified, no own scheme in build 29 DEX",
+      "cloud": "none to connect (no own deep-link scheme in manifest/DEX)",
+      "liveCatalog": "authenticated updater; anonymous probe 2026-12-18 HTTP 404 as expected, authenticated live NOT rechecked (operator secret SPDECODE_VIP_SNIPHER_AUTHORIZATION absent in this VM); last authenticated proof 2026-11-01 Version 8.0.61, 47/273, 1974 nonempty fields, 0 sealed"
+    },
+    "change": "codec.py generic recursive scan over every envelope candidate (all three modes, known-schema mode first), sealed candidates kept verbatim with decryptionStatus; engine maps decryptionStatus.complete=False to isPartial for vip-snipher-pro"
   }
 }

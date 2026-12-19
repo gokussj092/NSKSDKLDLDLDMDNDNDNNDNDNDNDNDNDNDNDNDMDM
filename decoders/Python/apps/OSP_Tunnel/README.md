@@ -1,10 +1,18 @@
 # OSP Tunnel — decodificador de catálogo para SP-DECODE
 
-App: **OSP Tunnel** (`xyz.osptunnel.org`) **3.7, build 37** — XAPK APKPure
-variante arm64-v8a (52.301.385 B; SHA-1 `806c739ab5da1e992d01e9ccd91429fe9e4c59dd`
-coincide con el File SHA1 publicado por APKPure para esta variante;
-el SHA-256 `bcec4d77…` de la página es de la variante armeabi-v7a).
-Versión de Google Play verificada el 2026-11-13 (actualizada 30 sep 2026).
+App: **OSP Tunnel** (`xyz.osptunnel.org`) **3.7, build 37**.
+Revalidación 2026-12-18: el APKS recibido
+(`OSP_TUNNEL_3.7_15_jmxm.apks`, 51.698.198 B, SHA-256
+`736a5432…e5663`; base.apk 27.506.544 B SHA-256 `4e11b9e0…2407`,
+split arm64 37.782.657 B SHA-256 `54bb6cd8…26c5b4`) es el **mismo
+build ya integrado** (manifest binario: paquete
+`xyz.osptunnel.org`, versionName 3.7, versionCode 37; el `_15` del
+nombre no es el versionCode). Repetición revalidada, no app nueva
+ni actualización; no repetir hasta una build realmente más nueva.
+Seed/salt/IV siguen en `libovpn3.so` arm64 en los mismos offsets
+(0x27eb08 / 0x27eae8 / 0x27eb28) y el icono del APK
+(`res/i/c_.png`, 512×512, SHA-256 `26404962…2275`) es byte-idéntico
+al integrado.
 
 Familia **RENZ / 7NET** (`renz.javacodez.vpn.*`, `libovpn3.so`).
 El repo SP-DECODE ya cubre la familia en `decoders/Python/renz.py`
@@ -18,20 +26,31 @@ GET https://raw.githubusercontent.com/MAKE-MONEY-MILLION-DOLLAR-PER-DAY/7net-Tea
 ```
 
 Petición de la app: Volley `StringRequest`, GET simple, sin cabeceras
-ni autenticación (UA Dalvik de Android). Respuesta: una sola línea
-Base64 (774.144 caracteres el 2026-11-14, SHA-256
-`40e5cdf9052e8d68b568168a95e1c7c1fde32c85e05e7d8077ee4270a6e48ef6`).
+ni autenticación (UA Dalvik de Android). Revalidado en vivo el
+2026-12-18 con esa petición original: **200 dos veces, 749.464 B,
+SHA-256 `d01f26911727d48ad509fb531b7d74a5780a80ce29ba90481b64b355d44e6aed`**
+(una sola línea Base64).
 
-- **Versión del catálogo: 40.71**
-- **81 servidores, 621 redes (networks)**
-- Redes con Payload: **485**; redes con SNIHost: **467**
+- **Versión del catálogo: 41.51**
+- **74 servidores, 615 redes (networks)**
+- Redes con Payload: **480**; redes con SNIHost: **461**
 - Servidores V2Ray: 26; servidores SlowDNS: 3; servidores con
-  CustomCert (config OpenVPN): 40
-- Usuario/clave del catálogo: `ksksksk` / `kslsllsm`
+  CustomCert (config OpenVPN): 34
 - **Sin distinción gratis/premium en los datos**: no hay campo
   `IsPremium` ni `Category` en servidores ni redes.
-- Campos descifrados: **4.794 / 4.794 (0 sin descifrar)**.
-  Notas: texto en árabe (alerta de Google Cloud Run "Always-on Mode").
+- Campos descifrados: **4.704 / 4.704 (1.640 únicos, 0 sellados)**
+  con escaneo genérico recursivo (`decode_fields`, sin whitelist:
+  todo string con forma de sobre RENZ en cualquier nivel; un
+  sellado quedaría codificado y reportado en `decryptionStatus`,
+  nunca sustituido por `None`). Parecidos planos excluidos con
+  evidencia del vivo: `PubKey` hex de 64 caracteres, UUID con
+  guiones y tokens cortos (`8080`, `ovpn`, `true`).
+- El documento no trae claves de API/descarga: el JSON de
+  resultado es solo datos (`Version`/`Servers`/`Networks`/
+  `Username`/`Password`/`Notes`), nada se quita.
+- **Nube**: no hay ruta cloud de configs que conectar;
+  `osptunnel://` es importación por pegado (sin intent-filter de
+  esquema en el manifest) y Firebase es solo mensajería.
 
 ## Esquema (libovpn3.so, `RenzUtils.decrypt`, 3 modos)
 
@@ -99,7 +118,9 @@ python3 OSP_Tunnel_archivos.py --self-test
 
 Solo stdlib (AES, XXTEA, Threefish-256, HKDF y PBKDF2 implementados
 en Python puro). `--self-test` verifica los cifrados con vectores
-reales del catálogo vivo 2026-11-14 (18 comprobaciones).
+reales del catálogo vivo 2026-11-14, el escaneo genérico (campo
+futuro/anidado, sellado reportado, parecidos planos) y el
+round-trip sintético `.osp`/`osptunnel://`/`osp://`.
 
 ## Pendiente
 

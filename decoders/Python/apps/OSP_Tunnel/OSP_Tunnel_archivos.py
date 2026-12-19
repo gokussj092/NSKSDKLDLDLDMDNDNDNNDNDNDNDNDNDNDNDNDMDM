@@ -17,7 +17,13 @@ Formatos propios de la app (xyz.osptunnel.org 3.7):
         extension ".osp" y protocolos "osp://"/"osptunnel://" -> "7net").
         El JSON puede traer isSetExpiry / Expiry / isPinEnabled /
         NetworkPinCode (config compartida), o ser un catalogo completo
-        (Version / Servers / Networks).
+        (Version / Servers / Networks). Los campos internos se abren
+        con el escaneo generico recursivo de OSP_Tunnel.decode_fields
+        (sin whitelist, nada se quita; un sellado queda codificado y
+        se reporta en decryptionStatus). Falta una muestra .osp real
+        exportada y un enlace osptunnel:// real: lo verificado es
+        sintetico (round-trip) contra el metodo del build 37
+        revalidado el 2026-12-18.
   osptunnel://<cifrado>  Enlace de texto: mismo formato que .osp, se
         puede pegar como texto o guardar en un archivo .txt. La app lo
         valida ("Error! format must start osptunnel://") y lee los
@@ -37,7 +43,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from OSP_Tunnel import (decrypt_mode0, decrypt_mode1, decrypt_mode2,
-                        encrypt_mode0, decode_value)
+                        encrypt_mode0, decode_fields)
 
 PREFIXES = ("osptunnel://", "osp://")
 
@@ -59,7 +65,9 @@ def _decrypt_payload(payload):
 
 def decode_text(text):
     """Descifra el contenido de un .osp / enlace osptunnel://.
-    Devuelve el dict JSON con los campos ya descifrados."""
+    Devuelve el dict JSON solo-datos con los campos ya descifrados;
+    un campo sellado queda codificado y se reporta en
+    decryptionStatus (parcial honesto, nada se quita)."""
     text = text.strip()
     if not text:
         raise ValueError("archivo vacio")
@@ -71,9 +79,16 @@ def decode_text(text):
     # JSON en claro (exportacion de la app)
     if text.startswith("{"):
         data = json.loads(text)
-        return decode_value(data)
-    data = _decrypt_payload(text)
-    return decode_value(data)
+    else:
+        data = _decrypt_payload(text)
+    result, stats = decode_fields(data)
+    if stats["failed"]:
+        result["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["failed"],
+            "locations": stats["failed_fields"],
+        }
+    return result
 
 
 def decode_file(path):
@@ -133,6 +148,19 @@ def self_test():
           == "dyyl4x18ayspo.cloudfront.net"
           and decode_text(encode_osp(sample2))["Servers"][0]["Username"]
           == "ksksksk")
+    # campo futuro + sellado reportado, nada se quita
+    import base64 as _b64
+    sealed = _b64.b64encode(bytes(range(48))).decode("ascii")
+    sample3 = {"Servers": [{"FutureField": encrypt_mode1(b"future.example"),
+                            "Payload": sealed, "PubKey": "a" * 64}]}
+    out3 = decode_text(encode_osp(sample3))
+    check("generico + sellado en .osp",
+          out3["Servers"][0]["FutureField"] == "future.example"
+          and out3["Servers"][0]["Payload"] == sealed
+          and out3["Servers"][0]["PubKey"] == "a" * 64
+          and out3["decryptionStatus"]["unresolvedFields"] == 1
+          and out3["decryptionStatus"]["locations"]
+          == ["Servers[0].Payload"])
     print("SELF-TEST:", "TODO OK" if ok else "HAY FALLOS")
     return ok
 

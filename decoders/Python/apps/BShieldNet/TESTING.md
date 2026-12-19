@@ -1,63 +1,42 @@
-# B SHIELD NET — pruebas
-
-## Python
+# B SHIELD NET 2.9 — pruebas
 
 ```bash
-cd <repo>
-<venv>/bin/python -m pytest tests/test_bshieldnet.py -v
-<venv>/bin/python -m pytest tests/test_bshieldnet_file_text.py -v   # (si existe, entregable)
-```
-
-`tests/test_bshieldnet.py` construye fixtures sintéticos con el
-generador inverso de `bshieldnet.py` (`encrypt_profile`, verificado
-byte-idéntico contra el blob vivo) y comprueba:
-
-1. `codec.decode_catalog` + `render` devuelven el documento
-   descifrado esperado (Version 7.34, 1 servidor, 1 network).
-2. `decode_provider_catalog('bshield-net', raw)` por el worker
-   aislado entrega el mismo documento (`isPartial:false`).
-3. El CLI `server_catalog_decoder.py --stdin` fuera del repo
-   entrega el mismo documento.
-4. El fixture dorado comprometido
-   (`tests/golden/bshieldnet_catalog_vectors.json`, valores
-   sintéticos) abre por `catalog.run` al documento esperado.
-5. El resultado NO contiene la URL de descarga del catálogo ni
-   rutas de scripts (`raw.githubusercontent.com/snapb`,
-   `decoders/Python/`, `"script":`, `source_script`).
-6. Round-trip de archivo `.bshield` y de enlaces `bshieldnet://`
-   / `bshield://` por `file_decoder` y por las rutas canónicas
-   (`decode_file('bshield', …)` del motor y
-   `text_bridge.dispatch`); truncado, basura, esquema
-   equivocado y perfil equivocado se rechazan.
-7. Rechazo de entrada vacía, HTML, catálogo truncado, `Servers`
-   / `Networks` ausentes o vacíos, JSON duplicado y perfil
-   `7net` (mismo sobre, otra clave).
-
-El self-test del entregable (`bshieldnet.py --self-test`,
-round-trip 8/8) sigue pasando sin cambios. Regresión existente:
-las suites RENZ vecinas (`tests/test_renz_family.py`,
-`tests/test_netfluxvpn.py`, `tests/test_gcpvpn.py`) no se tocan.
-
-## Node
-
-```bash
+python -m unittest tests.test_bshieldnet -v
+python decoders/Python/apps/BShieldNet/bshieldnet.py --self-test
 cd cloud/web && npm test -- tests/bshieldnet-remote.test.mjs
 ```
 
-`tests/bshieldnet-remote.test.mjs` (modelo
-`netfluxvpn-remote.test.mjs`, fixture sintética en
-`tests/golden/bshieldnet_catalog_vectors.json`): descarga mock con
-DNS validado y TLS en la ruta exacta de GitHub raw, rechazo de
-redirecciones y de DNS privado, gateway autenticado hacia el
-worker, y rechazo de resultados de worker incompletos (sin
-`Servers`, sin `Networks`, `kind` distinto, otro proveedor,
-`isPartial:true`). La versión del catálogo público es **99**
-(pendiente del bump del coordinador 98 → 99).
+`tests/test_bshieldnet.py` construye fixtures sintéticos con el
+generador inverso de `bshieldnet.py` (`encrypt_profile` /
+`encrypt_text`, verificado byte-idéntico contra el blob vivo) y
+encryptores sintéticos de modo 1 (Threefish tweak `(i, i*64)`) y
+modo 2 (PBKDF2 + AES-256) en el propio test. Valores ficticios
+(`test.invalid`); ningún byte del catálogo vivo ni credencial real
+va en Git.
 
-## Pendiente (no cubierto aquí)
+Cobertura:
 
-- Un `.bshield` real exportado por la app para cerrar archivos
-  como `VERIFIED_REAL` (hoy `VERIFIED_SYNTHETIC`).
-- Un enlace `bshieldnet://` (o `bshield://`) real para cerrar
-  textos como `VERIFIED_REAL` (hoy `VERIFIED_SYNTHETIC`).
-- Prueba en VPS tras el despliegue autorizado (`update all`).
+1. Catálogo sintético por codec, CLI stdin y worker aislado
+   (`decode_provider_catalog('bshield-net', ...)`), vector dorado
+   `tests/golden/bshieldnet_catalog_vectors.json`.
+2. Escaneo genérico: campo futuro modo 0, modo 1, modo 2, campo
+   sellado reportado en `decryptionStatus` por ubicación, y
+   parecidos planos (hex-64, puerto, UUID, vacío) intactos.
+3. Regresión modo 1: cifrado AES que termina en `0x00` abre igual
+   (el pase laxo compartido lo dejaba sellado; caso vivo
+   `Networks[601].Payload`).
+4. Round-trip `.bshield` y enlaces `bshieldnet://` / `bshield://`
+   por `file_decoder`, ruta canónica C0 y `text_bridge.dispatch`;
+   rechazo de truncado, basura, HTML y perfil ajeno.
+5. Manifest/registros revalidados: paquete/código, vivo 7.34
+   90/792, formatos 329, supplied 108 sin `bshield-net`.
+6. Resultado sin API de descarga, rutas de script ni `privateKey`.
+
+Evidencia viva 2026-12-18 (no almacenada): GET 200 dos veces,
+911.896 B, SHA-256 `17975a39…`, Version 7.34, 90/792,
+4.891/4.891 campos abiertos (2.037 únicos), 0 sellados.
+
+Pendiente:
+
+- Un `.bshield` real exportado por la app.
+- Un enlace `bshieldnet://` (o `bshield://`) real.

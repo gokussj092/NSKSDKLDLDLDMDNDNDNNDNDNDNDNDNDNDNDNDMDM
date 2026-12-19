@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "package_name": "xyz.osptunnel.org",
+  "version_code": 37,
+  "app_name": "OSP Tunnel",
+  "version_name": "3.7",
+  "status": "REVALIDATED_LIVE_COMPLETE",
+  "previous": {
+    "version_code": 37,
+    "version_name": "3.7",
+    "note": "same build as already integrated; repetition, revalidation only"
+  },
+  "inputs": [
+    {
+      "path": "OSP_TUNNEL_3.7_15_jmxm.apks",
+      "sha256": "736a543257a5e7e4d8161e4605521555955729701b42388336f36e0ddb4e5663"
+    },
+    {
+      "path": "base.apk",
+      "sha256": "4e11b9e01a51fc8cb365f43378fb55c00f71c5701354610375a001a520402407"
+    },
+    {
+      "path": "split_config.arm64_v8a.apk",
+      "sha256": "54bb6cd8017d63e1d408fe1f0bf36ccc90d72911b73ef9e29bcc07ebdd26c5b4"
+    }
+  ],
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "VERIFIED_LIVE",
+      "version": "41.51",
+      "servers": 74,
+      "networks": 615,
+      "fields_open": 4704,
+      "fields_total": 4704,
+      "unique_fields": 1640,
+      "sealed_fields": 0,
+      "default_enabled": true
+    },
+    {
+      "kind": "files",
+      "extensions": [
+        "osp"
+      ],
+      "real_sample_verified": false
+    },
+    {
+      "kind": "text",
+      "prefixes": [
+        "osptunnel://",
+        "osp://"
+      ],
+      "real_sample_verified": false
+    },
+    {
+      "kind": "cloud",
+      "status": "NO_ROUTE_TO_CONNECT",
+      "note": "paste-import text only, no intent-filter; Firebase messaging only"
+    }
+  ],
+  "limitations": [
+    "Real exported .osp sample and real osptunnel:// link still pending (synthetic round-trip only).",
+    "No HMAC observed; VPN connection authentication not researched in this revalidation."
+  ]
+}

@@ -104,3 +104,15 @@ No se ejecutó el JNI completo. Padding/JSON no sustituyen una MAC.
 
 APK, SO, catálogos reales y credenciales no se publican en Git. IDs de los
 originales duraderos y reproducción en el handoff.
+
+## Revalidación 2026-12-18
+
+- Asset incluido `res/aa/d.js` (SHA-256 `ef426464…99fb`, idéntico al
+  integrado): 3.0.22, 14/280, escaneo genérico 1750/1750 campos,
+  0 sellados, salida byte-equivalente en contenido al lector previo.
+- Vectores dorados: los campos desconocidos (`UnknownCipher`,
+  `unknown.cipher`) ahora abren con el escaneo genérico; un campo
+  conocido sellado produce `decryptionStatus` parcial en vez de
+  rechazar el documento.
+- Sonda anónima al updater: HTTP 404 (esperado). Vivo autenticado no
+  reverificado sin el secreto de operador en esta VM.

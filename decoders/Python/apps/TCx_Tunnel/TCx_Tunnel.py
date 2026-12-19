@@ -5,7 +5,8 @@ for SP-DECODE.
 
 Catalog
 -------
-URL (DEAD — verified 2026-11-14)::
+URL (DEAD — verified 2026-11-14, re-verified 2026-12-18: HTTP 404,
+14 bytes, twice, plain GET like the app)::
     https://raw.githubusercontent.com/maunadonis/aug16/refs/heads/main/aug16
 
 The app fetches it with a plain Volley GET (no custom headers, no body;
@@ -17,7 +18,15 @@ the version is compared with the current catalog; if newer it is saved
 into a ZIP file named ``classes5.dex`` in filesDir with the entry
 ``a.rlb`` (the raw encrypted catalog body) and the app restarts.
 
-As of 2026-11-14 the catalog is DEAD: the raw URL answers HTTP 404
+Revalidated 2026-12-18 against the received Play APKS
+(TCx_Tunnel_Plus_1.0.15_19_dr3r.apks, base + arm64/es/xhdpi splits):
+same package org.tcx.tunnel.plus, versionName 1.0.15, versionCode 115
+(the _19 in the file name is not the versionCode), same signing
+certificate / seed, .tcx intent-filter and classes5.dex/a.rlb +
+custom_payload strings still present, no bundled catalog asset.
+It is a REPEAT of the integrated build, not an update.
+
+As of 2026-11-14 (and still on 2026-12-18) the catalog is DEAD: the raw URL answers HTTP 404
 ("404: Not Found", 14 bytes) and the GitHub API confirms that the repo
 ``maunadonis/aug16`` and the user ``maunadonis`` both return 404
 (account/repo deleted or renamed).  There is NO bundled catalog asset
@@ -60,6 +69,15 @@ Cloud: there is no share-by-code / device registration / account in
 this app.  The only "cloud" is the public GitHub-hosted catalog above
 (now dead).  The app is free with ads; no login.
 
+Result JSON is data only: download-API / ad-unit ID keys are dropped
+(owner rule); every other key is preserved.  Field decryption is a
+generic recursive scan over every string in the document (no field
+whitelist): a Base64-shaped value only counts as open when the XXTEA
+length word, the AES padding and strict printable UTF-8 all validate,
+so plain lookalikes (hex-64 keys, UUIDs, words, URLs) are never
+mangled or reported sealed.  A Base64-shaped value that does not open
+is left encoded and reported in decryptionStatus (partial honest).
+
 Pure Python standard library only.
 """
 
@@ -67,6 +85,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import struct
 import sys
 import urllib.request
@@ -183,9 +202,10 @@ def _aes_decrypt_block(rk, block):
 
 
 def _aes128_cbc_decrypt(data, key=AES_KEY, iv=AES_IV):
-    """AES-128-CBC decrypt with PKCS#7 unpadding. Returns b"" on bad input."""
+    """AES-128-CBC decrypt with PKCS#7 unpadding. Returns None on bad
+    input (an empty plaintext is b"", never confused with failure)."""
     if not data or len(data) % 16 != 0:
-        return b""
+        return None
     rk = _aes_key_expand(key)
     out = bytearray()
     prev = iv
@@ -195,10 +215,10 @@ def _aes128_cbc_decrypt(data, key=AES_KEY, iv=AES_IV):
         out.extend(bytes(a ^ b for a, b in zip(dec, prev)))
         prev = block
     if not out:
-        return b""
+        return None
     pad = out[-1]
     if pad < 1 or pad > 16 or out[-pad:] != bytes([pad]) * pad:
-        return b""
+        return None
     return bytes(out[:-pad])
 
 
@@ -250,6 +270,18 @@ def _xxtea_decrypt(data, key16=AES_KEY):
 
 # ------------------------------------------------------- field / catalog
 
+# Download APIs / ad IDs: never in the result JSON (owner rule).
+_DROP_KEYS = ("DefUpdateURL", "updater", "cardLink", "Banner_ID",
+              "AppOpenAd", "Interstitial_ID", "RewardAd_ID",
+              "RewardInter_ID")
+
+_B64_RE = re.compile(r"[A-Za-z0-9+/]+={0,2}\Z")
+_HEX_RE = re.compile(r"[0-9a-fA-F]+\Z")
+_UUID_RE = re.compile(
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\Z")
+
+
 def _b64_clean(text):
     if isinstance(text, bytes):
         text = text.decode("utf-8", "ignore")
@@ -258,49 +290,114 @@ def _b64_clean(text):
     return text
 
 
+def _is_envelope_shape(value):
+    """True if a string has the shape of a mode-0 field envelope:
+    standard Base64, at least one AES block + XXTEA length word
+    (20 raw bytes -> 28 Base64 chars).  Plain hex / UUID lookalikes
+    are data, never envelopes."""
+    if not isinstance(value, str) or len(value) < 28 or len(value) % 4:
+        return False
+    if not _B64_RE.match(value) or _HEX_RE.match(value) \
+            or _UUID_RE.match(value):
+        return False
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except Exception:
+        return False
+    return len(raw) >= 20 and len(raw) % 4 == 0
+
+
+def _open_field(value):
+    """Open one mode-0 field envelope -> plaintext str, or None.
+    Strict: XXTEA length word, AES block multiple + PKCS#7 padding
+    and printable UTF-8 must all validate."""
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except Exception:
+        return None
+    xxtea_plain, _ = _xxtea_decrypt(raw)
+    if not xxtea_plain or len(xxtea_plain) % 16:
+        return None
+    plain = _aes128_cbc_decrypt(xxtea_plain)
+    if plain is None:
+        return None
+    try:
+        text = plain.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    if any(ord(ch) < 0x20 and ch not in "\t\n\r" for ch in text):
+        return None
+    return text
+
+
 def decrypt_field(value):
     """Decrypt one Base64 string field of the catalog (XXTEA then AES).
     Returns the plaintext string, or the original value if it is not an
     encrypted field."""
-    if not value or not isinstance(value, str):
+    if not _is_envelope_shape(value):
         return value
-    try:
-        raw = base64.b64decode(_b64_clean(value), validate=False)
-    except Exception:
-        return value
-    if len(raw) < 4:
-        return value
-    xxtea_plain, _ = _xxtea_decrypt(raw)
-    if not xxtea_plain:
-        return value
-    plain = _aes128_cbc_decrypt(xxtea_plain)
-    if not plain:
-        return value
-    return plain.decode("utf-8", "replace")
+    opened = _open_field(value)
+    return value if opened is None else opened
 
 
-def _decrypt_server(server):
-    out = {}
-    for key, val in server.items():
-        out[key] = decrypt_field(val) if isinstance(val, str) else val
-    return out
+def decode_fields(doc, workers=None, strict=False):
+    """Generic recursive field scan: open every mode-0 envelope string
+    anywhere in doc (dicts/lists/strings, no whitelist), drop only
+    download-API / ad-ID keys, preserve everything else.  A decrypted
+    string that is itself a JSON object/array string is scanned inside
+    and re-serialized only if something inside opened, preserving its
+    string type.  Returns (document, stats) with counts/locations
+    only, never credential values.  `workers`/`strict` are accepted
+    for bridge compatibility; the scan is pure Python with a unique
+    value cache."""
+    stats = {"locations": 0, "unique": 0, "decoded": 0, "failed": 0,
+             "failed_fields": []}
+    cache = {}
 
+    def open_cached(value):
+        if value not in cache:
+            cache[value] = _open_field(value)
+            stats["unique"] += 1
+        return cache[value]
 
-def _decrypt_network(network):
-    out = {}
-    for key, val in network.items():
-        if key == "V2Ray" and isinstance(val, dict):
-            out[key] = {k: (decrypt_field(v) if isinstance(v, str) else v)
-                        for k, v in val.items()}
-        else:
-            out[key] = decrypt_field(val) if isinstance(val, str) else val
-    return out
+    def walk(node, where):
+        if isinstance(node, dict):
+            return {name: walk(value, "%s.%s" % (where, name) if where else name)
+                    for name, value in node.items()
+                    if name not in _DROP_KEYS}
+        if isinstance(node, list):
+            return [walk(value, "%s[%d]" % (where, index))
+                    for index, value in enumerate(node)]
+        if isinstance(node, str) and _is_envelope_shape(node):
+            stats["locations"] += 1
+            opened = open_cached(node)
+            if opened is None:
+                stats["failed"] += 1
+                stats["failed_fields"].append(where)
+                return node
+            stats["decoded"] += 1
+            stripped = opened.strip()
+            if stripped[:1] in ("{", "["):
+                try:
+                    inner = json.loads(stripped)
+                except Exception:
+                    return opened
+                before = stats["decoded"]
+                inner = walk(inner, where)
+                if stats["decoded"] > before:
+                    return json.dumps(inner, ensure_ascii=False)
+            return opened
+        return node
+
+    return walk(doc, ""), stats
 
 
 def decode(data):
     """Decode a raw catalog body (Base64 text/bytes) into a dict with all
-    string fields decrypted.  Also accepts an already-decrypted catalog
-    JSON. Raises ValueError on undecryptable input."""
+    string fields decrypted (generic recursive scan, data-only result,
+    sealed fields reported in decryptionStatus).  Also accepts an
+    already-decrypted catalog JSON. Raises ValueError on undecryptable
+    input."""
     if isinstance(data, bytes):
         text = data.decode("utf-8", "ignore")
     else:
@@ -324,12 +421,13 @@ def decode(data):
             catalog = json.loads(plain.decode("utf-8"))
         except Exception as exc:
             raise ValueError("decrypted body is not JSON: %s" % exc)
-    catalog["Servers"] = [_decrypt_server(s) for s in catalog.get("Servers", [])]
-    catalog["Networks"] = [_decrypt_network(n) for n in catalog.get("Networks", [])]
-    catalog["SSLNetworks"] = [_decrypt_network(n)
-                              for n in catalog.get("SSLNetworks", [])]
-    catalog["Username"] = decrypt_field(catalog.get("Username", ""))
-    catalog["Password"] = decrypt_field(catalog.get("Password", ""))
+    catalog, stats = decode_fields(catalog)
+    if stats["failed"]:
+        catalog["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["failed"],
+            "locations": stats["failed_fields"],
+        }
     return catalog
 
 

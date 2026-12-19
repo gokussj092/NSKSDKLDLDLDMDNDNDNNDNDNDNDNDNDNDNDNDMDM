@@ -1,13 +1,24 @@
 {
     "catalog": {
         "entrypoint": "OSP_Tunnel.py",
-        "method": "GET",
-        "networks": 621,
-        "payloads": 485,
-        "servers": 81,
+        "liveNetworks": 615,
+        "liveServers": 74,
+        "liveStatus": "verified_live",
+        "liveVerified": true,
+        "liveVersion": "41.51",
+        "method": "GET fixed URL, User-Agent Dalvik Android 14; Base64 -> AES-128-CBC (key SHA-256(seed)[:16], fixed IV) -> XXTEA (delta 0x85A92C1F) -> byte-2 -> JSON; inner fields generic recursive scan over the three RenzUtils modes (0 AES/XXTEA, 1 Threefish-256 tweak (n,0)+AES HKDF, 2 XXTEA+AES-256 PBKDF2), sealed reported in decryptionStatus",
+        "networks": 615,
+        "notes": "Same build 3.7/code 37 as already integrated, revalidated 2026-12-18 from the received APKS (xyz.osptunnel.org; seed/salt/IV in libovpn3.so arm64 at 0x27eb08/0x27eae8/0x27eb28, unchanged). Live Version 41.51, 74 Servers, 615 Networks, generic recursive scan 4704/4704 field envelopes open (1640 unique), 0 sealed; result JSON data only (catalog carries no download/API keys, nothing dropped). Plain lookalikes excluded: hex-64 PubKey, UUID, short tokens. No cloud config route to connect (osptunnel:// is paste-import text, no intent-filter; Firebase is messaging only).",
+        "payloads": 480,
+        "servers": 74,
+        "status": "VERIFIED_LIVE",
         "url": "https://raw.githubusercontent.com/MAKE-MONEY-MILLION-DOLLAR-PER-DAY/7net-Team/refs/heads/main/7net%2BAll_Team.js",
-        "version": "40.71"
+        "validatedOn": "2026-12-18",
+        "version": "41.51"
     },
+    "dependencies": [
+        "Python >=3.10; standard library only (pure-Python AES/XXTEA/Threefish-256/HKDF/PBKDF2 included in the scripts)"
+    ],
     "deployment": "pending",
     "engine": "python",
     "entrypoint": "OSP_Tunnel.py",
@@ -15,10 +26,20 @@
         "osp"
     ],
     "fileDecoder": "OSP_Tunnel_archivos.py",
+    "files": {
+        "entrypoint": "OSP_Tunnel_archivos.py",
+        "extensions": [
+            "osp"
+        ],
+        "method": "text: osptunnel://<mode-0 cipher> (alias osp://), bare cipher, or plain JSON; inner fields generic recursive scan, sealed in decryptionStatus",
+        "notes": "Synthetic round-trip verified against build 37 method (revalidated 2026-12-18). No real exported .osp file or real osptunnel:// link yet.",
+        "realFileSampleVerified": false,
+        "supported": true
+    },
     "id": "osp-tunnel",
     "name": "OSP Tunnel",
     "package": "xyz.osptunnel.org",
-    "realSampleVerified": true,
+    "realSampleVerified": false,
     "textPrefixes": [
         "osptunnel://",
         "osp://"

@@ -1,0 +1,111 @@
+{
+ "schema_version": "1.0",
+ "package_name": "org.tcx.tunnel.plus",
+ "app_name": "TCx Tunnel Plus",
+ "version_name": "1.0.15",
+ "version_code": 115,
+ "observed_at": "2026-12-18",
+ "source_category": "APKS recibido (Play, base + arm64/es/xhdpi splits)",
+ "authorization_note": "Muestra suministrada por el propietario para integracion SP-DECODE; sin APK ni perfiles reales en este expediente.",
+ "status": "PARTIAL",
+ "targets": [
+  {
+   "id": "catalog",
+   "kind": "catalog",
+   "status": "FAILED",
+   "detail": "HTTP 404 (14 B) dos veces + CLI exit 2 el 2026-12-18; repo GitHub eliminado. Sin vivo que reportar."
+  },
+  {
+   "id": "files",
+   "kind": "files",
+   "status": "VERIFIED_SYNTHETIC",
+   "detail": ".tcx round-trip sintetico + campos internos genericos; falta muestra real exportada."
+  },
+  {
+   "id": "text",
+   "kind": "text",
+   "status": "VERIFIED_SYNTHETIC",
+   "detail": "tcxtunnelplus:// pegado en app, sin intent-filter; falta enlace real."
+  },
+  {
+   "id": "export",
+   "kind": "export",
+   "status": "NOT_APPLICABLE",
+   "detail": "Sin share por clave ni nube en el APK."
+  }
+ ],
+ "inputs": [
+  {
+   "name": "TCx_Tunnel_Plus_1.0.15_19_dr3r.apks",
+   "type": "apks",
+   "bytes": 49487528,
+   "sha256": "7526b0ec3cbebc5cd04297b84cc7355900b7e4dc99c3007c0b0471fd72532120"
+  },
+  {
+   "name": "base.apk",
+   "type": "apk",
+   "bytes": 31140493,
+   "sha256": "c126d40eba506df034e443facb22d1c3aa01d7367af7a3241951f3ef3a5df68e"
+  },
+  {
+   "name": "split_config.arm64_v8a.apk",
+   "type": "apk",
+   "bytes": 32531511,
+   "sha256": "fa7abb481f05a5d636a33f11479666d41d05ff7c5001ddd964f7e5aca72a80db"
+  }
+ ],
+ "tooling": [
+  {
+   "name": "Python",
+   "version": "3.12 (system)",
+   "purpose": "stdlib only; manifest binario, strings dex, certificado, decoder"
+  }
+ ],
+ "dependencies": {
+  "lockfile": "dependencies.lock.json",
+  "inventory": "DEPENDENCIES.md"
+ },
+ "code_paths": {
+  "catalog_decoder": "decoders/Python/apps/TCx_Tunnel/TCx_Tunnel.py",
+  "file_decoder": "decoders/Python/apps/TCx_Tunnel/TCx_Tunnel_archivos.py"
+ },
+ "evidence_refs": [
+  "RESULTS.md",
+  "tests/test_tcx_tunnel_plus.py",
+  "expediente padre ../ (2026-11-14/15, Unicorn nativo)"
+ ],
+ "limitations": [
+  "Catalogo muerto 404; sin .tcx/enlace real; semilla ligada a la firma original."
+ ],
+ "network_requirements": [
+  "GET plano al catalogo historico: 404. Sin red util hoy."
+ ],
+ "manual_steps": [
+  "Exportar un .tcx real o copiar un tcxtunnelplus:// real y pasarlo al decoder."
+ ],
+ "unresolved_questions": [
+  "¿Republicara el desarrollador el catalogo?"
+ ],
+ "connection_authentication": {
+  "catalog_file_integrity": {
+   "status": "NOT_OBSERVED",
+   "detail": "Sin HMAC observado en esta revalidacion (ver expediente padre)."
+  },
+  "catalog_download_auth": {
+   "status": "NOT_OBSERVED",
+   "detail": "Sin HMAC observado en esta revalidacion (ver expediente padre)."
+  },
+  "crypto_derivation": {
+   "status": "NOT_OBSERVED",
+   "detail": "Sin HMAC observado en esta revalidacion (ver expediente padre)."
+  },
+  "vpn_transport": {
+   "status": "NOT_OBSERVED",
+   "detail": "Sin HMAC observado en esta revalidacion (ver expediente padre)."
+  },
+  "connection_auth": {
+   "status": "NOT_OBSERVED",
+   "detail": "Sin HMAC observado en esta revalidacion (ver expediente padre)."
+  }
+ }
+}

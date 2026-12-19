@@ -7,20 +7,27 @@ RENZ ``bshield`` YA esta registrado en ``decoders/Python/renz.py``:
 ``bshield://`` en ``RENZ_TEXT_PROTOCOLS``. Este script despacha a esa
 ruta sin duplicar ninguna constante de claves.
 
-Metodo (perfil ``bshield``, verificado en vivo 2026-11-24):
-  sobre exterior: Base64 -> AES-128-CBC (clave = SHA-256(KEY_SEED)[:16],
-  IV fijo, PKCS7) -> XXTEA custom (delta 0x7A56D3E1, 6 + 52/n rondas)
-  -> restar 2 a cada byte -> JSON;
-  pase interior recursivo (``renz_recursive_decrypt_main``): cada campo
-  de texto del JSON se prueba con los descifradores RENZ tipo 0/1/2/3
-  (HKDF/PBKDF2 + Threefish/AES/XXTEA); los campos que no abren con
-  ningun modo quedan como estan, nunca inventados.
+Metodo (perfil ``bshield``, verificado en vivo 2026-11-24 y
+revalidado 2026-12-18 con el APKS de Play 2.9/code 29 recibido,
+repeticion del build integrado: seed/IV/salt en libovpn3.so arm64
+0x27f4a8/0x27f4c8/0x27f488, sin rotacion):
+  sobre exterior (modo 0): Base64 -> AES-128-CBC (clave =
+  SHA-256(KEY_SEED)[:16], IV fijo, PKCS7) -> XXTEA custom
+  (delta 0x7A56D3E1, 6 + 52/n rondas) -> restar 2 a cada byte -> JSON;
+  campos internos con escaneo generico recursivo de ``codec.py``
+  (sin whitelist de nombres): modo 0, modo 1 (Threefish-256 tweak
+  (i, i*64) + AES-128 HKDF) y modo 2 (XXTEA + AES-256 PBKDF2),
+  elegidos por la forma del sobre y validados con padding PKCS7,
+  longitud XXTEA y UTF-8 imprimible estricto. Los parecidos planos
+  (hex-64, UUID, puertos) quedan intactos; un campo sellado queda
+  codificado y se reporta en ``decryptionStatus``, nunca inventado.
 
 Catalogo vivo: GET plano (sin auth, sin body, sin headers especiales) a
   https://raw.githubusercontent.com/snapb/B-SHIELD-NET-2026/refs/heads/main/b_shield_net_2026
-  Respuesta: una sola linea Base64 (911.897 bytes el 2026-11-24 22:35 UTC).
-  Descifrada en el primer intento con el perfil ``bshield``:
-  Version 7.34, 90 servidores, 792 networks (payloads).
+  Respuesta: una sola linea Base64 (911.896 bytes sin el salto final;
+  blob byte-identico el 2026-11-24 y el 2026-12-18, dos descargas).
+  Version 7.34, 90 servidores, 792 networks, 4.891/4.891 campos
+  internos abiertos con el escaneo generico, 0 sellados.
 
   El catalogo COMPLETO lleva credenciales de servidor (usuario,
   contrasena, host, UUID V2Ray, certificados). Como el precedente de
@@ -80,6 +87,12 @@ else:  # pragma: no cover - renz.py ausente
 
 import renz as shared  # noqa: E402
 
+try:  # repo layout: decoders.Python.apps.BShieldNet.bshieldnet
+    from . import codec as _codec
+except ImportError:  # script layout: codec.py junto a bshieldnet.py
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import codec as _codec  # noqa: E402
+
 MAX_BYTES = 2 * 1024 * 1024  # mismo limite que renz.MAX_INPUT_BYTES
 PROFILE = "bshield"  # perfil RENZ verificado para B SHIELD NET 2.9
 APPLICATION = "RENZ / BSHIELD"
@@ -97,11 +110,16 @@ class DecodeError(ValueError):
 
 
 def _decode_payload(payload: str):
-    """Descifra un payload Base64 con el perfil bshield (ruta RENZ)."""
-    config = shared._decode_config(payload.strip(), PROFILE)
-    if config is None:
-        raise DecodeError("Perfil B SHIELD NET invalido.")
-    return config
+    """Descifra un payload Base64 con el perfil bshield.
+
+    Sobre exterior modo 0 + escaneo generico recursivo de campos
+    internos (``codec.decode_profile``), con sellados reportados
+    en ``decryptionStatus``.
+    """
+    try:
+        return _codec.decode_profile(payload.strip())
+    except _codec.DecodeError:
+        raise DecodeError("Perfil B SHIELD NET invalido.") from None
 
 
 def decode_file_bytes(data: bytes) -> dict:
@@ -112,10 +130,14 @@ def decode_file_bytes(data: bytes) -> dict:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         raise DecodeError("Perfil B SHIELD NET invalido (no es texto UTF-8).") from None
-    doc = shared.decode_file(data, EXTENSION)
-    if doc is None:
-        raise DecodeError("Perfil B SHIELD NET invalido.")
-    return json.loads(doc)
+    raw = text.strip()
+    if "://" in raw:
+        prefix, _, payload = raw.partition("://")
+        if prefix.lower() + "://" not in SCHEMES:
+            raise DecodeError("Perfil B SHIELD NET invalido.")
+        raw = payload
+    return {"application": APPLICATION, "extension": EXTENSION,
+            "config": _decode_payload(raw)}
 
 
 def decode_link(text: str) -> dict:
@@ -129,10 +151,8 @@ def decode_link(text: str) -> dict:
     scheme = prefix.lower() + "://"
     if scheme not in SCHEMES or not payload.strip():
         raise DecodeError("Enlace no valido para B SHIELD NET (se esperaba bshieldnet:// o bshield://).")
-    doc = shared.decode_text(raw)
-    if doc is None:
-        raise DecodeError("Enlace B SHIELD NET invalido.")
-    return json.loads(doc)
+    return {"application": APPLICATION, "protocol": scheme,
+            "config": _decode_payload(payload)}
 
 
 def fetch_catalog(url: str = CATALOG_URL, timeout: int = 60) -> tuple[dict, dict]:
@@ -219,6 +239,19 @@ def _xxtea_encrypt_custom(payload: bytes, key: bytes) -> bytes:
     return struct.pack("<%dI" % n, *words)
 
 
+def encrypt_text(text: str) -> str:
+    """Cifra un texto plano como campo interno modo 0 (self-test)."""
+    from Crypto.Cipher import AES
+    from Crypto.Util.Padding import pad
+    data = text.encode("utf-8")
+    spec = shared.RENZ_KEYS[PROFILE]
+    key = hashlib.sha256(spec["KEY_SEED"]).digest()[:16]
+    transformed = bytes((b + 2) & 255 for b in data)
+    blob = _xxtea_encrypt_custom(transformed, key)
+    cipher = AES.new(key, AES.MODE_CBC, iv=spec["IV"])
+    return base64.b64encode(cipher.encrypt(pad(blob, 16))).decode("ascii")
+
+
 def encrypt_profile(config: dict) -> bytes:
     """Cifra un perfil con el metodo RENZ del perfil bshield (sobre exterior)."""
     from Crypto.Cipher import AES
@@ -261,9 +294,31 @@ def self_test() -> int:
     for scheme in SCHEMES:
         doc_text = decode_link(scheme + payload.decode("ascii"))
         assert doc_text["config"] == profile, f"round-trip {scheme} fallo"
+    # Escaneo generico: campo futuro modo 0, sellado y parecidos.
+    inner = encrypt_text("future.example")
+    sealed = base64.b64encode(bytes(range(48))).decode("ascii")
+    doc = {"Servers": [{"FutureField": inner, "Payload": sealed,
+                        "PubKey": "a" * 64, "Port": "8080",
+                        "UUID": "123e4567-e89b-12d3-a456-426614174000"}]}
+    opened, stats = _codec.decode_fields(doc)
+    assert opened["Servers"][0]["FutureField"] == "future.example"
+    # El sellado queda codificado y se reporta por ubicacion.
+    assert stats["failed"] == 1, stats
+    assert stats["failed_fields"] == ["Servers[0].Payload"], stats
+    assert opened["Servers"][0]["Payload"] == sealed
+    assert opened["Servers"][0]["PubKey"] == "a" * 64
+    assert opened["Servers"][0]["Port"] == "8080"
     # Rechazo: truncado y basura no deben abrir.
-    assert shared.decode_file(payload[:100], EXTENSION) is None, "truncado abrio"
-    assert shared.decode_text("bshieldnet://AAAA") is None, "basura abrio"
+    try:
+        decode_file_bytes(payload[:100])
+        raise AssertionError("truncado abrio")
+    except DecodeError:
+        pass
+    try:
+        decode_link("bshieldnet://AAAA")
+        raise AssertionError("basura abrio")
+    except DecodeError:
+        pass
     print("self-test OK: .bshield + bshieldnet:// + bshield:// round-trip, "
           "rechazo de truncado/basura OK")
     return 0

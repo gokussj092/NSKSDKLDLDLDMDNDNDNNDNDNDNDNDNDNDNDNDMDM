@@ -1,0 +1,12 @@
+{
+  "package": "dev.renz.soft.vipsnipherpro",
+  "versionName": "2.9",
+  "versionCode": 29,
+  "input": "VIP_SNIPHER_PRO_2.9_18_471k.apks",
+  "inputSha256": "4e322b9ca1712f7cf91a25bf194b943157f4fedbb33b241bdaee499250cdb2af",
+  "baseApkSha256": "83b48bff2d4e14875058a6679b53178e32f6fe78d03cb8412a000eb9075dcece",
+  "verdict": "REPEAT of integrated build 29; generic recursive scan; counts unchanged 184/329/108",
+  "embedded": {"version": "3.0.22", "servers": 14, "networks": 280, "fieldEnvelopes": 1750, "fieldsDecoded": 1750, "fieldsSealed": 0},
+  "live": {"anonymousProbe20261218": 404, "authenticatedRechecked": false, "lastAuthenticatedProof": "2026-11-01 8.0.61 47/273"},
+  "missingSample": "real exported .vipsnipherpro profile"
+}

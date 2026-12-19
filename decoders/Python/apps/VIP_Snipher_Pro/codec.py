@@ -1,6 +1,11 @@
 """VIP Snipher Pro 2.9 (29): complete offline RENZ catalogs.
 
-Known fields only; preserve unknown data, types, lists and empty values.
+Generic recursive field scan (revalidated 2026-12-18, same build 29):
+every Base64 envelope candidate in the document is tried against all
+three modes (known-schema mode first); nothing is dropped, plain and
+empty values, types and lists are preserved, and any candidate that
+stays sealed is kept verbatim and reported in decryptionStatus
+(honest partial) instead of rejecting the whole catalog.
 CBC/XXTEA/Threefish validate structure and padding, not authenticity.
 """
 from __future__ import annotations
@@ -9,8 +14,10 @@ import hashlib
 import hmac
 import json
 from pathlib import Path
+import re
 import struct
 import sys
+import unicodedata
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import unpad
 
@@ -95,39 +102,113 @@ def open_outer(data):
     return json.loads(decode_main(shared._bounded(data).decode('utf-8-sig').strip()),
                       object_pairs_hook=shared._unique, parse_constant=shared._constant)
 
+_MODES = (decode_main, decode_special, decode_sensitive)
+_CANDIDATE = re.compile(r"[A-Za-z0-9+/=]+")
+
+def _known_modes():
+    known = {}
+    for schema in (SERVER_FIELDS, NETWORK_FIELDS, {2: ("Username", "Password")}):
+        for mode, names in schema.items():
+            for name in names:
+                known.setdefault(name, mode)
+    for schema in NESTED_FIELDS.values():
+        for mode, names in schema.items():
+            for name in names:
+                known.setdefault(name, mode)
+    return known
+
+_KNOWN_MODES = _known_modes()
+
+def _is_candidate(value):
+    # Shortest real envelope in the bundled catalog is 24 Base64 chars;
+    # plain values (Version, Notes, hex keys already clear) stay plain.
+    return (len(value) >= 24 and len(value) % 4 == 0
+            and _CANDIDATE.fullmatch(value) is not None)
+
+def _is_clear(text):
+    return bool(text) and all(
+        unicodedata.category(char)[0] != "C" or char in "\r\n\t"
+        for char in text)
+
+def decode_fields_with_stats(doc):
+    """Open every envelope candidate recursively; report sealed ones."""
+    cache = {}
+    stats = {"locations": 0, "decoded": 0, "sealed": 0, "sealed_fields": []}
+
+    def open_value(value, hint):
+        if value in cache:
+            return cache[value]
+        order = [hint] + [mode for mode in range(3) if mode != hint] \
+            if hint is not None else [0, 1, 2]
+        result = None
+        for mode in order:
+            try:
+                clear = _MODES[mode](value)
+            except Exception:
+                continue
+            if _is_clear(clear):
+                result = clear
+                break
+        cache[value] = result
+        return result
+
+    def walk(node, path):
+        if isinstance(node, dict):
+            return {key: walk(item, f"{path}/{key}") for key, item in node.items()}
+        if isinstance(node, list):
+            return [walk(item, f"{path}[{index}]") for index, item in enumerate(node)]
+        if not isinstance(node, str) or not node:
+            return node
+        key = path.rsplit("/", 1)[-1].split("[")[0]
+        hint = _KNOWN_MODES.get(key)
+        if hint is None and not _is_candidate(node):
+            return node
+        if hint is not None and not _is_candidate(node):
+            # A known encrypted field with a malformed envelope is sealed,
+            # never silently presented as cleartext.
+            stats["locations"] += 1
+            stats["sealed"] += 1
+            stats["sealed_fields"].append(path)
+            return node
+        stats["locations"] += 1
+        clear = open_value(node, hint)
+        if clear is None:
+            stats["sealed"] += 1
+            stats["sealed_fields"].append(path)
+            return node
+        stats["decoded"] += 1
+        return clear
+
+    return walk(doc, ""), stats
+
 def decode_catalog(data: bytes) -> dict:
     try:
         doc = open_outer(data)
         shared._validate(doc)
-        if (not isinstance(doc, dict) or not isinstance(doc.get('Version'), str) or not doc['Version'] or
-                any(not isinstance(doc.get(k), list) or not doc[k] for k in ('Servers', 'Networks'))):
-            raise DecodeError('Estructura de catálogo VIP Snipher incompatible.')
-        cache = {}
-        def fields(record, schema):
-            if not isinstance(record, dict):
-                raise DecodeError('Registro de catálogo inválido.')
-            for mode, names in schema.items():
-                for name in names:
-                    if name not in record or record[name] is None or record[name] == '':
-                        continue
-                    value = record[name]
-                    if not isinstance(value, str):
-                        raise DecodeError('Campo cifrado sin texto.')
-                    identity = mode, value
-                    if identity not in cache:
-                        cache[identity] = (decode_main, decode_special, decode_sensitive)[mode](value)
-                    record[name] = cache[identity]
-        fields(doc, {2: ('Username', 'Password')})
-        for section, schema in (('Servers', SERVER_FIELDS), ('Networks', NETWORK_FIELDS)):
+        if (not isinstance(doc, dict) or not isinstance(doc.get("Version"), str) or not doc["Version"] or
+                any(not isinstance(doc.get(k), list) or not doc[k] for k in ("Servers", "Networks"))):
+            raise DecodeError("Estructura de catálogo VIP Snipher incompatible.")
+        for section in ("Servers", "Networks"):
             for item in doc[section]:
-                if not isinstance(item, dict) or not isinstance(item.get('Name'), str):
-                    raise DecodeError('Perfil sin nombre.')
-                fields(item, schema)
-                for (parent, key), nested in NESTED_FIELDS.items():
-                    if parent == section and item.get(key) is not None:
-                        fields(item[key], nested)
+                if not isinstance(item, dict) or not isinstance(item.get("Name"), str):
+                    raise DecodeError("Perfil sin nombre.")
+                for name in _KNOWN_MODES:
+                    if name in item and item[name] is not None and not isinstance(item[name], str):
+                        raise DecodeError("Campo cifrado sin texto.")
+        doc, stats = decode_fields_with_stats(doc)
+        if stats["sealed"]:
+            doc = dict(doc)
+            doc["decryptionStatus"] = {
+                "complete": False,
+                "fieldEnvelopes": stats["locations"],
+                "fieldsDecoded": stats["decoded"],
+                "fieldsSealed": stats["sealed"],
+                "sealedFields": stats["sealed_fields"],
+            }
         shared._validate(doc)
         render(doc)
         return doc
+    except DecodeError:
+        raise
     except (ValueError, UnicodeError, TypeError, KeyError, RecursionError, OverflowError) as exc:
-        raise DecodeError('Catálogo inválido o incompatible con VIP Snipher Pro 2.9.') from exc
+        raise DecodeError("Catálogo inválido o incompatible con VIP Snipher Pro 2.9.") from exc

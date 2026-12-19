@@ -130,6 +130,13 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
             return module.render(module.cloud_reference(value.encode("utf-8")))
         except Exception:
             return None
+    if lowered.startswith(("bshieldnet://", "bshield://")):
+        # B SHIELD NET 2.9: explicit dispatch to the app file decoder
+        # (generic recursive RENZ mode 0/1/2 scan, sealed fields in
+        # decryptionStatus). The schemes are unambiguous: a None
+        # result is final, never a fallback to the generic RENZ route.
+        module = importlib.import_module("decoders.Python.apps.BShieldNet.file_decoder")
+        return module.decode_text(value)
     if lowered.startswith("netfluxvpn://"):
         # NetFlux VPN 1.1: explicit dispatch to the shared RENZ 'gcpvpn'
         # profile (same key material, same live catalog). No 'netflux'
