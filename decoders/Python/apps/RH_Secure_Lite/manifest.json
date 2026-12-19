@@ -1,0 +1,54 @@
+{
+  "id": "rh-secure-lite",
+  "name": "RH SECURE LITE",
+  "package": "com.rhteam.rhsecurelite",
+  "versionName": "2.0.1",
+  "versionCode": 3,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "RH_Secure_Lite.py",
+  "fileDecoder": "RH_Secure_Lite_archivos.py",
+  "extensions": [
+    "hs"
+  ],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "RH_Secure_Lite.py",
+    "status": "VERIFIED_LIVE",
+    "liveStatus": "verified_live",
+    "liveVerified": true,
+    "liveVersion": "201.7",
+    "servers": 11,
+    "networks": 222,
+    "fieldsOpened": 494,
+    "fieldsTotal": 4203,
+    "sealed": 0,
+    "validatedOn": "2026-12-19",
+    "method": "GET https://api.github.com/repos/polashvpn/polashdevapi/contents/rhtunnel.json?ref=main with Cache-Control no-cache, Connection keep-alive, Authorization Bearer (app GitHub token only from server env SPDECODE_RHSECURELITE_GITHUB_TOKEN, private ZIP for Pedro, never git/chat), User-Agent SabrinaPro-App, Accept application/vnd.github.v3.raw, cache-buster &t=<millis>; anonymous HTTP 404. Body: CJK 12-bit packing -> AES-256-CBC/PKCS7 key SHA-256(rhtunnellite) IV zero applied twice, Telegram@noob_xman prefix, inner Base64(XXTEA delta 772515655) fields generic recursive scan with re-encrypt control; result drops download APIs/AppConfPass.",
+    "notes": "NEW app for CAT154 (not in CAT 153 counts 197/341/121/132). Same Sabrina catalog file/shell as RH Tunnel Lite but different package and rotated GitHub token (distinct env). Live HTTP 200 526050 B SHA-256 d1bfa85b91aed58bb2e623442f450c5affcb362fa520d34de661f61b5951e646, Version 201.7, 11 Servers / 222 HTTPNetworks, 494 XXTEA fields opened, result 4203 leaf fields, 0 sealed. Bundled seed assets/sabconfig.hs Version 201.4, 11/222, same counts. No Play Integrity/AppCheck in app or catalog route: Pedro does not need to send catalog via channel."
+  },
+  "files": {
+    "entrypoint": "RH_Secure_Lite_archivos.py",
+    "extensions": [
+      "hs"
+    ],
+    "textPrefixes": [],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "file .hs import (GET_CONTENT */*, c_01.save writes <name>.hs) same double-AES CJK blob as catalog; text paste of same blob plus family SabDev:// (server) / shanS:// (network) XXTEA-Base64(JSON) links already registered by RH Tunnel Lite (same key), so no new suffix/prefix and formats/text counts unchanged by this app; .hs route stays RH Tunnel Lite/JK discriminator (same format/key decodes this app's .hs)",
+    "notes": "Seed + live body as file + synthetic round-trips verified 2026-12-19; real .hs sample and real SabDev/shanS link from this app still missing. Cloud: no code sharing; cloud_get_api/config_url point to same rhtunnel.json, upload_*/account_api read but unused in this build."
+  },
+  "icon": {
+    "file": "RH_Secure_Lite.png",
+    "source": "base.apk mipmap ic_launcher (192x192)",
+    "width": 192,
+    "height": 192,
+    "bytes": 25107,
+    "sha256": "02652727e86b3cc527e53da0ac2e1abb133f6a2c76325e0f8f4dccbb9f9c2a7f"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES-256 and XXTEA included)"
+  ],
+  "sourceApkSha256": "b992f52b45e9d07f1158d4ead10d244bc99397a1e94e4216d8e06079495c9543"
+}

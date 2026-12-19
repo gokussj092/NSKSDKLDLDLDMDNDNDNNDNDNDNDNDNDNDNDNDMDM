@@ -1,0 +1,11 @@
+{
+  "package": "com.rhteam.rhsecurelite",
+  "versionName": "2.0.1",
+  "versionCode": 3,
+  "id": "rh-secure-lite",
+  "catalogState": "CONNECTED",
+  "liveVersion": "201.7",
+  "servers": 11,
+  "networks": 222,
+  "sealed": 0
+}

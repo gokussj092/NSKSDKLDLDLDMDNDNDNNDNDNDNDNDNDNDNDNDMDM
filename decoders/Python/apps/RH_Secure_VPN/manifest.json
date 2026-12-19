@@ -1,0 +1,60 @@
+{
+  "catalog": {
+    "entrypoint": "RH_Secure_VPN.py",
+    "fieldsOpened": 2421,
+    "fieldsTotal": 2421,
+    "liveNetworks": 178,
+    "liveServers": 14,
+    "liveStatus": "verified_live",
+    "liveVerified": true,
+    "liveVersion": "1.30",
+    "method": "GET fixed update_api URL (JsonManager.ServerUpdate, HttpURLConnection, no auth, Dalvik UA (Python-urllib UA gets 403)); body block-char pairs -> Base64 -> AES-256-CBC/PKCS7 IV zero, key SHA-256(Base64(@technore24)+newline+hex(doc key)), primary doc key with fallback; inner XXTEA fields generic recursive scan (re-encrypt check); result drops update/auth/notice APIs, banner URLs, panel credentials and ad config/IDs",
+    "networks": 178,
+    "notes": "NEW app for CAT154 (not in CAT 153 counts 197/341/121/132, no rhsecure/rkbuild entries). Live GET HTTP 200 840192 B SHA-256 24f674b5b82d86979c39a8bf518f823985555b5e423aa7f7a552d24933c806ee, Version 1.30, 14 Servers / 178 Networks + 0 SSLNetworks, 394 inner XXTEA fields opened, result 2421 leaf fields, 0 sealed. Bundled seed res/raw/servers.js Version 1.0, 4/80/0, 174 opened, 0 sealed. No Play Integrity/AppCheck in app or catalog route, live fetch complete unauthenticated: Pedro does not need to send catalog via channel.",
+    "sealed": 0,
+    "servers": 14,
+    "status": "VERIFIED_LIVE",
+    "url": "https://bd-rh-team.xyz/api/app?json=1dfaeb69348808bb31cc",
+    "validatedOn": "2026-12-19",
+    "version": "1.30"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES-256 and XXTEA included in the scripts)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "RH_Secure_VPN.py",
+  "extensions": [
+    "js",
+    "rj"
+  ],
+  "fileDecoder": "RH_Secure_VPN_archivos.py",
+  "files": {
+    "entrypoint": "RH_Secure_VPN_archivos.py",
+    "extensions": [
+      "js",
+      "rj"
+    ],
+    "method": "file: offline update import .rj/.js, same BAES block document as catalog (plain JSON and legacy Util.Parser base64+18 also accepted); inner XXTEA fields generic recursive scan, sealed in decryptionStatus",
+    "notes": ".rj/.js are generic/shared (supplied_bridge does not guess by extension; .rj file-formats entry belongs to ExoticFast VIP Rk1), so no new file-formats suffix and formats count unchanged. showOfflineUpdate in this build only requests storage permission. Synthetic round-trips + seed + live body as file verified 2026-12-19; real RH file still missing, Pedro will send one. Text: no own prefix/scheme or clipboard config import. Cloud: no config cloud (auth_api is user login, notice_api a notice).",
+    "realFileSampleVerified": false,
+    "supported": true,
+    "textPrefixes": []
+  },
+  "icon": {
+    "bytes": 203199,
+    "file": "RH_Secure_VPN.png",
+    "height": 512,
+    "sha256": "e0a26306353be81804df56126e01e0b14d61c11c74f85342ff3333e57b315240",
+    "source": "base.apk:res/drawable/ic_launcher.png (@drawable/ic_launcher)",
+    "width": 512
+  },
+  "id": "rh-secure-vpn",
+  "name": "RH SECURE VPN",
+  "package": "com.rkbuild.rhsecurevpn",
+  "realSampleVerified": false,
+  "sourceApkSha256": "41cc1e0133be5d9642751111dfbd0add4153cf23c526d3d1a4f02793e9e35c61",
+  "textPrefixes": [],
+  "versionCode": 1,
+  "versionName": "Rk1"
+}

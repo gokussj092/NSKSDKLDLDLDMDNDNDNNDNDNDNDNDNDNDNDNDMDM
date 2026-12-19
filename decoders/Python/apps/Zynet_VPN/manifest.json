@@ -1,0 +1,49 @@
+{
+  "id": "zynet-vpn",
+  "name": "Zynet VPN",
+  "package": "codes.juanscript.zynet",
+  "versionName": "0.0.23",
+  "versionCode": 23,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "Zynet_VPN.py",
+  "fileDecoder": "Zynet_VPN_archivos.py",
+  "extensions": ["zynet"],
+  "textPrefixes": ["zynet-server://", "zynet-payload://"],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "Zynet_VPN.py",
+    "status": "PLAY_INTEGRITY_REQUIRED",
+    "liveStatus": "play_integrity_required",
+    "liveVerified": false,
+    "servers": 0,
+    "networks": 0,
+    "fieldsOpened": 0,
+    "fieldsTotal": 0,
+    "sealed": 0,
+    "validatedOn": "2026-12-19",
+    "method": "GET https://host.hmacreation.com/api/catalog?users=62,63 with X-App-Package/X-App-Version-Code 23/X-App-Version-Name 0.0.23/X-Content-User-Id 62/X-Zynet-Xray-Payload-Proxy 1 + X-Play-Integrity-Session (Play Integrity session, rd1) + optional X-Reward-Device-Id; response data.servers/prebuilt_configs/prebuilt_hysteria/prebuilt_zivpn/prebuilt_udpx/prebuilt_xrays/third_party_configs. Without session: HTTP 403 device_identity_required (verified live 2026-12-19). No bypass, no fabricated attestation.",
+    "notes": "NEW app (no zynet in repo/catalog counts CAT 153; previously left out). Play Integrity + device identity seal the live catalog: Pedro must download/send the catalog from the phone via channel even if it never enters the app. PairIP license check present. Same author family as Vex Tunnel (juanscript)."
+  },
+  "files": {
+    "entrypoint": "Zynet_VPN_archivos.py",
+    "extensions": ["zynet"],
+    "textPrefixes": ["zynet-server://", "zynet-payload://"],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "file .zynet = zynet-server://v1|v2 text written to shared_servers/<name>.zynet (FileProvider .server-shares); text zynet-server://v1 base64url(JSON) plain, v2 base64url(iv12||AES-256-GCM(JSON)+tag, AAD=prefix); zynet-payload://v1|v2 same envelope (locked payload profile); nested links/JSON strings opened by generic recursive scan, sealed counted in decryptionStatus",
+    "notes": "Synthetic round-trips 8/8 verified 2026-12-19; real .zynet file and real zynet-server/zynet-payload links still missing. Cloud: 8-char code -> GET /api/transport/load?code=XXXXXXXX (+ app access_password, value only in operational code/env, never git/chat) sealed by device identity (dummy code HTTP 403 device_identity_required; without app headers HTTP 426 app_update_required), NOT connected; needs a real code to verify. No URI scheme in manifest (paste/import in app)."
+  },
+  "icon": {
+    "file": "Zynet_VPN.png",
+    "source": "base.apk:res/mipmap-xxxhdpi-v4/circle.png (launcher icon)",
+    "width": 192,
+    "height": 192,
+    "bytes": 33144,
+    "sha256": "063b659f9980d2c39c9685675e55ac1e5cde6879ce5e0f0b2bfd18e9229a9b1a"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES-256-GCM included)"
+  ],
+  "sourceApkSha256": "fb240286bdc764f3e290c8c83a10f6cc7f8e8a4f3cb15e6e38c781d4af47ab10"
+}

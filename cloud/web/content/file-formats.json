@@ -748,6 +748,14 @@
       ]
     },
     {
+      "suffix": "zynet",
+      "name": "Zynet VPN 0.0.23",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "1300",
       "name": "Generic AES-GCM / PBKDF2",
       "kind": "file",

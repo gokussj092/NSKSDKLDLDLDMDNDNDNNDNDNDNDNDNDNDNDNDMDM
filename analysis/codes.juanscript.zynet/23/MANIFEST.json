@@ -1,0 +1,12 @@
+{
+  "package": "codes.juanscript.zynet",
+  "versionName": "0.0.23",
+  "versionCode": 23,
+  "apksSha256": "fb240286bdc764f3e290c8c83a10f6cc7f8e8a4f3cb15e6e38c781d4af47ab10",
+  "baseApkSha256": "1264b187f894176bf3db3314a47ea4d3f6841a8e94080e89fdb7efbf33faa821",
+  "splits": ["base.apk", "split_config.arm64_v8a.apk", "split_config.es.apk", "split_config.xhdpi.apk"],
+  "status": "PARTIAL",
+  "playIntegrity": true,
+  "realSampleVerified": false,
+  "validatedOn": "2026-12-19"
+}

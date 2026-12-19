@@ -792,6 +792,18 @@
       "name": "Hum Tunnel Plus 2.0",
       "suffix": "humtunnelplus",
       "kind": "text"
+    },
+    {
+      "prefix": "zynet-server://",
+      "name": "Zynet VPN 0.0.23",
+      "suffix": "zynet",
+      "kind": "text"
+    },
+    {
+      "prefix": "zynet-payload://",
+      "name": "Zynet VPN 0.0.23",
+      "suffix": "zynet",
+      "kind": "text"
     }
   ]
 }

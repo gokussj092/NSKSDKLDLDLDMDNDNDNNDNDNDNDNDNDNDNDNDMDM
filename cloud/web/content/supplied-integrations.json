@@ -3160,6 +3160,85 @@
       "sourceIcon": "Hum_Tunnel_Plus.png",
       "icon": "hum-tunnel-plus.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "zynet-vpn",
+      "appDir": "Zynet_VPN",
+      "name": "Zynet VPN",
+      "package": "codes.juanscript.zynet",
+      "versionCode": 23,
+      "versionName": "0.0.23",
+      "catalogModule": "Zynet_VPN.py",
+      "extensions": [
+        "zynet"
+      ],
+      "textPrefixes": [
+        "zynet-server://",
+        "zynet-payload://"
+      ],
+      "fileModule": "Zynet_VPN_archivos.py",
+      "requests": [],
+      "sourceIcon": "Zynet_VPN.png",
+      "icon": "zynet-vpn.png",
+      "catalogState": "PLAY_INTEGRITY_REQUIRED"
+    },
+    {
+      "appDir": "RH_Secure_VPN",
+      "catalogModule": "RH_Secure_VPN.py",
+      "catalogState": "CONNECTED",
+      "extensions": [
+        "js",
+        "rj"
+      ],
+      "fileModule": "RH_Secure_VPN_archivos.py",
+      "icon": "rh-secure-vpn.png",
+      "id": "rh-secure-vpn",
+      "name": "RH SECURE VPN",
+      "package": "com.rkbuild.rhsecurevpn",
+      "requests": [
+        {
+          "method": "GET",
+          "name": "servers",
+          "url": "https://bd-rh-team.xyz/api/app?json=1dfaeb69348808bb31cc",
+          "agent": "Dalvik/2.1.0"
+        }
+      ],
+      "sourceIcon": "RH_Secure_VPN.png",
+      "textPrefixes": [],
+      "versionCode": 1,
+      "versionName": "Rk1"
+    },
+    {
+      "id": "rh-secure-lite",
+      "appDir": "RH_Secure_Lite",
+      "name": "RH SECURE LITE",
+      "package": "com.rhteam.rhsecurelite",
+      "versionCode": 3,
+      "versionName": "2.0.1",
+      "catalogModule": "RH_Secure_Lite.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": "RH_Secure_Lite_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://api.github.com/repos/polashvpn/polashdevapi/contents/rhtunnel.json?ref=main",
+          "agent": "SabrinaPro-App",
+          "method": "GET",
+          "headers": {
+            "Cache-Control": "no-cache",
+            "Accept": "application/vnd.github.v3.raw"
+          },
+          "secretHeader": {
+            "header": "Authorization",
+            "env": "SPDECODE_RHSECURELITE_GITHUB_TOKEN",
+            "prefix": "Bearer "
+          }
+        }
+      ],
+      "sourceIcon": "RH_Secure_Lite.png",
+      "icon": "rh-secure-lite.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

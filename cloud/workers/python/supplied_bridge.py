@@ -183,6 +183,20 @@ def decode_one(item, raw):
             doc["decryptionStatus"] = {"complete": False,
                                        "sealedFields": stats["sealed"]}
         return document(doc)
+    if app in {"RH_Secure_VPN", "RH_Secure_Lite"}:
+        # CAT 154: RH SECURE VPN Rk1 (unauthenticated live catalog)
+        # and RH SECURE LITE 2.0.1 (private GitHub catalog, token
+        # only via server env SPDECODE_RHSECURELITE_GITHUB_TOKEN,
+        # never in git); decode_catalog returns (clean doc, stats)
+        # with the generic recursive XXTEA scan; sealed explicit.
+        # Zynet_VPN has requests [] (Play Integrity) and never
+        # reaches this catalog path.
+        doc, stats = module.decode_catalog(raw)
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
     # Catalog entry points of the 2026-11-15 batch: these verified scripts
     # do not expose decode(), so dispatch to each script's real reader.
     # Every branch returns the catalog with all fields decrypted and no
@@ -469,6 +483,29 @@ def file_decode(provider, raw, credentials=None):
         # Exported .json (AAK3:) has no registrable suffix, so this
         # branch serves the clipboard text route AAK3:/AAK2: (and any
         # future carrier); decode_text returns (clean doc, stats).
+        doc, stats = module.decode_text(raw.decode("utf-8-sig"))
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
+    if app == "Zynet_VPN":
+        # .zynet file = zynet-server://v1|v2 text; text routes
+        # zynet-server:// + zynet-payload:// (CAT 154). The file
+        # module only exposes run(); decode via the catalog module
+        # sibling for the (doc, stats) contract.
+        from decoders.Python.apps.Zynet_VPN.Zynet_VPN import decode_blob_bytes
+        doc, stats = decode_blob_bytes(raw)
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
+    if app in {"RH_Secure_VPN", "RH_Secure_Lite"}:
+        # CAT 154 file/text: RH .rj/.js offline document (generic
+        # suffixes, not guessed by extension) and RH Secure Lite
+        # .hs/SabDev/shanS family forms (shared routes stay with
+        # RH Tunnel Lite); decode_text returns (clean doc, stats).
         doc, stats = module.decode_text(raw.decode("utf-8-sig"))
         if stats["sealed"] and isinstance(doc, dict):
             doc = dict(doc)
