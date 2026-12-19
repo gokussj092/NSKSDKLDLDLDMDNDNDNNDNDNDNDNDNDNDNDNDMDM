@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""1FTunnel 0.7.18 (build 144) — lector offline de perfiles y enlaces para SP-DECODE.
+"""1FTunnel 0.7.25 (build 151) — lector offline de perfiles y enlaces para SP-DECODE.
 
-Formatos verificados en ESTE APK (com.oneftunnel.app, 0.7.18/144):
+Formatos verificados en ESTE APK (com.oneftunnel.app, 0.7.25/151):
 
 * Contenedor binario ``1FT1`` v1-v3 + textos ``1FTnl.`` / ``1FT1.`` /
   ``1ftunnel://1FTnl/`` / ``1ftunnel://1FT1/``: AES-256-GCM + HKDF-SHA256.
@@ -35,6 +35,16 @@ Formatos verificados en ESTE APK (com.oneftunnel.app, 0.7.18/144):
 * Backup ``1FTunnel-backup-*.json``: {"format": "1ftunnel-config-backup",
   "version": 1, "createdAt": ms, "entries": ["1FTnl....", ...]} (max 2000).
 * ``1ftunnel://<base64url(JSON de TunnelConfig)>``: enlace JSON en claro.
+* NUEVO en 151: enlace corto ``1ftunnel://c/<base62>`` (sobre 1FT1
+  compacto sin package/firma, reconstruidos y autenticados por GCM) y
+  textos QR ``1FTC:<base45>`` (compacto) / ``1FTNL:<base45>`` (sobre
+  completo sin magic). CFG1 sigue v1-v8 (escritor x3/i.b: maximo v8,
+  minimumAppBuild 151); mismo ROOT_KEY/etiquetas/firmas.
+* NUEVO en 151: "Server security" sella la credencial como
+  ``1FTSEAL1:<b64url JSON {v,id,api,iv,ct}>`` dentro del perfil; la
+  clave AES aleatoria solo la libera el servidor del perfil envuelta
+  a la clave RSA AndroidKeyStore del dispositivo, asi que NO se abre
+  offline: se reporta parcial honesto (isPartial + decryptionStatus).
 
 SIN CATALOGO: la app no descarga ninguna lista de servidores. Las unicas
 URLs en el APK son https://api.ipify.org (comprobador de IP publica),
@@ -75,10 +85,11 @@ PREFIX_JSON_LINK = "1ftunnel://"
 ROOT_KEY = bytes.fromhex(
     "9e4f569a0a6cfd2da000b9de35ffe74a4e605c3eaecbdf477a13d709da233971")
 PACKAGE = "com.oneftunnel.app"
-SIGNATURES = frozenset({
+SIGNATURE_CANDIDATES = (
     "d5d6665868244981a7ce3e9ea543610af83ed3b9c00322f0a7ffed88d327d589",
     "0c7718166c0b60cb09229dfc5f8c02f2567ea41fb75f7c7b792111c65dfaf937",
-})
+)
+SIGNATURES = frozenset(SIGNATURE_CANDIDATES)
 TYPES = ("SSH", "VMESS", "VLESS", "TROJAN")
 INJECT_MODES = ("DIRECT", "SSH_PAYLOAD", "PROXY", "PROXY_SNI", "WILDCARD",
                 "SLOWDNS", "XRAY_HEADERS")
@@ -440,8 +451,9 @@ def decode_1ft1(data, *, password: str | None = None) -> dict:
                 "INVALID_FORMAT")
     metadata.update(authenticated=True, algorithm="AES-256-GCM",
                     kdf="HKDF-SHA256")
-    return {"application": "1FTunnel", "format": "1FT1", "metadata": metadata,
-            "config": config, "isPartial": False}
+    return _apply_seal({"application": "1FTunnel", "format": "1FT1",
+                        "metadata": metadata, "config": config,
+                        "isPartial": False})
 
 
 def lock_mode(data) -> int:
@@ -459,6 +471,225 @@ def lock_mode(data) -> int:
             "INVALID_FORMAT")
     aad = r.take(aad_len)
     return parse_aad(aad, version)["lockMode"]
+
+
+# ------------------------------------------------- 0.7.25: compact / QR / seal
+# Build 151 share link is 1ftunnel://c/<base62>: the 1FT1 envelope with the
+# package/signature strings and fixed header bytes stripped (x3/o in the
+# APK). QR codes carry the same compact bytes as 1FTC:<base45> or the full
+# envelope body as 1FTNL:<base45>. "Server security" seals the credential
+# field as 1FTSEAL1:<b64url JSON {v,id,api,iv,ct}> (AES-256-GCM, AAD
+# "1FTSEAL1|<id>"); the random AES key is registered with the config's own
+# server (/vps/seal/register) and only released wrapped to the device
+# AndroidKeyStore RSA key (/vps/seal/unlock), so it cannot be opened
+# offline: it is reported partial-honest, never as a complete decode.
+PREFIX_COMPACT = "1ftunnel://c/"
+PREFIX_QR_COMPACT = "1FTC:"
+PREFIX_QR_FULL = "1FTNL:"
+PREFIX_SEAL = "1FTSEAL1:"
+_B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+_B45 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
+
+
+def _normalize_fullwidth(text: str) -> str:
+    return "".join(chr(ord(c) - 0xFEE0) if 0xFF01 <= ord(c) <= 0xFF5E else c
+                   for c in text)
+
+
+def _b62_chars(count: int) -> int:
+    chars, power = 0, 1
+    while power < 256 ** count:
+        power *= 62
+        chars += 1
+    return chars
+
+
+def _b62_decode(text: str, total: int) -> bytes:
+    out, pos, remaining = bytearray(), 0, total
+    while remaining > 0:
+        count = min(32, remaining)
+        width = _b62_chars(count)
+        part = text[pos:pos + width]
+        require(len(part) == width)
+        value = 0
+        for char in part:
+            digit = _B62.find(char)
+            require(digit >= 0)
+            value = value * 62 + digit
+        require(value < 256 ** count)
+        out += value.to_bytes(count, "big")
+        pos += width
+        remaining -= count
+    require(pos == len(text))
+    return bytes(out)
+
+
+def _read_varint(data: bytes, pos: int):
+    value, shift = 0, 0
+    while True:
+        require(pos < len(data) and shift <= 56)
+        byte = data[pos]
+        pos += 1
+        value |= (byte & 127) << shift
+        if not byte & 128:
+            require(byte != 0 or shift == 0)  # canonical, as in the app
+            return value, pos
+        shift += 7
+
+
+def _compact_envelopes(compact: bytes):
+    require(51 <= len(compact) <= 294913)
+    version = compact[0]
+    require(3 <= version <= 5, "UNSUPPORTED_VERSION")
+    total, pos = _read_varint(compact, 1)
+    require(total <= 294912 and pos + total == len(compact))
+    body = compact[pos:]
+    flags = body[0]
+    require(flags & 0xC0 == 0 and (flags >> 4) <= 3 and (flags & 3) <= 2)
+    cursor = 1
+    fields = []
+    for _ in range(4):
+        value, cursor = _read_varint(body, cursor)
+        fields.append(value)
+    config_version, key_slot, minimum_build, created_at = fields
+    require(config_version <= 0xFFFFFFFF and key_slot <= 0xFFFFFFFF)
+    expired_at = -1
+    if flags & 8:
+        expired_at, cursor = _read_varint(body, cursor)
+    require(len(body) - cursor >= 16 + 12 + 16)
+    salt = body[cursor:cursor + 16]
+    nonce = body[cursor + 16:cursor + 28]
+    ciphertext = body[cursor + 28:]
+    lock_mode_value = flags & 3
+    envelopes = []
+    for signature in SIGNATURE_CANDIDATES:
+        package = PACKAGE.encode()
+        sig = signature.encode()
+        aad = (bytes([version]) + struct.pack(">H", len(package)) + package
+               + struct.pack(">H", len(sig)) + sig
+               + struct.pack(">IIqqqBBB", config_version, key_slot,
+                             minimum_build, created_at, expired_at,
+                             flags >> 4, lock_mode_value,
+                             1 if flags & 4 else 0))
+        envelopes.append(b"1FT1" + bytes([version, 1, 1, 0]) + salt + nonce
+                         + struct.pack(">II", len(aad), len(ciphertext))
+                         + aad + ciphertext)
+    return envelopes, lock_mode_value
+
+
+def _decode_compact_bytes(compact: bytes, *, password=None) -> dict:
+    envelopes, lock_mode_value = _compact_envelopes(compact)
+    if lock_mode_value == 2 and not password:
+        raise DecodeError("PASSWORD_REQUIRED")
+    last = None
+    for envelope in envelopes:
+        try:
+            result = decode_1ft1(envelope, password=password)
+        except DecodeError as error:
+            if error.code != "AUTH_FAILED":
+                raise
+            last = error
+            continue
+        result["metadata"]["transport"] = "compact"
+        return result
+    raise last or DecodeError("AUTH_FAILED")
+
+
+def decode_compact_link(data, *, password=None) -> dict:
+    text = data.decode("utf-8") if isinstance(data, bytes) else data
+    require(isinstance(text, str))
+    text = _normalize_fullwidth(text.strip())
+    index = text.find(PREFIX_COMPACT)
+    require(index >= 0)
+    encoded = text[index + len(PREFIX_COMPACT):].strip()
+    require(len(encoded) >= 43)
+    head = _b62_decode(encoded[:43], 32)
+    require(3 <= head[0] <= 5, "UNSUPPORTED_VERSION")
+    total, pos = _read_varint(head, 1)
+    compact_len = pos + total
+    require(51 <= compact_len <= 294913)
+    width = sum(_b62_chars(min(32, compact_len - i))
+                 for i in range(0, compact_len, 32))
+    require(len(encoded) == width)
+    return _decode_compact_bytes(_b62_decode(encoded, compact_len),
+                                  password=password)
+
+
+def _b45_decode(text: str) -> bytes:
+    require(len(text) % 3 != 1 and 0 < len(text) <= 600000)
+    out = bytearray()
+    for index in range(0, len(text), 3):
+        part = text[index:index + 3]
+        values = [_B45.find(char) for char in part]
+        require(all(value >= 0 for value in values))
+        if len(part) == 3:
+            value = values[0] + 45 * values[1] + 2025 * values[2]
+            require(value <= 65535)
+            out += value.to_bytes(2, "big")
+        else:
+            value = values[0] + 45 * values[1]
+            require(value <= 255)
+            out.append(value)
+    return bytes(out)
+
+
+def decode_qr_text(data, *, password=None) -> dict:
+    text = data.decode("utf-8") if isinstance(data, bytes) else data
+    require(isinstance(text, str))
+    text = text.strip()
+    if text.startswith(PREFIX_QR_COMPACT):
+        result = _decode_compact_bytes(
+            _b45_decode(text[len(PREFIX_QR_COMPACT):]), password=password)
+        result["metadata"]["transport"] = "qr-compact"
+        return result
+    require(text.startswith(PREFIX_QR_FULL))
+    result = decode_1ft1(b"1FT1" + _b45_decode(text[len(PREFIX_QR_FULL):]),
+                         password=password)
+    result["metadata"]["transport"] = "qr-full"
+    return result
+
+
+def _seal_info(config) -> dict | None:
+    if not isinstance(config, dict):
+        return None
+    candidates = []
+    ssh = config.get("ssh")
+    if isinstance(ssh, dict):
+        candidates.append(("ssh.password", ssh.get("password")))
+    xray = config.get("xray")
+    if isinstance(xray, dict):
+        candidates.append(("xray.uuid", xray.get("uuid")))
+        candidates.append(("xray.password", xray.get("password")))
+    for field, value in candidates:
+        if isinstance(value, str) and value.startswith(PREFIX_SEAL):
+            info = {"sealed": True, "field": field,
+                    "unlock": "server+device"}
+            try:
+                envelope = json.loads(_b64url_decode(
+                    value[len(PREFIX_SEAL):]).decode("utf-8"))
+            except Exception:
+                envelope = None
+            if isinstance(envelope, dict):
+                if envelope.get("v") == 1:
+                    info["version"] = 1
+                if isinstance(envelope.get("id"), str) and re.fullmatch(
+                        r"[0-9a-f]{32}", envelope["id"]):
+                    info["id"] = envelope["id"]
+                if isinstance(envelope.get("api"), str) and \
+                        envelope["api"].startswith("https://"):
+                    info["api"] = envelope["api"]
+            return info
+    return None
+
+
+def _apply_seal(result: dict) -> dict:
+    seal = _seal_info(result.get("config"))
+    if seal is not None:
+        result["isPartial"] = True
+        result["serverSecurity"] = seal
+        result["warnings"] = ["SERVER_SECURITY_SEALED_CREDENTIALS"]
+        result["decryptionStatus"] = {"complete": False, "sealedFields": 1}
+    return result
 
 
 # ------------------------------------------------------------- locked-v2 / v1
@@ -491,8 +722,9 @@ def decode_locked_v2(data, *, password: str | None = None) -> dict:
         raise DecodeError("INVALID_FORMAT") from error
     require(isinstance(config, dict) and config.get("type") in TYPES,
             "INVALID_FORMAT")
-    return {"application": "1FTunnel", "format": "1ftunnel-locked-v2",
-            "config": config, "isPartial": False}
+    return _apply_seal({"application": "1FTunnel",
+                        "format": "1ftunnel-locked-v2", "config": config,
+                        "isPartial": False})
 
 
 def decode_locked_v1(data) -> dict:
@@ -524,11 +756,13 @@ def decode_lb(data, *, password: str | None = None) -> dict:
             and group.get("version") == 1
             and isinstance(group.get("primary"), str)
             and isinstance(group.get("secondary"), str), "INVALID_FORMAT")
+    primary = decode(group["primary"], password=password)
+    secondary = decode(group["secondary"], password=password)
     return {"application": "1FTunnel", "format": LB_FORMAT,
             "name": group.get("name"), "strategy": group.get("strategy"),
-            "primary": decode(group["primary"], password=password),
-            "secondary": decode(group["secondary"], password=password),
-            "isPartial": False}
+            "primary": primary, "secondary": secondary,
+            "isPartial": bool(primary.get("isPartial")
+                              or secondary.get("isPartial"))}
 
 
 def decode_backup(data, *, password: str | None = None) -> dict:
@@ -544,11 +778,11 @@ def decode_backup(data, *, password: str | None = None) -> dict:
             and backup.get("version") == 1
             and isinstance(backup.get("entries"), list)
             and 0 < len(backup["entries"]) <= 2000, "INVALID_FORMAT")
+    entries = [decode(entry, password=password)
+               for entry in backup["entries"]]
     return {"application": "1FTunnel", "format": BACKUP_FORMAT,
-            "createdAt": backup.get("createdAt"),
-            "entries": [decode(entry, password=password)
-                        for entry in backup["entries"]],
-            "isPartial": False}
+            "createdAt": backup.get("createdAt"), "entries": entries,
+            "isPartial": any(entry.get("isPartial") for entry in entries)}
 
 
 def decode_json_link(data, *, password: str | None = None) -> dict:
@@ -563,8 +797,9 @@ def decode_json_link(data, *, password: str | None = None) -> dict:
         raise DecodeError("INVALID_FORMAT") from error
     require(isinstance(config, dict) and config.get("type") in TYPES,
             "INVALID_FORMAT")
-    return {"application": "1FTunnel", "format": "1ftunnel-json",
-            "config": config, "isPartial": False}
+    return _apply_seal({"application": "1FTunnel",
+                        "format": "1ftunnel-json", "config": config,
+                        "isPartial": False})
 
 
 def decode(data, *, password: str | None = None) -> dict:
@@ -576,7 +811,11 @@ def decode(data, *, password: str | None = None) -> dict:
     except UnicodeError as error:
         raise DecodeError("INVALID_FORMAT") from error
     require(isinstance(text, str), "INVALID_FORMAT")
-    stripped = text.strip()
+    stripped = _normalize_fullwidth(text.strip())
+    if PREFIX_COMPACT in stripped:
+        return decode_compact_link(stripped, password=password)
+    if stripped.startswith((PREFIX_QR_COMPACT, PREFIX_QR_FULL)):
+        return decode_qr_text(stripped, password=password)
     if stripped.startswith(PREFIX_LOCKED_V2):
         return decode_locked_v2(stripped, password=password)
     if stripped.startswith(PREFIX_LOCKED_V1):
@@ -593,8 +832,9 @@ def decode(data, *, password: str | None = None) -> dict:
         if isinstance(obj, dict) and obj.get("format") == BACKUP_FORMAT:
             return decode_backup(stripped, password=password)
         if isinstance(obj, dict) and obj.get("type") in TYPES:
-            return {"application": "1FTunnel", "format": "1ftunnel-json",
-                    "config": obj, "isPartial": False}
+            return _apply_seal({"application": "1FTunnel",
+                                "format": "1ftunnel-json", "config": obj,
+                                "isPartial": False})
         raise DecodeError("INVALID_FORMAT")
     if stripped.startswith(PREFIX_JSON_LINK):
         return decode_json_link(stripped, password=password)
@@ -613,7 +853,7 @@ def _fetch_url(url: str) -> bytes:
 
 def run(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="1FTunnel 0.7.18 — lector offline de perfiles y enlaces.")
+        description="1FTunnel 0.7.25 — lector offline de perfiles y enlaces.")
     parser.add_argument("--file", help="archivo .1ftnl, binario 1FT1, "
                         "texto 1FT1, LB, backup JSON o enlace")
     parser.add_argument("--stdin", action="store_true",
@@ -665,6 +905,9 @@ _V8_1FTNL = ("1FTnl.AwEBAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhsAAAB6AAAA_QMAEmNv
 _V3_1FTNL = ("1FTnl.AwEBAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhsAAAB6AAAArQMAEmNvbS5vbmVmdHVubmVsLmFwcABAZDVkNjY2NTg2ODI0NDk4MWE3Y2UzZTllYTU0MzYxMGFmODNlZDNiOWMwMDMyMmYwYTdmZmVkODhkMzI3ZDU4OQAAAAEAAAAAAAAAAAAAAAAAAAGhO4YAAP__________AgAAb-fgx6tTEra8yyw2YoVzC9h9X-l0tSeIOwOYVUkZihNUBrlQnvot4-HHAwUIppqnZhm_PSn-TGcX5fISwbKK2WvARZwY3om-xLiXJNJFylOrVN383VUuC5JXPHxvRquaqk_ZZXukUJ5544e6RaXv16vYcy-S7Zr9Lvlf-vvgvg4KLhAI9wrSrAnywNtM_SU6bXGvRS8igLjFKSrM_agzkV0bpFs2qjk6RYDRl40")
 _LOCKED_V2 = ("1ftunnel://locked-v2/AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhvTH2-nTMXzMMV3ayljM0XE_Yh8dA-4LeblhQaB25dSx7vIEzQItqoAy72nz6Jq6lvZGAg4mqtfKqINQuuoZXJQ8eSds3P6c89w7JhzqDigriD58J4--9FvhBriIyTsM7ROBr5gHN-cLds1cT51vCHZjS19_FRlcwV6XOuhkU_QR67d6LkBqx0kYKvw3CmwfD2Slmzs4Mb5cVemeg0Puax2QbIod5UdxicTXFv3IZrk_qmsKB6sIR9_w4H0CagL12nuBElHYNzbh9jNhiV7fi3LuK-22bDsotwZPXtDW1g-FsVUhmeUvyyS3DUdoxljHb9VAA3sQ0XpDADjvb1jziJ1aQXzbNeup7FJrbMzalWsAIzAPB6KpHPwo2fAZBSoL7o-xUG-9f_QF-C5YIAQU8OAOU35sCinEFGuf2S5UNy_5rgCpIhzLaqofF02AL6ixZfWHJuhRd6ONfgxXQRKKf4Lvi2QA4LCNmdSo_NbkRAEljv-iJ361Fcxn_DdHC_705tvBEeEfzL7lb9hEuqaXpAsltYg5XMVJ3YXL7_8177WOT7VauGEg9HlmrSEi0pYDqBYQFNo2i5AvKTigrcznYZ74NtBft2Y5s8hGMsoZvjQ2UGoUYI4xlvtdyxW_I012H5vBOMDBGTBkuOy7ZZd8JlWKb8KgpWupeLqko3etkLMT_P-mdDuLHWsqm2FjcofNvPxB7QdtgaNMaXsHSaunL368CVSAn5JMb-1j8nkH5144hvS1Q3gQNn4M9Hx2Q2bHkm53bQP9zPW-ZoUXsqx10np83I2xcqm8AwI7-QT0xdT2idlx-glhPRgSPH_w6TQesyMmNYnsyImKa2htyR4nqN5D87kGVhZfosDsIRZVbIaFeFK009JXN-cobnF_ldKOQYY4TboYsOvV6jU7P_4xkk8RUDwGhcSLybdxFbLHAFyNyTzXQ")
 _LB_1FTLB = ('1FTlb.eyJmb3JtYXQiOiAiMWZ0dW5uZWwtbG9hZC1iYWxhbmNlIiwgInZlcnNpb24iOiAxLCAibmFtZSI6ICJMQiBwcnVlYmEiLCAic3RyYXRlZ3kiOiAiUk9VTkRfUk9CSU4iLCAicHJpbWFyeSI6ICIxRlRubC5Bd0VCQUFBQkFnTUVCUVlIQ0FrS0N3d05EZzhRRVJJVEZCVVdGeGdaR2hzQUFBQjZBQUFCTVFNQUVtTnZiUzV2Ym1WbWRIVnVibVZzTG1Gd2NBQkFaRFZrTmpZMk5UZzJPREkwTkRrNE1XRTNZMlV6WlRsbFlUVTBNell4TUdGbU9ETmxaRE5pT1dNd01ETXlNbVl3WVRkbVptVmtPRGhrTXpJM1pEVTRPUUFBQUFFQUFBQUFBQUFBQUFBQUFBQUFBQUdoTzRZQUFQX19fX19fX19fX0FnQUFiLWZneDY1VEVyYTh5eXcyWW9WekM5aDlYLWwzdFNlSUlBT2JWbEY5a2d3eE1ZOXc3b241dlFXbUF3VUpCNlZKQ1hVaHd0WUFJbWNYNWZNU3hMS0t5eFhjUVpZSG40MnduaW9ZdDBLVVFja24zeUlESXhIUjlHMXlYUjBPSVB2Vi1nREZLU2pHTXJNZHVNcmhSdm1saTg3MEZrcjNoSnJ5THZGSzhfR3JOWlNHcFJBSUNVNHRVX1lwRGhXQ00tdjBvNzk5aU9MdlRXcjI1ZVlBTDZDQmpZNm9PVjV3NWtXZFZxUXo2WGhjZS11SEM2MkNCa3UtcjlCUmZzWmdpbXhOVGVKYXNqcWp4bHRmVmNuMUszc2pCVVdHalFmRnFWQVBkZHUwTW5tQlpNa2ptQ1V0cnNLZkRHakswdEhIQi1QTUdudXB1aTVsckN4djZJWjBUdU5lZm9Cb2JaVkN2ZG05cldSVU5zb0IxbnhDQlNvam4xVm5fM09xUDNjM1JtU3hLYTQ1RUZoVjJTUjZuUGxQaEpwYnhuYyIsICJzZWNvbmRhcnkiOiAiMUZUbmwuQXdFQkFBQUJBZ01FQlFZSENBa0tDd3dORGc4UUVSSVRGQlVXRnhnWkdoc0FBQUI2QUFBQXJRTUFFbU52YlM1dmJtVm1kSFZ1Ym1Wc0xtRndjQUJBWkRWa05qWTJOVGcyT0RJME5EazRNV0UzWTJVelpUbGxZVFUwTXpZeE1HRm1PRE5sWkROaU9XTXdNRE15TW1Zd1lUZG1abVZrT0Roa016STNaRFU0T1FBQUFBRUFBQUFBQUFBQUFBQUFBQUFBQUFHaE80WUFBUF9fX19fX19fX19BZ0FBYi1mZ3g2dFRFcmE4eXl3MllvVnpDOWg5WC1sMHRTZUlPd09ZVlVrWmloTlVCcmxRbnZvdDQtSEhBd1VJcHBxblpobV9QU24tVEdjWDVmSVN3YktLMld2QVJad1kzb20teExpWEpOSkZ5bE9yVk4zODNWVXVDNUpYUEh4dlJxdWFxa19aWlh1a1VKNTU0NGU2UmFYdjE2dlljeS1TN1pyOUx2bGYtdnZndmc0S0xoQUk5d3JTckFueXdOdE1fU1U2YlhHdlJTOGlnTGpGS1NyTV9hZ3prVjBicEZzMnFqazZSWURSbDQwIn0')
+_COMPACT_151 = "1ftunnel://c/0rhEkZr5LDMxAgil8yRWjlZymb6WlCocCg2nwY3DRGj0TZnZGZCx6OA1pPCUhx086HpSdZ9D4ULOeny7DwcH1EXf6j7ryaA2Yafde6NqLTIZFCdrCZYHH03rOI9LlAy03MgA2dbVWfvcfSfeU00xhDIr7ZTp6Z2k97uVcfIWIOCLLbtuFWFj8fNLP6wri3V7jjxkm5S0iJcHsfvABSB9BXm3kll29s491CoEc"
+_QR_COMPACT_151 = "1FTC:ZK0Z50W5024J1BGREJJRI100KB0*M0DY0W016C1PN1:Y1100KB0*M0DY0W016C1:94$L81T15YTZO71EI+B7+85MKUB5I5XUQ.HW-MO8Q+$2S.5CJDEUSC-3WFVL-1LW5P2G**ESX3%YUXMK44C6BOQVA:XEPNQP21$T2BGOHW0V PE6RY1TI 9$TMCFQ/G2KNB%8WO8V$4D JN7ZG9BLI0C5+9:MC0:GZFN-UB*NDYYORJGU4K$CLBRH2+RSCQ"
+_SEALED_151 = "1FTnl.AwEBAAABAgMEBQYHCAkKCwwNDg8AAQIDBAUGBwgJCgsAAAB6AAABPAMAEmNvbS5vbmVmdHVubmVsLmFwcABAZDVkNjY2NTg2ODI0NDk4MWE3Y2UzZTllYTU0MzYxMGFmODNlZDNiOWMwMDMyMmYwYTdmZmVkODhkMzI3ZDU4OQAAAAEAAAABAAAAAAAAAJcAAAGhO4YAAP__________AAABIWVDHg0D62Q7upDZOXYpHfDoj07zII31tVvPKhZ7LwtqOOLQHvz3-g8zLUJ_A3XAHaTzbqIzX6S_zVSndLfRzghcFRDAswWxzDTWr-W0QZGlUN1OH6JqFwCfsOM7iJRHw-HgH32iczF556lu8sUGMfqW8hd_ZVNcjAqcKFRJ6oEUQYbeX5V-vHavNrbHpevMCGBQxyrQ3VtV6UXTjUqnZHy-gglltx8Pz0J-KyB6wgy31HxOAh1YPVBIaX4mKY96gYQ_XIM-IPCN70b6rcBTgZ7tME2Te_qh7ofjou15hnYaCs06hYO_RAtjtHNL5_9zL4qVKjvAMaHJ2ceLPJrt6X0Ogmi7uGUae86zqbGHoTnu53FLPOlPIX6PPbAqQprIlXNTfClWMrLzG6PkcRajGPj4yD6fDTm0OTNokg"
 _BACKUP_JSON = ('{"format": "1ftunnel-config-backup", "version": 1, "createdAt": 1792000000000, "entries": ["' + _V6_1FTNL + '", "' + _V3_1FTNL + '"]}')
 
 
@@ -718,6 +961,19 @@ def _self_test() -> bool:
         json_link = decode("1ftunnel://" + base64.urlsafe_b64encode(
             json.dumps({"type": "VLESS", "name": "JSON"}, ensure_ascii=False
                        ).encode()).rstrip(b"=").decode())
+        compact = decode(_COMPACT_151)
+        check("enlace corto 1ftunnel://c/ 151", compact["config"]["payloadVersion"] == 8
+              and compact["metadata"]["minimumAppBuild"] == 151
+              and compact["metadata"]["transport"] == "compact"
+              and compact["config"]["ssh"]["username"] == "usuario151"
+              and compact["isPartial"] is False)
+        qr = decode(_QR_COMPACT_151)
+        check("QR 1FTC: 151", qr["metadata"]["transport"] == "qr-compact"
+              and qr["config"]["ssh"]["host"] == "ssh.ejemplo.test")
+        sealed = decode(_SEALED_151)
+        check("Server security 1FTSEAL1 parcial", sealed["isPartial"] is True
+              and sealed["serverSecurity"]["field"] == "ssh.password"
+              and sealed["decryptionStatus"]["complete"] is False)
         check("enlace JSON en claro", json_link["format"] == "1ftunnel-json"
               and json_link["config"]["name"] == "JSON")
     except DecodeError as error:

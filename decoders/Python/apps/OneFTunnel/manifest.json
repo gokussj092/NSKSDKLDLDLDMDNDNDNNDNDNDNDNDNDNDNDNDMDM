@@ -49,8 +49,11 @@
         "1ftunnel://locked/",
         "1FTlb.",
         "1ftunnel://1FTlb/",
-        "1ftunnel://"
+        "1ftunnel://",
+        "1ftunnel://c/",
+        "1FTC:",
+        "1FTNL:"
     ],
-    "versionCode": 144,
-    "versionName": "0.7.18"
+    "versionCode": 151,
+    "versionName": "0.7.25"
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FlexNet V2.3 B42 / V2.4 B46 / V2.5 B55: FLXCFG v5/v6 and protected fields.
+"""FlexNet V2.3 B42 / V2.4 B46 / V2.5 B55: FLXCFG v5/v6/v7 and protected fields.
 
 Offline mode 1 and FBS1 catalogs use client format material. Online mode 2
 requires the file key obtained through the issuer's authorized workflow.
@@ -66,8 +66,8 @@ def inspect_profile(data: bytes, *, client_build: int = CLIENT_BUILD) -> dict[st
     if len(data) < 7:
         raise DecodeError("TRUNCATED", "Missing FLXCFG version.")
     version = data[6]
-    if version not in (5, 6):
-        raise DecodeError("UNSUPPORTED_VERSION", "This reader handles v5/v6; use flex.py for v1-v4.")
+    if version not in (5, 6, 7):
+        raise DecodeError("UNSUPPORTED_VERSION", "This reader handles v5/v6/v7; use flex.py for v1-v4.")
     if len(data) < 13:
         raise DecodeError("TRUNCATED", "Incomplete FLXCFG prefix.")
     mode, suite = data[7:9]
@@ -76,7 +76,7 @@ def inspect_profile(data: bytes, *, client_build: int = CLIENT_BUILD) -> dict[st
     if suite != 1:
         raise DecodeError("UNSUPPORTED_SUITE", "Unknown FLXCFG crypto suite.")
     minimum = struct.unpack_from(">I", data, 9)[0]
-    if type(client_build) is not int or not (44 if version == 6 else 1) <= minimum <= client_build:
+    if type(client_build) is not int or not (44 if version in (6, 7) else 1) <= minimum <= client_build:
         raise DecodeError("MINIMUM_BUILD", "Unsupported minimum client build.")
     header_size = 141 if version == 5 and mode == 1 else 45
     if len(data) < header_size + 16:
@@ -86,11 +86,16 @@ def inspect_profile(data: bytes, *, client_build: int = CLIENT_BUILD) -> dict[st
     payload_size = struct.unpack_from(">I", data, header_size - 4)[0]
     if payload_size < 16 or payload_size != len(data) - header_size:
         raise DecodeError("TRUNCATED", "Payload length does not match the file.")
-    return {"format": f"FLXCFG-v{version}", "mode": "device-offline" if version == 6 else "offline" if mode == 1 else "online",
+    info = {"format": f"FLXCFG-v{version}", "mode": "device-offline" if version in (6, 7) else "offline" if mode == 1 else "online",
             "minimumClientBuild": minimum, "cryptoSuite": suite,
             "headerBytes": header_size, "encryptedPayloadBytes": payload_size,
             "requiresAuthorizedFileKey": mode == 2,
-            "requiresAuthorizedOfflineKey": version == 6}
+            "requiresAuthorizedOfflineKey": version in (6, 7)}
+    if version in (6, 7):
+        # Public selector only: it names the Keystore epoch, it cannot derive it.
+        info["epochId"] = data[13:29].hex()
+        info["epochKind"] = "ordinary" if version == 7 else "offline"
+    return info
 
 
 def _open(key: bytes, nonce: bytes, body: bytes, aad: bytes) -> bytes:
@@ -176,10 +181,11 @@ def decrypt_profile_xml(data: bytes, *, file_key: bytes | None = None,
         file_key = file_key_from_grant_capture(data, grant_capture)
     if info["mode"] == "device-offline":
         if offline_key is None:
-            raise DecodeError("OFFLINE_KEY_REQUIRED", "This v6 export requires its authorized offline setup key; it is stored in Android Keystore, not in the file or APK.")
+            kind = "ordinary" if data[6] == 7 else "offline setup"
+            raise DecodeError("OFFLINE_KEY_REQUIRED", f"This v{data[6]} export requires its authorized {kind} epoch key; it is stored in Android Keystore, not in the file or APK.")
         inner = _open(offline_key, data[29:41], data[45:], data[:45])
         if not inner.startswith(MAGIC + b"\x05\x01"):
-            raise DecodeError("FORMAT_ERROR", "Expected a v5 offline container inside v6.")
+            raise DecodeError("FORMAT_ERROR", f"Expected a v5 offline container inside v{data[6]}.")
         return decrypt_profile_xml(inner, client_build=client_build)
     if info["mode"] == "offline":
         wrap_key = _hkdf(WRAP_ROOT, data[33:65], WRAP_LABEL + data[:33])
@@ -434,14 +440,14 @@ def read_key_file(path: Path) -> bytes:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="FlexNet B42/B46/B55 v5/v6 and server catalog decoder (offline)")
+    parser = argparse.ArgumentParser(description="FlexNet B42/B46/B55 v5/v6/v7 and server catalog decoder (offline)")
     parser.add_argument("file", type=Path)
     parser.add_argument("-o", "--output", type=Path)
     parser.add_argument("--builtin-catalog", action="store_true", help="Read FBS1 catalog from the supplied APK")
-    parser.add_argument("--inspect", action="store_true", help="Inspect v5/v6 header; no plaintext is decrypted")
+    parser.add_argument("--inspect", action="store_true", help="Inspect v5/v6/v7 header; no plaintext is decrypted")
     parser.add_argument("--file-key-file", type=Path, help="Authorized online file key: 32 binary bytes or 64 hex digits")
     parser.add_argument("--grant-capture", type=Path, help="Local JSON capture from a successful authorized v5 import")
-    parser.add_argument("--offline-key-file", type=Path, help="Authorized v6 offline setup key: 32 binary bytes or 64 hex digits")
+    parser.add_argument("--offline-key-file", type=Path, help="Authorized v6 offline / v7 ordinary epoch key: 32 binary bytes or 64 hex digits")
     parser.add_argument("--rsa-key-file", type=Path, help="Private RSA key for a saved authorized catalog response")
     args = parser.parse_args(argv)
     if args.inspect and args.builtin_catalog:

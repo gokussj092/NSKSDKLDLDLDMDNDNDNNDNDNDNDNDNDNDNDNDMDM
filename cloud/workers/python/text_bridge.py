@@ -447,7 +447,7 @@ def main() -> int:
         if len(raw) > MAX_TEXT_CHARS * 4:
             return 2
         text = raw.decode("utf-8")
-        onef = text.strip().startswith(("1FTnl.", "1FT1.", "1FTlb.")) or text.strip().lower().startswith("1ftunnel://")
+        onef = text.strip().startswith(("1FTnl.", "1FT1.", "1FTlb.", "1FTC:", "1FTNL:")) or text.strip().lower().startswith("1ftunnel://")
         npv = is_npv_text(text.strip())
         credential_limit = 32768 if (onef or npv) else 8192
         incoming = sys.stdin.buffer.read(credential_limit + 1)

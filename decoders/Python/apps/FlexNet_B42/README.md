@@ -9,7 +9,7 @@ una captura real. [Evidencia y requisito de cierre](../../../../docs/FLEXNET_V2_
 Actualización para FlexNet **V 2.4 / build 46**, conservando V 2.3 / B42 y los
 formatos históricos. El nombre de carpeta/módulo B42 se mantiene para no romper
 imports. El punto de entrada `decoders/Python/flex.py` admite `.flex`/`.flexnet`
-v1–v6; los dos lanzadores `flexnet_b42.py` atienden v5/v6 y los catálogos anteriores.
+v1–v7; los dos lanzadores `flexnet_b42.py` atienden v5/v6/v7 y los catálogos anteriores.
 No se añade un proveedor remoto ni se modifica el catálogo Server VPN.
 
 - v1–v4: se conservan los 30 materiales y el algoritmo existente.
@@ -87,3 +87,18 @@ Archivo `.flex`/`.flexnet` y texto `flex://`/`flexnet://` ya estaban
 registrados; la nube de importación/exportación existe en la app y sigue sin
 conectarse (falta enlace/ID real). Falta muestra `.flex` real exportada por
 V 2.5.
+
+## FLXCFG v7 (2026-12-19)
+
+v7 es el mismo sobre exterior de 45 bytes que v6 (magic, modo 1, suite 1,
+build mínimo, id de época de 16 bytes, nonce GCM de 12 bytes, longitud,
+AES-256-GCM con AAD = cabecera) y envuelve el mismo contenedor v5 offline.
+Lo que cambia es la época: v6 usa la clave de setup
+`flexnet.offline.epoch.<id>` y v7 la clave **ordinary**
+`flexnet.ordinary.epoch.<id>`, aprovisionada por el servidor tras el registro
+firmado del dispositivo y guardada no exportable en Android Keystore. Sin esa
+clave autorizada el lector reconoce el archivo y devuelve
+`OFFLINE_KEY_REQUIRED` (antes: `UNSUPPORTED_VERSION`); con `--offline-key-file`
+de 32 bytes abre v7 y el v5 interior completo. La muestra real v7 recibida
+(1361 bytes, build mínimo 53) queda sellada sin la clave de su dispositivo:
+cabecera y longitudes verificadas, contenido no recuperado.

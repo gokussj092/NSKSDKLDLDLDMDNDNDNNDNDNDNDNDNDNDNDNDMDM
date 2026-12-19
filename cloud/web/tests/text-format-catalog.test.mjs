@@ -26,6 +26,8 @@ test("Cloud catalog advertises bounded file, text and online reference formats",
  for(const prefix of ["xhypher://","xhyphertunnelpro://"])
    assert(formats.some(x=>x.prefix===prefix && x.suffix==="xhypher" && x.kind==="text"));
  assert(formats.some(x=>x.prefix==="npvt-vless://"));
+for(const prefix of ["1ftunnel://c/","1FTC:","1FTNL:"])
+  assert(formats.some(x=>x.prefix===prefix && x.suffix==="1ftnl" && x.kind==="text"));
 for(const prefix of ["nm-dns://","nm-vless://","nm-vmess://","nm-trojan://","nm-socks://","nm-ss://","nm-ssr://","nm-ssh://","nm-wireguard://","nm-trojan-go://","nm-xray-json://"])
   assert(formats.some(x=>x.prefix===prefix && x.kind==="text"));
  for(const prefix of ["dark://","darktunnel://","dtunnel://","dt://"])
@@ -36,7 +38,9 @@ for(const prefix of ["nm-dns://","nm-vless://","nm-vmess://","nm-trojan://","nm-
  assert(formats.some(x=>x.prefix==="nad://" && x.suffix==="nad" && x.name==="NadiaVPN" && x.kind==="text"));
  for(const prefix of ["arjienx://","custom://","dnstt://","slipstream://"])
    assert(formats.some(x=>x.prefix===prefix && x.suffix==="cst" && x.name==="Custom 1.4" && x.kind==="text"));
- assert.equal(published.formats.length,342); // CAT 154: +zynet (342 formats)
+ assert.equal(published.formats.length,344); // CAT 157: +sshtun +vdns (344 formats)
+ assert(published.formats.some(x=>x.suffix==="sshtun"&&x.name==="SSH Tunnel 4.7"));
+ assert(published.formats.some(x=>x.suffix==="vdns"&&x.name==="V2Ray DNS 2.3.0"));
  // Shipped APKs (<=1.1.40) reject the whole catalog if this array holds
  // anything beyond the two HTTP Custom references (CAT 118 regression).
  assert.deepEqual(publicOnlineReferenceFormats(),[

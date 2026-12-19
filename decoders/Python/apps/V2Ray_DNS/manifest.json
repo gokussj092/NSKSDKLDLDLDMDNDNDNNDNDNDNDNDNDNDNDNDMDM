@@ -1,0 +1,54 @@
+{
+  "id": "v2ray-dns",
+  "name": "V2Ray DNS",
+  "package": "com.v2raydns.app",
+  "versionName": "2.3.0",
+  "versionCode": 26,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "V2Ray_DNS.py",
+  "fileDecoder": "V2Ray_DNS_archivos.py",
+  "extensions": [
+    "vdns"
+  ],
+  "textPrefixes": [],
+  "realSampleVerified": true,
+  "catalog": {
+    "entrypoint": null,
+    "status": "FILE_ONLY",
+    "liveStatus": "none",
+    "liveVerified": false,
+    "servers": 0,
+    "networks": 0,
+    "fieldsOpened": 0,
+    "fieldsTotal": 0,
+    "sealed": 0,
+    "validatedOn": "2026-12-19",
+    "method": "No server catalog in the app: the only remote URL is the app self-update manifest (update.json on the developer site, versionCode/versionName/apkUrl/changelog/forceUpdate, no servers); it did not answer from the sandbox on 2026-12-19 and is not a catalog route. No card, no broker, requests [].",
+    "notes": "NEW app, FILE_ONLY without card: proposed counts apps +0, supplied +1, formats +1 (.vdns), text +0 over CAT 156 counts (200/342/124/144). No Play Integrity/AppCheck gate on any route; Pedro does not send any catalog via channel (there is none)."
+  },
+  "files": {
+    "entrypoint": "V2Ray_DNS_archivos.py",
+    "extensions": [
+      "vdns"
+    ],
+    "textPrefixes": [],
+    "supported": true,
+    "realFileSampleVerified": true,
+    "method": "file .vdns import (VIEW/SEND .*.vdns + picker; export to cache/vdns/): magic(4)||salt(16)||iv(12)||AES-256-GCM(ct||tag16). VDN1 key PBKDF2-HMAC-SHA256(embedded obfuscated password, salt, 100000, 32), AAD magic. VDN2 password hex(SHA-256(embedded obfuscated secret32 || SHA-256(signing certificate) || package || salt)), PBKDF2-HMAC-SHA256 150000, AAD magic||salt. Plaintext JSON ServerProfile or list, all fields clear, no nested sealed fields. Embedded material lives only in the operative script.",
+    "notes": "Real VDN1 sample verified 2026-12-19: 1 profile, 24 leaf fields, 0 sealed, complete. VDN2 verified by synthetic round-trip cross-checked with an independent AES-GCM implementation; real VDN2 sample still missing. Text: no own scheme/prefix (clipboard only for logs); cloud: none (no code sharing, no account)."
+  },
+  "icon": {
+    "file": "V2Ray_DNS.png",
+    "source": "base.apk res/Qr.xml vector launcher icon rendered 192x192 (no raster icon in APK)",
+    "width": 192,
+    "height": 192,
+    "bytes": 6417,
+    "sha256": "462f3c02e6cccf40a74636e1ca82afe77c9fb3f2f974e3a3bbb9dbde74896437"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES-256-GCM included)"
+  ],
+  "sourceApkSha256": "c0ce2ae1009186c339951167077ddb7fd9630462162856a5681c8ab5f034269f",
+  "sampleSha256": "0154490f1a0215a53cf7610d7eebed1ce79b4c55e79487a6c3e1895de663d518"
+}

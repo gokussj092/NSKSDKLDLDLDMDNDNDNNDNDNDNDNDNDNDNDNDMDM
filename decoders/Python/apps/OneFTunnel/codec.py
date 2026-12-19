@@ -1,10 +1,15 @@
-"""1FTunnel 0.6.99-0.7.18: authenticated 1FT1 envelopes and complete CFG1 documents.
+"""1FTunnel 0.6.99-0.7.25: authenticated 1FT1 envelopes and complete CFG1 documents.
 
 CFG1 v1-v8 (v6 adds the SlowDNS section; v7 is SlowDNS with a non-SSH type;
 v8 adds the XRAY_HEADERS inject mode, ordinal 6). v7/v8 keep the exact v6
 binary layout; same KDF/ROOT_KEY/labels as 1FTunnel.py.
 The server worker (file_decoder.py) uses this codec, so it must accept every
 payload version the app can export.
+
+Build 151 adds the compact short link 1ftunnel://c/<base62>, QR texts
+1FTC:<base45> / 1FTNL:<base45>, and Server-security sealed credentials
+(1FTSEAL1: in the credential field; server+device unlock only, reported
+partial-honest). CFG1 stays v1-v8.
 
 Offline reader reconstructed from liboneftunnel-security.so and u2.f. No network,
 Android environment emulation, password search, or execution of profile values.
@@ -13,6 +18,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import json
 import hmac
 import re
 import struct
@@ -22,10 +28,11 @@ from Crypto.Cipher import AES
 PREFIXES = ("1FTnl.", "1FT1.", "1ftunnel://1FTnl/", "1ftunnel://1FT1/")
 ROOT_KEY = bytes.fromhex("9e4f569a0a6cfd2da000b9de35ffe74a4e605c3eaecbdf477a13d709da233971")
 PACKAGE = "com.oneftunnel.app"
-SIGNATURES = frozenset({
+SIGNATURE_CANDIDATES = (
     "d5d6665868244981a7ce3e9ea543610af83ed3b9c00322f0a7ffed88d327d589",
     "0c7718166c0b60cb09229dfc5f8c02f2567ea41fb75f7c7b792111c65dfaf937",
-})
+)
+SIGNATURES = frozenset(SIGNATURE_CANDIDATES)
 TYPES = ("SSH", "VMESS", "VLESS", "TROJAN")
 SLOWDNS_RECORD_TYPES = ("AUTO", "TXT", "NULL", "NS", "CNAME", "MX", "SRV",
                         "A", "AAAA")
@@ -188,7 +195,7 @@ def parse_config(data: bytes) -> dict:
     return out
 
 
-def decode(data: bytes | str, *, password: str | None = None) -> dict:
+def decode_1ft1(data: bytes | str, *, password: str | None = None) -> dict:
     require(password is None or isinstance(password, str), "INVALID_PASSWORD")
     raw = unwrap(data)
     r = Reader(raw)
@@ -218,5 +225,253 @@ def decode(data: bytes | str, *, password: str | None = None) -> dict:
     if metadata["configType"] != "SSH":
         require(section["protocol"] == metadata["configType"])
     metadata.update(authenticated=True, algorithm="AES-256-GCM", kdf="HKDF-SHA256")
-    return {"application": "1FTunnel", "format": "1FT1", "metadata": metadata,
-            "config": config, "isPartial": False}
+    return _apply_seal({"application": "1FTunnel", "format": "1FT1",
+                        "metadata": metadata, "config": config,
+                        "isPartial": False})
+
+
+def _b64url_decode(text: str) -> bytes:
+    require(isinstance(text, str) and 0 < len(text) <= 600000)
+    require(re.fullmatch(r"[A-Za-z0-9_-]+={0,2}", text) is not None)
+    try:
+        return base64.b64decode(text + "=" * (-len(text) % 4),
+                                altchars=b"-_", validate=True)
+    except (ValueError, binascii.Error) as error:
+        raise DecodeError("INVALID_FORMAT") from error
+
+
+# ------------------------------------------------- 0.7.25: compact / QR / seal
+# Build 151 share link is 1ftunnel://c/<base62>: the 1FT1 envelope with the
+# package/signature strings and fixed header bytes stripped (x3/o in the
+# APK). QR codes carry the same compact bytes as 1FTC:<base45> or the full
+# envelope body as 1FTNL:<base45>. "Server security" seals the credential
+# field as 1FTSEAL1:<b64url JSON {v,id,api,iv,ct}> (AES-256-GCM, AAD
+# "1FTSEAL1|<id>"); the random AES key is registered with the config's own
+# server (/vps/seal/register) and only released wrapped to the device
+# AndroidKeyStore RSA key (/vps/seal/unlock), so it cannot be opened
+# offline: it is reported partial-honest, never as a complete decode.
+PREFIX_COMPACT = "1ftunnel://c/"
+PREFIX_QR_COMPACT = "1FTC:"
+PREFIX_QR_FULL = "1FTNL:"
+PREFIX_SEAL = "1FTSEAL1:"
+_B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+_B45 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
+
+
+def _normalize_fullwidth(text: str) -> str:
+    return "".join(chr(ord(c) - 0xFEE0) if 0xFF01 <= ord(c) <= 0xFF5E else c
+                   for c in text)
+
+
+def _b62_chars(count: int) -> int:
+    chars, power = 0, 1
+    while power < 256 ** count:
+        power *= 62
+        chars += 1
+    return chars
+
+
+def _b62_decode(text: str, total: int) -> bytes:
+    out, pos, remaining = bytearray(), 0, total
+    while remaining > 0:
+        count = min(32, remaining)
+        width = _b62_chars(count)
+        part = text[pos:pos + width]
+        require(len(part) == width)
+        value = 0
+        for char in part:
+            digit = _B62.find(char)
+            require(digit >= 0)
+            value = value * 62 + digit
+        require(value < 256 ** count)
+        out += value.to_bytes(count, "big")
+        pos += width
+        remaining -= count
+    require(pos == len(text))
+    return bytes(out)
+
+
+def _read_varint(data: bytes, pos: int):
+    value, shift = 0, 0
+    while True:
+        require(pos < len(data) and shift <= 56)
+        byte = data[pos]
+        pos += 1
+        value |= (byte & 127) << shift
+        if not byte & 128:
+            require(byte != 0 or shift == 0)  # canonical, as in the app
+            return value, pos
+        shift += 7
+
+
+def _compact_envelopes(compact: bytes):
+    require(51 <= len(compact) <= 294913)
+    version = compact[0]
+    require(3 <= version <= 5, "UNSUPPORTED_VERSION")
+    total, pos = _read_varint(compact, 1)
+    require(total <= 294912 and pos + total == len(compact))
+    body = compact[pos:]
+    flags = body[0]
+    require(flags & 0xC0 == 0 and (flags >> 4) <= 3 and (flags & 3) <= 2)
+    cursor = 1
+    fields = []
+    for _ in range(4):
+        value, cursor = _read_varint(body, cursor)
+        fields.append(value)
+    config_version, key_slot, minimum_build, created_at = fields
+    require(config_version <= 0xFFFFFFFF and key_slot <= 0xFFFFFFFF)
+    expired_at = -1
+    if flags & 8:
+        expired_at, cursor = _read_varint(body, cursor)
+    require(len(body) - cursor >= 16 + 12 + 16)
+    salt = body[cursor:cursor + 16]
+    nonce = body[cursor + 16:cursor + 28]
+    ciphertext = body[cursor + 28:]
+    lock_mode_value = flags & 3
+    envelopes = []
+    for signature in SIGNATURE_CANDIDATES:
+        package = PACKAGE.encode()
+        sig = signature.encode()
+        aad = (bytes([version]) + struct.pack(">H", len(package)) + package
+               + struct.pack(">H", len(sig)) + sig
+               + struct.pack(">IIqqqBBB", config_version, key_slot,
+                             minimum_build, created_at, expired_at,
+                             flags >> 4, lock_mode_value,
+                             1 if flags & 4 else 0))
+        envelopes.append(b"1FT1" + bytes([version, 1, 1, 0]) + salt + nonce
+                         + struct.pack(">II", len(aad), len(ciphertext))
+                         + aad + ciphertext)
+    return envelopes, lock_mode_value
+
+
+def _decode_compact_bytes(compact: bytes, *, password=None) -> dict:
+    envelopes, lock_mode_value = _compact_envelopes(compact)
+    if lock_mode_value == 2 and not password:
+        raise DecodeError("PASSWORD_REQUIRED")
+    last = None
+    for envelope in envelopes:
+        try:
+            result = decode_1ft1(envelope, password=password)
+        except DecodeError as error:
+            if error.code != "AUTH_FAILED":
+                raise
+            last = error
+            continue
+        result["metadata"]["transport"] = "compact"
+        return result
+    raise last or DecodeError("AUTH_FAILED")
+
+
+def decode_compact_link(data, *, password=None) -> dict:
+    text = data.decode("utf-8") if isinstance(data, bytes) else data
+    require(isinstance(text, str))
+    text = _normalize_fullwidth(text.strip())
+    index = text.find(PREFIX_COMPACT)
+    require(index >= 0)
+    encoded = text[index + len(PREFIX_COMPACT):].strip()
+    require(len(encoded) >= 43)
+    head = _b62_decode(encoded[:43], 32)
+    require(3 <= head[0] <= 5, "UNSUPPORTED_VERSION")
+    total, pos = _read_varint(head, 1)
+    compact_len = pos + total
+    require(51 <= compact_len <= 294913)
+    width = sum(_b62_chars(min(32, compact_len - i))
+                 for i in range(0, compact_len, 32))
+    require(len(encoded) == width)
+    return _decode_compact_bytes(_b62_decode(encoded, compact_len),
+                                  password=password)
+
+
+def _b45_decode(text: str) -> bytes:
+    require(len(text) % 3 != 1 and 0 < len(text) <= 600000)
+    out = bytearray()
+    for index in range(0, len(text), 3):
+        part = text[index:index + 3]
+        values = [_B45.find(char) for char in part]
+        require(all(value >= 0 for value in values))
+        if len(part) == 3:
+            value = values[0] + 45 * values[1] + 2025 * values[2]
+            require(value <= 65535)
+            out += value.to_bytes(2, "big")
+        else:
+            value = values[0] + 45 * values[1]
+            require(value <= 255)
+            out.append(value)
+    return bytes(out)
+
+
+def decode_qr_text(data, *, password=None) -> dict:
+    text = data.decode("utf-8") if isinstance(data, bytes) else data
+    require(isinstance(text, str))
+    text = text.strip()
+    if text.startswith(PREFIX_QR_COMPACT):
+        result = _decode_compact_bytes(
+            _b45_decode(text[len(PREFIX_QR_COMPACT):]), password=password)
+        result["metadata"]["transport"] = "qr-compact"
+        return result
+    require(text.startswith(PREFIX_QR_FULL))
+    result = decode_1ft1(b"1FT1" + _b45_decode(text[len(PREFIX_QR_FULL):]),
+                         password=password)
+    result["metadata"]["transport"] = "qr-full"
+    return result
+
+
+def _seal_info(config) -> dict | None:
+    if not isinstance(config, dict):
+        return None
+    candidates = []
+    ssh = config.get("ssh")
+    if isinstance(ssh, dict):
+        candidates.append(("ssh.password", ssh.get("password")))
+    xray = config.get("xray")
+    if isinstance(xray, dict):
+        candidates.append(("xray.uuid", xray.get("uuid")))
+        candidates.append(("xray.password", xray.get("password")))
+    for field, value in candidates:
+        if isinstance(value, str) and value.startswith(PREFIX_SEAL):
+            info = {"sealed": True, "field": field,
+                    "unlock": "server+device"}
+            try:
+                envelope = json.loads(_b64url_decode(
+                    value[len(PREFIX_SEAL):]).decode("utf-8"))
+            except Exception:
+                envelope = None
+            if isinstance(envelope, dict):
+                if envelope.get("v") == 1:
+                    info["version"] = 1
+                if isinstance(envelope.get("id"), str) and re.fullmatch(
+                        r"[0-9a-f]{32}", envelope["id"]):
+                    info["id"] = envelope["id"]
+                if isinstance(envelope.get("api"), str) and \
+                        envelope["api"].startswith("https://"):
+                    info["api"] = envelope["api"]
+            return info
+    return None
+
+
+def _apply_seal(result: dict) -> dict:
+    seal = _seal_info(result.get("config"))
+    if seal is not None:
+        result["isPartial"] = True
+        result["serverSecurity"] = seal
+        result["warnings"] = ["SERVER_SECURITY_SEALED_CREDENTIALS"]
+        result["decryptionStatus"] = {"complete": False, "sealedFields": 1}
+    return result
+
+
+def decode(data: bytes | str, *, password: str | None = None) -> dict:
+    """1FT1 envelope/text plus 151 compact short link and QR texts."""
+    if isinstance(data, bytes) and data.startswith(b"1FT1") \
+            and not data.startswith(b"1FT1."):
+        return decode_1ft1(data, password=password)
+    try:
+        text = data.decode("utf-8") if isinstance(data, bytes) else data
+    except UnicodeError as error:
+        raise DecodeError("INVALID_FORMAT") from error
+    require(isinstance(text, str))
+    stripped = _normalize_fullwidth(text.strip())
+    if PREFIX_COMPACT in stripped:
+        return decode_compact_link(stripped, password=password)
+    if stripped.startswith((PREFIX_QR_COMPACT, PREFIX_QR_FULL)):
+        return decode_qr_text(stripped, password=password)
+    return decode_1ft1(data, password=password)

@@ -26,14 +26,15 @@
     3,
     4,
     5,
-    6
+    6,
+    7
   ],
   "legacyEntrypoint": "../../flex.py",
   "entrypoint": "flexnet_b42.py",
   "compatibilityEntrypoint": "../../flexnet_b42.py",
   "latestBuild": 55,
   "legacyMaterialsRetained": 30,
-  "engine": "PBKDF2-SHA512/GCM v1-v4; HKDF-SHA256/GCM v5 and FLXFLD; setup-key/GCM v6",
+  "engine": "PBKDF2-SHA512/GCM v1-v4; HKDF-SHA256/GCM v5 and FLXFLD; setup-key/GCM v6; ordinary-epoch-key/GCM v7",
   "engineVersion": 2,
   "onlineV5RequiresAuthorizedFileKey": true,
   "offlineV6RequiresAuthorizedSetupKey": true,
@@ -87,5 +88,19 @@
     "status": "DEVICE_ATTESTATION_ONLY",
     "playIntegrity": false,
     "note": "Protected catalog requires device enrollment/hardware attestation and the RSA private key created for that authorized request; no server-side card. Catalog must be sent through the channel per operator rule."
+  },
+  "offlineV7RequiresAuthorizedOrdinaryEpochKey": true,
+  "v7SampleValidation": {
+    "date": "2026-12-19",
+    "sha256": "3f647fcf929fc8e9425547a006cd23ce475254305624ed4f315fc830fc6a7525",
+    "bytes": 1361,
+    "version": 7,
+    "mode": "device-offline",
+    "epochKind": "ordinary",
+    "minimumClientBuild": 53,
+    "encryptedPayloadBytes": 1316,
+    "plaintextRecovered": false,
+    "status": "OFFLINE_KEY_REQUIRED",
+    "reason": "The ordinary epoch key lives in the exporting device Android Keystore (flexnet.ordinary.epoch.<id>), not in the file or APK; header/layout verified, content sealed."
   }
 }

@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "app_name": "1FTunnel",
+  "package_name": "com.oneftunnel.app",
+  "version_name": "0.7.25",
+  "version_code": 151,
+  "observed_at": "2026-12-19",
+  "status": "PARTIAL",
+  "source_category": "usuario",
+  "rights_authorization_note": "APK aportado para análisis e integración en staging. Sin push ni despliegue desde este trabajo.",
+  "base_remote_head": "88a60fecf7ed44e81c5db702b2b4d976477463c4",
+  "integrated_before": {
+    "version_name": "0.7.18",
+    "version_code": 144,
+    "payload_versions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "note": "La referencia inicial 0.7.1/CFG1 estaba desactualizada; el head remoto ya integraba 0.7.18/144 con CFG1 v1-v8."
+  },
+  "inputs": [
+    {
+      "name": "1FTunnel-v0.7.25-build151_4_4ivy.apk",
+      "type": "apk",
+      "origin": "aportado por el usuario",
+      "size_bytes": 37264900,
+      "sha256": "1d7aafb22b43143fbbd15578dca8014d46fdba37d117c305bed1e846dec64882"
+    },
+    {
+      "name": "muestra real 151",
+      "type": "file-sample",
+      "status": "MISSING",
+      "note": "No se aportó .1ftnl, enlace corto, QR ni perfil sellado exportado desde 0.7.25/151."
+    }
+  ],
+  "apk_identity": {
+    "min_sdk": 24,
+    "target_sdk": 36,
+    "signing_certificate_sha256": "d5d6665868244981a7ce3e9ea543610af83ed3b9c00322f0a7ffed88d327d589",
+    "classes_dex": {
+      "size_bytes": 2935676,
+      "sha256": "f33dc203a0e048e9f51cf13bdb84f686fba1b33025bbdac9b1268edcca9db7d9"
+    },
+    "classes2_dex": {
+      "size_bytes": 197160,
+      "sha256": "4b456639e17b165d8a0f3bc8f4682ad17bd14e1a46e2e41170ee3df53782adfd",
+      "note": "Byte-idéntica a la registrada en 0.7.1/0.7.3."
+    },
+    "native_security_arm64": {
+      "path": "lib/arm64-v8a/liboneftunnel-security.so",
+      "size_bytes": 930240,
+      "sha256": "82c15262a51eaa218aad8ec7c1a33cbfec0973625fa6009aeeba8c1391ac59f4"
+    },
+    "native_security_armv7": {
+      "path": "lib/armeabi-v7a/liboneftunnel-security.so",
+      "size_bytes": 592156,
+      "sha256": "2707b4f96cedd6f675fa70d863aa4aa73e19f2ba4eb54d6ed3fee7ce1c580051"
+    }
+  },
+  "targets": [
+    {
+      "kind": "file",
+      "extensions": [
+        ".1ftnl"
+      ],
+      "format_version": "1FT1 v1-v3 envelope; CFG1 v1-v8",
+      "status": "VERIFIED_SYNTHETIC",
+      "note": "151 no crea CFG1 v9 ni sufijo nuevo. Falta muestra real 151 para VERIFIED_REAL de esta versión."
+    },
+    {
+      "kind": "text",
+      "format_version": "1ftunnel://c/<base62> compact envelope",
+      "status": "VERIFIED_SYNTHETIC",
+      "note": "Nuevo en 151; round-trip sintético y bytecode. Falta enlace real."
+    },
+    {
+      "kind": "text",
+      "format_version": "1FTC:<base45> and 1FTNL:<base45> QR texts",
+      "status": "VERIFIED_SYNTHETIC",
+      "note": "Nuevos en 151; falta QR real escaneado/exportado."
+    },
+    {
+      "kind": "text",
+      "format_version": "1FTnl. / 1FT1. / locked-v2 / locked / 1FTlb. / backup JSON / plain JSON link",
+      "status": "VERIFIED_REAL",
+      "note": "Formatos previos sin cambio de método; regresión por self-test y vectores existentes."
+    },
+    {
+      "kind": "cloud",
+      "format_version": "Server security /vps/seal/register and /vps/seal/unlock on the profile server",
+      "status": "PARTIAL_SEALED",
+      "note": "No es nube de cuentas ni catálogo. La credencial 1FTSEAL1: solo se desbloquea con servidor del perfil + clave RSA AndroidKeyStore del dispositivo; SP-DECODE no contacta esa API ni intenta bypass."
+    },
+    {
+      "kind": "catalog",
+      "format_version": "none",
+      "status": "VERIFIED_ABSENT",
+      "note": "Sin catálogo vivo; USER_PROFILES_ONLY, requests []. No hace falta enviar catálogo del teléfono por canal."
+    }
+  ],
+  "counts_proposed": {
+    "catalog_version": 157,
+    "apps": 200,
+    "file_formats": 342,
+    "supplied": 124,
+    "text_formats": 147,
+    "text_delta": 3,
+    "note": "Actualización de app existente; CATALOG_VERSION sube una sola vez si el coordinador lo integra como CAT 157."
+  },
+  "code_paths": {
+    "stdlib_decoder": "decoders/Python/apps/OneFTunnel/1FTunnel.py",
+    "worker_codec": "decoders/Python/apps/OneFTunnel/codec.py",
+    "manifest": "decoders/Python/apps/OneFTunnel/manifest.json",
+    "repo_test": "tests/test_oneftunnel151.py",
+    "note": "Compacto/QR/sellado implementados en ambos lectores porque supplied_bridge puede entrar por codec o por 1FTunnel_archivos.py según el prefijo."
+  },
+  "connection_authentication": {
+    "status": "NOT_OBSERVED",
+    "scope": "archivo/texto, Server security, transporte VPN y autenticación de conexión",
+    "algorithm": "Sin HMAC de conexión observado. Integridad de archivo por AES-256-GCM; Server security usa AES-256-GCM con AAD 1FTSEAL1|<id> y liberación de clave envuelta a RSA-OAEP AndroidKeyStore.",
+    "verifier_observed": "none (no live login attempted)",
+    "note": "No se trazó handshake VPN ni login en vivo."
+  },
+  "dependencies": [
+    {
+      "id": "dep-python",
+      "name": "Python",
+      "version": "3.12.3",
+      "type": "runtime",
+      "license": "PSF",
+      "reference": "REPRODUCE.md"
+    },
+    {
+      "id": "dep-pycryptodome",
+      "name": "pycryptodome",
+      "version": "4.4.0 verified; worker pin 3.23.0",
+      "type": "library",
+      "license": "BSD",
+      "use": "AES-256-GCM en codec.py y generación de fixtures; 1FTunnel.py es stdlib",
+      "reference": "REPRODUCE.md"
+    },
+    {
+      "id": "dep-androguard",
+      "name": "androguard",
+      "version": "4.1.4",
+      "type": "analysis-only",
+      "license": "Apache-2.0",
+      "use": "APK/DEX estático",
+      "reference": "tools/analyze_151.py"
+    }
+  ],
+  "evidence_refs": [
+    "ANALYSIS.md",
+    "RESULTS.md",
+    "REPRODUCE.md",
+    "tools/analyze_151.py",
+    "tools/make_fixtures_151.py",
+    "tests/test_method_151.py",
+    "tests/fixtures/expected.json",
+    "tests/test_oneftunnel151.py (repo test)"
+  ],
+  "limitations": [
+    "Sin muestra real 151: novedades compacto/QR/sellado son VERIFIED_SYNTHETIC + bytecode, no VERIFIED_REAL.",
+    "Server security no se puede abrir offline; se reporta parcial honesto y no se contacta el servidor del perfil.",
+    "Envelope compacto estructural 4-5 se rechaza cerrado porque el nativo/decoder actual solo autentica 1-3.",
+    "No se verificó en teléfono la importación del enlace/QR ni la conexión VPN.",
+    "Sin push ni despliegue; overlay en staging sobre head remoto 88a60fecf7ed44e81c5db702b2b4d976477463c4."
+  ],
+  "manual_steps": [
+    "Aportar .1ftnl real 151 normal para certificar archivo.",
+    "Aportar enlace 1ftunnel://c/ o QR real 151 para certificar texto.",
+    "Aportar perfil real con Server security solo si se quiere certificar la detección sellada extremo a extremo; seguirá parcial."
+  ],
+  "network_requirements": "Decoders offline; sin catálogo. No contactar /vps/seal/* desde SP-DECODE.",
+  "unresolved_questions": [
+    "¿La exportación real 151 compacta/QR coincide byte a byte con la reconstrucción sintética?",
+    "¿El perfil sellado real usa ssh.password o xray.uuid/password según protocolo, como indica el bytecode?"
+  ]
+}

@@ -92,6 +92,12 @@
       "kind": "cloud"
     },
     {
+      "prefix": "1ftunnel://c/",
+      "name": "1FTunnel",
+      "suffix": "1ftnl",
+      "kind": "text"
+    },
+    {
       "prefix": "nm-dns://",
       "name": "NetMod DNS",
       "suffix": "nm",
@@ -746,6 +752,12 @@
       "kind": "text"
     },
     {
+      "prefix": "1FTNL:",
+      "name": "1FTunnel",
+      "suffix": "1ftnl",
+      "kind": "text"
+    },
+    {
       "prefix": "1FT1.",
       "name": "1FTunnel",
       "suffix": "1ftnl",
@@ -815,6 +827,12 @@
       "prefix": "noypivpn://",
       "name": "NOYPI VPN 1.8",
       "suffix": "noypivpn",
+      "kind": "text"
+    },
+    {
+      "prefix": "1FTC:",
+      "name": "1FTunnel",
+      "suffix": "1ftnl",
       "kind": "text"
     },
     {

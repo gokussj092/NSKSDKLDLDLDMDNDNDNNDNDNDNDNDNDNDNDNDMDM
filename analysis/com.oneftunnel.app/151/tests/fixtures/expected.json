@@ -1,0 +1,26 @@
+{
+  "plain": {
+    "payloadVersion": 8,
+    "minimumAppBuild": 151,
+    "username": "usuario151",
+    "isPartial": false
+  },
+  "locked": {
+    "payloadVersion": 8,
+    "minimumAppBuild": 151,
+    "username": "usuario151",
+    "isPartial": false,
+    "password": "Ghost151"
+  },
+  "sealed": {
+    "payloadVersion": 8,
+    "minimumAppBuild": 151,
+    "username": "sealed",
+    "isPartial": true,
+    "sealedField": "ssh.password"
+  },
+  "v6": {
+    "payloadVersion": 6,
+    "isPartial": false
+  }
+}

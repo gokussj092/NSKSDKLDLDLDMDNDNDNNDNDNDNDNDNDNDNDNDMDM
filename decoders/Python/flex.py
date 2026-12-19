@@ -92,7 +92,7 @@ def flex_decrypt_bytes(data: bytes, *, file_key: bytes | None = None,
                        offline_key: bytes | None = None,
                        grant_capture: bytes | None = None) -> str:
     """فك تشفير bytes ملف .flex وإرجاع XML نصي"""
-    if data[:6] == FLEX_MAGIC and data[6:7] in (b"\x05", b"\x06"):
+    if data[:6] == FLEX_MAGIC and data[6:7] in (b"\x05", b"\x06", b"\x07"):
         return _modern_codec().decrypt_profile_xml(data, file_key=file_key, offline_key=offline_key, grant_capture=grant_capture)
     if grant_capture is not None:
         raise ValueError("An import capture requires a v5 online profile")
@@ -246,7 +246,7 @@ def flex_clean_properties(props: dict) -> dict:
 def _decode_flex_file(file_data: bytes, *, file_key: bytes | None = None,
                       offline_key: bytes | None = None,
                       grant_capture: bytes | None = None) -> dict:
-    if file_data[:6] == FLEX_MAGIC and file_data[6:7] in (b"\x05", b"\x06"):
+    if file_data[:6] == FLEX_MAGIC and file_data[6:7] in (b"\x05", b"\x06", b"\x07"):
         result = _modern_codec().decode_profile(file_data, file_key=file_key, offline_key=offline_key, grant_capture=grant_capture)
         props = result.get("decodedProperties", result["rawProperties"])
         return {**flex_clean_properties(props), **result}

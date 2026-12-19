@@ -828,8 +828,8 @@
       "appDir": "OneFTunnel",
       "name": "1FTunnel",
       "package": "com.oneftunnel.app",
-      "versionCode": 144,
-      "versionName": "0.7.18",
+      "versionCode": 151,
+      "versionName": "0.7.25",
       "catalogModule": "1FTunnel.py",
       "extensions": [
         "1ftnl"
@@ -843,7 +843,10 @@
         "1ftunnel://locked/",
         "1FTlb.",
         "1ftunnel://1FTlb/",
-        "1ftunnel://"
+        "1ftunnel://",
+        "1ftunnel://c/",
+        "1FTC:",
+        "1FTNL:"
       ],
       "fileModule": "1FTunnel_archivos.py",
       "requests": [],
@@ -3239,6 +3242,24 @@
       "sourceIcon": "RH_Secure_Lite.png",
       "icon": "rh-secure-lite.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "v2ray-dns",
+      "appDir": "V2Ray_DNS",
+      "name": "V2Ray DNS",
+      "package": "com.v2raydns.app",
+      "versionCode": 26,
+      "versionName": "2.3.0",
+      "catalogModule": "V2Ray_DNS.py",
+      "extensions": [
+        "vdns"
+      ],
+      "textPrefixes": [],
+      "fileModule": "V2Ray_DNS_archivos.py",
+      "requests": [],
+      "sourceIcon": "V2Ray_DNS.png",
+      "icon": "v2ray-dns.png",
+      "catalogState": "FILE_ONLY"
     }
   ]
 }

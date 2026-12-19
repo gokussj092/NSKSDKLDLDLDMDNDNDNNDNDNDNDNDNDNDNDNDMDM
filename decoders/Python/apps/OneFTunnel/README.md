@@ -1,4 +1,4 @@
-# 1FTunnel 0.7.1 (build 127)
+# 1FTunnel 0.7.25 (build 151)
 
 Lector offline de perfiles y enlaces de `com.oneftunnel.app`, actualizado desde la
 cobertura del repo (0.6.99, build 125). Sin catálogo: la app no descarga ninguna
@@ -16,6 +16,33 @@ python 1FTunnel_archivos.py perfil.1ftnl
 
 Solo stdlib de Python 3.10+. Sin red salvo `--url` explícito.
 
+## Estado actual 0.7.25/151
+
+- CFG1 sigue en **v1-v8**: el escritor de 151 asigna como máximo v8
+  (`XRAY_HEADERS`), v7 para SlowDNS con tipo distinto de SSH y v6 para
+  SlowDNS con SSH. No hay CFG1 v9. `minimumAppBuild` de las nuevas
+  exportaciones es 151; mismo `ROOT_KEY`, etiquetas HKDF y firmas.
+- Nuevo enlace corto **`1ftunnel://c/<base62>`**: sobre 1FT1 compacto
+  sin package/firma; el lector reconstruye el AAD con ambas firmas
+  conocidas y deja que AES-GCM decida.
+- Nuevos textos QR **`1FTC:<base45>`** (compacto) y
+  **`1FTNL:<base45>`** (sobre completo sin magic `1FT1`). El espacio
+  forma parte del alfabeto base45 y no se elimina del interior.
+- Nuevo **Server security**: la credencial puede venir sellada como
+  `1FTSEAL1:<base64url JSON>` dentro del perfil. La clave AES aleatoria
+  solo la libera el servidor del perfil envuelta a la clave RSA
+  AndroidKeyStore del dispositivo autorizado, así que no se abre
+  offline. El lector decodifica el resto y marca `isPartial: true`,
+  `serverSecurity` y `decryptionStatus.complete: false`.
+- Sin nube de cuentas/configuraciones y sin catálogo vivo:
+  `USER_PROFILES_ONLY`, `requests: []`. La API `/vps/seal/register` y
+  `/vps/seal/unlock` pertenece al servidor del propio perfil y no se
+  contacta desde SP-DECODE.
+- Falta muestra real exportada desde 151 (`.1ftnl` normal, enlace
+  corto/QR y perfil con Server security) para certificación extremo a
+  extremo; la cobertura nueva está verificada con bytecode y fixtures
+  sintéticos. Expediente: `analysis/com.oneftunnel.app/151/`.
+
 ## Qué cambió en 0.7.1 respecto al repo (0.6.99)
 
 - La KDF nativa **no cambió**: verificada por emulación Unicorn de
@@ -32,8 +59,12 @@ Solo stdlib de Python 3.10+. Sin red salvo `--url` explícito.
 - Contenedor binario `1FT1` v1-v3 + textos `1FTnl.` / `1FT1.` /
   `1ftunnel://1FTnl/` / `1ftunnel://1FT1/`: AES-256-GCM + HKDF-SHA256.
   Archivos `.1ftnl` (MIME `application/x-1ftunnel-config`).
-- Documento `CFG1` v1-v6: ID, nombre, fechas, mensaje, máscara de campos, SSH,
-  inyección, DNS, Xray y (v6) SlowDns.
+- Documento `CFG1` v1-v8: ID, nombre, fechas, mensaje, máscara de campos, SSH,
+  inyección, DNS, Xray y (v6+) SlowDns. En 151 el máximo sigue v8.
+- Enlace corto `1ftunnel://c/<base62>` y QR `1FTC:<base45>` /
+  `1FTNL:<base45>` (nuevos en 151).
+- Credencial sellada `1FTSEAL1:` de Server security (nueva en 151):
+  parcial honesto, desbloqueo servidor+dispositivo, sin bypass offline.
 - `1ftunnel://locked-v2/`: PBKDF2-HmacSHA1 (150.000 iters, 256 bits) +
   AES-256-GCM; el plaintext es el JSON de un TunnelConfig.
 - `1ftunnel://locked/` (v1): AES-256-GCM con clave en Android Keystore del
@@ -58,12 +89,10 @@ directo. Nunca se inventan servidores.
 
 ## Verificación
 
-- `1FTunnel.py --self-test`: **12/12 OK** (1FT1 v6 con SlowDns, 1FT1 v3 sin
-  SlowDns, locked-v2 con contraseña, LB con 2 entradas, backup con 2 entradas,
-  enlace JSON en claro, y 5 casos negativos: sin contraseña, contraseña mala,
-  locked v1, texto alterado, texto inválido). Los vectores son sintéticos de
-  sal/nonce fijos, generados con la lógica del codec del repo + PyCryptodome y
-  descifrados con el código stdlib del script (validación cruzada).
+- `1FTunnel.py --self-test`: **17/17 OK** en 151 (v6/v7/v8, v3,
+  locked-v2, LB, backup, enlace corto `1ftunnel://c/`, QR `1FTC:`,
+  sellado `1FTSEAL1:` parcial, enlace JSON y casos negativos).
+  Los vectores son sintéticos de sal/nonce fijos; ver expediente 151.
 - `--file` (texto `.1ftnl` y binario `1FT1`), `--stdin`, `--url` http local y
   `--url 1ftunnel://locked-v2/` probados y funcionando.
 - `1FTunnel_archivos.py --self-test`: 12/12 OK; `--file` y stdin probados con
@@ -71,7 +100,7 @@ directo. Nunca se inventan servidores.
 
 ## Pendiente
 
-Un `.1ftnl` real exportado por la 0.7.1 en un teléfono cerraría la verificación
-extremo a extremo del `CFG1` v6 (la sección SlowDns está verificada contra la
-estructura del APK y vectores sintéticos, pero no contra una exportación real
-de esta versión). El repo ya verificó una muestra real en 0.6.99.
+Falta una exportación real de 0.7.25/151: `.1ftnl` normal, enlace corto
+o QR, y un perfil con Server security. Hasta entonces el estado es
+PARTIAL/sintético para las novedades de 151, aunque CFG1 v7 ya tuvo
+muestra real en 0.7.18/144 y el formato no subió de versión.

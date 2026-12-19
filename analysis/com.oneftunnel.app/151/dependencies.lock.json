@@ -1,0 +1,23 @@
+{
+  "generated": "2026-12-19",
+  "note": "1FTunnel.py stdlib; codec.py pycryptodome. Analysis-only androguard. See DEPENDENCIES.md.",
+  "dependencies": [
+    {
+      "name": "Python",
+      "version": "3.12.3",
+      "license": "PSF"
+    },
+    {
+      "name": "pycryptodome",
+      "version": "3.23.0",
+      "license": "BSD",
+      "note": "verified 4.4.0 in analysis venv; worker pin 3.23.0"
+    },
+    {
+      "name": "androguard",
+      "version": "4.1.4",
+      "license": "Apache-2.0",
+      "note": "analysis-only"
+    }
+  ]
+}

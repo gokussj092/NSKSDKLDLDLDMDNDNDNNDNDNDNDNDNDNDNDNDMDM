@@ -453,6 +453,16 @@
       "credentialFields": []
     },
     {
+      "suffix": "sshtun",
+      "name": "SSH Tunnel 4.7",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": [
+        "password"
+      ]
+    },
+    {
       "suffix": "strong",
       "name": "StrongHold VPN Dark v1.11.23.1",
       "kind": "file",
@@ -470,7 +480,7 @@
     },
     {
       "suffix": "1ftnl",
-      "name": "1FTunnel 0.7.18",
+      "name": "1FTunnel 0.7.25",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -1158,6 +1168,14 @@
       "credentialFields": [
         "password"
       ]
+    },
+    {
+      "suffix": "vdns",
+      "name": "V2Ray DNS 2.3.0",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
     },
     {
       "suffix": "wolf",

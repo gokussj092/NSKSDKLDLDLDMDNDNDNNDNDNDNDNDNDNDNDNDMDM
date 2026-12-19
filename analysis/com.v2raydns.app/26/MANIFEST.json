@@ -1,0 +1,16 @@
+{
+  "package": "com.v2raydns.app",
+  "versionName": "2.3.0",
+  "versionCode": 26,
+  "id": "v2ray-dns",
+  "catalogState": "FILE_ONLY",
+  "sealed": 0,
+  "apkSha256": "c0ce2ae1009186c339951167077ddb7fd9630462162856a5681c8ab5f034269f",
+  "sampleSha256": "0154490f1a0215a53cf7610d7eebed1ce79b4c55e79487a6c3e1895de663d518",
+  "sample": {
+    "magic": "VDN1",
+    "profiles": 1,
+    "leafFields": 24,
+    "sealed": 0
+  }
+}
