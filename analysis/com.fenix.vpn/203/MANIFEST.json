@@ -1,0 +1,52 @@
+{
+ "package": "com.fenix.vpn",
+ "versionName": "21.7",
+ "versionCode": 203,
+ "minSdk": 32,
+ "targetSdk": 36,
+ "apks": "HTTP_FenixVPN_21.7_0_bv9j.apks",
+ "apksBytes": 70844606,
+ "apksSha256": "8972f18be425b186948fcf2dc4491d67b530b9e7a0d416baec08af73ec4ec8c1",
+ "baseApkSha256": "7a96a048d676be93377cc8bbf30a0f1fcb1361b4e7d317b10806a487b1abdf13",
+ "splits": [
+  "base.apk",
+  "split_config.arm64_v8a.apk",
+  "split_config.es.apk",
+  "split_config.xhdpi.apk"
+ ],
+ "protection": "KovSec (dex stub + assets/protection/kov-sec.dat); no URL/key extracted from protected code",
+ "catalog": {
+  "serversVersion": "1596",
+  "servers": 303,
+  "fieldsOpen": 2150,
+  "fieldsTotal": 2150,
+  "fieldsSealed": 0,
+  "serversBytes": 394176,
+  "serversSha256": "f6c034ea6e48cf17ab4e217bde7046ffdc325a6c7bb87d652012f15ad4c11b94",
+  "formerSource": "update-notice stub Version 1598, 408 bytes, 1 plain-text entry, 3 fields reported sealed",
+  "usersVersion": "38",
+  "users": 1,
+  "validatedOn": "2026-12-18",
+  "verifiedTwiceByteIdentical": true
+ },
+ "assetServers": {
+  "path": "assets/flags/config.png",
+  "bytes": 1216,
+  "sha256": "e4ebfbc09375435db31b641a41a26187a2d80605742b3f077bf639bc29fc74bd",
+  "version": "1",
+  "servers": 1,
+  "fieldsOpen": 10,
+  "fieldsTotal": 10
+ },
+ "assetUsers": {
+  "path": "assets/flags/usr.png",
+  "bytes": 556,
+  "sha256": "7decd9b374d8b1e4b341bec3dfc72aa0fac1780192c79d0f8afd25ea2ce76840",
+  "identicalToPreviousBuild": true
+ },
+ "iconSha256": "bff1df78ea9249243edb055e86f75d23b31412045c7fdd809a4bfbd2d615ddd1",
+ "iconIdenticalToPreviousBuild": true,
+ "realSampleVerified": false,
+ "deployment": "pending",
+ "previousBuild": "19.4/code 181"
+}

@@ -3,11 +3,12 @@
   "name": "HTTP FenixVPN",
   "package": "com.fenix.vpn",
   "compatibleVersions": [
-    "19.4"
+    "19.4",
+    "21.7"
   ],
-  "versionCode": 181,
+  "versionCode": 203,
   "engine": "python-wakkodev-md5-aes-cbc-rot-and-sks-gcm-des",
-  "engineVersion": 1,
+  "engineVersion": 2,
   "files": {
     "entrypoint": "file_decoder.py",
     "extensions": [
@@ -19,7 +20,7 @@
     ],
     "output": "ordered entries and exact Java Properties raw_xml; no type coercion",
     "exporterCertified": false,
-    "validation": "APK import recipes and synthetic Java vectors; independent real exports not supplied; export UI activity does not invoke exporter in observed onClick",
+    "validation": "APK import recipes (19.4) revalidated against 21.7 manifest (ConfigImportFileActivity/ConfigExportFileActivity present, code KovSec-protected) and synthetic Java vectors; independent real .sks export still not supplied",
     "textPrefixes": [],
     "legacyCompatibility": "existing SocksIP JSON d/v envelopes select the unchanged Node C0 engine before decryption"
   },
@@ -27,13 +28,13 @@
     "entrypoint": "server_catalog_decoder.py",
     "providerId": "http-fenixvpn",
     "format": "Base64(WakkoDev+salt8+AES-256-CBC), MD5 key/IV chaining; URL-safe Base64/IV/AES-CBC and Java ROT21 in field_names.json",
-    "validatedOn": "2026-10-19",
+    "validatedOn": "2026-12-18",
     "localServersObserved": 1,
-    "remoteServersObserved": 300,
+    "remoteServersObserved": 303,
     "localUsersObserved": 1,
     "remoteUsersObserved": 1,
-    "decodedRemoteServerFields": 2127,
-    "validation": "complete local and remote JSON parity with Java; offline worker and actual CLI",
+    "decodedRemoteServerFields": 2150,
+    "validation": "21.7 rotated the server catalog source (former source serves an update-notice stub, Version 1598); rotated live catalog Version 1596, 303 servers, 2150/2150 fields open, 0 sealed, verified twice byte-identical; bundled asset Version 1, 1 server, 10/10; users catalog unchanged, live Version 38, 1 profile; generic recursive field scan with decryptionStatus partial-honest reporting",
     "cloudSource": "servers only; standalone --users retrieves the separate fixed user-profile catalog",
     "publicCatalogVersion": 9,
     "deploymentEnabledByDefault": false
@@ -56,8 +57,10 @@
       "field_names.json"
     ]
   },
-  "sourceApkSha256": "a6a4ce1c56853b6cd5015434dd211c6ac72064838c74c0a00c67e6962596efa9",
-  "branch": "feat/austroplus-vpn-13-0-1-decoders",
-  "pullRequest": 96,
-  "baseMainCommit": "e6cbb5926372aa6b7d36105802bf366a2138c98e"
+  "sourceApkSha256": "7a96a048d676be93377cc8bbf30a0f1fcb1361b4e7d317b10806a487b1abdf13",
+  "previousBuild": {
+    "versionName": "19.4",
+    "versionCode": 181,
+    "sourceApkSha256": "a6a4ce1c56853b6cd5015434dd211c6ac72064838c74c0a00c67e6962596efa9"
+  }
 }

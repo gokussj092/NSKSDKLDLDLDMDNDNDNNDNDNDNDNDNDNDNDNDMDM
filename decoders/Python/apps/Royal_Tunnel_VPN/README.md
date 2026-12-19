@@ -81,6 +81,10 @@ acepta URLs arbitrarias y rechaza redirecciones, compresión y HTML.
 `Flag` de servidor se descifra; `Flag` de tweak es texto y se conserva.
 Se transforma únicamente cada campo en su contexto de formato, manteniendo
 el resto del JSON, las colecciones y las cadenas de configuración completas.
+El resultado es solo datos: `DefUpdateURL`/`updater` y los IDs de anuncios
+(`Banner_ID`, `AppOpenAd`, `Interstitial_ID`, `RewardAd_ID`,
+`RewardInter_ID`) se descifran para identificarlos pero no salen en el
+JSON (refresco CAT 150, 2026-12-18).
 No se aplica una búsqueda heurística de Base64 ni se reinterpretan cadenas
 V2Ray/WireGuard como objetos.
 

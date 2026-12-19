@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Download HTTP FenixVPN 19.4's fixed server catalog and print complete JSON."""
+"""Download HTTP FenixVPN 21.7's fixed server catalog and print complete JSON.
+
+21.7 rotated the server catalog source; the 19.4 source now serves
+an update-notice stub ("ACTUALIZA NUESTRA APP", Version 1598, one
+plain-text entry). The users catalog source is unchanged and still
+live. No arbitrary URL is accepted and redirects are denied.
+"""
 from __future__ import annotations
 import argparse
 from pathlib import Path
@@ -11,7 +17,7 @@ if __package__:
 else:
     from codec import DecodeError, MAX_BYTES, decode_catalog, render
 
-CATALOG_URL = "https://raw.githubusercontent.com/Fenix1998x/GEN-SERVIDORES-NUEVO-24-08-2027/refs/heads/main/Fenix"
+CATALOG_URL = "https://raw.githubusercontent.com/Fenix1998x/GEN-SERVIDORES-NUEVO-13-12-2026-ACTUAL-ESTE/refs/heads/main/Fenix"
 USERS_URL = "https://raw.githubusercontent.com/Fenix1998x/NEW-GEN-USUARIOS-JUNIO-2026/refs/heads/main/Usuarios"
 
 
@@ -21,7 +27,7 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 def download(*, users=False) -> bytes:
-    request = Request(USERS_URL if users else CATALOG_URL, headers={"User-Agent": "HTTP FenixVPN/19.4", "Accept-Encoding": "identity"})
+    request = Request(USERS_URL if users else CATALOG_URL, headers={"User-Agent": "HTTP FenixVPN/21.7", "Accept-Encoding": "identity"})
     try:
         with build_opener(_NoRedirect()).open(request, timeout=25) as response:
             if response.status != 200 or response.headers.get("Content-Encoding", "identity") != "identity":

@@ -304,8 +304,10 @@ const PROVIDERS = Object.freeze({
     agent:"HTTP Jireh/2.2",
   },
   "http-fenixvpn": {
-    url:"https://raw.githubusercontent.com/Fenix1998x/GEN-SERVIDORES-NUEVO-24-08-2027/refs/heads/main/Fenix",
-    agent:"HTTP FenixVPN/19.4",
+    // 21.7 rotated the source; the former repo now serves an
+    // update-notice stub (Version 1598, "ACTUALIZA NUESTRA APP").
+    url:"https://raw.githubusercontent.com/Fenix1998x/GEN-SERVIDORES-NUEVO-13-12-2026-ACTUAL-ESTE/refs/heads/main/Fenix",
+    agent:"HTTP FenixVPN/21.7",
   },
   "austroplus-vpn": {
     url:"https://raw.githubusercontent.com/SpkHexX/HexX/refs/heads/main/AustroTunVPN.json",

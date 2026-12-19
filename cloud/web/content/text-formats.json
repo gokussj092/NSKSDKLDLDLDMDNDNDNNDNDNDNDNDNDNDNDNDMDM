@@ -768,6 +768,12 @@
       "name": "MegaTunnel 1.17.1",
       "suffix": "mega",
       "kind": "text"
+    },
+    {
+      "prefix": "moretunnelvpn://",
+      "name": "MORE TUNNEL VPN",
+      "suffix": "moretunnelvpn",
+      "kind": "text"
     }
   ]
 }

@@ -81,7 +81,8 @@ PROVIDERS = {
     "dtunnel-mod": "decoders.Python.apps.DTunnel_Mod.dtunnelmod",
     "my-tunnel-proxy": "decoders.Python.apps.My_Tunnel_Proxy.server_catalog_decoder",
     "robust-tunnel": "decoders.Python.apps.Robust_Tunnel_VPN.server_catalog_decoder",
-    # Offline decoder; Royal's public card has an icon but decoding stays disabled.
+    # Royal 7.0 live catalog validated (v5.43, 29 servers, 105 tweaks;
+    # revalidated 2026-12-18); result JSON strips download APIs and ad IDs.
     "royal-tunnel": "decoders.Python.apps.Royal_Tunnel_VPN.server_catalog_decoder",
     "trv-tunnel": "decoders.Python.apps.TRV_TUNNEL.server_catalog_decoder",
     "4u-tunnel-lite": "decoders.Python.apps.4U_TUNNEL_LITE.server_catalog_decoder",

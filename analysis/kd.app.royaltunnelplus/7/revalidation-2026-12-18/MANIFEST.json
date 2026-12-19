@@ -1,0 +1,54 @@
+{
+  "package": "kd.app.royaltunnelplus",
+  "app": "Royal Tunnel VPN",
+  "versionName": "7.0",
+  "versionCode": 7,
+  "status": "VERIFIED",
+  "revalidation_of": "analysis/kd.app.royaltunnelplus/7",
+  "base_head": "e1bce9f15095fa4a1c841638e25565bad25953bc",
+  "catalog_version_base": 149,
+  "source": {
+    "baseApkSha256": "008bffc727c3dcde94b7f9d01afd82f1753f7133541c34241dd0f37847b4f1eb",
+    "note": "byte-identical to integrated 7.0 source APK; repeat"
+  },
+  "routes": {
+    "catalogLive": {
+      "state": "CONNECTED",
+      "version": "5.43",
+      "servers": 29,
+      "tweaks": 105,
+      "leafFields": 3235,
+      "sealed": 0,
+      "bytes": 276080,
+      "sha256": "70df160d2df62a89ed7a41636d41c7897edc93917b24798ca133657141a68425",
+      "downloads": 2,
+      "verifiedOn": "2026-12-18",
+      "adIdsStripped": [
+        "Banner_ID",
+        "AppOpenAd",
+        "Interstitial_ID",
+        "RewardAd_ID",
+        "RewardInter_ID"
+      ]
+    },
+    "file": {
+      "state": "VERIFIED_SYNTHETIC",
+      "extensions": [
+        "roy"
+      ],
+      "note": "Real exported .roy sample still missing"
+    },
+    "text": {
+      "state": "NOT_REGISTERED",
+      "note": "Roy:// is a random cloud reference, not embedded config"
+    },
+    "cloud": {
+      "state": "NOT_CONNECTED",
+      "note": "Roy:// reference download not connected"
+    }
+  },
+  "limitations": [
+    "Real .roy sample not supplied",
+    "Real Roy:// link not supplied"
+  ]
+}

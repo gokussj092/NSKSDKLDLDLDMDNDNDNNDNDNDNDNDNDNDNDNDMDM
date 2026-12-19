@@ -1,10 +1,20 @@
-"""HTTP FenixVPN 19.4: independently recovered SKS and WakkoDev recipes."""
+"""HTTP FenixVPN 21.7 (code 203): SKS and WakkoDev recipes revalidated.
+
+The 19.4 recipes open the 21.7 bundled asset and the rotated live
+catalog unchanged; only the catalog source moved (the former source
+now serves an update notice). Field opening is a generic recursive
+scan, not a whitelist: every envelope-shaped string anywhere in the
+document is tried, known plain keys are excluded up front, and a
+value that stays sealed is kept exactly as received and reported in
+decryptionStatus instead of failing the whole catalog.
+"""
 from __future__ import annotations
 
 import base64
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 import unicodedata
 from xml.etree import ElementTree as ET
@@ -110,6 +120,92 @@ def decode_field(value: str) -> str:
     return rotate_java(text)
 
 
+# Keys whose values are plain by design in every observed catalog
+# (19.4 and 21.7); excluded from the generic scan up front so a plain
+# lookalike is never tried or counted as sealed.
+PLAIN_KEYS = frozenset({
+    "Version", "ReleaseNotes", "Name", "serverType", "tunnelType",
+    "BhttpVersion", "BhttpUploadSlots", "BhttpDownloadSlots",
+    "SshAuthMode",
+})
+_ENVELOPE_RE = re.compile(r"[A-Za-z0-9+/_-]+={0,2}")
+
+
+def _looks_like_envelope(value) -> bool:
+    """URL-safe Base64 of IV16 + at least one AES block, nothing else."""
+    if not isinstance(value, str) or not value or len(value) % 4 == 1:
+        return False
+    if not _ENVELOPE_RE.fullmatch(value):
+        return False
+    try:
+        raw = _base64(value, urlsafe=True)
+    except (ValueError, UnicodeError):
+        return False
+    return len(raw) >= 32 and len(raw) % 16 == 0
+
+
+def _open_fields(obj) -> dict:
+    """Generic recursive scan; mutate obj in place, return counts only.
+
+    A known encrypted field (field_names.json) at profile level
+    holding a non-empty value that is not envelope-shaped, or an
+    envelope that does not open, stays exactly as received and is
+    reported by location in decryptionStatus (partial honest, never
+    silently dropped). This also flags the former source's
+    update-notice stub, whose fields are plain text, instead of
+    serving it as a complete catalog. An unknown envelope-shaped
+    value is tried too and replaced when it opens; when it does not,
+    shape alone is not proof of encryption (a plain literal can look
+    like Base64), so it is preserved as received without counting it
+    as sealed.
+    """
+    sealed = []
+    opened = 0
+
+    def walk(node, path, profile_level=False):
+        nonlocal opened
+        if isinstance(node, dict):
+            for child_key in list(node):
+                value = node[child_key]
+                child_path = f"{path}.{child_key}" if path else str(child_key)
+                if child_key in PLAIN_KEYS and not isinstance(value, (dict, list)):
+                    continue
+                known = profile_level and (
+                    child_key in SERVER_FIELDS or child_key in USER_FIELDS)
+                if isinstance(value, str) and value and _looks_like_envelope(value):
+                    try:
+                        node[child_key] = decode_field(value)
+                        opened += 1
+                    except (ValueError, UnicodeError):
+                        if known:
+                            sealed.append(child_path)
+                elif known and value not in ("", None):
+                    sealed.append(child_path)
+                else:
+                    walk(value, child_path)
+        elif isinstance(node, list):
+            for index, item in enumerate(node):
+                item_path = f"{path}[{index}]"
+                if isinstance(item, str) and item and _looks_like_envelope(item):
+                    try:
+                        node[index] = decode_field(item)
+                        opened += 1
+                    except (ValueError, UnicodeError):
+                        pass  # unknown shaped literal; preserved above
+                else:
+                    walk(item, item_path,
+                         profile_level=path in ("Servers", "Usuarios"))
+
+    walk(obj, "")
+    if sealed:
+        obj["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": len(sealed),
+            "locations": sealed[:50],
+        }
+    return {"opened": opened, "sealed": len(sealed)}
+
+
 def decode_catalog(data: bytes) -> dict:
     try:
         obj = json.loads(decrypt_catalog(data), object_pairs_hook=_unique, parse_constant=_constant)
@@ -119,28 +215,20 @@ def decode_catalog(data: bytes) -> dict:
         lists = [name for name in ("Servers", "Usuarios") if name in obj]
         if not lists:
             raise DecodeError("El catálogo no contiene perfiles.")
-        result = obj.copy()
         for name in lists:
             items = obj[name]
             if not isinstance(items, list) or not items or any(not isinstance(item, dict) or not item for item in items):
                 raise DecodeError("Lista de perfiles inválida.")
-            fields = SERVER_FIELDS if name == "Servers" else USER_FIELDS
-            decoded = []
-            for item in items:
-                display_key = "p0PgL3l0d89mnssz7ImPJA==" if name == "Servers" else "Name"
-                if not isinstance(item.get(display_key), str):
-                    raise DecodeError("El perfil no contiene su nombre.")
-                entry = item.copy()
-                for key in fields & item.keys():
-                    if not isinstance(item[key], str):
-                        raise DecodeError("Un campo cifrado no contiene texto.")
-                    entry[key] = decode_field(item[key])
-                decoded.append(entry)
-            result[name] = decoded
-        _validate(result)
-        return result
+            display_key = "p0PgL3l0d89mnssz7ImPJA==" if name == "Servers" else "Name"
+            if any(not isinstance(item.get(display_key), str) for item in items):
+                raise DecodeError("El perfil no contiene su nombre.")
+        _open_fields(obj)
+        _validate(obj)
+        return obj
+    except DecodeError:
+        raise
     except (ValueError, UnicodeError, RecursionError, TypeError) as exc:
-        raise DecodeError("Catálogo inválido o no compatible con HTTP FenixVPN 19.4.") from exc
+        raise DecodeError("Catálogo inválido o no compatible con HTTP FenixVPN 21.7.") from exc
 
 
 def decrypt_profile(data: bytes) -> str:
@@ -191,7 +279,7 @@ def decode_profile(data: bytes) -> dict:
         _validate(value)
         return value
     except (ValueError, UnicodeError, RecursionError, ET.ParseError) as exc:
-        raise DecodeError("Archivo inválido o no compatible con HTTP FenixVPN 19.4.") from exc
+        raise DecodeError("Archivo inválido o no compatible con HTTP FenixVPN 21.7.") from exc
 
 
 def render(value) -> str:

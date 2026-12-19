@@ -1,0 +1,59 @@
+{
+  "id": "more-tunnel-vpn",
+  "name": "MORE TUNNEL VPN",
+  "package": "com.more.tunnel.vpn",
+  "versionName": "2.1",
+  "versionCode": 21,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "More_Tunnel_VPN.py",
+  "fileDecoder": "More_Tunnel_VPN_archivos.py",
+  "extensions": [],
+  "textPrefixes": [
+    "moretunnelvpn://"
+  ],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "More_Tunnel_VPN.py",
+    "status": "VERIFIED_LIVE",
+    "liveStatus": "verified_live",
+    "liveVerified": true,
+    "liveVersion": "16.70",
+    "version": "16.70",
+    "servers": 6,
+    "networks": 88,
+    "liveServers": 6,
+    "liveNetworks": 88,
+    "fieldsOpened": 464,
+    "fieldsTotal": 464,
+    "sealed": 0,
+    "url": "https://robiulbhi.xyz/api/app?json=2248cd294d78489c993c",
+    "validatedOn": "2026-12-18",
+    "method": "GET fixed URL (Volley StringRequest, no auth); Base64 -> AES-128-CBC (key SHA-256(seed)[:16], fixed IV) -> XXTEA (delta 0x85a92c1f) with NO byte shift (differs from AcPro -2); inner fields generic recursive scan over the three RenzUtils modes (0 AES/XXTEA, 1 Threefish-256 tweak (n,n*0xc0)+AES HKDF, 2 XXTEA+AES-256 PBKDF2), sealed reported in decryptionStatus",
+    "notes": "NEW app in CAT 150, RENZ family pattern of Ac Tunnel Pro with own native material (salt @0x206390, seed @0x2063b0, IV @0x2063d0 in libovpn3.so arm64) and two verified differences: mode 0 has no byte shift and mode 1 Threefish tweak is (n, n*0xc0). Bundled seed res/ae/e.js Version 1.0, 1/1, 10/10 fields, 0 sealed. Live verified twice 2026-12-18: HTTP 200, 71064 B, SHA-256 e6075ca6bfc351be9367d4d98b0412b1971f491d87121599681ec039b7a711f4, Version 16.70, 6 Servers / 88 Networks, 464/464 fields open, 0 sealed; result JSON data only (no download/API keys or ad IDs in the document, nothing dropped). No Play Integrity/AppCheck gate on the catalog route (anonymous GET answers complete; pairip licensecheck present); Pedro does not need to send the catalog via channel. No cloud config route (no reference scheme; Firebase messaging only). The other robiulbhi /api/app URL is reward config, not the catalog."
+  },
+  "files": {
+    "entrypoint": "More_Tunnel_VPN_archivos.py",
+    "extensions": [],
+    "textPrefixes": [
+      "moretunnelvpn://"
+    ],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "text: moretunnelvpn://<mode-0 cipher> shared profile (clipboard Share Config), bare cipher (.js/.rj catalog update content), or plain JSON; inner fields generic recursive scan, sealed in decryptionStatus",
+    "notes": "App imports catalog updates only as .js/.rj files and shares profiles as moretunnelvpn:// clipboard text; no intent-filter and no registrable own file suffix (.js/.rj are generic), so extensions stays empty and no file-formats entry is added. Synthetic round-trip verified 2026-12-18; real moretunnelvpn:// link and real .js/.rj file still missing."
+  },
+  "icon": {
+    "file": "More_Tunnel_VPN.png",
+    "source": "base.apk:res/h/c1.png (@drawable/ic_app_icon)",
+    "width": 512,
+    "height": 512,
+    "bytes": 29986,
+    "sha256": "44a6a1fc12168fbad31cfa223f743fcaf5fe9b55e614a4eb93db2ee8d363aebe"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES/XXTEA/Threefish-256/HKDF/PBKDF2 included in the scripts)"
+  ],
+  "sourceApkSha256": "c287532e787bbaee46057c0fac575278a85d91550d1d2e3cbd796c94084d392d",
+  "sourceNativeSha256": "1c9089fb47177b236be12a5a333e8461192ea9831f9d497de25f4b194e5cfac2"
+}

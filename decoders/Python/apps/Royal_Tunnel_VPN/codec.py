@@ -229,6 +229,12 @@ def decode_catalog(data: bytes) -> dict:
         # descifran arriba solo para identificarlas; no salen.
         result.pop("DefUpdateURL", None)
         result.pop("updater", None)
+        # Regla del JSON: tampoco IDs de anuncios (Banner/AppOpen/
+        # Interstitial/Reward/RewardInter); se descifran arriba solo
+        # para identificarlos y no salen en el resultado (CAT 150).
+        for ad_id in ("Banner_ID", "AppOpenAd", "Interstitial_ID",
+                      "RewardAd_ID", "RewardInter_ID"):
+            result.pop(ad_id, None)
         result["Servers"] = [decode_server(item) for item in obj["Servers"]]
         result["Tweaks"] = [_fields(item, TWEAK_FIELDS, decrypt_tweak) for item in obj["Tweaks"]]
         _validate(result)

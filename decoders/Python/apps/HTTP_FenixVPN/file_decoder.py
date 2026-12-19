@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Decode HTTP FenixVPN 19.4 .sks files (GCM or legacy raw DES)."""
+"""Decode HTTP FenixVPN 21.7 .sks files (GCM or legacy raw DES).
+
+Recipes unchanged from 19.4; 21.7 keeps ConfigImportFileActivity /
+ConfigExportFileActivity in the manifest, but its code is protected
+(KovSec) and no real exported .sks sample was supplied, so the file
+route stays synthetic-verified only.
+"""
 from __future__ import annotations
 import argparse
 from pathlib import Path

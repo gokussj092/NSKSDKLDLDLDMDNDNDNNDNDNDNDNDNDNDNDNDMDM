@@ -1,0 +1,75 @@
+{
+  "package": "com.more.tunnel.vpn",
+  "app": "MORE TUNNEL VPN",
+  "versionName": "2.1",
+  "versionCode": 21,
+  "status": "VERIFIED",
+  "family": "RENZ",
+  "base_head": "e1bce9f15095fa4a1c841638e25565bad25953bc",
+  "catalog_version_base": 149,
+  "source": {
+    "baseApkSha256": "c287532e787bbaee46057c0fac575278a85d91550d1d2e3cbd796c94084d392d",
+    "nativeLib": "lib/arm64-v8a/libovpn3.so",
+    "nativeSha256": "1c9089fb47177b236be12a5a333e8461192ea9831f9d497de25f4b194e5cfac2"
+  },
+  "routes": {
+    "catalogLive": {
+      "state": "CONNECTED",
+      "method": "GET fixed URL, Volley, no auth",
+      "httpStatus": 200,
+      "bytes": 71064,
+      "sha256": "e6075ca6bfc351be9367d4d98b0412b1971f491d87121599681ec039b7a711f4",
+      "version": "16.70",
+      "servers": 6,
+      "networks": 88,
+      "fieldsOpened": 464,
+      "fieldsTotal": 464,
+      "sealed": 0,
+      "verifiedOn": "2026-12-18",
+      "downloads": 2
+    },
+    "catalogBundled": {
+      "state": "VERIFIED_REAL",
+      "asset": "res/ae/e.js",
+      "version": "1.0",
+      "servers": 1,
+      "networks": 1,
+      "fieldsOpened": 10,
+      "fieldsTotal": 10,
+      "sealed": 0
+    },
+    "text": {
+      "state": "VERIFIED_SYNTHETIC",
+      "prefix": "moretunnelvpn://",
+      "note": "Real link missing"
+    },
+    "file": {
+      "state": "VERIFIED_SYNTHETIC",
+      "extensionsInApp": [
+        "js",
+        "rj"
+      ],
+      "registrableSuffix": null,
+      "note": "Real .js/.rj file missing"
+    },
+    "cloud": {
+      "state": "NOT_PRESENT",
+      "note": "No reference scheme; Firebase messaging only"
+    }
+  },
+  "playIntegrity": {
+    "present": false,
+    "note": "Anonymous GET answers 200 complete; pairip licensecheck present but no catalog gate. Pedro does not send catalog via channel."
+  },
+  "icon": {
+    "source": "base.apk:res/h/c1.png (@drawable/ic_app_icon)",
+    "width": 512,
+    "height": 512,
+    "bytes": 29986,
+    "sha256": "44a6a1fc12168fbad31cfa223f743fcaf5fe9b55e614a4eb93db2ee8d363aebe"
+  },
+  "limitations": [
+    "Real moretunnelvpn:// link not supplied",
+    "Real .js/.rj file not supplied"
+  ]
+}

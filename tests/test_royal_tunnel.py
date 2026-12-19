@@ -26,10 +26,14 @@ def golden():
 
 
 def expected_catalog(fixture):
-    # Catalog results never carry download APIs (DefUpdateURL/updater).
+    # Catalog results never carry download APIs (DefUpdateURL/updater)
+    # nor ad IDs (Banner/AppOpen/Interstitial/Reward/RewardInter).
     expected = json.loads(json.dumps(fixture["expectedCatalog"]))
     expected.pop("DefUpdateURL", None)
     expected.pop("updater", None)
+    for ad_id in ("Banner_ID", "AppOpenAd", "Interstitial_ID",
+                  "RewardAd_ID", "RewardInter_ID"):
+        expected.pop(ad_id, None)
     return expected
 
 

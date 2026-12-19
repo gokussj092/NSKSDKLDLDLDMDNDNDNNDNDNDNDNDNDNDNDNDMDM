@@ -1,4 +1,4 @@
-"""HTTP FenixVPN 19.4 vectors: Java parity, whole documents and Cloud routing."""
+"""HTTP FenixVPN 21.7 vectors: Java parity, whole documents and Cloud routing."""
 from __future__ import annotations
 import base64
 import hashlib
@@ -75,17 +75,35 @@ class FenixTests(unittest.TestCase):
         for data in (b"x.y.z", b"".join(pieces), V["profileGcm"].encode()[:-12], b"12345678"):
             with self.assertRaises(codec.DecodeError): files.run(data)
 
-    def test_catalog_rejects_padding_header_html_truncation_and_bad_known_field(self):
+    def test_catalog_rejects_padding_header_html_and_truncation(self):
         raw = bytearray(base64.b64decode(V["catalog"])); raw[0] ^= 1
         for data in (base64.b64encode(raw), b"<html>error</html>", b"broken", V["catalog"].encode()[:-12]):
             with self.assertRaises(codec.DecodeError): catalog.run(data)
+
+    def test_sealed_known_field_is_reported_not_fatal(self):
+        # 21.7 partial-honest scan: a known profile field that does not
+        # open stays exactly as received and is counted, instead of
+        # failing the whole catalog (the former source's update-notice
+        # stub is plain text in exactly these fields).
         obj = json.loads(codec.decrypt_catalog(V["catalog"].encode()))
-        key = next(iter(codec.SERVER_FIELDS))
+        key = sorted(codec.SERVER_FIELDS)[0]
         for value in (True, "broken", "fake-private-input"):
             obj["Servers"][0][key] = value
-            with self.assertRaises(codec.DecodeError) as error:
-                catalog.run(wrap_json(json.dumps(obj)))
-            self.assertNotIn("fake-private-input", str(error.exception))
+            result = json.loads(catalog.run(wrap_json(json.dumps(obj))))
+            self.assertEqual(result["Servers"][0][key], value)
+            status = result["decryptionStatus"]
+            self.assertFalse(status["complete"])
+            self.assertEqual(status["unresolvedFields"], 1)
+            self.assertEqual(status["locations"], [f"Servers[0].{key}"])
+
+    def test_unknown_nested_envelope_opens_and_plain_lookalike_is_kept(self):
+        obj = json.loads(codec.decrypt_catalog(V["catalog"].encode()))
+        known = sorted(codec.SERVER_FIELDS)[1]
+        obj["Servers"][0]["Unknown"] = {"nested": obj["Servers"][0][known]}
+        result = json.loads(catalog.run(wrap_json(json.dumps(obj))))
+        self.assertEqual(result["Servers"][0]["Unknown"]["nested"],
+                         V["expectedCatalog"]["Servers"][0][known])
+        self.assertNotIn("decryptionStatus", result)
 
     def test_catalog_rejects_duplicate_keys_bad_lists_nonfinite_and_depth(self):
         invalid = ['{"Version":"1","Version":"2","Servers":[{}]}',
