@@ -85,8 +85,8 @@
       "appDir": "AR_PRO_VPN",
       "name": "AR PRO VPN",
       "package": "noob.arpro.vpn",
-      "versionCode": 2,
-      "versionName": "2.0",
+      "versionCode": 3,
+      "versionName": "3.0",
       "catalogModule": "arpro.py",
       "extensions": [
         "ar"
@@ -3260,6 +3260,66 @@
       "sourceIcon": "V2Ray_DNS.png",
       "icon": "v2ray-dns.png",
       "catalogState": "FILE_ONLY"
+    },
+    {
+      "id": "lulu-v2ray-vpn",
+      "appDir": "LuLu_V2Ray_VPN",
+      "name": "LU LU V2RAY VPN",
+      "package": "com.luluv2ray.app",
+      "versionCode": 12,
+      "versionName": "1.0.12",
+      "catalogModule": "LuLu_V2Ray_VPN.py",
+      "extensions": [
+        "luluv2ray"
+      ],
+      "textPrefixes": [
+        "luluv2raytweak://"
+      ],
+      "fileModule": "LuLu_V2Ray_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://luluv2rayvpn.xyz/api/app?json=f3442758f88396d1ac9b",
+          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "LuLu_V2Ray_VPN.png",
+      "icon": "lulu-v2ray-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "sibo-vpn",
+      "appDir": "Sibo_VPN",
+      "name": "SiboVPN",
+      "package": "com.sibovpn.kestrel_vpn",
+      "versionCode": 5009,
+      "versionName": "2.0.7",
+      "catalogModule": "Sibo_VPN.py",
+      "extensions": [
+        "sv"
+      ],
+      "textPrefixes": [
+        "SIBOVPN_SV3::",
+        "SIBOVPN_SV2::",
+        "SIBOVPN_SV1::",
+        "sibovpn://cloud/"
+      ],
+      "fileModule": "Sibo_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "http://102.210.146.77:3000/api/app/bootstrap",
+          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+          "method": "GET",
+          "headers": {},
+          "siboProofHeaders": true
+        }
+      ],
+      "sourceIcon": "Sibo_VPN.png",
+      "icon": "sibo-vpn.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

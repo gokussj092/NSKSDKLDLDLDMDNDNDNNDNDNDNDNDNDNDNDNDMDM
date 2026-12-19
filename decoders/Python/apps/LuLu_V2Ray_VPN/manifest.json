@@ -1,0 +1,49 @@
+{
+ "catalog": {
+  "entrypoint": "LuLu_V2Ray_VPN.py",
+  "liveFieldEnvelopes": 261,
+  "liveFieldsOpen": 261,
+  "liveFieldsSealed": 0,
+  "liveNetworks": 72,
+  "liveServers": 53,
+  "liveSslNetworks": 0,
+  "liveVerified": true,
+  "liveVersion": "1.134",
+  "method": "GET luluv2rayvpn.xyz/api/app?json=f3442758f88396d1ac9b (UpdateUrl.resolve; defpackage.gr0 HttpURLConnection). Cuerpo S1. firmado RSA-2048 SHA256withRSA (SecureSig, verificado) + payload BAES (hex A-P de Base64 de RBG1+IV12+AES-256-GCM, clave SHA-256(NGsalt_+genUser+hex(NG_g1_))) + escaneo generico recursivo XXTEA TeaBase64 (clave ng#7b3f9fb1e09a) sin whitelist: 261/261 abiertos, 0 sellados. Asset res/raw/servers.js 1.190 (22/59, 177/177) tambien abre completo. Resultado solo datos: se retiran IDs de anuncios y update_api/auth_api/notice_api; un sellado futuro queda codificado con decryptionStatus.",
+  "notes": "App NUEVA en SP-DECODE: sin tarjeta/supplied/icono/decoder ni ruta .luluv2ray/luluv2raytweak:// en CAT 157 (0d63c09c, 200/344/125/147); grep en CUENTA_SIN_DESPLEGAR.md sin coincidencias. Play Integrity presente pero desactivado (isEnabled false, CLOUD_PROJECT_NUMBER 0) y el servidor responde 200 completo sin cabeceras de integridad: no es solo-local y Pedro no tiene que enviar el catalogo por el canal.",
+  "status": "connected_live_verified",
+  "url": "https://luluv2rayvpn.xyz/api/app?json=f3442758f88396d1ac9b",
+  "validatedOn": "2026-12-19"
+ },
+ "dependencies": [
+  "Python >=3.10; standard library only"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "LuLu_V2Ray_VPN.py",
+ "files": {
+  "entrypoint": "LuLu_V2Ray_VPN_archivos.py",
+  "extensions": [
+   "luluv2ray"
+  ],
+  "method": ".luluv2ray = RBV2UX1: + BAES(clave de exportacion, JSON fmt2 app rbv2) o RBV2UX1P: + BAES(clave|password, JSON) (UserExport.build/open; intent-filter .*\\.luluv2ray + application/luluv2ray). Tambien abre el sobre de catalogo S1. (actualizacion offline Servers_v3.js, sufijo generico no registrado) y JSON en claro. Campos internos con escaneo generico XXTEA.",
+  "notes": "VERIFIED_SYNTHETIC: round-trip determinista con el metodo real del build 12 (con y sin password, puertas PASSWORD_REQUIRED/AUTH_FAILED). Falta muestra real exportada .luluv2ray.",
+  "realFileSampleVerified": false,
+  "supported": true
+ },
+ "icon": {
+  "file": "lulu-v2ray-vpn.png",
+  "sha256": "fc4001771678e0103bd9709f201868fe3cbdfd1663b1296a4ff2d466c187bc58",
+  "source": "res/mipmap-xxxhdpi/ic_launcher.webp 192x192 del APK convertido a PNG 192x192"
+ },
+ "id": "lulu-v2ray-vpn",
+ "name": "LU LU V2RAY VPN",
+ "package": "com.luluv2ray.app",
+ "realSampleVerified": false,
+ "textPrefixes": [
+  "luluv2raytweak://"
+ ],
+ "textPrefixesNote": "luluv2raytweak://<Base64url de JSON en claro> es el enlace que la app comparte/importa por pegado en CustomSetupActivity (sin intent-filter de esquema). Sin ruta cloud de configs que conectar: sin esquema cloud, Firebase solo mensajeria/analitica y login auth_api de cuenta; solo GET de catalogo, archivo .luluv2ray y pegado luluv2raytweak://.",
+ "versionCode": 12,
+ "versionName": "1.0.12"
+}

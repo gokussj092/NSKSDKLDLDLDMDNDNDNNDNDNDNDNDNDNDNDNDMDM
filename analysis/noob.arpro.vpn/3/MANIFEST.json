@@ -1,0 +1,28 @@
+{
+  "package": "noob.arpro.vpn",
+  "versionName": "3.0",
+  "versionCode": 3,
+  "apksSha256": "bc9441aa17f2ff30360028f5f971addeb7307b674222e1ac661e1b35f96250b2",
+  "baseSha256": "1ee84b3dab87584ed013fd423b7fca0b234840fceacd0546e6fcb3f8b7c97fa4",
+  "arm64Sha256": "86fa0f8f932a374ada9009e6696afe239f1c26ac9a9be1ebfc2d56ded259badf",
+  "embedded": {
+    "servers": 1,
+    "tweaks": 1,
+    "leafFields": 73,
+    "sealed": 0
+  },
+  "file": {
+    "suffix": "ar",
+    "syntheticFields": 28,
+    "realSample": false
+  },
+  "textPrefixes": [],
+  "liveCatalog": "PARTIAL_302_REDIRECT_2026-12-19",
+  "counts": {
+    "apps": 200,
+    "formats": 344,
+    "supplied": 125,
+    "text": 147
+  },
+  "baseCommit": "0d63c09ce55838aec30324f579d9ccc99f9a35a1"
+}

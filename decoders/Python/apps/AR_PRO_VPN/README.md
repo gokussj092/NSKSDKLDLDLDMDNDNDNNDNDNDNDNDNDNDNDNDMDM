@@ -82,3 +82,22 @@ validan que el cuerpo esté completo).
   y el método se resolvieron con la herramienta de referencia
   paranoid-deobfuscator (1,713/1,713 llamadas en la app de referencia
   y 2,400 cadenas en esta app), no con el puerto en Python.
+
+## Actualizacion 3.0 / code 3 (2026-12-19, staging, no desplegado)
+
+- Paquete `noob.arpro.vpn`, versionName 3.0, versionCode 3 (`.apks` con
+  splits base/arm64/es/xhdpi). El manifiesto sigue registrando solo
+  archivos `.ar` (VIEW `.*\.ar`); sin esquema de texto propio.
+- El recurso incluido `res/raw/noobdev.js` (2748 B) abre completo con el
+  metodo de `arpro.py`: 1 servidor / 1 tweak, 73 campos hoja
+  (23 servidor + 25 tweak + 25 nivel superior), 13 campos GCM y 2 CBC
+  descifrados, 0 sellados (el unico "sin resolver" heuristico es la URL
+  en claro de actualizacion). Icono identico en pixeles al registrado.
+- Catalogo vivo: PARCIAL HONESTO. La descarga real 2026-12-19 de los
+  endpoints conocidos (catalogo/update/legacy/incluido) respondio
+  302 a YouTube desde el sandbox con varios User-Agent; no se afirma
+  catalogo vivo 3.0 completo ni se inventa endpoint nuevo. Falta
+  verificacion en vivo o catalogo enviado por Pedro por el canal, y
+  una muestra real `.ar` exportada por 3.0 (sintetico 28 campos OK).
+- Sin Play Integrity/AppCheck en la ruta de catalogo conocida (GET
+  plano historico); PairIP de licencia presente en la app.

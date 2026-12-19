@@ -1,0 +1,68 @@
+{
+  "id": "sibo-vpn",
+  "name": "SiboVPN",
+  "package": "com.sibovpn.kestrel_vpn",
+  "versionName": "2.0.7",
+  "versionCode": 5009,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "Sibo_VPN.py",
+  "fileDecoder": "Sibo_VPN_archivos.py",
+  "extensions": [
+    "sv"
+  ],
+  "textPrefixes": [
+    "SIBOVPN_SV3::",
+    "SIBOVPN_SV2::",
+    "SIBOVPN_SV1::",
+    "sibovpn://cloud/"
+  ],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "Sibo_VPN.py",
+    "status": "VERIFIED_LIVE",
+    "liveStatus": "verified_live",
+    "liveVerified": true,
+    "liveVersion": "47",
+    "version": "47",
+    "servers": 8,
+    "networks": 8,
+    "liveServers": 8,
+    "liveNetworks": 8,
+    "fieldsOpened": 408,
+    "fieldsTotal": 408,
+    "sealed": 0,
+    "url": "http://102.210.146.77:3000/api/app/bootstrap",
+    "validatedOn": "2026-12-19",
+    "method": "GET /api/app/bootstrap with app proof headers (x-device-id, x-sibo-sec 2, x-sibo-ts ms, x-sibo-nonce 16B hex, x-sibo-cert signing-cert SHA-256, x-sibo-proof HMAC-SHA256 master over SIBOVPN_PROOF_V2|GET|path|device|ts|nonce|cert; master SHA-256(derived32||SIBOVPN::TRANSPORT::V2), material only in operative script); sealedEnvelope SIBO_ENV2:: base64url(salt32||nonce16||tag32||ct), root HMAC(master,salt||CTX||device|nonce|cert), ENC/MAC subkeys, HMAC stream; plain JSON {v,t,p,d}, result d only (configs/publicServers/publicPayloads), no ad IDs in result",
+    "notes": "NEW app (not in CUENTA_SIN_DESPLEGAR through CAT 157 0d63c09c, 200/344/125/147). Live 2026-12-19: deviceStatus unregistered, configVersion 47, sealed true, 8 publicServers + 8 publicPayloads + 0 configs, 408 leaf fields in d, 0 sealed. No Play Integrity/AppCheck on any route (own HMAC proof only): Pedro does not need to send catalog via channel. Dynamic proof headers: supplied requests[] and coordinator adds bridge dispatch calling fetch_live/decode_catalog with request context."
+  },
+  "files": {
+    "entrypoint": "Sibo_VPN_archivos.py",
+    "extensions": [
+      "sv"
+    ],
+    "textPrefixes": [
+      "SIBOVPN_SV3::",
+      "SIBOVPN_SV2::",
+      "SIBOVPN_SV1::",
+      "sibovpn://cloud/"
+    ],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "file .sv / text SV3: base64url(salt24||iv12||AES-256-GCM), key HMAC(native-derived32, AAD||certSha||salt), AAD SIBOVPN_SV3_CERT_BOUND_GCM||salt (Kotlin AppSecurityGuard); SV2: base64url(salt32||nonce16||tag32||ct), master2 SHA-256(derived2||SIBOVPN_SV2_LOCKED_AEAD), enc PBKDF2-HMAC-SHA256(master2,salt,10000), tag HMAC(master2,LOCKED||salt||nonce||ct), HMAC stream, gzip JSON; SV1: base64url(nonce16||tag32||ct), embedded 54B key, tag HMAC(key||::MAC,SIBOVPN_SV1||nonce||ct), HMAC stream, gzip JSON. Cloud sibovpn://cloud/SVCLD-<32hex>: POST /api/cloud-configs/import {link} proof headers, ENV2 response, one-time 30 min (never burned in tests). SIBO_KS1::/SIBO_DV1:: local device vaults recognized, not opened.",
+    "notes": "Real .sv file and real SV1/SV2/SV3/cloud samples still missing; synthetic round-trips SV1/SV2/SV3/ENV2 + proof verified 2026-12-19, live catalog verified complete. No file VIEW/SEND intent-filter in manifest (picker + clipboard import); .sv is the export suffix."
+  },
+  "icon": {
+    "file": "Sibo_VPN.png",
+    "source": "APK res/mipmap-xxxhdpi/ic_launcher.png (@mipmap/ic_launcher)",
+    "width": 192,
+    "height": 192,
+    "bytes": 1406,
+    "sha256": "2a715d56915cd304c46ff34acaf256a644c24ed5c9a4e2de46ddc6d10a5f49f4"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES-256-GCM included)"
+  ],
+  "sourceApkSha256": "7a8ec770bc8108ca58e7b1a18c5a15705b8d3b29f730fa1317120fdcec039f6a"
+}

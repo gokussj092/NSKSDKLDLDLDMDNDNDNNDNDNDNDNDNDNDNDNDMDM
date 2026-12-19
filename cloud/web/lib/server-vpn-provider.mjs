@@ -335,7 +335,7 @@ const PROVIDERS = Object.freeze({
   },
   "mkk-hyper": {
     url:"https://f005.backblazeb2.com/file/mkkhyper/api_server.json",
-    agent:"MKK Hyper VPN/2.9.2",
+    agent:"MKK Hyper VPN/2.9.3",
   },
   "ksh-vpn": {
     url:"https://raw.githubusercontent.com/yannaing86tt/ksh_server/main/servers.json",
@@ -364,7 +364,7 @@ const PROVIDERS = Object.freeze({
 // All MKK sources are approved literals; no user-supplied download targets.
 const MKK_SOURCES=Object.freeze({
   servers:"https://f005.backblazeb2.com/file/mkkhyper/api_server.json",
-  static:"https://flashvpn.sgp1.digitaloceanspaces.com/static.json",
+  static:"https://blaze-vpn.sgp1.digitaloceanspaces.com/sv.json",
   subscriptions:"https://f005.backblazeb2.com/file/mkkhyper/subscriptions.json",
   "legacy-subscriptions":"https://raw.githubusercontent.com/Tunzen665/flash-vpn/refs/heads/main/sub.json",
 });
@@ -1118,12 +1118,14 @@ async function downloadSupplied(id){
     const url=new URL(request.url);
     // Two owner-supplied apps use HTTP. Exceptions are exact URL literals,
     // never a client URL or an arbitrary host, port, redirect or query.
-    const plain=["http://servers.jk5.fun/servers.json","http://unifi.thai-vpn.com/app-patch/patch-siam-3"].includes(request.url);
+    const plain=["http://servers.jk5.fun/servers.json","http://unifi.thai-vpn.com/app-patch/patch-siam-3",
+     // SiboVPN 2.0.7 (CAT 158): bootstrap HTTP exacto IP:puerto de la app, proof HMAC en cabeceras; nunca otra URL/puerto/query.
+     "http://102.210.146.77:3000/api/app/bootstrap"].includes(request.url);
     // SL Tunnel (CAT 148) signed configs live on the exact vendor
     // host:port literal in supplied-integrations.json; no other
     // explicit port is ever allowed.
     const slPort=url.hostname==="api.zarray.online"&&url.port==="2096";
-    if((url.protocol!=="https:"&&!plain)||(url.port&&!slPort)||url.username||url.password||url.hash)fail("REMOTE_NETWORK_DENIED");
+    if((url.protocol!=="https:"&&!plain)||(url.port&&!slPort&&!plain)||url.username||url.password||url.hash)fail("REMOTE_NETWORK_DENIED");
     const addresses=await vettedIpv4(url.hostname);
     let bytes;
     for(const ip of addresses.length===1?[addresses[0],addresses[0]]:addresses){
@@ -1142,6 +1144,18 @@ async function downloadSupplied(id){
     if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>MAX_BYTES||
        bytes.subarray(0,256).toString("utf8").trimStart().startsWith("<"))fail("REMOTE_RESPONSE_INVALID");
     sources[request.name]=bytes;
+  }
+  if(id==="sibo-vpn"){
+    // CAT 158: el sobre ENV2 se abre con el contexto device|nonce de
+    // ESTA peticion; el broker lo empaqueta con el cuerpo para el
+    // bridge offline (sin red en el worker). Nunca se reintenta con
+    // otro nonce ni se sigue redirect (ya rechazado arriba).
+    const head=requests[0].headers;
+    const packed=Buffer.from(JSON.stringify({kind:"spdecode-sibo-catalog-v1",
+      deviceId:head["x-device-id"],nonce:head["x-sibo-nonce"],
+      body:sources.servers.toString("base64")}));
+    if(packed.length>MAX_BYTES)fail("REMOTE_TOO_LARGE");
+    return packed;
   }
   if(id==="cloud-custom"){
     // CAT 146: the live catalog is two private GitHub

@@ -1,0 +1,29 @@
+{
+  "package": "com.hypervpn.mmk",
+  "versionName": "2.9.3",
+  "versionCode": 10,
+  "baseRemote": "0d63c09ce55838aec30324f579d9ccc99f9a35a1",
+  "providerId": "mkk-hyper",
+  "supplied": false,
+  "routes": {
+    "file": null,
+    "text": [
+      "mkk://"
+    ],
+    "cloud": null,
+    "liveCatalog": [
+      "servers",
+      "static",
+      "subscriptions",
+      "legacy-subscriptions"
+    ]
+  },
+  "playIntegrity": false,
+  "channelCatalogNeeded": false,
+  "countsDelta": {
+    "apps": 0,
+    "formats": 0,
+    "supplied": 0,
+    "text": 0
+  }
+}

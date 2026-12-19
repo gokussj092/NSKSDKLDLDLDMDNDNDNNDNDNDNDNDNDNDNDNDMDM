@@ -372,6 +372,26 @@ def catalog(provider, payload):
         # vex-tunnel) have no catalog to decode: fail with the
         # contract error instead of AttributeError on module.decode.
         raise IntegrationError("UNSUPPORTED_FORMAT")
+    if item["appDir"] == "Sibo_VPN":
+        # SiboVPN 2.0.7 (CAT 158): the broker performs the proof-signed
+        # GET (dynamic x-sibo-* headers, exact HTTP literal) and packs
+        # {deviceId, nonce, body}; the ENV2 envelope only opens with
+        # that request context. No network in this offline worker.
+        bundle = json.loads(payload)
+        if (set(bundle) != {"kind", "deviceId", "nonce", "body"} or
+                bundle["kind"] != "spdecode-sibo-catalog-v1" or
+                not isinstance(bundle["deviceId"], str) or not bundle["deviceId"] or
+                not isinstance(bundle["nonce"], str) or not bundle["nonce"]):
+            raise IntegrationError("INVALID_INPUT")
+        module = load(item)
+        doc, stats = module.decode_catalog(
+            base64.b64decode(bundle["body"], validate=True),
+            bundle["deviceId"], bundle["nonce"])
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
     if item["appDir"] == "Cloud_Custom":
         # CAT 146: broker expands the two GitHub directory
         # listings (custom-codes1/public + /servers) and returns one
@@ -507,6 +527,45 @@ def file_decode(provider, raw, credentials=None):
         # .hs/SabDev/shanS family forms (shared routes stay with
         # RH Tunnel Lite); decode_text returns (clean doc, stats).
         doc, stats = module.decode_text(raw.decode("utf-8-sig"))
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
+    if app == "LuLu_V2Ray_VPN":
+        # LU LU V2RAY VPN 1.0.12 (CAT 158): .luluv2ray RBV2UX1:/RBV2UX1P:
+        # (password via credentials stdin) and luluv2raytweak:// text;
+        # decode() returns the data-only dict, sealed fields explicit
+        # in decryptionStatus. Catalog route uses the generic decode().
+        try:
+            return document(module.decode(
+                raw, password=(credentials or {}).get("password")))
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            raise IntegrationError(
+                code if code in {"PASSWORD_REQUIRED", "AUTH_FAILED"}
+                else "DECODE_FAILED") from exc
+    if app == "Sibo_VPN":
+        # SiboVPN 2.0.7 (CAT 158): .sv file and SIBOVPN_SV3/SV2/SV1::
+        # clipboard text via decode() -> (doc, stats). The cloud link
+        # sibovpn://cloud/SVCLD-<32hex> is a SINGLE-redeem online
+        # reference: this offline worker never redeems/burns it
+        # (v2rcloud precedent); it reports the reference honestly.
+        text = raw.decode("utf-8-sig").strip()
+        if text.lower().startswith("sibovpn://cloud/"):
+            ref = text[len("sibovpn://cloud/"):]
+            if not _re.fullmatch(r"SVCLD-[0-9a-fA-F]{32}", ref):
+                raise IntegrationError("DECODE_FAILED")
+            return document({
+                "cloudReference": ref,
+                "profileDownloaded": False,
+                "decryptionStatus": {
+                    "complete": False,
+                    "reason": "single-redeem cloud link not redeemed "
+                              "by the offline worker",
+                },
+            })
+        doc, stats = module.decode(raw)
         if stats["sealed"] and isinstance(doc, dict):
             doc = dict(doc)
             doc["decryptionStatus"] = {"complete": False,

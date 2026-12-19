@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Decodificador AR PRO VPN 2.0 para SP-DECODE (solo biblioteca estandar).
+"""Decodificador AR PRO VPN 3.0 para SP-DECODE (solo biblioteca estandar).
 
-App: AR PRO VPN, paquete ``noob.arpro.vpn``, versionName 2.0, versionCode 2
+App: AR PRO VPN, paquete ``noob.arpro.vpn``, versionName 3.0, versionCode 3
 (minSdk 24, targetSdk 36). Fork de v2rayNG ("NoobDev Build").
 
 METODO 2.0 (verificado contra el APK 2.0 y en vivo 2026-11-25)
@@ -24,7 +24,10 @@ Las claves de 32 y 64 bytes son constantes de formato derivadas de
 libovpn3.so (raw XOR mascaras, y ROL6 por byte para la de 64 B); se
 incluyen como hexadecimales porque sin ellas no se puede descifrar nada.
 
-Catalogo 2.0 (VERIFIED_REAL 2026-11-25):
+Catalogo (VERIFIED_REAL 2026-11-25 con 2.0; recheck 3.0 2026-12-19:
+    los endpoints conocidos responden 302 a YouTube desde el sandbox,
+    parcial honesto hasta verificar en vivo/canal; el recurso incluido
+    res/raw/noobdev.js de 3.0 abre completo con estas claves):
     GET https://jezvpn.xyz/api/app?json=20ec37d9ba9316e8a793
     Sin cabeceras propias, sin autenticacion, sin User-Agent propio.
     Cuerpo = una linea Base64 -> AES-256-XTS (modo 5) -> JSON UTF-8.
@@ -49,7 +52,8 @@ Catalogo 2.0 (VERIFIED_REAL 2026-11-25):
     (la etiqueta GCM lo verifica); la sesion anterior los marco por
     error como sin resolver.
 
-Archivos .ar 2.0 (VERIFIED_SYNTHETIC; falta una muestra real exportada):
+Archivos .ar (VERIFIED_SYNTHETIC; falta una muestra real exportada
+    de 2.0/3.0; el manifiesto 3.0 sigue registrando .ar):
     Contenido = Base64(IV aleatorio 16 B + AES-256-CBC(modo 1, key32,
     PKCS#7) de UTF-8("AR PRO VPN" + JSON_perfil)).
     La importacion (ARTunnelMain.H) hace Te.l(1, contenido) -> quita el
@@ -93,7 +97,7 @@ import sys
 import urllib.request
 from functools import lru_cache
 
-__version__ = "2.0.1"
+__version__ = "3.0.0"
 
 MAX_BYTES = 64 * 1024 * 1024
 
@@ -1007,10 +1011,10 @@ def _self_test():
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Decodificador AR PRO VPN 2.0 (SP-DECODE)")
+    ap = argparse.ArgumentParser(description="Decodificador AR PRO VPN 3.0 (SP-DECODE)")
     ap.add_argument("file", nargs="?", help="cuerpo del catalogo guardado o archivo .ar")
-    ap.add_argument("--url", action="store_true", help="descargar el catalogo 2.0 en vivo")
-    ap.add_argument("--ar", action="store_true", help="decodificar un archivo .ar 2.0")
+    ap.add_argument("--url", action="store_true", help="descargar el catalogo en vivo")
+    ap.add_argument("--ar", action="store_true", help="decodificar un archivo .ar")
     ap.add_argument("--self-test", action="store_true", help="round-trips y vectores conocidos")
     ap.add_argument("-o", "--output", help="archivo JSON de salida (catalogo redactado por defecto)")
     ap.add_argument("--full", action="store_true",

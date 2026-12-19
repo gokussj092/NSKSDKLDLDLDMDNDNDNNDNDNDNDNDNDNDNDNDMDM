@@ -1,15 +1,15 @@
 /** Backend-only source inventory for the owner's 2026-11-14 application batches. */
 import {readFileSync,existsSync} from "node:fs";
 import {join} from "node:path";
-import {randomBytes,randomUUID,createHmac} from "node:crypto";
+import {randomBytes,randomUUID,createHmac,createHash} from "node:crypto";
 import {DEFAULT_DTUNNEL_REQUEST_ID} from "./dtunnel-credentials.server.mjs";
 import {PENDING_CATALOGS} from "./catalog-provider-policy.mjs";
 
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
-if(document.schemaVersion!==1||document.apps.length!==125||
-   new Set(document.apps.map(x=>x.id)).size!==125)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==127||
+   new Set(document.apps.map(x=>x.id)).size!==127)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS
@@ -38,6 +38,23 @@ export function suppliedRequests(id,env=process.env){
    const apiKey="fc045b3a325c1e4f100218705bfeebdec0af9ee7ddbaba81dea125a5f0e72ab6",ts=String(Math.floor(Date.now()/1000)),nonce=randomUUID();
    headers["X-Api-Key"]=apiKey;headers["X-Timestamp"]=ts;headers["X-Nonce"]=nonce;
    headers["X-Signature"]=createHmac("sha256","5cc93a375d89ca241144399202c9e1fd9d1650e954936982e5ae7088e881c564").update(apiKey+"|"+ts+"|"+nonce).digest("hex");}
+  if(r.siboProofHeaders){ // SiboVPN 2.0.7 (CAT 158): proof HMAC propio, sin Play Integrity/AppCheck; el material embebido es el mismo del script operativo Sibo_VPN.py (repo privado). El contexto device|nonce viaja en el bundle al bridge offline para abrir el sobre ENV2.
+   const shards=[[0x9a,0x3f,0xd4,0x62,0x18,0xe7,0x5c,0xb1,0x49,0xc3,0x76,0x0e,0xfa,0x85,0x2d,0x6b],
+    [0x4c,0xe1,0x27,0x9b,0x65,0x10,0x8f,0x3a,0xd8,0x52,0xa4,0x71,0x09,0xce,0xb3,0x46],
+    [0x73,0x1d,0x88,0x4f,0xc2,0x96,0x3b,0xe5,0x12,0x6a,0xdf,0x24,0x81,0x57,0x0c,0xae]];
+   const derived=Buffer.alloc(32);
+   for(let i=0;i<16;i++){const a=shards[0][i],b=shards[1][15-i],cc=shards[2][(5*i+7)&15];
+    let v=a^b;v=((v<<3)|(v>>5))&0xff;derived[i]=v^cc^((29*i+0x63)&0xff);
+    derived[i+16]=((a+cc)&0xff)^((b<<2)&0xff)^0x9e;}
+   const master=createHash("sha256").update(Buffer.concat([derived,Buffer.from("SIBOVPN::TRANSPORT::V2")])).digest();
+   const device=env.SPDECODE_SIBOVPN_DEVICE_ID||"SIBO-SPDECODE-0001";
+   const cert="bc3b59bca117205c5fde8ad2c538ee320e423a1439b00e0f5bd61b249f885dc6";
+   const ts=String(Date.now()),nonce=randomBytes(16).toString("hex");
+   const path=new URL(r.url).pathname;
+   Object.assign(headers,{"Content-Type":"application/json","x-device-id":device,
+    "x-sibo-sec":"2","x-sibo-ts":ts,"x-sibo-nonce":nonce,"x-sibo-cert":cert,
+    "x-sibo-proof":createHmac("sha256",master)
+     .update(`SIBOVPN_PROOF_V2|${r.method}|${path}|${device}|${ts}|${nonce}|${cert}`).digest("hex")});}
   return {name:r.name,url:r.url,agent:r.agent,headers,method:r.method,body:r.body?Buffer.from(r.body):null};
  });
 }

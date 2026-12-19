@@ -1,0 +1,1 @@
+Self-tests en ambos módulos del decoder (`--self-test`): catálogo 14 checks, archivos/texto 9 checks. Catálogo vivo y asset verificados 2026-12-19 (ver RESULTS.md). Falta muestra real `.luluv2ray` y enlace `luluv2raytweak://` real.

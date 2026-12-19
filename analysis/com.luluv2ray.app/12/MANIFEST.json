@@ -1,0 +1,27 @@
+{
+ "package": "com.luluv2ray.app",
+ "versionName": "1.0.12",
+ "versionCode": 12,
+ "apkSha256": "c76ec19eab86be34dd61d8f14b25cf641d92c1614b51623cd3a016a54b111aea",
+ "apkBytes": 88723516,
+ "catalog": {
+  "version": "1.134",
+  "servers": 53,
+  "networks": 72,
+  "sslNetworks": 0,
+  "fieldsOpen": 261,
+  "fieldsTotal": 261,
+  "fieldsSealed": 0,
+  "url": "https://luluv2rayvpn.xyz/api/app?json=f3442758f88396d1ac9b",
+  "bodyBytes": 247900,
+  "bodySha256": "16d04a92c27525f03cc976fd3d79d666e86720412fde895384dc98fd4f8f9bec",
+  "assetVersion": "1.190",
+  "assetServers": 22,
+  "assetNetworks": 59,
+  "assetFieldsOpen": 177,
+  "assetFieldsSealed": 0
+ },
+ "iconSha256": "fc4001771678e0103bd9709f201868fe3cbdfd1663b1296a4ff2d466c187bc58",
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MKK Hyper VPN 2.9.2: mkk:// text reader, including saved text files.
+"""MKK Hyper VPN 2.9.3: mkk:// text reader, including saved text files.
 
 Standalone Python 3.10+ and PyCryptodome. No network or APK required.
 No proprietary file extension was identified. See README.md.

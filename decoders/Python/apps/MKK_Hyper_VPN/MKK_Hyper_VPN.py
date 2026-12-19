@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MKK Hyper VPN 2.9.2: complete catalogs and subscription downloads.
+"""MKK Hyper VPN 2.9.3: complete catalogs and subscription downloads.
 
 Standalone Python 3.10+ and PyCryptodome. No APK required at runtime.
 For individual mkk:// texts use MKK_Hyper_VPN_textos.py. See README.md.
@@ -32,11 +32,11 @@ MAX_TOTAL_BYTES = 64 * 1024 * 1024
 CATALOG_URL = "https://f005.backblazeb2.com/file/mkkhyper/api_server.json"
 SOURCES = {
     "servers": CATALOG_URL,
-    "static": "https://flashvpn.sgp1.digitaloceanspaces.com/static.json",
+    "static": "https://blaze-vpn.sgp1.digitaloceanspaces.com/sv.json",
     "subscriptions": "https://f005.backblazeb2.com/file/mkkhyper/subscriptions.json",
     "legacy-subscriptions": "https://raw.githubusercontent.com/Tunzen665/flash-vpn/refs/heads/main/sub.json",
 }
-USER_AGENT = "MKK Hyper VPN/2.9.2"
+USER_AGENT = "MKK Hyper VPN/2.9.3"
 PROTOCOLS = ("vless://", "vmess://", "trojan://", "ss://", "socks://")
 # Shared client format constants: UrlEncryption and SecureConfig field 5.
 FORMAT_XOR_KEY = b"invisiVpnSecure2024"

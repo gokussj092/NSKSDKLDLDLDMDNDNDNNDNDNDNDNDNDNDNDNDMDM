@@ -151,6 +151,16 @@
       "credentialFields": []
     },
     {
+      "suffix": "luluv2ray",
+      "name": "LU LU V2RAY VPN 1.0.12",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": [
+        "password"
+      ]
+    },
+    {
       "suffix": "mhrtunnel",
       "name": "RENZ / MHRTUNNEL",
       "kind": "file",
@@ -2550,7 +2560,7 @@
     },
     {
       "suffix": "ar",
-      "name": "AR PRO VPN 2.0",
+      "name": "AR PRO VPN 3.0",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,
@@ -2791,6 +2801,14 @@
       "credentialFields": [
         "password"
       ]
+    },
+    {
+      "suffix": "sv",
+      "name": "SiboVPN 2.0.7",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
     },
     {
       "suffix": "tx",

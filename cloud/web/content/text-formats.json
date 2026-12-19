@@ -882,6 +882,36 @@
       "name": "Zynet VPN 0.0.23",
       "suffix": "zynet",
       "kind": "text"
+    },
+    {
+      "prefix": "luluv2raytweak://",
+      "name": "LU LU V2RAY VPN 1.0.12",
+      "suffix": "luluv2ray",
+      "kind": "text"
+    },
+    {
+      "prefix": "SIBOVPN_SV3::",
+      "name": "SiboVPN 2.0.7",
+      "suffix": "sv",
+      "kind": "text"
+    },
+    {
+      "prefix": "SIBOVPN_SV2::",
+      "name": "SiboVPN 2.0.7",
+      "suffix": "sv",
+      "kind": "text"
+    },
+    {
+      "prefix": "SIBOVPN_SV1::",
+      "name": "SiboVPN 2.0.7",
+      "suffix": "sv",
+      "kind": "text"
+    },
+    {
+      "prefix": "sibovpn://cloud/",
+      "name": "SiboVPN 2.0.7 Cloud",
+      "suffix": "sv",
+      "kind": "cloud"
     }
   ]
 }

@@ -1,6 +1,8 @@
-# MKK Hyper VPN — 2.9.2
+# MKK Hyper VPN — 2.9.3
 
-Paquete analizado: `com.hypervpn.mmk`, versión **2.9.2**, código 9.
+Paquete analizado: `com.hypervpn.mmk`, versión **2.9.3**, código 10
+(actualización verificada sobre la integración 2.9.2/código 9; mismos
+formatos y constantes, verificado en el canal nativo y en `libapp.so`).
 Aplicación Flutter/Dart 3.10.1 para ARM64. Esta carpeta reúne sus lectores,
 el icono original y la documentación. Ambos scripts son **independientes**,
 requieren **Python 3.10+ y PyCryptodome** y no necesitan el APK al ejecutarse.
@@ -73,7 +75,7 @@ cinco protocolos claros que acepta `MkkKeyHelper.resolve`: `vless://`,
 | --- | --- | --- |
 | `servers` (predeterminada) | `https://f005.backblazeb2.com/file/mkkhyper/api_server.json` | Sobre GCM, versión 97 y 12 servidores. |
 | `subscriptions` | `https://f005.backblazeb2.com/file/mkkhyper/subscriptions.json` | Índice JSON de diez suscripciones. |
-| `static` | `https://flashvpn.sgp1.digitaloceanspaces.com/static.json` | HTTP 404 durante la comprobación. |
+| `static` | `https://blaze-vpn.sgp1.digitaloceanspaces.com/sv.json` | HTTP 404 el 2026-12-19 (la URL `flashvpn.../static.json` de 2.9.2 ya no está en el APK y también responde 404). |
 | `legacy-subscriptions` | `https://raw.githubusercontent.com/Tunzen665/flash-vpn/refs/heads/main/sub.json` | HTTP 404 durante la comprobación. |
 
 Ejemplos para seleccionar otra fuente original o una ubicación explícita:
@@ -84,9 +86,11 @@ python MKK_Hyper_VPN.py --url 'https://ejemplo.invalid/catalogo.json'
 ```
 
 El dominio `.invalid` es un ejemplo. La app incluye además el espejo S3
-`https://mkkhyper.s3.us-east-005.backblazeb2.com/subscriptions.json`;
-se comprobó su índice completo. El respaldo estático
-`https://blaze-vpn.sgp1.digitaloceanspaces.com/sv.json` devolvió 404.
+`https://mkkhyper.s3.us-east-005.backblazeb2.com/subscriptions.json` y,
+desde 2.9.3, el panel `https://panel.core-gateway.site:8443/api/public/subscriptions`
+(mismo índice de 9 suscripciones que Backblaze, solo difiere el formato
+de marcas de tiempo; no se añade como quinta fuente por duplicado y
+porque el broker rechaza puertos no estándar).
 El script usa la fuente seleccionada y no sustituye errores por cachés ni
 consultas a otro catálogo.
 
@@ -153,7 +157,19 @@ constituir autenticación criptográfica.
 
 ## Evidencia y límites de validación
 
-Comprobación del **18 de octubre de 2026, 23:41 UTC**: el catálogo principal
+Comprobación 2.9.3 del **19 de diciembre de 2026**: `servers` HTTP 200,
+sobre GCM descifrado completo, versión `109`, **27 servidores**
+(24 VIP; claves `vless://`/`ss://` en claro, **0 sellados**, 109 campos
+hoja); `subscriptions` HTTP 200, **9 suscripciones**, 63 campos hoja,
+0 sellados; expansión de suscripciones **parcial honesta 5/9**
+(4 fuentes muertas, `DOWNLOAD_FAILED`, sin ocultarlas); `static` y
+`legacy-subscriptions` HTTP 404, por lo que el bundle de 4 fuentes
+sigue `complete:false` honesto. Sin Play Integrity/AppCheck en ninguna
+ruta; no hace falta descargar el catálogo desde el teléfono por el canal.
+La fuente `api_user.json` (campo 1/2 del canal nativo) es la lista de
+usuarios VIP, no un catálogo: queda fuera a propósito.
+
+Comprobación histórica 2.9.2 del **18 de octubre de 2026, 23:41 UTC**: el catálogo principal
 respondió HTTP 200 con 4.850 bytes de sobre cifrado; se autenticaron y
 recuperaron los **3.578 bytes claros de la versión 97**, con 12 servidores
 y todos sus campos. La CLI `--url` produjo el mismo objeto completo.
@@ -195,10 +211,10 @@ Se analizaron los DEX y el código AOT de `libapp.so` usando JADX y
 
 ## Procedencia y contrato
 
-- ZIP: `9d270b84ec570ca193e17829fe372d003c871417115882de2583899d73192b54`.
-- APKS: `3074603567db970a2a5ae8132455aee2763d26a480182aa904e6089d4f688d8a`.
-- APK base: `e45c339a7d713ea2c7b4121eb1867afda7f2ac2647da8b4679541e69474dc326`.
-- Split ARM64: `eaaf53390c5d7f1797f43f3c6de5b0dc975ef023bb3fd86dd2b60943eb2e8ef3`.
+- APKS 2.9.3: `4f4485d437f7de49b68c5bac0bcdd8c4fe65d47117db15a8897273f6d50c1beb`.
+- APK base 2.9.3: `3f2ea11b0896621f18caf35674e7f010faa569eb912f5cceca8d3fe9f834a051`.
+- Split ARM64 2.9.3: `d534270684aee403afb57d45ae60e0821b05d4b06fd51b415e68d54c7569ff11`.
+- (Histórico 2.9.2: APKS `3074603567db970a2a5ae8132455aee2763d26a480182aa904e6089d4f688d8a`.)
 - Icono: `base.apk/res/mipmap-xxxhdpi-v4/ic_launcher.png`, copiado sin recodificar.
 - SHA-256 del PNG: `ea975a368608e49800eea2877c9966a75b9cc72e0b0d71e3b27e3b55eeb312e6`.
 
