@@ -928,7 +928,7 @@ dependencies {
         implementation("com.google.android.gms:play-services-ads:23.6.0")
         // Ads SDK brings the empty listenablefuture variant at runtime
         // (guava provides the class); compile needs the real API jar.
-        compileOnly("com.google.guava:listenablefuture:1.0")
+        compileOnly("com.google.guava:listenablefuture:1.0") { version { strictly("1.0") } }
     }
     if(nativeOffline) {
         // Standalone APK: no Firebase, Play update, Room, WorkManager or Cloud SDK.
