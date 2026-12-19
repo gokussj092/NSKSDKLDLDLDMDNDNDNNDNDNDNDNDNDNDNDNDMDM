@@ -4,10 +4,12 @@
   "package": "xyz.easypro.httpcustom",
   "compatibleVersions": [
     "7.11.28 - Patch 1",
-    "8.0.22 Patch 2"
+    "8.0.22 Patch 2",
+    "8.1.5",
+    "8.1.22"
   ],
-  "versionCode": 899,
-  "engine": "python-hcx4-hccfg10-n11-n12-n15",
+  "versionCode": 955,
+  "engine": "python-hcx4-hccfg10-12-14-n11-n12-n15-n19",
   "engineVersion": 2,
   "files": {
     "entrypoint": "file_decoder.py",
@@ -18,12 +20,14 @@
     "outer": "HCX4",
     "schemas": [
       10,
-      12
+      12,
+      14
     ],
     "schedules": [
       "n11",
       "n12",
-      "n15"
+      "n15",
+      "n19"
     ],
     "passwordSupported": true,
     "hwidSupported": true,
@@ -60,7 +64,22 @@
     },
     "nativeKdfSyntheticVectors": 4,
     "exporterCertified": false,
-    "unknownSchemaOrSchedule": "reject after successful outer authentication"
+    "unknownSchemaOrSchedule": "reject after successful outer authentication",
+    "realValidation955": {
+      "validationDate": "2026-12-19",
+      "build": "8.1.22 (955)",
+      "samples": 6,
+      "n19Decoded": 4,
+      "n19Open": 1,
+      "n19LockAll": 1,
+      "n19LockAllBlockRoot": 1,
+      "n19LockAllPassword": 1,
+      "profilesDecoded": 4,
+      "leafFieldsPerSample": 75,
+      "sealedFields": 0,
+      "n16HwidPending": 2,
+      "note": "HWID exports remain HCCFG 12/n16 (closed offline, UNSUPPORTED_SCHEMA); n19 has no HWID slot. Credentials not stored."
+    }
   },
   "catalog": {
     "present": false,
@@ -101,7 +120,7 @@
   "sourceApkSha256": "e990a9376b36974d4fec864e9dc8ebca69578e78e31bc94f7d3c07ced71d39e8",
   "sourceApksSha256": "6dd69113336f8e4be825b0a5315ce174ed85239d67be6c2813bf5769c4b03caa",
   "certificateSha256": "95dd433d7e4a0be02d55cc62553edcfc8f077fe780be5a7da7f861c2558dc181",
-  "validationDate": "2026-10-20",
+  "validationDate": "2026-12-19",
   "branch": "feat/austroplus-vpn-13-0-1-decoders",
   "pullRequest": 96,
   "baseMainCommit": "e6cbb5926372aa6b7d36105802bf366a2138c98e"

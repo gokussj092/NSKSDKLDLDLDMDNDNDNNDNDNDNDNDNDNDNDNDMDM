@@ -95,7 +95,7 @@ def _derive_n15(envelope: dict, password: str | None) -> tuple[bytes, bytes]:
 
 
 def _derive_n19(envelope: dict, password: str | None) -> tuple[bytes, bytes]:
-    """HCCFG 14/n19 content key (build 942).
+    """HCCFG 14/n19 content key (builds 942/955).
 
     Same composition as _derive_n15 (`fold-plus-password-before-content-
     hkdf`), verified against real 942 exports: the n19 HMAC-prestate fold
@@ -285,6 +285,7 @@ def decrypt(data: bytes, password: str | None = None, hwid: str | None = None) -
         "app_version": ("7.11.28 - Patch 1 (899)" if envelope.get("n") == 899
                         else "8.0.22 Patch 2 (934)" if envelope.get("n") == 934
                         else "8.1.5 (942)" if envelope.get("n") == 942
+                        else "8.1.22 (955)" if envelope.get("n") == 955
                         else f"build-{envelope.get('n')}"),
         "config": profiles, "main": main,
         "protections": (_norm_prot_v4(main.get("g", {})) if is_n19
