@@ -155,6 +155,7 @@ internal fun SpDecodeApp(
     appAnalysisHistory:List<com.ghostdeveloper.spdecode.cloud.AppAnalysisClient.JobView> = emptyList(),
     onAppAnalysisPick:()->Unit={},
     onAppAnalysisRefresh:()->Unit={},
+    adsBanner:@Composable ()->Unit={},
 ){
     var dialog by remember{mutableStateOf<String?>(null)}
     var confirmCatalogPostpone by remember(pendingServerVpnCatalogVersion){mutableStateOf(false)}
@@ -175,7 +176,7 @@ internal fun SpDecodeApp(
                 enableServerVpnRefresh=!busy && !serverVpnLoading && !catalogWorkRunning,
                 onRefreshServerVpn=onRefreshServerVpn,
             )
-            Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f).imePadding()) {
                 when(activeTab) {
                     0->HomeScreen(current,session,busy,reveal,hideCredentials,onImport,onCancel,onReveal,
                         onCopy={dialog="copy"},onExport={dialog="export"},onSelect=onSelect,
@@ -217,6 +218,7 @@ internal fun SpDecodeApp(
                     CenteredFirstRunGuide(guideStep,onGuideNext,onGuideSkip)
                 }
             }
+            adsBanner()
             BottomTabs(activeTab,onTab=onTab,
                 spotlight=if(guideStep!=null && !whatsNew && !busy)
                     FirstRunGuide.targetTab(guideStep) else null)

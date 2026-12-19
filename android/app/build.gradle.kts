@@ -115,12 +115,16 @@ val enableUnityAds=providers.gradleProperty("spdecodeUnityAds").orNull=="true"
 val unityAppKey=providers.environmentVariable("SPDECODE_UNITY_APP_KEY").orNull.orEmpty().trim()
 val unityInterstitialId=providers.environmentVariable("SPDECODE_UNITY_INTERSTITIAL_ID").orNull.orEmpty().trim()
 val unityUmpAppId=providers.environmentVariable("SPDECODE_UNITY_UMP_APP_ID").orNull.orEmpty().trim()
+val admobBannerId=providers.environmentVariable("SPDECODE_ADMOB_BANNER_ID").orNull.orEmpty().trim()
 if(enableUnityAds) {
     require(unityAppKey.matches(Regex("[A-Za-z0-9_-]{6,80}"))) { "Unity LevelPlay app key missing or invalid" }
     require(unityInterstitialId.matches(Regex("[A-Za-z0-9_-]{6,80}"))) { "Unity interstitial ID missing or invalid" }
     require(unityUmpAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}"))) {
         "Google UMP app ID missing or invalid; ads may not start without a configured CMP"
     }
+}
+require(admobBannerId.isEmpty() || admobBannerId.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))) {
+    "AdMob banner ID invalid"
 }
 require(!enableUnityAds || (enableCloud && !nativeOffline)) { "Unity Ads is Online-only" }
 require(!nativeOffline || !enableCloud) { "Offline must not configure a Cloud origin" }
@@ -804,8 +808,8 @@ android {
         if(nativeOffline) applicationId = "com.ghostdeveloper.spdecode" + ".offline"
         minSdk = 24
         targetSdk = 36
-        versionCode = 57
-        versionName = "1.1.42"
+        versionCode = 58
+        versionName = "1.1.43"
         if(nativeOffline) versionName = listOf("1.1.27", "offline.alpha1").joinToString("-")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A public API origin is not a secret; all server secrets stay in the VPS.
@@ -817,6 +821,7 @@ android {
         buildConfigField("boolean", "SPDECODE_ADS_EVERY_FILE_QA", adsEveryFileQa.toString())
         buildConfigField("String", "SPDECODE_UNITY_APP_KEY", "\""+(if(enableUnityAds)unityAppKey else "")+"\"")
         buildConfigField("String", "SPDECODE_UNITY_INTERSTITIAL_ID", "\""+(if(enableUnityAds)unityInterstitialId else "")+"\"")
+        buildConfigField("String", "SPDECODE_ADMOB_BANNER_ID", "\""+(if(enableUnityAds)admobBannerId else "")+"\"")
         // Public trust anchors; never package any recipient private key.
         // Public HPKE pin lives as masked bytes in native C++, not in BuildConfig.
 
@@ -920,6 +925,7 @@ dependencies {
         implementation("com.unity3d.ads-mediation:mediation-sdk:9.7.0")
         implementation("com.unity3d.ads-mediation:unityads-adapter:5.16.0")
         implementation("com.google.android.ump:user-messaging-platform:3.2.0")
+        implementation("com.google.android.gms:play-services-ads:24.5.0")
     }
     if(nativeOffline) {
         // Standalone APK: no Firebase, Play update, Room, WorkManager or Cloud SDK.

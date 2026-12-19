@@ -2,6 +2,7 @@ package com.ghostdeveloper.spdecode
 
 import android.app.Activity
 import android.content.Context
+import androidx.compose.runtime.Composable
 
 /**
  * Server ads directive from a successful decode response
@@ -37,6 +38,9 @@ internal interface OnlineAds {
         directive:AdsDirective?=null)
     /** Restore a QA ad attempt when the app regains focus after file picking. */
     fun onWindowFocusChanged(activity:Activity,hasFocus:Boolean) {}
+    /** Anchored embedded banner above the bottom navigation; empty when
+     * consent/premium/no-fill does not permit showing it. */
+    @Composable fun Banner() {}
     fun showPrivacyOptions(activity:Activity)
     fun stop()
 }

@@ -16,6 +16,28 @@ import com.ghostdeveloper.spdecode.NativeCommerceAuth
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.MobileAds
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.unity3d.mediation.*
 import com.unity3d.mediation.interstitial.LevelPlayInterstitialAd
 import com.unity3d.mediation.interstitial.LevelPlayInterstitialAdListener
@@ -66,6 +88,8 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
     private var shown=false
     private val consumed=mutableSetOf<String>()
     private var consentRequested=false
+    private val bannerReady=mutableStateOf(false)
+    private var mobileAdsInit=false
     private var stopped=false
     private var loading=false
     private var retryAfterElapsed=0L
@@ -209,11 +233,63 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
             Log.i(LOG_TAG,"consent_not_ready")
             return
         }
+        if(!mobileAdsInit && BuildConfig.SPDECODE_ADMOB_BANNER_ID.isNotEmpty()){
+            mobileAdsInit=true
+            try{
+                MobileAds.initialize(appContext){
+                    Log.i(LOG_TAG,"admob_init_ok")
+                    bannerReady.value=true
+                }
+            }catch(_:RuntimeException){
+                mobileAdsInit=false
+                Log.w(LOG_TAG,"admob_init_exception")
+            }
+        }
         initializeAfterConsent(activity,BuildConfig.SPDECODE_UNITY_APP_KEY,
             BuildConfig.SPDECODE_UNITY_INTERSTITIAL_ID,
             Consent(cmpCompleted=true,advertisingAllowed=true,
                 gdprConsent=consentInformation.consentStatus==ConsentInformation.ConsentStatus.OBTAINED,
                 doNotSell=true,childDirected=false))
+    }
+
+    /** Anchored adaptive AdMob banner, embedded above the bottom
+     * navigation. Hidden for premium, before UMP consent, without a
+     * configured banner unit, or on no-fill (no empty black strip). */
+    @Composable
+    override fun Banner() {
+        val unitId=BuildConfig.SPDECODE_ADMOB_BANNER_ID
+        if(unitId.isEmpty()||!bannerReady.value||adsSuppressed()||
+            !consentInformation.canRequestAds())return
+        val context=LocalContext.current
+        val widthDp=LocalConfiguration.current.screenWidthDp
+        var loaded by remember{mutableStateOf(false)}
+        var failed by remember{mutableStateOf(false)}
+        if(failed)return
+        val adSize=remember(widthDp){
+            AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context,widthDp)
+        }
+        val adView=remember(context,unitId,adSize){AdView(context)}
+        DisposableEffect(adView){onDispose{adView.destroy()}}
+        Box(Modifier.fillMaxWidth().background(Color.Black)
+            .height(if(loaded)adSize.height.dp else 0.dp)){
+            AndroidView(factory={
+                adView.apply{
+                    setAdSize(adSize)
+                    adUnitId=unitId
+                    adListener=object:AdListener(){
+                        override fun onAdLoaded(){
+                            loaded=true
+                            Log.i(LOG_TAG,"admob_banner_loaded")
+                        }
+                        override fun onAdFailedToLoad(error:LoadAdError){
+                            failed=true
+                            Log.w(LOG_TAG,"admob_banner_failed_code_${error.code}")
+                        }
+                    }
+                    loadAd(AdRequest.Builder().build())
+                }
+            },modifier=Modifier.fillMaxWidth())
+        }
     }
 
     override fun showPrivacyOptions(activity:Activity) {
@@ -468,6 +544,7 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
     /** Called when consent is withdrawn or the owning Activity is destroyed. */
     override fun stop(){
         stopped=true
+        bannerReady.value=false
         enabled=false
         loading=false
         clearDeferred()

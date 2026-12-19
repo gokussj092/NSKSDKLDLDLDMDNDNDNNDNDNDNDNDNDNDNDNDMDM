@@ -871,6 +871,7 @@ class MainActivity : ComponentActivity() {
                 appAnalysisHistory=appAnalysisHistory,
                 onAppAnalysisPick={appAnalysisPicker.launch(arrayOf("application/vnd.android.package-archive","application/octet-stream","*/*"))},
                 onAppAnalysisRefresh={refreshAppAnalysis()},
+                adsBanner={ if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED) onlineAds?.Banner() },
                 onCancel={cancelImport()},
                 onReveal={reveal=it},
                 onCopy={format->result?.let { entry ->scope.launch {
