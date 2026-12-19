@@ -1,0 +1,41 @@
+{
+  "catalog": {
+    "entrypoint": "Cloud_Custom.py",
+    "liveEntries": 16,
+    "livePublicConfigs": 11,
+    "liveServers": 10,
+    "liveLeafFields": 840,
+    "liveFieldsSealed": 0,
+    "liveVerified": true,
+    "liveVersion": "none - GitHub directory listings, no version marker",
+    "method": "App: GET api.github.com/repos/custom-codes1/{public,servers}/contents/config?ref=main with Accept application/vnd.github+json, X-GitHub-Api-Version 2022-11-28, browser UA and the app GitHub token as Bearer (both repos are private; anonymous = 404/rate-limit). Broker expands each listing, fetching only validated .json names from the same fixed repos with the operator token env SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN (never in git/result), and packs {public,servers} bundle. Public entry data and server cred blobs are Base64 TCC3 AES-256-GCM; generic recursive scan opens every TCC string, no whitelist. Verified 2026-12-18: 11 public configs + 5 server files (10 servers), 16/16 entries complete, 840 leaf fields, 0 sealed, no download URLs/token in result.",
+    "notes": "New app: no prior card/supplied/icon/decoder/.cld route in CAT 145 (head f3f869d6, 184 apps, 329 formats, 108 supplied). Distinct from Custom (xyz.arjienx.custom, .cst/CST1) and HTTP Custom. No Play Integrity API in the APK (pairip license check + local anti-tamper/signature check only); catalog is not integrity-gated, it is token-gated GitHub.",
+    "status": "connected_live_verified",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": ["Python >=3.10; standard library only"],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "Cloud_Custom.py",
+  "files": {
+    "entrypoint": "Cloud_Custom_archivos.py",
+    "extensions": ["cld"],
+    "method": ".cld = Base64(TCC3): header TCC3|flags|PBKDF2 iters BE32|salt16|nonce12, AES-256-GCM AAD=header, secret SHA-256(domain + XOR-unmasked APK tables), bound flag mixes official cert SHA-256, password flag PBKDF2-HMAC-SHA256 (300k on export), link-key flag for cloud IDs. Password export seals non-public fields in inner TCC3 'sealed' (configPassword '*'). TCC2 legacy and AES-256-CBC legacy fallback also read, as in the app. Generic recursive TCC scan inside the profile.",
+    "notes": "VERIFIED_SYNTHETIC round-trip (plain + password-sealed) and live public-config data blobs (real .cld payloads) decode complete. A REAL .cld exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "cloud-custom.png",
+    "sha256": "7c94a7174d92fc4377d141b2460dcdc76591faf20c242e28fd50c56212f50e75",
+    "source": "res/drawable/ic_launcher.png 512x512 from base.apk resized to 192x192"
+  },
+  "id": "cloud-custom",
+  "name": "Cloud Custom",
+  "package": "org.cloudcustom.com",
+  "realSampleVerified": false,
+  "textPrefixes": ["cld."],
+  "textPrefixesNote": "cld. = Base64url(gzip({app:cld-cloud,v:1,data:<.cld text>})) offline share code, registered. Cloud IDs gh-<uuid> / dp-<id> / bare jsonblob id (optional .<link key>) exist in the app but are NOT connected: they need a gateway network resolver and no real cloud ID sample was supplied; fetching may interact with burn/import-limit semantics, so no route is promised yet.",
+  "versionCode": 2,
+  "versionName": "2.0.0"
+}

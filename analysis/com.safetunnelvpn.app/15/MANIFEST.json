@@ -1,0 +1,21 @@
+{
+ "package": "com.safetunnelvpn.app",
+ "versionName": "1.5",
+ "versionCode": 15,
+ "apksSha256": "97bcbc9357e1408ca37c48a19f4733d261ad6de2da11dc82e4fb559840c84ae6",
+ "baseApkSha256": "c8026337b27970a30635b441c4eaeebcab91077ccbb408d0d44cbda12299c574",
+ "catalog": {
+  "version": "1.3.54",
+  "servers": 40,
+  "networks": 377,
+  "fieldsOpen": 2326,
+  "fieldsTotal": 2326,
+  "fieldsSealed": 0,
+  "url": "https://24tunnel.xyz/api/files/app?json=ff50be4e4a84ee43a260",
+  "appUrl": "https://24tunnel.xyz/api/files/app?json=e89b2dd4b2d9a8a3111a",
+  "appUrlTruncatedChars": 20000
+ },
+ "iconSha256": "55fb6ae273e07ad5cc38a6c65cb136cd13b31751242d213444b263a52991ae62",
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

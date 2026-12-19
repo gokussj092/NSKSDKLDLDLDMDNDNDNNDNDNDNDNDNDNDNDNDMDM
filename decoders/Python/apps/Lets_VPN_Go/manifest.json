@@ -1,1 +1,43 @@
-{"catalog":{"entrypoint":"Lets_VPN_Go.py","method":"GET","networks":197,"notes":"Live 2026-11-13: HTTP 200, 357401 bytes encrypted blob, version 654, 43 servers, 197 payloads (Networks), decrypted JSON 224598 bytes. RENZ family (profile 'letsvpngo' in decoders/Python/renz.py); fields in 3 modes (0 AES-128-CBC+XXTEA, 1 Threefish-256, 2 invisible-Unicode carrier). Full decrypt takes ~16 s in pure Python.","payloads":197,"servers":43,"url":"https://raw.githubusercontent.com/TkMasterc/LetsVPN/refs/heads/main/README.md","version":654},"dependencies":["Python >=3.10; standard library only"],"deployment":"pending","engine":"python","entrypoint":"Lets_VPN_Go.py","extensions":["js","rj"],"fileDecoder":"Lets_VPN_Go_archivos.py","id":"lets-vpn-go","name":"Lets VPN Go","package":"smith.vpn.ko.ni.pro","realSampleVerified":true,"textPrefixes":["letsvpngo://"],"versionCode":17,"versionName":"1.7"}
+{
+  "catalog": {
+    "entrypoint": "Lets_VPN_Go.py",
+    "method": "GET",
+    "networks": 196,
+    "notes": "Live revalidated 2026-12-18: HTTP 200 twice, 348761 bytes encrypted blob, Version 655, 43 servers, 196 networks, generic recursive scan 1490/1490 fields open (mode0 1175, mode1 263, mode2 invisible 52; 670 unique), 0 sealed. RENZ family profile 'letsvpngo', no rotation (arm64 libovpn3.so salt 0x20a568 seed 0x20a588 IV 0x20a5a8). Real .js/.rj sample or letsvpngo:// link still pending; no cloud route.",
+    "payloads": 196,
+    "servers": 43,
+    "url": "https://raw.githubusercontent.com/TkMasterc/LetsVPN/refs/heads/main/README.md",
+    "version": 655
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "Lets_VPN_Go.py",
+  "extensions": [
+    "js",
+    "rj"
+  ],
+  "fileDecoder": "Lets_VPN_Go_archivos.py",
+  "id": "lets-vpn-go",
+  "name": "Lets VPN Go",
+  "package": "smith.vpn.ko.ni.pro",
+  "realSampleVerified": false,
+  "textPrefixes": [
+    "letsvpngo://"
+  ],
+  "versionCode": 17,
+  "versionName": "1.7",
+  "files": {
+    "extensions": [
+      "js",
+      "rj"
+    ],
+    "textPrefixes": [
+      "letsvpngo://"
+    ],
+    "realSampleVerified": false,
+    "note": "Synthetic .js/.rj and letsvpngo:// verified; real exported sample/link pending. Generic .js/.rj suffixes are not guessed by extension in the supplied bridge; the registered .letsvpngo suffix routes to the app decoder (C8 override, C0 fallback)."
+  }
+}

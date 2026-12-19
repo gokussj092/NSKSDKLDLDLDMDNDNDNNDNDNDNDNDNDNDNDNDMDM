@@ -112,3 +112,16 @@ r80.h, el asset incluido y la muestra viva: 14/14.
   (`servers.jk5.fun`), hay que re-analizar `r80.h`/`yh0.f` en el APK nuevo.
 - Un archivo `servers.bin` (o un cuerpo cifrado guardado) de una version
   futura de la app serviria para comprobar que el metodo no cambio.
+
+## Revalidacion 11.4.7 / build 157 (2026-12-18)
+
+Mismo paquete `com.stunnel.dev`, salt y endpoint sin rotar. Catalogo
+vivo v97: 2 servidores, 19 configs (incluye el transporte nuevo
+`udpx`), 191 campos hoja, 0 sellados, verificado dos veces (HTTP 200,
+3.736 B, cuerpos descifrados identicos). Asset `servers.bin` v77:
+1 servidor, 16 configs. Decoder refrescado a escaneo generico
+recursivo con `decryptionStatus` (claves crudas conservadas, nada se
+descarta). Sin formato de archivo ni esquema de texto propios
+(portapapeles JSON); nube de comunidad tras cuenta de dispositivo,
+no conectada. No hace falta que Pedro envie catalogo descargado:
+es un GET publico verificado desde aqui.

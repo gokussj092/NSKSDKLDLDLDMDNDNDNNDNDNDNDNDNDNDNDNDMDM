@@ -295,6 +295,11 @@ def decode_one(item, raw):
         # Live catalog arrives in clear text (Supabase rows); return the
         # rows as the catalog document (no download APIs in the result).
         return document(json.loads(raw.decode("utf-8-sig")))
+    if app == "S_Tunnel":
+        # MSY VPN Tunnel 11.4.7: binary AES-128-GCM catalog body;
+        # decode() takes bytes (generic utf-8 path cannot). Raw keys
+        # preserved, decryptionStatus from the generic scan.
+        return document(module.decode(raw))
     result = module.decode(raw.decode("utf-8-sig"))
     if app == "MM_Tunnel":
         result,stats=module.decode_fields(result,workers=2,strict=False)
@@ -340,6 +345,13 @@ def catalog(provider, payload):
         # vex-tunnel) have no catalog to decode: fail with the
         # contract error instead of AttributeError on module.decode.
         raise IntegrationError("UNSUPPORTED_FORMAT")
+    if item["appDir"] == "Cloud_Custom":
+        # CAT 146: broker expands the two GitHub directory
+        # listings (custom-codes1/public + /servers) and returns one
+        # bundle {public:[{name,content}],servers:[...]}; the codec
+        # opens every TCC blob, sealed fields in decryptionStatus.
+        module = load(item)
+        return document(module.decode_catalog(payload))
     # Multi-source catalogs preserve every source; never silently return one.
     if len(item["requests"]) > 1:
         bundle = json.loads(payload)

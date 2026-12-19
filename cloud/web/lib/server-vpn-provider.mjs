@@ -176,7 +176,7 @@ const PROVIDERS = Object.freeze({
   // follows the RENZ-family pattern. The result does not depend on it: the dossier fetch
   // (urllib default UA) and a control fetch with a custom UA returned byte-identical blobs.
   "bshield-net": {url:"https://raw.githubusercontent.com/snapb/B-SHIELD-NET-2026/refs/heads/main/b_shield_net_2026",agent:"B SHIELD NET"},
-  // Live catalog validated 2026-11-25 (catalog_version 64, 3 servers, 18 configs).
+  // Live catalog validated 2026-12-18 (catalog_version 97, 2 servers, 19 configs, build 157).
   // Plain HTTP GET, no headers, no auth — exactly like the app (raw socket).
   // The generic path rejects non-HTTPS, so the dedicated downloader below
   // (downloadMsyVpn) fetches it with pinnedRequest; same fixed URL S Tunnel
@@ -1059,6 +1059,57 @@ async function downloadSupplied(id){
     if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>MAX_BYTES||
        bytes.subarray(0,256).toString("utf8").trimStart().startsWith("<"))fail("REMOTE_RESPONSE_INVALID");
     sources[request.name]=bytes;
+  }
+  if(id==="cloud-custom"){
+    // CAT 146: the live catalog is two private GitHub
+    // directory listings (custom-codes1/public + /servers). Expand
+    // each listing here, fetching only validated .json file names
+    // from the same fixed repos with the same operator token; no
+    // client URL, no download_url from the listing is ever followed.
+    const bundle={public:[],servers:[]};
+    for(const request of requests){
+      let listing;
+      try{listing=JSON.parse(sources[request.name].toString("utf8"));}
+      catch{fail("REMOTE_RESPONSE_INVALID");}
+      if(!Array.isArray(listing)||listing.length>200)fail("REMOTE_RESPONSE_INVALID");
+      for(const entry of listing){
+        if(!entry||entry.type!=="file"||typeof entry.name!=="string"||
+           !/^[A-Za-z0-9._-]+\.json$/.test(entry.name)||entry.name.startsWith("_")||
+           !Number.isSafeInteger(entry.size)||entry.size<1||entry.size>1048576)
+          continue;
+        const repo=request.name==="public"?"public":"servers";
+        const fileRequest={...request,
+          url:"https://api.github.com/repos/custom-codes1/"+repo+
+              "/contents/config/"+encodeURIComponent(entry.name)+"?ref=main"};
+        const url=new URL(fileRequest.url);
+        const addresses=await vettedIpv4(url.hostname);
+        let bytes;
+        for(const ip of addresses.length===1?[addresses[0],addresses[0]]:addresses){
+          const remaining=deadline-Date.now();if(remaining<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+          try{
+            const answer=await pinnedRequest(url.href,ip,fileRequest.agent,
+              Math.min(CONNECT_MS,remaining),fileRequest.headers,
+              {method:"GET",body:null});
+            if(answer.redirect!==undefined)fail("REMOTE_NETWORK_DENIED");
+            bytes=answer.data;break;
+          }catch(error){
+            if(error instanceof VpnProviderError){if(!error.retryable)throw error;}
+            else if(!RETRY_CODES.has(error?.code))fail("REMOTE_PROVIDER_UNAVAILABLE");
+          }
+        }
+        if(!bytes)fail("REMOTE_PROVIDER_UNAVAILABLE");
+        let fileDoc;
+        try{fileDoc=JSON.parse(bytes.toString("utf8"));}
+        catch{fail("REMOTE_RESPONSE_INVALID");}
+        if(!fileDoc||typeof fileDoc.content!=="string")fail("REMOTE_RESPONSE_INVALID");
+        const content=Buffer.from(fileDoc.content.replace(/\s+/g,""),"base64");
+        if(!content.length||content.length>1048576)fail("REMOTE_RESPONSE_INVALID");
+        bundle[request.name].push({name:entry.name,content:content.toString("utf8")});
+      }
+    }
+    const packed=Buffer.from(JSON.stringify(bundle));
+    if(packed.length>MAX_BYTES)fail("REMOTE_TOO_LARGE");
+    return packed;
   }
   try{return packSuppliedCatalog(id,sources);}catch(error){fail(error.message);}
 }

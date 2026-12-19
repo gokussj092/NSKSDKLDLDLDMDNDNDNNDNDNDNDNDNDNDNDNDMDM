@@ -62,6 +62,12 @@
       "kind": "text"
     },
     {
+      "prefix": "safetunnelvpn://",
+      "name": "Safe Tunnel Vpn 1.5",
+      "suffix": "safetunnel",
+      "kind": "text"
+    },
+    {
       "prefix": "tcxtunnelplus://",
       "name": "TCx Tunnel Plus",
       "suffix": "tcx",
@@ -719,6 +725,12 @@
       "prefix": "onex://",
       "name": "OneSSH",
       "suffix": "onessh",
+      "kind": "text"
+    },
+    {
+      "prefix": "cld.",
+      "name": "Cloud Custom 2.0.0",
+      "suffix": "cld",
       "kind": "text"
     }
   ]

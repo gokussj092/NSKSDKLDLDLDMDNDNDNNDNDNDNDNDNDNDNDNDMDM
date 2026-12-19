@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "package_name": "com.stunnel.dev",
+  "version_code": 157,
+  "app_name": "MSY VPN Tunnel",
+  "version_name": "11.4.7",
+  "status": "VERIFIED",
+  "source_category": "owner-supplied APKS",
+  "inputs": [
+    {
+      "path": "MSY_VPN_TUNNEL_11.4.7_12_sumb.apks",
+      "sha256": "168c8ba304cc52b27671fb397e5de346cbce3b2c06f29f6b63f336a829047ec5"
+    },
+    {
+      "path": "base.apk",
+      "sha256": "d8442dde8d8e6fd109fc9e24dfe0f0440a10f6b946cb9b49472ae6f18de9ab9e"
+    },
+    {
+      "path": "res/raw/servers.bin",
+      "sha256": "dade217d27b46380f2c875cbc4687768cee2a45d6a7413bed420c9d2739c5ad7"
+    }
+  ],
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "CONNECTED",
+      "live_version": 97,
+      "servers": 2,
+      "configs": 19,
+      "sealed": 0
+    },
+    {
+      "kind": "files",
+      "extensions": []
+    },
+    {
+      "kind": "text",
+      "prefixes": []
+    },
+    {
+      "kind": "cloud",
+      "status": "NOT_CONNECTED_DEVICE_ACCOUNT"
+    }
+  ],
+  "code_paths": [
+    "decoders/Python/apps/MSY_VPN/msyvpn.py",
+    "decoders/Python/apps/MSY_VPN/server_catalog_decoder.py",
+    "decoders/Python/apps/S_Tunnel/S_Tunnel.py",
+    "cloud/workers/python/engine.py",
+    "cloud/workers/python/supplied_bridge.py",
+    "tests/test_msy_vpn_tunnel.py"
+  ],
+  "limitations": [
+    "Clipboard JSON synthetic only; no registrable file/text route.",
+    "Community cloud needs a device account; not connected."
+  ]
+}

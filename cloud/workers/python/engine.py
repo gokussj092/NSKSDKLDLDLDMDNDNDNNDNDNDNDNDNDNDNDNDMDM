@@ -125,7 +125,11 @@ _C8_FILE_ENGINES = {
     # C8 family overrides (2026-11-14 integration): the verified app-specific
     # decoder takes priority; the frozen C0 family engine stays as fallback.
     "osp": ("decoders/Python/apps/OSP_Tunnel/OSP_Tunnel_archivos.py", "OSP Tunnel 3.7"),
+    "letsvpngo": ("decoders/Python/apps/Lets_VPN_Go/Lets_VPN_Go_archivos.py", "Lets VPN Go 1.7"),
     "bshield": ("decoders/Python/apps/BShieldNet/file_decoder.py", "B SHIELD NET 2.9"),
+    "safetunnel": ("decoders/Python/apps/Safe_Tunnel_VPN/Safe_Tunnel_VPN_archivos.py", "Safe Tunnel Vpn 1.5"),
+    "rlb": ("decoders/Python/apps/Safe_Tunnel_VPN/Safe_Tunnel_VPN_archivos.py", "Safe Tunnel Vpn 1.5"),
+    "mhr": ("decoders/Python/apps/Safe_Tunnel_VPN/Safe_Tunnel_VPN_archivos.py", "Safe Tunnel Vpn 1.5"),
     "hsome": ("decoders/Python/apps/Handsome_Fast/Handsome_Fast_archivos.py", "Handsome Fast 2.2"),
     "v2box": ("decoders/Python/apps/V2Box/V2Box_archivos.py", "V2Box 6.2.3"),
     "ar": ("decoders/Python/apps/AR_PRO_VPN/AR_PRO_VPN_archivos.py", "AR PRO VPN 1.0"),
@@ -410,6 +414,18 @@ _C8_FILE_ENGINES = {
     # NoobCrypt mode 1 CBC + mode 0 GCM inner; real sample still missing.
     # 90net:// cloud reference not registered (Firebase object id).
     "90net": ("decoders/Python/apps/NinetyNet_VPN/NinetyNet_VPN_archivos.py", "90NET VPN 3.0"),
+    # CAT 146 (2026-12-18): Cloud Custom 2.0.0
+    # (org.cloudcustom.com code 2) NEW app CONNECTED, suffix .cld
+    # (CAT 146 coordinated: formats 329->332, supplied 108->110 with Safe Tunnel). Distinct from Custom
+    # (xyz.arjienx.custom .cst) and HTTP Custom. Live catalog = two
+    # private GitHub repos (custom-codes1/public 11 public configs +
+    # custom-codes1/servers 10 servers), 16/16 entries complete,
+    # 0 sealed; broker expands both listings with the operator token
+    # env SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN. .cld = Base64 TCC3
+    # AES-256-GCM (bound + optional sealed password part); cld. text
+    # code offline; gh-/dp-/jsonblob cloud IDs not connected (no
+    # real ID sample). Real .cld sample still missing.
+    "cld": ("decoders/Python/apps/Cloud_Custom/Cloud_Custom_archivos.py", "Cloud Custom 2.0.0"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -437,7 +453,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"bshield", "osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn", "mtv2ray", "mtv2raypro", "tsm"})
+_C8_GENERIC_FALLBACK = frozenset({"letsvpngo", "safetunnel", "bshield", "osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn", "mtv2ray", "mtv2raypro", "tsm"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:
@@ -992,6 +1008,9 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # OSP Tunnel .osp: same honest-partial reporting (generic
         # recursive scan, sealed fields stay encoded).
         osp_unresolved = suffix == "osp" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        # Lets VPN Go .letsvpngo / Cloud Custom .cld: same honest-partial reporting.
+        lets_unresolved = suffix == "letsvpngo" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        cld_unresolved = suffix == "cld" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
         result = {
             "apiVersion": "v1",
             "status": "success",
@@ -1005,8 +1024,8 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             # Keep output including trailing newline; no truncation or masking.
             "rawText": raw_text,
             "structuredJson": structured,
-            "isPartial": hc_unresolved or awg_unresolved or osp_unresolved,
-            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved or osp_unresolved else []),
+            "isPartial": hc_unresolved or awg_unresolved or osp_unresolved or lets_unresolved or cld_unresolved,
+            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved or osp_unresolved or lets_unresolved or cld_unresolved else []),
         }
         if compatible_export is not None:
             from exports.job import prepare
@@ -1079,7 +1098,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro") and
+        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "msy-vpn", "s-tunnel") and
             isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
             provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
             and structured.get("complete") is False)

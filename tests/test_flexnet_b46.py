@@ -56,7 +56,7 @@ class FlexB46Smoke(unittest.TestCase):
             self.assertEqual(e.exception.code,'AUTH_FAILED')
         raw=bytearray(base64.b64decode(V['v6']));raw[-1]^=1
         self.assertIsNone(codec.run(bytes(raw),offline_key=SETUP))
-        raw=bytearray(ONLINE);struct.pack_into('>I',raw,9,47)
+        raw=bytearray(ONLINE);struct.pack_into('>I',raw,9,56)
         with self.assertRaises(codec.DecodeError) as e:codec.inspect_profile(bytes(raw))
         self.assertEqual(e.exception.code,'MINIMUM_BUILD')
 

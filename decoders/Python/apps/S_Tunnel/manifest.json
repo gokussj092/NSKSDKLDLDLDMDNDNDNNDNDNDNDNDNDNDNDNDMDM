@@ -2,8 +2,8 @@
   "id": "s-tunnel",
   "name": "S Tunnel",
   "package": "com.stunnel.dev",
-  "versionName": "11.1.0",
-  "versionCode": 147,
+  "versionName": "11.4.7",
+  "versionCode": 157,
   "engine": "python",
   "entrypoint": "S_Tunnel.py",
   "extensions": [],
@@ -14,13 +14,13 @@
     "method": "GET",
     "url": "http://servers.jk5.fun/servers.json",
     "status": "live_verified",
-    "version": 49,
+    "version": 97,
     "servers": 2,
     "networks": null,
     "payloads": 8,
     "configs": 19,
-    "configsWithPayload": 8,
-    "notes": "GET HTTP plano por Socket TCP (sin TLS) + AES-128-GCM (clave SHA-256 del salt, IV 12 B) o JSON en claro. La app es en realidad MSY VPN LITE. Asset incluido servers.bin: v37, 2 servidores, 11 configs (3 con payload) — el script tambien abre esa version anterior."
+    "configsWithPayload": 2,
+    "notes": "GET HTTP plano + AES-128-GCM (clave SHA-256 del salt, IV 12 B) o JSON en claro; escaneo generico recursivo con decryptionStatus, claves crudas conservadas. Revalidado 2026-12-18 build 157: vivo v97 2/19 (incl. transporte nuevo udpx), 0 sellados; asset servers.bin v77 1/16. Misma app que la tarjeta msy-vpn (com.stunnel.dev); ambas tarjetas se conservan."
   },
   "files": {
     "supported": false,
@@ -28,8 +28,9 @@
     "notes": "Sin formato propio de archivo importable (sin ACTION_VIEW ni ACTION_GET_CONTENT, sin extension propia, sin .sks); no hay script _archivos.py. Sin esquema URI propio."
   },
   "embeddedAsset": "servers.bin",
-  "embeddedVersion": 37,
-  "embeddedServers": 2,
+  "embeddedVersion": 77,
+  "embeddedServers": 1,
   "realSampleVerified": true,
-  "deployment": "pending"
+  "deployment": "pending",
+  "embeddedConfigs": 16
 }

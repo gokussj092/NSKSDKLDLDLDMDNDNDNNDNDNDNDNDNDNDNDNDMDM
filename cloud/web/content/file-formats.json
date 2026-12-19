@@ -1304,6 +1304,16 @@
       "credentialFields": []
     },
     {
+      "suffix": "cld",
+      "name": "Cloud Custom 2.0.0",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": [
+        "password"
+      ]
+    },
+    {
       "suffix": "cln",
       "name": "Generic AES-GCM / PBKDF2",
       "kind": "file",
@@ -1778,6 +1788,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "mhr",
+      "name": "Safe Tunnel Vpn 1.5",
+      "kind": "file",
+      "offlineSupported": true,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "mij",
       "name": "MIJ Tunnel",
       "kind": "file",
@@ -2009,6 +2027,14 @@
       "name": "RJC Tunnel VPN RJC-19",
       "kind": "file",
       "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
+      "suffix": "rlb",
+      "name": "Safe Tunnel Vpn 1.5",
+      "kind": "file",
+      "offlineSupported": true,
       "cloudSupported": true,
       "credentialFields": []
     },

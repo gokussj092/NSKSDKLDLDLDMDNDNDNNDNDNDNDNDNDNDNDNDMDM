@@ -66,3 +66,24 @@ falta su clave de contenido del flujo oficial de autorización. Devuelve
 se comprueba con vectores JDK sintéticos y una ejecución del campo nativo ARM64;
 no se presenta esta muestra real como descifrada. Ver `TESTING.md` y
 [el análisis B46](../../../../docs/FLEXNET_V2_4_B46.md).
+
+## V 2.5 / build 55 (2026-12-18)
+
+Paquete nuevo `com.flexnetmrx.tunnel` (antes `com.flexnet.tunnel`),
+`libvpnbridge.so` arm64 byte-idéntico al de B46, así que raíz de wrapping,
+materiales legacy y contraseña de catálogo no rotaron. `CLIENT_BUILD` sube a
+55 para aceptar exportaciones con mínimo build 55; v1-v6 y campos protegidos
+sin cambios de formato.
+
+Catálogo incluido `assets/builtin_servers.dat` (FBS1) verificado completo:
+`serversVersion builtin-tls-20261008-1`, 7 servidores, 184 campos hoja,
+0 sellados, todos los campos expuestos sin whitelist.
+
+Catálogo vivo protegido: **solo local / atestación de dispositivo** (sin Play
+Integrity en el APK; enrollment + hardware attestation + clave RSA creada
+para esa petición autorizada, sobre TLS fijado). No se crea tarjeta supplied
+de servidor: según la regla del operador, ese catálogo se envía por el canal.
+Archivo `.flex`/`.flexnet` y texto `flex://`/`flexnet://` ya estaban
+registrados; la nube de importación/exportación existe en la app y sigue sin
+conectarse (falta enlace/ID real). Falta muestra `.flex` real exportada por
+V 2.5.

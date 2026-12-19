@@ -1148,8 +1148,8 @@
       "appDir": "S_Tunnel",
       "name": "S Tunnel",
       "package": "com.stunnel.dev",
-      "versionCode": 147,
-      "versionName": "11.1.0",
+      "versionCode": 157,
+      "versionName": "11.4.7",
       "catalogModule": "S_Tunnel.py",
       "extensions": [],
       "textPrefixes": [],
@@ -2706,6 +2706,89 @@
       ],
       "sourceIcon": "MNR_TUNNEL_PRO.png",
       "icon": "mnr-tunnel-pro.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "safe-tunnel-vpn",
+      "appDir": "Safe_Tunnel_VPN",
+      "name": "Safe Tunnel Vpn",
+      "package": "com.safetunnelvpn.app",
+      "versionCode": 15,
+      "versionName": "1.5",
+      "catalogModule": "Safe_Tunnel_VPN.py",
+      "extensions": [
+        "safetunnel",
+        "rlb",
+        "mhr"
+      ],
+      "textPrefixes": [
+        "safetunnelvpn://",
+        "safetunnel://",
+        "rlb://"
+      ],
+      "fileModule": "Safe_Tunnel_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://24tunnel.xyz/api/files/app?json=ff50be4e4a84ee43a260",
+          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "Safe_Tunnel_VPN.png",
+      "icon": "safe-tunnel-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "cloud-custom",
+      "appDir": "Cloud_Custom",
+      "name": "Cloud Custom",
+      "package": "org.cloudcustom.com",
+      "versionCode": 2,
+      "versionName": "2.0.0",
+      "catalogModule": "Cloud_Custom.py",
+      "extensions": [
+        "cld"
+      ],
+      "textPrefixes": [
+        "cld."
+      ],
+      "fileModule": "Cloud_Custom_archivos.py",
+      "requests": [
+        {
+          "name": "public",
+          "url": "https://api.github.com/repos/custom-codes1/public/contents/config?ref=main",
+          "agent": "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+          "method": "GET",
+          "headers": {
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          "secretHeader": {
+            "header": "Authorization",
+            "env": "SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN",
+            "prefix": "Bearer "
+          }
+        },
+        {
+          "name": "servers",
+          "url": "https://api.github.com/repos/custom-codes1/servers/contents/config?ref=main",
+          "agent": "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+          "method": "GET",
+          "headers": {
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          "secretHeader": {
+            "header": "Authorization",
+            "env": "SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN",
+            "prefix": "Bearer "
+          }
+        }
+      ],
+      "sourceIcon": "Cloud_Custom.png",
+      "icon": "cloud-custom.png",
       "catalogState": "CONNECTED"
     }
   ]

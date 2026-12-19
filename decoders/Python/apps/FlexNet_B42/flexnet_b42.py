@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FlexNet V2.3 B42 / V2.4 B46: FLXCFG v5/v6 and protected fields.
+"""FlexNet V2.3 B42 / V2.4 B46 / V2.5 B55: FLXCFG v5/v6 and protected fields.
 
 Offline mode 1 and FBS1 catalogs use client format material. Online mode 2
 requires the file key obtained through the issuer's authorized workflow.
@@ -31,7 +31,7 @@ from Crypto.Signature.pss import MGF1
 MAX_INPUT = 2 * 1024 * 1024
 MAX_XML = 4 * 1024 * 1024
 MAX_CATALOG = 128 * 1024
-CLIENT_BUILD = 46
+CLIENT_BUILD = 55
 MAX_GRANT_CAPTURE = 2048
 GRANT_SCHEMA = "flexnet-v5-authorized-grant/1"
 MAGIC = b"FLXCFG"
@@ -434,7 +434,7 @@ def read_key_file(path: Path) -> bytes:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="FlexNet B42/B46 v5/v6 and server catalog decoder (offline)")
+    parser = argparse.ArgumentParser(description="FlexNet B42/B46/B55 v5/v6 and server catalog decoder (offline)")
     parser.add_argument("file", type=Path)
     parser.add_argument("-o", "--output", type=Path)
     parser.add_argument("--builtin-catalog", action="store_true", help="Read FBS1 catalog from the supplied APK")

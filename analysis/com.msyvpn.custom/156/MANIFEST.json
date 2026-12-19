@@ -1,0 +1,5 @@
+{"package":"com.msyvpn.custom","versionName":"11.4.6","versionCode":156,
+ "apksSha256":"dc89a013aa9ac7d782b27015e8c789b6420d238d9d7c981d9bdb164e120e47d8",
+ "baseApkSha256":"b603b9bcacd961500d298884c32a5a327d704314ee0cf147334867db0ab3fbd4",
+ "card":"msy-vpn","state":"VERIFIED","liveVersion":"97","liveServers":2,
+ "liveConfigs":19,"liveLeafFields":191,"sealed":0,"validatedOn":"2026-12-18"}

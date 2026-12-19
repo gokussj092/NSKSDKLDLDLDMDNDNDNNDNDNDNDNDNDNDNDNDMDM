@@ -1,1 +1,34 @@
-{"catalog":{"entrypoint":"server_catalog_decoder.py","liveConfigs":18,"liveServers":3,"liveVerified":true,"liveVersion":"64","method":"Plain HTTP GET, no headers; body is one Argon2id (t=3, m=8192 KiB, p=1, 32 B) + AES-256-GCM envelope (AAD=salt) -> JSON UTF-8","notes":"Catalog shape: {catalog_version, app_version, app_version_name, app_url, app_msg, servers, configs}. The broker uses a dedicated downloader (downloadMsyVpn) because the endpoint is plain HTTP; the same fixed URL is already used by S Tunnel via supplied. No own file format or text scheme (clipboard only).","url":"http://servers.jk5.fun/servers.json","validatedOn":"2026-11-25"},"dependencies":["Python >=3.10; standard library only"],"deployment":"pending","engine":"python","entrypoint":"server_catalog_decoder.py","extensions":[],"id":"msy-vpn","name":"MSY VPN Tunnel","package":"com.stunnel.dev","realSampleVerified":true,"versionCode":151,"versionName":"11.4.1"}
+{
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "liveConfigs": 19,
+    "liveServers": 2,
+    "liveVerified": true,
+    "liveVersion": "97",
+    "method": "Plain HTTP GET, no headers; body is one AES-128-GCM envelope (nonce 12 B, key SHA-256(app salt)[:16], pure Python stdlib) -> JSON UTF-8; generic recursive scan, decryptionStatus, unknown keys/future transports preserved",
+    "notes": "Catalog shape: {catalog_version, app_version, app_version_name, app_url, app_msg, servers, configs, decryptionStatus}. The broker uses a dedicated downloader (downloadMsyVpn) because the endpoint is plain HTTP; the same fixed URL is already used by S Tunnel via supplied (same package com.stunnel.dev, duplicate card kept). 11.4.7 adds udpx transport (index 16, live) and fdns z_fi/z_rr; salt/endpoint unrotated. No own file format or text scheme (clipboard JSON only); community /v1/cfg needs a device account, not connected.",
+    "url": "http://servers.jk5.fun/servers.json",
+    "validatedOn": "2026-12-18"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "server_catalog_decoder.py",
+  "extensions": [],
+  "id": "msy-vpn",
+  "name": "MSY VPN Tunnel",
+  "package": "com.stunnel.dev",
+  "realSampleVerified": true,
+  "versionCode": 157,
+  "versionName": "11.4.7",
+  "files": {
+    "supported": false,
+    "notes": "No file extension or URI scheme (manifest MAIN/LAUNCHER only); config import/export is clipboard JSON {configs:[...]}, synthetic verified, no registrable route."
+  },
+  "embeddedAsset": "res/raw/servers.bin",
+  "embeddedVersion": 77,
+  "embeddedServers": 1,
+  "embeddedConfigs": 16
+}

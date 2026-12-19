@@ -1,0 +1,45 @@
+{
+  "package": "com.msyvpn.lite",
+  "versionName": "11.4.6",
+  "versionCode": 156,
+  "app": "MSY VPN LITE",
+  "card": "msy-vpn",
+  "status": "VERIFIED",
+  "base": "CAT 145 (184 apps / 329 formats / 108 supplied), counts unchanged",
+  "apks": {
+    "file": "MSY_VPN_LITE_11.4.6_13_ta9e.apks",
+    "bytes": 2598234,
+    "sha256": "ce48ca244a409fbe7015ad48ee5166fb1a8b50ff0eb075b23a29d308c973ac4b",
+    "baseApkSha256": "055e2dd26b81069c0be279fed84eade8a5d4f6083043b5b05fed1d9c8b865d7b"
+  },
+  "live": {
+    "version": "97",
+    "appVersion": "157/11.4.7",
+    "servers": 2,
+    "configs": 19,
+    "fields": "191/191",
+    "sealed": 0,
+    "validatedOn": "2026-12-18"
+  },
+  "asset": {
+    "version": "70",
+    "servers": 1,
+    "configs": 21,
+    "fields": "173/173",
+    "sealed": 0
+  },
+  "routes": {
+    "file": null,
+    "text": null,
+    "cloud": "community /v1/cfg requires device account, not connected",
+    "catalog": "CONNECTED complete"
+  },
+  "overlayFiles": {
+    "decoders/Python/apps/MSY_VPN/msyvpn.py": "d8d4f3de876ef0d89dbce33c84191b36c416441dbd8c5fc9afa7b9c9f0527cb4",
+    "decoders/Python/apps/MSY_VPN/server_catalog_decoder.py": "3568166604814425694b2b92276e1dde77139d5a76a7a696491f6f9276e4241e",
+    "decoders/Python/apps/MSY_VPN/manifest.json": "9c46bdd815b1a9caeeeab36ddd01d8dc58acd5e428caaad865bc8dde9df5cc8f",
+    "decoders/Python/apps/MSY_VPN/README.md": "ceca4954a62d635119c8a1a986ede4d861dc7e8f87eb01bdf9d33b550281d178",
+    "decoders/Python/apps/MSY_VPN/TESTING.md": "8b098da85bbeb62ce2b7446663221a06c846c623a61b963f18849e14e637bc3b",
+    "tests/test_msy_vpn.py": "494e10d658e9b338c33f0b3270d097a97748aa09c0449e322a51f3cb6b94d9e2"
+  }
+}

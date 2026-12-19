@@ -1,5 +1,36 @@
 # Lets VPN Go (smith.vpn.ko.ni.pro, 1.7) — catálogo, archivos .js/.rj y textos letsvpngo://
 
+
+## Revalidación 2026-12-18 (repetición, misma build)
+
+- APKS recibido `Lets_VPN_Go_1.7_3_3afp.apks`: paquete
+  `smith.vpn.ko.ni.pro`, versionName **1.7**, versionCode **17**
+  (el `_3` del nombre no es el versionCode), minSdk 23, targetSdk 36.
+  Ya existía tarjeta `lets-vpn-go` CONNECTED, supplied, icono,
+  `.letsvpngo`, `letsvpngo://` y expediente: **no es app nueva ni
+  actualización**, conteos sin cambio (184 apps / 329 formatos /
+  108 supplied). No repetir hasta build realmente más nueva.
+- Material sin rotación en `libovpn3.so` arm64: FIXED_SALT
+  `0x20a568`, KEY_SEED `0x20a588`, IV `0x20a5a8`. Icono del APK
+  (`res/i/c9.png`) byte-idéntico al integrado.
+- **Catálogo vivo**: GET plano al endpoint de abajo, 200 dos veces,
+  348.761 B, Version **655**, **43 servidores / 196 redes**,
+  escaneo genérico recursivo **1.490/1.490 campos abiertos**
+  (modo 0: 1.175, modo 1: 263, modo 2 invisible: 52; 670 únicos),
+  **0 sellados**. El decoder ya no usa whitelist de nombres: un
+  campo futuro con forma de sobre abre, y uno sellado queda
+  codificado y se reporta en `decryptionStatus` (parcial honesto);
+  parecidos en claro (hex-64, UUID, puertos, palabras, URLs, vacíos)
+  quedan intactos. Nada se quita del JSON.
+- **Archivo**: `.js`/`.rj` sintéticos verificados; **falta muestra
+  real exportada**. Los sufijos genéricos `.js`/`.rj` no se adivinan
+  por extensión en el bridge supplied; el sufijo registrado
+  `.letsvpngo` pasa al decoder de la app (override C8, fallback C0).
+- **Texto**: `letsvpngo://` sintético verificado; **falta enlace
+  real**.
+- **Nube**: no existe share por código/cuenta que conectar; solo el
+  catálogo público. No hace falta que el operador envíe el catálogo
+  descargado/local: se obtiene por GET público sin Play Integrity.
 App: **Lets VPN Go**, paquete `smith.vpn.ko.ni.pro`, versionName **1.7**,
 versionCode **17**, minSdk 23, targetSdk 36. APK descargado de APKPure
 (APKMirror no la tenía) como XAPK y extraído en `apk/`: base

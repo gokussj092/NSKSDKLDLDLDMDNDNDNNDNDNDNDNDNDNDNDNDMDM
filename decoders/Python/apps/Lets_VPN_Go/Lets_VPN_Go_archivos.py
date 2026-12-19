@@ -3,7 +3,12 @@
 
 App: Lets VPN Go, paquete smith.vpn.ko.ni.pro, version 1.7 (versionCode 17).
 Fork de v2rayNG de la familia RENZ/7NET (mismo motor que Xhypher Tunnel Pro
-y SevenNET VPN). Sin cobertura previa en el repo de SP-DECODE.
+y SevenNET VPN). REPETICION revalidada 2026-12-18 (misma build 1.7/17 ya
+integrada, tarjeta lets-vpn-go CONNECTED): material en libovpn3.so arm64
+FIXED_SALT 0x20a568, KEY_SEED 0x20a588, IV 0x20a5a8, sin rotacion; vivo
+Version 655, 43 servidores / 196 redes, escaneo generico recursivo
+1490/1490 campos abiertos, 0 sellados. Falta muestra real .js/.rj o
+letsvpngo:// exportada. Sin nube que conectar.
 
 Formatos que abre esta app (verificados en el codigo descompilado):
   1. Archivos .js y .rj (LetsVPNGoMain.G): un documento de catalogo
@@ -15,7 +20,7 @@ Formatos que abre esta app (verificados en el codigo descompilado):
      modo 0 y prefijado con "letsvpngo://". Al re-compartir, la app
      anade los campos isSetExpiry, Expiry, isPinEnabled,
      NetworkPinCode y Lock, que viajan en claro dentro del perfil.
-  Los archivos .sks NO existen en esta app (0 referencias) y Pedro los
+  Los archivos .sks NO existen en esta app (0 referencias) y el operador los
   excluye en cualquier caso.
 
 Cifrado (perfil "letsvpngo" de renz.py, verificado byte a byte en
@@ -664,55 +669,153 @@ PLAIN_FIELDS = {
 
 WARNINGS = []
 
+# ---------------------------------------------------------------- escaneo generico recursivo (revalidacion 2026-12-18)
+# Sin whitelist de nombres: FIELD_MODE queda solo como documentacion del
+# esquema conocido y para construir sinteticos; un campo futuro con forma
+# de sobre tambien abre, y uno sellado queda codificado y se reporta en
+# decryptionStatus (parcial honesto). Nada se quita ni se pone a None.
+# Formas exactas: Base64 estricto con longitud cruda multiplo de 16
+# (modos 0/1), multiplo de 16 + 4 con >= 36 B (modo 2 en Base64), o
+# portador invisible U+200B/U+200C/U+200D con >= 288 caracteres de datos
+# multiplo de 8 (modo 2: IV 16 + CBC + palabra XXTEA = >= 36 B).
+# Parecidos en claro excluidos: hex-64 (PubKey SlowDNS ya abierto),
+# UUID con guiones, puertos, palabras, URLs y vacios nunca se reportan
+# sellados. Un modo solo cuenta abierto si PKCS7, la palabra de longitud
+# XXTEA, UTF-8 estricto e imprimible validan.
 
-def _decrypt_value(value, field, where):
-    """Descifra un campo con su modo; si falla prueba los otros dos modos.
-
-    Si ningun modo abre el campo, lo deja en claro y registra un aviso
-    (este script es forense: prefiere salida parcial a fallar entero).
-    """
-    if not isinstance(value, str) or value == "":
-        return value
-    mode = FIELD_MODE.get(field)
-    if mode is None:
-        return value
-    tried = [mode, 0, 1, 2]
-    seen = set()
-    for m in tried:
-        if m in seen:
-            continue
-        seen.add(m)
-        try:
-            return _MODE_DECODE[m](value)
-        except DecodeError:
-            continue
-    WARNINGS.append("Campo %s.%s sin descifrar (ningun modo)." % (where, field))
-    return value
+_B64_RE = re.compile(r"[A-Za-z0-9+/]+={0,2}\Z")
+_HEX64_RE = re.compile(r"[0-9a-fA-F]{64}\Z")
 
 
-def _decrypt_object(obj, where):
-    """Descifra recursivamente un dict de perfil/servidor/red."""
-    out = {}
-    for key, value in obj.items():
-        if isinstance(value, dict):
-            out[key] = _decrypt_object(value, "%s.%s" % (where, key))
-        elif isinstance(value, list):
-            out[key] = [
-                _decrypt_object(item, "%s.%s[%d]" % (where, key, i))
-                if isinstance(item, dict) else item
-                for i, item in enumerate(value)]
-        elif key in FIELD_MODE:
-            out[key] = _decrypt_value(value, key, where)
+def _is_invisible_carrier(value):
+    if not isinstance(value, str) or len(value) < 288:
+        return False
+    if any(c not in _INVISIBLE for c in value):
+        return False
+    data_chars = sum(1 for c in value if c != "\u200d")
+    return data_chars >= 288 and data_chars % 8 == 0
+
+
+def _is_envelope(value):
+    if _is_invisible_carrier(value):
+        return True
+    if not isinstance(value, str) or len(value) < 24 or len(value) % 4:
+        return False
+    if _HEX64_RE.match(value) or not _B64_RE.match(value):
+        return False
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except Exception:
+        return False
+    if len(raw) >= 16 and len(raw) % 16 == 0:
+        return True
+    return len(raw) >= 36 and len(raw) % 16 == 4
+
+
+def _open_field(value):
+    """Abre un sobre probando los modos que su forma permite; None si sellado."""
+    if _is_invisible_carrier(value):
+        order = (decode_sensitive,)
+    else:
+        raw_len = len(base64.b64decode(value, validate=True))
+        if raw_len % 16 == 4:
+            order = (decode_sensitive,)
+        elif raw_len % 32 == 0:
+            order = (decode_special, decode_main)
         else:
-            out[key] = value
-    return out
+            order = (decode_main, decode_special)
+    for fn in order:
+        try:
+            text = fn(value)
+        except Exception:
+            continue
+        if text and all(c in "\n\r\t" or ord(c) >= 32 for c in text):
+            return text
+    return None
+
+
+def decode_fields(doc, workers=None, strict=False):
+    """Escaneo generico recursivo con conteos; devuelve (documento, stats).
+
+    Abre todo string con forma de sobre a cualquier profundidad (sin
+    whitelist), conserva cada clave y valor, y deja sellado codificado
+    reportando su ubicacion. Un string descifrado que es JSON objeto/
+    lista se escanea por dentro y solo se re-serializa si algo abrio.
+    No muta la entrada. `workers` se acepta por compatibilidad.
+    """
+    stats = {"locations": 0, "unique": 0, "decoded": 0, "failed": 0,
+             "decoded_unique": 0, "failed_unique": 0, "failed_fields": []}
+    cache = {}
+
+    def open_cached(value):
+        if value not in cache:
+            cache[value] = _open_field(value)
+            stats["unique"] += 1
+            if cache[value] is None:
+                stats["failed_unique"] += 1
+            else:
+                stats["decoded_unique"] += 1
+        return cache[value]
+
+    def walk(node, where, envelope=True):
+        if isinstance(node, dict):
+            return {name: walk(value, "%s.%s" % (where, name) if where else str(name))
+                    for name, value in node.items()}
+        if isinstance(node, list):
+            return [walk(value, "%s[%d]" % (where, index))
+                    for index, value in enumerate(node)]
+        if isinstance(node, str) and node:
+            if envelope and _is_envelope(node):
+                stats["locations"] += 1
+                opened = open_cached(node)
+                if opened is None:
+                    stats["failed"] += 1
+                    stats["failed_fields"].append(where)
+                    return node
+                stats["decoded"] += 1
+                return walk(opened, where, envelope=False)
+            stripped = node.strip()
+            if stripped[:1] in ("{", "["):
+                try:
+                    inner = json.loads(stripped)
+                except ValueError:
+                    inner = None
+                if isinstance(inner, (dict, list)):
+                    before = stats["decoded"]
+                    scanned = walk(inner, where)
+                    if stats["decoded"] > before:
+                        return json.dumps(scanned, ensure_ascii=False)
+            return node
+        return node
+
+    result = walk(doc, "")
+    if strict and stats["failed"]:
+        raise DecodeError("DECRYPT_ERROR",
+                          "Campos internos sin abrir: " + ", ".join(stats["failed_fields"][:10]))
+    return result, stats
+
+
+def _with_status(doc, stats):
+    if stats["failed"] and isinstance(doc, dict):
+        doc = dict(doc)
+        doc["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["failed"],
+            "locations": stats["failed_fields"],
+        }
+    return doc
 
 
 def decrypt_document(doc):
-    """Descifra un documento ya parseado (catalogo completo o perfil)."""
+    """Descifra un documento ya parseado (catalogo completo o perfil).
+
+    Escaneo generico recursivo: si algo queda sellado va codificado en
+    su sitio y se reporta en decryptionStatus; nunca se quita un campo.
+    """
     if not isinstance(doc, dict):
         raise DecodeError("WRONG_DOCUMENT", "El documento debe ser un objeto JSON.")
-    return _decrypt_object(doc, "$")
+    result, stats = decode_fields(doc)
+    return _with_status(result, stats)
 
 
 # ---------------------------------------------------------------- API offline (formato de proveedor del repo)
@@ -808,7 +911,12 @@ def decode_input(data):
     doc = _json(plain)
     if not isinstance(doc, dict):
         raise DecodeError("WRONG_DOCUMENT", "El documento debe ser un objeto JSON.")
-    return decrypt_document(doc)
+    result = decrypt_document(doc)
+    status = result.get("decryptionStatus") if isinstance(result, dict) else None
+    if status:
+        WARNINGS.extend("Campo %s sin descifrar (ningun modo)." % loc
+                        for loc in status["locations"])
+    return result
 
 
 def decode(data):
@@ -953,6 +1061,29 @@ def _self_test():
     assert json.loads(run(blob.encode("ascii"))) == doc, "run()"
     checks += 1
     assert not WARNINGS, "avisos inesperados: %s" % WARNINGS
+
+    # Generico: campo futuro (nombre desconocido) en los 3 modos abre;
+    # sellado queda codificado + decryptionStatus; parecidos intactos.
+    sealed = encode_main("secreto-futuro")
+    sealed = ("A" if sealed[0] != "A" else "B") + sealed[1:]
+    future = {"NuevoModo0": encode_main("futuro0"),
+              "NuevoModo1": encode_special("futuro1"),
+              "NuevoModo2": encode_sensitive("futuro2"),
+              "Sellado": sealed,
+              "PubKeyClaro": "ab" * 32,
+              "UuidClaro": "11111111-2222-3333-4444-555555555555",
+              "Puerto": "8080", "Palabra": "Default", "Vacio": ""}
+    scanned, stats = decode_fields(future)
+    assert scanned["NuevoModo0"] == "futuro0" and scanned["NuevoModo1"] == "futuro1"
+    assert scanned["NuevoModo2"] == "futuro2"
+    assert scanned["Sellado"] == sealed and stats["failed"] == 1
+    assert stats["failed_fields"] == ["Sellado"] and stats["decoded"] == 3
+    assert scanned["PubKeyClaro"] == "ab" * 32 and scanned["Puerto"] == "8080"
+    assert scanned["UuidClaro"].startswith("1111") and scanned["Vacio"] == ""
+    doc_status = decrypt_document(future)
+    assert doc_status["decryptionStatus"]["complete"] is False
+    assert doc_status["decryptionStatus"]["locations"] == ["Sellado"]
+    checks += 1
     print("SELF-TEST OK (%d comprobaciones)" % checks)
     return 0
 

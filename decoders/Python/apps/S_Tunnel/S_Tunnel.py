@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""S Tunnel 11.1.0 (Play name "MSY VPN TUNNEL"): catalog decoder.
+"""S Tunnel 11.4.7 (Play name "MSY VPN TUNNEL"): catalog decoder.
 
 Python 3.10+, solo biblioteca estandar. AES-128-GCM implementado en Python
 puro en este archivo (el nucleo AES es generico 128/192/256 bits y esta
 verificado contra PyCryptodome/cryptography y contra el vector NIST).
-Package com.stunnel.dev, versionCode 147, versionName 11.1.0, minSdk 32.
+Package com.stunnel.dev, versionCode 157, versionName 11.4.7, minSdk 32.
+Revalidated 2026-12-18: salt/endpoint unrotated, live catalog v97
+(2 servers, 19 configs incl. new udpx transport, 0 sealed), bundled
+servers.bin v77 (1 server, 16 configs). Generic recursive scan added:
+nested blobs opened or reported in decryptionStatus, raw keys kept.
 El APK es la version publica de Google Play (11.1.0); se descargo de APKPure
 porque APKMirror no tenia listado. Sin cobertura previa en el repo de
 SP-DECODE (86 carpetas revisadas; no hay nada para com.stunnel.dev,
@@ -87,7 +91,7 @@ from urllib.parse import urlparse
 
 CATALOG_URL = "http://servers.jk5.fun/servers.json"
 # Hosts del catalogo incluido; el script los prueba si la URL principal falla.
-FALLBACK_HOSTS = ("mia.jk5.fun", "fr1.jk5.fun")
+FALLBACK_HOSTS = ("fr1.jk5.fun", "co.jk5.fun", "mia.jk5.fun")
 FALLBACK_PORTS = (80, 8080, 8880, 443, 444, 8443)
 SALT = "MSY_VPN_SECURITY_SALT_2026_@JuanitoProSniff"
 MAX_BYTES = 8 * 1024 * 1024
@@ -303,7 +307,53 @@ def decode(data):
         raise DecodeError("FORMAT_ERROR", "El texto plano no es JSON.") from exc
     if not isinstance(doc, dict) or "s_nd" not in doc or "c_mx" not in doc:
         raise DecodeError("FORMAT_ERROR", "El JSON no es un catalogo de S Tunnel.")
+    doc, status = _scan_generic(doc)
+    doc["decryptionStatus"] = status
     return doc
+
+
+def _scan_generic(doc):
+    """Generic recursive scan, no field-name whitelist: a strict Base64
+    string (>=40 chars, decoded >=29 B) that opens with the app key as
+    JSON is replaced by the opened JSON (scanned inside); one with that
+    shape that does not open stays encoded and is reported sealed.
+    Plain lookalikes (hosts, SNI, payloads, short ids) are untouched.
+    Raw catalog keys are preserved verbatim; nothing is dropped."""
+    import base64 as _b64
+    import re as _re
+    stats = {"locations": 0, "decoded": 0, "failed": 0, "failed_fields": []}
+    pattern = _re.compile(r"^[A-Za-z0-9+/]+={0,2}$")
+
+    def walk(value, path):
+        if isinstance(value, dict):
+            return {k: walk(v, path + [k]) for k, v in value.items()}
+        if isinstance(value, list):
+            return [walk(v, path + [i]) for i, v in enumerate(value)]
+        if isinstance(value, str) and len(value) >= 40 \
+                and len(value) % 4 == 0 and pattern.match(value):
+            try:
+                raw = _b64.b64decode(value, validate=True)
+            except Exception:
+                return value
+            if len(raw) < 29:
+                return value
+            stats["locations"] += 1
+            try:
+                opened = json.loads(decrypt_catalog_body(raw))
+            except Exception:
+                stats["failed"] += 1
+                stats["failed_fields"].append(".".join(str(p) for p in path))
+                return value
+            stats["decoded"] += 1
+            return walk(opened, path)
+        return value
+
+    out = walk(doc, [])
+    status = {"complete": stats["failed"] == 0,
+              "locations": stats["locations"], "unique": stats["locations"],
+              "decoded": stats["decoded"], "failed": stats["failed"],
+              "failed_fields": stats["failed_fields"]}
+    return out, status
 
 
 def run(file_bytes):

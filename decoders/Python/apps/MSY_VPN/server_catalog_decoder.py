@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SP-DECODE server-side catalog decoder for MSY VPN Tunnel 11.4.1.
+"""SP-DECODE server-side catalog decoder for MSY VPN Tunnel 11.4.7.
 
 Bridge contract (see cloud/workers/python/catalog_vpn_bridge.py): the
 broker downloads the live catalog (plain HTTP GET
@@ -8,14 +8,17 @@ downloadMsyVpn in cloud/web/lib/server-vpn-provider.mjs) and passes
 the raw encrypted body here; run() returns the decrypted catalog as
 one JSON string.
 
-The body is a single Argon2id + AES-256-GCM envelope (key derived
-from the SHA-256 of the app salt in libgojni.so); parse_catalog()
+The body is a single AES-128-GCM envelope (nonce 12 B, key =
+SHA-256(app salt)[:16], pure Python, stdlib only); parse_catalog()
 exposes it as {catalog_version, app_version, app_version_name,
-app_url, app_msg, servers, configs}. The result JSON carries NO
-download API: the endpoint lives in msyvpn.py (and the broker
-PROVIDERS entry), never in the result.
+app_url, app_msg, servers, configs, decryptionStatus} with a generic
+recursive scan (nested blobs opened or reported sealed, unknown keys
+and future transports preserved, nothing dropped). The result JSON
+carries NO download API: the endpoint lives in msyvpn.py (and the
+broker PROVIDERS entry), never in the result.
 
-VERIFIED_LIVE 2026-11-25: catalog_version 64, 3 servers, 18 configs.
+VERIFIED_LIVE 2026-12-18 (build 157): catalog_version 97, 2 servers,
+19 configs (incl. the new udpx transport), 191 leaf fields, 0 sealed.
 """
 from __future__ import annotations
 

@@ -137,6 +137,17 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         # result is final, never a fallback to the generic RENZ route.
         module = importlib.import_module("decoders.Python.apps.BShieldNet.file_decoder")
         return module.decode_text(value)
+    if lowered.startswith(("safetunnelvpn://", "safetunnel://", "rlb://")):
+        # Safe Tunnel Vpn 1.5: explicit dispatch to the app file
+        # decoder (generic recursive RENZ mode 0/1/2 scan plus the
+        # invisible U+200B/U+200C/U+200D carrier, sealed fields in
+        # decryptionStatus). safetunnelvpn:// is the scheme the app
+        # shares/imports; safetunnel:// is the historical renz.py
+        # alias and rlb:// the imported .rlb file content. None is
+        # final, never a fallback to the generic RENZ route.
+        module = importlib.import_module(
+            "decoders.Python.apps.Safe_Tunnel_VPN.Safe_Tunnel_VPN_archivos")
+        return module.decode_text(value)
     if lowered.startswith("netfluxvpn://"):
         # NetFlux VPN 1.1: explicit dispatch to the shared RENZ 'gcpvpn'
         # profile (same key material, same live catalog). No 'netflux'

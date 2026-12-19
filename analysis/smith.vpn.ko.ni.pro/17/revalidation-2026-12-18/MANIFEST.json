@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "package_name": "smith.vpn.ko.ni.pro",
+  "version_code": 17,
+  "app_name": "Lets VPN Go",
+  "version_name": "1.7",
+  "status": "REVALIDATED_LIVE_COMPLETE",
+  "previous": {
+    "version_code": 17,
+    "version_name": "1.7",
+    "note": "same build as already integrated; repetition, revalidation only"
+  },
+  "base": {
+    "catalog_version": 145,
+    "commit": "f3f869d6",
+    "apps": 184,
+    "formats": 329,
+    "supplied": 108
+  },
+  "inputs": [
+    {
+      "path": "Lets_VPN_Go_1.7_3_3afp.apks",
+      "sha256": "00f52b12b0887c802b1436307dacfc062de3da8f706dc02fbbd40ca6ee1641ae"
+    },
+    {
+      "path": "base.apk",
+      "sha256": "e3376675f9fd20e095fac0fed8e4b4c61bb2820b719c3f0cfff9d49f7304cae1"
+    },
+    {
+      "path": "split_config.arm64_v8a.apk",
+      "sha256": "c80202294df6dd4ad7f1d914316dfeeab7d9e17df4d1458656214dd35e618f64"
+    }
+  ],
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "VERIFIED_LIVE",
+      "version": 655,
+      "servers": 43,
+      "networks": 196,
+      "fields_open": 1490,
+      "fields_total": 1490,
+      "unique_fields": 670,
+      "sealed_fields": 0,
+      "mode0": 1175,
+      "mode1": 263,
+      "mode2_invisible": 52,
+      "default_enabled": true,
+      "operator_catalog_needed": false
+    },
+    {
+      "kind": "files",
+      "extensions": [
+        "js",
+        "rj"
+      ],
+      "registered_suffix": "letsvpngo",
+      "status": "VERIFIED_SYNTHETIC",
+      "real_sample_verified": false
+    },
+    {
+      "kind": "text",
+      "prefixes": [
+        "letsvpngo://"
+      ],
+      "status": "VERIFIED_SYNTHETIC",
+      "real_sample_verified": false
+    },
+    {
+      "kind": "cloud",
+      "status": "NOT_PRESENT"
+    }
+  ],
+  "overlay_files": [
+    {
+      "path": "analysis/smith.vpn.ko.ni.pro/17/revalidation-2026-12-18/ANALYSIS.md",
+      "sha256": "8e1b24690bf9dd1729b96b57b9a8eb3a547f3a5159e13238878440cdd7e459ea"
+    },
+    {
+      "path": "analysis/smith.vpn.ko.ni.pro/17/revalidation-2026-12-18/DEPENDENCIES.md",
+      "sha256": "73b4cba436a726db0692d47928689251f711e1b9a8db2c08179f277acae8eca4"
+    },
+    {
+      "path": "analysis/smith.vpn.ko.ni.pro/17/revalidation-2026-12-18/REPRODUCE.md",
+      "sha256": "5055743537ee02e63a4c77b976a6dd5837daa86002c5f7ab85aea82f9bb359b1"
+    },
+    {
+      "path": "analysis/smith.vpn.ko.ni.pro/17/revalidation-2026-12-18/RESULTS.md",
+      "sha256": "cb134d999f690f6121464dce46760695daab6635930e88c629fb2cd59b963aea"
+    },
+    {
+      "path": "analysis/smith.vpn.ko.ni.pro/17/revalidation-2026-12-18/dependencies.lock.json",
+      "sha256": "3de6eaaabab98061580f40817e8a6ee26b87c3731f9e994d442f36c740758057"
+    },
+    {
+      "path": "analysis/smith.vpn.ko.ni.pro/17/revalidation-2026-12-18/tests/README.md",
+      "sha256": "f9a48e57783cd4dee1aa590075108a043a2d903ede10f9ac723236443a751872"
+    },
+    {
+      "path": "analysis/smith.vpn.ko.ni.pro/17/revalidation-2026-12-18/tools/README.md",
+      "sha256": "34a91c883d1ada673188421dea7bb44b52ac14ad0194bd53d246fc548bf98147"
+    },
+    {
+      "path": "decoders/Python/apps/Lets_VPN_Go/Lets_VPN_Go.py",
+      "sha256": "5aca3039faa05eb390d47e0e614a086b4135cff03fc1a1b537f577f130531be6"
+    },
+    {
+      "path": "decoders/Python/apps/Lets_VPN_Go/Lets_VPN_Go_archivos.py",
+      "sha256": "f54899985ef49386bf86a89b7b1d810a03a21b51f6d177a118c4cb94ed3d2600"
+    },
+    {
+      "path": "decoders/Python/apps/Lets_VPN_Go/README.md",
+      "sha256": "17966eab8da1102dcee7113be6d874ae4460a73b76542f30b5dd88f57884312f"
+    },
+    {
+      "path": "decoders/Python/apps/Lets_VPN_Go/manifest.json",
+      "sha256": "cfe005a10385377ca340c5c555b5f0c6dd666fff02e186e0a65348f947046248"
+    },
+    {
+      "path": "tests/test_lets_vpn_go.py",
+      "sha256": "889da24b28b7f8e4a89ab699741bab6336a63c9ac378d608c497d4711a6ff33a"
+    }
+  ],
+  "shared_files": [
+    "cloud/workers/python/engine.py (overlay/shared/: C8 letsvpngo override + fallback + honest partial file/catalog)"
+  ],
+  "counts": {
+    "apps": 184,
+    "formats": 329,
+    "supplied": 108,
+    "changed": false
+  }
+}
