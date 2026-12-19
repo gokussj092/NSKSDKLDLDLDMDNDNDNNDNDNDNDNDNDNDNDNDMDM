@@ -276,6 +276,18 @@ internal class ServerVpnCatalogRepository(
             try {
                 // Manual refresh still uses the version contract; metadata changes must bump version.
                 val knownVersion=if(!completeCache || cachedFormats.isEmpty() || !recipientMetadata)0 else previousVersion
+                // Differential legacy bundle: verifiedApps() only returns the
+                // previous catalog when every icon is present in the vault and
+                // hash-checked, so its icon hashes are safe to declare known;
+                // the server then sends only new/changed icons. Empty when
+                // there is no verified previous catalog (complete bundle).
+                val knownIconSha256=if(available.isEmpty())emptyList() else
+                    (previous?.optJSONArray("apps")?.let { apps ->
+                        (0 until apps.length()).mapNotNull {
+                            apps.optJSONObject(it)?.optString("iconSha256")
+                                ?.takeIf { hash -> hash.matches(Regex("[0-9a-f]{64}")) }
+                        }.distinct()
+                    }?:emptyList())
                 // Chunked resumable download is the default: the legacy
                 // single envelope carries every icon at once and stalls on
                 // slow networks. The stored preference only records an
@@ -285,7 +297,7 @@ internal class ServerVpnCatalogRepository(
                 var downloader=if(chunked)CatalogSnapshotDownload(client,vault) else null
                 val remote=try {
                     downloader?.download(knownVersion,onTransfer)
-                        ?:client.serverVpnCatalog(knownVersion,onTransfer)
+                        ?:client.serverVpnCatalog(knownVersion,onTransfer,knownIconSha256)
                 }catch(error:CloudDecodeClient.Failure) {
                     // Any chunk-route failure (unsupported, snapshot storage,
                     // lease/version conflict, retryable server error) falls
@@ -296,7 +308,7 @@ internal class ServerVpnCatalogRepository(
                         error.httpStatus in setOf(404,409,410,429,500,502,503,504)
                     if(!chunked || !chunkRouteFailure)throw error
                     chunked=false;downloader=null
-                    client.serverVpnCatalog(knownVersion,onTransfer)
+                    client.serverVpnCatalog(knownVersion,onTransfer,knownIconSha256)
                 }
                 lastTransferResumable=chunked
                 currentCoroutineContext().ensureActive()
@@ -321,7 +333,15 @@ internal class ServerVpnCatalogRepository(
                 val bundle=remote.optJSONObject("iconBundle")
                 require(chunked || bundle!=null) { "Catalog bundle required" }
                 val icons=bundle?.getJSONArray("icons")?:JSONArray()
-                if(bundle!=null)require(bundle.getInt("version")==1 && bundle.getInt("count")==array.length() && icons.length()==array.length())
+                // Partial (differential) bundles are valid: count is the icons
+                // actually sent, totalCount (when present) the full catalog.
+                // Every app must still resolve below to a bundled icon or a
+                // hash-verified vault icon, so a short bundle cannot smuggle
+                // in an unverified or missing image.
+                if(bundle!=null)require(bundle.getInt("version")==1 &&
+                    bundle.getInt("count")==icons.length() &&
+                    icons.length()<=array.length() &&
+                    (!bundle.has("totalCount") || bundle.getInt("totalCount")==array.length()))
                 val bundled=HashMap<String,JSONObject>()
                 for(index in 0 until icons.length()) {
                     val icon=icons.getJSONObject(index)
@@ -367,6 +387,7 @@ internal class ServerVpnCatalogRepository(
                     // processed, not a fake HTTP byte-level download progress.
                     onProgress?.invoke(minOf(99,(i+1)*100/array.length()))
                 }
+                require(bundled.keys.all { it in seen }) { "Bundled icon for unknown app" }
                 // Cancellation must never activate a partially validated catalog.
                 // Content-addressed icons preserve every previous snapshot's
                 // referenced icon digest even if the operation is cancelled.

@@ -21,6 +21,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -778,16 +779,33 @@ internal class CloudDecodeClient(context: Context) {
         catalogMetadataRequest(CloudOperation.CATALOG_CHUNK,input)
     }
 
+    /** Legacy single-envelope catalog. [knownIconSha256] lists icons the
+     * caller already holds hash-verified in its vault, so the server only
+     * bundles the missing ones; empty keeps the complete bundle. A server
+     * predating the field rejects it (unknown key / old body limit), so one
+     * retry without hashes keeps either deployment order working. */
     suspend fun serverVpnCatalog(knownVersion:Int,
-        onTransfer:((Long,Long)->Unit)?=null): JSONObject =
+        onTransfer:((Long,Long)->Unit)?=null,
+        knownIconSha256:Collection<String> = emptyList()): JSONObject =
         withContext(Dispatchers.IO) {
             requireLegalConsent()
-            CloudNativeTransport.withCatalogProgress(onTransfer) {
-                CatalogEnvelope().use { envelope ->
-                    envelope.open(extract(CloudNativeTransport.post(CloudOperation.CATALOG,
-                        JSONObject().put("knownVersion",knownVersion)
-                            .put("catalogKey",envelope.publicKey),session())),"catalog")
+            val known=knownIconSha256.distinct()
+            require(known.size<=500 && known.all { it.matches(Regex("[0-9a-f]{64}")) })
+            suspend fun fetch(hashes:List<String>):JSONObject =
+                CloudNativeTransport.withCatalogProgress(onTransfer) {
+                    CatalogEnvelope().use { envelope ->
+                        val input=JSONObject().put("knownVersion",knownVersion)
+                            .put("catalogKey",envelope.publicKey)
+                        if(hashes.isNotEmpty())
+                            input.put("knownIconSha256",JSONArray(hashes))
+                        envelope.open(extract(CloudNativeTransport.post(
+                            CloudOperation.CATALOG,input,session())),"catalog")
+                    }
                 }
+            try { fetch(known) }
+            catch(error:Failure) {
+                if(known.isEmpty() || error.httpStatus !in setOf(400,413))throw error
+                fetch(emptyList())
             }
         }
 

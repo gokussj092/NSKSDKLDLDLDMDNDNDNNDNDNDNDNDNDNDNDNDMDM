@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import androidx.compose.ui.platform.LocalContext
+import com.ghostdeveloper.spdecode.cloud.CloudNotifications
 import java.text.DateFormat
 import java.time.Instant
 import java.util.Date
@@ -87,6 +89,20 @@ internal fun CommerceNotificationCenter(language:String,auth:NativeCommerceAuth,
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth(),color=inboxAccent)
         if(error)Text(tr("No se pudieron cargar los avisos. Inténtalo de nuevo.",
             "Notifications are unavailable. Try again."),color=Color(0xFFFF8A8A),fontSize=13.sp)
+        val noticeHistory=CloudNotifications.history(LocalContext.current)
+        if(noticeHistory.isNotEmpty()){
+            Text(tr("Avisos","Notices"),color=inboxText,fontWeight=FontWeight.Bold,fontSize=16.sp)
+            noticeHistory.take(10).forEach{item->
+                Column(Modifier.fillMaxWidth().background(inboxPanel,RoundedCornerShape(18.dp))
+                    .border(1.dp,inboxEdge,RoundedCornerShape(18.dp)).padding(14.dp),
+                    verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text(item.optString("title"),color=inboxText,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
+                    Text(item.optString("body"),color=inboxMuted,fontSize=13.sp,lineHeight=19.sp)
+                    Text(displayTime(java.time.Instant.ofEpochMilli(item.optLong("createdAt")).toString(),language),
+                        color=inboxMuted,fontSize=11.sp)
+                }
+            }
+        }
         if(auth.sessionToken()==null){
             Button(onClick=onSignIn){Text(tr("Iniciar sesión","Sign in"))}
         }else{

@@ -26,20 +26,20 @@ class ServerVpnNewBadgesInstrumentedTest {
         assertTrue(tracker.observeCatalog(setOf("known-vpn"),start).ids.isEmpty())
         val first=tracker.observeCatalog(setOf("known-vpn","added-vpn"),start+60_000)
         assertEquals(setOf("added-vpn"),first.ids)
-        assertEquals(ServerVpnNewBadges.DURATION_MS,first.nextExpiryMs)
+        assertEquals(ServerVpnNewBadges.PROVIDER_DURATION_MS,first.nextExpiryMs)
         assertEquals(setOf("added-vpn"),tracker.observeCatalog(
             setOf("known-vpn","added-vpn"),start+60_000).ids)
     }
 
-    @Test fun badgesExpireAtTwoHoursAndNeverReturn()=withStore { tracker ->
+    @Test fun providerBadgesExpireAtTwelveHoursAndNeverReturn()=withStore { tracker ->
         tracker.observeCatalog(setOf("base-vpn"),start)
         tracker.observeCatalog(setOf("base-vpn","new-vpn"),start+3L)
         assertEquals(setOf("new-vpn"),tracker.observeCatalog(
             setOf("base-vpn","new-vpn"),
-            start+3L+ServerVpnNewBadges.DURATION_MS-1L).ids)
+            start+3L+ServerVpnNewBadges.PROVIDER_DURATION_MS-1L).ids)
         assertTrue(tracker.observeCatalog(
             setOf("base-vpn","new-vpn"),
-            start+3L+ServerVpnNewBadges.DURATION_MS).ids.isEmpty())
+            start+3L+ServerVpnNewBadges.PROVIDER_DURATION_MS).ids.isEmpty())
         assertTrue(tracker.observeCatalog(
             setOf("base-vpn","new-vpn"),start+3L).ids.isEmpty())
         assertTrue(tracker.observeCatalog(

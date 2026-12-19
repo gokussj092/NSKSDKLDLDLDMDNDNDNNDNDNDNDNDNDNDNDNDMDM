@@ -5,7 +5,7 @@ import com.ghostdeveloper.spdecode.cloud.ServerVpnApp
 import java.util.Locale
 
 /** Local presentation filters only; no network requests or decoder credentials. */
-internal enum class ServerVpnListFilter { ALL, ENABLED, FAVORITES, SSH_ACCOUNTS }
+internal enum class ServerVpnListFilter { ALL, NEW, ENABLED, FAVORITES, SSH_ACCOUNTS }
 
 /** Public provider IDs identified as SSH-only account catalogs. */
 internal const val HEX_TUNNEL_PLAY_URL =
@@ -20,6 +20,7 @@ internal object ServerVpnDirectory {
         query: String,
         filter: ServerVpnListFilter,
         favorites: Set<String>,
+        newIds: Set<String> = emptySet(),
     ): List<ServerVpnApp> {
         val needle=query.trim()
         return apps.asSequence().filter { app ->
@@ -29,6 +30,7 @@ internal object ServerVpnDirectory {
             val isSsh=isSshAccount(app.id)
             val matchesFilter=when(filter) {
                 ServerVpnListFilter.ALL->!isSsh
+                ServerVpnListFilter.NEW->!isSsh && app.id in newIds
                 ServerVpnListFilter.ENABLED->!isSsh && app.decodeEnabled
                 ServerVpnListFilter.FAVORITES->!isSsh && app.id in favorites
                 ServerVpnListFilter.SSH_ACCOUNTS->isSsh

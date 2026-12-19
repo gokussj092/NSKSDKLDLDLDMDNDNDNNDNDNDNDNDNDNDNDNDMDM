@@ -89,8 +89,10 @@ class CloudPushService:FirebaseMessagingService() {
     override fun onMessageReceived(message:RemoteMessage) {
         val id=message.data["noticeId"].orEmpty()
         val privateAccount=message.data["kind"]=="account"
+        // Single entry point: general notices enqueue the authenticated
+        // fetch and show their real title/body from show(); private
+        // account alerts show only the generic privacy text.
         CloudNotifications.showPushHint(applicationContext,id,privateAccount)
-        if(!privateAccount)CloudNotifications.hint(applicationContext,id)
     }
     override fun onDeletedMessages() {
         CloudNotifications.enqueue(applicationContext)

@@ -15,4 +15,6 @@ export const analysisJobs=new Set([21,23,26,28]);
 export const decodeWork=new Set([4,5,6,7,8,9,12]);
 export const rateClass=op=>metadata.has(op)?"metadata":uploads.has(op)?"upload":
   analysisJobs.has(op)?"analysis":decodeWork.has(op)?"decode":"admission";
-export const bodyLimit=op=>op===22||op===27?3*1024*1024:op===5?11*1024*1024:op===6?1024*1024:op===2?80000:op===18?16384:4096;
+// Operation 10 carries up to 500 known icon hashes for the differential
+// catalog bundle (~34 KiB of JSON); 40 KiB bounds it with the route cap.
+export const bodyLimit=op=>op===22||op===27?3*1024*1024:op===5?11*1024*1024:op===6?1024*1024:op===2?80000:op===18?16384:op===10?40960:4096;

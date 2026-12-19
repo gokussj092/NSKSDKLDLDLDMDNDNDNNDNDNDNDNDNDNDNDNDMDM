@@ -53,6 +53,9 @@ internal object CloudNotifications {
     private const val ACCOUNT_CHANNEL="account-alerts-v1"
     private const val PERIODIC="service-notices-recovery"
     private const val IMMEDIATE="service-notices-refresh"
+    private const val HISTORY="history"
+    private const val MAX_HISTORY=50
+    private val ID_REGEX=Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
     private fun prefs(c:Context)=c.applicationContext.getSharedPreferences(PREFS,Context.MODE_PRIVATE)
 
     // Stable resource name instead of a generated R.raw integer, which can
@@ -123,13 +126,17 @@ internal object CloudNotifications {
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.SECONDS).build()
         WorkManager.getInstance(c).enqueueUniqueWork(IMMEDIATE,ExistingWorkPolicy.KEEP,work)
     }
-    /** A generic push is safe to display immediately, without a network request.
-     * Never display a message body, payment value or arbitrary FCM text.
-     * The private inbox remains authoritative and authenticated.
+    /** Push payloads carry only an id; arbitrary FCM text is never displayed.
+     * General notices show nothing here: enqueue the authenticated feed fetch
+     * and let show() post the real title/body (BigText) once, with no generic
+     * placeholder to replace or leave behind if the fetch fails.
+     * Private account alerts keep the generic text for privacy; the
+     * authenticated account inbox remains authoritative for their content.
      */
     fun showPushHint(c:Context,id:String,privateAccount:Boolean){
         if(!enabled(c)||!allowed(c)||!CloudLegalConsent.accepted(c))return
-        if(!id.matches(Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")))return
+        if(!id.matches(ID_REGEX))return
+        if(!privateAccount){enqueue(c);return}
         ensureSoundChannel(c)
         val manager=NotificationManagerCompat.from(c)
         if(!manager.areNotificationsEnabled())return
@@ -137,21 +144,60 @@ internal object CloudNotifications {
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val tap=PendingIntent.getActivity(c,0,intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val notification=NotificationCompat.Builder(c,if(privateAccount)ACCOUNT_CHANNEL else CHANNEL)
+        val notification=NotificationCompat.Builder(c,ACCOUNT_CHANNEL)
             .setSmallIcon(R.drawable.ic_service_notice)
             .setContentTitle("SP-DECODE")
-            .setContentText(if(privateAccount)"Tienes una actualización en tu cuenta"
-                else "Nuevo aviso disponible")
+            .setContentText("Tienes una actualización en tu cuenta")
             .setContentIntent(tap).setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPriority(if(privateAccount)NotificationCompat.PRIORITY_HIGH
-                else NotificationCompat.PRIORITY_DEFAULT).build()
+            .setPriority(NotificationCompat.PRIORITY_HIGH).build()
         try{manager.notify(id,0,notification)}
         catch(_:SecurityException){}
     }
-    /** Arbitrary push text/URLs are never displayed; fetch the authenticated feed first. */
+    /** Kept for existing callers: fetch the authenticated feed, display nothing yet. */
     fun hint(c:Context,id:String) {
-        if(id.matches(Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")))enqueue(c)
+        if(id.matches(ID_REGEX))enqueue(c)
+    }
+    /** Local history of eligible general notices, newest first, capped at
+     * MAX_HISTORY. Each entry has id/title/body/createdAt (epoch millis),
+     * mirroring the feed field names. This is not the account inbox:
+     * CommerceNotificationCenter stays the authenticated source for
+     * private account/support notices, which are never stored here.
+     */
+    @Synchronized fun history(c:Context):List<org.json.JSONObject> =
+        readHistory(prefs(c))
+    private fun readHistory(preferences:android.content.SharedPreferences):
+            List<org.json.JSONObject> {
+        val array=try{org.json.JSONArray(preferences.getString(HISTORY,null)?:"[]")}
+            catch(_:Exception){return emptyList()}
+        val entries=mutableListOf<org.json.JSONObject>()
+        for(i in 0 until minOf(array.length(),MAX_HISTORY*4)) {
+            val n=array.optJSONObject(i)?:continue
+            val id=n.optString("id");val title=n.optString("title")
+            val text=n.optString("body");val created=n.optLong("createdAt",0L)
+            if(!id.matches(ID_REGEX)||title.isBlank()||title.length>80||
+                text.isBlank()||text.length>500||created<=0L)continue
+            entries.add(org.json.JSONObject().put("id",id).put("title",title)
+                .put("body",text).put("createdAt",created))
+        }
+        return entries.distinctBy{it.getString("id")}
+            .sortedByDescending{it.getLong("createdAt")}.take(MAX_HISTORY)
+    }
+    /** Merge newly eligible notices into the stored history, deduped by id
+     * (a re-fetched notice refreshes its stored copy), newest first.
+     * Returns the JSON to persist alongside the seen set.
+     */
+    private fun mergedHistory(preferences:android.content.SharedPreferences,
+            eligible:List<org.json.JSONObject>):String {
+        val byId=linkedMapOf<String,org.json.JSONObject>()
+        for(n in readHistory(preferences))byId[n.getString("id")]=n
+        for(n in eligible)byId[n.getString("id")]=org.json.JSONObject()
+            .put("id",n.getString("id")).put("title",n.getString("title"))
+            .put("body",n.getString("body")).put("createdAt",n.getLong("createdAt"))
+        val array=org.json.JSONArray()
+        for(n in byId.values.sortedByDescending{it.getLong("createdAt")}
+            .take(MAX_HISTORY))array.put(n)
+        return array.toString()
     }
     @Synchronized fun show(c:Context,body:org.json.JSONObject) {
         if(!enabled(c)||!allowed(c)||!CloudLegalConsent.accepted(c))return
@@ -185,8 +231,10 @@ internal object CloudNotifications {
             val type=n.optString("type","general")
             val importance=n.optString("importance","normal")
             val delivery=n.optString("delivery","push")
-            if(!id.matches(Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")) ||
-                id in seen || title.isBlank() || title.length>80 || text.isBlank() || text.length>500 ||
+            // Seen notices stay eligible for the local history (backfill on
+            // first sync after this update); only alerting skips them below.
+            if(!id.matches(ID_REGEX) ||
+                title.isBlank() || title.length>80 || text.isBlank() || text.length>500 ||
                 type !in setOf("general","update","maintenance","catalog","security") ||
                 importance !in setOf("normal","important") ||
                 delivery !in setOf("push","poll") ||
@@ -198,7 +246,7 @@ internal object CloudNotifications {
         val sorted=eligible.sortedWith(
             compareByDescending<org.json.JSONObject>{it.optString("importance")=="important"}
                 .thenByDescending{it.optLong("createdAt")})
-        for((index,n) in sorted.withIndex()) {
+        for((index,n) in sorted.filter{it.getString("id") !in seen}.withIndex()) {
             val id=n.getString("id")
             if(index>=NoticeSubscriptionPolicy.MAX_ALERTS_PER_SYNC) {
                 // Mark omitted older notices processed so they do not flood
@@ -226,7 +274,11 @@ internal object CloudNotifications {
             try {manager.notify(id,0,notification.build());seen.add(id)}
             catch(_:SecurityException){break}
         }
-        preferences.edit().putStringSet("seen",seen.intersect(retained)).apply()
+        // Persist every eligible notice (including ones past the alert cap
+        // or already seen) so the local history is complete, in the same
+        // edit as the seen set.
+        preferences.edit().putStringSet("seen",seen.intersect(retained))
+            .putString(HISTORY,mergedHistory(preferences,eligible)).apply()
     }
 }
 

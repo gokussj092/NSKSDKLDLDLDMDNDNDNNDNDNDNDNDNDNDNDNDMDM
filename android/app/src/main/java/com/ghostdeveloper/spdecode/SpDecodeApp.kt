@@ -1049,12 +1049,12 @@ private fun ServerVpnScreen(
     val context=LocalContext.current
     val favoritesStore=remember(context) { ServerVpnFavorites(context) }
     var favoriteIds by remember(favoritesStore) { mutableStateOf(favoritesStore.read()) }
-    val visibleApps=remember(apps,query,filter,favoriteIds) {
-        ServerVpnDirectory.visible(apps,query,filter,favoriteIds)
-    }
     val newBadgeStore=remember(context) { ServerVpnNewBadges(context) }
     var newProviderIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var updatedProviderIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    // Distinguishes "badges not read yet" from "every badge has expired", so a
+    // restored NEW filter is not reset before the catalog/badges load.
+    var newProvidersLoaded by remember { mutableStateOf(false) }
     // New providers and method revisions use independent device-local timers.
     LaunchedEffect(apps,newBadgeStore) {
         if(BuildConfig.SPDECODE_CLOUD_ENABLED) {
@@ -1063,6 +1063,7 @@ private fun ServerVpnScreen(
                 val methodSnapshot=newBadgeStore.observeMethods(
                     apps.associate { it.id to it.methodRevision })
                 newProviderIds=snapshot.ids
+                if(apps.isNotEmpty())newProvidersLoaded=true
                 updatedProviderIds=methodSnapshot.ids
                 val nearest=listOfNotNull(snapshot.nextExpiryMs,
                     methodSnapshot.nextExpiryMs).minOrNull() ?:break
@@ -1071,6 +1072,17 @@ private fun ServerVpnScreen(
                 delay(nearest.coerceAtLeast(1L))
             }
         }
+    }
+    // Once the last new-provider badge expires the NEW chip disappears, so
+    // fall back to ALL instead of leaving an empty, unselectable filter.
+    LaunchedEffect(filter,newProviderIds,newProvidersLoaded) {
+        if(filter==ServerVpnListFilter.NEW && newProvidersLoaded &&
+            newProviderIds.isEmpty()) {
+            filter=ServerVpnListFilter.ALL
+        }
+    }
+    val visibleApps=remember(apps,query,filter,favoriteIds,newProviderIds) {
+        ServerVpnDirectory.visible(apps,query,filter,favoriteIds,newProviderIds)
     }
     Column(Modifier.fillMaxSize().padding(horizontal=20.dp,vertical=12.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -1117,6 +1129,17 @@ private fun ServerVpnScreen(
                         selectedContainerColor=Color(0xFF4E455E),
                         selectedLabelColor=White),
                     label={Text(stringResource(R.string.server_vpn_filter_all))},
+                )
+                if(newProviderIds.isNotEmpty()) FilterChip(
+                    selected=filter==ServerVpnListFilter.NEW,
+                    onClick={filter=ServerVpnListFilter.NEW},
+                    modifier=Modifier.testTag("server_vpn_filter_new"),
+                    shape=RoundedCornerShape(12.dp),
+                    colors=FilterChipDefaults.filterChipColors(
+                        containerColor=Background,labelColor=Secondary,
+                        selectedContainerColor=Color(0xFF4E455E),
+                        selectedLabelColor=White),
+                    label={Text(stringResource(R.string.server_vpn_new_badge))},
                 )
                 FilterChip(
                     selected=filter==ServerVpnListFilter.ENABLED,

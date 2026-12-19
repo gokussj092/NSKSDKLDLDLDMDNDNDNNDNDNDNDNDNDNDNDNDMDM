@@ -3,15 +3,19 @@ package com.ghostdeveloper.spdecode
 import android.content.Context
 
 /**
- * Two-hour, device-clock badges for newly published VPN catalog entries and
- * newly introduced UI actions. Never reads server time or sends identifiers.
+ * Device-clock badges: twelve hours for newly published VPN catalog
+ * providers, two hours for method revisions and newly introduced UI actions.
+ * Never reads server time or sends identifiers.
  */
 internal class ServerVpnNewBadges(
     context:Context,
     preferenceName:String="server-vpn-new-badges",
 ) {
     companion object {
+        /** Method-revision and feature badges. */
         const val DURATION_MS=2L*60L*60L*1000L
+        /** New-provider badges only; independent of [DURATION_MS]. */
+        const val PROVIDER_DURATION_MS=12L*60L*60L*1000L
         const val MANUAL_REFRESH_FEATURE="server-vpn-manual-refresh-v1"
         private const val KNOWN_IDS="known-provider-ids"
         private const val PREFIX="provider:"
@@ -54,7 +58,7 @@ internal class ServerVpnNewBadges(
         for((key,value) in preferences.all) {
             if(!key.startsWith(PREFIX))continue
             val born=value as? Long
-            val left=if(born==null) null else remaining(born,nowMillis)
+            val left=if(born==null) null else remaining(born,nowMillis,PROVIDER_DURATION_MS)
             if(left==null) {
                 remove.remove(key)
                 hasRemovals=true
@@ -137,9 +141,13 @@ internal class ServerVpnNewBadges(
         return left
     }
 
-    private fun remaining(born:Long,now:Long):Long? {
+    private fun remaining(
+        born:Long,
+        now:Long,
+        durationMs:Long=DURATION_MS,
+    ):Long? {
         val elapsed=now-born
         // Clock rollback should never extend a badge or resurrect an expired one.
-        return if(elapsed<0L || elapsed>=DURATION_MS) null else DURATION_MS-elapsed
+        return if(elapsed<0L || elapsed>=durationMs) null else durationMs-elapsed
     }
 }
