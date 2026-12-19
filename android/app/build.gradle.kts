@@ -925,11 +925,7 @@ dependencies {
         implementation("com.unity3d.ads-mediation:mediation-sdk:9.7.0")
         implementation("com.unity3d.ads-mediation:unityads-adapter:5.16.0")
         implementation("com.google.android.ump:user-messaging-platform:3.2.0")
-        implementation("com.google.android.gms:play-services-ads:24.5.0") {
-            exclude(group="com.google.guava",module="listenablefuture")
-        }
-        // ListenableFuture comes from guava already on the classpath;
-        // the empty variant from play-services-ads is excluded above.
+        implementation("com.google.android.gms:play-services-ads:23.6.0")
     }
     if(nativeOffline) {
         // Standalone APK: no Firebase, Play update, Room, WorkManager or Cloud SDK.
