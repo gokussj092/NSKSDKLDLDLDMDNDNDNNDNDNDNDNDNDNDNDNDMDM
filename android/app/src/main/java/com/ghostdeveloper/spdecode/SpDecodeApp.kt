@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -200,7 +201,8 @@ internal fun SpDecodeApp(
                             pending=appAnalysisPending,chunked=catalogDownloadChunks,
                             onPick=onAppAnalysisPick,onRefresh=onAppAnalysisRefresh)
                     3->ServerVpnScreen(busy,serverVpnApps,serverVpnLoading && catalogTransfer==null,serverVpnUnavailable,
-                        onDecodeServerCatalog,onDecodeServerApp,onExternalLink,catalogProgress)
+                        onDecodeServerCatalog,onDecodeServerApp,onExternalLink,catalogProgress,
+                        adsInlineBanner=adsBanner)
                     else->FunctionalSettingsPanel(language=selectedLanguage,
                         maskCredentials=hideCredentials,
                         telegramCreditUsername=telegramCreditUsername,
@@ -221,7 +223,7 @@ internal fun SpDecodeApp(
                     CenteredFirstRunGuide(guideStep,onGuideNext,onGuideSkip)
                 }
             }
-            adsBanner()
+            if(activeTab!=3)adsBanner()
             BottomTabs(activeTab,onTab=onTab,
                 spotlight=if(guideStep!=null && !whatsNew && !busy)
                     FirstRunGuide.targetTab(guideStep) else null)
@@ -1044,6 +1046,7 @@ private fun ServerVpnScreen(
     onDecodeApp:(String)->Unit,
     onExternalLink:(String)->Unit,
     catalogProgress:Int?=null,
+    adsInlineBanner:@Composable ()->Unit={},
 ) {
     var selected by rememberSaveable { mutableStateOf(false) }
     var selectedId by rememberSaveable { mutableStateOf("") }
@@ -1232,7 +1235,7 @@ private fun ServerVpnScreen(
                     verticalArrangement=Arrangement.spacedBy(9.dp),
                     contentPadding=PaddingValues(bottom=20.dp),
                 ) {
-                    items(visibleApps,key={it.id}) { app ->
+                    itemsIndexed(visibleApps,key={_,app->app.id}) { index,app ->
                         val expanded=selectedId==app.id
                         Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
                             Surface(
@@ -1322,6 +1325,11 @@ private fun ServerVpnScreen(
                                     }
                                 }
                             }
+                            // Embedded ad in the list every 8 apps (not after
+                            // the last one). Same banner unit/consent/premium
+                            // gates as the anchored banner; 0dp on no-fill.
+                            if((index+1)%8==0 && index!=visibleApps.lastIndex)
+                                adsInlineBanner()
                         }
                     }
                 }
