@@ -920,15 +920,20 @@ android {
 }
 
 dependencies {
+    // Ads SDK brings the empty listenablefuture variant; guava (already
+    // on the classpath) provides ListenableFuture for WorkManager.
+    configurations.configureEach {
+        resolutionStrategy.dependencySubstitution {
+            substitute(module("com.google.guava:listenablefuture"))
+                .using(module("com.google.guava:guava:31.1-android"))
+        }
+    }
     testImplementation("junit:junit:4.13.2")
     if(enableUnityAds) {
         implementation("com.unity3d.ads-mediation:mediation-sdk:9.7.0")
         implementation("com.unity3d.ads-mediation:unityads-adapter:5.16.0")
         implementation("com.google.android.ump:user-messaging-platform:3.2.0")
         implementation("com.google.android.gms:play-services-ads:23.6.0")
-        // Ads SDK brings the empty listenablefuture variant at runtime
-        // (guava provides the class); compile needs the real API jar.
-        compileOnly("com.google.guava:listenablefuture:1.0") { version { strictly("1.0") } }
     }
     if(nativeOffline) {
         // Standalone APK: no Firebase, Play update, Room, WorkManager or Cloud SDK.
