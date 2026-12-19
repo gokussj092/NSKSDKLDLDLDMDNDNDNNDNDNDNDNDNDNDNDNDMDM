@@ -928,9 +928,8 @@ dependencies {
         implementation("com.google.android.gms:play-services-ads:24.5.0") {
             exclude(group="com.google.guava",module="listenablefuture")
         }
-        // play-services-ads ships the empty listenablefuture variant;
-        // WorkManager needs the real ListenableFuture class.
-        implementation("com.google.guava:listenablefuture:1.0")
+        // ListenableFuture comes from guava already on the classpath;
+        // the empty variant from play-services-ads is excluded above.
     }
     if(nativeOffline) {
         // Standalone APK: no Firebase, Play update, Room, WorkManager or Cloud SDK.
