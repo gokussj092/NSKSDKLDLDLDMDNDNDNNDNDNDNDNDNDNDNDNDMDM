@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import dns from "node:dns/promises";
 import https from "node:https";
 import {EventEmitter} from "node:events";
-import {createHmac,randomUUID} from "node:crypto";
+import {createECDH,createCipheriv,createHmac,randomBytes,randomUUID} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {downloadVpnCatalog} from "../lib/server-vpn-provider.mjs";
 import {decodeServerVpn} from "../lib/server-vpn-gateway.mjs";
@@ -15,6 +15,25 @@ const endpoints={
 const report=fixture.expected;
 const workerResult=()=>({apiVersion:"v1",status:"success",kind:"vpn_catalog",providerId:"gtk-vpn",
  structuredJson:report,rawText:JSON.stringify(report),isPartial:false,warnings:[],exporterCertified:false});
+// CAT 151: the broker performs the app GTKX handshake; the mock server
+// seals the fixture catalog exactly like gtkpro.xyz:9443 does.
+function gtkxSeal(clientPubB64,clientNonceB64,plain){
+ const clientPub=Buffer.from(clientPubB64,"base64url");
+ const clientNonce=Buffer.from(clientNonceB64,"base64url");
+ const ecdh=createECDH("prime256v1");ecdh.generateKeys();
+ const serverPub=ecdh.getPublicKey(null,"uncompressed");
+ const secret=ecdh.computeSecret(clientPub);
+ const prk=createHmac("sha256",clientNonce).update(secret).digest();
+ const key=createHmac("sha256",prk)
+  .update(Buffer.concat([Buffer.from("GTK/servers/v2"),clientPub,serverPub,Buffer.from([1])])).digest();
+ const gcmNonce=randomBytes(12);
+ const cipher=createCipheriv("aes-256-gcm",key,gcmNonce);
+ cipher.setAAD(Buffer.concat([Buffer.from("GTKX"),Buffer.from([2]),serverPub,clientNonce]));
+ const body=Buffer.concat([cipher.update(plain),cipher.final(),cipher.getAuthTag()]);
+ const head=Buffer.alloc(87);head.write("GTKX",0);head[4]=2;head[5]=65;
+ serverPub.copy(head,6);gcmNonce.copy(head,71);head.writeUInt32BE(body.length,83);
+ return Buffer.concat([head,body]);
+}
 function environment(t){
  const env={CLOUD_API_ENABLED:"true",CLOUD_SERVER_VPN_ENABLED:"true",CLOUD_BETA_ADMISSION_ENABLED:"true",
   CLOUD_WORKER_TOKEN:"w".repeat(48),CLOUD_SESSION_SIGNING_KEY:"s".repeat(48),
@@ -31,7 +50,11 @@ function transport(t,{failUsers=false,redirect=null,address="93.184.216.34"}={})
  t.mock.method(https,"request",(url,options,callback)=>{
   const source=Object.keys(endpoints).find(name=>url.pathname===endpoints[name][0]);
   assert(source);seen.push(source);
-  assert.equal(url.hostname,"gtkpro.xyz");assert.equal(url.search,endpoints[source][1]);
+  assert.equal(url.hostname,"gtkpro.xyz");assert.equal(url.port,"9443");
+  assert.equal(url.search,endpoints[source][1]);
+  assert.equal(options.headers["X-App-Version"],"1.0.1750");
+  assert.equal(options.headers["X-Lazy-Creds"],"1");
+  assert.ok(options.headers["X-Kx-Pub"]);assert.ok(options.headers["X-Kx-Nonce"]);
   assert.equal(options.rejectUnauthorized,true);assert.equal(options.minVersion,"TLSv1.2");
   options.lookup(url.hostname,{},(err,ip,family)=>{assert.equal(err,null);assert.equal(ip,address);assert.equal(family,4);});
   const request=new EventEmitter();request.destroy=()=>{};
@@ -39,7 +62,7 @@ function transport(t,{failUsers=false,redirect=null,address="93.184.216.34"}={})
    const response=new EventEmitter();response.resume=()=>{};
    response.statusCode=redirect?302:failUsers?503:200;
    response.headers=redirect?{location:redirect}:{};callback(response);
-   if(response.statusCode===200){response.emit("data",Buffer.from(fixture.catalog));response.emit("end");}
+   if(response.statusCode===200){response.emit("data",gtkxSeal(options.headers["X-Kx-Pub"],options.headers["X-Kx-Nonce"],Buffer.from(fixture.catalog)));response.emit("end");}
   });return request;
  });return seen;
 }

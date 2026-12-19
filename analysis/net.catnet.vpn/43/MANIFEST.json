@@ -1,0 +1,19 @@
+{
+  "package": "net.catnet.vpn",
+  "name": "CATNET VPN | FAST SECURE VPN",
+  "versionName": "1.3.9",
+  "versionCode": 43,
+  "minSdk": 32,
+  "targetSdk": 36,
+  "apks": "CATNET_VPN___FAST_SECURE_VPN_1.3.9_7_uqg1.apks",
+  "apksSha256": "5e38070d653346c8c8a1495696076315aed608e15cfd4987824c38688cafb6ce",
+  "baseApkSha256": "52b5b46267ee75346d1025b2483781af1896abf09e2e8275ada33927914811a2",
+  "splits": ["base.apk", "split_config.arm64_v8a.apk", "split_config.es.apk", "split_config.xhdpi.apk"],
+  "previous": {"versionName": "1.2.7", "versionCode": 29, "card": "catnet-vpn CONNECTED existingBroker"},
+  "status": "PARTIAL",
+  "liveCatalog": "INTEGRITY_REQUIRED (preflight 200 integrity_required=true; servers/payloads/xray_payloads/v2ray-configs/accounts 403 modified_app)",
+  "file": ".xj xj-config-v1 via shared XJ_VPN decoder, synthetic 43/43 leaves 0 sealed, real sample pending",
+  "text": "xj:// xj-link-v1 + xjgcp:// via shared XJ_VPN decoder, synthetic complete, real link pending",
+  "cloud": "accounts/v2ray-configs/rewards behind Play Integrity gate; no registrable cloud scheme",
+  "counts": "unchanged 194 apps / 340 formats / 118 supplied / 129 text (CAT 150 base)"
+}

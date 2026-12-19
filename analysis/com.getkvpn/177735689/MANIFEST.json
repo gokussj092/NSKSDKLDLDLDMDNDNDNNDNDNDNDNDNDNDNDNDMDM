@@ -1,0 +1,58 @@
+{
+  "package": "com.getkvpn",
+  "app": "GTK VPN",
+  "versionName": "1.0.1750",
+  "versionCode": 177735689,
+  "status": "PARTIAL",
+  "base_head": "9cf736bde449a91d17eae597c7bd3335ec16a79a",
+  "catalog_version_base": 150,
+  "source": {
+    "apks": "GTK_VPN_1.0.1750_9_p9bz.apks",
+    "apksSha256": "278e6454407ea1aba7b632719d8b44dfe26db2f39d28ed1f1dabea76c516b260",
+    "baseApkSha256": "a455ec1d66461ac1f93b98100040a0f333d36d13f80aaef7060238a30e418424",
+    "splits": [
+      "base.apk",
+      "split_config.arm64_v8a.apk",
+      "split_config.es.apk",
+      "split_config.xhdpi.apk"
+    ]
+  },
+  "routes": {
+    "catalogLive": {
+      "state": "CONNECTED_PARTIAL",
+      "servers": 70,
+      "free": 53,
+      "premium": 17,
+      "leafFields": 702,
+      "sealed": 0,
+      "unresolvedCredentialSets": 70,
+      "verifiedOn": "2026-12-18",
+      "note": "GTKX lazy list; plain list dead (outdated stub); /connect Play-Integrity gated 403 anonymous; Pedro to send full catalog via channel"
+    },
+    "file": {
+      "state": "VERIFIED_SYNTHETIC",
+      "extensions": [
+        "gtk"
+      ],
+      "generations": [
+        "v0",
+        "v1",
+        "v2",
+        "v4"
+      ],
+      "note": "Real exported .gtk sample still missing"
+    },
+    "text": {
+      "state": "NONE_OWN",
+      "note": "Generic vless/vmess/trojan/ss + .ovpn clipboard only"
+    },
+    "cloud": {
+      "state": "NONE",
+      "note": "Account/sponsor endpoints only"
+    }
+  },
+  "limitations": [
+    "Full catalog credentials Play-Integrity gated; Pedro phone catalog via channel pending",
+    "Real .gtk sample not supplied"
+  ]
+}

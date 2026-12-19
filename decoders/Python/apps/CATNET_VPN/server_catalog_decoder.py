@@ -1,53 +1,32 @@
 #!/usr/bin/env python3
-"""CATNET VPN | FAST SECURE VPN (net.catnet.vpn) 1.2.7 / build 29 — catálogo Cloud.
+"""CATNET VPN | FAST SECURE VPN (net.catnet.vpn) 1.3.9 / build 43 — catálogo Cloud.
 
-NOTA DE VERSIÓN: los resultados corresponden a la 1.2.7 (build 29, 9 nov 2026),
-la versión más reciente disponible en los espejos. En Google Play la versión
-pública actual es la 1.2.9 (13 nov 2026); ningún espejo la tenía todavía cuando
-se hizo este análisis. El método se verificó en el APK 1.2.7 de APKPure.
+Actualización de la tarjeta existente (antes 1.2.7/build 29), verificada
+en el APKS de Play 1.3.9/43 (base + arm64/es/xhdpi). ApiClient (net.xj.vpn):
+BASE_URL https://host.pussyvpn.com/xjvpn/ (payloads en xjdev.net),
+APP_KEY pussy_vpn, cabeceras estáticas X-XJ-*/X-App-* + X-XJ-Version-Code
+43 + X-XJ-Installation-Id UUID. Preflight GET mobile/public/app-update?
+app_key=pussy_vpn&current_version_code=43; catálogo GET
+mobile/public/servers, JSON UTF-8 plano completo (sin capa de cifrado;
+se conserva todo el documento, incluidos los 41 campos ServerDto de 43).
 
-MÉTODO (verificado en este APK, no asumido; coincide con la cobertura que ya
-tiene SP-DECODE en decoders/Python/apps/CATNET_VPN/ para este mismo paquete
-y build):
-  1. Preflight: GET https://pussyvpn.com/xjvpn/mobile/public/app-update
-     ?app_key=pussy_vpn&current_version_code=29
-  2. Catálogo: GET https://pussyvpn.com/xjvpn/mobile/public/servers
-  Cabeceras exactas de la app (ApiClient.java): X-XJ-App-Key / X-App-Key =
-  "pussy_vpn" (identificador de cliente estático incluido en la APK, no una
-  contraseña de cuenta), X-XJ-App-Package / X-App-Package / X-Package-Name /
-  X-XJ-Package-Name = net.catnet.vpn, X-XJ-Version-Code = 29,
-  X-XJ-Installation-Id = UUID nuevo por operación, User-Agent okhttp/4.12.0,
-  Accept-Encoding: identity. Sin redirects, sin auth de cuenta.
-  La respuesta del catálogo es JSON UTF-8 plano, sin cifrado:
-  {"success": true, "servers": [{"id": int, "servername": str, "ip": str, ...}],
-   "message": str, "has_defaults": bool, "def_user"/"def_pass_plain"/
-   "back_user"/"back_pass_plain": str, ...}. Se conserva el documento completo.
+ESTADO EN VIVO (2026-12-18, parcial honesto): preflight HTTP 200 con
+latest 43/1.3.9 pero integrity_required=true + integrity_challenge;
+servers/payloads/xray_payloads/v2ray-configs/accounts HTTP 403
+modified_app=true en host.pussyvpn.com, pussyvpn.com y xjdev.net, también
+con las cabeceras estáticas de 43. La app usa Play Integrity de sesión
+diaria (X-XJ-Integrity-Token/Session/Challenge, X-XJ-Request-Hash) y
+PairIP; este script NO fabrica attestation ni sesión: se detiene con
+CATNET_INTEGRITY_REQUIRED. Si el servidor deja de exigir integridad, el
+catálogo abre sin cambios. Pedro: descargar/enviar el catálogo desde el
+teléfono por el canal (aunque nunca entre en la app).
 
-ESTADO EN VIVO (2026-11-13, fallo honesto): el preflight responde HTTP 200
-pero con "integrity_required": true y un "integrity_challenge". Sin un token
-de Play Integrity válido (que solo puede emitir un dispositivo real con la
-app oficial instalada desde Google Play), los endpoints devuelven HTTP 403:
-{"success": false, "modified_app": true, "message": "This app installation
-is not verified. Install the official XJ app from Google Play."}. Lo mismo
-ocurre con /mobile/public/payloads y /mobile/public/xray_payloads, en
-pussyvpn.com y en el host alternativo xjdev.net. Este script NO fabrica
-Play Integrity ni sesiones: si el preflight exige verificación, se detiene
-con CATNET_INTEGRITY_REQUIRED. El catálogo volverá a abrir sin cambios si
-el servidor deja de exigir integridad (o con un token real de un dispositivo).
-Las rutas de payloads/xray no forman parte del alcance del catálogo público
-de servidores.
-
-Archivos de configuración: la app no define ningún formato propio de archivo
-(el manifest solo tiene MAIN/LAUNCHER; no hay intent-filter VIEW ni
-asociación de extensiones) y no hay esquema URI de texto propio. Solo usa los
-protocolos estándar (vmess/vless/ss/trojan, .ovpn) que SP-DECODE ya cubre.
-Sin .sks. Por eso no hay script CATNET_VPN_archivos.py.
-
-Uso:
-  python3 CATNET_VPN.py --url [-o catalogo.json]   # descarga en vivo (preflight + servidores)
-  python3 CATNET_VPN.py catalogo.json              # decodifica un JSON guardado
-  python3 CATNET_VPN.py --stdin < catalogo.json
-  python3 CATNET_VPN.py --self-test                # muestra de sintaxis válida + guardas
+Archivo/texto: el mismo XjConfigCodec de XJ VPN — .xj (xj-config-v1,
+libre o bloqueado con contraseña del exportador) y xj:// (xj-link-v1),
+más xjgcp://; ya registrados (.xj / xj:// / xjgcp://) y decodificados por
+decoders/Python/apps/XJ_VPN/XJ_VPN_archivos.py, sin cambio de conteos.
+Sin xjdev:// ni xjvpn:// en esta build. Nube: accounts/v2ray-configs/
+rewards tras la misma puerta de integridad, sin esquema cloud registrable.
 """
 import argparse
 import base64
@@ -62,14 +41,14 @@ import uuid
 from urllib.parse import urlsplit
 
 APP_PACKAGE = "net.catnet.vpn"
-BUILD = 29
+BUILD = 43
 APP_KEY = "pussy_vpn"
 USER_AGENT = "okhttp/4.12.0"
 PREFLIGHT_URL = (
-    "https://pussyvpn.com/xjvpn/mobile/public/app-update"
+    "https://host.pussyvpn.com/xjvpn/mobile/public/app-update"
     "?app_key=pussy_vpn&current_version_code=" + str(BUILD)
 )
-SERVERS_URL = "https://pussyvpn.com/xjvpn/mobile/public/servers"
+SERVERS_URL = "https://host.pussyvpn.com/xjvpn/mobile/public/servers"
 MAX_INPUT = 16 * 1024 * 1024
 MAX_OUTPUT = 4 * 1024 * 1024
 

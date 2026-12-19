@@ -1,38 +1,48 @@
 #!/usr/bin/env python3
 """GTK VPN (com.getkvpn) — live catalog decoder.
 
-Method (verified live 2026-12-03 against GTK VPN 1.0.1708, code 177735647):
+Method (verified live 2026-12-18 against GTK VPN 1.0.1750,
+versionCode 177735689; supersedes the 1.0.1708 plain route):
 
 1. The app fetches a public GitHub Gist that carries the API base URL
-   obfuscated: Base64 of the URL XORed with the repeating key "GTKPRO2026"
-   (kf.a; the literal key is in classes.dex). The current Gist value
-   decodes to "https://gtkpro.xyz".
-2. GET {base}/api/app-config (header X-App-Version: <versionName>)
-   returns plans/ticker in plain JSON. Best-effort only; it is UI text,
-   not catalog data, and is never included in the result.
-3. GET {base}/api/servers[?plan=free|premium|pro] (header
-   X-App-Version) returns the full catalog in plain JSON: {"ok": true,
-   "count": N, "servers": [...]}. No account, no registration, no
-   token needed. Live 2026-12-03: 80 servers (50 free, 30 premium),
-   protocols V2Ray/SSL-TLS/BHTTP/TCP/SlowDNS/HTTP/UDP/VayDNS.
-   Every field is plain: payloads are HTTP templates with [crlf] /
-   [rotate] / [host] placeholders, v2rayUuid is an Xray JSON document
-   stored as a string, user/pass are plain shared credentials.
+   obfuscated: Base64 of the URL XORed with the repeating key
+   "GTKPRO2026". The current Gist value still decodes to
+   "https://gtkpro.xyz", but the 1.0.1750 binary defaults to
+   https://gtkpro.xyz:9443 (gf.b/gf.c) and rejects the plain
+   gtkpro.xyz base as dynamic config.
+2. The plain list is DEAD server-side: GET /api/servers with only
+   X-App-Version answers {"ok": false, "outdated": true,
+   "minVersion": "1.0.1723", "count": 0, "servers": []} for every
+   version tried (1.0.1708, 1.0.1723, 1.0.1750, 1.0.1800). The old
+   broker route therefore returned DECODE_FAILED.
+3. The app's real list request (hf.run) is
+   GET {base}/api/servers?plan=<plan>[&device_id=<android_id>]
+   with X-App-Version: 1.0.1750 plus ephemeral EC P-256 headers
+   (X-Kx-Pub / X-Kx-Nonce, Base64 URL-safe, no padding) and
+   "X-Lazy-Creds: 1"; the server answers a "GTKX" sealed box
+   (ECDH + HKDF-SHA256 info "GTK/servers/v2" + AES-256-GCM).
+   Verified live 2026-12-18 without any device_id, twice with an
+   identical decrypted document: 70 servers (53 free, 17 premium;
+   BHTTP 21, SSL/TLS 16, TCP 11, SlowDNS 8, HTTP 7, V2Ray 5,
+   UDP 1, VayDNS 1), 702 leaf fields, 0 sealed envelopes.
+   The list is LAZY only: id/name/description/category/proto/host/
+   port/order/minPlan/sponsor — no credentials, no payloads.
+4. Full per-server credentials come from
+   GET {base}/api/servers/{id}/connect (GTKX headers), which is
+   Play-Integrity gated: the app first runs
+   /api/integrity/challenge + /api/integrity/verify with a Standard
+   Integrity token (d13.n) and only then connects; anonymous live
+   check answers 403 {"ok": false, "error": "integrity_required"}
+   (400 without the GTKX handshake). No integrity token is ever
+   fabricated here, so the catalog is PARTIAL honest:
+   decryptionStatus.complete=false with one unresolved credential
+   set per server. Pedro can send the full catalog from his phone
+   via the channel (app data / exported .gtk) — do not discard.
+5. GET {base}/api/app-config (X-App-Version) returns plans/ticker
+   in plain JSON. Best-effort only; never included in the result.
 
-The app's own request (gf.java / xw1.java) additionally sends ephemeral
-EC P-256 headers (X-Kx-Pub / X-Kx-Nonce, Base64 URL-safe, no padding)
-plus "X-Lazy-Creds: 1", and the server then answers with a "GTKX"
-sealed box (ECDH + HKDF-SHA256 info "GTK/servers/v2" + AES-256-GCM)
-that carries only lazy metadata (id, name, category, proto, host, port,
-minPlan, sponsor, order) — no credentials, no payloads, no V2Ray
-config. Credentials for one server come from GET
-{base}/api/servers/{id}/connect, which is Play-Integrity gated
-(live: 403 {"ok": false, "error": "integrity_required"}), so the plain
-list is the complete route for decoding. --kx reproduces the app's
-exact handshake and opens the GTKX box; it is verified live.
-
-No catalog version exists in the API (no "Version" field); the fetch
-date is recorded in the report/manifest instead.
+No catalog version exists in the API (no "Version" field); the
+fetch date is recorded in the report/manifest instead.
 
 Dependencies: PyCryptodome only (ECC P-256 + AES-GCM). No account
 credentials are used or stored anywhere in this script.
@@ -68,7 +78,7 @@ GIST_URL = ("https://gist.githubusercontent.com/getakgt1/"
 XOR_KEY = b"GTKPRO2026"
 HKDF_INFO = b"GTK/servers/v2"
 GTKX_MAGIC = b"GTKX"
-APP_VERSION = "1.0.1708"
+APP_VERSION = "1.0.1750"
 
 SERVER_FIELDS = (
     "id", "name", "description", "category", "proto", "host", "port",
@@ -346,10 +356,36 @@ def decode(data) -> dict:
         _scan_server(server, problems)
     if problems:
         raise DecodeError("ENCODED_VALUES", "; ".join(problems[:5]))
+    # Generic recursive leaf scan (no field-name whitelist): every
+    # leaf is counted; a lazy list (no credential field on any
+    # server) is PARTIAL honest because the full per-server record
+    # is Play-Integrity gated on /connect.
+    def _leaves(value):
+        if isinstance(value, dict):
+            return sum(_leaves(item) for item in value.values())
+        if isinstance(value, list):
+            return sum(_leaves(item) for item in value)
+        return 1
+    credential_fields = ("user", "pass", "payload", "sslHost",
+                         "proxyHost", "v2rayUuid", "slowdnsKey",
+                         "ovpnConfig")
+    lazy = bool(servers) and all(
+        not any(server.get(field) for field in credential_fields)
+        for server in servers)
+    doc["decryptionStatus"] = {
+        "complete": not lazy,
+        "leafFields": _leaves({k: v for k, v in doc.items()
+                               if k != "decryptionStatus"}),
+        "servers": len(servers),
+        "unresolvedFields": len(servers) if lazy else 0,
+        **({"reason": "lazy list only; per-server credentials are "
+                      "Play-Integrity gated on /connect"}
+           if lazy else {}),
+    }
     return doc
 
 
-def run_live(base=None, plan=None, kx: bool = False) -> dict:
+def run_live(base=None, plan=None, kx: bool = True) -> dict:
     """Full live flow: Gist -> base URL -> servers (plain or GTKX)."""
     if base is None:
         base = fetch_base_url()
@@ -413,7 +449,8 @@ def main(argv=None) -> int:
     parser.add_argument("--plan", choices=["free", "premium", "pro"],
                         help="Filtrar por plan (?plan=...)")
     parser.add_argument("--kx", action="store_true",
-                        help="Handshake GTKX de la app (lista perezosa, sin credenciales)")
+                        help="Handshake GTKX de la app (lista perezosa, sin credenciales); "
+                        "la ruta plana devuelve outdated")
     parser.add_argument("-o", "--output", help="Guardar JSON completo; no sobrescribe")
     parser.add_argument("--summary", action="store_true",
                         help="Solo recuentos, sin valores descifrados")

@@ -1,12 +1,16 @@
-"""GTK VPN 1.0.1708 cloud catalog: synthetic fixtures through the real worker.
+"""GTK VPN 1.0.1750 cloud catalog + .gtk files: synthetic fixtures.
 
-The feed is plain JSON (GET https://gtkpro.xyz/api/servers, header
-X-App-Version: 1.0.1708), so the fixture is a synthetic document with
+The broker opens the GTKX lazy list (GET https://gtkpro.xyz:9443/
+api/servers, X-App-Version: 1.0.1750 + EC handshake) and passes the
+decrypted JSON to the worker; fixtures are synthetic documents with
 the same shape. All values are fictitious (test.invalid); no live
 catalog bytes or decrypted credentials are stored here.
 
-Live status (2026-12-03): 80 servers (50 free, 30 premium), two
-separate fetches byte-identical. All fields plaintext.
+Live status (2026-12-18): plain list dead (outdated stub); GTKX lazy
+list 70 servers (53 free, 17 premium), 702 leaf fields, 0 sealed,
+PARTIAL honest (per-server credentials Play-Integrity gated).
+.gtk file generations v0/v1/v2/v4 synthetic round-trips; real
+sample still missing.
 """
 import json
 import unittest
@@ -40,17 +44,76 @@ def synthetic_catalog(count: int = 2) -> bytes:
     return json.dumps(doc).encode("utf-8")
 
 
+def _gtk_doc() -> bytes:
+    return json.dumps({"version": 4, "app": "GTK VPN", "note": "synthetic",
+                       "mobileOnly": False, "createdAt": 1, "expiresAt": 0,
+                       "profiles": [{"name": "SG-TEST", "protocol": "SSH",
+                                     "host": "\U0001f512:test.invalid",
+                                     "port": "22",
+                                     "user": "\U0001f512:synthetic-user",
+                                     "pass": "\U0001f512:synthetic-pass"}]}
+                      ).encode()
+
+
+def synthetic_gtk_v0() -> bytes:
+    return b"GTK\x00" + _gtk_doc()
+
+
+def synthetic_gtk_v1() -> bytes:
+    import hashlib
+    from Crypto.Cipher import AES
+    salt, nonce = b"\x01" * 16, b"\x02" * 12
+    key = hashlib.pbkdf2_hmac("sha256", b"synthetic-pass", salt, 100000,
+                              dklen=32)
+    cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
+    ciphertext, tag = cipher.encrypt_and_digest(_gtk_doc())
+    return b"GTK\x01" + salt + nonce + ciphertext + tag
+
+
 class GtkVpnCatalogTest(unittest.TestCase):
     def test_plain_catalog(self):
         result = engine.decode_provider_catalog("gtk-vpn", synthetic_catalog())
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["providerId"], "gtk-vpn")
         self.assertFalse(result["isPartial"])
+        self.assertTrue(
+            result["structuredJson"]["decryptionStatus"]["complete"])
+
+    def test_lazy_catalog_is_partial(self):
+        lazy = {"ok": True, "count": 1, "servers": [{
+            "id": "00000000-0000-0000-0000-000000000001", "name": "SG-TEST",
+            "description": "", "category": "free", "proto": "TCP",
+            "host": "test.invalid", "port": 443, "order": 1,
+            "minPlan": "free", "sponsor": ""}]}
+        result = engine.decode_provider_catalog(
+            "gtk-vpn", json.dumps(lazy).encode())
+        self.assertTrue(result["isPartial"])
+        self.assertEqual(result["warnings"], ["ENCRYPTED_FIELDS_PENDING"])
+        status = result["structuredJson"]["decryptionStatus"]
+        self.assertFalse(status["complete"])
+        self.assertEqual(status["unresolvedFields"], 1)
+
+    def test_gtk_file_generations(self):
+        result = engine.decode_file("gtk", synthetic_gtk_v0())
+        self.assertEqual(result["status"], "success")
         structured = result["structuredJson"]
-        self.assertTrue(structured["ok"])
-        self.assertEqual(structured["count"], 2)
-        self.assertEqual(len(structured["servers"]), 2)
-        self.assertEqual(structured["servers"][0]["name"], "SG-TEST-1")
+        self.assertEqual(structured["profiles"][0]["host"], "test.invalid")
+        self.assertTrue(structured["decryptionStatus"]["complete"])
+
+    def test_gtk_file_password_required(self):
+        with self.assertRaises(engine.DecodeFailure) as caught:
+            engine.decode_file("gtk", synthetic_gtk_v1())
+        self.assertEqual(caught.exception.code, "PASSWORD_REQUIRED")
+        result = engine.decode_file(
+            "gtk", synthetic_gtk_v1(),
+            credentials={"password": "synthetic-pass"})
+        self.assertEqual(
+            result["structuredJson"]["profiles"][0]["user"],
+            "synthetic-user")
+        structured = result["structuredJson"]
+        self.assertEqual(structured["profiles"][0]["name"], "SG-TEST")
+        self.assertEqual(structured["profiles"][0]["host"], "test.invalid")
+        self.assertTrue(structured["decryptionStatus"]["complete"])
 
     def test_count_mismatch_rejected(self):
         doc = {"ok": True, "count": 99,

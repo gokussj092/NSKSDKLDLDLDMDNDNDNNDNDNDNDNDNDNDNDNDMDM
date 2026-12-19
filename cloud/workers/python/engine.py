@@ -132,6 +132,9 @@ _C8_FILE_ENGINES = {
     "rlb": ("decoders/Python/apps/Safe_Tunnel_VPN/Safe_Tunnel_VPN_archivos.py", "Safe Tunnel Vpn 1.5"),
     "mhr": ("decoders/Python/apps/Safe_Tunnel_VPN/Safe_Tunnel_VPN_archivos.py", "Safe Tunnel Vpn 1.5"),
     "tour": ("decoders/Python/apps/Tour_VPN/Tour_VPN_archivos.py", "Tour VPN 1.4"),
+    # CAT 151: GTK VPN 1.0.1750 .gtk export (v0/v1/v2/v4, optional
+    # exporter password via stdin, exit 3 PASSWORD_REQUIRED).
+    "gtk": ("decoders/Python/apps/GTK_VPN/GTK_VPN_archivos.py", "GTK VPN 1.0.1750"),
     # MAYA TUN PRO 43.0 revalidation: stdlib .maya decoder, C0 fallback.
     "maya": ("decoders/Python/apps/Maya_Tun_Pro/Maya_Tun_Pro_archivos.py", "MAYA TUN PRO 43.0"),
     "xtun": ("decoders/Python/apps/MK_Tunnel_VPN/MK_Tunnel_VPN_archivos.py", "MK Tunnel VPN 1.0.25"),
@@ -880,7 +883,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "rr", "drx", "asl", "tour") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "rr", "drx", "asl", "tour", "gtk") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
@@ -910,6 +913,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
     protected_rr = suffix == "rr"
     protected_drx = suffix == "drx"
     protected_asl = suffix == "asl"
+    protected_gtk = suffix == "gtk"
     protected_st = suffix == "st"
     protected_sa = suffix == "sa"
     protected_rt = suffix in ("rt", "reese")
@@ -929,7 +933,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # New-format blobs go to the supplied EUT reader; everything else
         # stays on the frozen eut.py route selected above.
         supplied_file = is_eut_new
-    credential_input = supplied_file or protected_asl or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or protected_hdt or protected_hexray or protected_onessh or protected_rr or protected_drx or is_hex_custom
+    credential_input = supplied_file or protected_gtk or protected_asl or protected_hc or protected_tut or protected_ua or protected_ucs or protected_onef or protected_npvs or protected_v2box or protected_pulse or protected_st or protected_sa or protected_rt or protected_v2rc or protected_dgm or protected_hdt or protected_hexray or protected_onessh or protected_rr or protected_drx or is_hex_custom
     source = engine["source"]
     if suffix == "dark":
         source = str(Path(__file__).with_name("dark_bridge.py"))
@@ -1119,7 +1123,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "noypi-vpn", "msy-vpn", "s-tunnel", "tour-vpn", "sl-tunnel", "maya-tun-pro", "mk-tunnel-vpn", "http-tweak", "asly-tunnel-vpn", "minapronet-vpn", "ac-tunnel-pro", "megatunnel", "http-fenixvpn", "more-tunnel-vpn") and
+        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "noypi-vpn", "msy-vpn", "s-tunnel", "tour-vpn", "sl-tunnel", "maya-tun-pro", "mk-tunnel-vpn", "http-tweak", "asly-tunnel-vpn", "minapronet-vpn", "ac-tunnel-pro", "megatunnel", "http-fenixvpn", "more-tunnel-vpn", "gtk-vpn", "ut-loop-lite-vpn") and
             isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
             provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
             and structured.get("complete") is False)

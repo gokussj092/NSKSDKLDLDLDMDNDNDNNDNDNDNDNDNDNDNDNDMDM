@@ -1623,6 +1623,16 @@
       "credentialFields": []
     },
     {
+      "suffix": "gtk",
+      "name": "GTK VPN 1.0.1750",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": [
+        "password"
+      ]
+    },
+    {
       "suffix": "hat",
       "name": "HA Tunnel Plus",
       "kind": "file",

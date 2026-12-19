@@ -1,0 +1,54 @@
+{
+  "id": "ut-loop-lite-vpn",
+  "name": "UT Loop Lite VPN",
+  "package": "loop.uchetechs.vpn",
+  "versionName": "25.12.26",
+  "versionCode": 61,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "UT_Loop_Lite_VPN.py",
+  "fileDecoder": null,
+  "extensions": [],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "UT_Loop_Lite_VPN.py",
+    "status": "VERIFIED_LIVE",
+    "liveStatus": "verified_live",
+    "liveVerified": true,
+    "liveVersion": "77.5",
+    "version": "77.5",
+    "servers": 4,
+    "tweaks": 1031,
+    "liveServers": 4,
+    "liveTweaks": 1031,
+    "fieldsOpened": 10436,
+    "fieldsTotal": 10436,
+    "sealed": 0,
+    "url": "https://api.utloop.xyz/v1/ota/config?package=loop.uchetechs.vpn",
+    "validatedOn": "2026-12-18",
+    "method": "GET OTA config with X-Api-Key header injected from server env SPDECODE_UTLOOPLITE_API_KEY (secretHeader, value inside the app StringFog-obfuscated, never in git/chat; operator integrates it manually at deploy like Cloud Custom/NOYPI); envelope {v,data,sig}: sig SHA256withRSA over data verified with the app public key, data Base64(iv12||AES-256-GCM) with key const32 XOR SHA256(uch3-l1te-0ta-scheme-v2); result data only (Version/MinVersion/Servers/Tweaks), promo Message*/Update*/PremiumRev dropped",
+    "notes": "NEW app in CAT 151, distinct from UT Loop Pro (disabled for Play Integrity): this Lite build has NO Play Integrity/AppCheck (verified in dex and manifest 2026-12-18, PairIP license check only) and no session, so Pedro does not need to send the catalog via channel. Live verified 2026-12-18 (Node staging script and the Python decoder, signature+GCM): Version 77.5, MinVersion 61, 4 servers (Canada, France 1, France 2, Singapore) + 1031 tweaks, 28 + 10408 fields, 0 sealed, no username/password in the catalog. Bundled OTA blob decrypts to a placeholder (1 server/1 tweak), not a usable catalog. No file route (no own extension or file intent-filter), no text scheme (share shares the app), no cloud config route; no real sample to request."
+  },
+  "files": {
+    "entrypoint": null,
+    "extensions": [],
+    "textPrefixes": [],
+    "supported": false,
+    "realFileSampleVerified": false,
+    "method": "no file/text/cloud route in this build",
+    "notes": "No own file extension or intent-filter, no text scheme, no cloud code/link; catalog-only supplied card."
+  },
+  "icon": {
+    "file": "UT_Loop_Lite_VPN.png",
+    "source": "app ic_launcher (staging icon.png)",
+    "width": 481,
+    "height": 481,
+    "bytes": 73939,
+    "sha256": "0ce3d1f6081358d0ed67cd2a69f06da6881ad01df02d87516d41dcc775d239e9"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES-256-GCM and RSA verification included)"
+  ],
+  "sourceApkSha256": "4c26cf63c450301e1eff341c5dcdd39005206767b52ebfaecb6dcf25fd0ec6e5"
+}

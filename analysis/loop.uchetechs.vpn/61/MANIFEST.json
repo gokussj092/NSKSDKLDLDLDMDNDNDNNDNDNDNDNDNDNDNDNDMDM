@@ -1,0 +1,55 @@
+{
+  "package": "loop.uchetechs.vpn",
+  "app": "UT Loop Lite VPN",
+  "versionName": "25.12.26",
+  "versionCode": 61,
+  "status": "VERIFIED",
+  "base_head": "9cf736bde449a91d17eae597c7bd3335ec16a79a",
+  "catalog_version_base": 150,
+  "source": {
+    "baseApkSha256": "4c26cf63c450301e1eff341c5dcdd39005206767b52ebfaecb6dcf25fd0ec6e5"
+  },
+  "routes": {
+    "catalogLive": {
+      "state": "CONNECTED",
+      "method": "GET OTA config, X-Api-Key from server env SPDECODE_UTLOOPLITE_API_KEY (secretHeader); {v,data,sig} SHA256withRSA + AES-256-GCM (const32 XOR SHA256 scheme)",
+      "version": "77.5",
+      "minVersion": "61",
+      "servers": 4,
+      "tweaks": 1031,
+      "fieldsOpened": 10436,
+      "fieldsTotal": 10436,
+      "sealed": 0,
+      "verifiedOn": "2026-12-18"
+    },
+    "file": {
+      "state": "NOT_PRESENT",
+      "note": "No own extension or file intent-filter"
+    },
+    "text": {
+      "state": "NOT_PRESENT",
+      "note": "No own scheme"
+    },
+    "cloud": {
+      "state": "NOT_PRESENT",
+      "note": "No config code/link"
+    }
+  },
+  "playIntegrity": {
+    "present": false,
+    "note": "No AppCheck/integrity token in dex or manifest; PairIP license check only. Pedro does not send catalog via channel."
+  },
+  "operatorEnv": [
+    "SPDECODE_UTLOOPLITE_API_KEY"
+  ],
+  "icon": {
+    "source": "app ic_launcher (staging icon.png)",
+    "width": 481,
+    "height": 481,
+    "bytes": 73939,
+    "sha256": "0ce3d1f6081358d0ed67cd2a69f06da6881ad01df02d87516d41dcc775d239e9"
+  },
+  "limitations": [
+    "Catalog needs SPDECODE_UTLOOPLITE_API_KEY in server env at deploy (private ZIP)"
+  ]
+}

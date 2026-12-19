@@ -1,38 +1,47 @@
-# GTK VPN 1.0.1708 — live catalog, plain JSON
+# GTK VPN 1.0.1750 — live catalog (GTKX lazy, partial) + .gtk files
 
-- **App:** GTK VPN, package `com.getkvpn`, versionCode 177735647,
-  versionName `1.0.1708`. XAPK `GTK_VPN_1.0.1708_APKPure.xapk`
-  (47,086,346 B, SHA-256
-  `110ec15a623e2bc7f3cbd3d76f77cec20ceebeb5cd9a8d95b327c4822d69691d`).
-  Suggested by Chinito Sipak. Multi-protocol VPN for Latin America
-  on Go cores (sing-box, Xray, Hysteria, SlowDNS, UDP, tun2socks).
-- **Catalog (live, verified):**
-  `GET https://gtkpro.xyz/api/servers` (header `X-App-Version:
-  1.0.1708`) → `{"ok": true, "count": 80, "servers": [...]}`. **80
-  servers: 50 free, 30 premium.** No account, no registration, no
-  token. Two separate fetches byte-identical. No version field in the
-  API; the fetch date (2026-12-03) is the version marker.
-- **Fields:** all in clear text. Payloads are legible HTTP templates
-  (`[crlf]`, `[rotate=...]`, `[host]`, `[random=...]`); the 18
-  `v2rayUuid` values parse as Xray JSON; user/pass are shared
-  credentials in clear text; `slowdnsKey` is one shared 64-hex key.
-  `GET /api/servers/{id}/connect` is Play-Integrity gated (live 403
-  `integrity_required`) and is NOT needed: the plain list already
-  carries every field.
-- **Base URL:** the Gist config's `apiUrl` is Base64 + XOR with the
-  literal key `GTKPRO2026` → `https://gtkpro.xyz`. The broker uses
-  the fixed resolved URL, never the Gist.
-- **GTKX path (not used by the broker):** with `X-Kx-Pub` /
-  `X-Kx-Nonce` (ephemeral EC P-256) + `X-Lazy-Creds: 1`, the server
-  answers a `GTKX` envelope (ECDH + HKDF-SHA256 `GTK/servers/v2` +
-  AES-256-GCM). Verified live: it returns only the lazy list (id,
-  name, description, category, proto, host, port, minPlan, sponsor,
-  order) — no credentials, no payloads. `GTK_VPN.py --kx` reproduces it.
-- **Files:** none — the app imports standard plain `.ovpn` files
-  (paste; `remote` line + CA cert required) and exports nothing.
-- **Text:** none — no URI scheme, no App Link, no `ACTION_VIEW`.
-- **Decoders:** `GTK_VPN.py` (catalog decoder: Gist → base →
-  `/api/servers`, plain and `--kx`; PyCryptodome) holds the verified
-  algorithms; `server_catalog_decoder.py` is the bridge adapter
-  (`run(data) -> str`, no network I/O; validates with `decode()`).
-- **Dossier:** `analysis/com.getkvpn/177735647/`.
+- **App:** GTK VPN, package `com.getkvpn`, versionCode 177735689,
+  versionName `1.0.1750`. APKS `GTK_VPN_1.0.1750_9_p9bz.apks`
+  (base + arm64/es/xhdpi splits; base.apk SHA-256
+  `a455ec1d…8424`). Update of the integrated 1.0.1708 card
+  `gtk-vpn` (CAT 107); no new card/icon.
+- **Catalog (live, verified 2026-12-18, PARTIAL honest):** the plain
+  list is dead — `GET /api/servers` with only `X-App-Version`
+  answers `{"ok": false, "outdated": true, "minVersion":
+  "1.0.1723", "servers": []}` for every version, which is why the
+  old broker failed. The app's real request is
+  `GET https://gtkpro.xyz:9443/api/servers` with
+  `X-App-Version: 1.0.1750`, ephemeral EC P-256
+  `X-Kx-Pub`/`X-Kx-Nonce` and `X-Lazy-Creds: 1`; the GTKX box
+  (ECDH + HKDF-SHA256 `GTK/servers/v2` + AES-256-GCM) opens to
+  **70 servers (53 free, 17 premium)**, two fetches with identical
+  decrypted documents, 702 leaf fields, 0 sealed. No `device_id`
+  is needed for the list.
+- **Play Integrity:** the list is lazy only
+  (id/name/description/category/proto/host/port/order/minPlan/
+  sponsor). Full credentials come from
+  `GET /api/servers/{id}/connect`, gated by Play Integrity
+  (challenge/verify with a Standard Integrity token first;
+  anonymous live check: 403 `integrity_required`). The result
+  carries `decryptionStatus.complete=false` with 70 unresolved
+  credential sets. **Pedro: send the full catalog from the phone
+  via the channel** (app data or an exported `.gtk`); do not
+  discard this app.
+- **Files (new):** `.gtk` export/import of own servers, four
+  generations — v0 plain JSON, v1 PBKDF2 password, v2 fixed
+  container key + XOR keystream, v4 HKDF (master XOR longs +
+  signing-cert SHA-256 + package [+ PBKDF2 password]) AES-256-GCM
+  over zlib JSON with the 34-byte header as AAD; locked fields
+  (🔒 prefix, old encrypted envelopes) are opened. Password via
+  stdin credentials. Synthetic round-trips verified; **real
+  exported `.gtk` sample still missing**. Plain `.ovpn` import
+  also exists (no proprietary suffix).
+- **Text:** no own scheme (only `market://`); clipboard import of
+  generic vless/vmess/trojan/ss links and `.ovpn` text is already
+  covered generically.
+- **Cloud:** account/sponsor/premium-key endpoints exist, but no
+  config-reference cloud route to connect.
+- **Decoders:** `GTK_VPN.py` (catalog + GTKX), 
+  `server_catalog_decoder.py` (bridge), `GTK_VPN_archivos.py`
+  (`.gtk` files). Result JSON is data only (no download APIs, no
+  ad IDs).

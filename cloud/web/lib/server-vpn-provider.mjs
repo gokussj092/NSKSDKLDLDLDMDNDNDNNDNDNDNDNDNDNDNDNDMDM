@@ -11,6 +11,7 @@ import {THAILAND_FIREBASE_OPTIONS,thailandResolver} from "./thailand-firebase.mj
  * only temporary socket errors may retry on a vetted IP (NUR C3.5 policy).
  */
 import dns from "node:dns/promises";
+import {createECDH,createDecipheriv,createHmac,randomBytes} from "node:crypto";
 import https from "node:https";
 import http from "node:http";
 import http2 from "node:http2";
@@ -265,12 +266,12 @@ const PROVIDERS = Object.freeze({
   // (servers/users); this url is the "servers" source. No redirects,
   // ever - this id is in the no-redirect list below.
   "teamhz-plus": {url:TEAMHZ_SOURCES.servers,agent:"SP-DECODE/1.0 (+https://spdecode.xyz)"},
-  // Live catalog validated 2026-12-03 (80 servers, 50 free + 30 premium;
-  // all fields plaintext). Plain GET with the app's exact X-App-Version
-  // header; the app's own UA is unknown, so the SP-DECODE UA is used
-  // (same precedent as exoticfast/asl-tunnel). No redirects, ever - this
-  // id is in the no-redirect list below.
-  "gtk-vpn": {url:"https://gtkpro.xyz/api/servers",agent:"SP-DECODE/1.0 (+https://spdecode.xyz)",headers:{"X-App-Version":"1.0.1708"}},
+  // Live catalog revalidated 2026-12-18 (GTK VPN 1.0.1750): the plain
+  // list is dead (outdated stub for every version); the app's GTKX
+  // handshake on :9443 returns the lazy list (70 servers, 53 free +
+  // 17 premium, PARTIAL: per-server credentials are Play-Integrity
+  // gated on /connect). Dedicated downloadGtkVpn below; no redirects.
+  "gtk-vpn": {url:"https://gtkpro.xyz:9443/api/servers",agent:"SP-DECODE/1.0 (+https://spdecode.xyz)",headers:{"X-App-Version":"1.0.1750"}},
   "xhypher-tunnel-pro": {url:"https://raw.githubusercontent.com/XyrussProject/infinite88/refs/heads/main/xhyphertunnelpro888.hs",agent:"Xhypher Tunnel Pro/43"},
   "turbomx-vpn": {url:TURBOMX_SOURCES.servers,agent:"TurboMX VPN/143.1.26"},
   "superflash-vpn": {url:SUPERFLASH_SOURCES.servers,agent:"SuperFlash VPN/184.0.1"},
@@ -677,6 +678,67 @@ async function downloadWinzapVpn(provider){
   fail("REMOTE_PROVIDER_UNAVAILABLE");
 }
 
+function gtkxOpen(ecdh,clientPub,clientNonce,blob){
+  // GTKX box (pm1.f): "GTKX" || 0x02 || 65 || serverPub(65) ||
+  // gcmNonce(12) || plen u32be || AES-256-GCM ciphertext+tag.
+  // Key = HKDF-SHA256(salt=clientNonce, ikm=ECDH secret,
+  // info="GTK/servers/v2"||clientPub||serverPub); AAD =
+  // "GTKX"||0x02||serverPub||clientNonce.
+  if(!Buffer.isBuffer(blob)||blob.length<=87||blob.subarray(0,4).toString()!=="GTKX"||
+     blob[4]!==2||blob[5]!==65)fail("REMOTE_RESPONSE_INVALID");
+  const serverPub=blob.subarray(6,71),gcmNonce=blob.subarray(71,83);
+  const plen=blob.readUInt32BE(83);
+  if(plen<1||plen>=20971521||blob.length-87<plen)fail("REMOTE_RESPONSE_INVALID");
+  const body=blob.subarray(87,87+plen);
+  let secret;
+  try{secret=ecdh.computeSecret(serverPub);}catch{fail("REMOTE_RESPONSE_INVALID");}
+  const prk=createHmac("sha256",clientNonce).update(secret).digest();
+  const key=createHmac("sha256",prk)
+    .update(Buffer.concat([Buffer.from("GTK/servers/v2"),clientPub,serverPub,Buffer.from([1])]))
+    .digest();
+  const decipher=createDecipheriv("aes-256-gcm",key,gcmNonce);
+  decipher.setAAD(Buffer.concat([Buffer.from("GTKX"),Buffer.from([2]),serverPub,clientNonce]));
+  decipher.setAuthTag(body.subarray(body.length-16));
+  try{
+    return Buffer.concat([decipher.update(body.subarray(0,body.length-16)),decipher.final()]);
+  }catch{fail("REMOTE_RESPONSE_INVALID");}
+}
+
+async function downloadGtkVpn(provider){
+  // GTK VPN 1.0.1750 lazy catalog: single fixed GET on :9443 with the
+  // app's GTKX handshake headers (ephemeral EC P-256, X-Lazy-Creds: 1).
+  // Same pinned transport as the generic path; never redirects. The
+  // decrypted lazy JSON goes to the worker; per-server credentials
+  // stay Play-Integrity gated upstream (partial honest result).
+  const deadline=Date.now()+DEADLINE_MS;
+  const dest=new URL(provider.url);
+  const addresses=await vettedIpv4(dest.hostname);
+  const attempts=addresses.length===1?[addresses[0],addresses[0]]:addresses;
+  for(const ip of attempts){
+    const remaining=deadline-Date.now();
+    if(remaining<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+    const ecdh=createECDH("prime256v1");ecdh.generateKeys();
+    const clientPub=ecdh.getPublicKey(null,"uncompressed");
+    const clientNonce=randomBytes(32);
+    const headers={...provider.headers,
+      "X-Kx-Pub":clientPub.toString("base64url"),
+      "X-Kx-Nonce":clientNonce.toString("base64url"),
+      "X-Lazy-Creds":"1"};
+    let answer;
+    try{answer=await pinnedRequest(dest.href,ip,provider.agent,Math.min(CONNECT_MS,remaining),headers);}
+    catch(error){
+      if(error instanceof VpnProviderError){if(!error.retryable)throw error;continue;}
+      if(!RETRY_CODES.has(error?.code))fail("REMOTE_PROVIDER_UNAVAILABLE");
+      continue;
+    }
+    if(Object.hasOwn(answer,"redirect"))fail("REMOTE_NETWORK_DENIED");
+    if(!Buffer.isBuffer(answer.data)||!answer.data.length||answer.data.length>MAX_BYTES)
+      fail("REMOTE_RESPONSE_INVALID");
+    return gtkxOpen(ecdh,clientPub,clientNonce,answer.data);
+  }
+  fail("REMOTE_PROVIDER_UNAVAILABLE");
+}
+
 async function downloadMsyVpn(provider){
   // Live catalog validated 2026-11-25 (catalog_version 64, 3 servers, 18
   // configs). Single fixed GET over plain HTTP (the app fetches the same
@@ -945,6 +1007,10 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     return downloadWinzapVpn(provider);
   }
+  if(id==="gtk-vpn"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadGtkVpn(provider);
+  }
   if(id==="msy-vpn"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     return downloadMsyVpn(provider);
@@ -1042,7 +1108,11 @@ async function downloadSupplied(id){
     // Two owner-supplied apps use HTTP. Exceptions are exact URL literals,
     // never a client URL or an arbitrary host, port, redirect or query.
     const plain=["http://servers.jk5.fun/servers.json","http://unifi.thai-vpn.com/app-patch/patch-siam-3"].includes(request.url);
-    if((url.protocol!=="https:"&&!plain)||url.port||url.username||url.password||url.hash)fail("REMOTE_NETWORK_DENIED");
+    // SL Tunnel (CAT 148) signed configs live on the exact vendor
+    // host:port literal in supplied-integrations.json; no other
+    // explicit port is ever allowed.
+    const slPort=url.hostname==="api.zarray.online"&&url.port==="2096";
+    if((url.protocol!=="https:"&&!plain)||(url.port&&!slPort)||url.username||url.password||url.hash)fail("REMOTE_NETWORK_DENIED");
     const addresses=await vettedIpv4(url.hostname);
     let bytes;
     for(const ip of addresses.length===1?[addresses[0],addresses[0]]:addresses){

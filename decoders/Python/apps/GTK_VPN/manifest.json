@@ -1,1 +1,43 @@
-{"catalog":{"entrypoint":"server_catalog_decoder.py","liveFreeServers":50,"livePremiumServers":30,"liveServers":80,"liveVerified":true,"method":"GET https://gtkpro.xyz/api/servers with header X-App-Version: 1.0.1708. Plain JSON {ok, count, servers} - no account, no registration, no token. The base URL comes from a Gist whose apiUrl is XOR-obfuscated with the literal key GTKPRO2026; the broker uses the fixed resolved URL, never the Gist. No catalog version field in the API; the fetch date (2026-12-03) is the version marker.","notes":"80 servers: 50 free, 30 premium. Protocols: V2Ray 18, SSL/TLS 17, BHTTP 16, TCP 12, SlowDNS 8, HTTP 7, UDP 1, VayDNS 1. All fields in clear text (legible HTTP payload templates, v2rayUuid parses as Xray JSON, shared user/pass in clear, one shared 64-hex slowdnsKey). GET /api/servers/{id}/connect is Play-Integrity gated (live 403 integrity_required) and NOT needed: the plain list already carries every field. The GTKX handshake path (--kx: ECDH + HKDF + AES-256-GCM) returns only the lazy list (no credentials/payloads) and is NOT used by the broker.","status":"live_verified","url":"https://gtkpro.xyz/api/servers","validatedOn":"2026-12-03"},"deployment":"pending","engine":"python","entrypoint":"server_catalog_decoder.py","files":{"extensions":[],"fileDecoder":null,"note":"No proprietary file extension. The app imports standard plain .ovpn files (paste a provider .ovpn; validation: 'remote' line + CA cert required, auth-user-pass detected) and exports nothing. No _C8_FILE_ENGINES entry and no file-formats.json entry.","supported":false},"icon":{"file":"gtk-vpn.png","sha256":"9c31408cc1116b1ae5d231a4c7b1b4635c12be4fc04fdd17589f765ae0f8f933","source":"batch28 work: GTK_VPN.png (512x512 icon.png from the XAPK)"},"id":"gtk-vpn","name":"GTK VPN","package":"com.getkvpn","realSampleVerified":true,"textPrefixes":[],"texts":{"note":"No text-link URI schemes exist (verified finding, not a gap): no custom deep link in AndroidManifest.xml, no vmess/vless/trojan/ss handling in the code. Nothing to register."},"versionCode":177735647,"versionName":"1.0.1708"}
+{
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "status": "live_verified_partial",
+    "liveVerified": true,
+    "liveServers": 70,
+    "liveFreeServers": 53,
+    "livePremiumServers": 17,
+    "validatedOn": "2026-12-18",
+    "url": "https://gtkpro.xyz:9443/api/servers",
+    "method": "GET https://gtkpro.xyz:9443/api/servers with X-App-Version: 1.0.1750, ephemeral EC P-256 X-Kx-Pub/X-Kx-Nonce and X-Lazy-Creds: 1; GTKX box (ECDH + HKDF-SHA256 GTK/servers/v2 + AES-256-GCM) opened by the broker. Plain list is dead (outdated stub, minVersion 1.0.1723, for every version). No device_id needed for the list. No catalog version field; fetch date is the version marker.",
+    "notes": "70 servers: 53 free, 17 premium. Protocols: BHTTP 21, SSL/TLS 16, TCP 11, SlowDNS 8, HTTP 7, V2Ray 5, UDP 1, VayDNS 1. Lazy list only (10 fields/server, 702 leaf fields, 0 sealed): full per-server credentials are on GET /api/servers/{id}/connect, Play-Integrity gated (anonymous 403 integrity_required, app runs integrity challenge/verify first). PARTIAL honest: decryptionStatus.complete=false, 70 unresolved credential sets. Pedro to send full catalog from phone via channel (app data / exported .gtk); do not discard."
+  },
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "server_catalog_decoder.py",
+  "files": {
+    "extensions": [
+      "gtk"
+    ],
+    "fileDecoder": "GTK_VPN_archivos.py",
+    "supported": true,
+    "credentialFields": [
+      "password"
+    ],
+    "note": "New in 1.0.1750: export/import own servers as .gtk (v0 plain JSON, v1 PBKDF2 password, v2 fixed container key + XOR keystream, v4 HKDF master+signing-cert+package [+PBKDF2 password] AES-256-GCM over zlib JSON; locked fields marked with lock prefix, old encrypted field envelopes opened). Synthetic round-trips verified for all generations; real exported .gtk sample still missing. Standard plain .ovpn import also exists (no proprietary suffix)."
+  },
+  "icon": {
+    "file": "gtk-vpn.png",
+    "sha256": "9c31408cc1116b1ae5d231a4c7b1b4635c12be4fc04fdd17589f765ae0f8f933",
+    "source": "batch28 work: GTK_VPN.png (512x512 icon.png from the XAPK)"
+  },
+  "id": "gtk-vpn",
+  "name": "GTK VPN",
+  "package": "com.getkvpn",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "texts": {
+    "note": "No own text-link URI scheme (only market:// in the manifest). Clipboard import accepts generic vless/vmess/trojan/ss links and plain .ovpn text, already covered generically; nothing to register."
+  },
+  "versionCode": 177735689,
+  "versionName": "1.0.1750"
+}

@@ -170,8 +170,8 @@
       "appDir": "CATNET_VPN",
       "name": "CATNET VPN",
       "package": "net.catnet.vpn",
-      "versionCode": 29,
-      "versionName": "1.2.7",
+      "versionCode": 43,
+      "versionName": "1.3.9",
       "catalogModule": "server_catalog_decoder.py",
       "extensions": [],
       "textPrefixes": [],
@@ -1591,8 +1591,8 @@
       "appDir": "PPH_GOOD_VPN",
       "name": "PPH GOOD VPN",
       "package": "com.skphvpn.mm",
-      "versionCode": 75,
-      "versionName": "1.7.2",
+      "versionCode": 77,
+      "versionName": "1.7.4",
       "catalogModule": "PPH_GOOD_VPN.py",
       "extensions": [],
       "textPrefixes": [],
@@ -1600,7 +1600,7 @@
       "requests": [
         {
           "name": "servers",
-          "url": "https://raw.githubusercontent.com/chitsuma/pvpn2022/refs/heads/main/pvpn_up.json",
+          "url": "https://raw.githubusercontent.com/PaingPainghein/freevip2027/refs/heads/main/updatedapi.json",
           "agent": "okhttp/4.12.0",
           "method": "GET",
           "headers": {}
@@ -3083,6 +3083,35 @@
       ],
       "sourceIcon": "More_Tunnel_VPN.png",
       "icon": "more-tunnel-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "ut-loop-lite-vpn",
+      "appDir": "UT_Loop_Lite_VPN",
+      "name": "UT Loop Lite VPN",
+      "package": "loop.uchetechs.vpn",
+      "versionCode": 61,
+      "versionName": "25.12.26",
+      "catalogModule": "UT_Loop_Lite_VPN.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": null,
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://api.utloop.xyz/v1/ota/config?package=loop.uchetechs.vpn",
+          "agent": "okhttp/4.12.0",
+          "method": "GET",
+          "headers": {},
+          "secretHeader": {
+            "header": "X-Api-Key",
+            "env": "SPDECODE_UTLOOPLITE_API_KEY",
+            "prefix": ""
+          }
+        }
+      ],
+      "sourceIcon": "UT_Loop_Lite_VPN.png",
+      "icon": "ut-loop-lite-vpn.png",
       "catalogState": "CONNECTED"
     }
   ]

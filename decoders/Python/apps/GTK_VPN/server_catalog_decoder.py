@@ -1,32 +1,33 @@
 #!/usr/bin/env python3
-"""GTK VPN 1.0.1708 (com.getkvpn, versionCode 177735647) - live catalog decoder.
+"""GTK VPN 1.0.1750 (com.getkvpn, versionCode 177735689) - live catalog decoder.
 
 Bridge contract (see cloud/workers/python/catalog_vpn_bridge.py): the
 broker downloads the live feed and passes the raw bytes here; run()
 returns the decoded catalog as one JSON string. No network I/O in run().
 
-Feed (live, plain GET, no account, no registration, no token):
-  GET https://gtkpro.xyz/api/servers
-  X-App-Version: 1.0.1708
-Response: plain JSON {"ok": true, "count": 80, "servers": [...]}.
-The base URL (https://gtkpro.xyz) comes from a Gist whose apiUrl is
-XOR-obfuscated with the literal key GTKPRO2026; the broker uses the
-fixed resolved URL, never the Gist. There is no catalog version field
-in the API; the fetch date is the version marker.
+Feed (live, GTKX handshake, no account, no registration, no token):
+  GET https://gtkpro.xyz:9443/api/servers
+  X-App-Version: 1.0.1750, X-Kx-Pub/X-Kx-Nonce (ephemeral EC P-256),
+  X-Lazy-Creds: 1
+The broker (server-vpn-provider.mjs downloadGtkVpn) performs the
+handshake and opens the GTKX box (ECDH + HKDF-SHA256 +
+AES-256-GCM); this decoder receives the decrypted plain JSON
+{"ok": true, "count": N, "servers": [...]}. The plain list without
+the handshake is dead server-side ({"ok": false, "outdated": true,
+"minVersion": "1.0.1723", "servers": []} for every version).
 
-All fields arrive in clear text: payloads are legible HTTP templates,
-the 18 v2rayUuid values parse as Xray JSON, user/pass are shared
-credentials in clear text, slowdnsKey is one shared 64-hex key.
-GET /api/servers/{id}/connect is Play-Integrity gated (live 403
-integrity_required) and is NOT needed: the plain list already carries
-every field.
+The list is LAZY only (id/name/description/category/proto/host/
+port/order/minPlan/sponsor): full per-server credentials live on
+GET /api/servers/{id}/connect, Play-Integrity gated (anonymous
+live 403 integrity_required). The result is therefore PARTIAL
+honest: decryptionStatus.complete=false, one unresolved credential
+set per server; Pedro can send the full catalog from his phone via
+the channel. There is no catalog version field in the API; the
+fetch date is the version marker.
 
-VERIFIED_LIVE 2026-12-03: 80 servers (50 free, 30 premium), two
-separate fetches byte-identical. The GTKX handshake path (--kx in
-GTK_VPN.py, ECDH + HKDF + AES-256-GCM) returns only the lazy list
-(id/name/description/category/proto/host/port/minPlan/sponsor/order,
-no credentials/payloads) and is NOT used by the broker: the plain
-list is complete.
+VERIFIED_LIVE 2026-12-18: 70 servers (53 free, 17 premium), two
+GTKX fetches with identical decrypted documents, 702 leaf fields,
+0 sealed envelopes.
 """
 from __future__ import annotations
 
@@ -52,7 +53,7 @@ def decode_catalog_bytes(data: bytes) -> dict:
         doc = decode(text)
     except DecodeError:
         raise ValueError(
-            "GTK VPN catalog invalid or incompatible with 1.0.1708"
+            "GTK VPN catalog invalid or incompatible with 1.0.1750"
         ) from None
     if not isinstance(doc, dict):
         raise ValueError("GTK VPN catalog has no valid JSON")

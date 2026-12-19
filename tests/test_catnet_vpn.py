@@ -55,7 +55,7 @@ class CatnetCatalogTests(unittest.TestCase):
         self.assertEqual(calls[0][1]['X-XJ-Installation-Id'],calls[1][1]['X-XJ-Installation-Id'])
         for _,headers in calls:
             self.assertEqual(headers['User-Agent'],'okhttp/4.12.0')
-            self.assertEqual(headers['X-App-Key'],'pussy_vpn');self.assertEqual(headers['X-XJ-Version-Code'],'29')
+            self.assertEqual(headers['X-App-Key'],'pussy_vpn');self.assertEqual(headers['X-XJ-Version-Code'],'43')
             self.assertNotIn('X-XJ-Integrity-Token',headers);self.assertNotIn('Authorization',headers)
     def test_preflight_stops_if_integrity_required_or_unknown(self):
         for value in [True,None,0,'false']:

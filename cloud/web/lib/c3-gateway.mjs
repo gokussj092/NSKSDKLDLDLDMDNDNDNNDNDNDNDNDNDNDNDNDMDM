@@ -240,7 +240,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
       decoded.structuredJson.sources.some(x=>x?.status==="error") &&
       Array.isArray(decoded.warnings) && decoded.warnings.includes("PARTIAL_SOURCE_FAILURE");
     const partialHc=allowsHcPartial(kind,payload,decoded);
-    const partialDocnet=kind==="server-vpn"&&["docnet-vpn","mm-tunnel","katiba-vpn","teamhz-plus","tunneldoom-vpn"].includes(payload?.providerId)&&
+    const partialDocnet=kind==="server-vpn"&&["docnet-vpn","mm-tunnel","katiba-vpn","teamhz-plus","tunneldoom-vpn","gtk-vpn"].includes(payload?.providerId)&&
       decoded.providerId===payload.providerId&&decoded.kind==="vpn_catalog"&&decoded.isPartial===true&&
       (payload.providerId==="docnet-vpn"?Array.isArray(decoded.structuredJson?.configs):
         decoded.structuredJson?.decryptionStatus?.complete===false&&
@@ -314,11 +314,22 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
     if(kind==="server-vpn" && payload?.providerId==="gtk-vpn"){
       let parsed;
       try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
-      if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId || decoded.isPartial!==false ||
+      // CAT 151 (GTK 1.0.1750): server ids are UUID strings and the
+      // lazy list is partial honest (credentials Play-Integrity
+      // gated); complete documents (isPartial false, no unresolved
+      // fields) stay accepted for a future full source.
+      const gtkPartial=decoded.isPartial===true&&
+        parsed.decryptionStatus?.complete===false&&
+        Number.isSafeInteger(parsed.decryptionStatus?.unresolvedFields)&&
+        parsed.decryptionStatus.unresolvedFields>0&&
+        Array.isArray(decoded.warnings)&&decoded.warnings.length===1&&
+        decoded.warnings[0]==="ENCRYPTED_FIELDS_PENDING";
+      if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId ||
+         !(decoded.isPartial===false||gtkPartial) ||
          !isRecord(parsed) || !isDeepStrictEqual(parsed,decoded.structuredJson) ||
          parsed.ok!==true || !Number.isSafeInteger(parsed.count) || parsed.count<0 ||
          !Array.isArray(parsed.servers) || parsed.count!==parsed.servers.length ||
-         parsed.servers.some(x=>!isRecord(x) || !Number.isSafeInteger(x.id) || typeof x.name!=="string" || !x.name))throw Error("INVALID_WORKER_RESULT");
+         parsed.servers.some(x=>!isRecord(x) || !(Number.isSafeInteger(x.id)||(typeof x.id==="string"&&x.id)) || typeof x.name!=="string" || !x.name))throw Error("INVALID_WORKER_RESULT");
     }
     if(kind==="server-vpn" && payload?.providerId==="catnet-vpn"){
       let parsed;
