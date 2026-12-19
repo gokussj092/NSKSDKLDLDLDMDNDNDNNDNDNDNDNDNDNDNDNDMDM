@@ -114,6 +114,9 @@ jobs:
           python3 decoders/Python/apps/M_Light/M_Light.py --self-test
           python3 decoders/Python/apps/M_Light/M_Light_archivos.py --self-test
       - name: Validate Docker Compose
+        env:
+          TELEGRAM_API_ID: "0"
+          TELEGRAM_API_HASH: ci-validation-only
         run: docker compose -f cloud/compose.yaml config --quiet
       - name: Build web image (including instrumentation and volume)
         run: docker build -t spdecode-cache-test cloud/web

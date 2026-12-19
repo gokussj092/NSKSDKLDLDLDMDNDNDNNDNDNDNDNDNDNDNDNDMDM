@@ -27,7 +27,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         repository=read(prefix+"cloud/ServerVpnCatalogRepository.kt")
         self.assertIn('getBoolean("download-by-chunks",true)',repository)
         self.assertNotIn("client.catalogChunksSupported()",repository)
-        self.assertIn("client.serverVpnCatalog(knownVersion,onTransfer)",repository)
+        self.assertIn("client.serverVpnCatalog(knownVersion,onTransfer,knownIconSha256)",repository)
         self.assertIn("RadioButton(selected=catalogDownloadChunks==value",read(prefix+"FunctionalSettingsPanel.kt"))
         self.assertIn('putBoolean("download-by-chunks",value)',read(prefix+"MainActivity.kt"))
         self.assertIn('CLOUD_CATALOG_CHUNKS_ENABLED: "true"',read("cloud/compose.yaml"))
