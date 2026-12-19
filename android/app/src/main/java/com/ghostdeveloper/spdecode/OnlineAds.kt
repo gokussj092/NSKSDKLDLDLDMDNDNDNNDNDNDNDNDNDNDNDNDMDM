@@ -47,7 +47,7 @@ internal interface OnlineAds {
 
 internal object OnlineAdsFactory {
     fun create(context:Context):OnlineAds?=try {
-        val type=Class.forName("com.ghostdeveloper.spdecode.ads.UnityInterstitialHost")
+        val type=Class.forName("com.ghostdeveloper.spdecode.ads.AdMobAdsHost")
         val constructor=type.getDeclaredConstructor(Context::class.java)
         constructor.isAccessible=true
         constructor.newInstance(context.applicationContext) as? OnlineAds

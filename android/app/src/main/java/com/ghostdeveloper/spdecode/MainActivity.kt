@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private val cloudClient by lazy { CloudDecodeClient(this) }
     private val onlineAds by lazy {
-        if(BuildConfig.SPDECODE_CLOUD_ENABLED && BuildConfig.SPDECODE_UNITY_ADS_ENABLED)
+        if(BuildConfig.SPDECODE_CLOUD_ENABLED && BuildConfig.SPDECODE_ADS_ENABLED)
             OnlineAdsFactory.create(this) else null
     }
     private val apkQaClient by lazy { CloudApkQaClient(this,cloudClient) }
@@ -871,7 +871,7 @@ class MainActivity : ComponentActivity() {
                 appAnalysisHistory=appAnalysisHistory,
                 onAppAnalysisPick={appAnalysisPicker.launch(arrayOf("application/vnd.android.package-archive","application/octet-stream","*/*"))},
                 onAppAnalysisRefresh={refreshAppAnalysis()},
-                adsBanner={ if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED) onlineAds?.Banner() },
+                adsBanner={ if(BuildConfig.SPDECODE_ADS_ENABLED) onlineAds?.Banner() },
                 onCancel={cancelImport()},
                 onReveal={reveal=it},
                 onCopy={format->result?.let { entry ->scope.launch {
@@ -1088,7 +1088,7 @@ class MainActivity : ComponentActivity() {
                         try {
                             CloudLegalConsent.accept(this@MainActivity)
                             showCloudLegal=false
-                            if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)onlineAds?.initialize(this@MainActivity)
+                            if(BuildConfig.SPDECODE_ADS_ENABLED)onlineAds?.initialize(this@MainActivity)
                             requestNoticePermissionAfterConsent()
                             refreshServerVpn()
                             refreshCloudWhatsNew()
@@ -1145,7 +1145,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus:Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if(!releaseIntegrityBlocked && BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !showCloudLegal)
+        if(!releaseIntegrityBlocked && BuildConfig.SPDECODE_ADS_ENABLED && !showCloudLegal)
             onlineAds?.onWindowFocusChanged(this,hasFocus)
     }
 
@@ -1162,9 +1162,9 @@ class MainActivity : ComponentActivity() {
             // Initialize ads only after the saved session entitlement is
             // verified, so a non-premium session does not suppress the
             // banner for the whole session (account() race).
-            if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !showCloudLegal)
+            if(BuildConfig.SPDECODE_ADS_ENABLED && !showCloudLegal)
                 onlineAds?.initialize(this@MainActivity)
-        }else if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !showCloudLegal)
+        }else if(BuildConfig.SPDECODE_ADS_ENABLED && !showCloudLegal)
             onlineAds?.initialize(this)
         if(BuildConfig.SPDECODE_APK_QA_ENABLED && !showCloudLegal){
             observeApkQa()
@@ -1452,7 +1452,7 @@ class MainActivity : ComponentActivity() {
                 catch(e:CancellationException){throw e}
                 catch(_:Exception){toast(R.string.history_storage_error)}
                 tab=0
-                if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)
+                if(BuildConfig.SPDECODE_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)
                     onlineAds?.onSavedResult(this@MainActivity,record.id,stored,cloudClient.consumeAdsDirective())
                     PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}
@@ -1554,7 +1554,7 @@ class MainActivity : ComponentActivity() {
                 catch(e:CancellationException){throw e}
                 catch(_:Exception){toast(R.string.history_storage_error)}
                 tab=0
-                if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)
+                if(BuildConfig.SPDECODE_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)
                     onlineAds?.onSavedResult(this@MainActivity,record.id,stored,cloudClient.consumeAdsDirective())
                     PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}
@@ -1643,7 +1643,7 @@ class MainActivity : ComponentActivity() {
                 catch(e:CancellationException){throw e}
                 catch(_:Exception){toast(R.string.history_storage_error)}
                 tab=0
-                if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)
+                if(BuildConfig.SPDECODE_ADS_ENABLED)
                     onlineAds?.onSavedResult(this@MainActivity,record.id,saved,cloudClient.consumeAdsDirective())
                     PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}
@@ -1731,7 +1731,7 @@ class MainActivity : ComponentActivity() {
                 catch(error:CancellationException){throw error}
                 catch(_:Exception){toast(R.string.history_storage_error)}
                 tab=0
-                if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)
+                if(BuildConfig.SPDECODE_ADS_ENABLED)
                     onlineAds?.onSavedResult(this@MainActivity,record.id,saved,cloudClient.consumeAdsDirective())
                     PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(error:CancellationException){throw error}
@@ -1990,7 +1990,7 @@ class MainActivity : ComponentActivity() {
                     catch(e:CancellationException){throw e}
                     catch(_:Exception){toast(R.string.history_storage_error)}
                     tab=0
-                    if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)
+                    if(BuildConfig.SPDECODE_ADS_ENABLED)
                         onlineAds?.onSavedResult(this@MainActivity,processed.id,saved,cloudClient.consumeAdsDirective())
                         PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
                 }

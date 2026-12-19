@@ -111,27 +111,27 @@ val cloudOrigin=providers.environmentVariable("SPDECODE_CLOUD_API_BASE_URL").orN
 val enableCloud=cloudOrigin.isNotEmpty()
 val nativeOffline=providers.environmentVariable("SPDECODE_OFFLINE_NATIVE").orNull=="true"
 // Opt-in SDK preparation. Regular builds and Offline contain no ad SDK.
-val enableUnityAds=providers.gradleProperty("spdecodeUnityAds").orNull=="true"
-val unityAppKey=providers.environmentVariable("SPDECODE_UNITY_APP_KEY").orNull.orEmpty().trim()
-val unityInterstitialId=providers.environmentVariable("SPDECODE_UNITY_INTERSTITIAL_ID").orNull.orEmpty().trim()
-val unityUmpAppId=providers.environmentVariable("SPDECODE_UNITY_UMP_APP_ID").orNull.orEmpty().trim()
+val enableAdMobAds=providers.gradleProperty("spdecodeAdMobAds").orNull=="true"
+val admobAppId=providers.environmentVariable("SPDECODE_ADMOB_APP_ID").orNull.orEmpty().trim()
 val admobBannerId=providers.environmentVariable("SPDECODE_ADMOB_BANNER_ID").orNull.orEmpty().trim()
-if(enableUnityAds) {
-    require(unityAppKey.matches(Regex("[A-Za-z0-9_-]{6,80}"))) { "Unity LevelPlay app key missing or invalid" }
-    require(unityInterstitialId.matches(Regex("[A-Za-z0-9_-]{6,80}"))) { "Unity interstitial ID missing or invalid" }
-    require(unityUmpAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}"))) {
-        "Google UMP app ID missing or invalid; ads may not start without a configured CMP"
+val admobInterstitialId=providers.environmentVariable("SPDECODE_ADMOB_INTERSTITIAL_ID").orNull.orEmpty().trim()
+if(enableAdMobAds) {
+    require(admobAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}"))) {
+        "AdMob app ID missing or invalid; ads may not start without a configured CMP"
+    }
+    require(admobBannerId.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))) {
+        "AdMob banner ID missing or invalid"
     }
 }
-require(admobBannerId.isEmpty() || admobBannerId.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))) {
-    "AdMob banner ID invalid"
+require(admobInterstitialId.isEmpty() || admobInterstitialId.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))) {
+    "AdMob interstitial ID invalid"
 }
-require(!enableUnityAds || (enableCloud && !nativeOffline)) { "Unity Ads is Online-only" }
+require(!enableAdMobAds || (enableCloud && !nativeOffline)) { "AdMob Ads is Online-only" }
 require(!nativeOffline || !enableCloud) { "Offline must not configure a Cloud origin" }
 val enableQaBuild=providers.environmentVariable("SPDECODE_CLOUD_QA_BUILD").orNull=="true"
 val adsEveryFileQa=providers.gradleProperty("spdecodeAdsEveryFileQa").orNull=="true"
-require(!adsEveryFileQa || (enableUnityAds && enableCloud && !nativeOffline && !enableQaBuild)) {
-    "Every-file ads QA requires Online Unity Ads with APK analyzer disabled"
+require(!adsEveryFileQa || (enableAdMobAds && enableCloud && !nativeOffline && !enableQaBuild)) {
+    "Every-file ads QA requires Online AdMob Ads with APK analyzer disabled"
 }
 // Play In-App Updates is an AAB-only compile-time feature, not a runtime switch.
 // Ordinary signed APKs (Telegram), legacy/QA builds and ownership proofs omit it.
@@ -426,11 +426,11 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
                 "historyPreferences.setSelectedId(if(previewDeferred) null else "+entry+".id)")
             section=replaceOnce(section,"                tab=0","                tab=if(previewDeferred)1 else 0")
             section=section.replace(
-                "if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)\n                    onlineAds?.onSavedResult(",
-                "if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !previewDeferred)\n                    onlineAds?.onSavedResult(")
+                "if(BuildConfig.SPDECODE_ADS_ENABLED)\n                    onlineAds?.onSavedResult(",
+                "if(BuildConfig.SPDECODE_ADS_ENABLED && !previewDeferred)\n                    onlineAds?.onSavedResult(")
             section=section.replace(
-                "if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)\n                    onlineAds?.onSavedResult(",
-                "if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA && !previewDeferred)\n                    onlineAds?.onSavedResult(")
+                "if(BuildConfig.SPDECODE_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)\n                    onlineAds?.onSavedResult(",
+                "if(BuildConfig.SPDECODE_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA && !previewDeferred)\n                    onlineAds?.onSavedResult(")
             activity=activity.substring(0,from)+section+activity.substring(to)
         }
         updateResultBlock("    private fun decodeText(userText:String,password:ByteArray?=null) {",
@@ -558,8 +558,8 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
         batch=replaceOnce(batch,"historyPreferences.setSelectedId(processed.id)",
             "historyPreferences.setSelectedId(if(previewDeferred) null else processed.id)")
         batch=replaceOnce(batch,
-            "                    tab=0\n                    if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved,cloudClient.consumeAdsDirective())\n                        PlayRatingPrompt.onDecodeSuccess(this@MainActivity)\n                }\n                if(generation==importGeneration",
-            "                    tab=if(previewDeferred)1 else 0\n                    if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && (!previewDeferred || BuildConfig.SPDECODE_ADS_EVERY_FILE_QA))\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved,cloudClient.consumeAdsDirective())\n                        PlayRatingPrompt.onDecodeSuccess(this@MainActivity)\n                }\n                if(generation==importGeneration")
+            "                    tab=0\n                    if(BuildConfig.SPDECODE_ADS_ENABLED)\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved,cloudClient.consumeAdsDirective())\n                        PlayRatingPrompt.onDecodeSuccess(this@MainActivity)\n                }\n                if(generation==importGeneration",
+            "                    tab=if(previewDeferred)1 else 0\n                    if(BuildConfig.SPDECODE_ADS_ENABLED && (!previewDeferred || BuildConfig.SPDECODE_ADS_EVERY_FILE_QA))\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved,cloudClient.consumeAdsDirective())\n                        PlayRatingPrompt.onDecodeSuccess(this@MainActivity)\n                }\n                if(generation==importGeneration")
         activity=activity.substring(0,batchStart)+batch+activity.substring(batchEnd)
 
         // Compatible export changes only the generated Cloud menu; C0 source
@@ -738,7 +738,7 @@ val prepareCloudOnlySources = tasks.register<Sync>("prepareCloudOnlySources") {
         into("com/ghostdeveloper/spdecode/parity")
     }
     from("src/cloud/java")
-    if(enableUnityAds) from("src/unityAds/java")
+    if(enableAdMobAds) from("src/ads/java")
     if (enablePlayUpdates) from("src/playUpdate/java")
     dependsOn(prepareCloudHistoryUiSource)
     from(cloudHistoryUiRoot)
@@ -808,8 +808,8 @@ android {
         if(nativeOffline) applicationId = "com.ghostdeveloper.spdecode" + ".offline"
         minSdk = 24
         targetSdk = 36
-        versionCode = 59
-        versionName = "1.1.44"
+        versionCode = 60
+        versionName = "1.1.45"
         if(nativeOffline) versionName = listOf("1.1.27", "offline.alpha1").joinToString("-")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A public API origin is not a secret; all server secrets stay in the VPS.
@@ -817,11 +817,10 @@ android {
         buildConfigField("boolean", "SPDECODE_QA_BUILD", enableQaBuild.toString())
         buildConfigField("boolean", "SPDECODE_PLAY_UPDATES", enablePlayUpdates.toString())
         buildConfigField("boolean", "SPDECODE_APK_QA_ENABLED", (enableCloud && enableQaBuild).toString())
-        buildConfigField("boolean", "SPDECODE_UNITY_ADS_ENABLED", enableUnityAds.toString())
+        buildConfigField("boolean", "SPDECODE_ADS_ENABLED", enableAdMobAds.toString())
         buildConfigField("boolean", "SPDECODE_ADS_EVERY_FILE_QA", adsEveryFileQa.toString())
-        buildConfigField("String", "SPDECODE_UNITY_APP_KEY", "\""+(if(enableUnityAds)unityAppKey else "")+"\"")
-        buildConfigField("String", "SPDECODE_UNITY_INTERSTITIAL_ID", "\""+(if(enableUnityAds)unityInterstitialId else "")+"\"")
-        buildConfigField("String", "SPDECODE_ADMOB_BANNER_ID", "\""+(if(enableUnityAds)admobBannerId else "")+"\"")
+        buildConfigField("String", "SPDECODE_ADMOB_BANNER_ID", "\""+(if(enableAdMobAds)admobBannerId else "")+"\"")
+        buildConfigField("String", "SPDECODE_ADMOB_INTERSTITIAL_ID", "\""+(if(enableAdMobAds)admobInterstitialId else "")+"\"")
         // Public trust anchors; never package any recipient private key.
         // Public HPKE pin lives as masked bytes in native C++, not in BuildConfig.
 
@@ -836,7 +835,7 @@ android {
             providers.gradleProperty("noticeFirebase$it").orNull.orEmpty().isNotEmpty() }
         require(noticeKeys.all {it} || noticeKeys.none {it}) { "Firebase notice config must be complete" }
         manifestPlaceholders["spdecodeQaEnabled"] = enableQaBuild.toString()
-        manifestPlaceholders["spdecodeUmpAppId"] = if(enableUnityAds) unityUmpAppId else ""
+        manifestPlaceholders["spdecodeAdMobAppId"] = if(enableAdMobAds) admobAppId else ""
         externalNativeBuild {
             cmake {
                 arguments += "-DSPDECODE_CLOUD_ORIGIN=$cloudOrigin"
@@ -893,7 +892,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro")
-            if(enableUnityAds)proguardFiles("proguard-unity.pro")
+            if(enableAdMobAds)proguardFiles("proguard-ads.pro")
             // Fingerprint of the permanent certificate, injected by release CI.
             val trustedSha = providers.environmentVariable("SPDECODE_TRUSTED_SIGNER_SHA256").orNull
                 .orEmpty().lowercase()
@@ -929,9 +928,9 @@ dependencies {
         }
     }
     testImplementation("junit:junit:4.13.2")
-    if(enableUnityAds) {
-        implementation("com.unity3d.ads-mediation:mediation-sdk:9.7.0")
-        implementation("com.unity3d.ads-mediation:unityads-adapter:5.16.0")
+    if(enableAdMobAds) {
+        // AdMob direct only: no mediation SDK (removed after the Play
+        // Data safety rejection for undeclared Apps On Device data).
         implementation("com.google.android.ump:user-messaging-platform:3.2.0")
         implementation("com.google.android.gms:play-services-ads:23.6.0")
     }

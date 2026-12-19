@@ -293,7 +293,7 @@ fun FunctionalSettingsPanel(
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.delete_session))
             }
-            if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED) OutlinedButton(
+            if(BuildConfig.SPDECODE_ADS_ENABLED) OutlinedButton(
                 onClick=onAdsPrivacyOptions,modifier=Modifier.fillMaxWidth()
             ) { Text(stringResource(R.string.ads_privacy_options)) }
             // Consent withdrawal remains accessible without duplicating legal links.

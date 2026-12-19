@@ -180,7 +180,7 @@ on:
       - android/app/src/main/AndroidManifest.xml
       - android/app/src/cloud/AndroidManifest.xml
       - android/app/build.gradle.kts
-      - android/app/src/unityAds/java/com/ghostdeveloper/spdecode/ads/UnityInterstitialHost.kt
+      - android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt
       - tests/test_android_unity_release_contract.py
 permissions:
   contents: read
@@ -200,9 +200,9 @@ jobs:
       SPDECODE_CLOUD_RELEASE: "true"
       SPDECODE_CLOUD_QA_BUILD: "false"
       # Public mobile ads identifiers, not credentials. Used only by this QA build.
-      SPDECODE_UNITY_APP_KEY: "29755d275"
-      SPDECODE_UNITY_INTERSTITIAL_ID: "ouy4i00ulql2cxj3"
-      SPDECODE_UNITY_UMP_APP_ID: "ca-app-pub-6771239583897519~8354694124"
+      SPDECODE_ADMOB_APP_ID: "ca-app-pub-6771239583897519~8354694124"
+      SPDECODE_ADMOB_BANNER_ID: ${{ vars.SPDECODE_ADMOB_BANNER_ID || secrets.SPDECODE_ADMOB_BANNER_ID }}
+      SPDECODE_ADMOB_INTERSTITIAL_ID: ${{ vars.SPDECODE_ADMOB_INTERSTITIAL_ID || secrets.SPDECODE_ADMOB_INTERSTITIAL_ID }}
       ORG_GRADLE_PROJECT_noticeFirebaseAPP_ID: ${{ vars.SPDECODE_NOTICE_FIREBASE_APP_ID || secrets.SPDECODE_NOTICE_FIREBASE_APP_ID }}
       ORG_GRADLE_PROJECT_noticeFirebaseAPI_KEY: ${{ vars.SPDECODE_NOTICE_FIREBASE_API_KEY || secrets.SPDECODE_NOTICE_FIREBASE_API_KEY }}
       ORG_GRADLE_PROJECT_noticeFirebasePROJECT_ID: ${{ vars.SPDECODE_NOTICE_FIREBASE_PROJECT_ID || secrets.SPDECODE_NOTICE_FIREBASE_PROJECT_ID }}
@@ -365,7 +365,7 @@ jobs:
           SPDECODE_RELEASE_STORE_PASSWORD: ${{ secrets.SPDECODE_SIGNING_STORE_PASSWORD }}
           SPDECODE_RELEASE_KEY_ALIAS: ${{ secrets.SPDECODE_SIGNING_KEY_ALIAS }}
           SPDECODE_RELEASE_KEY_PASSWORD: ${{ secrets.SPDECODE_SIGNING_KEY_PASSWORD }}
-        run: gradle --no-daemon --max-workers=2 -PspdecodeUnityAds=true -PspdecodeAdsEveryFileQa=false :app:testReleaseUnitTest :app:assembleRelease
+        run: gradle --no-daemon --max-workers=2 -PspdecodeAdMobAds=true -PspdecodeAdsEveryFileQa=false :app:testReleaseUnitTest :app:assembleRelease
       - name: Validate signed external APK only (no AAB)
         run: |
           set -euo pipefail
@@ -377,7 +377,7 @@ jobs:
           [[ "$SPDECODE_VERSION_CODE" =~ ^[1-9][0-9]*$ ]]
           python3 scripts/ci/verify_release_signer_pins.py
           python3 scripts/android_16kb_elf_audit.py "$APK"
-          python3 tests/cloud_c5_apk_audit.py "$APK" --unity-ads
+          python3 tests/cloud_c5_apk_audit.py "$APK" --admob-ads
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 -v 4 "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "versionName='$SPDECODE_VERSION_NAME'"
@@ -404,7 +404,7 @@ jobs:
           mkdir -p dist
           cp "$APK" dist/SP-DECODE-v${SPDECODE_VERSION_NAME}-b${SPDECODE_VERSION_CODE}-release-signed.apk
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
-          printf 'Version: %s\nBuild: %s\nSource SHA: %s\nUnity Ads: enabled\nDistribution: release candidate, not published\n' "$SPDECODE_VERSION_NAME" "$SPDECODE_VERSION_CODE" "$GITHUB_SHA" > dist/BUILD_INFO.txt
+          printf 'Version: %s\nBuild: %s\nSource SHA: %s\nAdMob Ads: enabled (no mediation SDK)\nDistribution: release candidate, not published\n' "$SPDECODE_VERSION_NAME" "$SPDECODE_VERSION_CODE" "$GITHUB_SHA" > dist/BUILD_INFO.txt
       - uses: actions/upload-artifact@v4
         with:
           name: SP-DECODE-ONLINE-${{ env.SPDECODE_VERSION_NAME }}-b${{ env.SPDECODE_VERSION_CODE }}-release-candidate

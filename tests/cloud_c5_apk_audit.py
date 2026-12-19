@@ -5,9 +5,9 @@ import sys
 import zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-if len(sys.argv) not in (2,3) or (len(sys.argv)==3 and sys.argv[2]!="--unity-ads"):
-    raise SystemExit("Usage: python tests/cloud_c5_apk_audit.py cloud.apk [--unity-ads]")
-unity_ads_qa = len(sys.argv)==3
+if len(sys.argv) not in (2,3) or (len(sys.argv)==3 and sys.argv[2]!="--admob-ads"):
+    raise SystemExit("Usage: python tests/cloud_c5_apk_audit.py cloud.apk [--admob-ads]")
+admob_ads_qa = len(sys.argv)==3
 with zipfile.ZipFile(sys.argv[1]) as z:
     names=z.namelist()
     native=[p for p in names if re.fullmatch(r"lib/[^/]+/libv7q3\.so",p)]
@@ -26,22 +26,15 @@ with zipfile.ZipFile(sys.argv[1]) as z:
         "assets/cofre_cerrado.gif",
         "assets/cofre_abierto.gif",
     }
-    # Unity LevelPlay and Google Ads ship OMID / ad-viewer assets with the SDK.
-    # Only allow these known public SDK resources in the explicit Unity QA build.
-    if unity_ads_qa:
-        ads_assets={
+    # Google Ads may ship OMID / ad-viewer assets with the SDK. Only allow
+    # these known public SDK resources in the explicit AdMob QA build.
+    # ironSource (assets/iads) must never be present: no mediation SDK.
+    assert not any(p.startswith("assets/iads/") for p in assets), "Mediation SDK assets still packaged"
+    if admob_ads_qa:
+        permitted |= {
             "assets/ad-viewer/omid-session-client-v1.js",
             "assets/ad-viewer/omsdk-v1.js",
-            "assets/iads/controllerVersion",
-            "assets/iads/index.css",
-            "assets/iads/index.html",
-            "assets/iads/index.js",
-            "assets/iads/mobileController.html",
-            "assets/iads/mobileController.min.css",
-            "assets/iads/sdk_controller.min.gz.js",
         }
-        assert ads_assets <= set(assets), "Missing required Unity ad SDK resources"
-        permitted |= ads_assets
     assert "assets/decoder_catalog.json" in assets,"Missing public decoder catalog"
     assert set(assets) <= permitted,"Unexpected bundled assets: "+str(sorted(set(assets)-permitted))
     assert not any(p.endswith(".spv") for p in names),"Vaulted decoder material bundled"
@@ -49,7 +42,8 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert dex,"No dex"
     content=b"".join(z.read(p) for p in dex)
     for token in (b"parity/EhiPort;",b"parity/HcPort;",b"parity/LegacyPortPrimitives;",
-                  b"parity/SecureAssetVault;",b"TextPhaseGPort;",b"VaultBuildKey;"):
+                  b"parity/SecureAssetVault;",b"TextPhaseGPort;",b"VaultBuildKey;",
+                  b"com/ironsource",b"com/unity3d/mediation",b"LevelPlay"):
         assert token not in content,"Original local engine class still packaged: "+repr(token)
     original=(ROOT/"android/app/src/main/java/com/ghostdeveloper/spdecode/HttpInjectorCloudPort.kt").read_text()
     for name in ("SIGN_KEY","RESPONSE_KEY"):

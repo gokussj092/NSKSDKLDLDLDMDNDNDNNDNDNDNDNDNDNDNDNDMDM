@@ -47,17 +47,22 @@ class AndroidUnityReleaseContract(unittest.TestCase):
 
     def test_ad_network_only_in_online_with_cmp(self):
         gradle = read("android/app/build.gradle.kts")
-        host = read("android/app/src/unityAds/java/com/ghostdeveloper/spdecode/ads/UnityInterstitialHost.kt")
+        host = read("android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt")
         activity = read("android/app/src/main/java/com/ghostdeveloper/spdecode/MainActivity.kt")
-        self.assertIn("Unity Ads is Online-only", gradle)
-        self.assertIn("SPDECODE_UNITY_UMP_APP_ID", gradle)
+        self.assertIn("AdMob Ads is Online-only", gradle)
+        self.assertIn("SPDECODE_ADMOB_APP_ID", gradle)
+        self.assertIn("com.google.android.gms:play-services-ads", gradle)
+        self.assertNotIn("ads-mediation", gradle)
+        self.assertNotIn("unityads-adapter", gradle)
+        self.assertNotIn("com.unity3d", host)
+        self.assertNotIn("ironsource", host.lower())
         self.assertIn("UserMessagingPlatform.loadAndShowConsentFormIfRequired", host)
         self.assertIn("consentInformation.canRequestAds()", host)
         self.assertEqual(activity.count("onlineAds?.onSavedResult("), 5)
         self.assertIn("ads_privacy_options", read("android/app/src/main/java/com/ghostdeveloper/spdecode/FunctionalSettingsPanel.kt"))
 
     def test_ads_retry_and_frequency_are_qa_safe(self):
-        host = read("android/app/src/unityAds/java/com/ghostdeveloper/spdecode/ads/UnityInterstitialHost.kt")
+        host = read("android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt")
         self.assertIn("MAX_DAILY_ADS=12", host)
         self.assertIn("MIN_INTERVAL_MS=240_000L", host)
         self.assertIn("LOAD_RETRY_MS=45_000L", host)
@@ -74,7 +79,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
     def test_every_file_ads_qa_excludes_catalogs_and_keeps_production_caps(self):
         gradle = read("android/app/build.gradle.kts")
         activity = read("android/app/src/main/java/com/ghostdeveloper/spdecode/MainActivity.kt")
-        host = read("android/app/src/unityAds/java/com/ghostdeveloper/spdecode/ads/UnityInterstitialHost.kt")
+        host = read("android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt")
         self.assertIn('spdecodeAdsEveryFileQa', gradle)
         self.assertIn('SPDECODE_ADS_EVERY_FILE_QA', gradle)
         self.assertIn('(!previewDeferred || BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)', gradle)
@@ -84,7 +89,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("val blockedByPacing=serverToken==null&&!qaEveryFile&&now-preferences.getLong(\"last\",0)<MIN_INTERVAL_MS", host)
         self.assertIn("val blockedByDailyCap=serverToken==null&&!qaEveryFile&&count>=MAX_DAILY_ADS", host)
         self.assertIn("showQaFeedback(activity,feedback)", host)
-        self.assertIn("LevelPlay no inicializado", host)
+        self.assertIn("AdMob no inicializado", host)
         self.assertIn("UMP no permite anuncios", host)
         self.assertIn("success=(saved||qaEveryFile)", host)
         self.assertNotIn('putString(', host)
@@ -109,7 +114,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         ):
             part = activity.split(start,1)[1].split(end,1)[0]
             self.assertIn("onlineAds?.onSavedResult(this@MainActivity,record.id,saved,cloudClient.consumeAdsDirective())", part)
-            self.assertIn("if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED)", part)
+            self.assertIn("if(BuildConfig.SPDECODE_ADS_ENABLED)", part)
             self.assertNotIn("&& !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA", part)
         self.assertIn("NativeResultEngine.open(source)", viewer)
         self.assertIn("ContinuousJsonView", viewer)
@@ -117,7 +122,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
     def test_qa_defers_until_window_focus_returns(self):
         interface = read("android/app/src/main/java/com/ghostdeveloper/spdecode/OnlineAds.kt")
         activity = read("android/app/src/main/java/com/ghostdeveloper/spdecode/MainActivity.kt")
-        host = read("android/app/src/unityAds/java/com/ghostdeveloper/spdecode/ads/UnityInterstitialHost.kt")
+        host = read("android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt")
         self.assertIn("fun onWindowFocusChanged(activity:Activity,hasFocus:Boolean)", interface)
         self.assertIn("override fun onWindowFocusChanged(hasFocus:Boolean)", activity)
         self.assertIn("onlineAds?.onWindowFocusChanged(this,hasFocus)", activity)
@@ -132,7 +137,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertNotIn("putString(", host)
 
     def test_ad_load_cooldown_and_silent_release_telemetry(self):
-        host = read("android/app/src/unityAds/java/com/ghostdeveloper/spdecode/ads/UnityInterstitialHost.kt")
+        host = read("android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt")
         self.assertIn("LOAD_COOLDOWN_MS=60_000L", host)
         self.assertIn("lastLoadRequestedElapsed=now", host)
         self.assertIn("now-lastLoadRequestedElapsed<LOAD_COOLDOWN_MS", host)
@@ -245,7 +250,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("contextMode?.finish()", viewer)
 
     def test_android_recents_use_single_application_task(self):
-        host = read("android/app/src/unityAds/java/com/ghostdeveloper/spdecode/ads/UnityInterstitialHost.kt")
+        host = read("android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt")
         for manifest_path in (
             "android/app/src/main/AndroidManifest.xml",
             "android/app/src/cloud/AndroidManifest.xml",
@@ -253,7 +258,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
             manifest = read(manifest_path)
             self.assertIn('android:documentLaunchMode="never"', manifest)
             self.assertNotIn('android:documentLaunchMode="intoExisting"', manifest)
-        self.assertIn("ad?.showAd(activity)", host)
+        self.assertIn("ad?.show(activity)", host)
 
     def test_legacy_http_custom_json_preview_is_recoverable_without_redecrypting(self):
         viewer = read("android/app/src/main/java/com/ghostdeveloper/spdecode/LargeResultViewer.kt")
@@ -433,7 +438,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         market=read("android/app/src/main/java/com/ghostdeveloper/spdecode/NativeStoreCatalog.kt")
         pages=read("android/app/src/main/java/com/ghostdeveloper/spdecode/CommerceAccountPages.kt")
         checkout=read("android/app/src/main/java/com/ghostdeveloper/spdecode/CommerceAdFreePurchase.kt")
-        unity=read("android/app/src/unityAds/java/com/ghostdeveloper/spdecode/ads/UnityInterstitialHost.kt")
+        unity=read("android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt")
         cpp=read("android/app/src/main/cpp/spdecode_profile.cpp")
         profile=read("android/app/src/main/java/com/ghostdeveloper/spdecode/NativeCommerceProfile.kt")
         main=read("android/app/src/main/java/com/ghostdeveloper/spdecode/MainActivity.kt")
@@ -626,9 +631,9 @@ class AndroidUnityReleaseContract(unittest.TestCase):
 
     def test_vps_online_fails_closed_for_missing_ads(self):
         build = read("cloud/infra/vps/android-public-build.sh")
-        self.assertIn('UNITY_CONFIG="$CFG/unity-ads.env"', build)
-        self.assertIn("Incomplete Unity/CMP identifiers", build)
-        self.assertIn('UNITY_ARGS+=("-PspdecodeUnityAds=true")', build)
+        self.assertIn('ADS_CONFIG="$CFG/admob-ads.env"', build)
+        self.assertIn("Incomplete AdMob/CMP identifiers", build)
+        self.assertIn('ADS_ARGS+=("-PspdecodeAdMobAds=true")', build)
 
     def test_commercial_v1_independent_of_legacy_v1(self):
         route = read("cloud/web/app/api/commercial/v1/decode/route.js")

@@ -16,12 +16,16 @@ import com.ghostdeveloper.spdecode.NativeCommerceAuth
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
+import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,9 +44,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.unity3d.mediation.*
-import com.unity3d.mediation.interstitial.LevelPlayInterstitialAd
-import com.unity3d.mediation.interstitial.LevelPlayInterstitialAdListener
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
@@ -51,10 +52,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Online-only UMP consent and Unity LevelPlay host.
+/** Online-only UMP consent and AdMob host. No mediation SDK is included.
+ * Embedded banner is the primary format; the AdMob interstitial only runs
+ * when its unit ID is configured at build time.
  * No file, decoded data, email, account identifier or API key enters the SDK.
  */
-internal class UnityInterstitialHost(context:Context):OnlineAds {
+internal class AdMobAdsHost(context:Context):OnlineAds {
     private val appContext=context.applicationContext
     private val reportOutbox by lazy{AdsReportOutbox(appContext)}
     private val reportFlushing=AtomicBoolean(false)
@@ -82,10 +85,8 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
     private val nativeAuth by lazy{NativeCommerceAuth(context.applicationContext)}
     private fun adsSuppressed():Boolean=CommerceSession.shouldHideAds ||
         (nativeAuth.sessionToken()!=null && !CommerceSession.entitlementChecked)
-    data class Consent(val cmpCompleted:Boolean,val advertisingAllowed:Boolean,
-        val gdprConsent:Boolean,val doNotSell:Boolean,val childDirected:Boolean)
     private val preferences=context.applicationContext.getSharedPreferences("online_ad_frequency",Context.MODE_PRIVATE)
-    private var ad:LevelPlayInterstitialAd?=null
+    private var ad:InterstitialAd?=null
     private var enabled=false
     private var pending:(()->Unit)?=null
     private var shown=false
@@ -148,11 +149,11 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
             Log.i(LOG_TAG,"ad_deferred_not_permitted")
             report(attempt.token,"skipped","consent")
             clearDeferred()
-            showQaFeedback(activity,"LevelPlay o UMP no disponible")
+            showQaFeedback(activity,"AdMob o UMP no disponible")
             return
         }
         requestLoadWhenReady()
-        if(ad?.isAdReady()!=true){
+        if(ad==null){
             Log.i(LOG_TAG,"ad_deferred_waiting_for_load")
             if(!loading&&lastAdErrorCode!=null)
                 showQaFeedback(activity,"sin anuncio, error ${lastAdErrorCode}")
@@ -179,11 +180,12 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
     }
     private fun requestLoadWhenReady(){
         if(adsSuppressed())return
-        val item=ad ?: return
+        val unitId=BuildConfig.SPDECODE_ADMOB_INTERSTITIAL_ID
+        if(unitId.isEmpty())return
         val now=SystemClock.elapsedRealtime()
         // Throttle network ad *loads*, not user-visible decode/catalog results.
         // No timer or automatic polling: next eligible result/close requests a load.
-        if(stopped||!enabled||loading||item.isAdReady()||
+        if(stopped||!enabled||loading||ad!=null||
             now<retryAfterElapsed||
             (lastLoadRequestedElapsed!=Long.MIN_VALUE &&
                 now-lastLoadRequestedElapsed<LOAD_COOLDOWN_MS))return
@@ -191,7 +193,58 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
         lastLoadRequestedElapsed=now
         try{
             Log.i(LOG_TAG,"load_requested")
-            item.loadAd()
+            InterstitialAd.load(appContext,unitId,AdRequest.Builder().build(),
+                object:InterstitialAdLoadCallback(){
+                    override fun onAdLoaded(loadedAd:InterstitialAd){
+                        loading=false
+                        lastAdErrorCode=null
+                        Log.i(LOG_TAG,"ad_loaded")
+                        loadedAd.fullScreenContentCallback=object:FullScreenContentCallback(){
+                            override fun onAdShowedFullScreenContent(){
+                                shown=true
+                                Log.i(LOG_TAG,"ad_displayed")
+                                report(pendingToken,"displayed")
+                                val day=System.currentTimeMillis()/86400000
+                                val count=if(preferences.getLong("day",-1)==day)preferences.getInt("count",0)else 0
+                                preferences.edit().putLong("last",System.currentTimeMillis()).putLong("day",day).putInt("count",count+1).apply()
+                            }
+                            override fun onAdFailedToShowFullScreenContent(error:AdError){
+                                lastAdErrorCode=error.code
+                                report(pendingToken,"failed","display_failed")
+                                pendingToken=null
+                                ad=null
+                                Log.w(LOG_TAG,"ad_display_failed_code_${error.code}")
+                                finish()
+                                requestLoadWhenReady()
+                            }
+                            override fun onAdDismissedFullScreenContent(){
+                                Log.i(LOG_TAG,"ad_closed")
+                                report(pendingToken,"closed")
+                                pendingToken=null
+                                ad=null
+                                finish()
+                                requestLoadWhenReady()
+                            }
+                            override fun onAdClicked(){}
+                            override fun onAdImpression(){}
+                        }
+                        ad=loadedAd
+                        deferredActivity?.get()?.let { active ->
+                            active.window.decorView.post {flushDeferred(active)}
+                        }
+                    }
+                    override fun onAdFailedToLoad(error:LoadAdError){
+                        loading=false
+                        lastAdErrorCode=error.code
+                        deferredAttempt?.token?.let{token->
+                            report(token,"skipped","load_failed");clearDeferred()}
+                        retryAfterElapsed=SystemClock.elapsedRealtime()+LOAD_RETRY_MS
+                        Log.w(LOG_TAG,"ad_load_failed_code_${error.code}_retry_later")
+                        deferredActivity?.get()?.let { active ->
+                            showQaFeedback(active,"sin anuncio, error ${error.code}")
+                        }
+                    }
+                })
         }catch(_:RuntimeException){
             loading=false
             retryAfterElapsed=SystemClock.elapsedRealtime()+LOAD_RETRY_MS
@@ -201,7 +254,7 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
     private val consentInformation=UserMessagingPlatform.getConsentInformation(context.applicationContext)
 
     override fun initialize(activity:Activity) {
-        if(stopped||!BuildConfig.SPDECODE_UNITY_ADS_ENABLED)return
+        if(stopped||!BuildConfig.SPDECODE_ADS_ENABLED)return
         if(adsSuppressed()){
             // Saved session not verified yet (account() race at onResume):
             // revalidate now and initialize from its completion instead of
@@ -212,8 +265,8 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
         }
         if(consentRequested){
             // Consent was requested while suppressed/unready: re-dispatch
-            // the permitted initialization (MobileAds + banner + LevelPlay)
-            // now that suppression cleared, instead of returning forever.
+            // the permitted initialization (MobileAds + banner) now that
+            // suppression cleared, instead of returning forever.
             if(!enabled)initializeIfPermitted(activity)
             return
         }
@@ -251,23 +304,24 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
             Log.i(LOG_TAG,"consent_not_ready")
             return
         }
-        if(!mobileAdsInit && BuildConfig.SPDECODE_ADMOB_BANNER_ID.isNotEmpty()){
+        enabled=true
+        if(!mobileAdsInit){
             mobileAdsInit=true
             try{
                 MobileAds.initialize(appContext){
                     Log.i(LOG_TAG,"admob_init_ok")
                     bannerReady.value=true
+                    requestLoadWhenReady()
                 }
             }catch(_:RuntimeException){
                 mobileAdsInit=false
+                enabled=false
                 Log.w(LOG_TAG,"admob_init_exception")
             }
+        }else{
+            bannerReady.value=true
+            requestLoadWhenReady()
         }
-        initializeAfterConsent(activity,BuildConfig.SPDECODE_UNITY_APP_KEY,
-            BuildConfig.SPDECODE_UNITY_INTERSTITIAL_ID,
-            Consent(cmpCompleted=true,advertisingAllowed=true,
-                gdprConsent=consentInformation.consentStatus==ConsentInformation.ConsentStatus.OBTAINED,
-                doNotSell=true,childDirected=false))
     }
 
     /** Anchored adaptive AdMob banner, embedded above the bottom
@@ -330,11 +384,8 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
             if(!consentInformation.canRequestAds()){
                 enabled=false
                 ad=null
+                bannerReady.value=false
                 finish()
-            }else{
-                LevelPlayPrivacySettings.setGDPRConsent(
-                    consentInformation.consentStatus==ConsentInformation.ConsentStatus.OBTAINED)
-                LevelPlayPrivacySettings.setCCPA(true)
             }
         }
     }
@@ -386,21 +437,26 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
                         revalidateEntitlement(activity)
                         report(token,"skipped","not_ready");return
                     }
+                    if(BuildConfig.SPDECODE_ADMOB_INTERSTITIAL_ID.isEmpty()){
+                        // Embedded banner only: no fullscreen unit is
+                        // configured, so report the slot benignly.
+                        report(token,"skipped","not_ready");return
+                    }
                     if(!enabled&&!consentRequested)initialize(activity)
-                if(!consentInformation.canRequestAds()){
-                    report(token,"skipped","consent");return
-                }
-                if(enabled&&ad?.isAdReady()!=true&&activity.hasWindowFocus()&&
-                    !activity.isFinishing&&!activity.isDestroyed){
-                    // Wait briefly for the preload instead of wasting the
-                    // required slot; load failure reports skipped/load_failed.
-                    requestLoadWhenReady()
-                    deferAd(activity,operationId,true,"ad_loading",token)
-                    return
-                }
-                showOrContinue(activity,operationId,success=true,partial=false,
-                    killSwitchEnabled=consentInformation.canRequestAds(),
-                    onContinue={},serverToken=token)
+                    if(!consentInformation.canRequestAds()){
+                        report(token,"skipped","consent");return
+                    }
+                    if(enabled&&ad==null&&activity.hasWindowFocus()&&
+                        !activity.isFinishing&&!activity.isDestroyed){
+                        // Wait briefly for the preload instead of wasting the
+                        // required slot; load failure reports skipped/load_failed.
+                        requestLoadWhenReady()
+                        deferAd(activity,operationId,true,"ad_loading",token)
+                        return
+                    }
+                    showOrContinue(activity,operationId,success=true,partial=false,
+                        killSwitchEnabled=consentInformation.canRequestAds(),
+                        onContinue={},serverToken=token)
                     return
                 }
                 AdsDirectivePolicy.Action.LEGACY->Unit // local pacing below
@@ -417,82 +473,6 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
         // QA is triggered by a successful file decode even if history persistence failed.
         showOrContinue(activity,operationId,success=(saved||qaEveryFile),partial=false,
             killSwitchEnabled=consentInformation.canRequestAds(),onContinue={})
-    }
-    fun initializeAfterConsent(activity:Activity,appKey:String,adUnitId:String,consent:Consent) {
-        if(adsSuppressed())return
-        if(!consent.cmpCompleted||!consent.advertisingAllowed||consent.childDirected||enabled)return
-        if(!appKey.matches(Regex("[A-Za-z0-9_-]{6,80}"))||!adUnitId.matches(Regex("[A-Za-z0-9_-]{6,80}")))return
-        LevelPlayPrivacySettings.setGDPRConsent(consent.gdprConsent)
-        LevelPlayPrivacySettings.setCCPA(consent.doNotSell)
-        LevelPlayPrivacySettings.setCOPPA(consent.childDirected)
-        enabled=true
-        Log.i(LOG_TAG,"levelplay_init_requested")
-        LevelPlay.init(activity.applicationContext,LevelPlayInitRequest.Builder(appKey).build(),object:LevelPlayInitListener {
-            override fun onInitFailed(error:LevelPlayInitError){
-                lastAdErrorCode=error.errorCode
-                Log.w(LOG_TAG,"levelplay_init_failed_code_${error.errorCode}")
-                enabled=false
-                consentRequested=false // Allow a later retry after network recovery.
-                ad=null
-                loading=false
-                finish()
-            }
-            override fun onInitSuccess(configuration:LevelPlayConfiguration){
-                if(!enabled||stopped)return
-                Log.i(LOG_TAG,"levelplay_init_ok")
-                ad=LevelPlayInterstitialAd(adUnitId).also { item ->
-                    item.setListener(object:LevelPlayInterstitialAdListener {
-                        override fun onAdLoaded(info:LevelPlayAdInfo){
-                            loading=false
-                            lastAdErrorCode=null
-                            Log.i(LOG_TAG,"ad_loaded")
-                            deferredActivity?.get()?.let { active ->
-                                active.window.decorView.post {flushDeferred(active)}
-                            }
-                        }
-                        override fun onAdLoadFailed(error:LevelPlayAdError){
-                            loading=false
-                            lastAdErrorCode=error.errorCode
-                            deferredAttempt?.token?.let{token->
-                                report(token,"skipped","load_failed");clearDeferred()}
-                            retryAfterElapsed=SystemClock.elapsedRealtime()+LOAD_RETRY_MS
-                            Log.w(LOG_TAG,"ad_load_failed_code_${error.errorCode}_retry_later")
-                            deferredActivity?.get()?.let { active ->
-                                showQaFeedback(active,"sin anuncio, error ${error.errorCode}")
-                            }
-                        }
-                        override fun onAdDisplayed(info:LevelPlayAdInfo){
-                            shown=true
-                            loading=false
-                            Log.i(LOG_TAG,"ad_displayed")
-                            report(pendingToken,"displayed")
-                            val day=System.currentTimeMillis()/86400000
-                            val count=if(preferences.getLong("day",-1)==day)preferences.getInt("count",0)else 0
-                            preferences.edit().putLong("last",System.currentTimeMillis()).putLong("day",day).putInt("count",count+1).apply()
-                        }
-                        override fun onAdDisplayFailed(error:LevelPlayAdError,info:LevelPlayAdInfo){
-                            lastAdErrorCode=error.errorCode
-                            report(pendingToken,"failed","display_failed")
-                            pendingToken=null
-                            Log.w(LOG_TAG,"ad_display_failed_code_${error.errorCode}")
-                            finish()
-                            requestLoadWhenReady()
-                        }
-                        override fun onAdClicked(info:LevelPlayAdInfo){}
-                        override fun onAdClosed(info:LevelPlayAdInfo){
-                            Log.i(LOG_TAG,"ad_closed")
-                            report(pendingToken,"closed")
-                            pendingToken=null
-                            finish()
-                            requestLoadWhenReady()
-                        }
-                        override fun onAdInfoChanged(info:LevelPlayAdInfo){}
-                    })
-                }
-                requestLoadWhenReady()
-                flushDeferred(activity)
-            }
-        })
     }
     /** Caller persists a complete result first. Skips/failures continue immediately. */
     fun showOrContinue(activity:Activity,operationId:String,success:Boolean,partial:Boolean,
@@ -511,7 +491,7 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
                 continuation()
                 return
             }
-            if(enabled&&ad?.isAdReady()!=true){
+            if(enabled&&ad==null){
                 deferAd(activity,operationId,success,"ad_loading",serverToken)
                 continuation()
                 return
@@ -526,33 +506,33 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
         if(!enabled||!killSwitchEnabled||!success||partial||pending!=null||
             activity.isFinishing||activity.isDestroyed||!activity.hasWindowFocus()||
             !operationId.matches(Regex("[A-Za-z0-9_-]{8,80}"))||!consumed.add(operationId)||
-            blockedByPacing||blockedByDailyCap||ad?.isAdReady()!=true) {
+            blockedByPacing||blockedByDailyCap||ad==null) {
             Log.i(LOG_TAG,when{
                 !enabled->"skip_not_initialized"
                 !killSwitchEnabled->"skip_consent"
                 !success||partial->"skip_no_saved_result"
                 blockedByDailyCap->"skip_daily_cap"
                 blockedByPacing->"skip_pacing"
-                ad?.isAdReady()!=true->"skip_not_loaded"
+                ad==null->"skip_not_loaded"
                 else->"skip_other"
             })
             val feedback=when{
                 !killSwitchEnabled->"UMP no permite anuncios"
-                !enabled->"LevelPlay no inicializado"
+                !enabled->"AdMob no inicializado"
                 !success||partial->"resultado no valido"
                 pending!=null->"otro anuncio activo"
                 !activity.hasWindowFocus()->"pantalla sin foco"
                 blockedByDailyCap->"limite diario alcanzado"
                 blockedByPacing->"esperando intervalo"
-                ad?.isAdReady()!=true&&lastAdErrorCode!=null->"sin anuncio, error ${lastAdErrorCode}"
-                ad?.isAdReady()!=true&&loading->"cargando anuncio"
-                ad?.isAdReady()!=true->"anuncio no disponible"
+                ad==null&&lastAdErrorCode!=null->"sin anuncio, error ${lastAdErrorCode}"
+                ad==null&&loading->"cargando anuncio"
+                ad==null->"anuncio no disponible"
                 else->"presentacion omitida"
             }
             showQaFeedback(activity,feedback)
             if(serverToken!=null)report(serverToken,"skipped",when{
                 !killSwitchEnabled->"consent"
-                ad?.isAdReady()!=true->"not_ready"
+                ad==null->"not_ready"
                 pending!=null->"not_ready"
                 else->"not_shown"
             })
@@ -562,11 +542,12 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
         pending=continuation;shown=false;pendingToken=serverToken
         try{
             Log.i(LOG_TAG,"ad_show_requested")
-            ad?.showAd(activity)
+            ad?.show(activity)
         }catch(_:Exception){
             Log.w(LOG_TAG,"ad_show_exception")
             showQaFeedback(activity,"error al mostrar anuncio")
             report(pendingToken,"failed","display_failed");pendingToken=null
+            ad=null
             finish()
         }
     }

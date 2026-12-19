@@ -15,7 +15,7 @@ on:
       - cloud/infra/vps/spdecode-safe-cleanup.service
       - cloud/infra/vps/spdecode-safe-cleanup.timer
       - tests/test_store_infra.py
-      - android/app/src/unityAds/**
+      - android/app/src/ads/**
       - android/app/src/main/java/com/ghostdeveloper/spdecode/AccountDrawer.kt
       - .github/workflows/store-google-payments.yml
   workflow_dispatch:
@@ -65,17 +65,17 @@ jobs:
           python3 -m unittest tests.test_store_infra -v
           python3 -m unittest tests.test_public_apk_publication -v
           python3 -m unittest tests.test_android_unity_release_contract -v
-  unity-compile:
-    name: Compile opt-in Online Unity adapter, no ad requests
+  admob-compile:
+    name: Compile opt-in Online AdMob adapter, no ad requests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       SPDECODE_CLOUD_API_BASE_URL: https://api.spdecode.xyz
       SPDECODE_CLOUD_QA_BUILD: 'false'
       # Synthetic public CI values, no ad initialization, no traffic or impressions.
-      SPDECODE_UNITY_APP_KEY: synthetic_ci_appkey_123
-      SPDECODE_UNITY_INTERSTITIAL_ID: synthetic_ci_interstitial_123
-      SPDECODE_UNITY_UMP_APP_ID: 'ca-app-pub-1234567890123456~1234567890'
+      SPDECODE_ADMOB_APP_ID: 'ca-app-pub-1234567890123456~1234567890'
+      SPDECODE_ADMOB_BANNER_ID: 'ca-app-pub-1234567890123456/1234567890'
+      SPDECODE_ADMOB_INTERSTITIAL_ID: 'ca-app-pub-1234567890123456/0987654321'
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -89,6 +89,6 @@ jobs:
           set -euo pipefail
           manager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
           "$manager" --install "platforms;android-36" "build-tools;35.0.0" "cmake;3.22.1" "ndk;27.2.12479018"
-      - name: Compile only; never initialize Unity or simulate impressions
+      - name: Compile only; never initialize AdMob or simulate impressions
         working-directory: android
-        run: gradle --no-daemon --max-workers=2 -PspdecodeUnityAds=true :app:compileDebugKotlin
+        run: gradle --no-daemon --max-workers=2 -PspdecodeAdMobAds=true :app:compileDebugKotlin

@@ -1,4 +1,4 @@
-name: SP-DECODE Online Play AAB (Unity Ads, signed)
+name: SP-DECODE Online Play AAB (AdMob Ads, signed)
 # Builds a Play upload bundle only. Does not publish to Play Console.
 on:
   push:
@@ -31,10 +31,9 @@ jobs:
       SPDECODE_CLOUD_API_BASE_URL: https://api.spdecode.xyz
       SPDECODE_CLOUD_RELEASE: "true"
       SPDECODE_CLOUD_QA_BUILD: "false"
-      SPDECODE_UNITY_APP_KEY: "29755d275"
-      SPDECODE_UNITY_INTERSTITIAL_ID: "ouy4i00ulql2cxj3"
-      SPDECODE_UNITY_UMP_APP_ID: "ca-app-pub-6771239583897519~8354694124"
+      SPDECODE_ADMOB_APP_ID: "ca-app-pub-6771239583897519~8354694124"
       SPDECODE_ADMOB_BANNER_ID: ${{ vars.SPDECODE_ADMOB_BANNER_ID || secrets.SPDECODE_ADMOB_BANNER_ID }}
+      SPDECODE_ADMOB_INTERSTITIAL_ID: ${{ vars.SPDECODE_ADMOB_INTERSTITIAL_ID || secrets.SPDECODE_ADMOB_INTERSTITIAL_ID }}
       ORG_GRADLE_PROJECT_noticeFirebaseAPP_ID: ${{ vars.SPDECODE_NOTICE_FIREBASE_APP_ID || secrets.SPDECODE_NOTICE_FIREBASE_APP_ID }}
       ORG_GRADLE_PROJECT_noticeFirebaseAPI_KEY: ${{ vars.SPDECODE_NOTICE_FIREBASE_API_KEY || secrets.SPDECODE_NOTICE_FIREBASE_API_KEY }}
       ORG_GRADLE_PROJECT_noticeFirebasePROJECT_ID: ${{ vars.SPDECODE_NOTICE_FIREBASE_PROJECT_ID || secrets.SPDECODE_NOTICE_FIREBASE_PROJECT_ID }}
@@ -100,14 +99,14 @@ jobs:
           echo "SPDECODE_TRUSTED_SIGNER_SHA256=$UPLOAD_CERT" >> "$GITHUB_ENV"
           echo "SPDECODE_PLAY_APP_SIGNER_SHA256=$PLAY_CERT" >> "$GITHUB_ENV"
           echo "SPDECODE_RELEASE_STORE_FILE=$RUNNER_TEMP/spdecode-online-play-upload.p12" >> "$GITHUB_ENV"
-      - name: Build signed release AAB with Unity Ads and native Play In-App Updates enabled
+      - name: Build signed release AAB with AdMob Ads and native Play In-App Updates enabled
         working-directory: android
         env:
           SPDECODE_RELEASE_STORE_PASSWORD: ${{ secrets.SPDECODE_SIGNING_STORE_PASSWORD }}
           SPDECODE_RELEASE_KEY_ALIAS: ${{ secrets.SPDECODE_SIGNING_KEY_ALIAS }}
           SPDECODE_RELEASE_KEY_PASSWORD: ${{ secrets.SPDECODE_SIGNING_KEY_PASSWORD }}
         run: |
-          gradle --no-daemon --max-workers=2 -PspdecodeUnityAds=true -PspdecodePlayAab=true -PspdecodePlayUpdates=true -PspdecodeAdsEveryFileQa=false :app:testReleaseUnitTest :app:bundleRelease
+          gradle --no-daemon --max-workers=2 -PspdecodeAdMobAds=true -PspdecodePlayAab=true -PspdecodePlayUpdates=true -PspdecodeAdsEveryFileQa=false :app:testReleaseUnitTest :app:bundleRelease
       - name: Verify AAB signature, locales, native updater inclusion, R8 and native alignment
         run: |
           set -euo pipefail
@@ -131,6 +130,9 @@ jobs:
               assert 'base/resources.pb' in names, 'Bundle resource table missing'
               assert any(x.startswith('base/dex/') and x.endswith('.dex') for x in names), 'Release dex missing'
               assert not any('adi-registration.properties' in x for x in names), 'Ownership proof leaked'
+              dex=b''.join(bundle.read(x) for x in names if x.startswith('base/dex/') and x.endswith('.dex'))
+              for token in (b'com/ironsource', b'com/unity3d/mediation', b'LevelPlay'):
+                  assert token not in dex, 'Mediation SDK still packaged: '+repr(token)
           cert=subprocess.run(['keytool','-printcert','-jarfile',str(archive)],capture_output=True,text=True,check=True).stdout
           expected=os.environ['SPDECODE_TRUSTED_SIGNER_SHA256']
           matched=re.findall(r'SHA256:\s*([A-Fa-f0-9:]{90,})',cert)
@@ -138,13 +140,13 @@ jobs:
           print('PASS: AAB signed with existing upload certificate; native Play updater enabled; release dex present')
           PY
           mkdir -p dist
-          cp "$AAB" "dist/SP-DECODE-v${SPDECODE_VERSION_NAME}-b${SPDECODE_VERSION_CODE}-Play-UnityAds-signed.aab"
+          cp "$AAB" "dist/SP-DECODE-v${SPDECODE_VERSION_NAME}-b${SPDECODE_VERSION_CODE}-Play-AdMob-signed.aab"
           (cd dist && sha256sum *.aab > SHA256SUMS.txt)
-          printf 'Source commit: %s\nVersion: %s\nBuild: %s\nType: signed Play AAB (not published)\nUnity Ads: enabled\nCloud: enabled\nPlay In-App Updates: enabled (native Play window)\nR8: enabled\n' \
+          printf 'Source commit: %s\nVersion: %s\nBuild: %s\nType: signed Play AAB (not published)\nAdMob Ads: enabled (no mediation SDK)\nCloud: enabled\nPlay In-App Updates: enabled (native Play window)\nR8: enabled\n' \
             "$GITHUB_SHA" "$SPDECODE_VERSION_NAME" "$SPDECODE_VERSION_CODE" > dist/BUILD_INFO.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: SP-DECODE-ONLINE-PLAY-AAB-UNITYADS-SIGNED
+          name: SP-DECODE-ONLINE-PLAY-AAB-ADMOB-SIGNED
           path: dist/
           if-no-files-found: error
           retention-days: 30
