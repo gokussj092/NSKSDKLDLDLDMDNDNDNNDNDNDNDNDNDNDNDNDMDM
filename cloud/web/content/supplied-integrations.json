@@ -3126,6 +3126,40 @@
       "sourceIcon": "TunelGuard_VPN.png",
       "icon": "tunelguard-vpn.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "hum-tunnel-plus",
+      "appDir": "Hum_Tunnel_Plus",
+      "name": "Hum Tunnel Plus",
+      "package": "com.humtunnel.plus",
+      "versionCode": 11,
+      "versionName": "2.0",
+      "catalogModule": "Hum_Tunnel_Plus.py",
+      "extensions": [],
+      "textPrefixes": [
+        "AAK3:",
+        "AAK2:"
+      ],
+      "fileModule": "Hum_Tunnel_Plus_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://raw.githubusercontent.com/aujazkosh123/VPN-config/main/H111.json",
+          "agent": "HumTunnelPlus",
+          "method": "GET",
+          "headers": {
+            "Accept": "application/json, text/plain, */*"
+          },
+          "secretHeader": {
+            "header": "Authorization",
+            "env": "SPDECODE_HUMTUNNELPLUS_GITHUB_TOKEN",
+            "prefix": "token "
+          }
+        }
+      ],
+      "sourceIcon": "Hum_Tunnel_Plus.png",
+      "icon": "hum-tunnel-plus.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

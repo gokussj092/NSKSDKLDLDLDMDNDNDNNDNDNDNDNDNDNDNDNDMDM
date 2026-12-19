@@ -1,0 +1,54 @@
+{
+  "id": "hum-tunnel-plus",
+  "name": "Hum Tunnel Plus",
+  "package": "com.humtunnel.plus",
+  "versionName": "2.0",
+  "versionCode": 11,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "Hum_Tunnel_Plus.py",
+  "fileDecoder": "Hum_Tunnel_Plus_archivos.py",
+  "extensions": [],
+  "textPrefixes": ["AAK3:", "AAK2:"],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "Hum_Tunnel_Plus.py",
+    "status": "VERIFIED_LIVE",
+    "liveStatus": "verified_live",
+    "liveVerified": true,
+    "liveVersion": "1.69",
+    "version": "1.69",
+    "servers": 19,
+    "networks": 78,
+    "liveServers": 19,
+    "liveNetworks": 78,
+    "fieldsOpened": 1604,
+    "fieldsTotal": 1604,
+    "sealed": 0,
+    "url": "https://raw.githubusercontent.com/aujazkosh123/VPN-config/main/H111.json",
+    "validatedOn": "2026-12-19",
+    "method": "GET fixed raw.githubusercontent URL, headers User-Agent HumTunnelPlus + Accept application/json, text/plain, */* + Authorization token <app-embedded GitHub token via env SPDECODE_HUMTUNNELPLUS_GITHUB_TOKEN, never in git>; body AAK3: Base64(iv12||AES-256-GCM(gzip(JSON))+tag) key SHA-256(Base64(K) XOR 90); inner AAK2:/AAK3: fields generic recursive scan; result drops config_url/account_api/cloud_*/upload_*_api/AppConfPass/Message, no ad IDs in document",
+    "notes": "NEW app (not in remote head 6868acad CAT 151 tree, no hum/aak entries). Private GitHub repo: anonymous GET HTTP 404, with app token HTTP 200 39121 B SHA-256 16e1ac677b7a718487ee757979de9aa1ccc8cda1e41ba3c043204ee208e3883f, Version 1.69, 19 Servers / 57 HTTPNetworks + 21 SSLNetworks, 229 nested AAK2/AAK3 fields opened, result 1604 leaf fields, 0 sealed. Bundled seed assets/mtkConfig.zip ak.ak Version 1.0, 2/1/0, 0 sealed. No Play Integrity/AppCheck gate on catalog route (integrity lib present, app code does not use it; live fetch complete with token only): Pedro does not need to send catalog via channel. Token only in private ZIP for server env at deploy."
+  },
+  "files": {
+    "entrypoint": "Hum_Tunnel_Plus_archivos.py",
+    "extensions": [],
+    "textPrefixes": ["AAK3:", "AAK2:"],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "file: exported <FileName>.json with AAK3: content (import */* same reader); text: clipboard paste AAK3:/AAK2:/legacy XXTEA/plain JSON; inner fields generic recursive scan, sealed in decryptionStatus",
+    "notes": "No registrable own file suffix (.json generic, .ak only bundled asset name, no URI scheme in manifest), so extensions stays empty and no file-formats entry is added; text prefixes AAK3:/AAK2: are the clipboard route. Synthetic round-trips + live body as file verified 2026-12-19; real exported .json and real AAK3: text still missing. Cloud: none (cloud_*/upload_*_api empty in catalog, no code uses them)."
+  },
+  "icon": {
+    "file": "Hum_Tunnel_Plus.png",
+    "source": "base.apk:res/drawable/icon_icon.png (@drawable/icon_icon)",
+    "width": 512,
+    "height": 512,
+    "bytes": 313019,
+    "sha256": "0295dec876b075af042db76edab670ee386ec3e12b96b3f4793387b0720b0f71"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES-256-GCM/CBC and XXTEA included in the scripts)"
+  ],
+  "sourceApkSha256": "4f7c824e814fb9605f79062e9aaf0c7c3bd1a82ffdad006497d520f1014244c5"
+}

@@ -1,0 +1,13 @@
+{
+  "package": "com.humtunnel.plus",
+  "versionName": "2.0",
+  "versionCode": 11,
+  "status": "VERIFIED_LIVE",
+  "liveVersion": "1.69",
+  "servers": 19,
+  "networks": 78,
+  "sealed": 0,
+  "realSampleVerified": false,
+  "sourceApkSha256": "4f7c824e814fb9605f79062e9aaf0c7c3bd1a82ffdad006497d520f1014244c5",
+  "validatedOn": "2026-12-19"
+}

@@ -780,6 +780,18 @@
       "name": "MORE TUNNEL VPN",
       "suffix": "moretunnelvpn",
       "kind": "text"
+    },
+    {
+      "prefix": "AAK3:",
+      "name": "Hum Tunnel Plus 2.0",
+      "suffix": "humtunnelplus",
+      "kind": "text"
+    },
+    {
+      "prefix": "AAK2:",
+      "name": "Hum Tunnel Plus 2.0",
+      "suffix": "humtunnelplus",
+      "kind": "text"
     }
   ]
 }

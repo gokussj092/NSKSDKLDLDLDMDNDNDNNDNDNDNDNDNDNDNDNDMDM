@@ -172,6 +172,17 @@ def decode_one(item, raw):
         return document(module.decode_blob_text(raw.decode("utf-8")))
     if app == "CATNET_VPN":
         return document(module.run(raw))
+    if app == "Hum_Tunnel_Plus":
+        # Hum Tunnel Plus 2.0 (CAT 153): private GitHub catalog body
+        # AAK3: (token only via server env, never in git);
+        # decode_catalog returns (clean doc, stats) with the generic
+        # recursive AAK2:/AAK3: scan; sealed fields stay explicit.
+        doc, stats = module.decode_catalog(raw)
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
     # Catalog entry points of the 2026-11-15 batch: these verified scripts
     # do not expose decode(), so dispatch to each script's real reader.
     # Every branch returns the catalog with all fields decrypted and no
@@ -454,6 +465,16 @@ def file_decode(provider, raw, credentials=None):
     app = item["appDir"]
     if app in {"Binke_Volt", "OSP_Tunnel", "Zam_VIP_NET"}:
         return document(module.decode_text(raw.decode("utf-8-sig")))
+    if app == "Hum_Tunnel_Plus":
+        # Exported .json (AAK3:) has no registrable suffix, so this
+        # branch serves the clipboard text route AAK3:/AAK2: (and any
+        # future carrier); decode_text returns (clean doc, stats).
+        doc, stats = module.decode_text(raw.decode("utf-8-sig"))
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
     if app == "OneFTunnel":
         if raw.startswith((b"1FTnl.",b"1FT1.",b"1ftunnel://1FTnl/",b"1ftunnel://1FT1/")):
             from decoders.Python.apps.OneFTunnel.file_decoder import run
