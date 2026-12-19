@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +46,7 @@ import com.unity3d.mediation.interstitial.LevelPlayInterstitialAdListener
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -198,8 +201,22 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
     private val consentInformation=UserMessagingPlatform.getConsentInformation(context.applicationContext)
 
     override fun initialize(activity:Activity) {
-        if(adsSuppressed())return
-        if(consentRequested||stopped||!BuildConfig.SPDECODE_UNITY_ADS_ENABLED)return
+        if(stopped||!BuildConfig.SPDECODE_UNITY_ADS_ENABLED)return
+        if(adsSuppressed()){
+            // Saved session not verified yet (account() race at onResume):
+            // revalidate now and initialize from its completion instead of
+            // staying dark until the next resume/decode. Premium vigente
+            // stays suppressed because adsSuppressed() remains true.
+            revalidateEntitlement(activity)
+            return
+        }
+        if(consentRequested){
+            // Consent was requested while suppressed/unready: re-dispatch
+            // the permitted initialization (MobileAds + banner + LevelPlay)
+            // now that suppression cleared, instead of returning forever.
+            if(!enabled)initializeIfPermitted(activity)
+            return
+        }
         consentRequested=true
         val params=ConsentRequestParameters.Builder().build()
         try {
@@ -228,7 +245,8 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
 
     private fun initializeIfPermitted(activity:Activity) {
         if(adsSuppressed())return
-        if(stopped||enabled||activity.isFinishing||activity.isDestroyed)return
+        if(stopped||activity.isFinishing||activity.isDestroyed)return
+        if(enabled&&mobileAdsInit)return
         if(!consentInformation.canRequestAds()){
             Log.i(LOG_TAG,"consent_not_ready")
             return
@@ -264,12 +282,24 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
         val widthDp=LocalConfiguration.current.screenWidthDp
         var loaded by remember{mutableStateOf(false)}
         var failed by remember{mutableStateOf(false)}
-        if(failed)return
+        var attempt by remember{mutableIntStateOf(0)}
         val adSize=remember(widthDp){
             AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context,widthDp)
         }
         val adView=remember(context,unitId,adSize){AdView(context)}
         DisposableEffect(adView){onDispose{adView.destroy()}}
+        // No-fill is not permanent: retry with backoff (60s, 120s, ... capped
+        // 5 min) while composed, instead of staying dark all session. The
+        // strip stays 0dp until a load succeeds, so no empty black bar.
+        LaunchedEffect(failed,attempt){
+            if(failed&&!loaded){
+                delay(minOf(60_000L*(attempt+1),300_000L))
+                failed=false
+                attempt++
+                Log.i(LOG_TAG,"admob_banner_retry_$attempt")
+                adView.loadAd(AdRequest.Builder().build())
+            }
+        }
         Box(Modifier.fillMaxWidth().background(Color.Black)
             .height(if(loaded)adSize.height.dp else 0.dp)){
             AndroidView(factory={
@@ -324,7 +354,7 @@ internal class UnityInterstitialHost(context:Context):OnlineAds {
             }
             withContext(Dispatchers.Main){
                 if(!stopped&&!activity.isFinishing&&!activity.isDestroyed&&
-                    !adsSuppressed()&&!enabled&&!consentRequested)
+                    !adsSuppressed()&&!enabled)
                     initialize(activity)
             }
         }

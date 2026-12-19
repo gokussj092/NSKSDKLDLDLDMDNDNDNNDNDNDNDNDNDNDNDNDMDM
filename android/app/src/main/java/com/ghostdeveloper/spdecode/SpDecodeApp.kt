@@ -164,8 +164,11 @@ internal fun SpDecodeApp(
       AccountDrawer(busy,onExternalLink,onLegalLink,onCheckoutUrl,
         externalDestination=commerceDestination,
         onExternalDestinationConsumed={commerceDestination=null}) { openMenu ->
+        // System bars/cutout only, never IME: banner + bottom tabs stay
+        // fixed at the screen bottom behind the keyboard; only the
+        // content Box below takes imePadding.
         Column(
-            modifier=Modifier.fillMaxSize().background(Background).safeDrawingPadding()
+            modifier=Modifier.fillMaxSize().background(Background).statusBarsPadding().navigationBarsPadding().displayCutoutPadding()
         ) {
             BrandHeader(
                 onMenu=openMenu,

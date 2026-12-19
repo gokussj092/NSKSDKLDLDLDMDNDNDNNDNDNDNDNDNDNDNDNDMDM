@@ -362,7 +362,7 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
         window.navigationBarColor=android.graphics.Color.BLACK
         window.decorView.systemUiVisibility=0""",
             """        // Edge-to-edge is explicit for API 24-34 and enforced for API 35+.
-        // SpDecodeApp's safeDrawingPadding() prevents toolbar and tabs overlap.
+        // SpDecodeApp pads system bars/cutout only (no IME), so tabs stay fixed.
         enableEdgeToEdge(
             statusBarStyle=SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle=SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -808,8 +808,8 @@ android {
         if(nativeOffline) applicationId = "com.ghostdeveloper.spdecode" + ".offline"
         minSdk = 24
         targetSdk = 36
-        versionCode = 58
-        versionName = "1.1.43"
+        versionCode = 59
+        versionName = "1.1.44"
         if(nativeOffline) versionName = listOf("1.1.27", "offline.alpha1").joinToString("-")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A public API origin is not a secret; all server secrets stay in the VPS.

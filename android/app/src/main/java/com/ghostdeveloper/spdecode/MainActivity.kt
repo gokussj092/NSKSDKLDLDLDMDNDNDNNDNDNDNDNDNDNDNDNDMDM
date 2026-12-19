@@ -1159,8 +1159,13 @@ class MainActivity : ComponentActivity() {
         observeRuntime()
         if(BuildConfig.SPDECODE_CLOUD_ENABLED)scope.launch {
             runCatching{NativeCommerceAuth(this@MainActivity).account()}
-        }
-        if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !showCloudLegal)onlineAds?.initialize(this)
+            // Initialize ads only after the saved session entitlement is
+            // verified, so a non-premium session does not suppress the
+            // banner for the whole session (account() race).
+            if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !showCloudLegal)
+                onlineAds?.initialize(this@MainActivity)
+        }else if(BuildConfig.SPDECODE_UNITY_ADS_ENABLED && !showCloudLegal)
+            onlineAds?.initialize(this)
         if(BuildConfig.SPDECODE_APK_QA_ENABLED && !showCloudLegal){
             observeApkQa()
             try {if(apkQaClient.hasActiveJob())ApkQaWorker.enqueue(this)}
