@@ -1,4 +1,4 @@
-"""AC 1.4: native-generated fake fixtures and complete Cloud boundary parity."""
+"""AC 1.4/1.5: native-generated fake fixtures and complete Cloud boundary parity."""
 from __future__ import annotations
 
 import hashlib
@@ -145,7 +145,7 @@ class AcTunnelVpnTests(unittest.TestCase):
         icon = (APP / "AC_TUNNEL_VPN.png").read_bytes()
         self.assertEqual(hashlib.sha256(icon).hexdigest(), manifest["icon"]["sha256"])
         self.assertEqual(icon, (ROOT / "cloud/web/public/server-vpn-icons/ac-tunnel-vpn.png").read_bytes())
-        self.assertEqual(manifest["compatibleVersions"], ["1.4"])
+        self.assertEqual(manifest["compatibleVersions"], ["1.4", "1.5"])
         self.assertFalse(manifest["files"]["exporterCertified"])
         self.assertEqual(hashlib.sha256((ROOT / "decoders/Python/renz.py").read_bytes()).hexdigest(), manifest["sharedPrimitiveSha256"])
 

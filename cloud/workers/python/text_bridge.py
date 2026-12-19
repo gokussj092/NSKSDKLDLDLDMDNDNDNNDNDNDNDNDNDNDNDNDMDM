@@ -137,6 +137,15 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         # result is final, never a fallback to the generic RENZ route.
         module = importlib.import_module("decoders.Python.apps.BShieldNet.file_decoder")
         return module.decode_text(value)
+    if lowered.startswith("noypivpn://"):
+        # NOYPI VPN 1.8: explicit dispatch to the app file decoder
+        # (generic recursive RENZ mode 0/1/2 scan, sealed fields in
+        # decryptionStatus). noypivpn:// is the scheme the app
+        # shares/imports by paste. None is final, never a fallback
+        # to the generic RENZ route.
+        module = importlib.import_module(
+            "decoders.Python.apps.NOYPI_VPN.NOYPI_VPN_archivos")
+        return module.decode_text(value)
     if lowered.startswith(("safetunnelvpn://", "safetunnel://", "rlb://")):
         # Safe Tunnel Vpn 1.5: explicit dispatch to the app file
         # decoder (generic recursive RENZ mode 0/1/2 scan plus the
@@ -148,6 +157,15 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         module = importlib.import_module(
             "decoders.Python.apps.Safe_Tunnel_VPN.Safe_Tunnel_VPN_archivos")
         return module.decode_text(value)
+    if lowered.startswith("tourtweak://"):
+        # Tour VPN 1.4: explicit dispatch to the app file decoder
+        # (Base64url JSON setup link; generic XXTEA field scan,
+        # sealed fields in decryptionStatus). The scheme is
+        # unambiguous: a None result is final, never a fallback.
+        module = importlib.import_module(
+            "decoders.Python.apps.Tour_VPN.Tour_VPN_archivos")
+        return json.dumps(module.decode_text(value),
+                          ensure_ascii=False, indent=2)
     if lowered.startswith("netfluxvpn://"):
         # NetFlux VPN 1.1: explicit dispatch to the shared RENZ 'gcpvpn'
         # profile (same key material, same live catalog). No 'netflux'

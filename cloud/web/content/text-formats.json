@@ -230,6 +230,12 @@
       "kind": "text"
     },
     {
+      "prefix": "tourtweak://",
+      "name": "Tour VPN 1.4",
+      "suffix": "tour",
+      "kind": "text"
+    },
+    {
       "prefix": "vextunnel://",
       "name": "Vex Tunnel",
       "suffix": "vextunnel",
@@ -725,6 +731,12 @@
       "prefix": "onex://",
       "name": "OneSSH",
       "suffix": "onessh",
+      "kind": "text"
+    },
+    {
+      "prefix": "noypivpn://",
+      "name": "NOYPI VPN 1.8",
+      "suffix": "noypivpn",
       "kind": "text"
     },
     {

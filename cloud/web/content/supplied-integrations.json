@@ -2790,6 +2790,71 @@
       "sourceIcon": "Cloud_Custom.png",
       "icon": "cloud-custom.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "tour-vpn",
+      "appDir": "Tour_VPN",
+      "name": "Tour VPN",
+      "package": "com.najdev.tourvpn",
+      "versionCode": 4,
+      "versionName": "1.4",
+      "catalogModule": "Tour_VPN.py",
+      "extensions": [
+        "tour"
+      ],
+      "textPrefixes": [
+        "tourtweak://"
+      ],
+      "fileModule": "Tour_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://kohinurvipvpn.xyz/api/app?json=2b8ef1b8311058d80c49",
+          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "Tour_VPN.png",
+      "icon": "tour-vpn.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "noypi-vpn",
+      "appDir": "NOYPI_VPN",
+      "name": "NOYPI VPN",
+      "package": "org.noypivpn.xyz",
+      "versionCode": 18,
+      "versionName": "1.8",
+      "catalogModule": "NOYPI_VPN.py",
+      "extensions": [
+        "js",
+        "rj"
+      ],
+      "textPrefixes": [
+        "noypivpn://"
+      ],
+      "fileModule": "NOYPI_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://raw.githubusercontent.com/Civ3snipher/NOYPI-VPN-PRO/refs/heads/main/update.js",
+          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+          "method": "GET",
+          "headers": {
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          "secretHeader": {
+            "header": "Authorization",
+            "env": "SPDECODE_NOYPI_GITHUB_TOKEN",
+            "prefix": "Bearer "
+          }
+        }
+      ],
+      "sourceIcon": "NOYPI_VPN.png",
+      "icon": "noypi-vpn.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

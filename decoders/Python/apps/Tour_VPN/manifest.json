@@ -1,0 +1,49 @@
+{
+ "catalog": {
+  "entrypoint": "Tour_VPN.py",
+  "liveFieldEnvelopes": 533,
+  "liveFieldsOpen": 533,
+  "liveFieldsSealed": 0,
+  "liveNetworks": 211,
+  "liveServers": 8,
+  "liveSslNetworks": 0,
+  "liveVerified": true,
+  "liveVersion": "1.0.167",
+  "method": "GET kohinurvipvpn.xyz/api/app?json=2b8ef1b8311058d80c49 (UpdateUrl.resolve; fr0 HttpURLConnection). Cuerpo S1. firmado RSA-2048 SHA256withRSA (SecureSig, verificado) + payload BAES (hex A-P de Base64 de RBG1+IV12+AES-256-GCM, clave SHA-256(TRsalt_+genUser+hex(CFG_PASS))) + escaneo generico recursivo XXTEA TeaBase64 (clave ng#7b3f9fb1e09a) sin whitelist: 533/533 abiertos, 0 sellados. Asset res/raw/servers.js 1.0.72 (2/4) tambien abre completo. Resultado solo datos: se retiran IDs de anuncios y update_api/auth_api/notice_api; un sellado futuro queda codificado con decryptionStatus.",
+  "notes": "App NUEVA en SP-DECODE: sin tarjeta/supplied/icono/decoder ni ruta .tour/tourtweak:// en CAT 146 (889a4f93, 186/332/110). Play Integrity presente pero desactivado (isEnabled false, CLOUD_PROJECT_NUMBER 0) y el servidor responde 200 completo sin cabeceras de integridad/firma: no es solo-local y Pedro no tiene que enviar el catalogo por el canal. PairIP de licencia presente, no puerta del catalogo.",
+  "status": "connected_live_verified",
+  "url": "https://kohinurvipvpn.xyz/api/app?json=2b8ef1b8311058d80c49",
+  "validatedOn": "2026-12-18"
+ },
+ "dependencies": [
+  "Python >=3.10; standard library only"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "Tour_VPN.py",
+ "files": {
+  "entrypoint": "Tour_VPN_archivos.py",
+  "extensions": [
+   "tour"
+  ],
+  "method": ".tour = TOURUX1: + BAES(clave de exportacion, JSON fmt2 app tourvpn) o TOURUX1P: + BAES(clave|password, JSON) (UserExport.build/open; intent-filter .*\\.tour + application/tour). Tambien abre el sobre de catalogo S1. (actualizacion offline .js/.rj, sufijo generico no registrado) y JSON en claro. Campos internos con escaneo generico XXTEA.",
+  "notes": "VERIFIED_SYNTHETIC: round-trip determinista con el metodo real del build 4 (con y sin password, puertas PASSWORD_REQUIRED/AUTH_FAILED). Falta muestra real exportada .tour.",
+  "realFileSampleVerified": false,
+  "supported": true
+ },
+ "icon": {
+  "file": "tour-vpn.png",
+  "sha256": "3ebd1043fc41a2fff3ecb1677924c260a441e3f523e56e2c62b36b9d114cdea7",
+  "source": "res/mipmap-xxxhdpi/ic_launcher.webp 192x192 de base.apk convertido a PNG 192x192"
+ },
+ "id": "tour-vpn",
+ "name": "Tour VPN",
+ "package": "com.najdev.tourvpn",
+ "realSampleVerified": false,
+ "textPrefixes": [
+  "tourtweak://"
+ ],
+ "textPrefixesNote": "tourtweak://<Base64url sin padding de JSON en claro> es el enlace que la app comparte/importa por pegado en CustomSetupActivity (sin intent-filter de esquema). Sin ruta cloud de configs que conectar: sin esquema cloud, Firebase solo mensajeria/analitica; solo GET de catalogo, archivo .tour y pegado tourtweak://.",
+ "versionCode": 4,
+ "versionName": "1.4"
+}

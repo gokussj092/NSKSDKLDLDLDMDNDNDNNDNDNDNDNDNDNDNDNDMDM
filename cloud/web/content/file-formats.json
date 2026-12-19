@@ -209,6 +209,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "noypivpn",
+      "name": "NOYPI VPN 1.8",
+      "kind": "file",
+      "offlineSupported": true,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "txtunnel",
       "name": "Tx Tunnel v1.10.11.3",
       "kind": "file",
@@ -1082,6 +1090,16 @@
       "offlineSupported": true,
       "cloudSupported": true,
       "credentialFields": []
+    },
+    {
+      "suffix": "tour",
+      "name": "Tour VPN 1.4",
+      "kind": "file",
+      "offlineSupported": true,
+      "cloudSupported": true,
+      "credentialFields": [
+        "password"
+      ]
     },
     {
       "suffix": "ulti",

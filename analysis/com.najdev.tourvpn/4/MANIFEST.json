@@ -1,0 +1,25 @@
+{
+ "package": "com.najdev.tourvpn",
+ "versionName": "1.4",
+ "versionCode": 4,
+ "apksSha256": "4c833ae8b049eafc398fbb42a8bfce906e827afbcd4cc1af20cb8a15cfddbc28",
+ "baseApkSha256": "9a55ba509bb4952e7632257cde8a95fbd61dfb9ad3c77f54d263c8a29fd9c1ba",
+ "catalog": {
+  "version": "1.0.167",
+  "servers": 8,
+  "networks": 211,
+  "sslNetworks": 0,
+  "fieldsOpen": 533,
+  "fieldsTotal": 533,
+  "fieldsSealed": 0,
+  "url": "https://kohinurvipvpn.xyz/api/app?json=2b8ef1b8311058d80c49",
+  "bodyBytes": 422836,
+  "bodySha256": "869f3c18575f849491a5798f9403c37eb969ad242d4d1f78baa071625490640b",
+  "assetVersion": "1.0.72",
+  "assetServers": 2,
+  "assetNetworks": 4
+ },
+ "iconSha256": "3ebd1043fc41a2fff3ecb1677924c260a441e3f523e56e2c62b36b9d114cdea7",
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

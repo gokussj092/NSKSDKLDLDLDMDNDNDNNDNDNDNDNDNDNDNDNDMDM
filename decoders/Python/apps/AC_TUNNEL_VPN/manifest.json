@@ -5,9 +5,10 @@
   "engine": "python-shared-renz-primitives-ac-1.4",
   "engineVersion": 1,
   "compatibleVersions": [
-    "1.4"
+    "1.4",
+    "1.5"
   ],
-  "versionCode": 14,
+  "versionCode": 15,
   "files": {
     "entrypoint": "file_decoder.py",
     "extensions": [
@@ -29,8 +30,8 @@
       "js",
       "rj"
     ],
-    "validation": "complete local and live JSON parity with original ARM64 XXTEA and Threefish; OpenSSL key derivation cross-check",
-    "validatedOn": "2026-11-14",
+    "validation": "seed res/aa/e.js of 1.5 decodes complete with 1.4 codec (Version 1.0, 1 server, 1 network, 35 leaves, 0 sealed); live catalog HTTP 404 on 2026-12-18; phone catalog not received (data zip was com.mxdev.tunnel, no catalog inside)",
+    "validatedOn": "2026-12-18",
     "localServersObserved": 22,
     "localNetworksObserved": 1227,
     "remoteServersObserved": 22,
@@ -53,6 +54,6 @@
     "decoders/Python/renz.py (unchanged; local renz.py in download bundle)"
   ],
   "sharedPrimitiveSha256": "2acf2c07545fa2c68f5635a7b51e2db959d530ebf670c88de4e61d65320ebb21",
-  "sourceApkSha256": "4a537ae26ec1c60dfeba02e33e2f8502cd7f5a06c75887ca2bb768685e0c0b56",
+  "sourceApkSha256": "4de77b1bc117aa801e1bcd72039a5a1efc2ebdb3b0be5c08b4cc98a7733441b6",
   "sourceNativeSha256": "e896648449f786ebca76b65bc0828f59b58dec5343ff140177e1ed4f4781cbf2"
 }

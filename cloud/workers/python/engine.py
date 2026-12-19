@@ -126,10 +126,12 @@ _C8_FILE_ENGINES = {
     # decoder takes priority; the frozen C0 family engine stays as fallback.
     "osp": ("decoders/Python/apps/OSP_Tunnel/OSP_Tunnel_archivos.py", "OSP Tunnel 3.7"),
     "letsvpngo": ("decoders/Python/apps/Lets_VPN_Go/Lets_VPN_Go_archivos.py", "Lets VPN Go 1.7"),
+    "noypivpn": ("decoders/Python/apps/NOYPI_VPN/NOYPI_VPN_archivos.py", "NOYPI VPN 1.8"),
     "bshield": ("decoders/Python/apps/BShieldNet/file_decoder.py", "B SHIELD NET 2.9"),
     "safetunnel": ("decoders/Python/apps/Safe_Tunnel_VPN/Safe_Tunnel_VPN_archivos.py", "Safe Tunnel Vpn 1.5"),
     "rlb": ("decoders/Python/apps/Safe_Tunnel_VPN/Safe_Tunnel_VPN_archivos.py", "Safe Tunnel Vpn 1.5"),
     "mhr": ("decoders/Python/apps/Safe_Tunnel_VPN/Safe_Tunnel_VPN_archivos.py", "Safe Tunnel Vpn 1.5"),
+    "tour": ("decoders/Python/apps/Tour_VPN/Tour_VPN_archivos.py", "Tour VPN 1.4"),
     "hsome": ("decoders/Python/apps/Handsome_Fast/Handsome_Fast_archivos.py", "Handsome Fast 2.2"),
     "v2box": ("decoders/Python/apps/V2Box/V2Box_archivos.py", "V2Box 6.2.3"),
     "ar": ("decoders/Python/apps/AR_PRO_VPN/AR_PRO_VPN_archivos.py", "AR PRO VPN 1.0"),
@@ -453,7 +455,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"letsvpngo", "safetunnel", "bshield", "osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn", "mtv2ray", "mtv2raypro", "tsm"})
+_C8_GENERIC_FALLBACK = frozenset({"noypivpn", "letsvpngo", "safetunnel", "bshield", "osp", "hsome", "v2box", "ar", "t20", "ost", "bee", "wyr", "tcx", "eut", "fnf", "xui", "ultra", "ut", "ultratunnel", "vel", "flynet", "flynetvpn", "mtv2ray", "mtv2raypro", "tsm"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:
@@ -870,7 +872,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "rr", "drx", "asl") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "rr", "drx", "asl", "tour") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
@@ -1009,7 +1011,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # recursive scan, sealed fields stay encoded).
         osp_unresolved = suffix == "osp" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
         # Lets VPN Go .letsvpngo / Cloud Custom .cld: same honest-partial reporting.
-        lets_unresolved = suffix == "letsvpngo" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        lets_unresolved = suffix in ("letsvpngo", "noypivpn") and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
         cld_unresolved = suffix == "cld" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
         result = {
             "apiVersion": "v1",
@@ -1098,7 +1100,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "msy-vpn", "s-tunnel") and
+        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "noypi-vpn", "msy-vpn", "s-tunnel", "tour-vpn") and
             isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
             provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
             and structured.get("complete") is False)
