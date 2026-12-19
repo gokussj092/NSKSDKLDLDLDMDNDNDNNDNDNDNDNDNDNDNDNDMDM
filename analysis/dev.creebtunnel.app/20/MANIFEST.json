@@ -1,0 +1,43 @@
+{
+  "app": "CreebTunnel",
+  "package": "dev.creebtunnel.app",
+  "versionName": "2.8",
+  "versionCode": 20,
+  "apks": "CREEB_TUNNEL_2.8_20_9qo9.apks",
+  "splits": [
+    "base.apk",
+    "split_config.arm64_v8a.apk",
+    "split_config.es.apk",
+    "split_config.xhdpi.apk"
+  ],
+  "nativeLibsArm64": [
+    "libdns.so",
+    "libgojni.so",
+    "libh1.so",
+    "libh2.so",
+    "libh3.so",
+    "libhysteria2.so",
+    "libmmkv.so",
+    "libovpncli.so",
+    "libpdnsd.so",
+    "libtoolChecker.so",
+    "libtun2socks.so"
+  ],
+  "catalogPhone": {
+    "version": "8.9",
+    "servers": 21,
+    "networks": 100,
+    "fields": 2140,
+    "sealedBefore": 290,
+    "decrypted": 290,
+    "nestedV2rayID": 7,
+    "sealedAfter": 0
+  },
+  "routes": {
+    "file": ".cret synthetic, real sample pending",
+    "text": "shanS:// (RH route) + shanP:// synthetic, real link pending",
+    "cloud": "Firebase Storage ID+.cret not connected, real ID pending",
+    "live": "GET exact retested, empty reply from sandbox, no Play Integrity/session"
+  },
+  "status": "VERIFIED_PHONE_CATALOG_LIVE_UNCONFIRMED"
+}

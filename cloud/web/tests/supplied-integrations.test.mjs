@@ -58,7 +58,7 @@ test("PausaVPN (M Light) is discoverable without changing m-light or .pausa rout
 
 test("all supplied catalog methods reach pinned fixed sources and operator controls",async t=>{
  environment(t,{SPDECODE_DTUNNEL_REQUEST_ID:"synthetic-authorized-account",SPDECODE_FMT_VPN_GITHUB_TOKEN:"synthetic-fmt-github-token",SPDECODE_RH_TUNNEL_GITHUB_TOKEN:"synthetic-rh-github-token",SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN:"synthetic-cloud-custom-token",SPDECODE_NOYPI_GITHUB_TOKEN:"synthetic-noypi-token",SPDECODE_UTLOOPLITE_API_KEY:"synthetic-utlooplite-key"});const calls=network(t,url=>({body:Buffer.from(url.href.includes("custom-codes1")?"[]":"synthetic encrypted response")}));
- assert.equal(SUPPLIED_INTEGRATIONS.length,119);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,120);
  for(const item of SUPPLIED_CATALOG_ITEMS){
   assert(PUBLIC_PROVIDER_IDS.includes(item.id));
   const card=catalog().apps.find(x=>x.id===item.id);assert(card);assert(iconFor(item.id).bytes.length);

@@ -192,7 +192,7 @@
     },
     {
       "suffix": "vextunnel",
-      "name": "Vex Tunnel 0.0.24",
+      "name": "Vex Tunnel 0.0.25",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -839,7 +839,7 @@
     },
     {
       "suffix": "cret",
-      "name": "CreebTunnel 2.6",
+      "name": "CreebTunnel 2.8",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -1241,7 +1241,7 @@
     },
     {
       "suffix": "aro",
-      "name": "AustroPlus VPN 13.0.1",
+      "name": "AustroPlus VPN 20.0.0",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,
@@ -2268,7 +2268,7 @@
     },
     {
       "suffix": "tgv",
-      "name": "TunelGuard VPN 12.8",
+      "name": "TunelGuard VPN 20.5",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,

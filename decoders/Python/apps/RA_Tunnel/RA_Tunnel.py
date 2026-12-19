@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""RA Tunnel Lite (org.ratunnellite.xyz) 1.3 / build 13 — catalog decoder
+"""RA Tunnel Lite (org.ratunnellite.xyz) 1.4 / build 14 — catalog decoder
 for SP-DECODE.
 
 Catalog
 -------
-URL (live, verified 2026-11-14)::
-    https://rajonvipnet.xyz/uploads/json/ce5941b7a22b0ee3e1c1.json
+URL (live, verified 2026-12-18; rotated from the 1.3 host)::
+    https://raw.githubusercontent.com/rajon-apps-2026/RA-Tunnel-Lite-Updater/refs/heads/main/update.js
 
 The app fetches it with a plain Volley GET (no custom headers, no body).
 Volley's default User-Agent is ``Dalvik/2.1.0 (Linux; U; Android <ver>)``;
@@ -31,16 +31,21 @@ Body = Base64( AES-128-CBC( XXTEA( JSON ) ) )
   Password) is itself encrypted the same way:
   Base64( AES-128-CBC( XXTEA( plaintext ) ) ) with the same key/IV.
 
-Live catalog (2026-11-14): Version 334, 12 servers, 147 networks
-(payload configs), 0 SSL networks.  See README.md for the full breakdown.
+Live catalog (2026-12-18): Version 460, 13 servers, 182 networks
+(payload configs), 0 SSL networks; generic recursive scan opens
+1,092/1,092 field envelopes (2,870 leaf fields), 0 sealed.
+See README.md for the full breakdown.
 
-No own file format: the app has no export of its own config files
-(RenzUtils only declares decrypt/encrypt/initializeApp/etc.; the
-readServer/writeServer/readPayload/writePayload natives exist in
-libovpn3.so but are not declared or used by this app) and no URI scheme
-in the manifest.  It imports generic .ovpn/.conf files and builds
-standard vless:// / vmess:// links internally — both already covered by
-SP-DECODE.  Hence there is no RA_Tunnel_archivos.py.
+File route: the app imports a catalog-update file ending in .js/.rj
+(same RENZ envelope as the live catalog; synthetic verified with the
+live body).  .js/.rj are generic suffixes shared by other RENZ apps, so
+there is no registrable own suffix and no RA_Tunnel_archivos.py; a real
+user-supplied .js/.rj sample is still missing.  RenzUtils declares only
+decrypt/encrypt/initializeApp/etc. (readServer/writeServer/
+readPayload/writePayload natives exist in libovpn3.so but are not
+declared or used).  No own URI scheme in the manifest and no cloud
+config route; generic .ovpn/.conf import and standard vless:// /
+vmess:// links are already covered by SP-DECODE.
 
 Pure Python standard library only.
 """
@@ -53,7 +58,7 @@ import struct
 import sys
 import urllib.request
 
-CATALOG_URL = "https://rajonvipnet.xyz/uploads/json/ce5941b7a22b0ee3e1c1.json"
+CATALOG_URL = "https://raw.githubusercontent.com/rajon-apps-2026/RA-Tunnel-Lite-Updater/refs/heads/main/update.js"
 # Volley (Android) default User-Agent — Cloudflare 403s a generic UA.
 USER_AGENT = "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)"
 
@@ -258,27 +263,61 @@ def decrypt_field(value):
     return plain.decode("utf-8", "replace")
 
 
-def _decrypt_server(server):
-    out = {}
-    for key, val in server.items():
-        out[key] = decrypt_field(val) if isinstance(val, str) else val
-    return out
+_ENVELOPE_RE = None
 
 
-def _decrypt_network(network):
-    out = {}
-    for key, val in network.items():
-        if key == "V2Ray" and isinstance(val, dict):
-            out[key] = {k: (decrypt_field(v) if isinstance(v, str) else v)
-                        for k, v in val.items()}
-        else:
-            out[key] = decrypt_field(val) if isinstance(val, str) else val
-    return out
+def _is_envelope_shape(value):
+    """True for a Base64 string with AES-block geometry (a field
+    envelope candidate), used only to report sealed fields."""
+    global _ENVELOPE_RE
+    if _ENVELOPE_RE is None:
+        import re
+        _ENVELOPE_RE = re.compile(r"[A-Za-z0-9+/]+={0,2}\Z")
+    text = "".join(value.split())
+    if len(text) < 24 or not _ENVELOPE_RE.match(text):
+        return False
+    try:
+        raw = base64.b64decode(_b64_clean(text), validate=True)
+    except Exception:
+        return False
+    return len(raw) >= 16 and len(raw) % 16 == 0
+
+
+def _decrypt_generic(value, path, stats):
+    """Recursively decrypt every string leaf (no field whitelist):
+    Servers/Networks nested V2Ray, SlowDNS and ProxySettings included.
+    Envelope-shaped values that do not open are kept as-is and reported
+    in stats["failed_fields"] instead of being hidden."""
+    if isinstance(value, dict):
+        return {key: _decrypt_generic(val, "%s.%s" % (path, key), stats)
+                for key, val in value.items()}
+    if isinstance(value, list):
+        return [_decrypt_generic(val, "%s[%d]" % (path, i), stats)
+                for i, val in enumerate(value)]
+    stats["leaves"] += 1
+    if isinstance(value, str):
+        stats["strings"] += 1
+        plain = decrypt_field(value)
+        if plain != value:
+            stats["opened"] += 1
+            # A second hidden layer inside an opened field counts as
+            # sealed until it opens too.
+            plain2 = decrypt_field(plain)
+            if plain2 != plain:
+                stats["failed"] += 1
+                stats["failed_fields"].append(path)
+            return plain
+        if _is_envelope_shape(value):
+            stats["failed"] += 1
+            stats["failed_fields"].append(path)
+    return value
 
 
 def decode(data):
     """Decode a raw catalog body (Base64 text/bytes) into a dict with all
-    string fields decrypted. Raises ValueError on undecryptable input."""
+    string fields decrypted (generic recursive scan).  Raises ValueError
+    on undecryptable input.  Sealed fields, if any, are reported via
+    decryptionStatus; the result carries only decrypted catalog data."""
     if isinstance(data, bytes):
         text = data.decode("utf-8", "ignore")
     else:
@@ -297,12 +336,15 @@ def decode(data):
         catalog = json.loads(plain.decode("utf-8"))
     except Exception as exc:
         raise ValueError("decrypted body is not JSON: %s" % exc)
-    catalog["Servers"] = [_decrypt_server(s) for s in catalog.get("Servers", [])]
-    catalog["Networks"] = [_decrypt_network(n) for n in catalog.get("Networks", [])]
-    catalog["SSLNetworks"] = [_decrypt_network(n)
-                              for n in catalog.get("SSLNetworks", [])]
-    catalog["Username"] = decrypt_field(catalog.get("Username", ""))
-    catalog["Password"] = decrypt_field(catalog.get("Password", ""))
+    stats = {"leaves": 0, "strings": 0, "opened": 0,
+             "failed": 0, "failed_fields": []}
+    catalog = _decrypt_generic(catalog, "$", stats)
+    if stats["failed"]:
+        catalog["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": stats["failed"],
+            "locations": stats["failed_fields"],
+        }
     return catalog
 
 

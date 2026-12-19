@@ -1,4 +1,4 @@
-"""TunelGuard 17.7: STGCM3.TG catalog (v3 key), STGCM2/TGCR1 legacy envelopes,
+"""TunelGuard 20.5 (build 205, re-verified 2026-12-18; method from 17.7): STGCM3.TG catalog (v3 key), STGCM2/TGCR1 legacy envelopes,
 and the native .tgv CBC profile.
 
 Re-verified against build 177 (2026-11-27, tunnel.guard.vpn):
@@ -184,8 +184,12 @@ def decode_catalog(data: bytes) -> dict:
         if not isinstance(obj.get("version"), str) or not obj["version"]:
             raise DecodeError("Versión de catálogo inválida.")
         result = _deep_fields(obj)
-        # The result JSON carries catalog data only, never the download API.
-        result.pop("url_updater", None)
+        # The result JSON carries catalog data only, never the download API
+        # or the ad unit IDs (same result-only rule as Royal/PPH).
+        for _drop in ("url_updater", "banner_id", "app_open_id", "interst_id",
+                      "reward_id", "native_id", "reward_interstitial_id",
+                      "reward_fallback_id"):
+            result.pop(_drop, None)
         for group, names in (("Servers", NAMES["servers"]), ("Tweaks", NAMES["tweaks"])):
             items = obj.get(group)
             if not isinstance(items, list) or any(not isinstance(e, dict) or not isinstance(e.get("Name"), str) for e in items):
@@ -198,7 +202,7 @@ def decode_catalog(data: bytes) -> dict:
         shared._validate(result)
         return result
     except (ValueError, UnicodeError, RecursionError, TypeError) as exc:
-        raise DecodeError("Catálogo inválido o no compatible con TunelGuard VPN 17.7.") from exc
+        raise DecodeError("Catálogo inválido o no compatible con TunelGuard VPN 20.5.") from exc
 
 
 def _double_base64(text: str) -> str:

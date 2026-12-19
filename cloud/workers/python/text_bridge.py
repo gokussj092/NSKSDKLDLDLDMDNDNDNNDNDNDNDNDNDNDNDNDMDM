@@ -40,6 +40,17 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
     supplied = text_decode(value, password=password)
     if supplied is not None:
         return supplied
+    # CreebTunnel 2.8 network share link (CAT 152): shanP:// is the
+    # Base64 XXTEA-"shan" profile JSON; shanS:// stays with the RH
+    # Tunnel Lite supplied route (same family/key, already registered).
+    if value.startswith("shanP://"):
+        module = importlib.import_module(
+            "decoders.Python.apps.Creeb_Tunnel.Creeb_Tunnel_archivos")
+        try:
+            return json.dumps(module.decode_text(value),
+                              ensure_ascii=False, indent=2)
+        except Exception:
+            return None
     from decoders.Python.apps.MNR_TUNNEL_PLUS.codec import is_profile_text
     if is_profile_text(value):
         from decoders.Python.apps.MNR_TUNNEL_PLUS.file_decoder import run

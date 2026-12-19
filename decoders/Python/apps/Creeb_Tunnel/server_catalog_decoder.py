@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CreebTunnel 2.6 (dev.creebtunnel.app, versionCode 16) - live catalog decoder.
+"""CreebTunnel 2.8 (dev.creebtunnel.app, versionCode 20) - live catalog decoder.
 
 Bridge contract (see cloud/workers/python/catalog_vpn_bridge.py): the
 broker downloads the live feed and passes the raw bytes here; run()
@@ -19,10 +19,13 @@ networks, 0 failed_fields. The bundled "shanz" config (FileName
 is NOT fetched live: its 10 fields stay sealed because the key is not
 in the APK (see analysis/dev.creebtunnel.app/16/RESULTS.md).
 
-Live download NOT confirmed from a normal network: the sandbox blocks
-it (TLS handshake completes, then "Empty reply from server"). The URL
-itself is verified by construction (it decrypts cleanly with the app's
-own key/algorithm). A run from a normal network is still pending.
+Live download NOT confirmed from a normal network: retested 2026-12-18
+with the exact 2.8 request (checkUpdateShan: GET, User-Agent Mozilla,
+Accept-Language en-US,en;q=0.8, Referer google.com; local proxy
+127.0.0.1:10808 only while the tunnel is active) and the server still
+closes without replying from the sandbox. No Play Integrity or session
+gates the download. The phone catalog v8.9 (21 servers/100 networks)
+decrypts 290/290 fields with the in-app XXTEA key (channel ZIP).
 
 Vendor endpoints are stripped from the result (Pedro's rule: no
 download APIs in a result JSON): config_url, account_api,
@@ -61,7 +64,7 @@ def decode_catalog_bytes(data: bytes) -> dict:
         config = parse_remote(text)
     except DecodeError:
         raise ValueError(
-            "CreebTunnel catalog invalid or incompatible with 2.6"
+            "CreebTunnel catalog invalid or incompatible with 2.8"
         ) from None
     if not isinstance(config, dict):
         raise ValueError("CreebTunnel catalog has no valid JSON")

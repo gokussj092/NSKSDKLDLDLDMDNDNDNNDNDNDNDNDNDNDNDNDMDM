@@ -1,0 +1,51 @@
+{
+  "package": "org.ratunnellite.xyz",
+  "versionName": "1.4",
+  "versionCode": 14,
+  "app": "RA Tunnel Lite",
+  "family": "RENZ",
+  "status": "VERIFIED",
+  "apks": "RA_Tunnel_Lite_1.4_36_tdat.apks",
+  "apksSha256": "3a0c170f478543aa02b0ceaf2210d6dd4fdc4502d29764c313953dfc769e36af",
+  "baseApkSha256": "677f3c6daf0a93ea57561fe2e75d8f9e2bd7162a65d5c7a8d4e25d1e3a74f03f",
+  "splits": [
+    "base.apk",
+    "split_config.arm64_v8a.apk",
+    "split_config.es.apk",
+    "split_config.xhdpi.apk"
+  ],
+  "nativeLibsArm64": [
+    "libdns.so",
+    "libgojni.so",
+    "libhysteria2.so",
+    "libmmkv.so",
+    "libotensahorse.so",
+    "libovpn3.so",
+    "libpdnsd.so",
+    "libtun2socks.so",
+    "libudp.so",
+    "libv2raysocks.so"
+  ],
+  "provider": "ra-tunnel",
+  "catalogState": "CONNECTED",
+  "catalog": {
+    "method": "GET",
+    "url": "https://raw.githubusercontent.com/rajon-apps-2026/RA-Tunnel-Lite-Updater/refs/heads/main/update.js",
+    "version": "460",
+    "servers": 13,
+    "networks": 182,
+    "sslNetworks": 0,
+    "envelopesOpened": 1092,
+    "envelopesTotal": 1092,
+    "leafFields": 2870,
+    "sealed": 0
+  },
+  "routes": {
+    "file": ".js/.rj catalog-update import, synthetic verified, no registrable suffix, real sample missing",
+    "text": "none own",
+    "cloud": "none",
+    "liveCatalog": "complete"
+  },
+  "playIntegrity": "PairIP license check only; catalog GET public, no integrity token, no channel ZIP needed",
+  "realSampleVerified": false
+}

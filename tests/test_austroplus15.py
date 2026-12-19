@@ -9,8 +9,8 @@ class Austro15Tests(unittest.TestCase):
         out=codec.decode_catalog(V['catalog'].encode());self.assertEqual(out,V['expected'])
         self.assertEqual(out['Servers'][0]['server_port'],'22');self.assertEqual(out['Servers'][0]['ssl_port'],443)
         self.assertEqual(out['Servers'][0]['unknown']['base64Looking'],'YWJjZA==');self.assertFalse(out['force_update'])
-    def test_new_catalog_uses_fixed_build15_updater(self):
-        self.assertEqual(cli.CATALOG_URL,'https://raw.githubusercontent.com/SpkHexX/HexX/refs/heads/main/AustroTunVPN.json')
+    def test_new_catalog_uses_fixed_build20_updater(self):
+        self.assertEqual(cli.CATALOG_URL,'https://raw.githubusercontent.com/spkhexx/vpnupdates/main/update-v16.json')
     def test_malformed_known_fields_and_names_fail_without_partial_output(self):
         for key in ['invalidField','invalidName']:
             with self.subTest(key=key),self.assertRaises(codec.DecodeError):codec.decode_catalog(V[key].encode())

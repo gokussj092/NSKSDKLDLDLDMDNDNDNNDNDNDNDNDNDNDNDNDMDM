@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CreebTunnel (dev.creebtunnel.app, versionCode 16, versionName 2.6): .cret files and their encrypted text.
+"""CreebTunnel (dev.creebtunnel.app, versionCode 20, versionName 2.8): .cret files and their encrypted text.
 
 Standalone Python 3.10+, standard library only, no network access.
 For catalogs use Creeb_Tunnel.py. CreebTunnel has no live custom
@@ -64,7 +64,7 @@ LIVE_MTK_URL = "https://box5gspeedpro.mvpn-tunnel.click/uploads/json/7ff3f67a7d2
 USER_AGENT = "Mozilla"  # checkUpdateShan header.
 APP = "CreebTunnel"
 PACKAGE = "dev.creebtunnel.app"
-VERSION_NAME = "2.6"
+VERSION_NAME = "2.8"
 VERSION_CODE = 16
 
 
@@ -208,7 +208,7 @@ def xxtea_decrypt(data: bytes, key: bytes, delta: int = XXTEA_DELTA) -> bytes | 
         return None
     v = list(struct.unpack("<%dI" % n, data[:n * 4]))
     k = list(struct.unpack("<4I", key[:16].ljust(16, b"\0")))
-    rounds = 6 + 52 // (n + 1)
+    rounds = 6 + 52 // n  # XxTea.java: (52 / length) + 6; (n+1) broke short fields (CAT 152)
     s = (rounds * delta) & MASK
     y = v[0]
     while s:
@@ -308,6 +308,22 @@ def _is_b64ish(s: str) -> bool:
     return bool(s) and len(s) >= 8 and len(s) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", s) is not None
 
 
+def _decode_id(text: str) -> str:
+    """c_01.decodeID: per-character shift applied by the app after the
+    second XXTEA layer of V2rayID (real UUID/IP). Verified 2026-12-18
+    on the phone catalog v8.9 (7 V2rayID values)."""
+    out = []
+    for ch in text:
+        if "0" <= ch <= "9":
+            out.append(chr((ord(ch) - ord(")")) % 10 + 48))
+        elif "a" <= ch <= "z":
+            out.append(chr((ord(ch) - ord("J")) % 26 + 97))
+        elif "A" <= ch <= "Z":
+            out.append(chr((ord(ch) - ord("*")) % 26 + 65))
+        else:
+            out.append(ch)
+    return "".join(out)
+
 def decode_config(obj, *, _depth: int = 0) -> tuple[dict, list[str]]:
     """Walk a parsed config JSON and decrypt every encrypted string
     field in place. Returns (obj, failed_fields) with JSON paths."""
@@ -321,11 +337,12 @@ def decode_config(obj, *, _depth: int = 0) -> tuple[dict, list[str]]:
         if isinstance(o, str) and o != "" and _is_b64ish(o):
             r = decrypt_field(o)
             if r is not None:
-                # Nested Base64 layer (V2rayID): decrypt once more.
+                # Nested Base64 layer (V2rayID): decrypt once more,
+                # then the app's decodeID character shift (2.8).
                 if _is_b64ish(r):
                     r2 = decrypt_field(r)
                     if r2 is not None:
-                        return r2
+                        return _decode_id(r2)
                 return r
             failed.append(path)
             return o
@@ -383,6 +400,27 @@ def decode_cret_file(data: bytes) -> dict:
     return _json_guarded(text)
 
 
+def decode_text(text: str) -> dict:
+    """shanS:// (server) / shanP:// (network) share link: Base64 of
+    XXTEA-"shan" (delta 772515655) over the profile JSON, exactly as
+    c_01.encrypt builds it in 2.8. Inner sealed fields are opened too.
+    Returns the decrypted profile dict; raises DecodeError otherwise.
+    Synthetic round-trip verified 2026-12-18; real link still pending.
+    """
+    value = text.strip()
+    for prefix in ("shanS://", "shanP://"):
+        if value.startswith(prefix):
+            value = value[len(prefix):]
+            break
+    else:
+        raise DecodeError("No es un enlace shanS:// ni shanP://.")
+    plain = xxtea_b64(value.strip(), SHAN_KEY)
+    if plain is None:
+        raise DecodeError("El enlace no abre con la clave de la app.")
+    obj = _json_guarded(plain)
+    obj, _failed = decode_config(obj)
+    return obj
+
 
 def main() -> int:
     p = argparse.ArgumentParser(description="Decodifica un archivo .cret / .hs de CreebTunnel.")
@@ -417,7 +455,7 @@ def main() -> int:
         return 1
     obj, failed = decode_config(obj)
     out = {"app": "CreebTunnel", "package": "dev.creebtunnel.app",
-           "version_name": "2.6", "version_code": 16,
+           "version_name": "2.8", "version_code": 20,
            "source_file": args.file.name,
            "failed_fields": failed, "config": obj}
     text = json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False) + "\n"

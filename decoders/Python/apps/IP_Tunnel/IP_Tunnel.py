@@ -3,7 +3,7 @@
 """
 IP Tunnel — decodificador del catálogo para SP-DECODE.
 
-App: IP Tunnel, com.iptunnel.tunnel, 1.4.8-alpha (versionCode 49).
+App: IP Tunnel, com.iptunnel.tunnel, 1.5.5-alpha (versionCode 55).
 Método verificado en el APK (jadx 1.5.3 + strings ofuscadas resueltas con
 el descifrador od2/nd2) y probado EN VIVO contra el servidor.
 
@@ -21,7 +21,7 @@ en el modo legacy_v1, el modo por defecto es session_v2 y NO lleva firma):
     X-App-Ts: segundos unix actuales
     X-App-Nonce: %016x de un aleatorio de 63 bits
     X-App-Auth-Mode: session_v2
-    X-App-Version: 49
+    X-App-Version: 55
     X-App-Session: SOLO si la app ya tiene sesión (token Play Integrity,
         endpoint app_attest; no se puede obtener offline, y el endpoint
         app_config responde 200 sin él, verificado en vivo).
@@ -38,11 +38,30 @@ OpenVPN completa del cliente).
 El catálogo incluido en el APK (vc.y) es solo un marcador ("UPDATE APP",
 Version 1.00, 1 servidor, 1 tweak); el catálogo real es el remoto.
 
-Resultado en vivo (2026-11-13, --url):
-    Version 1.91, Message "OTA Update to keep IP Tunnel Optimised."
-    3 servidores (INDIA, UNITED STATES, USE WITH ORANGE TWEAK),
-    366 tweaks, 151 con Payload no vacío.
-    Sin marca free/premium (AccessTier vacío en los 3).
+Resultado en vivo anterior (2026-11-13, build 49, --url):
+    Version 1.91, 3 servidores, 366 tweaks (151 con Payload).
+    Muestra guardada catalog_sample.b64: 4,810 campos hoja tras quitar
+    AdsSettings (IDs de anuncios), 0 sellados en escaneo genérico.
+
+ESTADO build 55 (2026-12-18, PARCIAL honesto, Play Integrity/sesión):
+    El servidor exige mínimo v1.5.2-alpha/code 52 (con X-App-Version 49
+    responde HTTP 426 app_update_required) y con 52-55 sin sesión
+    responde HTTP 401 missing_session. La sesión se obtiene en
+    app_attest con token de Google Play Integrity del dispositivo
+    (yu/AppSessionAuth, PLAY_INTEGRITY_*), y la entrega v2 además exige
+    prueba ECDSA P-256 de clave de dispositivo AndroidKeyStore
+    (iptunnel_device_provisioning_p256_v1, cabeceras X-App-Catalog-*)
+    y sobre RSA-OAEP+AES-256-GCM a la clave RSA de dispositivo
+    (iptunnel_premium_payload_v1) firmado RS256 (kid k1). Este script
+    NO fabrica attestation, sesión ni claves de dispositivo: --url se
+    detiene con el error del servidor. Pedro: descargar/enviar el
+    catálogo desde el teléfono por el canal (aunque nunca entre en la
+    app). Sin cambios: URL app_config, clave XXTEA del catálogo,
+    catálogo incluido (Version 1.00, byte-idéntico al de build 49).
+    decode_blob_text también abre el JSON ya descifrado, el sobre
+    firmado {version:2,kid,payload,signature} si payload trae config
+    XXTEA en claro, y reporta sellado honesto si trae envelope de
+    dispositivo (no descifrable sin su clave privada Keystore).
 
 Uso:
     python3 IP_Tunnel.py --url [--device-id <md5-32hex>] [-o salida.json] [--summary]
@@ -73,7 +92,7 @@ CATALOG_KEY = (
     "8f3c7a1e6d2b4c9f0a5e1d7c3b8f6a2e9c4d1f7b0a3e6c2d5f8a1b9c7e4d2a6"
 )
 APP_ID = "iptunnel-android"
-APP_VERSION = "49"
+APP_VERSION = "55"
 # UA Dalvik como el que envía HttpURLConnection en Android; sin él,
 # Cloudflare bloquea con 403 "error code: 1010".
 USER_AGENT = "Dalvik/2.1.0 (Linux; U; Android 14; Pixel 7 Build/UQ1A.240105.004)"
@@ -201,13 +220,75 @@ def yy_p(text, keystr):
 
 
 # ---------------------------------------------------------------- catálogo
+# IDs de anuncios / APIs de descarga: fuera del JSON de resultado (solo
+# datos). AdsSettings trae BannerAd/IntertitialAd/RewardedAd/AppOpenAd.
+_AD_KEYS = {
+    "AdsSettings", "BannerAd", "IntertitialAd", "InterstitialAd",
+    "RewardedAd", "AppOpenAd", "RewardAd", "RewardInter",
+}
+
+
+def _is_ad_value(value):
+    return isinstance(value, str) and value.startswith("ca-app-pub-")
+
+
+def _scan_nested(value, path, sealed):
+    """Escaneo genérico recursivo: abre blobs XXTEA anidados (JSON) con
+    la clave del catálogo o la de exportación; lo que parece sobre de
+    dispositivo se reporta sellado, nunca se finge abierto."""
+    if isinstance(value, dict):
+        if isinstance(value.get("envelope"), dict) and (
+            "wrappedKey" in value["envelope"] or "ciphertext" in value["envelope"]
+        ):
+            sealed.append(path + "/envelope")
+            return {
+                k: _scan_nested(v, path + "/" + k, sealed)
+                for k, v in value.items() if k != "envelope"
+            }
+        return {
+            k: _scan_nested(v, path + "/" + k, sealed)
+            for k, v in value.items()
+            if k not in _AD_KEYS and not _is_ad_value(v)
+        }
+    if isinstance(value, list):
+        return [_scan_nested(v, "%s[%d]" % (path, i), sealed)
+                for i, v in enumerate(value)]
+    if isinstance(value, str) and len(value) >= 40:
+        compact = "".join(value.split())
+        if all(c.isalnum() or c in "+/=" for c in compact):
+            for key in (CATALOG_KEY, "@Adedayo's WeTunnel"):
+                text = yy_m(compact, key)
+                if text and text.strip()[:1] in "{[":
+                    try:
+                        return _scan_nested(json.loads(text), path, sealed)
+                    except json.JSONDecodeError:
+                        pass
+    return value
+
+
+def clean_catalog(cat):
+    """Resultado solo-datos: sin AdsSettings/IDs de anuncios ni APIs de
+    descarga, con escaneo genérico y decryptionStatus si algo queda
+    sellado (parcial honesto)."""
+    sealed = []
+    out = _scan_nested(cat, "", sealed)
+    if sealed:
+        out["decryptionStatus"] = {
+            "complete": False,
+            "unresolvedFields": len(sealed),
+            "locations": sealed,
+        }
+    return out
+
+
 def decode_blob(blob):
-    """Descifra un blob de catálogo (Base64 XXTEA) y devuelve el dict JSON."""
+    """Descifra un blob de catálogo (Base64 XXTEA) y devuelve el dict JSON
+    limpio (solo datos, sin IDs de anuncios)."""
     text = yy_m(blob)
     if text is None:
         raise ValueError("DECODE_FAILED: el blob no abre con la clave del catálogo")
     try:
-        return json.loads(text)
+        return clean_catalog(json.loads(text))
     except json.JSONDecodeError as exc:
         raise ValueError("JSON_INVALIDO tras descifrar: %s" % exc)
 
@@ -220,9 +301,10 @@ def make_device_id():
 def fetch_catalog(url=APP_CONFIG_URL, device_id=None, timeout=25, tries=3):
     """GET app_config exactamente como la app (d71.d). Devuelve el blob crudo.
 
-    Sin X-App-Session (no hay token offline) y sin X-App-Sign (el modo
-    session_v2 no firma). Reintenta si el cuerpo no descifra (descarga
-    truncada); el servidor no acepta Range.
+    Sin X-App-Session: en build 55 el servidor responde HTTP 401
+    missing_session (la sesión exige Play Integrity en app_attest) y
+    este script no fabrica attestation. Se conserva la petición exacta
+    para evidencia y por si el servidor vuelve a abrirla.
     """
     device_id = device_id or make_device_id()
     last_err = None
@@ -307,10 +389,23 @@ def summarize(cat):
 
 
 def decode_blob_text(text):
-    """Acepta blob crudo o JSON ya descifrado (por conveniencia)."""
+    """Acepta blob XXTEA crudo, JSON ya descifrado, {config: blob} o el
+    sobre firmado v2 {version:2,kid,payload,signature} de build 55.
+
+    Si payload trae envelope RSA-OAEP+AES-GCM de dispositivo, el
+    resultado es parcial honesto (decryptionStatus, sin fingir datos):
+    abrirlo exige la clave privada AndroidKeyStore del teléfono.
+    """
     text = text.strip()
     if text.startswith("{"):
-        return json.loads(text)
+        obj = json.loads(text)
+        if isinstance(obj, dict) and obj.get("version") == 2 and "payload" in obj:
+            payload = obj["payload"]
+            inner = json.loads(payload) if isinstance(payload, str) else payload
+            return decode_blob_text(json.dumps(inner))
+        if isinstance(obj, dict) and isinstance(obj.get("config"), str):
+            return decode_blob(obj["config"])
+        return clean_catalog(obj)
     return decode_blob(text)
 
 
@@ -357,6 +452,11 @@ def self_test():
         "live 151 tweaks con Payload",
         sum(1 for t in live["Tweaks"] if (t.get("Payload") or "").strip()) == 151,
     )
+    check("sin AdsSettings en resultado", "AdsSettings" not in live and "AdsSettings" not in bundled)
+    check("sin decryptionStatus (0 sellados)", "decryptionStatus" not in live)
+    sealed = decode_blob_text('{"version":2,"kid":"k1","payload":"{\\"envelope\\":{\\"wrappedKey\\":\\"x\\",\\"ciphertext\\":\\"y\\"}}","signature":"z"}')
+    check("envelope dispositivo sellado honesto",
+          sealed.get("decryptionStatus", {}).get("unresolvedFields") == 1)
     # 3. Round-trip XXTEA + re-cifrado byte a byte (vc.y y muestra viva).
     with open(BUNDLED_CONFIG, "r", encoding="utf-8") as fh:
         blob_b = fh.read().strip()
@@ -384,7 +484,7 @@ def self_test():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="Decodificador del catálogo de IP Tunnel (com.iptunnel.tunnel 1.4.8-alpha)."
+        description="Decodificador del catálogo de IP Tunnel (com.iptunnel.tunnel 1.5.5-alpha)."
     )
     ap.add_argument("--url", nargs="?", const=APP_CONFIG_URL,
                     help="descarga el catálogo en vivo (URL opcional; por defecto app_config)")

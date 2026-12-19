@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""TunelGuard VPN 17.7: descarga fija y descifrado del catálogo completo.
+"""TunelGuard VPN 20.5: descarga fija y descifrado del catálogo completo.
 
-Build 177 source validated live 2026-11-27 (Version 5.0, config_revision 50,
-90 servers, 1058 tweaks). Changes vs 12.8:
+Build 205 source re-validated live 2026-12-18 (Version 7.3, config_revision 73,
+54 servers, 1065 tweaks, 0 sealed; url_updater in the live document still
+points at this same URL). Build 177 validated 2026-11-27 (Version 5.0). Changes vs 12.8:
 
 - Catalog URL moved: https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/tg.js
   (was https://raw.githubusercontent.com/eddyme23/octo/refs/heads/main/xxTG.js).
@@ -24,6 +25,11 @@ else:
     from codec import DecodeError, MAX_BYTES, decode_catalog, render
 
 CATALOG_URL = "https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/tg.js"
+
+
+def decode(text: str) -> dict:
+    """Supplied-bridge entry point (CAT 152 CONNECTED)."""
+    return decode_catalog(text.encode("utf-8"))
 
 
 def run(data: bytes) -> str:

@@ -1,4 +1,4 @@
-# HTTP WinzapVPN — 1.1.61 (76)
+# HTTP WinzapVPN — 1.1.69 (84)
 
 Paquete `com.winzap.winzap_vpn`, Flutter + motor nativo Kotlin
 (`WinzapVpnService`, `VpnBridge`) + V2Ray/Hysteria/ZIVPN/SSH; proveedor
@@ -91,3 +91,30 @@ certifica un roundtrip de exportador Android (la app no exporta).
 ## CAT 128 (2026-12-17)
 
 La whitelist anterior descartaba `session`, `ads_enabled`/`ad_controls`, `support_contact`, `global_notification`, `home_background`, la lista plana `servers` y los campos por servidor `ad_ip_*`, `change_token`, `country_id` y `owner_display_name`. Ahora `decode_catalog` devuelve el documento bootstrap completo tal como lo sirve el proveedor, con solo las constantes app/package/version/version_code delante. Verificado en vivo 2026-12-17: HTTP 200, `config_version` 1, 14 países, 125 servidores; el bootstrap anuncia `latest_version` 1.1.67 (build no analizado; el mirror público más nuevo es 1.1.56 y el integrado 1.1.61). El perfil por servidor sigue exigiendo la firma HMAC de la app, que no se reproduce ni se falsifica.
+
+## CAT 152 (2026-12-18) — actualización 1.1.69/code 84
+
+`.apks` con base + splits arm64-v8a/es/xhdpi; `.so` solo en arm64
+(libapp/libflutter/libxray/libuz/libzivpn/libload/libdns/libmmkv/
+libtun2socks/libtun2socks_xray/libudpgw/libpdnsd/libconscrypt_jni/
+libdartjni/libdatastore_shared_counter). Flutter + PairIP +
+Play Integrity (`requestPlayIntegrityToken`).
+
+- Archivo: NO existe (sin sufijo/import). Texto: NO existe
+  (`winzap://` no existe, sin esquema propio en manifest).
+  Nube: NO existe que conectar.
+- Catálogo vivo: mismo request exacto `GET /api/v1/bootstrap?device_id=WINZAP-TEST0001`,
+  `User-Agent: WinZapVPN/1.1.69`, `Accept: application/json`, sin
+  auth/firma/integridad; HTTP 200, 160,077 bytes, byte-idéntico al
+  UA 1.1.61, `config_version` 1, 14 países / 125 servidores, 0 VIP,
+  `latest_version` sigue 1.1.67. Resultado 5,850 hojas, 0 sellados;
+  URLs de assets `/api/...` e IDs de anuncios fuera del JSON
+  (escaneo recursivo; blobs `Winzap01` anidados se abren con capa 3).
+- Perfil por servidor y `POST /api/v1/servers/profiles/batch`:
+  401 sin firma HMAC de la app; secreto XOR en snapshot Dart,
+  no se falsifica ni se salta Play Integrity. Configs completas
+  por servidor = parcial honesto: **Pedro envía catálogo/datos
+  de la app desde el teléfono por el canal** para el ZIP canal.
+- Falta muestra real: blob `Winzap01`/`encrypted_mobile_config`
+  real (sigue VERIFIED_SYNTHETIC). Icono 192×192 byte-idéntico
+  al ya integrado, sin cambio.

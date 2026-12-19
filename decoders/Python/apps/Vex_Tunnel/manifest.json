@@ -2,8 +2,8 @@
   "id": "vex-tunnel",
   "name": "Vex Tunnel",
   "package": "codes.juanscript.vextunnel",
-  "versionCode": 24,
-  "versionName": "0.0.24",
+  "versionCode": 25,
+  "versionName": "0.0.25",
   "engine": "python",
   "entrypoint": "vex_tunnel.py",
   "deployment": "pending",
@@ -17,8 +17,8 @@
     "liveVerified": false,
     "url": "https://www.juanscript.codes/api/catalog?users=92&xray_payload_proxy=1",
     "method": "Plain JSON response, but requires a Play Integrity session bound to the device (POST /api/integrity/challenge -> integrity_required=true; token exchanged at /api/integrity/verify for a session_token, default 432000 s; session bound to android_id + installation_id).",
-    "notes": "NOT integrated as a catalog card: cannot be downloaded server-to-server without a real Android device attesting (verified live 2026-12-13: 403 device_identity_required without identity, 403 device_identity_mismatch with another device's session). Root-capture catalog: 1 server + 70 prebuilt + 8 xray templates (placeholder [host], no credentials) + 4 third-party sealed (AndroidKeyStore). fetch_catalog() only works with an already-valid session.",
-    "validatedOn": "2026-12-13"
+    "notes": "NOT integrated as a catalog card: cannot be downloaded server-to-server without a real Android device attesting (0.0.24 verified live 2026-12-13: 403 device_identity_required without identity, 403 device_identity_mismatch with another device's session; 0.0.25/code 25 revalidated 2026-12-18: live catalog 403 play_integrity_required, same method/keys, repetition). Root-capture catalog: 1 server + 70 prebuilt + 8 xray templates (placeholder [host], no credentials) + 4 third-party sealed (AndroidKeyStore). fetch_catalog() only works with an already-valid session. Pedro sends the catalog from his phone via channel if a fresh copy is needed.",
+    "validatedOn": "2026-12-18"
   },
   "files": {
     "entrypoint": "vex_tunnel.py",

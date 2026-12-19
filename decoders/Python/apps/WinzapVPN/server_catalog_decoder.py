@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download HTTP WinzapVPN 1.1.61's fixed catalog or open an offline copy."""
+"""Download HTTP WinzapVPN 1.1.69's fixed catalog or open an offline copy."""
 from __future__ import annotations
 import argparse
 from pathlib import Path
@@ -14,7 +14,7 @@ else:
 def download() -> bytes:
     # Plain GET, like the app (no headers beyond the app User-Agent, no
     # auth, no signature — the bootstrap needs none). The User-Agent
-    # 'WinZapVPN/1.1.61' matches the broker entry
+    # 'WinZapVPN/1.1.69' matches the broker entry
     # (server-vpn-provider.mjs); a curl control fetch with a default UA
     # returned byte-identical bodies, so the result does not depend on it.
     # requests is used on purpose: urllib proved unstable through the
@@ -27,7 +27,7 @@ def download() -> bytes:
     try:
         response = requests.get(
             CATALOG_URL,
-            headers={"User-Agent": "WinZapVPN/1.1.61", "Accept": "application/json"},
+            headers={"User-Agent": "WinZapVPN/1.1.69", "Accept": "application/json"},
             timeout=25, allow_redirects=False)
     except Exception:
         raise DecodeError('No se pudo descargar el catálogo autorizado.') from None

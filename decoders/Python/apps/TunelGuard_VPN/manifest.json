@@ -3,9 +3,11 @@
   "name": "TunelGuard VPN",
   "package": "tunnel.guard.vpn",
   "compatibleVersions": [
-    "12.8"
+    "12.8",
+    "17.7",
+    "20.5"
   ],
-  "versionCode": 128,
+  "versionCode": 205,
   "engine": "python-stgcm2-tg-aes256gcm-and-tgv-aes128cbc",
   "engineVersion": 1,
   "files": {
@@ -23,7 +25,7 @@
     "entrypoint": "server_catalog_decoder.py",
     "providerId": "tunelguard-vpn",
     "format": "STGCM2.TG.<URL-Base64 nonce12>.<URL-Base64 AES-256-GCM ciphertext+tag16>, AAD STGCM2.TG.; registered Java UTF-16 XOR fields and u8: message variant",
-    "validatedOn": "2026-10-21",
+    "validatedOn": "2026-12-18",
     "serverFieldNames": 32,
     "tweakFieldNames": 8,
     "profileBase64FieldNames": 16,
@@ -33,14 +35,14 @@
     "embeddedNonemptyFieldsCompared": 10,
     "embeddedValidation": "Entire JSON, both arrays and all known encoded fields equal independent JDK oracle",
     "remoteAuthorization": "User explicitly authorized external catalog consultation",
-    "remoteValidated": false,
-    "remoteStatus": 404,
-    "remoteSource": "https://raw.githubusercontent.com/eddyme23/octo/refs/heads/main/xxTG.js",
-    "remoteValidation": "Original APK updater URL returned HTTP 404 via real Python HTTPS; GitHub file and repository Contents API also return 404. No alternate endpoint guessed.",
+    "remoteValidated": true,
+    "remoteStatus": 200,
+    "remoteSource": "https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/tg.js",
+    "remoteValidation": "20.5/build 205: live GET 200, STGCM3, Version 7.3, config_revision 73, minimum_app_version 181, 54 servers (52 PREMIUM/2 VIP/0 FREE), 1065 tweaks, 12706 leaf fields after stripping url_updater + 7 ad IDs, 0 sealed (0 TGCR1/STGCM/u8 markers, 0 CJK-soup). url_updater inside the live document still points at this URL.",
     "publicCatalogVersion": 17,
-    "decodeEnabled": false,
-    "remoteControlRegistered": false,
-    "cloudSource": "Offline worker route registered; public broker unavailable until an authorized source returns a valid authenticated catalog. No separate users endpoint identified."
+    "decodeEnabled": true,
+    "remoteControlRegistered": true,
+    "cloudSource": "Supplied CONNECTED card proposed in CAT 152 (was remote:null since the 12.8-era 404; live source has opened since 17.7). No separate users endpoint; no proprietary text/cloud scheme."
   },
   "icon": {
     "file": "TunelGuard_VPN.png",
@@ -66,8 +68,8 @@
     ]
   },
   "nativeEvidence": {
-    "library": "libfrkudp.so (arm64-v8a)",
-    "sha256": "24707768a3e709acc09afcaead17401ac6d535c718bdedafb326644c7ecac354",
+    "library": "libfrkudp.so (arm64-v8a, split_config.arm64_v8a)",
+    "sha256": "2c825771f5d6de2ea9d4a6f591b8db1d79690e787bf51bc6712ad9642357389d",
     "catalogDecrypt": "0xd81c8",
     "catalogKey": "0xdae20",
     "fileDecrypt": "0xdfbac",
@@ -75,7 +77,7 @@
     "fileKey": "0xe06ec",
     "executed": "Native catalog-key function and entire AES-CBC decoder for seven padding-boundary lengths plus full independent JDK synthetic .tgv. JNI string allocation, C++ storage and libc/TLS plumbing modeled; AES not modeled."
   },
-  "sourceApkSha256": "cf9f74da2b59f934ec3f8725092b87556eb10c636660888aa6a7117e65d0f7b8",
+  "sourceApkSha256": "2c0e812abdc78a1d9b9bd620fc85b17adffa426639d92ef57c480c25dafedbf3",
   "branch": "feat/austroplus-vpn-13-0-1-decoders",
   "pullRequest": 96,
   "analyzedBaseCommit": "c3734258e99d3f9c46c43bacb0d380f17e085660"

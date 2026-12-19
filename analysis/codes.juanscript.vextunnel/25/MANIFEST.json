@@ -1,0 +1,36 @@
+{
+  "package": "codes.juanscript.vextunnel",
+  "app": "Vex Tunnel",
+  "versionName": "0.0.25",
+  "versionCode": 25,
+  "status": "VERIFIED",
+  "base_head": "6868acadbf0e5e3366f9d407fbbfcf827ebda4bc",
+  "catalog_version_base": 151,
+  "routes": {
+    "catalogLive": {
+      "state": "PLAY_INTEGRITY_REQUIRED",
+      "http": 403,
+      "error": "play_integrity_required",
+      "verifiedOn": "2026-12-18",
+      "card": null,
+      "note": "No server download without device attestation; Pedro sends catalog via channel if needed"
+    },
+    "file": {
+      "state": "CARRIER_SYNTHETIC",
+      "suffix": "vextunnel",
+      "realSamplePending": "variant 4 share-password code"
+    },
+    "text": {
+      "state": "VERIFIED_REAL",
+      "prefix": "vextunnel://",
+      "note": "variant 3 real (CAT 114), variant 4 synthetic"
+    },
+    "cloud": {
+      "state": "CONNECTED_BROKER",
+      "prefix": "vextunnel://cloud/",
+      "note": "Saved profile may stay sealed (variant 4/device-lock)"
+    }
+  },
+  "repetition": true,
+  "countsChange": null
+}

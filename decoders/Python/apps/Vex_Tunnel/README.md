@@ -1,8 +1,9 @@
-# Vex Tunnel 0.0.24
+# Vex Tunnel 0.0.25
 
 - App: Vex Tunnel, package `codes.juanscript.vextunnel`,
-  versionName 0.0.24, versionCode 24 (AndroidManifest; matches the
-  root capture `install_verified_version=24`). minSdk 32, targetSdk 36.
+  versionName 0.0.25, versionCode 25 (AndroidManifest; 0.0.24 root
+  capture `install_verified_version=24`; 0.0.25 revalidated
+  2026-12-18, repetition, same method/keys). minSdk 32, targetSdk 36.
   No file intent-filter: the app has no own file extension.
 - Decoder: `vex_tunnel.py` (requires `cryptography` for AES-256-GCM).
   CLI: `vextunnel://...` code, `--cloud CODIGO8`, `--catalog`

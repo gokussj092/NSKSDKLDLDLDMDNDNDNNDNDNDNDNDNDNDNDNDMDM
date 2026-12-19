@@ -96,7 +96,7 @@ _C8_FILE_ENGINES = {
     "creeb": ("decoders/Python/apps/CREEB_INJECTOR/file_decoder.py", "CREEB INJECTOR 38.0"),
     "awg": ("decoders/Python/apps/AboWaged_VPN/file_decoder.py", "AboWaged VPN 1.0"),
     "1ftnl": ("decoders/Python/apps/OneFTunnel/file_decoder.py", "1FTunnel 0.7.18"),
-    "tgv": ("decoders/Python/apps/TunelGuard_VPN/file_decoder.py", "TunelGuard VPN 12.8"),
+    "tgv": ("decoders/Python/apps/TunelGuard_VPN/file_decoder.py", "TunelGuard VPN 20.5"),
     "rt": ("decoders/Python/apps/REESE_TUNNEL/reese_tunnel.py", "REESE TUNNEL"),
     "gol": ("decoders/Python/apps/VPN_PLUS_PERU/vpn_plus_peru.py", "VPN PLUS PERÚ"),
     "ua": ("decoders/Python/apps/Ultra_Custom/ultra_custom.py", "Ultra Custom 15.7"),
@@ -105,7 +105,7 @@ _C8_FILE_ENGINES = {
     "hxt": ("decoders/Python/apps/HX_Tunnel_VPN/HX_Tunnel_VPN_archivos.py", "HX Tunnel VPN"),
     "mtp": ("decoders/Python/apps/My_Tunnel_Proxy/file_decoder.py", "My Tunnel Proxy"),
     "roy": ("decoders/Python/apps/Royal_Tunnel_VPN/file_decoder.py", "Royal Tunnel VPN 7.0"),
-    "aro": ("decoders/Python/apps/AustroPlus_VPN/file_decoder.py", "AustroPlus VPN 13.0.1"),
+    "aro": ("decoders/Python/apps/AustroPlus_VPN/file_decoder.py", "AustroPlus VPN 20.0.0"),
     "sks": ("decoders/Python/apps/HTTP_FenixVPN/file_decoder.py", "HTTP FenixVPN 21.7 / HTTP Jireh 2.0 / HTTP SocketClay 3.4.0 / TunnelDOOM VPN 4.2.4–4.3.6"),
     "tut": ("decoders/Python/apps/Tunneltweak/file_decoder.py", "Tunneltweak 6.2.1"),
     "actun": ("decoders/Python/apps/AC_TUNNEL_VPN/file_decoder.py", "AC TUNNEL VPN 1.4"),
@@ -273,11 +273,11 @@ _C8_FILE_ENGINES = {
     # No credentials are ever accepted for "cst" (decode_file() leaves
     # it out of the allowed-credentials set on purpose).
     "cst": ("decoders/Python/apps/Custom/file_decoder.py", "Custom 1.4"),
-    # C8 (2026-12-06 integration, CAT 107): CreebTunnel 2.6 .cret files
+    # C8 (2026-12-06 integration, CAT 107; label 2.8 CAT 152): CreebTunnel .cret files
     # (one Z5 layer + optional watermark strip; plain JSON accepted)
     # and LONGX2 VPN 4.1 .fj files (Fuji envelope FJF1, MAC verified
     # before decryption; 3 real .fj verified).
-    "cret": ("decoders/Python/apps/Creeb_Tunnel/Creeb_Tunnel_archivos.py", "CreebTunnel 2.6"),
+    "cret": ("decoders/Python/apps/Creeb_Tunnel/Creeb_Tunnel_archivos.py", "CreebTunnel 2.8"),
     "fj": ("decoders/Python/apps/LONGX2_VPN/file_decoder.py", "LONGX2 VPN 4.1"),
     # C8 (2026-12-07 integration, CAT 108): Amber V2Ray 1.8.0
     # .amberv2ray files (locked JSON, AES-256-GCM, fixed app key,
@@ -315,7 +315,7 @@ _C8_FILE_ENGINES = {
     # override this entry in load_runtime_file_engines(); the entry
     # below keeps the C0/C8 inventory test consistent. No catalog
     # card: the live catalog requires Play Integrity.
-    "vextunnel": ("decoders/Python/apps/Vex_Tunnel/vex_tunnel.py", "Vex Tunnel 0.0.24"),
+    "vextunnel": ("decoders/Python/apps/Vex_Tunnel/vex_tunnel.py", "Vex Tunnel 0.0.25"),
     # CAT 115 (2026-12-16): RequestLab X 14.84 .labx and HeXRay 1.0.0
     # .hexray, both file-only (no live catalog, no catalog card; the
     # Telegram bot picks them up from this same runtime map). .labx is
@@ -1061,7 +1061,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
 def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
     """One fixed provider codec, child-isolated; broker performs all network I/O."""
     from cloud.workers.python.supplied_bridge import BY_ID as supplied_providers
-    if provider_id not in ("thailand-vpn", "kham-vpn", "opentunnel-ssh", "md-proxy-vpn", "xxpicore-tunnel", "catnet-vpn", "litron-vpn", "litron-pro-vpn", "speigo-vpn-configs", "speigo-vpn-ssh", "genis-vpn", "speicers-turbo-vpn", "http-conexion", "namo-vpn", "fnf-tunnel-bd", "alsaher-vip", "halcon-r-net", "ha-tunnel-plus", "ultra-tunnel", "zig-tunnel", "enaa-tunnel", "alfaisal-tunnel-plus", "izph-vpn-pro", "vip-snipher-pro", "netcol-vpn", "wolf-custom-vpn", "jyfast-vpn-ultra", "tunneldoom-vpn", "mtm-tunnel-lite", "mnr-tunnel-plus", "bd-net-vpn", "aura-net-vpn", "apna-vpn", "any-vpn", "speicers-pro-vpn", "tx-tunnel", "mm-tunnel", "creeb-vpn", "abowaged-vpn", "7net-vpn", "xhypher-tunnel-pro", "ut-loop-pro-vpn", "turbomx-vpn", "superflash-vpn", "rmp-tunnel-pro", "rmp-tunnel-lite", "rjc-tunnel-pro", "proneet-vpn", "onspace-vpn", "mx-tunnel-pro", "megatunnel", "http-internet-infinito", "24clan-green", "hx-tunnel", "mkk-hyper", "my-tunnel-proxy", "robust-tunnel", "royal-tunnel", "trv-tunnel", "4u-tunnel-lite", "ac-tunnel-vpn", "austroplus-vpn", "http-fenixvpn", "http-jireh", "http-socketclay", "http-wakko", "v2ray-tunnel-plus", "eut-vpn", "focus-vpn-cloud", "freedom-vpn", "tunelguard-vpn", "tunneltweak", "ksh-vpn", "dtunnel-mod", "gcp-vpn", "netflux-vpn", "maya-tun-pro", "pm-tunnel-lite", "am-tunnel-lite", "winzap-vpn", "bshield-net", "ways-tunnel", "msy-vpn", "alsaherfree", "pulse-tunnel", "irfan-vpn", "katiba-vpn", "dtunnel-vpn", "stlray-vpn", "thaivpn-connect", "exoticfast-vpn", "asl-tunnel", "sentinel-tunnel", "v2ray-injector", "dgm-tunnel", "custom", "tss-tunnel", "creeb-tunnel", "teamhz-plus", "gtk-vpn"):
+    if provider_id not in ("thailand-vpn", "kham-vpn", "opentunnel-ssh", "md-proxy-vpn", "xxpicore-tunnel", "catnet-vpn", "litron-vpn", "litron-pro-vpn", "speigo-vpn-configs", "speigo-vpn-ssh", "genis-vpn", "speicers-turbo-vpn", "http-conexion", "namo-vpn", "fnf-tunnel-bd", "alsaher-vip", "halcon-r-net", "ha-tunnel-plus", "ultra-tunnel", "zig-tunnel", "enaa-tunnel", "alfaisal-tunnel-plus", "izph-vpn-pro", "vip-snipher-pro", "netcol-vpn", "wolf-custom-vpn", "jyfast-vpn-ultra", "tunneldoom-vpn", "mtm-tunnel-lite", "mnr-tunnel-plus", "bd-net-vpn", "aura-net-vpn", "apna-vpn", "any-vpn", "speicers-pro-vpn", "tx-tunnel", "mm-tunnel", "creeb-vpn", "abowaged-vpn", "7net-vpn", "xhypher-tunnel-pro", "ut-loop-pro-vpn", "turbomx-vpn", "superflash-vpn", "rmp-tunnel-pro", "rmp-tunnel-lite", "rjc-tunnel-pro", "proneet-vpn", "onspace-vpn", "mx-tunnel-pro", "megatunnel", "http-internet-infinito", "24clan-green", "hx-tunnel", "mkk-hyper", "my-tunnel-proxy", "robust-tunnel", "royal-tunnel", "trv-tunnel", "4u-tunnel-lite", "ac-tunnel-vpn", "austroplus-vpn", "http-fenixvpn", "http-jireh", "http-socketclay", "http-wakko", "v2ray-tunnel-plus", "eut-vpn", "focus-vpn-cloud", "freedom-vpn", "tunelguard-vpn", "tunneltweak", "ksh-vpn", "dtunnel-mod", "gcp-vpn", "netflux-vpn", "maya-tun-pro", "pm-tunnel-lite", "am-tunnel-lite", "winzap-vpn", "bshield-net", "ways-tunnel", "msy-vpn", "alsaherfree", "pulse-tunnel", "irfan-vpn", "katiba-vpn", "dtunnel-vpn", "conecta-http", "stlray-vpn", "thaivpn-connect", "exoticfast-vpn", "asl-tunnel", "sentinel-tunnel", "v2ray-injector", "dgm-tunnel", "custom", "tss-tunnel", "creeb-tunnel", "teamhz-plus", "gtk-vpn"):
         if provider_id not in supplied_providers:
             raise DecodeFailure("UNSUPPORTED_FORMAT")
     if not isinstance(contents, bytes) or not contents:

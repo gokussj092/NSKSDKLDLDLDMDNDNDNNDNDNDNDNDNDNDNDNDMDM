@@ -3,7 +3,7 @@
 """
 IP Tunnel — decodificador de archivos exportados para SP-DECODE.
 
-App: IP Tunnel, com.iptunnel.tunnel, 1.4.8-alpha (versionCode 49).
+App: IP Tunnel, com.iptunnel.tunnel, 1.5.5-alpha (versionCode 55); formato/clave/firma sin cambios vs 49, verificados en ExportActivity/nb2 de 55.
 
 Formato de archivo propio (ExportActivity / w91.h)
 --------------------------------------------------

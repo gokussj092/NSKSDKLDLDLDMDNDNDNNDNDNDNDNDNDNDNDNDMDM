@@ -1,4 +1,4 @@
-"""TunelGuard 12.8 independent full-document, CLI and isolated Cloud regression."""
+"""TunelGuard 20.5 independent full-document, CLI and isolated Cloud regression."""
 import base64
 import hashlib
 import json
@@ -18,7 +18,8 @@ ROOT=Path(__file__).resolve().parents[1]
 APP=ROOT/'decoders/Python/apps/TunelGuard_VPN'
 V=json.loads((ROOT/'tests/golden/tunelguard_vectors.json').read_text())
 # Catalog results never carry the download API (url_updater is stripped).
-for _k in ('expectedCatalog','expectedUtf8Catalog'): V[_k].pop('url_updater',None)
+for _k in ('expectedCatalog','expectedUtf8Catalog'):
+    for _drop in ('url_updater','banner_id','app_open_id','interst_id','reward_id','native_id','reward_interstitial_id','reward_fallback_id'): V[_k].pop(_drop,None)
 
 def wrap_catalog(obj):
     nonce=bytes(range(12));c=AES.new(codec.CATALOG_KEY,AES.MODE_GCM,nonce=nonce);c.update(codec.PREFIX[3])
@@ -110,7 +111,7 @@ class TunelGuardTests(unittest.TestCase):
     def test_real_isolated_file_and_catalog_routes_preserve_complete_json(self):
         sys.path.insert(0,str(ROOT/'cloud/workers/python'))
         from engine import decode_file,decode_provider_catalog,load_file_engines,load_runtime_file_engines
-        self.assertEqual(len(load_file_engines()),240);self.assertEqual(load_runtime_file_engines()['tgv']['name'],'TunelGuard VPN 12.8')
+        self.assertEqual(len(load_file_engines()),240);self.assertEqual(load_runtime_file_engines()['tgv']['name'],'TunelGuard VPN 20.5')
         for result,expected in [(decode_file('tgv',V['profile'].encode()),V['expectedProfile']),
             (decode_provider_catalog('tunelguard-vpn',V['catalog'].encode()),V['expectedCatalog'])]:
             self.assertEqual(result['structuredJson'],expected);self.assertFalse(result['isPartial'])

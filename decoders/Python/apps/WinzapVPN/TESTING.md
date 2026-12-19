@@ -58,3 +58,5 @@ el worker, y rechazo de resultados de worker incompletos (sin
 - Build 1.1.67 anunciado por el servidor (`latest_version`, verificado
   en vivo 2026-12-17): sin analizar; no se afirma compatibilidad.
 - Prueba en VPS tras el despliegue autorizado (`update all`).
+
+CAT 152: vivo 2026-12-18 bootstrap 14/125, 5,850 hojas, 0 sellados, sin `/api/` ni `ca-app-pub-` en resultado; anidado Winzap01 sintético abierto; perfil/batch 401 sin HMAC.

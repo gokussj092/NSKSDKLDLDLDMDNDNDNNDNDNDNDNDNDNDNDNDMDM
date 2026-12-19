@@ -2,52 +2,60 @@
   "id": "austroplus-vpn",
   "name": "AustroPlus VPN",
   "package": "xyz.tekidoer.austroplus.vpn",
-  "engine": "python-gcm-profile-and-shared-standard-xxtea-catalog",
-  "engineVersion": 2,
+  "engine": "python-apvc-v2-gcm-profile-and-shared-standard-xxtea-catalog",
+  "engineVersion": 3,
   "compatibleVersions": [
     "13.0.1",
-    "15.0.1"
+    "15.0.1",
+    "20.0.0"
   ],
-  "versionCode": 15,
+  "versionCode": 20,
   "files": {
     "entrypoint": "file_decoder.py",
     "extensions": [
       "aro"
     ],
-    "format": "Base64(nonce12 + AES-256-GCM + tag16), CONFIG known fields double Base64, optional Server JSON string with Base64/XOR fields",
+    "format": "v2 build20: Base64(APVC+0x02+nonce12+AES-256-GCM+tag16, header AAD), CONFIG fields fa3 AES-GCM (salt16+nonce12, HMAC chain over signing-cert SHA-256 hex), Server double-Base64 JSON with Base64/XOR fields incl ovpn_*; legacy v15/v13: Base64(nonce12+AES-256-GCM+tag16), CONFIG double-Base64",
     "exporterCertified": false,
-    "validation": "original Java AES-GCM encrypt/decrypt and synthetic exports; independent real export not supplied",
-    "legacyCompatibility": "C0 byte+18 JSON CONFIG envelope recognized before dispatch; no fallback after modern GCM failures",
+    "validation": "build15: two real .aro exports decode complete (29 CONFIG keys); build20: synthetic APVC v2 + fa3 round-trip both certs, tamper rejection; real build20 export pending",
+    "legacyCompatibility": "C0 byte+18 JSON CONFIG envelope recognized before dispatch; APVC magic selects v2 with no fallback; v15/v13 keys distinguished by GCM tag",
     "textPrefixes": [],
-    "validationScope": "Existing build13 vectors and historical formats; independent build15 export not certified"
+    "validationScope": "Real build15 exports verified 2026-12-03 and re-verified 2026-12-18; build20 envelope/fields verified statically (dc0/fa3) + synthetic; independent real build20 export not yet supplied"
   },
   "catalog": {
     "entrypoint": "server_catalog_decoder.py",
     "providerId": "austroplus-vpn",
-    "validation": "complete local and remote JSON parity with original Java m83 XXTEA and ys.h XOR",
-    "validatedOn": "2026-11-09",
+    "validation": "complete live JSON parity build20: XXTEA + XOR incl ovpn_server/ovpn_user/ovpn_pass/ovpn_cert, download APIs and ad IDs stripped from result",
+    "validatedOn": "2026-12-18",
     "localServersObserved": 1,
     "localTweaksObserved": 1,
-    "remoteServersObserved": 5,
-    "remoteTweaksObserved": 174,
-    "publicCatalogVersion": 75,
+    "remoteServersObserved": 6,
+    "remoteTweaksObserved": 189,
+    "publicCatalogVersion": 152,
     "deploymentEnabledByDefault": false,
-    "sourceBuild": 15,
-    "cloudSource": "https://raw.githubusercontent.com/SpkHexX/HexX/refs/heads/main/AustroTunVPN.json",
+    "sourceBuild": 20,
+    "cloudSource": "https://raw.githubusercontent.com/spkhexx/vpnupdates/main/update-v16.json",
     "currentProof": {
-      "inputBytes": 82433,
-      "inputSha256": "0353262fb0cd5f2e9c0c879c22b146807b5342d869d9cb48e43b7b7f794ea701",
-      "version": "0.8",
-      "servers": 5,
-      "tweaks": 174,
-      "protectedFieldsCompared": 361,
-      "wholeIndependentJavaParity": true,
-      "clearJsonSha256": "6e6fb6580e119d8550dd72402bdc288205cd7d0155da8c203a3363697805185d",
-      "rawOutputBytes": 59729,
-      "apkCodeExecuted": false,
-      "wholeWorkerParity": true
+      "inputBytes": 90937,
+      "inputSha256": "281887a0f069bb21f3b56d138552e5baa2cbf251b813b60e3fabcf918fbcb8e0",
+      "version": "0.2",
+      "servers": 6,
+      "tweaks": 189,
+      "leafFields": 1371,
+      "protectedFields": 412,
+      "protectedNonEmpty": 393,
+      "sealedFields": 0,
+      "apkCodeExecuted": false
     },
-    "evidenceDirectory": "analysis/xyz.tekidoer.austroplus.vpn/15"
+    "embeddedProof": {
+      "inputBytes": 2304,
+      "inputSha256": "42342b9e3a4964612788f2d2f323fdbe075fcac9951912e81a6a6035dbe897c7",
+      "version": "0.0",
+      "servers": 1,
+      "tweaks": 1,
+      "source": "res/raw/tekidoer.js"
+    },
+    "evidenceDirectory": "analysis/xyz.tekidoer.austroplus.vpn/20"
   },
   "icon": {
     "file": "AustroPlus_VPN.png",
@@ -56,7 +64,8 @@
     "height": 192,
     "bytes": 16607,
     "sha256": "a687fb12a77d7ea952e1db4675fb2bfd484940bb395bcd5386aa020118a87736",
-    "policy": "preserve original complete launcher PNG; do not upscale or substitute; no application-specific size exclusion"
+    "policy": "preserve original complete launcher PNG; do not upscale or substitute; no application-specific size exclusion",
+    "note": "repo 192x192 preserved; genuine res/drawable/icon.png is 1024x1024 (685204 B, sha256 34f79fec8ee364905237e71aadc597bd7ac567cb8b5440508fa64124742c0227), byte-identical build15/build20"
   },
   "sharedPrimitive": {
     "source": "decoders/Python/ec.py",
@@ -68,12 +77,11 @@
     "catalog": "Python >=3.10, standard library only",
     "files": "Python >=3.10, pycryptodome==3.23.0"
   },
-  "sourceApkSha256": "72b5976c94cbfa757f414af0634fda922910ad998d651c1b256ff139b89d1691",
-  "baseMainCommit": "e6cbb5926372aa6b7d36105802bf366a2138c98e",
+  "sourceApkSha256": "f22e90289c8e95ce7260547b4d19f82ed70d17acc5beec5da7f57a2add6c93c7",
   "previousSource": {
-    "versionCode": 13,
-    "sourceApkSha256": "31664f1beffe1acf175b467397f70924087434518c17a145fcdafee6ab234871"
+    "versionCode": 15,
+    "sourceApkSha256": "72b5976c94cbfa757f414af0634fda922910ad998d651c1b256ff139b89d1691"
   },
-  "sourceXapkSha256": "6f63005534a7add46791da4d0ab57fc97692d5d4820229ab547fd670946541c8",
-  "sourceSignerSha256": "84f5332115ade1f014c654d0069dfd484c8c5e3cd2fd394323a18011ae679aea"
+  "sourceSignerSha256": "84f5332115ade1f014c654d0069dfd484c8c5e3cd2fd394323a18011ae679aea",
+  "sourceApksSha256": "f724dc11f9a45e5295cefbd60a0d5b2884907b1aac0a4fcc48131cf1e467c026"
 }

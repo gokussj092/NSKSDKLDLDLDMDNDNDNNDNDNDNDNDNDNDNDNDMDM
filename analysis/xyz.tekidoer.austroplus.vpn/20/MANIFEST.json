@@ -1,0 +1,90 @@
+{
+  "package": "xyz.tekidoer.austroplus.vpn",
+  "versionName": "20.0.0",
+  "versionCode": 20,
+  "minSdk": 24,
+  "targetSdk": 37,
+  "status": "VERIFIED",
+  "apks": {
+    "file": "AustroPlus_VPN_20.0.0_21_ni5p.apks",
+    "bytes": 45935825,
+    "sha256": "f724dc11f9a45e5295cefbd60a0d5b2884907b1aac0a4fcc48131cf1e467c026",
+    "splits": {
+      "base.apk": {
+        "bytes": 22500165,
+        "sha256": "f22e90289c8e95ce7260547b4d19f82ed70d17acc5beec5da7f57a2add6c93c7",
+        "so": []
+      },
+      "split_config.arm64_v8a.apk": {
+        "bytes": 30020920,
+        "sha256": "3b4215d71bd56cfa28bcf0c47b4f1b41be03db14c0b23f817affa5734e8cb603",
+        "so": [
+          "libconscrypt_jni.so",
+          "libdatastore_shared_counter.so",
+          "libdns.so",
+          "libgojni.so",
+          "libhysteria.so",
+          "libhysteria2.so",
+          "libmmkv.so",
+          "libovpncli.so",
+          "libpdnsd.so",
+          "libtoolChecker.so",
+          "libtun2socks.so",
+          "libunitycoherencenative.so",
+          "libv2tun2socks.so"
+        ]
+      },
+      "split_config.es.apk": {
+        "bytes": 53657,
+        "sha256": "3f8e27939547d01fab5da4c2716d23918375fd904f3e0e0a3114366b91b9a877",
+        "so": []
+      },
+      "split_config.xhdpi.apk": {
+        "bytes": 66964,
+        "sha256": "8e60269eff54b5c01c4f23103139f80039b708c6ef2b5585f2fb1286228582d6",
+        "so": []
+      }
+    }
+  },
+  "routes": {
+    "file": {
+      "extensions": [
+        "aro"
+      ],
+      "format": "APVC v2 + fa3 fields; legacy v15/v13 kept",
+      "realSample": "build15 real x2 verified; build20 real pending"
+    },
+    "text": null,
+    "cloud": null,
+    "liveCatalog": {
+      "url": "https://raw.githubusercontent.com/spkhexx/vpnupdates/main/update-v16.json",
+      "method": "GET",
+      "headers": "none custom (HttpURLConnection default)",
+      "auth": null,
+      "version": "0.2",
+      "servers": 6,
+      "tweaks": 189,
+      "leafFields": 1371,
+      "protectedFields": 412,
+      "protectedNonEmpty": 393,
+      "sealedFields": 0,
+      "inputBytes": 90937,
+      "inputSha256": "281887a0f069bb21f3b56d138552e5baa2cbf251b813b60e3fabcf918fbcb8e0",
+      "verified": "2026-12-18"
+    }
+  },
+  "playIntegrity": {
+    "present": "integrity.properties 1.4.0 + PairIP license",
+    "gatesCatalog": false,
+    "phoneCatalogZipNeeded": false
+  },
+  "icon": {
+    "source": "base.apk:res/drawable/icon.png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 685204,
+    "sha256": "34f79fec8ee364905237e71aadc597bd7ac567cb8b5440508fa64124742c0227",
+    "repoIconPreserved": true
+  },
+  "evidence": "static jadx + string resolver, live download reproduction, real build15 .aro x2, synthetic build20 round-trip; no APK code executed"
+}

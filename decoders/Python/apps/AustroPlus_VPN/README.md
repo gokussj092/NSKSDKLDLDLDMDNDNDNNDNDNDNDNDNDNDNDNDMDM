@@ -1,3 +1,26 @@
+# Actualización 2026-12-18 — build20 (20.0.0/code 20)
+
+Catálogo vivo nuevo: `update-v16.json` (versión 0.2, 6 servidores, 189
+tweaks; el embebido `res/raw/tekidoer.js` de la 20.0.0 apunta ahí). Campos
+OpenVPN nuevos `ovpn_server`/`ovpn_user`/`ovpn_pass`/`ovpn_cert` descifrados
+(Base64+XOR `BaseZh`, `ovpn_port` en claro). Del resultado se quitan APIs de
+descarga (`url_updater`, `app_update_url`, `card_redirect_link`) e IDs de
+anuncios. Evidencia: [expediente build20](../../../../analysis/xyz.tekidoer.austroplus.vpn/20/RESULTS.md).
+
+Archivo `.aro` build20 = formato NUEVO APVC v2: `Base64("APVC"‖0x02‖nonce12‖
+AES-256-GCM‖tag16)` con la cabecera como AAD (clase `dc0`); la app 20 ya no
+importa el `.aro` de la 15. Los campos CONFIG (`CFGMessage`, `MyPass`,
+`xSaved*`, `UDPServer`/`UDPObfs`/`UDPAuth`) van cifrados con `fa3`:
+`Base64(salt16‖nonce12‖AES-256-GCM‖tag16)`, clave por cadena HMAC-SHA256
+sobre el SHA-256 hex del certificado de firma (allowlist `ci1.c`, se prueban
+ambos). `Server` sigue doble-Base64 JSON con campos Base64/XOR (incluye
+`ovpn_*`). Compatibilidad: sobres v15 (clave corregida verificada con dos
+exportaciones reales) y v13 se siguen decodificando; el histórico byte+18
+sigue en su lector congelado. Falta una exportación real build20 para
+certificar el exportador v2 (verificado sintético + estático).
+
+Sin ruta de texto propia ni nube/cuenta en build20 (solo intent `.aro`).
+
 # Actualización 2026-11-09 — build15
 
 Catálogo actual: nueva fuente AustroTunVPN.json y esquema de campos en minúsculas, con compatibilidad build13. Paridad completa Java/Python/worker:5 servidores y174 ajustes. Evidencia y herramientas: [expediente build15](../../../../analysis/xyz.tekidoer.austroplus.vpn/15/RESULTS.md). Archivos build15 independientes no certificados.

@@ -416,6 +416,12 @@
       "kind": "text"
     },
     {
+      "prefix": "shanP://",
+      "name": "CreebTunnel 2.8",
+      "suffix": "cret",
+      "kind": "text"
+    },
+    {
       "prefix": "v2box://",
       "name": "V2Box",
       "suffix": "v2box",

@@ -1,4 +1,4 @@
-"""HTTP WinzapVPN 1.1.61 cloud catalog: synthetic fixtures through the real worker.
+"""HTTP WinzapVPN 1.1.69 cloud catalog: synthetic fixtures through the real worker.
 
 The catalog uses the bootstrap route (``decoders/Python/apps/WinzapVPN/codec.py``):
 plain HTTPS JSON, no envelope and no signature; the codec validates the
@@ -89,7 +89,7 @@ def build_catalog():
                             "offset_y": 0,
                             "updated_at": "2026-01-01T00:00:00Z"},
         "device_banned": False, "device_ban_reason": "",
-        "update_available": False, "latest_version": "1.1.61",
+        "update_available": False, "latest_version": "1.1.69",
         "ad_controls": {"app_open": True, "app_open_always": False,
                         "connect_interstitial": True,
                         "disconnect_interstitial": False,
@@ -99,7 +99,7 @@ def build_catalog():
     }
     expected = {
         "app": "HTTP WinzapVPN", "package": "com.winzap.winzap_vpn",
-        "version": "1.1.61", "version_code": 76,
+        "version": "1.1.69", "version_code": 84,
         **raw,
     }
     return json.dumps(raw).encode("utf-8"), expected
@@ -157,8 +157,12 @@ class WinzapVpnCatalogTests(unittest.TestCase):
         self.assertEqual(server["ad_ip_remaining"], 7)
         # Still no download API / script internals in the result.
         for forbidden in ("vpnapi.winzapg.online", '"script":',
-                          "source_script", "decoders/Python/"):
+                          "source_script", "decoders/Python/", "/api/",
+                          "ca-app-pub-"):
             self.assertNotIn(forbidden, rendered)
+        leaves, sealed = codec.scan_sealed(doc)
+        self.assertGreater(leaves, 0)
+        self.assertEqual(sealed, 0)
 
     def test_winzap01_blob_round_trip_synthetic(self):
         blob = build_blob()

@@ -1,4 +1,4 @@
-"""HTTP WinzapVPN 1.1.61 (76) live catalog and ``Winzap01`` config blobs.
+"""HTTP WinzapVPN 1.1.69 (84) live catalog and ``Winzap01`` config blobs.
 
 No new crypto is invented here. Everything below was recovered from
 the 1.1.61 APK and verified against the live API on 2026-11-22/23
@@ -23,6 +23,18 @@ the 1.1.61 APK and verified against the live API on 2026-11-22/23
   version/version_code constants from the analyzed APK. Verified
   live 2026-12-17: HTTP 200, config_version 1, 14 countries, 125
   servers, latest_version 1.1.67 announced by the bootstrap itself.
+  CAT 152 (1.1.69/code 84, 2026-12-18): same fixed bootstrap request
+  (UA WinZapVPN/1.1.69; byte-identical body to the 1.1.61 UA),
+  config_version 1, 14 countries, 125 servers, 0 VIP, latest_version
+  still 1.1.67; download-API asset URLs and any ad unit IDs are now
+  stripped recursively from the result, nested Winzap01 blobs are
+  opened wherever they appear, and scan_sealed counts leaves/sealed.
+  Per-server profiles (single + /profiles/batch) still answer 401
+  without the app HMAC signature (X-Request-Timestamp/Nonce/Signature,
+  secret XOR-encoded in the Dart snapshot) and Play Integrity is
+  present in the app (requestPlayIntegrityToken); neither is forged
+  or bypassed, so full per-server configs stay partial-honest pending
+  a phone catalog/data ZIP via the channel.
 - Config blob (``Winzap01``, field ``encrypted_mobile_config`` of a
   server profile): ``base64("Winzap01"(8) || salt(8) ||
   AES-CBC-NoPadding(ct))``. Key/IV: OpenSSL EVP_BytesToKey with MD5
@@ -66,8 +78,8 @@ DEVICE_ID = "WINZAP-TEST0001"
 
 APP_NAME = "HTTP WinzapVPN"
 PACKAGE = "com.winzap.winzap_vpn"
-VERSION = "1.1.61"
-VERSION_CODE = 76
+VERSION = "1.1.69"
+VERSION_CODE = 84
 
 # Master key embedded in the app (class Lsa, <clinit>: table of 28 ints).
 # Same precedent as the Maya XTS key: the key is app-embedded material
@@ -118,6 +130,70 @@ def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+_AD_ID_KEYS = {"banner", "interstitial", "rewarded", "reward", "app_open_ad",
+               "native_ad", "ad_unit_id", "adunitid", "ads_id"}
+_API_URL_RE = None
+
+def _is_api_or_ad_value(key, value):
+    """Download APIs and ad unit IDs never enter the result JSON."""
+    import re as _re
+    if isinstance(value, str):
+        if "ca-app-pub-" in value:
+            return True
+        if _re.search(r"https?://[^\s\"']*/api/", value):
+            return True
+    if key.lower() in _AD_ID_KEYS and isinstance(value, str) and value:
+        return True
+    return False
+
+def _strip_apis_and_ad_ids(obj):
+    if isinstance(obj, dict):
+        return {k: _strip_apis_and_ad_ids(v) for k, v in obj.items()
+                if not _is_api_or_ad_value(k, v)}
+    if isinstance(obj, list):
+        return [_strip_apis_and_ad_ids(v) for v in obj
+                if not _is_api_or_ad_value("", v)]
+    return obj
+
+def _open_nested_winzap01(obj):
+    """Decrypt any nested Winzap01 blob (incl. layer-3) wherever it sits."""
+    if isinstance(obj, dict):
+        return {k: _open_nested_winzap01(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_open_nested_winzap01(v) for v in obj]
+    if isinstance(obj, str) and len(obj) > 40:
+        try:
+            raw = base64.b64decode(obj, validate=True)
+        except Exception:
+            return obj
+        if raw[:8] == b"Winzap01":
+            try:
+                return decode_winzap01_blob(obj)
+            except Exception:
+                return obj
+    return obj
+
+def scan_sealed(obj):
+    """Count leaf fields and values still sealed/encrypted after decoding."""
+    leaves = sealed = 0
+    if isinstance(obj, dict):
+        for v in obj.values():
+            a, b = scan_sealed(v); leaves += a; sealed += b
+    elif isinstance(obj, list):
+        for v in obj:
+            a, b = scan_sealed(v); leaves += a; sealed += b
+    else:
+        leaves = 1
+        if isinstance(obj, str):
+            try:
+                raw = base64.b64decode(obj, validate=True)
+                if raw[:8] == b"Winzap01":
+                    sealed = 1
+            except Exception:
+                pass
+    return leaves, sealed
+
+
 def decode_catalog(data: bytes) -> dict:
     """Parse a raw bootstrap body and return the complete document.
 
@@ -139,7 +215,7 @@ def decode_catalog(data: bytes) -> dict:
     except DecodeError:
         raise
     except (ValueError, UnicodeError):
-        raise DecodeError("Catálogo inválido o incompatible con HTTP WinzapVPN 1.1.61.") from None
+        raise DecodeError("Catálogo inválido o incompatible con HTTP WinzapVPN 1.1.69.") from None
     if not isinstance(doc, dict):
         raise DecodeError("Catálogo sin JSON válido.")
     if not _is_int(doc.get("config_version")):
@@ -163,6 +239,7 @@ def decode_catalog(data: bytes) -> dict:
         total_servers += len(servers)
     if not total_servers:
         raise DecodeError("Catálogo sin servidores.")
+    doc = _strip_apis_and_ad_ids(_open_nested_winzap01(doc))
     return {
         "app": APP_NAME,
         "package": PACKAGE,

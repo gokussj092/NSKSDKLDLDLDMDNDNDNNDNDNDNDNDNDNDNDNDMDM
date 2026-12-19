@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VEX TUNNEL (codes.juanscript.vextunnel) 0.0.24 (code 24) - decodificador.
+VEX TUNNEL (codes.juanscript.vextunnel) 0.0.25 (code 25) - decodificador.
 
 Soportes propios de la app (verificado en el descompilado jadx del
 base.apk y contrastado con una captura root de la misma version):
@@ -116,8 +116,8 @@ import uuid
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 APP_PACKAGE = "codes.juanscript.vextunnel"
-APP_VERSION_CODE = "24"
-APP_VERSION_NAME = "0.0.24"
+APP_VERSION_CODE = "25"
+APP_VERSION_NAME = "0.0.25"
 APP_VARIANT = "denjie"
 CONTENT_USER_ID = "92"
 API_BASE = "https://www.juanscript.codes/api"
@@ -315,7 +315,7 @@ def parse_catalog(data):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Decodificador Vex Tunnel 0.0.24")
+    ap = argparse.ArgumentParser(description="Decodificador Vex Tunnel 0.0.25")
     ap.add_argument("code", nargs="?", help="codigo vextunnel://...")
     ap.add_argument("--password", help="password de compartido (sobre 4:)")
     ap.add_argument("--cloud", metavar="CODIGO8", help="codigo cloud de 8 caracteres")

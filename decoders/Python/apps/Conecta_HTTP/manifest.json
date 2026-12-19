@@ -1,0 +1,51 @@
+{
+  "id": "conecta-http",
+  "name": "Conecta HTTP",
+  "package": "app.conecta.pro",
+  "versionName": "5.0.0",
+  "versionCode": 543,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "server_catalog_decoder.py",
+  "fileDecoder": null,
+  "extensions": [],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "status": "VERIFIED_LIVE",
+    "liveVerified": true,
+    "liveVersion": "8631",
+    "version": "8631",
+    "servers": 12,
+    "categories": 6,
+    "fieldsOpened": 442,
+    "fieldsTotal": 442,
+    "sealed": 0,
+    "url": "https://grpc.dtunnel.com.br",
+    "validatedOn": "2026-12-18",
+    "method": "gRPC TLS grpc.dtunnel.com.br:443, com.app.config.ConfigService/getConfigsV2, request {user_id}, metadata client-version 5.0.0; response data is AES-256-GCM envelope (key inline) -> JSON profile list; user_id only from SPDECODE_CONECTA_HTTP_REQUEST_ID server env (private ZIP, never git/chat); result strips url_check_user checkuser API",
+    "notes": "NEW app in CAT 152 (not in CAT 151 remote head 6868acad), white-label DTunnel framework distinct from dtunnel-vpn/dtunnel-mod cards. Live verified 2026-12-18 twice byte-identical: version 8631, 12 profiles/6 categories, 454 leaves, 442 after strip, 0 sealed, auth empty in catalog. No Play Integrity/AppCheck/PairIP, Pedro does not send catalog via channel. Bundled assets app_config/app_text in clear, config_bundle.bin sealed protobuf (not needed, live opens)."
+  },
+  "files": {
+    "entrypoint": null,
+    "extensions": [],
+    "textPrefixes": [],
+    "supported": false,
+    "realFileSampleVerified": false,
+    "method": "no registrable file route; dt:// and dtunnel:// deeplink/clipboard import exists in app (already registered to Dark Tunnel, payload unverified, import public-key flow in native VM); no cloud reference found",
+    "notes": "Real dt://dtunnel:// import sample still missing; do not register duplicate prefixes. No file intent-filter/extension in manifest."
+  },
+  "icon": {
+    "file": "Conecta_HTTP.png",
+    "source": "base APK res/drawable-nodpi/ic_launcher.png",
+    "width": 512,
+    "height": 512,
+    "bytes": 134035,
+    "sha256": "c7813f86df3a0e971fdb60b51b253d83b4b57afc6e5e6f3bb0bceafcd4d65a29"
+  },
+  "dependencies": [
+    "pycryptodome (decode only; broker uses Node built-in http2)"
+  ],
+  "sourceApkSha256": "7432389263f571d123149a2ffe7c55c63a7e9e1004da65fca66f5c799f8135a1"
+}

@@ -155,7 +155,7 @@ const PROVIDERS = Object.freeze({
   // a plain GET aborts after 98-115 KiB (verified live).
   "am-tunnel-lite": {url:"https://freedomnavigate.com/updater/8112011e98856d3ca814d0f8ce3231",agent:"Mozilla/5.0 (Linux; Android 14; Redmi 14C) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36"},
   // Live catalog validated 2026-11-23 (config_version 1, 19 countries, 177 servers, 0 VIP).
-  // Plain GET, no headers, no auth, no signature — exactly like the app; UA "WinZapVPN/1.1.61"
+  // Plain GET, no headers, no auth, no signature — exactly like the app; UA "WinZapVPN/1.1.69"
   // is the app's own User-Agent (a curl control fetch with a default UA returned byte-identical
   // bodies, so the result does not depend on it). The bootstrap URL carries a non-standard
   // port (2083) and a mandatory device_id query, so the generic path rejects it (port check);
@@ -163,7 +163,7 @@ const PROVIDERS = Object.freeze({
   // device_id is the verified synthetic test id WINZAP-TEST0001 (the bootstrap answers 422
   // without it); see §0 of the edit spec for the 4 production places to swap if the owner
   // issues a dedicated SP-DECODE id.
-  "winzap-vpn": {url:"https://vpnapi.winzapg.online:2083/api/v1/bootstrap?device_id=WINZAP-TEST0001",agent:"WinZapVPN/1.1.61"},
+  "winzap-vpn": {url:"https://vpnapi.winzapg.online:2083/api/v1/bootstrap?device_id=WINZAP-TEST0001",agent:"WinZapVPN/1.1.69"},
   // Live catalog validated 2026-11-24 (Version 1.0.49, 5 servers, 78 networks).
   // Plain GET, no headers, no auth — exactly like the app (HttpURLConnection,
   // 15 s timeouts, ?t=<millis> anti-cache only; the broker fetches the fixed
@@ -207,6 +207,10 @@ const PROVIDERS = Object.freeze({
   // (downloadDtunnelVpn) owns the transport; this entry only registers the
   // provider and its authority for providerIds()/providerEnabled().
   "dtunnel-vpn": {url:"https://grpc.dtunnel.com.br",agent:"DTunnel VPN/4.5.8"},
+  // Live catalog validated 2026-12-18 (version 8631, 12 profiles, 6 categories).
+  // Same gRPC service as dtunnel-vpn; dedicated downloader owns transport,
+  // secret only from SPDECODE_CONECTA_HTTP_REQUEST_ID server env.
+  "conecta-http": {url:"https://grpc.dtunnel.com.br",agent:"Conecta HTTP/5.0.0"},
   // Live catalog validated 2026-11-27 (config rev 150086 / 15.86,
   // 76 servers, 38 payloads, 6 certs; ECDSA signatures valid).
   // Plain GET, Dalvik UA — exactly like the app. Three paired
@@ -311,8 +315,11 @@ const PROVIDERS = Object.freeze({
     agent:"HTTP FenixVPN/21.7",
   },
   "austroplus-vpn": {
-    url:"https://raw.githubusercontent.com/SpkHexX/HexX/refs/heads/main/AustroTunVPN.json",
-    agent:"AustroPlus VPN/15.0.1",
+    // 20.0.0 embedded updater moved to update-v16.json (catalog v0.2,
+    // 6 servers/189 tweaks, ovpn_* fields); app does a plain
+    // HttpURLConnection GET with no custom headers/auth.
+    url:"https://raw.githubusercontent.com/spkhexx/vpnupdates/main/update-v16.json",
+    agent:"AustroPlus VPN/20.0.0",
   },
   "ac-tunnel-vpn": {
     url:"https://rttunnelv2ray.xyz/api/files/app?json=7ef7a9a142eb1f77a56f",
@@ -828,8 +835,8 @@ function _dtunnelGrpcData(frames){
   return payload.subarray(pos,pos+len);
 }
 
-async function downloadDtunnelVpn(){
-  const userId=process.env.SPDECODE_DTUNNEL_VPN_REQUEST_ID;
+async function downloadDtunnelVpn(envName="SPDECODE_DTUNNEL_VPN_REQUEST_ID",clientVersion="4.5.8"){
+  const userId=process.env[envName];
   if(typeof userId!=="string"||!_DTUNNEL_UUID.test(userId))fail("REMOTE_NOT_CONFIGURED");
   const deadline=Date.now()+DEADLINE_MS;
   const addresses=await vettedIpv4(DTUNNEL_GRPC_AUTHORITY);
@@ -865,7 +872,7 @@ async function downloadDtunnelVpn(){
           ":path":DTUNNEL_GRPC_PATH,
           "content-type":"application/grpc",
           "te":"trailers",
-          "client-version":"4.5.8",
+          "client-version":clientVersion,
         });
         req.on("response",headers=>{
           status=headers[":status"]||0;
@@ -1018,6 +1025,10 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
   if(id==="dtunnel-vpn"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     return downloadDtunnelVpn();
+  }
+  if(id==="conecta-http"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadDtunnelVpn("SPDECODE_CONECTA_HTTP_REQUEST_ID","5.0.0");
   }
   if(id==="catnet-vpn"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");

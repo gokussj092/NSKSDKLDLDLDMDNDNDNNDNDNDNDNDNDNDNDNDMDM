@@ -18,6 +18,8 @@ from decoders.Python.apps.AustroPlus_VPN import codec, file_decoder as files, se
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "decoders/Python/apps/AustroPlus_VPN"
 V = json.loads((ROOT / "tests/golden/austroplus_vectors.json").read_text("utf-8"))
+# Build20 result strips download APIs/ad IDs; golden vectors stay frozen.
+EXPECTED_CATALOG = {k: v for k, v in V["expectedCatalog"].items() if k not in codec.CATALOG_STRIPPED_KEYS}
 
 
 class AustroPlusTests(unittest.TestCase):
@@ -47,8 +49,8 @@ class AustroPlusTests(unittest.TestCase):
     def test_complete_catalog_keeps_unknowns_and_never_follows_its_update_url(self):
         with patch.object(catalog, "download", side_effect=AssertionError("network")):
             result = json.loads(catalog.run(V["catalog"].encode()))
-        self.assertEqual(result, V["expectedCatalog"])
-        self.assertEqual(result["url_updater"], "https://example.invalid/catalog")
+        self.assertEqual(result, EXPECTED_CATALOG)
+        self.assertNotIn("url_updater", result)
         self.assertEqual(result["Tweaks"][0]["Unknown"]["Payload"], "literal")
 
     def test_gcm_rejects_nonce_ciphertext_tag_tampering_and_truncation(self):
@@ -62,7 +64,7 @@ class AustroPlusTests(unittest.TestCase):
 
     def test_bom_whitespace_wrapping_and_unpadded_input(self):
         for run, data, expected in ((files.run, V["profiles"][0]["data"], V["profiles"][0]["expected"]),
-                                    (catalog.run, V["catalog"], V["expectedCatalog"])):
+                                    (catalog.run, V["catalog"], EXPECTED_CATALOG)):
             for text in ("\ufeff\r\n" + data, data.rstrip("="), "\r\n".join(data[i:i+60] for i in range(0, len(data), 60))):
                 self.assertEqual(json.loads(run(text.encode())), expected)
 
@@ -91,7 +93,7 @@ class AustroPlusTests(unittest.TestCase):
             self.assertEqual(catalog.download(), response.data)
             args, kwargs = factory.return_value.open.call_args
             self.assertEqual(args[0].full_url, catalog.CATALOG_URL)
-            self.assertEqual(args[0].get_header("User-agent"), "AustroPlus VPN/15.0.1")
+            self.assertEqual(args[0].get_header("User-agent"), "AustroPlus VPN/20.0.0")
             self.assertEqual(kwargs["timeout"], 25); self.assertEqual(response.limit, codec.MAX_BYTES + 1)
             for data in (b"", b"\r\n<html>Unavailable</html>", b"x" * (codec.MAX_BYTES + 1)):
                 factory.return_value.open.return_value = Response(data)
@@ -112,7 +114,7 @@ class AustroPlusTests(unittest.TestCase):
             shutil.copy2(ROOT / "decoders/Python/ec.py", path / "ec.py")
             for script, payload, expected, stdin_flags, python_flags in (
                 ("file_decoder.py", V["profiles"][0]["data"], V["profiles"][0]["expected"], [], []),
-                ("server_catalog_decoder.py", V["catalog"], V["expectedCatalog"], ["--stdin"], ["-S"]),
+                ("server_catalog_decoder.py", V["catalog"], EXPECTED_CATALOG, ["--stdin"], ["-S"]),
             ):
                 source = path / "input.cipher"; source.write_text(payload)
                 for flags, stdin in (([str(source)], None), (stdin_flags, payload.encode())):
@@ -151,7 +153,7 @@ class AustroPlusCloudTests(unittest.TestCase):
             result = decode_file("aro", fixture["data"].encode())
             self.assertEqual(result["structuredJson"], fixture["expected"]); self.assertFalse(result["isPartial"])
         result = decode_provider_catalog("austroplus-vpn", V["catalog"].encode())
-        self.assertEqual(result["structuredJson"], V["expectedCatalog"]); self.assertFalse(result["isPartial"])
+        self.assertEqual(result["structuredJson"], EXPECTED_CATALOG); self.assertFalse(result["isPartial"])
         damaged = bytearray(base64.b64decode(V["profiles"][0]["data"])); damaged[-1] ^= 1
         with self.assertRaises(DecodeFailure): decode_file("aro", base64.b64encode(damaged))
 

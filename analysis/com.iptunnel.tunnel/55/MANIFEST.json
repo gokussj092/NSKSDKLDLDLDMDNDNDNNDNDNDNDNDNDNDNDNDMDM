@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "package_name": "com.iptunnel.tunnel",
+  "version_code": 55,
+  "app_name": "IP Tunnel",
+  "version_name": "1.5.5-alpha",
+  "status": "PARTIAL",
+  "source_category": "owner-supplied Play APKS",
+  "authorization_note": "Owner supplied the APKS for catalog analysis; no attestation fabrication, session forging or device-key extraction authorized.",
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "PLAY_INTEGRITY_REQUIRED"
+    },
+    {
+      "kind": "files",
+      "extensions": []
+    },
+    {
+      "kind": "text",
+      "prefixes": []
+    },
+    {
+      "kind": "cloud",
+      "status": "NOT_CONNECTED"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "decoders/Python/apps/IP_Tunnel/IP_Tunnel.py",
+      "sha256": "c67b04a42d384169d9cbec4020cb01bb54723de51b602bd98d87c08f9252e185"
+    },
+    {
+      "path": "decoders/Python/apps/IP_Tunnel/IP_Tunnel_archivos.py",
+      "sha256": "f2f8794601e9529e5fc2f27750a60be21f6d975023fa96a2f0a97c9e81184de1"
+    }
+  ],
+  "tooling": [
+    {
+      "path": "decoders/Python/apps/IP_Tunnel/IP_Tunnel.py",
+      "command": "python3 IP_Tunnel.py --self-test"
+    }
+  ],
+  "dependencies": [
+    {
+      "lockfile": "requirements.txt",
+      "purpose": "Existing pinned server codec dependencies"
+    }
+  ],
+  "code_paths": [
+    "cloud/web/content/supplied-integrations.json",
+    "cloud/web/lib/catalog-provider-policy.mjs",
+    "decoders/Python/apps/IP_Tunnel/IP_Tunnel.py",
+    "decoders/Python/apps/IP_Tunnel/IP_Tunnel_archivos.py"
+  ],
+  "limitations": [
+    "Live catalog sealed by Play Integrity session (app_attest) + device P-256 proof + RSA-OAEP/AES-GCM device envelope; HTTP 401 missing_session verified 2026-12-18 for version codes 52-55, HTTP 426 for 49. Pedro to send catalog from phone via channel.",
+    "Real exported file sample pending; cloud key sample pending."
+  ],
+  "connection_authentication": {
+    "status": "UNCONFIRMED",
+    "scope": "No VPN connection-authentication research."
+  }
+}

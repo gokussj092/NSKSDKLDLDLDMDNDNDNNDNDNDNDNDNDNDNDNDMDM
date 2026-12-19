@@ -1,7 +1,13 @@
-# CreebTunnel 2.6 — bundled + live MTK catalog + `.cret`
+# CreebTunnel 2.8 — bundled + live MTK catalog + `.cret`
 
-- **App:** CreebTunnel, package `dev.creebtunnel.app`, versionCode 16,
-  versionName `2.6`. XAPK `CREEB_TUNNEL_2.6_APKPure.xapk` (52,551,197 B,
+- **App:** CreebTunnel, package `dev.creebtunnel.app`, versionCode 20,
+  versionName `2.8` (revalidated 2026-12-18; assets and keys unchanged
+  from 2.6). Phone catalog v8.9: 21 servers/100 networks, 2,140 fields,
+  290/290 sealed fields open with XXTEA key `"shan"` + 7 nested V2rayID
+  (second XXTEA layer + `decodeID` shift), 0 sealed. Text: `shanS://`
+  (server) / `shanP://` (network); cloud: Firebase Storage ID + `.cret`
+  (not connected). Live GET retested exact 2026-12-18: server closes
+  without reply from the sandbox; no Play Integrity/session. XAPK `CREEB_TUNNEL_2.6_APKPure.xapk` (52,551,197 B,
   SHA-256 `05fd5ba8df0a9d1c75f817ccaa7bc458c00631eada631e63436d72ad7654d250`,
   matches APKPure). VpnService + Xray core (`libgojni.so`), Hysteria2,
   OpenVPN, SlowDNS. All native libs live in the arm64 split.

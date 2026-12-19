@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AustroPlus VPN 13.0.1: authenticated .aro exports, offline."""
+"""AustroPlus VPN 20.0.0: authenticated .aro exports (APVC v2, legacy v15/v13), offline."""
 from __future__ import annotations
 import argparse
 from pathlib import Path
