@@ -140,6 +140,14 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         # result is final, never a fallback to the generic RENZ route.
         module = importlib.import_module("decoders.Python.apps.BShieldNet.file_decoder")
         return module.decode_text(value)
+    if lowered.startswith("mega-tun://"):
+        # MegaTunnel 1.17.1: explicit dispatch to the app file decoder
+        # (AES-256-GCM profile JSON, xSaved* double-Base64 opened).
+        # The scheme is unambiguous: no fallback to generic routes.
+        module = importlib.import_module(
+            "decoders.Python.apps.MegaTunnel.MegaTunnel_archivos")
+        return json.dumps(module.decode_text(value),
+                          ensure_ascii=False, indent=2)
     if lowered.startswith("noypivpn://"):
         # NOYPI VPN 1.8: explicit dispatch to the app file decoder
         # (generic recursive RENZ mode 0/1/2 scan, sealed fields in
@@ -232,7 +240,7 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         module = importlib.import_module("decoders.Python.apps.NadiaVPN.file_decoder")
         return module.decode_text(value, password=password)
     if lowered.startswith(("svpn1:", "svpn2:", "svpn3:", "svpn4:")):
-        # Surya Tunnel 1.6: explicit dispatch to the file decoder
+        # Surya Tunnel 1.7: explicit dispatch to the file decoder
         # (SVPN1: profile JSON, SVPN2: SPN1 binary, SVPN3:/SVPN4:
         # encrypted shares). The prefixes are unambiguous (no other
         # format uses them) and the dispatch uses the original case:

@@ -1,4 +1,4 @@
-"""Mx Tunnel PRO Mx-Build48: complete XXTEA catalog, offline."""
+"""Mx Tunnel PRO Mx-Build49: complete XXTEA catalog, offline."""
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -31,7 +31,7 @@ def decode_catalog(data: bytes) -> dict:
         if not any(obj[k] for k in LIST_FIELDS):raise ValueError('empty catalog')
         return obj
     except (ValueError,UnicodeError,RecursionError,TypeError):
-        raise DecodeError('Catálogo inválido o incompatible con Mx Tunnel PRO Mx-Build48.') from None
+        raise DecodeError('Catálogo inválido o incompatible con Mx Tunnel PRO Mx-Build49.') from None
 
 
 def render(obj: dict) -> str:

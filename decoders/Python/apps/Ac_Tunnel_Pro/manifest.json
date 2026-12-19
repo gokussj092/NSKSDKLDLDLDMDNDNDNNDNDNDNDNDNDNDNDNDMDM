@@ -1,0 +1,59 @@
+{
+  "id": "ac-tunnel-pro",
+  "name": "Ac Tunnel Pro",
+  "package": "xyz.actunnel.pro",
+  "versionName": "1.6",
+  "versionCode": 16,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "Ac_Tunnel_Pro.py",
+  "fileDecoder": "Ac_Tunnel_Pro_archivos.py",
+  "extensions": [],
+  "textPrefixes": [
+    "actunnelpro://"
+  ],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "Ac_Tunnel_Pro.py",
+    "status": "VERIFIED_LIVE",
+    "liveStatus": "verified_live",
+    "liveVerified": true,
+    "liveVersion": "23.85",
+    "version": "23.85",
+    "servers": 18,
+    "networks": 1241,
+    "liveServers": 18,
+    "liveNetworks": 1241,
+    "fieldsOpened": 6211,
+    "fieldsTotal": 6211,
+    "sealed": 0,
+    "url": "https://juanscript.codes/api/json/U8j7SrbRJupGaTMzgrd97Nsg3mfx47NaJ21JUSjoUMAmyOQex6wQd2GihePekvb2",
+    "validatedOn": "2026-12-18",
+    "method": "GET fixed URL (OkHttp, no auth/headers); Base64 -> AES-128-CBC (key SHA-256(seed)[:16], fixed IV) -> XXTEA (delta 0x7a56d3e1) -> byte-2 -> JSON; inner fields generic recursive scan over the three RenzUtils modes (0 AES/XXTEA, 1 Threefish-256 tweak (n,0)+AES HKDF, 2 XXTEA+AES-256 PBKDF2), sealed reported in decryptionStatus",
+    "notes": "NEW app, distinct from AC TUNNEL VPN (com.boss.actunnelvpn, live HTTP 404, card ac-tunnel-vpn untouched): different package/name/icon/endpoint, same native seed/salt/IV byte-identical in libovpn3.so arm64 (salt @0x206608, seed @0x206628, IV @0x206648) and same bundled seed res/aa/e.js (Version 1.0, 1/1, 35 leaves, 12/12 fields, 0 sealed). Live verified twice 2026-12-18: HTTP 200, 998956 B, SHA-256 b44bb2cdc089cc79197644933453cff12a64185981488e7e707c12a01cbeeb8a, Version 23.85, 18 Servers / 1241 Networks, 6211/6211 fields open, 0 sealed; result JSON data only (no download/API keys or ad IDs in the document, nothing dropped). No Play Integrity/AppCheck (anonymous GET answers complete); Pedro does not need to send the catalog via channel. No cloud config route (no reference scheme; Firebase messaging only)."
+  },
+  "files": {
+    "entrypoint": "Ac_Tunnel_Pro_archivos.py",
+    "extensions": [],
+    "textPrefixes": [
+      "actunnelpro://"
+    ],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "text: actunnelpro://<mode-0 cipher> shared profile (clipboard Share Config), bare cipher (.js/.rj catalog update content), or plain JSON; inner fields generic recursive scan, sealed in decryptionStatus",
+    "notes": "App imports catalog updates only as .js/.rj files and shares profiles as actunnelpro:// clipboard text; no intent-filter and no registrable own file suffix (.js/.rj are generic), so extensions stays empty and no file-formats entry is added. Synthetic round-trip verified 2026-12-18; real actunnelpro:// link and real .js/.rj file still missing."
+  },
+  "icon": {
+    "file": "Ac_Tunnel_Pro.png",
+    "source": "base.apk:res/o/cs.png (@drawable/ic_app_icon)",
+    "width": 240,
+    "height": 240,
+    "bytes": 71397,
+    "sha256": "d30218e98f43b61eddb2feae43058a75930f2e37075a2059084cef05b6869a72"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES/XXTEA/Threefish-256/HKDF/PBKDF2 included in the scripts)"
+  ],
+  "sourceApkSha256": "05e3d31026871b13ba6ae79a1b99e3725aae4261020c009c355de22733af0a1f",
+  "sourceNativeSha256": "6fffaaa28a27ac3d868e47825fbc81cf96a57867fc7712cb60ec64f82b4ada7e"
+}

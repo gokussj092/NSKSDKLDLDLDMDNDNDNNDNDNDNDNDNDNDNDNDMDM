@@ -1,6 +1,6 @@
-# Mx Tunnel PRO — Mx-Build48
+# Mx Tunnel PRO — Mx-Build49
 
-Paquete `com.mxtunnel.pro`, código 48. Lector del catálogo completo, integrado
+Paquete `com.mxtunnel.pro`, código 49. Lector del catálogo completo, integrado
 como proveedor Cloud `mx-tunnel-pro`. Python 3.10+; biblioteca estándar.
 Conservar `codec.py` y la dependencia hermana
 `../HX_Tunnel_VPN/HX_Tunnel_VPN.py` al copiar fuera del repositorio.
@@ -42,7 +42,9 @@ independiente, CLI y worker aislado, sin salida parcial. Son recuentos observado
 no límites permanentes. Los grupos Premium/Vip/Private vacíos se conservan.
 
 El icono es el PNG original exacto de `res/drawable/ic_app_icon.png`, 512×512.
-No se registra un formato de archivo exportado sin muestra validada. El material
+Archivo `.mxpro` registrado en CAT 149 (sintético verificado, falta muestra real exportada): `Mx_Tunnel_PRO_archivos.py`, hex -> XOR clave compartida 12 B -> JSON, políticas devueltas sin aplicar. El material
 interno Psiphon `server.psi` no se presenta como catálogo adicional de usuarios.
 No se certifican sesiones VPN, ejecución Android, despliegue VPS o CI remota.
 Ver [TESTING.md](TESTING.md) y [manifest.json](manifest.json).
+
+Actualización Mx-Build49 (2026-12-18): agente `Mx Tunnel PRO/Mx-Build49`, catálogo vivo Version **611**, **40 servidores / 1452 payloads**, 16.336/16.336 campos, 0 sellados (cuerpo byte-idéntico con agente Build48); asset `gremlin.json` Version **572**, **34/1419**, 15.919 campos, 0 sellados. Icono byte-idéntico al de Build48. Sin esquema de texto propio ni nube.

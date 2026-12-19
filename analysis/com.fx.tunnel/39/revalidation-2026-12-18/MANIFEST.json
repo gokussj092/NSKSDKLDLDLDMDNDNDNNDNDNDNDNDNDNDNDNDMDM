@@ -1,0 +1,63 @@
+{
+  "app_name": "Fx Tunnel",
+  "package_name": "com.fx.tunnel",
+  "versionName": "4.8",
+  "versionCode": 39,
+  "observed_at": "2026-12-18",
+  "status": "PARTIAL",
+  "revalidation_of": "analysis/com.fx.tunnel/39",
+  "base_head": "34abfa8a18393337893b2892efafa6b66976a5f4",
+  "catalog_version_base": 148,
+  "inputs": [
+    {
+      "name": "Fx_Tunnel_4.8_27_ujom.apks",
+      "size_bytes": 39701734,
+      "sha256": "9be3f1acfe5bdaf3cb7a82b5e2d0a8b82ef25923131dd17adb8e42e9d68ab0c6",
+      "splits": {
+        "base.apk": "e8873104e07e32d576373b36ebcbd884f53969c529e2ce84121bd2636ebed786",
+        "split_config.arm64_v8a.apk": "884ad2b0fcc7a18f51130847885967243c729fdef23c8e27b07f0a3da55073c2",
+        "split_config.es.apk": "b7bc066fa785ca8533a81d6d17481839fe4a906e817d59983433b6a534864580",
+        "split_config.xhdpi.apk": "e8a656b3c0b63f72b294a54a977ecaec63f7d72437d0fd8141aa23bb5248eefa"
+      },
+      "note": "4 splits byte-identicos al APKS de 2026-11-17; misma build ya integrada"
+    }
+  ],
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "PARTIAL",
+      "detail": "Incluido v10288 completo 29/1353, 15148 hojas, 0 sellados con decoder actual; vivo sin URL (LIAPP), FILE_ONLY sin tarjeta"
+    },
+    {
+      "kind": "files",
+      "status": "VERIFIED_SYNTHETIC",
+      "detail": ".fxt ya registrado, self-test 5/5; falta muestra real"
+    },
+    {
+      "kind": "text",
+      "status": "NOT_APPLICABLE",
+      "detail": "Sin esquema propio"
+    },
+    {
+      "kind": "export",
+      "status": "PENDING",
+      "detail": "Sin nube/codigo en 4.8"
+    }
+  ],
+  "bundled_json": {
+    "repo_sha256": "f8c3a909f6c10d45f65dc07e3c245f4ddc457751e76a48a73b4fe6d6161d9c64",
+    "regenerated_sha256": "82d911202506f9606183f172d6d629eddb22d0468452c9bb21b7b7d51b093845",
+    "diff": "solo Username/Password: sellados en el repo, en claro al regenerar",
+    "action": "NO TOCADO en este staging; mecanismo de servido = decision abierta de Pedro"
+  },
+  "limitations": [
+    "URL viva no recuperada (LIAPP)",
+    "Falta .fxt real",
+    "bundled.json del repo con credenciales selladas hasta que Pedro decida regenerarlo/servirlo"
+  ],
+  "hmac": {
+    "file_catalog": "NOT_OBSERVED",
+    "transport": "NOT_OBSERVED",
+    "connection_authentication": "NOT_OBSERVED"
+  }
+}

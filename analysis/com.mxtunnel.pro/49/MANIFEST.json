@@ -1,0 +1,36 @@
+{
+  "package": "com.mxtunnel.pro",
+  "versionName": "Mx-Build49",
+  "versionCode": 49,
+  "app": "Mx Tunnel PRO",
+  "baseApkSha256": "4497ac74e59cc1be81ff496739cb1279b159a7905d3b01d1bd0ea171a068ff40",
+  "catalog": {
+    "liveVersion": "611",
+    "liveServers": 40,
+    "livePayloads": 1452,
+    "liveFieldsOpen": 16336,
+    "liveFieldsSealed": 0,
+    "embeddedVersion": "572",
+    "embeddedServers": 34,
+    "embeddedPayloads": 1419,
+    "embeddedFields": 15919,
+    "agent": "Mx Tunnel PRO/Mx-Build49",
+    "liveBytes": 731888,
+    "liveSha256": "ccedda63bdea3d384d34850f4c763d4e670c2d6a68a8de67f9f0913c0e483b29",
+    "assetSha256": "9dfcfc35413631da38c75643df8b25444e38ab1532afc03490cb1610f6a4d22d"
+  },
+  "files": {
+    "extensions": [
+      "mxpro"
+    ],
+    "syntheticVerified": true,
+    "realFileSampleVerified": false
+  },
+  "text": {
+    "ownScheme": false
+  },
+  "cloud": {
+    "exists": false
+  },
+  "card": "mx-tunnel-pro (existing, updated agent)"
+}

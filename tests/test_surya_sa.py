@@ -1,4 +1,4 @@
-"""Surya Tunnel 1.6 .sa files (CAT 106): engine wiring, synthetic only.
+"""Surya Tunnel 1.7 .sa/.st files (update of CAT 106): engine wiring, synthetic only.
 
 The .sa suffix is byte-identical in format to the .st V3 files
 (SPN1 + 0x03 + salt + nonce + AES-256-GCM, same key); only the
@@ -59,6 +59,8 @@ EXPORT = {
         "slowDnsPubKey": "00" * 32,
         "slowDnsResolver": "203.0.113.53:53",
         "slowDnsType": "auto",
+        "slowDnsHcHandshake": True,
+        "slowDnsSuryaperif": True,
     }],
 }
 
@@ -85,6 +87,9 @@ class SuryaSaEngineTests(unittest.TestCase):
         self.assertEqual(profile["port"], 22)
         self.assertEqual(profile["lockMode"], "NONE")
         self.assertTrue(profile["slowDnsEnabled"])
+        self.assertTrue(profile["slowDnsHcHandshake"])
+        self.assertTrue(profile["slowDnsSuryaperif"])
+        self.assertTrue(out["structuredJson"]["decryptionStatus"]["complete"])
 
     def test_sa_spw1_password_flow(self):
         blob = _spw1_blob()
@@ -97,6 +102,18 @@ class SuryaSaEngineTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "AUTH_FAILED")
         out = decode_file("sa", blob, credentials={"password": "secret"})
         self.assertEqual(out["structuredJson"]["profiles"][0]["host"], "example.test")
+
+    def test_short_keys_shc_ssp_and_sealed_honest(self):
+        locked = base64.b64encode(surya.config_encrypt_raw_v3(
+            json.dumps({"h": "example.test", "shc": True, "ssp": True}).encode())).decode()
+        out = surya.parse_export({"profiles": [{"m": 0, "_l": locked}]})
+        self.assertEqual(out["profiles"][0]["slowDnsHcHandshake"], True)
+        self.assertEqual(out["profiles"][0]["slowDnsSuryaperif"], True)
+        sealed = surya.parse_export({"profiles": [{"host": "example.test",
+            "_locked": base64.b64encode(b"SPN1\x03" + b"\x00" * 60).decode()}]})
+        self.assertFalse(sealed["decryptionStatus"]["complete"])
+        self.assertEqual(sealed["decryptionStatus"]["sealedFields"], 1)
+        self.assertIn("_locked", sealed["profiles"][0])
 
     def test_sa_garbage_rejected(self):
         with self.assertRaises(DecodeFailure):

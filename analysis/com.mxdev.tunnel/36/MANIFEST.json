@@ -1,0 +1,12 @@
+{
+ "package": "com.mxdev.tunnel",
+ "versionCode": 36,
+ "versionName": "Mx-Build36",
+ "state": "VERIFIED",
+ "liveVersion": "611",
+ "liveServers": 40,
+ "livePayloads": 1452,
+ "liveLeafFields": 16336,
+ "liveSealed": 0,
+ "realFileSampleVerified": false
+}

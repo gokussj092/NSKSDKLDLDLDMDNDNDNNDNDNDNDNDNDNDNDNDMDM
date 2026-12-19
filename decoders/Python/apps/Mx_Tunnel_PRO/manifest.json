@@ -3,36 +3,41 @@
   "name": "Mx Tunnel PRO",
   "package": "com.mxtunnel.pro",
   "compatibleVersions": [
-    "Mx-Build48"
+    "Mx-Build49"
   ],
-  "versionCode": 48,
+  "versionCode": 49,
   "engine": "python-custom-delta-xxtea",
   "engineVersion": 1,
   "catalog": {
     "entrypoint": "server_catalog_decoder.py",
     "providerId": "mx-tunnel-pro",
     "url": "https://rasedpanel.xyz/updater/750b71355b025b19884ee835b759d6",
-    "validatedOn": "2026-10-22",
+    "validatedOn": "2026-12-18",
     "remoteAuthorization": "Explicit user authorization for external catalogs",
     "remoteValidated": true,
-    "remoteVersion": "564",
-    "remoteServersObserved": 39,
-    "remotePayloadsObserved": 1467,
-    "remoteBytes": 729536,
-    "remoteSha256": "8206fa868065fdf9d20958332e7f271e28b381bb62a479be27354e6db0e17df2",
-    "embeddedVersion": "497",
-    "embeddedServersObserved": 51,
-    "embeddedPayloadsObserved": 1396,
+    "remoteVersion": "611",
+    "remoteServersObserved": 40,
+    "remotePayloadsObserved": 1452,
+    "remoteBytes": 731888,
+    "remoteSha256": "ccedda63bdea3d384d34850f4c763d4e670c2d6a68a8de67f9f0913c0e483b29",
+    "embeddedVersion": "572",
+    "embeddedServersObserved": 34,
+    "embeddedPayloadsObserved": 1419,
     "separateUserCatalogIdentified": false,
-    "validation": "Complete real HTTPS and embedded JSON equal independent JDK, CLI stdin and isolated worker; real CLI --download matches. isPartial:false.",
+    "validation": "Complete real HTTPS (agent Mx-Build49, byte-identical body to Mx-Build48 agent) and embedded gremlin.json Version 572 decode complete, 16336/16336 live leaf fields and 15919 embedded leaf fields, 0 sealed. isPartial:false.",
     "publicCatalogVersion": 24,
     "publicCatalogCards": 26,
     "deploymentEnabledByDefault": false,
     "testScope": "3 Mx Python, 4 focused TRV/4U regressions and 21 targeted web checks; no full suites. Python external HTTPS real, Node transport controlled."
   },
   "files": {
-    "supported": false,
-    "validation": "Catalog-only; no exported profile sample certified."
+    "supported": true,
+    "extensions": [
+      "mxpro"
+    ],
+    "module": "Mx_Tunnel_PRO_archivos.py",
+    "validation": "Manifest ImportTweakActivity .*\\.mxpro; hex -> XOR shared 12-byte format key (present in Build49 libputils.so .rodata 0xc5351) -> JNI modified UTF-8 -> JSON; synthetic round-trip verified, real exported .mxpro sample pending.",
+    "realFileSampleVerified": false
   },
   "icon": {
     "file": "Mx_Tunnel_PRO.png",
@@ -51,7 +56,7 @@
     ],
     "sharedCodecSha256": "ac355fdeb5c4558ffbb765ed7335ed226578911b3ddc89c901bf520712549a6e"
   },
-  "sourceApkSha256": "d18b49c8b4b10c77aec898e5b1df8d9d9ae058e674ccbe4c22e2b0bb0c528c06",
+  "sourceApkSha256": "4497ac74e59cc1be81ff496739cb1279b159a7905d3b01d1bd0ea171a068ff40",
   "branch": "feat/austroplus-vpn-13-0-1-decoders",
   "pullRequest": 96,
   "analyzedBaseCommit": "4c061344faf42d842caab507050e1e79b29785f0"

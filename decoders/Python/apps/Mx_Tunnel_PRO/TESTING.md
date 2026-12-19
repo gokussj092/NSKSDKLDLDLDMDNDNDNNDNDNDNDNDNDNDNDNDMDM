@@ -45,3 +45,7 @@ HTTPS externo real por Python; transporte Node controlado. No se afirma sesión
 VPN, Android, gateway desplegado, VPS o CI remota aprobada. No se incluyen APK,
 SO/JAR, respuestas reales, cuentas o resultados descifrados en Git. Integración
 de catálogo, sin certificación de un archivo de perfil exportado.
+
+## Mx-Build49 (2026-12-18)
+
+Vivo (agentes Build48 y Build49, cuerpo byte-idéntico, 731.888 B, SHA-256 `ccedda63…`): Version 611, 40/1452, 16.336/16.336 campos hoja, 0 sellados. Asset `gremlin.json` (SHA-256 `9dfcfc35…`): Version 572, 34/1419, 15.919 campos, 0 sellados. `.mxpro` sintético round-trip OK; falta muestra real. Icono byte-idéntico.

@@ -13,7 +13,7 @@ class CloudC8VpnRegistry(unittest.TestCase):
         self.assertEqual(len(canonical),240)
         self.assertEqual(canonical["hxt"]["source"],str((ROOT/"decoders/Python/xor_family.py").resolve()))
         extended=load_runtime_file_engines()
-        self.assertEqual(len(extended),336) # CAT 148: + xtun/asly (CAT 147: + tour/noypivpn).
+        self.assertEqual(len(extended),340) # CAT 149: + mxt/taj/mega/mxpro (CAT 148: + xtun/asly).
         self.assertIn("/apps/HX_Tunnel_VPN/HX_Tunnel_VPN_archivos.py",extended["hxt"]["source"])
         self.assertNotEqual(canonical["hxt"]["source"],extended["hxt"]["source"])
         self.assertIn("/apps/Royal_Tunnel_VPN/file_decoder.py",extended["roy"]["source"])
@@ -52,7 +52,7 @@ class CloudC8VpnRegistry(unittest.TestCase):
         # same file_decoder.py as the .st Surya route, no dispatch.
         self.assertIn("/apps/Surya_Tunnel/file_decoder.py",extended["sa"]["source"])
         self.assertEqual(extended["sa"]["phase"],"C8")
-        self.assertEqual(extended["sa"]["name"],"Surya Tunnel 1.6")
+        self.assertEqual(extended["sa"]["name"],"Surya Tunnel 1.7")
         self.assertIn("/apps/CREEB_VPN/file_decoder.py",extended["crev"]["source"])
         self.assertEqual(extended["cer"],canonical["cer"])
         self.assertEqual(extended["cerv"],canonical["cerv"])

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Surya Tunnel 1.6 (com.suryavpn.tunnel, versionCode 6) - .st file decoder
+"""Surya Tunnel 1.7 (com.suryavpn.tunnel, versionCode 7) - .st file decoder
 and SVPN text-share decoder.
 
 Format (reverse-engineered from the app's own Go core, libgojni.so,
 package github.com/xtls/libxray/suryacore, and the Kotlin import/export
-code in j3/AbstractC1843b + j3/AbstractC1853l + f3/J + f3/Q):
+code in j3/AbstractC1846b + j3/AbstractC1856l (1.7/code 7; same envelope as 1.6/code 6)):
 
   Binary .st file, no password (configEncryptRaw / configDecryptRaw):
     V3 (current, what the app writes today):
@@ -37,12 +37,14 @@ code in j3/AbstractC1843b + j3/AbstractC1853l + f3/J + f3/Q):
     customHeaders, ignoreCertErrors, dns1, dns2, accountName, note,
     expiresAt, tlsEnabled, proxyEnabled, payloadEnabled,
     enhancedEnabled, slowDnsEnabled, slowDnsNs, slowDnsPubKey,
-    slowDnsResolver, slowDnsType, lockMode
+    slowDnsResolver, slowDnsType, slowDnsHcHandshake,
+    slowDnsSuryaperif (new in 1.7), lockMode
     (NONE | LOCK_PAYLOAD_PROXY | LOCK_ALL).
     Locked profiles keep the protected fields in "_locked": base64 of
     another SPN1 v2/v3 binary whose JSON uses the same long names, or
     the short names (h, p, u, pw, m, s, pl, ph, pp, tv, ws, wp, pr, x,
-    ch, ic, d1, d2, an, n, te, pe, ple, ee, se, sn, sk, sr, st, ea, en,
+    ch, ic, d1, d2, an, n, te, pe, ple, ee, se, sn, sk, sr, st, shc, ssp,
+    ea, en,
     ex, lm, _l) which this decoder expands.
 
   Text shares (AbstractC1843b.t):
@@ -112,6 +114,7 @@ SHORT_KEYS = {
     "pe": "proxyEnabled", "ple": "payloadEnabled",
     "ee": "enhancedEnabled", "se": "slowDnsEnabled", "sn": "slowDnsNs",
     "sk": "slowDnsPubKey", "sr": "slowDnsResolver", "st": "slowDnsType",
+    "shc": "slowDnsHcHandshake", "ssp": "slowDnsSuryaperif",
     "ea": "expiresAt", "en": "exportName", "ex": "exportNote",
     "lm": "lockMode", "_l": "_locked",
 }
@@ -204,44 +207,87 @@ def _expand_short(obj):
     return obj
 
 
-def _unlock_profile(profile: dict) -> dict:
-    """Merge a profile's "_locked" blob (base64 SPN1 binary) into it."""
+def _unlock_profile(profile: dict, sealed: list | None = None,
+                    path: str = "profile") -> dict:
+    """Merge a profile's "_locked" blob (base64 SPN1 binary) into it.
+
+    A blob that does not open stays encoded in the result and its
+    location is appended to ``sealed`` (honest partial); it is never
+    silently dropped.
+    """
     profile = dict(profile)
     locked = profile.get("_locked")
     if isinstance(locked, str) and locked:
+        merged = None
         try:
             inner = config_decrypt_raw(b64d(locked))
-        except Exception:
-            inner = None
-        if inner is not None:
-            try:
+            if inner is not None:
                 merged = _expand_short(json.loads(inner.decode("utf-8")))
-            except Exception:
-                merged = None
-            if isinstance(merged, dict):
-                for k, v in merged.items():
-                    profile[k] = v
-        profile.pop("_locked", None)
+        except Exception:
+            merged = None
+        if isinstance(merged, dict):
+            for k, v in merged.items():
+                profile[k] = v
+            profile.pop("_locked", None)
+        elif sealed is not None:
+            sealed.append(path + "._locked")
     return profile
 
 
-def parse_export(obj):
-    """Normalize export JSON / single profile / array into a result dict."""
-    if isinstance(obj, list):
-        profiles = [_unlock_profile(_expand_short(p)) if isinstance(p, dict) else p
-                    for p in obj]
-        return {"app": "SuryaVPN", "format": "suryavpn-config",
-                "version": 1, "profiles": profiles}
+def _scan_locked(obj, sealed: list, path: str = "$"):
+    """Generic recursive scan (no whitelist): open every nested
+    "_locked" blob wherever it appears; sealed ones stay encoded
+    and are reported by location."""
     if isinstance(obj, dict):
-        obj = _expand_short(obj)
+        obj = _unlock_profile(_expand_short(obj), sealed, path)
+        return {k: _scan_locked(v, sealed, f"{path}.{k}")
+                for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_scan_locked(v, sealed, f"{path}[{i}]")
+                for i, v in enumerate(obj)]
+    return obj
+
+
+def _leaf_count(obj) -> int:
+    if isinstance(obj, dict):
+        return sum(_leaf_count(v) for v in obj.values())
+    if isinstance(obj, list):
+        return sum(_leaf_count(v) for v in obj)
+    return 1
+
+
+def parse_export(obj):
+    """Normalize export JSON / single profile / array into a result dict.
+
+    Every nested "_locked" blob is opened by the generic recursive
+    scan; anything sealed stays encoded and is reported in
+    decryptionStatus (complete=False), never dropped or invented.
+    Result is data-only: no download APIs or ad IDs are added (the
+    export JSON carries none).
+    """
+    sealed: list = []
+    if isinstance(obj, list):
+        profiles = [_scan_locked(p, sealed, f"$.profiles[{i}]")
+                    if isinstance(p, dict) else p
+                    for i, p in enumerate(obj)]
+        out = {"app": "SuryaVPN", "format": "suryavpn-config",
+               "version": 1, "profiles": profiles}
+    elif isinstance(obj, dict):
+        obj = _scan_locked(obj, sealed)
         if isinstance(obj.get("profiles"), list):
             out = dict(obj)
-            out["profiles"] = [_unlock_profile(p) if isinstance(p, dict) else p
-                               for p in obj["profiles"]]
-            return out
-        return {"app": "SuryaVPN", "format": "suryavpn-config",
-                "version": 1, "profiles": [_unlock_profile(obj)]}
-    return None
+        else:
+            out = {"app": "SuryaVPN", "format": "suryavpn-config",
+                   "version": 1, "profiles": [obj]}
+    else:
+        return None
+    out["decryptionStatus"] = {
+        "complete": not sealed,
+        "sealedFields": len(sealed),
+        "locations": sealed,
+        "leafFields": _leaf_count(out),
+    }
+    return out
 
 
 def _svpn34_decrypt(text: str, password):
@@ -557,7 +603,7 @@ def selftest() -> bool:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="Surya Tunnel 1.6 (.st / SVPN text) decoder")
+        description="Surya Tunnel 1.7 (.st/.sa / SVPN text) decoder")
     ap.add_argument("file", nargs="?",
                     help=".st file, text file, or - for stdin")
     ap.add_argument("--password", default=None)

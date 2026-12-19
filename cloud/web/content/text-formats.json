@@ -627,25 +627,25 @@
     },
     {
       "prefix": "SVPN1:",
-      "name": "Surya Tunnel 1.6",
+      "name": "Surya Tunnel 1.7",
       "suffix": "st",
       "kind": "text"
     },
     {
       "prefix": "SVPN2:",
-      "name": "Surya Tunnel 1.6",
+      "name": "Surya Tunnel 1.7",
       "suffix": "st",
       "kind": "text"
     },
     {
       "prefix": "SVPN3:",
-      "name": "Surya Tunnel 1.6",
+      "name": "Surya Tunnel 1.7",
       "suffix": "st",
       "kind": "text"
     },
     {
       "prefix": "SVPN4:",
-      "name": "Surya Tunnel 1.6",
+      "name": "Surya Tunnel 1.7",
       "suffix": "st",
       "kind": "text"
     },
@@ -755,6 +755,18 @@
       "prefix": "cld.",
       "name": "Cloud Custom 2.0.0",
       "suffix": "cld",
+      "kind": "text"
+    },
+    {
+      "prefix": "actunnelpro://",
+      "name": "Ac Tunnel Pro",
+      "suffix": "actunnelpro",
+      "kind": "text"
+    },
+    {
+      "prefix": "mega-tun://",
+      "name": "MegaTunnel 1.17.1",
+      "suffix": "mega",
       "kind": "text"
     }
   ]

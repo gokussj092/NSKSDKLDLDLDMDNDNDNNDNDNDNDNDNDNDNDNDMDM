@@ -1,0 +1,91 @@
+{
+  "package": "xyz.actunnel.pro",
+  "app": "Ac Tunnel Pro",
+  "versionName": "1.6",
+  "versionCode": 16,
+  "status": "VERIFIED",
+  "family": "RENZ",
+  "source": {
+    "apks": "Ac_Tunnel_Pro_1.6_16_3oq2.apks",
+    "apksBytes": 48754565,
+    "apksSha256": "8527c563580ad8de3b964a18720691f43552a6e58f52829fefd9fe38a2b8ba88",
+    "baseApkSha256": "05e3d31026871b13ba6ae79a1b99e3725aae4261020c009c355de22733af0a1f",
+    "nativeLib": "lib/arm64-v8a/libovpn3.so",
+    "nativeSha256": "6fffaaa28a27ac3d868e47825fbc81cf96a57867fc7712cb60ec64f82b4ada7e"
+  },
+  "distinctFrom": {
+    "package": "com.boss.actunnelvpn",
+    "name": "AC TUNNEL VPN",
+    "card": "ac-tunnel-vpn",
+    "note": "Different package/name/icon/endpoint; same native seed/salt/IV and bundled seed. AC TUNNEL VPN live catalog stays HTTP 404 and its card is untouched."
+  },
+  "routes": {
+    "catalogLive": {
+      "state": "CONNECTED",
+      "evidence": "VERIFIED_REAL",
+      "method": "GET fixed URL, OkHttp, no auth",
+      "httpStatus": 200,
+      "bytes": 998956,
+      "sha256": "b44bb2cdc089cc79197644933453cff12a64185981488e7e707c12a01cbeeb8a",
+      "version": "23.85",
+      "servers": 18,
+      "networks": 1241,
+      "fieldsOpened": 6211,
+      "fieldsTotal": 6211,
+      "sealed": 0,
+      "verifiedOn": "2026-12-18",
+      "downloads": 2
+    },
+    "catalogBundled": {
+      "state": "VERIFIED_REAL",
+      "asset": "res/aa/e.js",
+      "version": "1.0",
+      "servers": 1,
+      "networks": 1,
+      "leaves": 35,
+      "fieldsOpened": 12,
+      "fieldsTotal": 12,
+      "sealed": 0
+    },
+    "text": {
+      "state": "VERIFIED_SYNTHETIC",
+      "prefix": "actunnelpro://",
+      "note": "Clipboard Share Config profile; no intent-filter. Real link missing."
+    },
+    "file": {
+      "state": "VERIFIED_SYNTHETIC",
+      "extensionsInApp": [
+        "js",
+        "rj"
+      ],
+      "registrableSuffix": null,
+      "note": "App imports catalog updates only as .js/.rj; generic suffixes, no own file format registered. Real .js/.rj file missing."
+    },
+    "cloud": {
+      "state": "NOT_PRESENT",
+      "note": "No reference scheme; Firebase messaging only."
+    }
+  },
+  "playIntegrity": {
+    "present": false,
+    "note": "Anonymous GET answers 200 complete; no AppCheck/Play Integrity gate. Catalog does not need to be sent via channel."
+  },
+  "icon": {
+    "source": "base.apk:res/o/cs.png (@drawable/ic_app_icon)",
+    "width": 240,
+    "height": 240,
+    "bytes": 71397,
+    "sha256": "d30218e98f43b61eddb2feae43058a75930f2e37075a2059084cef05b6869a72"
+  },
+  "limitations": [
+    "Real actunnelpro:// link not supplied",
+    "Real .js/.rj file not supplied",
+    "Live catalog re-verification depends on the fixed endpoint staying up"
+  ],
+  "connection_authentication": {
+    "catalogIntegrity": "AES PKCS#7 padding + XXTEA length word; no HMAC traced",
+    "fileIntegrity": "Same mode-0 envelope; no HMAC traced",
+    "transport": "Not researched (VPN transport out of scope)",
+    "connectionAuth": "Not researched; no HMAC secret captured or recorded"
+  }
+}

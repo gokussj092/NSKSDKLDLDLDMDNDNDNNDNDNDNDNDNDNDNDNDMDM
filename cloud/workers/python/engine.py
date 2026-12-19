@@ -136,6 +136,10 @@ _C8_FILE_ENGINES = {
     "maya": ("decoders/Python/apps/Maya_Tun_Pro/Maya_Tun_Pro_archivos.py", "MAYA TUN PRO 43.0"),
     "xtun": ("decoders/Python/apps/MK_Tunnel_VPN/MK_Tunnel_VPN_archivos.py", "MK Tunnel VPN 1.0.25"),
     "asly": ("decoders/Python/apps/Asly_Tunnel_VPN/Asly_Tunnel_VPN_archivos.py", "Asly Tunnel VPN v1.0.8.9"),
+    "mxt": ("decoders/Python/apps/Mx_Tunnel/Mx_Tunnel_archivos.py", "Mx Tunnel Mx-Build36"),
+    "taj": ("decoders/Python/apps/Taj_Tunnel_Pro/Taj_Tunnel_Pro_archivos.py", "Taj Tunnel Pro TAJ-Build36"),
+    "mega": ("decoders/Python/apps/MegaTunnel/MegaTunnel_archivos.py", "MegaTunnel 1.17.1"),
+    "mxpro": ("decoders/Python/apps/Mx_Tunnel_PRO/Mx_Tunnel_PRO_archivos.py", "Mx Tunnel PRO Mx-Build49"),
     "hsome": ("decoders/Python/apps/Handsome_Fast/Handsome_Fast_archivos.py", "Handsome Fast 2.2"),
     "v2box": ("decoders/Python/apps/V2Box/V2Box_archivos.py", "V2Box 6.2.3"),
     "ar": ("decoders/Python/apps/AR_PRO_VPN/AR_PRO_VPN_archivos.py", "AR PRO VPN 1.0"),
@@ -230,13 +234,13 @@ _C8_FILE_ENGINES = {
     # added to _C8_GENERIC_FALLBACK (the new decoder is a superset for
     # no-password files and the only correct one for protected files).
     "st": ("decoders/Python/apps/Sentinel_Tunnel/file_decoder.py", "Sentinel Tunnel 4.0.0"),
-    # C8 (2026-11-30 integration, CAT 106): Surya Tunnel 1.6 .sa files.
+    # C8 (2026-11-30 integration, CAT 106): Surya Tunnel 1.7 .sa files.
     # Byte-identical format to the .st V3 files (SPN1 + 0x03 + salt +
     # nonce + AES-256-GCM, same key); only the suffix is new, so the
     # existing Surya file_decoder.py is reused with no new crypto.
     # Unlike .st there is no collision: .sa has no C0 route and no
     # other app claims it, so no content dispatch is needed here.
-    "sa": ("decoders/Python/apps/Surya_Tunnel/file_decoder.py", "Surya Tunnel 1.6"),
+    "sa": ("decoders/Python/apps/Surya_Tunnel/file_decoder.py", "Surya Tunnel 1.7"),
     "reese": ("decoders/Python/apps/REESE_TUNNEL/reese_tunnel.py", "REESE TUNNEL 3.23.28"),
     # C8 (2026-11-28 integration): SNI Tunnel 1.3.7 (.v2rc sealed links)
     # and V2Ray Injector 1.4.2 (.v2k / Xray JSON). Both engines are thin
@@ -599,7 +603,7 @@ def _is_generic_aes_gcm(contents: bytes) -> bool:
 
 
 def _is_surya_st(contents: bytes) -> bool:
-    """Surya Tunnel 1.6 .st files start with the literal SPN1 (v2/v3)
+    """Surya Tunnel 1.7 .st files start with the literal SPN1 (v2/v3)
     or SPW1 (password-protected) magic. A Sentinel Tunnel 4.0.0 .st
     file can never start with those bytes: its first bytes are the
     XOR-masked STCF header (ST_KEY + 32-byte block reversal), whose
@@ -838,7 +842,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
     # - .gv with a generic 3-segment AES-GCM envelope keeps the frozen
     #   C0 Generic AES-GCM/PBKDF2 route; anything else is STLRAY 1.1.36
     #   (TVC codec: raw bytes or a single base64url token, no dots).
-    # - .st starting with SPN1 (v2/v3) or SPW1 is Surya Tunnel 1.6
+    # - .st starting with SPN1 (v2/v3) or SPW1 is Surya Tunnel 1.7
     #   (file_decoder.py adapter; stdin password, exit 3
     #   PASSWORD_REQUIRED); anything else keeps the Sentinel Tunnel
     #   4.0.0 route, including Surya V1 legacy files (no magic).
@@ -872,7 +876,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         engine = {
             "source": str(ROOT / "decoders/Python/apps/Surya_Tunnel/file_decoder.py"),
             "runtime": "python",
-            "name": "Surya Tunnel 1.6",
+            "name": "Surya Tunnel 1.7",
             "phase": "C8",
         }
     if credentials is not None:
@@ -1023,6 +1027,11 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         xtun_unresolved = suffix == "xtun" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
         # MinaProNet .mina: same honest-partial reporting (generic scan).
         mina_unresolved = suffix == "mina" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        # MegaTunnel .mega: same honest-partial reporting.
+        mega_unresolved = suffix == "mega" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        # Surya Tunnel 1.7 .sa/.st: sealed _locked blobs reported in
+        # decryptionStatus; never present them as a complete decode.
+        surya_unresolved = suffix in ("sa", "st") and isinstance(structured, dict) and structured.get("format") == "suryavpn-config" and structured.get("decryptionStatus",{}).get("complete") is False
         result = {
             "apiVersion": "v1",
             "status": "success",
@@ -1036,8 +1045,8 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             # Keep output including trailing newline; no truncation or masking.
             "rawText": raw_text,
             "structuredJson": structured,
-            "isPartial": awg_unresolved or cld_unresolved or hc_unresolved or lets_unresolved or maya_unresolved or mina_unresolved or osp_unresolved or xtun_unresolved,
-            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved or cld_unresolved or lets_unresolved or maya_unresolved or mina_unresolved or osp_unresolved or xtun_unresolved else []),
+            "isPartial": awg_unresolved or cld_unresolved or hc_unresolved or lets_unresolved or maya_unresolved or mega_unresolved or mina_unresolved or osp_unresolved or surya_unresolved or xtun_unresolved,
+            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved or cld_unresolved or lets_unresolved or maya_unresolved or mega_unresolved or mina_unresolved or osp_unresolved or surya_unresolved or xtun_unresolved else []),
         }
         if compatible_export is not None:
             from exports.job import prepare
@@ -1110,7 +1119,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "noypi-vpn", "msy-vpn", "s-tunnel", "tour-vpn", "sl-tunnel", "maya-tun-pro", "mk-tunnel-vpn", "http-tweak", "asly-tunnel-vpn", "minapronet-vpn") and
+        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "noypi-vpn", "msy-vpn", "s-tunnel", "tour-vpn", "sl-tunnel", "maya-tun-pro", "mk-tunnel-vpn", "http-tweak", "asly-tunnel-vpn", "minapronet-vpn", "ac-tunnel-pro", "megatunnel") and
             isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
             provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
             and structured.get("complete") is False)
@@ -1118,6 +1127,8 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
             "apiVersion":"v1","status":"success","kind":"vpn_catalog",
             "providerId":provider_id,"rawText":raw_text,
             "structuredJson":structured,
+            "isPartial":supplied_partial or (provider_id=="mkk-hyper" and isinstance(structured,dict) and structured.get("complete") is False),
+            "warnings":["ENCRYPTED_FIELDS_PENDING"] if supplied_partial else (["PARTIAL_SOURCE_FAILURE"] if provider_id=="mkk-hyper" and isinstance(structured,dict) and structured.get("complete") is False else (_opentunnel_warnings(structured) if provider_id=="opentunnel-ssh" else [])),
             "exporterCertified":False,
         }
 

@@ -1,0 +1,9 @@
+{
+  "python": ">=3.10",
+  "runtime": [],
+  "research": [
+    "jadx",
+    "openjdk-17",
+    "pycryptodome (cross-check only)"
+  ]
+}

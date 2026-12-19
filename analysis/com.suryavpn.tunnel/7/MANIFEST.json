@@ -1,0 +1,15 @@
+{
+  "app": "Surya Tunnel",
+  "package": "com.suryavpn.tunnel",
+  "versionName": "1.7",
+  "versionCode": 7,
+  "apksSha256": "677791b5cea49d704e929d11913c785d408f7c80f9f65ab61749ac6f504d8abe",
+  "baseApkSha256": "1111752b929b5475b71d3aa2f87a9d3ff9c2e43bf23e0f26e99ebc95c720a1dd",
+  "status": "PARTIAL",
+  "routes": {
+    "file": ".st/.sa SPN1/SPW1 synthetic 1.7, real 1.6",
+    "text": "SVPN1:-SVPN4: synthetic",
+    "cloud": "user-pasted URL, not connected",
+    "catalog": "absent"
+  }
+}

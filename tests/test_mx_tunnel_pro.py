@@ -35,4 +35,16 @@ class MxTunnelProSmoke(unittest.TestCase):
             self.assertNotIn('private-invalid-data',str(e.exception))
         with self.assertRaises(catalog.DecodeError):catalog._NoRedirect().redirect_request(None)
 
+    def test_mxpro_synthetic_round_trip_and_manifest(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('mxpro_files',ROOT/'decoders/Python/apps/Mx_Tunnel_PRO/Mx_Tunnel_PRO_archivos.py')
+        files=importlib.util.module_from_spec(spec);spec.loader.exec_module(files)
+        profile={"friendly_name":"perfil","payload":"GET / HTTP/1.1","Extra":{"keep":[1,"\u00f1"]}}
+        blob=files.encrypt_profile_text(json.dumps(profile,ensure_ascii=False))
+        self.assertEqual(files.decode(blob),profile)
+        m=json.loads((ROOT/'decoders/Python/apps/Mx_Tunnel_PRO/manifest.json').read_text())
+        self.assertEqual(m['package'],'com.mxtunnel.pro');self.assertEqual(m['versionCode'],49)
+        self.assertEqual(m['catalog']['remoteVersion'],'611');self.assertEqual(m['catalog']['embeddedVersion'],'572')
+        self.assertFalse(m['files']['realFileSampleVerified'])
+
 if __name__=='__main__':unittest.main()

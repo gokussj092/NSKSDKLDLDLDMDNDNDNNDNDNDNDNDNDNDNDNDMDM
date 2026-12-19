@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download Mx Tunnel PRO Mx-Build48's fixed catalog or open an offline copy."""
+"""Download Mx Tunnel PRO Mx-Build49's fixed catalog or open an offline copy."""
 from __future__ import annotations
 import argparse
 from pathlib import Path
@@ -18,7 +18,7 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 def download() -> bytes:
-    request=Request(CATALOG_URL,headers={'User-Agent':'Mx Tunnel PRO/Mx-Build48','Accept-Encoding':'identity'})
+    request=Request(CATALOG_URL,headers={'User-Agent':'Mx Tunnel PRO/Mx-Build49','Accept-Encoding':'identity'})
     try:
         with build_opener(_NoRedirect()).open(request,timeout=25) as response:
             if response.status!=200 or response.headers.get('Content-Encoding','identity')!='identity':

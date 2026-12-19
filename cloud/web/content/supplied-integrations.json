@@ -3006,6 +3006,58 @@
       "sourceIcon": "Asly_Tunnel_VPN.png",
       "icon": "asly-tunnel-vpn.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "ac-tunnel-pro",
+      "appDir": "Ac_Tunnel_Pro",
+      "name": "Ac Tunnel Pro",
+      "package": "xyz.actunnel.pro",
+      "versionCode": 16,
+      "versionName": "1.6",
+      "catalogModule": "Ac_Tunnel_Pro.py",
+      "extensions": [],
+      "textPrefixes": [
+        "actunnelpro://"
+      ],
+      "fileModule": "Ac_Tunnel_Pro_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://juanscript.codes/api/json/U8j7SrbRJupGaTMzgrd97Nsg3mfx47NaJ21JUSjoUMAmyOQex6wQd2GihePekvb2",
+          "agent": "okhttp/4.12.0",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "Ac_Tunnel_Pro.png",
+      "icon": "ac-tunnel-pro.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "taj-tunnel-pro",
+      "appDir": "Taj_Tunnel_Pro",
+      "name": "Taj Tunnel Pro",
+      "package": "com.tajtunnel.pro",
+      "versionCode": 36,
+      "versionName": "TAJ-Build36",
+      "catalogModule": "Taj_Tunnel_Pro.py",
+      "extensions": [
+        "taj"
+      ],
+      "textPrefixes": [],
+      "fileModule": "Taj_Tunnel_Pro_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://gismoplay.com/updater/1906266efd28bb1a6301e8df7d4471",
+          "agent": "Taj Tunnel Pro/TAJ-Build36",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "Taj_Tunnel_Pro.png",
+      "icon": "taj-tunnel-pro.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

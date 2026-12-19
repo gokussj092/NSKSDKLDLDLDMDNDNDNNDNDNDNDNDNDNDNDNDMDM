@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Engine entry point for Surya Tunnel 1.6 .st files and SVPN text.
+"""Engine entry point for Surya Tunnel 1.7 .st files and SVPN text.
 
 Thin adapter over surya_tunnel.py (no new crypto, no network: the
 Cloud Sync fetch is never used here). The engine runs

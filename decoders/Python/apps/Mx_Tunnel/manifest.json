@@ -1,0 +1,47 @@
+{
+ "catalog": {
+  "entrypoint": "Mx_Tunnel.py",
+  "liveFieldEnvelopes": 16336,
+  "liveFieldsOpen": 16336,
+  "liveFieldsSealed": 0,
+  "liveNetworks": 1452,
+  "liveServers": 40,
+  "liveSslNetworks": 0,
+  "liveVerified": true,
+  "liveVersion": "611",
+  "method": "GET rasedpanel.xyz/updater/750b71355b025b19884ee835b759d6 (already-registered mx-tunnel-pro legacy endpoint, agent Mx Tunnel PRO/Mx-Build48; Mx-Build36 agent returns byte-identical body). Base64 -> modified XXTEA (delta 0x9e5729b1, shared 7-char format key) -> JSON. Live Version 611, 40 Free_servers/1452 Payloads, 16336/16336 leaf fields, 0 sealed; bundled gremlin.json Version 472, 34/1419, 15919 leaf fields.",
+  "notes": "REPETITION: live catalog card mx-tunnel-pro already connected in CAT 148 (191 apps); do NOT create a new card/supplied entry. LIAPP present but catalog answers 200 without auth/integrity; not local-only, Pedro does not need to send the catalog through the channel. New contribution is only the .mxt file route.",
+  "status": "connected_live_verified_existing_card",
+  "url": "https://rasedpanel.xyz/updater/750b71355b025b19884ee835b759d6",
+  "validatedOn": "2026-12-18"
+ },
+ "dependencies": [
+  "Python >=3.10; standard library only"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "Mx_Tunnel.py",
+ "files": {
+  "entrypoint": "Mx_Tunnel_archivos.py",
+  "extensions": [
+   "mxt"
+  ],
+  "method": ".mxt = PUtils.pDecrypt(first line): lowercase hex -> XOR with shared 12-byte format key (present in this APK libputils.so .rodata 0xc5387) -> JNI modified UTF-8 -> JSON. Manifest ImportTweakActivity .*\\.mxt.",
+  "notes": "VERIFIED_SYNTHETIC: round-trip with the family method; key verified present in this build's libputils.so. Real exported .mxt sample still missing.",
+  "realFileSampleVerified": false,
+  "supported": true
+ },
+ "icon": {
+  "file": "mx-tunnel.png",
+  "sha256": "bcdaa944c2d85c6c976d2817cedd22f9e83ac0767915bf4f52af98c8132550b8",
+  "source": "res/drawable/ic_app_icon.png 512x512 original PNG"
+ },
+ "id": "mx-tunnel",
+ "name": "Mx Tunnel",
+ "package": "com.mxdev.tunnel",
+ "realSampleVerified": false,
+ "textPrefixes": [],
+ "textPrefixesNote": "No own text/cloud scheme in manifest (only content/file .mxt and generic https/sms/tel handlers of other apps); Firebase messaging only. No cloud route to connect.",
+ "versionCode": 36,
+ "versionName": "Mx-Build36"
+}

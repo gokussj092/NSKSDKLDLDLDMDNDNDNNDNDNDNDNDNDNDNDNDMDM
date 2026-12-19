@@ -1,0 +1,12 @@
+{
+ "package": "com.tajtunnel.pro",
+ "versionName": "TAJ-Build36",
+ "versionCode": 36,
+ "apks": "Taj_Tunnel_Pro_TAJ-Build36_12_px64.apks",
+ "apksSha256": "8e3c52a1cab9f97e3b4f8d3f648a4305b73dd5f5b551acbf32737661a2253c19",
+ "baseApkSha256": "9212224bcc059c52f7297d6969cd41d9784fd7bc0ba0106417cdf1eaee3130a1",
+ "minSdk": 24,
+ "targetSdk": 36,
+ "status": "VERIFIED",
+ "validatedOn": "2026-12-18"
+}

@@ -643,6 +643,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "mxpro",
+      "name": "Mx Tunnel PRO Mx-Build49",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "nvpnc",
       "name": "Neutro VPN",
       "kind": "file",
@@ -983,6 +991,14 @@
       "name": "Maya Tunnel",
       "kind": "file",
       "offlineSupported": true,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
+      "suffix": "mega",
+      "name": "MegaTunnel 1.17.1",
+      "kind": "file",
+      "offlineSupported": false,
       "cloudSupported": true,
       "credentialFields": []
     },
@@ -1878,6 +1894,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "mxt",
+      "name": "Mx Tunnel Mx-Build36",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "nac",
       "name": "Generic AES-GCM / PBKDF2",
       "kind": "file",
@@ -2213,6 +2237,14 @@
       "name": "Marvs SSH / T20-VPN v1.10.5.3",
       "kind": "file",
       "offlineSupported": true,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
+      "suffix": "taj",
+      "name": "Taj Tunnel Pro TAJ-Build36",
+      "kind": "file",
+      "offlineSupported": false,
       "cloudSupported": true,
       "credentialFields": []
     },
@@ -2695,7 +2727,7 @@
     },
     {
       "suffix": "sa",
-      "name": "Surya Tunnel 1.6",
+      "name": "Surya Tunnel 1.7",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,

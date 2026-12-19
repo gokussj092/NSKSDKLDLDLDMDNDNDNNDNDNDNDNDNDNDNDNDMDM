@@ -1,0 +1,47 @@
+{
+ "catalog": {
+  "entrypoint": "Taj_Tunnel_Pro.py",
+  "liveFieldEnvelopes": 16356,
+  "liveFieldsOpen": 16356,
+  "liveFieldsSealed": 0,
+  "liveNetworks": 1453,
+  "liveServers": 41,
+  "liveSslNetworks": 0,
+  "liveVerified": true,
+  "liveVersion": "571",
+  "method": "GET gismoplay.com/updater/1906266efd28bb1a6301e8df7d4471 (OpenVPNClient.z, Volley, no extra headers; 200 complete with normal UA, 403 only to python-urllib default UA). Base64 -> modified XXTEA (delta 0x9e5729b1, shared 7-char format key) -> JSON. Live Version 571, 41 Free_servers/0 Premium/Vip/Private/1453 Payloads, 16356/16356 leaf fields, 0 sealed; bundled gremlin.json Version 523, 34/1419, 15919 leaf fields.",
+  "notes": "App NUEVA en SP-DECODE: sin tarjeta/supplied/icono/decoder ni ruta .taj en CAT 148 (191/336/115/126). Familia rased.vpn (mismo gremlin.json/XXTEA que RJC/Mx PRO) con endpoint propio gismoplay. Sin LIAPP en este build y sin puerta Play Integrity en la descarga: no es solo-local y Pedro no tiene que enviar el catalogo por el canal.",
+  "status": "connected_live_verified",
+  "url": "https://gismoplay.com/updater/1906266efd28bb1a6301e8df7d4471",
+  "validatedOn": "2026-12-18"
+ },
+ "dependencies": [
+  "Python >=3.10; standard library only"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "Taj_Tunnel_Pro.py",
+ "files": {
+  "entrypoint": "Taj_Tunnel_Pro_archivos.py",
+  "extensions": [
+   "taj"
+  ],
+  "method": ".taj = PUtils.pDecrypt(first line): lowercase hex -> XOR with shared 12-byte format key (present in this APK libputils.so at file offset 0xc549b) -> JNI modified UTF-8 -> JSON. Manifest ImportTweakActivity .*\\.taj; export to Downloads/TAJTUNNELPRO/.",
+  "notes": "VERIFIED_SYNTHETIC: round-trip with the family method; key verified present in this build's libputils.so. Real exported .taj sample still missing.",
+  "realFileSampleVerified": false,
+  "supported": true
+ },
+ "icon": {
+  "file": "taj-tunnel-pro.png",
+  "sha256": "1a8cef428bc653e9206b19d6be0bcab628166fbfccdb050e5edccc695c028eae",
+  "source": "res/drawable/ic_app_icon.png 512x512 original PNG"
+ },
+ "id": "taj-tunnel-pro",
+ "name": "Taj Tunnel Pro",
+ "package": "com.tajtunnel.pro",
+ "realSampleVerified": false,
+ "textPrefixes": [],
+ "textPrefixesNote": "La cadena taj:// existe en la tabla deofuscada pero OpenVPNClient la carga y descarta en el constructor (sin campo, sin esquema en manifiesto, sin import por pegado/portapapeles): no hay ruta de texto que registrar en este build. Sin ruta cloud de configs: sin esquema cloud ni IDs; solo GET de catalogo y archivo .taj.",
+ "versionCode": 36,
+ "versionName": "TAJ-Build36"
+}
