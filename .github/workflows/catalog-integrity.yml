@@ -36,6 +36,8 @@ on:
       - cloud/web/lib/supplied-integrations.mjs
       - cloud/web/lib/alfaisal-protocol.mjs
       - cloud/web/lib/halcon-protocol.mjs
+      - cloud/web/lib/kays-protocol.mjs
+      - cloud/web/tests/kays-vpn.test.mjs
       - cloud/web/tests/compose-env-contract.test.mjs
       - cloud/web/lib/c3-gateway.mjs
       - cloud/web/lib/dark-text-partial.mjs
@@ -69,4 +71,4 @@ jobs:
           node-version: "22"
       - name: Validate shipped formats order (regression guard for CAT 117-124 outage)
         working-directory: cloud/web
-        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs tests/compose-env-contract.test.mjs tests/dark-text-partial.test.mjs tests/catalog-download-diagnostics.test.mjs
+        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs tests/compose-env-contract.test.mjs tests/dark-text-partial.test.mjs tests/catalog-download-diagnostics.test.mjs tests/kays-vpn.test.mjs

@@ -31,7 +31,8 @@ function requiredEnvNames(){
  for(const rel of ["../lib/server-vpn-provider.mjs",
                    "../lib/supplied-integrations.mjs",
                    "../lib/alfaisal-protocol.mjs",
-                   "../lib/halcon-protocol.mjs"]){
+                   "../lib/halcon-protocol.mjs",
+                   "../lib/kays-protocol.mjs"]){
   for(const match of read(rel).matchAll(/\bSPDECODE_[A-Z0-9_]+\b/g)){
    names.add(match[0]);
   }
@@ -47,6 +48,27 @@ function webEnvironmentBlock(){
  const nextService=rest.slice(1).search(/\n  [a-z0-9][a-z0-9-]*:\n/);
  return nextService>=0?rest.slice(0,nextService+1):rest;
 }
+
+function serviceEnvironmentBlock(service){
+ const compose=read("../../compose.yaml");
+ const start=compose.indexOf(`\n  ${service}:\n`);
+ assert.ok(start>=0,`cloud/compose.yaml: ${service} service not found`);
+ const rest=compose.slice(start);
+ const nextService=rest.slice(1).search(/\n  [a-z0-9][a-z0-9-]*:\n/);
+ return nextService>=0?rest.slice(0,nextService+1):rest;
+}
+
+test("Kays file/text secrets are passed through in compose decoder-worker",()=>{
+ // CAT 161: the offline worker needs the local/boot secrets for
+ // .kvpn/kvpn1: routes; the engine forwards them only to Kays
+ // decoder children. Missing passthrough would silently partial
+ // every server-key file in production.
+ const worker=serviceEnvironmentBlock("decoder-worker");
+ for(const name of ["SPDECODE_KAYS_LOCAL_SECRET","SPDECODE_KAYS_BOOT_KEYS"]){
+  assert.ok(new RegExp(`^\\s+${name}: \\$\\{${name}:-\\}\\s*$`,"m").test(worker),
+   `${name} missing from cloud/compose.yaml decoder-worker environment`);
+ }
+});
 
 test("Every catalog provider env name is passed through in compose web",()=>{
  const required=requiredEnvNames();

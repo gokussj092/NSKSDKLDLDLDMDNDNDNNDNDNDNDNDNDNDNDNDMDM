@@ -392,6 +392,17 @@ def catalog(provider, payload):
             doc["decryptionStatus"] = {"complete": False,
                                        "sealedFields": stats["sealed"]}
         return document(doc)
+    if item["appDir"] == "Kays_VPN":
+        # Kays VPN 0.1.67 (CAT 161): broker packs catalog + decrypted
+        # plug/server payloads + fresh boot keys; requestable entries
+        # stay payloadMissing and sealed counts drive the partial mark.
+        module = load(item)
+        doc, stats = module.decode_catalog(payload)
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealed": stats["sealed"]}
+        return document(doc)
     if item["appDir"] == "Cloud_Custom":
         # CAT 146: broker expands the two GitHub directory
         # listings (custom-codes1/public + /servers) and returns one
@@ -570,6 +581,25 @@ def file_decode(provider, raw, credentials=None):
             doc = dict(doc)
             doc["decryptionStatus"] = {"complete": False,
                                        "sealedFields": stats["sealed"]}
+        return document(doc)
+    if app == "Kays_VPN":
+        # Kays VPN 0.1.67 (CAT 161): .kvpn v2/v1/KVP3 file and kvpn1:
+        # sealed text via decode() -> (doc, stats); locked/unknown-epoch
+        # files are explicit partials, KVP3 password via credentials.
+        try:
+            doc, stats = module.decode(
+                raw, password=(credentials or {}).get("password"))
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            raise IntegrationError(
+                code if code in {"PASSWORD_REQUIRED", "AUTH_FAILED",
+                                 "UNSUPPORTED_VERSION"}
+                else "DECODE_FAILED") from exc
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            status = dict(doc.get("decryptionStatus") or {})
+            status.update({"complete": False, "sealed": stats["sealed"]})
+            doc["decryptionStatus"] = status
         return document(doc)
     if app == "OneFTunnel":
         if raw.startswith((b"1FTnl.",b"1FT1.",b"1ftunnel://1FTnl/",b"1ftunnel://1FT1/")):

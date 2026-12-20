@@ -1007,6 +1007,16 @@
       "credentialFields": []
     },
     {
+      "suffix": "kvpn",
+      "name": "Kays VPN 0.1.67",
+      "kind": "file",
+      "offlineSupported": false,
+      "cloudSupported": true,
+      "credentialFields": [
+        "password"
+      ]
+    },
+    {
       "suffix": "labx",
       "name": "RequestLab X 14.84",
       "kind": "file",

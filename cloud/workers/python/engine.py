@@ -505,6 +505,19 @@ def _child_env(private_dir: str) -> dict[str, str]:
     }
 
 
+def _kays_child_env(private_dir: str) -> dict[str, str]:
+    # CAT 161 Kays VPN: local/boot secrets reach only Kays decoder
+    # children (file/text/catalog), never other engines. Values come
+    # from the decoder-worker env; absent values stay absent and the
+    # codec reports an explicit partial instead of inventing keys.
+    env = _child_env(private_dir)
+    for name in ("SPDECODE_KAYS_LOCAL_SECRET", "SPDECODE_KAYS_BOOT_KEYS"):
+        value = os.environ.get(name, "")
+        if value:
+            env[name] = value
+    return env
+
+
 def _is_legacy_roy(contents: bytes) -> bool:
     """Old nibble alphabet is disjoint from Royal 7.0's ASCII Base64 wire.
 
@@ -747,7 +760,7 @@ def _is_eut_new_sza(contents: bytes) -> bool:
     return len(ct) >= 16 and len(ct) % 16 == 0 and iv == EUT_SZA_IV
 
 
-def _run_decoder_once(source: str, runtime: str, input_file: Path, output_file: Path, *, folder: str, credentials: dict | None, timeout: int) -> tuple[int, bytes]:
+def _run_decoder_once(source: str, runtime: str, input_file: Path, output_file: Path, *, folder: str, credentials: dict | None, timeout: int, env: dict | None = None) -> tuple[int, bytes]:
     """Run one decoder subprocess; returns (returncode, raw stdout).
 
     Raises ENGINE_TIMEOUT / ENGINE_UNAVAILABLE / OUTPUT_TOO_LARGE directly:
@@ -758,7 +771,7 @@ def _run_decoder_once(source: str, runtime: str, input_file: Path, output_file: 
             proc = subprocess.Popen(
                 [runtime, source, str(input_file)],
                 cwd=ROOT,
-                env=_child_env(folder),
+                env=env if env is not None else _child_env(folder),
                 stdin=subprocess.PIPE if credentials is not None else subprocess.DEVNULL,
                 stdout=output,
                 stderr=subprocess.DEVNULL,
@@ -897,7 +910,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
@@ -990,6 +1003,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
                 folder=folder,
                 credentials=(attempt_creds if attempt_creds is not None else {}) if attempt_cred_in else None,
                 timeout=timeout,
+                env=_kays_child_env(folder) if suffix == "kvpn" else None,
             )
             last = index == len(attempts) - 1
             if returncode != 0:
@@ -1054,6 +1068,9 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # 1FTunnel 151 Server security: sealed credential field reported
         # in decryptionStatus; never present it as a complete decode.
         onef_unresolved = suffix == "1ftnl" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        # Kays VPN .kvpn (CAT 161): device-locked or unknown-epoch files
+        # return an explicit partial; never present them as complete.
+        kvpn_unresolved = suffix == "kvpn" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
         result = {
             "apiVersion": "v1",
             "status": "success",
@@ -1067,8 +1084,8 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             # Keep output including trailing newline; no truncation or masking.
             "rawText": raw_text,
             "structuredJson": structured,
-            "isPartial": awg_unresolved or cld_unresolved or hc_unresolved or lets_unresolved or maya_unresolved or mega_unresolved or mina_unresolved or osp_unresolved or surya_unresolved or xtun_unresolved or onef_unresolved,
-            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved or cld_unresolved or lets_unresolved or maya_unresolved or mega_unresolved or mina_unresolved or osp_unresolved or surya_unresolved or xtun_unresolved or onef_unresolved else []),
+            "isPartial": awg_unresolved or cld_unresolved or hc_unresolved or lets_unresolved or maya_unresolved or mega_unresolved or mina_unresolved or osp_unresolved or surya_unresolved or xtun_unresolved or onef_unresolved or kvpn_unresolved,
+            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved or cld_unresolved or lets_unresolved or maya_unresolved or mega_unresolved or mina_unresolved or osp_unresolved or surya_unresolved or xtun_unresolved or onef_unresolved or kvpn_unresolved else []),
         }
         if compatible_export is not None:
             from exports.job import prepare
@@ -1091,7 +1108,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
         raise DecodeFailure("INPUT_TOO_LARGE")
     bridge=Path(__file__).with_name("catalog_vpn_bridge.py")
     with tempfile.TemporaryDirectory(prefix="spdecode-c8-catalog-") as folder:
-        child_env=_child_env(folder)
+        child_env=_kays_child_env(folder) if provider_id=="kays-vpn" else _child_env(folder)
         if provider_id=="halcon-r-net":
             # Content key only; request signing material never reaches a decoder.
             key=os.environ.get("SPDECODE_HALCON_CATALOG_PASSWORD", "")
@@ -1141,7 +1158,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "noypi-vpn", "msy-vpn", "s-tunnel", "tour-vpn", "sl-tunnel", "maya-tun-pro", "mk-tunnel-vpn", "http-tweak", "asly-tunnel-vpn", "minapronet-vpn", "ac-tunnel-pro", "megatunnel", "http-fenixvpn", "more-tunnel-vpn", "gtk-vpn", "ut-loop-lite-vpn", "lulu-v2ray-vpn", "sibo-vpn") and
+        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "noypi-vpn", "msy-vpn", "s-tunnel", "tour-vpn", "sl-tunnel", "maya-tun-pro", "mk-tunnel-vpn", "http-tweak", "asly-tunnel-vpn", "minapronet-vpn", "ac-tunnel-pro", "megatunnel", "http-fenixvpn", "more-tunnel-vpn", "gtk-vpn", "ut-loop-lite-vpn", "lulu-v2ray-vpn", "sibo-vpn", "kays-vpn") and
             isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
             provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
             and structured.get("complete") is False)
@@ -1196,7 +1213,7 @@ def decode_text(text: str, *, timeout: int = TIMEOUT_SECONDS, credentials: dict 
         raise DecodeFailure("INVALID_REQUEST")
     if credentials is not None:
         if (not isinstance(credentials, dict) or set(credentials) != {"password"} or
-                not (text.strip().lower().startswith(("ua://", "v2box://", "1ftunnel://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://", "onessh-lock://", "drx4:", "drx2:", "skyvpn1:")) or text.strip().startswith(
+                not (text.strip().lower().startswith(("ua://", "v2box://", "1ftunnel://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://", "onessh-lock://", "drx4:", "drx2:", "skyvpn1:", "kvpn1:")) or text.strip().startswith(
                     ("1FTnl.", "1FT1.", "1FTlb.", "1FTC:", "1FTNL:", "1ftunnel://1FTnl/", "1ftunnel://1FT1/")) or
                     any(text.strip().lower().startswith(prefix) and
                         len(text.strip()) > len(prefix) for prefix in
@@ -1217,7 +1234,7 @@ def decode_text(text: str, *, timeout: int = TIMEOUT_SECONDS, credentials: dict 
                 proc = subprocess.Popen(
                     [sys.executable, str(bridge), str(input_path)],
                     cwd=ROOT,
-                    env=_child_env(folder),
+                    env=_kays_child_env(folder) if text.strip().lower().startswith("kvpn1:") else _child_env(folder),
                     stdin=subprocess.PIPE,
                     stdout=output,
                     stderr=subprocess.DEVNULL,

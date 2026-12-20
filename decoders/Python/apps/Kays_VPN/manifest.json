@@ -1,0 +1,58 @@
+{
+  "catalog": {
+    "entrypoint": "Kays_VPN.py",
+    "livePlugs": 2,
+    "liveRequestable": 10,
+    "liveServers": 1,
+    "liveStatus": "verified_live_partial",
+    "liveVerified": true,
+    "method": "Supabase RPC POST kv_app_boot + kv_app_catalog + kv_app_payload2 per plug/server (apikey header + embedded p_key + server device id, all only in protected server env SPDECODE_KAYS_*; payload proof HMAC-SHA256 over payload|device|entry|ts|nonce|sigHash, reply AES-256-CBC with HMAC-derived enc/mac keys and tag). Broker packs catalog + decrypted payloads + fresh boot keys; offline worker opens kvpn1: payloads and strips ads/profile identity. Result is decrypted data only: no RPC URLs, apikey, app key or ad IDs.",
+    "notes": "NEW app in CAT 161 (202/346/127/147 -> 203/347/128/148). Live 2026-12-20: plugs 2 + servers 1 payloads decrypted 3/3 (vless) through the broker with the server's own generated device id, 101 leaf fields in plugs+servers result, 0 sealed among opened entries. Requestable 10 are not assigned to a fresh device nor to an entitled-check device (payload2 HTTP 403 Not assigned, read-only check, no trial redeemed): they ship as metadata + payloadMissing, decryptionStatus.complete=false, honest partial. No Play Integrity/AppCheck: Pedro does not need to send the catalog via the channel. Deny 429 Try again and 409 clock-sync are retried by the broker with fresh nonces.",
+    "payloadsOpened": 3,
+    "payloadsTotal": 3,
+    "sealed": 10,
+    "status": "VERIFIED_LIVE_PARTIAL",
+    "validatedOn": "2026-12-20"
+  },
+  "dependencies": [
+    "Python >=3.10; PyCryptodome AES-GCM in the worker (cryptography fallback)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "Kays_VPN.py",
+  "extensions": [
+    "kvpn"
+  ],
+  "fileDecoder": "Kays_VPN_archivos.py",
+  "files": {
+    "entrypoint": "Kays_VPN_archivos.py",
+    "extensions": [
+      "kvpn"
+    ],
+    "method": ".kvpn v2: salt32|envNonce12|envCt48|p2Nonce12|outer AES-256-GCM|HMAC32, env [2,lock,epoch,fileId16], root HMAC(salt,secret[+extra]), xp subkeys kv2/env|p1|p2|mac, padded128 meta JSON. v1 legacy: decoy 600000..6000000, hidden env/index at HMAC offsets, chunked double GCM, PBKDF2-HMAC-SHA256 30000. KVP3: scrypt(NFKC passphrase) AES-256-GCM, header36 AAD. kvpn1: is Base64 of the same bytes. Local epoch-0 secret and boot epoch keys only via protected server env SPDECODE_KAYS_LOCAL_SECRET / SPDECODE_KAYS_BOOT_KEYS, forwarded by the engine to this app alone.",
+    "notes": "VERIFIED_SYNTHETIC: v2 local, v2 server-key, KVP3, kvpn1: and v1 round-trips reopen; locked v2/v1 return explicit partial (online unlock cannot run in the offline worker); KVP3 PASSWORD_REQUIRED/AUTH_FAILED. No real .kvpn sample supplied yet.",
+    "realFileSampleVerified": false,
+    "supported": true,
+    "textPrefixes": [
+      "kvpn1:"
+    ]
+  },
+  "icon": {
+    "bytes": 78948,
+    "file": "Kays_VPN.png",
+    "height": 192,
+    "sha256": "74aab957f1b5bca3872d58aeffe317275ad2f645088cef26bf9fb9394df65e4e",
+    "source": "APK ic_launcher xxxhdpi 192x192",
+    "width": 192
+  },
+  "id": "kays-vpn",
+  "name": "Kays VPN",
+  "package": "com.example.kaysvpn",
+  "realSampleVerified": false,
+  "sourceApkSha256": "50528df0b6ac75acb9268ef99d649e645c27920c58a4c8d4a59541cd9b88196f",
+  "textPrefixes": [
+    "kvpn1:"
+  ],
+  "versionCode": 167,
+  "versionName": "0.1.67"
+}

@@ -38,7 +38,7 @@ for(const prefix of ["nm-dns://","nm-vless://","nm-vmess://","nm-trojan://","nm-
  assert(formats.some(x=>x.prefix==="nad://" && x.suffix==="nad" && x.name==="NadiaVPN" && x.kind==="text"));
  for(const prefix of ["arjienx://","custom://","dnstt://","slipstream://"])
    assert(formats.some(x=>x.prefix===prefix && x.suffix==="cst" && x.name==="Custom 1.4" && x.kind==="text"));
- assert.equal(published.formats.length,346); // CAT 158: +luluv2ray +sv (346 formats)
+ assert.equal(published.formats.length,347); // CAT 161: +kvpn (347 formats; CAT 158: +luluv2ray +sv)
  assert(published.formats.some(x=>x.suffix==="luluv2ray"&&x.name==="LU LU V2RAY VPN 1.0.12"));
  assert(published.formats.some(x=>x.suffix==="sv"&&x.name==="SiboVPN 2.0.7"));
  assert(formats.some(x=>x.prefix==="luluv2raytweak://"&&x.kind==="text"));
@@ -47,6 +47,11 @@ for(const prefix of ["nm-dns://","nm-vless://","nm-vmess://","nm-trojan://","nm-
  for(const prefix of ["MKCONFIG::","XTUN::","SIBOVPN_SV3::","SIBOVPN_SV2::","SIBOVPN_SV1::"])
   assert(!formats.some(x=>x.prefix===prefix),prefix);
  assert(formats.some(x=>x.prefix==="sibovpn://cloud/"&&x.suffix==="sv"&&x.kind==="cloud"));
+ // CAT 161: Kays VPN .kvpn file + kvpn1: text (single colon, passes
+ // the shipped Android validator regex).
+ assert(published.formats.some(x=>x.suffix==="kvpn"&&x.name==="Kays VPN 0.1.67"));
+ assert(formats.some(x=>x.prefix==="kvpn1:"&&x.suffix==="kvpn"&&x.kind==="text"));
+ assert.equal(formats.length,148);
  assert(published.formats.some(x=>x.suffix==="sshtun"&&x.name==="SSH Tunnel 4.7"));
  assert(published.formats.some(x=>x.suffix==="vdns"&&x.name==="V2Ray DNS 2.3.0"));
  // Shipped APKs (<=1.1.40) reject the whole catalog if this array holds

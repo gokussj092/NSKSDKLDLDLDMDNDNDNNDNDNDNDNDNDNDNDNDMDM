@@ -153,6 +153,12 @@ services:
       SPDECODE_RHSECURELITE_GITHUB_TOKEN: ${SPDECODE_RHSECURELITE_GITHUB_TOKEN:-}
       SPDECODE_DTUNNEL_VPN_REQUEST_ID: ${SPDECODE_DTUNNEL_VPN_REQUEST_ID:-}
       SPDECODE_SIBOVPN_DEVICE_ID: ${SPDECODE_SIBOVPN_DEVICE_ID:-}
+      # CAT 161 Kays VPN RPC secrets (backend-only, values only from
+      # protected VPS env; device id is the server's own stable id).
+      SPDECODE_KAYS_API_KEY: ${SPDECODE_KAYS_API_KEY:-}
+      SPDECODE_KAYS_APP_KEY: ${SPDECODE_KAYS_APP_KEY:-}
+      SPDECODE_KAYS_PAYLOAD_SECRET: ${SPDECODE_KAYS_PAYLOAD_SECRET:-}
+      SPDECODE_KAYS_DEVICE_ID: ${SPDECODE_KAYS_DEVICE_ID:-}
       # Must increase on every roster, icon or provider-availability change.
       CLOUD_SERVER_VPN_CATALOG_VERSION: ${CLOUD_SERVER_VPN_CATALOG_VERSION:-11}
       # Optional versioned release notes. Validated server-side, no APK update required.
@@ -356,8 +362,14 @@ services:
       WORKER_PORT: "8787"
       CLOUD_WORKER_TOKEN: ${CLOUD_WORKER_TOKEN:-}
       SPDECODE_HALCON_CATALOG_PASSWORD: ${SPDECODE_HALCON_CATALOG_PASSWORD:-}
-    # No host port/account credentials/shared volumes. Halcon's content key is
-    # forwarded only to its allowlisted catalog child, never other decoders.
+      # CAT 161 Kays VPN file/text secrets: forwarded by the engine
+      # only to Kays decoder children (local epoch-0 secret + boot
+      # epoch keys JSON; rotate boot keys when the epoch rotates).
+      SPDECODE_KAYS_LOCAL_SECRET: ${SPDECODE_KAYS_LOCAL_SECRET:-}
+      SPDECODE_KAYS_BOOT_KEYS: ${SPDECODE_KAYS_BOOT_KEYS:-}
+    # No host port/account credentials/shared volumes. Halcon's content key
+    # and Kays file/text secrets are forwarded only to their allowlisted
+    # decoder children, never other decoders.
     networks:
       - private
     security_opt:

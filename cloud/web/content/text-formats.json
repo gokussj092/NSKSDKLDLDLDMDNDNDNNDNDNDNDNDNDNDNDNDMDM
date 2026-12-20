@@ -882,6 +882,12 @@
       "name": "SiboVPN 2.0.7 Cloud",
       "suffix": "sv",
       "kind": "cloud"
+    },
+    {
+      "prefix": "kvpn1:",
+      "name": "Kays VPN 0.1.67",
+      "suffix": "kvpn",
+      "kind": "text"
     }
   ]
 }

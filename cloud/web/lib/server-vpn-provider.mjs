@@ -19,6 +19,7 @@ import {ALFAISAL_SOURCE,ALFAISAL_METADATA,alfaisalConfigured,alfaisalRequest} fr
 import {HALCON_SOURCE,halconConfigured,halconRequest} from "./halcon-protocol.mjs";
 import {publicIpv4} from "./c35-provider.mjs";
 import {suppliedProviderIds,suppliedProviderConfigured,suppliedRequests,packSuppliedCatalog} from "./supplied-integrations.mjs";
+import {KAYS_CATALOG_URL,KAYS_BOOT_URL,KAYS_PAYLOAD_URL,kaysCatalogRequest,kaysBootRequest,kaysPayloadRequest,kaysDecryptPayload,kaysParseCatalog,kaysParseBoot,kaysPackBundle} from "./kays-protocol.mjs";
 import {OPENTUNNEL_GENERATE_URL,buildGenerateBody,inventOpentunnelCredentials,
   isValidOpentunnelDeviceId,markOpentunnelCredentialsMissing,
   mergeOpentunnelGenerateResult,packOpentunnelCatalog} from "./opentunnel-credentials.mjs";
@@ -997,6 +998,12 @@ async function downloadCatnet(provider){
 export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free":id==="v2ray-tunnel-plus"?"base64":"servers",options={}){
   // Existing CATNET keeps its dedicated preflight resolver. Every supplied
   // literal source uses the same pinned DNS/TLS transport as older providers.
+  if(id==="kays-vpn"){
+    // CAT 161: dedicated broker below (boot + catalog + payload2).
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
+    return downloadKaysFull();
+  }
   if(SUPPLIED_IDS.has(id)&&id!=="catnet-vpn"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
@@ -1216,4 +1223,101 @@ async function downloadSupplied(id){
     return packed;
   }
   try{return packSuppliedCatalog(id,sources);}catch(error){fail(error.message);}
+}
+
+const kaysDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// One fixed Kays RPC over the pinned transport. Only transient
+// socket/HTTP failures retry (fresh connection, same read-only RPC
+// body for boot; payload2 callers rebuild with a fresh nonce when
+// the app itself denies 409/429). Redirects never follow.
+async function kaysRpc(request,deadline){
+  const url=new URL(request.url);
+  if(![KAYS_CATALOG_URL,KAYS_BOOT_URL,KAYS_PAYLOAD_URL].includes(request.url)||
+     url.username||url.password||url.hash)fail("REMOTE_NETWORK_DENIED");
+  const addresses=await vettedIpv4(url.hostname);
+  let last=null;
+  for(let attempt=0;attempt<4;attempt++){
+    const remaining=deadline-Date.now();
+    if(remaining<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+    try{
+      const answer=await pinnedRequest(request.url,
+        addresses[attempt%addresses.length],request.agent,
+        Math.min(CONNECT_MS,remaining),request.headers,
+        {method:request.method,body:request.body});
+      if(answer.redirect!==undefined)fail("REMOTE_NETWORK_DENIED");
+      if(!Buffer.isBuffer(answer.data)||!answer.data.length||
+         answer.data.length>MAX_BYTES||
+         answer.data.subarray(0,256).toString("utf8").trimStart().startsWith("<"))
+        fail("REMOTE_RESPONSE_INVALID");
+      return answer.data;
+    }catch(error){
+      last=error;
+      const transient=(error instanceof VpnProviderError&&error.retryable)||
+        RETRY_CODES.has(error?.code);
+      if(!transient||attempt===3)break;
+      await kaysDelay(500*(attempt+1));
+    }
+  }
+  if(last instanceof VpnProviderError)throw last;
+  fail("REMOTE_PROVIDER_UNAVAILABLE");
+}
+async function downloadKaysFull(){
+  // Catalog RPC is a read-only POST; kaysRpc retries transient
+  // transport failures (observed live 2026-12-20: intermittent
+  // connection resets) before the boot/payload phase.
+  const deadline=Date.now()+DEADLINE_MS;
+  const catalogBytes=await kaysRpc(kaysCatalogRequest(),deadline);
+  return downloadKays(catalogBytes,deadline);
+}
+async function downloadKays(catalogBytes,deadline){
+  let catalog;try{catalog=kaysParseCatalog(catalogBytes);}
+  catch(error){fail(error.message);}
+  // Boot keys only open kvpn1: payloads in the worker; a boot failure
+  // must not kill an otherwise complete link catalog.
+  let bootKeys=[];
+  try{bootKeys=kaysParseBoot(await kaysRpc(kaysBootRequest(),deadline));}
+  catch{bootKeys=[];}
+  const payloads={},missing={};
+  let skew=0;
+  const entries=[...catalog.plugs,...catalog.servers];
+  for(const [index,entry] of entries.entries()){
+    if(index)await kaysDelay(250);
+    let opened=false;
+    for(let attempt=0;attempt<4&&!opened;attempt++){
+      const {nonce,request}=kaysPayloadRequest(entry.id,process.env,
+        {timestamp:Date.now()+skew});
+      let reply;
+      try{reply=await kaysRpc(request,deadline);}
+      catch(error){
+        // 403 "Not assigned" and other definitive HTTP answers mark
+        // this entry missing; the rest of the catalog still ships.
+        // Transient transport failures (no HTTP status) retry the
+        // whole payload request with a fresh nonce.
+        if(!error?.httpStatus&&attempt<3){
+          await kaysDelay(750*(attempt+1));continue;
+        }
+        missing[entry.id]=error?.httpStatus?
+          `payload HTTP ${error.httpStatus}`:"payload unavailable";
+        break;
+      }
+      let result;try{result=kaysDecryptPayload(reply,entry.id,nonce);}
+      catch(error){fail(error.message);}
+      if(result.payload!==undefined){
+        payloads[entry.id]=result.payload;opened=true;break;
+      }
+      // App deny envelope: 409 = resync clock once, 429 = try again
+      // with a fresh nonce after a short backoff (both observed live
+      // 2026-12-20). Any other deny is definitive for this entry.
+      if(result.deny===409&&result.serverTime&&attempt<3){
+        skew=result.serverTime-Date.now();continue;
+      }
+      if(result.deny===429&&attempt<3){
+        await kaysDelay(750*(attempt+1));continue;
+      }
+      missing[entry.id]=`payload denied ${result.deny}`;
+    }
+    if(!opened&&!(entry.id in missing))missing[entry.id]="payload unavailable";
+  }
+  try{return kaysPackBundle(catalog,payloads,missing,bootKeys);}
+  catch(error){fail(error.message);}
 }

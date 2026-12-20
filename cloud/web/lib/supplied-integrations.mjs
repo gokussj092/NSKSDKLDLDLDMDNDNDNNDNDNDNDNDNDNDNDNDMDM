@@ -4,12 +4,13 @@ import {join} from "node:path";
 import {randomBytes,randomUUID,createHmac,createHash} from "node:crypto";
 import {DEFAULT_DTUNNEL_REQUEST_ID} from "./dtunnel-credentials.server.mjs";
 import {PENDING_CATALOGS} from "./catalog-provider-policy.mjs";
+import {kaysConfigured,kaysCatalogRequest} from "./kays-protocol.mjs";
 
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
-if(document.schemaVersion!==1||document.apps.length!==127||
-   new Set(document.apps.map(x=>x.id)).size!==127)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==128||
+   new Set(document.apps.map(x=>x.id)).size!==128)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS
@@ -23,6 +24,8 @@ function credential(id,request,env){
 }
 export function suppliedProviderConfigured(id,env=process.env){
  const item=byId.get(id);if(!item?.requests.length)return false;
+ // Kays VPN (CAT 161): four env values, checked in kays-protocol.mjs.
+ if(item.requests.some(r=>r.kaysRpc))return kaysConfigured(env);
  return item.requests.every(r=>!r.secretHeader||
   (typeof credential(id,r,env)==="string"&&/^[\x21-\x7e]{1,512}$/.test(credential(id,r,env))));
 }
@@ -30,6 +33,9 @@ export function suppliedRequests(id,env=process.env){
  const item=byId.get(id);if(!item?.requests.length)throw Error("UNSUPPORTED_FORMAT");
  if(!suppliedProviderConfigured(id,env))throw Error("REMOTE_NOT_CONFIGURED");
  return item.requests.map(r=>{
+  // Kays VPN (CAT 161): catalog RPC body/headers carry env secrets;
+  // the broker then runs boot + payload2 per entry (kays-protocol).
+  if(r.kaysRpc)return kaysCatalogRequest(env);
   const headers={...r.headers};
   if(r.secretHeader)headers[r.secretHeader.header]=(r.secretHeader.prefix??"")+credential(id,r,env);
   if(r.sessionHeaders)Object.assign(headers,{"X-App-Device":randomUUID().replaceAll("-",""),

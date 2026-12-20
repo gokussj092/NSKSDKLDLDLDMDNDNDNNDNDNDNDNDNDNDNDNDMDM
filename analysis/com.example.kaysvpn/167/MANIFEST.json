@@ -1,0 +1,15 @@
+{
+  "package": "com.example.kaysvpn",
+  "versionName": "0.1.67",
+  "versionCode": 167,
+  "apkSha256": "50528df0b6ac75acb9268ef99d649e645c27920c58a4c8d4a59541cd9b88196f",
+  "catalogLiveVerified": true,
+  "catalogComplete": false,
+  "plugs": 2,
+  "servers": 1,
+  "requestable": 10,
+  "payloadsOpened": 3,
+  "sealed": 10,
+  "realSampleVerified": false,
+  "notes": "Requestable not assigned (403); honest partial. Secrets only in server env."
+}

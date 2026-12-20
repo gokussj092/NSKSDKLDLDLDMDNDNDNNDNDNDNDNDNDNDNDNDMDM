@@ -3320,6 +3320,35 @@
       "sourceIcon": "Sibo_VPN.png",
       "icon": "sibo-vpn.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "kays-vpn",
+      "appDir": "Kays_VPN",
+      "name": "Kays VPN",
+      "package": "com.example.kaysvpn",
+      "versionCode": 167,
+      "versionName": "0.1.67",
+      "catalogModule": "Kays_VPN.py",
+      "extensions": [
+        "kvpn"
+      ],
+      "textPrefixes": [
+        "kvpn1:"
+      ],
+      "fileModule": "Kays_VPN_archivos.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://zzknbfubycepunxlozmu.supabase.co/rest/v1/rpc/kv_app_catalog",
+          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+          "method": "POST",
+          "headers": {},
+          "kaysRpc": true
+        }
+      ],
+      "sourceIcon": "Kays_VPN.png",
+      "icon": "kays-vpn.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }
