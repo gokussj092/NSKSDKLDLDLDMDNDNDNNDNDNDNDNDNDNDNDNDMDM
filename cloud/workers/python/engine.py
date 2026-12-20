@@ -1258,13 +1258,23 @@ def decode_text(text: str, *, timeout: int = TIMEOUT_SECONDS, credentials: dict 
             structured = json.loads(raw_text)
         except ValueError:
             structured = None
+        # Honest-partial reporting for text, same contract as file:
+        # a structured document whose decryptionStatus is incomplete
+        # (e.g. Dark Tunnel VLESS split-blob, sealed EncryptedConfig
+        # tail) is delivered marked isPartial instead of failing
+        # closed at the gateway. isPartial must always be present:
+        # the gateway rejects worker results without it.
+        text_unresolved = isinstance(structured, dict) and isinstance(
+            structured.get("decryptionStatus"), dict) and structured[
+                "decryptionStatus"].get("complete") is False
         return {
             "apiVersion": "v1",
             "status": "success",
             "kind": "text",
             "rawText": raw_text,
             "structuredJson": structured,
-            "warnings": [],
+            "isPartial": bool(text_unresolved),
+            "warnings": ["ENCRYPTED_FIELDS_PENDING"] if text_unresolved else [],
             "exporterCertified": False,
         }
 

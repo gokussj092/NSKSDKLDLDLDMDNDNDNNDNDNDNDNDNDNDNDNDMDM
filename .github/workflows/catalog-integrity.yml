@@ -14,6 +14,10 @@ name: Catalog integrity
 # VPS host but missing from cloud/compose.yaml never reach the web
 # container, so token apps show Not enabled / REMOTE_NOT_CONFIGURED in
 # production while offline integration tests pass (2026-12-19).
+# Also guards the Dark Tunnel partial-text gateway exception: the VLESS
+# split-blob variant opens partially (sealed EncryptedConfig tail) and
+# must reach the app marked isPartial, as the bot delivers it, instead
+# of failing closed with a generic unavailable error (2026-12-19).
 on:
   push:
     branches: [ci/unity-ads-online-qa, main, feat/nuevas-integraciones]
@@ -33,6 +37,11 @@ on:
       - cloud/web/lib/alfaisal-protocol.mjs
       - cloud/web/lib/halcon-protocol.mjs
       - cloud/web/tests/compose-env-contract.test.mjs
+      - cloud/web/lib/c3-gateway.mjs
+      - cloud/web/lib/dark-text-partial.mjs
+      - cloud/web/tests/dark-text-partial.test.mjs
+      - cloud/workers/python/engine.py
+      - cloud/workers/python/text_bridge.py
   workflow_dispatch:
 
 permissions:
@@ -56,4 +65,4 @@ jobs:
           node-version: "22"
       - name: Validate shipped formats order (regression guard for CAT 117-124 outage)
         working-directory: cloud/web
-        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs tests/compose-env-contract.test.mjs
+        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs tests/compose-env-contract.test.mjs tests/dark-text-partial.test.mjs

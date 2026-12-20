@@ -63,14 +63,74 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
     if value.startswith(("1FTnl.", "1FT1.", "1ftunnel://1FTnl/", "1ftunnel://1FT1/")):
         from decoders.Python.apps.OneFTunnel.file_decoder import run
         return run(value.encode("utf-8"), password=password)
+    if lowered.startswith(("dark://", "darktunnel://", "dt://", "dtunnel://")):
+        # Dark Tunnel text (2026-12-19): mirror the bot file route
+        # (dark_bridge.py) instead of failing closed in the app. The
+        # VLESS split-blob variant only opens partially (the
+        # V2RayConfig.EncryptedConfig tail stays sealed); the bot
+        # delivers that partial, so cloud text returns the structured
+        # document with decryptionStatus.complete=false and the worker
+        # marks isPartial, never a generic unavailable error. The open
+        # JSON variant (no encryptedLockedConfig) uses the same
+        # exports.dark selection as dark_bridge.py.
+        import base64 as _b64
+        token = value.split("://", 1)[-1]
+        outer = None
+        try:
+            outer = json.loads(_b64.urlsafe_b64decode(
+                token + "=" * (-len(token) % 4)))
+        except (ValueError, UnicodeError):
+            outer = None
+        if isinstance(outer, dict) and not outer.get("encryptedLockedConfig"):
+            from cloud.workers.python.exports.dark import decode as _dark_decode
+            document = _dark_decode(value.encode("utf-8"))
+            return json.dumps(document.outer, ensure_ascii=False, indent=2)
+        module = importlib.import_module("decoders.Python.DARKTUNNEL")
+        structured = module.DTDecryptor.decode_structured(
+            value.encode("utf-8"))
+        if structured is None:
+            return None
+
+        def _jsonable(item):
+            if isinstance(item, dict):
+                return {key: _jsonable(val) for key, val in item.items()
+                        if key != "Password"}
+            if isinstance(item, (list, tuple)):
+                return [_jsonable(val) for val in item]
+            if isinstance(item, (bytes, bytearray)):
+                raw = bytes(item)
+                try:
+                    text = raw.decode("utf-8")
+                except UnicodeDecodeError:
+                    return list(raw)
+                return text if all(ord(ch) >= 32 or ch in "\r\n\t"
+                                   for ch in text) else list(raw)
+            return item
+
+        structured = _jsonable(structured)
+        sealed = []
+
+        def _collect(item, path):
+            if isinstance(item, dict):
+                if item.get("status") == "partial":
+                    sealed.append(path)
+                for key, val in item.items():
+                    _collect(val, f"{path}.{key}" if path else key)
+            elif isinstance(item, list):
+                for index, val in enumerate(item):
+                    _collect(val, f"{path}[{index}]")
+
+        _collect(structured, "")
+        structured["decryptionStatus"] = {
+            "complete": not sealed,
+            "unresolvedFields": len(sealed),
+            "sealedFields": sealed,
+        }
+        return json.dumps(structured, ensure_ascii=False, indent=2)
     # File/text twin formats: same vetted legacy algorithm, no unrelated fallback.
     direct = {
         "tls://": "decoders.Python.TLS",
         "ssc://": "decoders.Python.SSCCUSTOM",
-        "dark://": "decoders.Python.DARKTUNNEL",
-        "darktunnel://": "decoders.Python.DARKTUNNEL",
-        "dt://": "decoders.Python.DARKTUNNEL",
-        "dtunnel://": "decoders.Python.DARKTUNNEL",
     }
     for prefix, module_name in direct.items():
         if lowered.startswith(prefix):

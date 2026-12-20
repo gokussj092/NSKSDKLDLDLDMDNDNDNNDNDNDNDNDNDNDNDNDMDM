@@ -13,6 +13,7 @@ import {admissionPolicy} from "./c11-play-admission.mjs";
 import {publicFormats} from "./file-format-catalog.mjs";
 import {publicTextFormats} from "./text-format-catalog.mjs";
 import {allowsHcPartial} from "./hc-partial-result.mjs";
+import {allowsDarkTextPartial} from "./dark-text-partial.mjs";
 import {takeStreakAccountToken,withDecodeStreak} from "./commerce/decode-account-streak.mjs";
 import {prepareAds,checkAdsGate,withAdsDirective} from "./commerce/ads-policy.mjs";
 import {takePlayTesterFields} from "./commerce/play-testers.mjs";
@@ -248,7 +249,8 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
         decoded.structuredJson.decryptionStatus.unresolvedFields>0)&&Array.isArray(decoded.warnings)&&
       decoded.warnings.length===1&&decoded.warnings[0]==="ENCRYPTED_FIELDS_PENDING"&&
       isDeepStrictEqual(JSON.parse(decoded.rawText),decoded.structuredJson);
-    if(decoded.status!=="success" || (decoded.isPartial!==false && !partialMkk && !partialHc && !partialDocnet) ||
+    const partialDark=allowsDarkTextPartial(kind,payload,decoded);
+    if(decoded.status!=="success" || (decoded.isPartial!==false && !partialMkk && !partialHc && !partialDocnet && !partialDark) ||
        typeof decoded.rawText!=="string" || !decoded.rawText.length ||
        Buffer.byteLength(decoded.rawText,"utf8")>(isMkk?32*1024*1024:4*1024*1024))
       throw Error("INVALID_WORKER_RESULT");
