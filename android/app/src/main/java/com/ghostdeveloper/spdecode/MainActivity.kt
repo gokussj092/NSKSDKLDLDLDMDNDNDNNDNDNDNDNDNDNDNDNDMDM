@@ -347,9 +347,12 @@ class MainActivity : ComponentActivity() {
             try {
                 // Make supported extensions available before decoding and painting
                 // the larger icon directory on low-end devices.
-                fileFormats=serverVpnCatalog.cachedFormats()
-                serverVpnApps=serverVpnCatalog.cached()
-                textRoutes=serverVpnCatalog.cachedTextFormats()
+                // One stored() read for the whole refresh; supported
+                // file/text routes are published before the app list.
+                serverVpnApps=serverVpnCatalog.cachedSnapshot { formats,routes ->
+                    fileFormats=formats
+                    textRoutes=routes
+                }
             }catch(error:CancellationException){throw error}
              catch(_:Exception){ /* An authenticated cached snapshot remains usable. */ }
             finally {
@@ -408,6 +411,9 @@ class MainActivity : ComponentActivity() {
             WorkInfo.State.SUCCEEDED -> {
                 serverVpnRefresh?.cancel()
                 serverVpnRefresh=null
+                // A fresh catalog was just committed: drop the in-memory
+                // parsed snapshot so the refresh reads it from the vault.
+                serverVpnCatalog.invalidateCachedSnapshot()
                 refreshServerVpn()
                 catalogTransfer=if (showCard) CatalogTransferUiState(completed=true,
                     displayVersion=done.outputData.getString(CatalogTransferWorker.DISPLAY_VERSION)
@@ -801,9 +807,11 @@ class MainActivity : ComponentActivity() {
                 // returning from Telegram or rotating the device keeps the live UI.
                 val saved=withContext(Dispatchers.IO) {
                     val days=preferences.retentionDays
-                    if(days>0) historyStore.pruneOlderThan(
-                        System.currentTimeMillis()-days.toLong()*86_400_000L)
-                    historyStore.load()
+                    // Single history scan: retention pruning and loading
+                    // share it instead of decrypting every record twice.
+                    historyStore.load(
+                        if(days>0)System.currentTimeMillis()-days.toLong()*86_400_000L
+                        else null)
                 }
                 // Load the history list without automatically promoting an old
                 // record to the Home result after an app restart.
@@ -816,11 +824,11 @@ class MainActivity : ComponentActivity() {
             }
         }
         scope.launch {
-            // The splash never blocks the user indefinitely if file I/O stalls.
-            withTimeoutOrNull(5000L) { historyLoad?.await() }
+            // Branded splash stays exactly as before (1600 ms minimum), but
+            // history loading no longer extends it: a large history fills
+            // in behind Home instead of holding the splash up to 5 s.
             val elapsed=SystemClock.elapsedRealtime()-splashStarted
-            // Minimum visible branded splash; avoid an artificial delay beyond history load.
-            delay((1600L-elapsed).coerceAtLeast(0L))
+            delay(StartupPerfPolicy.splashRemainingMillis(elapsed))
             showBrandedSplash=false
         }
         setContent {

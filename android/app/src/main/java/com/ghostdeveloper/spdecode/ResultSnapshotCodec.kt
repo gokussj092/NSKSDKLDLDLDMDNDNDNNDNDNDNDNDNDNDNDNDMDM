@@ -68,11 +68,16 @@ internal object ResultSnapshotCodec {
                 val m=input.readInt();val r=input.readInt();require(m in 1..12*1024*1024&&r in 0..32*1024*1024)
                 metadata=ByteArray(m);rawLength=r;if(includeRaw)raw=ByteArray(r)
                 input.readFully(metadata);var offset=0
-                while(offset<r){val n=input.read(buffer,0,minOf(buffer.size,r-offset));require(n>0);digest.update(buffer,0,n);if(includeRaw)buffer.copyInto(raw,offset,0,n);offset+=n}
+                // Metadata-only inspect still decrypts through the GCM tag
+                // (input.read()==-1 below authenticates every byte), but it
+                // skips the redundant SHA-256 pass over the raw text; the
+                // snapshot digest is verified when the record is opened.
+                while(offset<r){val n=input.read(buffer,0,minOf(buffer.size,r-offset));require(n>0);if(includeRaw){digest.update(buffer,0,n);buffer.copyInto(raw,offset,0,n)};offset+=n}
                 require(input.read()==-1) // Fully authenticate before interpreting JSON or publishing plaintext.
             }
             val meta=JSONObject(metadata.toString(Charsets.UTF_8));val descriptor=meta.getJSONObject("snapshot")
-            require(descriptor.getInt("byteLength")==rawLength&&descriptor.getString("sha256")==digest.digest().joinToString(""){"%02x".format(it)})
+            require(descriptor.getInt("byteLength")==rawLength&&
+                (!includeRaw||descriptor.getString("sha256")==digest.digest().joinToString(""){"%02x".format(it)}))
             val text=if(includeRaw)Charsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap(raw)).toString() else ""
             return meta to text
         }finally{metadata.fill(0);raw.fill(0);buffer.fill(0)}

@@ -43,6 +43,12 @@ internal class ServerVpnCatalogRepository(
         // and JSON-parse the whole catalog just to read one integer, several
         // times per watch turn on the main thread (vitals OOM pattern).
         @Volatile var cachedVersion:Int?=null
+        // Parsed catalog snapshot kept in memory: refresh used to decrypt,
+        // inflate and JSON-parse the whole catalog three times (formats,
+        // apps, text routes) plus on every tab entry. Invalidated whenever
+        // a new catalog is committed or a download finishes.
+        @Volatile var cachedRecord:JSONObject?=null
+        @Volatile var recordCached:Boolean=false
         @Volatile var cachedDisplayVersion:String?=null
         @Volatile var versionCached:Boolean=false
         fun rememberVersion(record:JSONObject?) {
@@ -65,11 +71,23 @@ internal class ServerVpnCatalogRepository(
     // paths could invalidate the old snapshot if a download is cancelled.
     private fun iconCacheKey(checksum:String):String="icon-"+checksum.take(56)
 
-    private fun stored():JSONObject? = try {
-        vault.read("catalog")?.toString(Charsets.UTF_8)?.let(::JSONObject)
-            .also { if(it!=null) rememberVersion(it) }
-    }catch (_:OutOfMemoryError){null} // degrade to "no cache", never crash
-     catch (_:Exception){null}
+    /** Drop the in-memory parsed snapshot; next read hits the vault. */
+    fun invalidateCachedSnapshot() {
+        cachedRecord=null
+        recordCached=false
+    }
+
+    private fun stored():JSONObject? {
+        if(recordCached)return cachedRecord
+        val record=try {
+            vault.read("catalog")?.toString(Charsets.UTF_8)?.let(::JSONObject)
+                .also { if(it!=null) rememberVersion(it) }
+        }catch (_:OutOfMemoryError){null} // degrade to "no cache", never crash
+         catch (_:Exception){null}
+        cachedRecord=record
+        recordCached=true
+        return record
+    }
 
     private fun image(bytes:ByteArray):Bitmap? {
         if(!ServerVpnIconPolicy.isPng(bytes))return null
@@ -93,7 +111,15 @@ internal class ServerVpnCatalogRepository(
         return bounds.outWidth>0 && bounds.outHeight>0
     }
 
-    private fun verifiedApps(record:JSONObject?):List<ServerVpnApp> {
+    /**
+     * With [verifyIcons] the whole icon set is read, hash-checked and
+     * dimension-validated (download/differential path, where completeness
+     * decides what the server may skip). For painting the cached list the
+     * icons were already verified when downloaded, so they are validated
+     * lazily by each app's iconLoader (hash + PNG) with a placeholder
+     * fallback instead of decrypting ~202 icons before the list shows.
+     */
+    private fun verifiedApps(record:JSONObject?,verifyIcons:Boolean=true):List<ServerVpnApp> {
         if(record==null || record.optInt("catalogVersion",0)<1)return emptyList()
         val array=record.optJSONArray("apps")?:return emptyList()
         if(array.length() !in 1..500)return emptyList()
@@ -109,11 +135,13 @@ internal class ServerVpnCatalogRepository(
                 !checksum.matches(Regex("[0-9a-f]{64}"))) return emptyList()
             // Read new content-addressed entries; retain compatibility with
             // pre-migration encrypted caches using the former icon-ID key.
-            val bytes=(vault.read(iconCacheKey(checksum))
-                ?.takeIf { digest(it)==checksum }
-                ?:vault.read("icon-$id")?.takeIf { digest(it)==checksum })
-                ?:return emptyList()
-            if(!validImage(bytes))return emptyList()
+            if(verifyIcons) {
+                val bytes=(vault.read(iconCacheKey(checksum))
+                    ?.takeIf { digest(it)==checksum }
+                    ?:vault.read("icon-$id")?.takeIf { digest(it)==checksum })
+                    ?:return emptyList()
+                if(!validImage(bytes))return emptyList()
+            }
             val revision=if(app.has("methodRevision")) {
                 val raw=app.opt("methodRevision")
                 if(raw !is Number || raw.toDouble()!=raw.toInt().toDouble() ||
@@ -262,7 +290,24 @@ internal class ServerVpnCatalogRepository(
     fun hasCachedFormats():Boolean = verifiedFormats(stored()).isNotEmpty()
 
     suspend fun cached():List<ServerVpnApp> = withContext(Dispatchers.IO) {
-        verifiedApps(stored()).also { apps ->
+        verifiedApps(stored(),verifyIcons=false).also { apps ->
+            newBadges.observeCatalog(apps.map { it.id }.toSet())
+            newBadges.observeMethods(apps.associate { it.id to it.methodRevision })
+        }
+    }
+
+    /**
+     * Single-refresh snapshot: one stored() read serves formats, text
+     * routes and apps. [onRoutes] fires with the supported file/text
+     * routes before the app list is built, so they paint first.
+     */
+    suspend fun cachedSnapshot(
+        onRoutes:(List<AndroidDecoderCatalog.Format>,List<CloudTextRoute>)->Unit,
+    ):List<ServerVpnApp> = withContext(Dispatchers.IO) {
+        val record=stored()
+        onRoutes(verifiedFormats(record),
+            try { validateTextFormats(record) }catch(_:Exception){emptyList()})
+        verifiedApps(record,verifyIcons=false).also { apps ->
             newBadges.observeCatalog(apps.map { it.id }.toSet())
             newBadges.observeMethods(apps.associate { it.id to it.methodRevision })
         }
@@ -347,6 +392,8 @@ internal class ServerVpnCatalogRepository(
                     previous!!.put("checkedAtMillis",now)
                     vault.write("catalog",previous.toString().toByteArray(Charsets.UTF_8))
                     rememberVersion(previous)
+                    cachedRecord=previous
+                    recordCached=true
                     return@withContext available
                 }
                 val remoteVersion=remote.optInt("catalogVersion",0)
@@ -454,6 +501,8 @@ internal class ServerVpnCatalogRepository(
                 if (!CloudLegalConsent.accepted(app)) throw CancellationException("Catalog consent revoked")
                 vault.write("catalog",fresh.toString().toByteArray(Charsets.UTF_8))
                 rememberVersion(fresh)
+                cachedRecord=fresh
+                recordCached=true
                 downloader?.committed()
                 onProgress?.invoke(100)
                 verifiedApps(fresh).ifEmpty { available }.also { apps ->

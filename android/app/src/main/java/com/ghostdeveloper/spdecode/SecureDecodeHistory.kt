@@ -114,8 +114,8 @@ class SecureDecodeHistory(context: Context) {
         return read(File(directory,"$id.bin"))
     }
 
-    private fun readModern(file:File,metadataOnly:Boolean):DecodeView {
-        val opened=AtomicFile(file).openRead().use {source ->
+    private fun readModern(file:File,metadataOnly:Boolean,source:java.io.InputStream):DecodeView {
+        val opened=source.use {source ->
             require(file.length() in 1L..48L*1024*1024)
             if(metadataOnly)ResultSnapshotCodec.inspect(file.name.removeSuffix(".bin"),source,secretKey) to ""
             else ResultSnapshotCodec.read(file.name.removeSuffix(".bin"),source,secretKey)
@@ -127,14 +127,29 @@ class SecureDecodeHistory(context: Context) {
     }
 
     private fun read(file: File,metadataOnly:Boolean=false): DecodeView {
-        val modern=AtomicFile(file).openRead().use { val header=DataInputStream(it);require(header.readInt()==MAGIC);header.readUnsignedByte()==2 }
-        if(modern)return readModern(file,metadataOnly)
-        // Avoid exhausting heap on a corrupted or maliciously oversized record.
+        // Open each record once: peek the 5-byte header, then replay it into
+        // the codec instead of opening the AtomicFile a second time.
         val atomic = AtomicFile(file)
-        val bytes = atomic.openRead().use { stream ->
+        val stream = atomic.openRead()
+        val head = ByteArray(5)
+        val headRead = try {
+            var offset=0
+            while(offset<head.size) {
+                val n=stream.read(head,offset,head.size-offset)
+                if(n<0)break
+                offset+=n
+            }
+            offset
+        } catch(error:Exception) { stream.close(); throw error }
+        require(headRead==head.size &&
+            DataInputStream(ByteArrayInputStream(head)).readInt()==MAGIC)
+        val replay = java.io.SequenceInputStream(ByteArrayInputStream(head),stream)
+        if(head[4].toInt()==2)return readModern(file,metadataOnly,replay)
+        // Avoid exhausting heap on a corrupted or maliciously oversized record.
+        val bytes = replay.use {
             // openRead restores any interrupted .bak before checking file length.
             require(atomic.baseFile.length() in 1L..MAX_RECORD_BYTES)
-            stream.readBytes()
+            it.readBytes()
         }
         val input = DataInputStream(ByteArrayInputStream(bytes))
         val payload = input.use {

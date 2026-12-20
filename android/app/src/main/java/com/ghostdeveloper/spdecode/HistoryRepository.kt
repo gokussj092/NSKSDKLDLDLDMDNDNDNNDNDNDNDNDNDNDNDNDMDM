@@ -65,14 +65,33 @@ class HistoryRepository(
 ) {
     private val mutex=Mutex()
 
-    suspend fun load():List<DecodeView> = withContext(Dispatchers.IO) {
+    /**
+     * One encrypted scan per load. When [retentionCutoffMillis] is given,
+     * expired non-favorite records are pruned from that same scan (the old
+     * prune-then-load sequence decrypted every record twice at startup).
+     * Retention policy itself is unchanged.
+     */
+    suspend fun load(retentionCutoffMillis:Long?=null):List<DecodeView> =
+        withContext(Dispatchers.IO) {
         mutex.withLock {
-            val records=encrypted.load(metadataOnly=true)
+            var records=encrypted.load(metadataOnly=true)
+            if(retentionCutoffMillis!=null) {
+                val expired=StartupPerfPolicy.expiredIds(
+                    records.map { Triple(it.id,it.savedAtMillis,it.favorite) },
+                    retentionCutoffMillis)
+                if(expired.isNotEmpty()) {
+                    encrypted.delete(expired)
+                    records=records.filterNot { it.id in expired }
+                }
+            }
             val rows=records.map { HistoryIndexRow(it.id,it.savedAtMillis) }
             // The index is an optimization, never a prerequisite to see an
-            // authenticated encrypted file. Rebuild on the next successful load.
+            // authenticated encrypted file. Only rewrite it when it actually
+            // differs; rebuilding it on every load was pure startup cost.
             runCatching {
-                index.withTransaction {
+                if(StartupPerfPolicy.indexNeedsRewrite(
+                    index.records().all().map { it.id to it.savedAtMillis },
+                    rows.map { it.id to it.savedAtMillis })) index.withTransaction {
                     index.records().clear()
                     if(rows.isNotEmpty())index.records().upsertAll(rows)
                 }
