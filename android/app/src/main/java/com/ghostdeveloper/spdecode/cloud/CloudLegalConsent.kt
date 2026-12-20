@@ -27,21 +27,37 @@ internal object CloudLegalConsent {
     const val TERMS="https://spdecode.xyz/terms"
     const val PRIVACY="https://spdecode.xyz/privacy"
 
-    fun accepted(context:Context):Boolean = try {
-        val bytes=ServerVpnSecureCache(context).read("legal")
-        val record=bytes?.toString(Charsets.UTF_8)?.let(::JSONObject)
-        record?.optInt("version")==VERSION && record.optBoolean("accepted",false)
-    }catch (_:Exception){false}
+    // One encrypted read per process, not per catalog-watch turn: on low-end
+    // devices repeated KeyStore decrypts on the main thread were an OOM/ANR
+    // source (Android vitals, 1.1.37 clusters). accept()/revoke() update it.
+    @Volatile private var cachedAccepted:Boolean?=null
+
+    fun accepted(context:Context):Boolean {
+        cachedAccepted?.let { return it }
+        return synchronized(this) {
+            cachedAccepted?.let { return@synchronized it }
+            val result=try {
+                val bytes=ServerVpnSecureCache(context).read("legal")
+                val record=bytes?.toString(Charsets.UTF_8)?.let(::JSONObject)
+                record?.optInt("version")==VERSION && record.optBoolean("accepted",false)
+            }catch (_:OutOfMemoryError){return@synchronized false}
+             catch (_:Exception){return@synchronized false}
+            cachedAccepted=result
+            result
+        }
+    }
 
     fun accept(context:Context) {
         val record=JSONObject().put("version",VERSION).put("accepted",true)
             .put("atMillis",System.currentTimeMillis())
         ServerVpnSecureCache(context).write("legal",record.toString().toByteArray(Charsets.UTF_8))
+        cachedAccepted=true
     }
     /** Withdrawal blocks all future Cloud requests while leaving user-owned
      * encrypted history untouched. A later acceptance requires a new tap. */
     fun revoke(context:Context) {
         ServerVpnSecureCache(context).delete("legal")
+        cachedAccepted=false
     }
 }
 

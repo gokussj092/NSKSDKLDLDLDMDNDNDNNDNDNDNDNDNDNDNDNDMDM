@@ -14,7 +14,9 @@ import androidx.work.WorkManager
 import com.ghostdeveloper.spdecode.BuildConfig
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -128,24 +130,28 @@ internal object CloudCatalogUpdates {
         context:Context,client:CloudDecodeClient,repository:ServerVpnCatalogRepository,
         onAvailable:(Int)->Unit
     ) {
-        var known=repository.currentVersion()
+        // Encrypted-cache reads run on IO, never the main thread; only the
+        // onAvailable callback stays on the caller's (main) dispatcher.
+        var known=withContext(Dispatchers.IO){repository.currentVersion()}
         var lastNotified=known
         while(currentCoroutineContext().isActive && BuildConfig.SPDECODE_CLOUD_ENABLED &&
             CloudLegalConsent.accepted(context)){
             try {
                 val cached=pendingVersion(context)
-                if(cached>lastNotified && cached>repository.currentVersion()){
+                val installed=withContext(Dispatchers.IO){repository.currentVersion()}
+                if(cached>lastNotified && cached>installed){
                     lastNotified=cached
                     onAvailable(cached)
                 }
                 // Keep the watch at the latest observed version even if the
                 // user postponed downloading it. This avoids busy-loop requests.
-                known=maxOf(known,repository.currentVersion(),cached)
+                known=maxOf(known,installed,cached)
                 val remote=client.watchCatalogVersion(known)
                 if(remote>known){
                     known=remote
                     markOffered(context,remote)
-                    if(remote>lastNotified && remote>repository.currentVersion()){
+                    val installedNow=withContext(Dispatchers.IO){repository.currentVersion()}
+                    if(remote>lastNotified && remote>installedNow){
                         lastNotified=remote
                         onAvailable(remote)
                     }

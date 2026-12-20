@@ -37,7 +37,21 @@ internal class ServerVpnCatalogRepository(
     private val vault=ServerVpnSecureCache(context)
     private val newBadges=ServerVpnNewBadges(context)
     // A Worker and a recreated Activity may open the same encrypted cache.
-    private companion object { val mutex = Mutex() }
+    private companion object {
+        val mutex = Mutex()
+        // Version cached in memory: currentVersion() used to decrypt, inflate
+        // and JSON-parse the whole catalog just to read one integer, several
+        // times per watch turn on the main thread (vitals OOM pattern).
+        @Volatile var cachedVersion:Int?=null
+        @Volatile var cachedDisplayVersion:String?=null
+        @Volatile var versionCached:Boolean=false
+        fun rememberVersion(record:JSONObject?) {
+            cachedVersion=record?.optInt("catalogVersion",0)?:0
+            cachedDisplayVersion=record?.optString("displayVersion")
+                ?.takeIf{it.matches(Regex("[1-9][0-9]{0,8}"))}
+            versionCached=true
+        }
+    }
     @Volatile var lastTransferResumable:Boolean=false
         private set
     private val placeholder by lazy { Bitmap.createBitmap(1,1,Bitmap.Config.ARGB_8888) }
@@ -53,7 +67,9 @@ internal class ServerVpnCatalogRepository(
 
     private fun stored():JSONObject? = try {
         vault.read("catalog")?.toString(Charsets.UTF_8)?.let(::JSONObject)
-    }catch (_:Exception){null}
+            .also { if(it!=null) rememberVersion(it) }
+    }catch (_:OutOfMemoryError){null} // degrade to "no cache", never crash
+     catch (_:Exception){null}
 
     private fun image(bytes:ByteArray):Bitmap? {
         if(!ServerVpnIconPolicy.isPng(bytes))return null
@@ -246,8 +262,15 @@ internal class ServerVpnCatalogRepository(
         }
     }
 
-    fun currentVersion():Int = stored()?.optInt("catalogVersion",0)?:0
-    fun displayVersion():String?=stored()?.optString("displayVersion")?.takeIf{it.matches(Regex("[1-9][0-9]{0,8}"))}
+    fun currentVersion():Int {
+        if(versionCached) return cachedVersion?:0
+        return stored()?.optInt("catalogVersion",0)?:0
+    }
+    fun displayVersion():String? {
+        if(versionCached) return cachedDisplayVersion
+        stored()
+        return cachedDisplayVersion
+    }
     suspend fun discardDownload()=mutex.withLock {withContext(Dispatchers.IO){vault.pruneDownloadCache(discard=true)}}
 
     /** VPS-only hint; verified HTTPS metadata and encrypted cache are authoritative. */
@@ -317,6 +340,7 @@ internal class ServerVpnCatalogRepository(
                         throw IllegalStateException("Invalid catalog version response")
                     previous!!.put("checkedAtMillis",now)
                     vault.write("catalog",previous.toString().toByteArray(Charsets.UTF_8))
+                    rememberVersion(previous)
                     return@withContext available
                 }
                 val remoteVersion=remote.optInt("catalogVersion",0)
@@ -423,6 +447,7 @@ internal class ServerVpnCatalogRepository(
                 currentCoroutineContext().ensureActive()
                 if (!CloudLegalConsent.accepted(app)) throw CancellationException("Catalog consent revoked")
                 vault.write("catalog",fresh.toString().toByteArray(Charsets.UTF_8))
+                rememberVersion(fresh)
                 downloader?.committed()
                 onProgress?.invoke(100)
                 verifiedApps(fresh).ifEmpty { available }.also { apps ->

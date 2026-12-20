@@ -31,6 +31,10 @@ internal class ServerVpnSecureCache(context: Context) {
     companion object {
         // All cache instances in this process must share one key-creation lock.
         private val keyLock=Any()
+        // Process-wide I/O lock: per-instance @Synchronized serialized nothing
+        // because callers create a fresh cache per read, so parallel decrypts
+        // could pile up on low-memory devices.
+        private val ioLock=Any()
     }
 
     private fun checkName(name:String) {
@@ -54,41 +58,38 @@ internal class ServerVpnSecureCache(context: Context) {
         generator.generateKey()
     }
 
-    @Synchronized
-    fun read(name:String):ByteArray? {
+    fun read(name:String):ByteArray? = synchronized(ioLock) {
         checkName(name)
         val file=File(directory,name)
-        if(!file.isFile || file.length() !in 33L..(maxPlain+2048).toLong())return null
-        return try {
+        if(!file.isFile || file.length() !in 33L..(maxPlain+2048).toLong())return@synchronized null
+        try {
             val bytes=file.readBytes()
             val compressed=bytes.copyOfRange(0,4).contentEquals(magic)
-            if(!compressed && !bytes.copyOfRange(0,4).contentEquals(oldMagic))return null
+            if(!compressed && !bytes.copyOfRange(0,4).contentEquals(oldMagic))return@synchronized null
             val cipher=Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,bytes.copyOfRange(4,16)))
             cipher.updateAAD("spdecode:server-vpn:v${if(compressed)2 else 1}:$name".toByteArray(Charsets.UTF_8))
             val plain=cipher.doFinal(bytes,16,bytes.size-16)
             if(compressed)try {CatalogEnvelope.inflate(plain,maxPlain)}finally{plain.fill(0)}
             else plain.takeIf {it.size<=maxPlain}
-        }catch (_:Exception) {null}
+        }catch (_:OutOfMemoryError) {null} // degrade to "no cache", never crash
+         catch (_:Exception) {null}
     }
 
-    @Synchronized
-    fun delete(name:String) {
+    fun delete(name:String) = synchronized(ioLock) {
         checkName(name)
         val file=File(directory,name)
         if(file.exists() && !file.delete())throw IllegalStateException("Cannot clear consent")
     }
 
     /** Only derived download staging is evicted; active catalog/icons are retained. */
-    @Synchronized
-    fun pruneDownloadCache(discard:Boolean=false) {
+    fun pruneDownloadCache(discard:Boolean=false) = synchronized(ioLock) {
         val files=directory.listFiles().orEmpty().filter {it.isFile && (it.name.startsWith("part-")||it.name.startsWith("object-")||it.name=="chunk-journal")}.sortedBy{it.lastModified()}
         var bytes=files.sumOf{it.length()};val cutoff=System.currentTimeMillis()-7L*86400_000
         for(file in files)if(discard||file.lastModified()<cutoff||bytes>96L*1024*1024){val size=file.length();check(file.delete());bytes-=size}
     }
 
-    @Synchronized
-    fun write(name:String,plain:ByteArray) {
+    fun write(name:String,plain:ByteArray) = synchronized(ioLock) {
         checkName(name)
         require(plain.size in 1..maxPlain) { "Cache record exceeds limit" }
         val cipher=Cipher.getInstance("AES/GCM/NoPadding")
