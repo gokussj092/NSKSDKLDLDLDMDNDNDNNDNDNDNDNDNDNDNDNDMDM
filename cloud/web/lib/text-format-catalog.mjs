@@ -6,6 +6,15 @@ import {readFileSync,existsSync} from "node:fs";
 import {join} from "node:path";
 
 let cache;
+// CAT 160: this prefix regex MUST stay byte-identical to the shipped Android
+// validator (ServerVpnCatalogRepository.validateTextFormats, <=1.1.47):
+//   ^(?:[A-Za-z0-9][A-Za-z0-9-]{1,62}://[A-Za-z0-9/_-]*|[A-Za-z0-9][A-Za-z0-9-]{1,62}:|[A-Za-z0-9][A-Za-z0-9-]{1,62}\.)$
+// CAT 148/158 widened it here to [A-Za-z0-9_-]{1,62}::? and registered
+// MKCONFIG::, XTUN:: and SIBOVPN_SV1/2/3:: ; every shipped APK rejected the
+// WHOLE catalog download on those 5 prefixes (users stuck on the old roster,
+// "Download interrupted" at 0.00 MiB) once CAT 159 deployed. Those prefixes
+// stay out of text-formats.json until an APK with a widened validator is
+// widespread. Guarded by tests/text-format-android-contract.test.mjs.
 export function validatePublicTextFormats(document){
  if(!document || document.schemaVersion!==1 || !Array.isArray(document.formats) ||
     document.formats.length<1 || document.formats.length>256)throw Error("TEXT_FORMATS_INVALID");
@@ -18,7 +27,7 @@ export function validatePublicTextFormats(document){
      // A protocol declaration is a single audited prefix, never a path.
      // Accept vendor schemes, literal scheme markers and 1FTnl.-style tags,
      // while rejecting traversal such as ../evil or scheme://../secrets.
-     !/^(?:[A-Za-z0-9][A-Za-z0-9-]{1,62}:\/\/[A-Za-z0-9/_-]*|[A-Za-z0-9][A-Za-z0-9_-]{1,62}::?|[A-Za-z0-9][A-Za-z0-9-]{1,62}\.)$/.test(item.prefix) ||
+     !/^(?:[A-Za-z0-9][A-Za-z0-9-]{1,62}:\/\/[A-Za-z0-9/_-]*|[A-Za-z0-9][A-Za-z0-9-]{1,62}:|[A-Za-z0-9][A-Za-z0-9-]{1,62}\.)$/.test(item.prefix) ||
      typeof item.name!=="string" || !item.name.trim() || item.name.length>80 ||
      typeof item.suffix!=="string" || !/^[a-z0-9_-]{1,32}$/.test(item.suffix) ||
      !["text","cloud"].includes(item.kind) ||

@@ -41,8 +41,11 @@ for(const prefix of ["nm-dns://","nm-vless://","nm-vmess://","nm-trojan://","nm-
  assert.equal(published.formats.length,346); // CAT 158: +luluv2ray +sv (346 formats)
  assert(published.formats.some(x=>x.suffix==="luluv2ray"&&x.name==="LU LU V2RAY VPN 1.0.12"));
  assert(published.formats.some(x=>x.suffix==="sv"&&x.name==="SiboVPN 2.0.7"));
- for(const prefix of ["luluv2raytweak://","SIBOVPN_SV3::","SIBOVPN_SV2::","SIBOVPN_SV1::"])
-  assert(formats.some(x=>x.prefix===prefix&&x.kind==="text"));
+ assert(formats.some(x=>x.prefix==="luluv2raytweak://"&&x.kind==="text"));
+ // CAT 160: double-colon/underscore prefixes break catalog download on every
+ // shipped APK (Android validator); they must stay unregistered for now.
+ for(const prefix of ["MKCONFIG::","XTUN::","SIBOVPN_SV3::","SIBOVPN_SV2::","SIBOVPN_SV1::"])
+  assert(!formats.some(x=>x.prefix===prefix),prefix);
  assert(formats.some(x=>x.prefix==="sibovpn://cloud/"&&x.suffix==="sv"&&x.kind==="cloud"));
  assert(published.formats.some(x=>x.suffix==="sshtun"&&x.name==="SSH Tunnel 4.7"));
  assert(published.formats.some(x=>x.suffix==="vdns"&&x.name==="V2Ray DNS 2.3.0"));

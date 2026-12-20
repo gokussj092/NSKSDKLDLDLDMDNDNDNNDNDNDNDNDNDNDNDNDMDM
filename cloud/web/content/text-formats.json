@@ -368,12 +368,6 @@
       "kind": "cloud"
     },
     {
-      "prefix": "MKCONFIG::",
-      "name": "MK Tunnel VPN 1.0.25",
-      "suffix": "xtun",
-      "kind": "text"
-    },
-    {
       "prefix": "rmplite://",
       "name": "RMP Tunnel Lite",
       "suffix": "rmplite",
@@ -740,12 +734,6 @@
       "kind": "text"
     },
     {
-      "prefix": "XTUN::",
-      "name": "MK Tunnel VPN 1.0.25",
-      "suffix": "xtun",
-      "kind": "text"
-    },
-    {
       "prefix": "xvn://",
       "name": "XVEON Tunnel Pro",
       "suffix": "xveon",
@@ -887,24 +875,6 @@
       "prefix": "luluv2raytweak://",
       "name": "LU LU V2RAY VPN 1.0.12",
       "suffix": "luluv2ray",
-      "kind": "text"
-    },
-    {
-      "prefix": "SIBOVPN_SV3::",
-      "name": "SiboVPN 2.0.7",
-      "suffix": "sv",
-      "kind": "text"
-    },
-    {
-      "prefix": "SIBOVPN_SV2::",
-      "name": "SiboVPN 2.0.7",
-      "suffix": "sv",
-      "kind": "text"
-    },
-    {
-      "prefix": "SIBOVPN_SV1::",
-      "name": "SiboVPN 2.0.7",
-      "suffix": "sv",
       "kind": "text"
     },
     {

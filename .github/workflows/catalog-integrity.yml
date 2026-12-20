@@ -7,15 +7,21 @@ name: Catalog integrity
 # until CAT 124. This lightweight gate runs on the deployed branch whenever
 # catalog format inputs change. Runtime also self-heals by sorting
 # (file-format-catalog.mjs); this workflow catches the authoring mistake.
+# CAT 160: also guards text-formats.json prefixes against the exact shipped
+# Android validator regex; CAT 148/158 double-colon prefixes (MKCONFIG::,
+# XTUN::, SIBOVPN_SV*::) made every APK reject the whole catalog download.
 on:
   push:
     branches: [ci/unity-ads-online-qa, main, feat/nuevas-integraciones]
     paths:
       - .github/workflows/catalog-integrity.yml
       - cloud/web/content/file-formats.json
+      - cloud/web/content/text-formats.json
       - cloud/web/lib/file-format-catalog.mjs
+      - cloud/web/lib/text-format-catalog.mjs
       - cloud/web/lib/server-vpn-catalog.mjs
       - cloud/web/tests/file-formats-order.test.mjs
+      - cloud/web/tests/text-format-android-contract.test.mjs
   workflow_dispatch:
 
 permissions:
@@ -27,7 +33,7 @@ concurrency:
 
 jobs:
   file-formats-order:
-    name: file-formats.json canonical order + self-heal
+    name: catalog format order + Android text-prefix contract
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -39,4 +45,4 @@ jobs:
           node-version: "22"
       - name: Validate shipped formats order (regression guard for CAT 117-124 outage)
         working-directory: cloud/web
-        run: node --test tests/file-formats-order.test.mjs
+        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs
