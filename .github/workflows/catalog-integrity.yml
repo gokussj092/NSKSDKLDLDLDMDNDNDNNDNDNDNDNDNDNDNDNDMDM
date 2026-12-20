@@ -10,6 +10,10 @@ name: Catalog integrity
 # CAT 160: also guards text-formats.json prefixes against the exact shipped
 # Android validator regex; CAT 148/158 double-colon prefixes (MKCONFIG::,
 # XTUN::, SIBOVPN_SV*::) made every APK reject the whole catalog download.
+# Also guards compose env passthrough: provider secrets installed on the
+# VPS host but missing from cloud/compose.yaml never reach the web
+# container, so token apps show Not enabled / REMOTE_NOT_CONFIGURED in
+# production while offline integration tests pass (2026-12-19).
 on:
   push:
     branches: [ci/unity-ads-online-qa, main, feat/nuevas-integraciones]
@@ -22,6 +26,13 @@ on:
       - cloud/web/lib/server-vpn-catalog.mjs
       - cloud/web/tests/file-formats-order.test.mjs
       - cloud/web/tests/text-format-android-contract.test.mjs
+      - cloud/compose.yaml
+      - cloud/web/content/supplied-integrations.json
+      - cloud/web/lib/server-vpn-provider.mjs
+      - cloud/web/lib/supplied-integrations.mjs
+      - cloud/web/lib/alfaisal-protocol.mjs
+      - cloud/web/lib/halcon-protocol.mjs
+      - cloud/web/tests/compose-env-contract.test.mjs
   workflow_dispatch:
 
 permissions:
@@ -33,7 +44,7 @@ concurrency:
 
 jobs:
   file-formats-order:
-    name: catalog format order + Android text-prefix contract
+    name: catalog format order + Android text-prefix + compose env contracts
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -45,4 +56,4 @@ jobs:
           node-version: "22"
       - name: Validate shipped formats order (regression guard for CAT 117-124 outage)
         working-directory: cloud/web
-        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs
+        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs tests/compose-env-contract.test.mjs

@@ -138,6 +138,21 @@ services:
       SPDECODE_ALFAISAL_API_KEY: ${SPDECODE_ALFAISAL_API_KEY:-}
       SPDECODE_ALFAISAL_SIGNING_KEY: ${SPDECODE_ALFAISAL_SIGNING_KEY:-}
       SPDECODE_ALFAISAL_DEVICE_UUID: ${SPDECODE_ALFAISAL_DEVICE_UUID:-}
+      # CAT 146-154 supplied/fixed provider secrets (backend-only, values
+      # only from protected VPS env). These were installed on the host but
+      # never passed through here, so the web container saw them empty and
+      # cloud-custom/noypi/ut-loop-lite/hum-tunnel-plus/rh-secure-lite showed
+      # Not enabled while conecta-http/dtunnel-vpn failed REMOTE_NOT_CONFIGURED
+      # in production (2026-12-19). Guarded by
+      # tests/compose-env-contract.test.mjs in catalog-integrity CI.
+      SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN: ${SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN:-}
+      SPDECODE_NOYPI_GITHUB_TOKEN: ${SPDECODE_NOYPI_GITHUB_TOKEN:-}
+      SPDECODE_UTLOOPLITE_API_KEY: ${SPDECODE_UTLOOPLITE_API_KEY:-}
+      SPDECODE_CONECTA_HTTP_REQUEST_ID: ${SPDECODE_CONECTA_HTTP_REQUEST_ID:-}
+      SPDECODE_HUMTUNNELPLUS_GITHUB_TOKEN: ${SPDECODE_HUMTUNNELPLUS_GITHUB_TOKEN:-}
+      SPDECODE_RHSECURELITE_GITHUB_TOKEN: ${SPDECODE_RHSECURELITE_GITHUB_TOKEN:-}
+      SPDECODE_DTUNNEL_VPN_REQUEST_ID: ${SPDECODE_DTUNNEL_VPN_REQUEST_ID:-}
+      SPDECODE_SIBOVPN_DEVICE_ID: ${SPDECODE_SIBOVPN_DEVICE_ID:-}
       # Must increase on every roster, icon or provider-availability change.
       CLOUD_SERVER_VPN_CATALOG_VERSION: ${CLOUD_SERVER_VPN_CATALOG_VERSION:-11}
       # Optional versioned release notes. Validated server-side, no APK update required.
