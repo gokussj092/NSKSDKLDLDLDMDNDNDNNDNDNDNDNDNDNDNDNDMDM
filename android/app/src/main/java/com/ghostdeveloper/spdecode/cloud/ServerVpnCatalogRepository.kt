@@ -24,6 +24,9 @@ data class ServerVpnApp(
     val decodeEnabled:Boolean,
     val methodRevision:Int=0,
     val maintenance:Boolean=false,
+    // Honest-partial catalog: decoding works, some fields stay sealed.
+    // Presentation only: the card shows a "(Partial)" label, nothing else.
+    val partial:Boolean=false,
     val iconLoader:(()->Bitmap?)?=null,
 )
 
@@ -153,8 +156,16 @@ internal class ServerVpnCatalogRepository(
                 if(raw !is Boolean)return emptyList()
                 raw
             }else false
+            // Strict like maintenance: a present partial flag must be a
+            // boolean; catalogs predating the field simply omit it.
+            val partial=if(app.has("partial")) {
+                val raw=app.opt("partial")
+                if(raw !is Boolean)return emptyList()
+                raw
+            }else false
             apps.add(ServerVpnApp(id,name,placeholder,
                 app.optBoolean("decodeEnabled",false) && !maintenance,revision,maintenance,
+                partial,
                 iconLoader={val data=vault.read(iconCacheKey(checksum))?:vault.read("icon-$id")
                     data?.takeIf{digest(it)==checksum}?.let(::image)}))
         }

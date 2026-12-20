@@ -100,7 +100,7 @@ test("expired result cannot be served; eligible provider is downloaded again",as
  await sharedCatalog(r,cfg);clock.value+=TTL_MS;
  assert.equal((await (await sharedCatalog(r,cfg)).json()).rawText,"fixture-2");assert.equal(calls.value,2);
 });
-test("partial, failure, disabled and excluded providers cannot publish",async t=>{
+test("invalid partial, failure, disabled and excluded providers cannot publish",async t=>{
  const {r,cfg,calls}=await fixture(t);
  assert.equal(cacheable("opentunnel-ssh"),false);
  assert.equal(cacheable("speigo-vpn-ssh"),false);
@@ -165,5 +165,65 @@ test("MKK result above ordinary 6 MiB cap can be cached",async t=>{
 test("MKK missing partial warnings must not be cached",async t=>{
  const {r,cfg}=await fixture(t,{id:"mkk-hyper"});
  cfg.load=async()=>{const data=await mkkResult(true).json();data.warnings=[];return Response.json(data);};
+ await sharedCatalog(r,cfg);assert.deepEqual(await readdir(cfg.root),[]);
+});
+
+function partialResult(id,tag="partial"){
+ const doc={Version:"1",Servers:[{Name:tag}],
+  decryptionStatus:{complete:false,unresolvedFields:2,
+   locations:["Servers[0].Payload"]}};
+ return result(JSON.stringify(doc),{kind:"vpn_catalog",providerId:id,
+   structuredJson:doc,isPartial:true,warnings:["ENCRYPTED_FIELDS_PENDING"]});
+}
+function completeResult(id,tag="complete"){
+ const doc={Version:"1",Servers:[{Name:tag}]};
+ return result(JSON.stringify(doc),{kind:"vpn_catalog",providerId:id,
+   structuredJson:doc,isPartial:false,warnings:[]});
+}
+test("accepted honest partial live catalog is cached, no backoff, then upgrades",async t=>{
+ const {r,cfg,clock,calls}=await fixture(t,{id:"bee-vpn"});
+ const path=join(cfg.root,"catalog-bee-vpn.json");
+ cfg.load=async()=>{calls.value++;return partialResult("bee-vpn");};
+ const first=await (await sharedCatalog(r,cfg)).json();
+ assert.equal(first.isPartial,true);
+ const hit=await (await sharedCatalog(r,cfg)).json();
+ assert.equal(calls.value,1);assert.equal(hit.isPartial,true);
+ assert.deepEqual(hit.warnings,["ENCRYPTED_FIELDS_PENDING"]);
+ // No retry backoff was armed by the accepted partial.
+ assert.equal(await r.get("spc8:catalog-cache:v1:retry:bee-vpn"),null);
+ // Renewal upgrades the partial snapshot to complete.
+ clock.value+=TTL_MS-REFRESH_AHEAD_MS+1000;
+ const old=new Date(Date.now()-TTL_MS+REFRESH_AHEAD_MS-1000);await utimes(path,old,old);
+ assert.equal(await renewDemandedCatalog(r,[{...cfg,load:async()=>completeResult("bee-vpn")}]),true);
+ assert.equal((await (await sharedCatalog(r,cfg)).json()).isPartial,false);
+});
+test("fresh complete snapshot is not degraded by partial renewal",async t=>{
+ const {r,cfg,clock}=await fixture(t,{id:"bee-vpn",
+  load:async()=>completeResult("bee-vpn")});
+ const path=join(cfg.root,"catalog-bee-vpn.json");await sharedCatalog(r,cfg);
+ clock.value+=TTL_MS-REFRESH_AHEAD_MS+1000;
+ const old=new Date(Date.now()-TTL_MS+REFRESH_AHEAD_MS-1000);await utimes(path,old,old);
+ await renewDemandedCatalog(r,[{...cfg,load:async()=>partialResult("bee-vpn")}]);
+ const hit=await (await sharedCatalog(r,cfg)).json();
+ assert.equal(hit.isPartial,false);
+ assert.equal(hit.structuredJson.Servers[0].Name,"complete");
+});
+test("cached partial is revalidated on read; corrupt partial is not served",async t=>{
+ const {r,cfg,calls}=await fixture(t,{id:"bee-vpn"});
+ const path=join(cfg.root,"catalog-bee-vpn.json");
+ cfg.load=async()=>{calls.value++;return partialResult("bee-vpn","v"+calls.value);};
+ await sharedCatalog(r,cfg);
+ const entry=JSON.parse(await readFile(path,"utf8"));
+ entry.result.warnings=[]; // strip the partial warning on disk
+ await writeFile(path,JSON.stringify(entry),{mode:0o600});
+ const again=await (await sharedCatalog(r,cfg)).json();
+ assert.equal(calls.value,2);
+ assert.equal(again.structuredJson.Servers[0].Name,"v2");
+ assert.deepEqual(again.warnings,["ENCRYPTED_FIELDS_PENDING"]);
+});
+test("complete claim with sealed-field evidence is never cached",async t=>{
+ const {r,cfg}=await fixture(t,{id:"bee-vpn"});
+ cfg.load=async()=>{const data=await partialResult("bee-vpn").json();
+  data.isPartial=false;data.warnings=[];return Response.json(data);};
  await sharedCatalog(r,cfg);assert.deepEqual(await readdir(cfg.root),[]);
 });

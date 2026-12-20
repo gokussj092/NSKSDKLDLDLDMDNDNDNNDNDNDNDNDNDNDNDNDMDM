@@ -233,43 +233,6 @@ internal class CloudDecodeClient(context: Context) {
         } finally { prepared.discard() }
     }
 
-    /**
-     * MKK aggregates four independent sources. A complete RESPONSE can carry
-     * explicit source failures. Permit only this documented partial shape;
-     * never accept arbitrary incomplete file/NUR/EHI results.
-     */
-    private fun allowsMkkHyperPartial(
-        operation:Int,payload:JSONObject,response:JSONObject
-    ):Boolean {
-        if(operation!=CloudOperation.DECODE_SERVER ||
-            payload.optString("id")!="mkk-hyper" ||
-            response.optString("kind")!="vpn_catalog" ||
-            response.optString("providerId")!="mkk-hyper")return false
-        val report=response.optJSONObject("structuredJson")?:return false
-        if(report.optString("provider")!="mkk-hyper" ||
-            report.optBoolean("complete",true) ||
-            report.optInt("sourceCount",-1)!=4)return false
-        val warnings=response.optJSONArray("warnings")?:return false
-        if((0 until warnings.length()).none {
-                warnings.optString(it)=="PARTIAL_SOURCE_FAILURE"
-            })return false
-        val sources=report.optJSONArray("sources")?:return false
-        val expected=listOf("servers","static","subscriptions","legacy-subscriptions")
-        if(sources.length()!=expected.size)return false
-        var succeeded=0
-        var failed=0
-        for(i in expected.indices){
-            val source=sources.optJSONObject(i)?:return false
-            if(source.optString("name")!=expected[i])return false
-            when(source.optString("status")){
-                "ok"->succeeded++
-                "error"->failed++
-                else->return false
-            }
-        }
-        return succeeded>0 && failed>0 && succeeded==report.optInt("successfulSources",-1)
-    }
-
     private suspend fun decode(operation: Int, payload: JSONObject, attachment:ByteArray?=null,
                                onPhase:suspend (TransferPhase)->Unit = {}): Decoded {
         require(BuildConfig.SPDECODE_CLOUD_ENABLED) { "CLOUD_DISABLED" }
@@ -332,18 +295,20 @@ internal class CloudDecodeClient(context: Context) {
         return decoded
     }
 
+    /**
+     * Single gate for every decode result. A complete result must declare
+     * isPartial strictly false; an honest partial (isPartial strictly
+     * true) is accepted only under CloudPartialResultPolicy. Accepted
+     * partials are delivered exactly like complete results: no warning,
+     * dialog or result-screen notice (Pedro, 2026-12-20).
+     */
     private fun decodedResponse(operation:Int,payload:JSONObject,response:JSONObject):Decoded {
         if (response.optString("status") != "success" ||
-            (response.optBoolean("isPartial",true) &&
-             !allowsMkkHyperPartial(operation,payload,response) &&
-             !(operation==CloudOperation.FILE && payload.optString("format")=="hc" &&
-               CloudHcPartialResult.allows(response)) &&
-             !(operation==CloudOperation.TEXT &&
-               CloudDarkTextPartialResult.allows(payload,response))))
+            (response.opt("isPartial")!=false &&
+             !CloudPartialResultPolicy.allows(operation,payload,response)))
             throw IOException("CLOUD_PARTIAL_RESULT_REJECTED")
-        if (!response.has("rawText") || response.isNull("rawText"))
-            throw IOException("CLOUD_MISSING_RESULT")
-        val text = response.getString("rawText")
+        val text = response.opt("rawText") as? String
+            ?:throw IOException("CLOUD_MISSING_RESULT")
         if (text.isBlank()) throw IOException("CLOUD_EMPTY_RESULT")
         val isMkk=operation==CloudOperation.DECODE_SERVER &&
             payload.optString("id")=="mkk-hyper"

@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Перевірка каталогу серверів…</string>
     <string name="server_vpn_no_matches">Жоден VPN-застосунок не відповідає вашому пошуку чи фільтрам.</string>
     <string name="server_vpn_catalog_enabled">Увімкнено в каталозі</string>
+    <string name="server_vpn_partial_label">(Частково)</string>
     <string name="server_vpn_catalog_disabled">Не ввімкнено в каталозі</string>
     <string name="server_vpn_new_badge">Нове</string>
     <string name="server_vpn_catalog_update_title">Доступне оновлення каталогу</string>

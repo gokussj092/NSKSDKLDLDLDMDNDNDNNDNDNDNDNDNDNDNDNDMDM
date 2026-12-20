@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">正在检查服务器目录…</string>
     <string name="server_vpn_no_matches">没有符合您的搜索或筛选条件的 VPN 应用。</string>
     <string name="server_vpn_catalog_enabled">目录中已启用</string>
+    <string name="server_vpn_partial_label">(部分)</string>
     <string name="server_vpn_catalog_disabled">目录中未启用</string>
     <string name="server_vpn_new_badge">新</string>
     <string name="server_vpn_catalog_update_title">有目录更新可用</string>

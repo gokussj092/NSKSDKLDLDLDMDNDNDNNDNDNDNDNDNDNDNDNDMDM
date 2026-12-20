@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">ဆာဗာ ကတ်တလောက်ကို စစ်ဆေးနေသည်…</string>
     <string name="server_vpn_no_matches">သင့်ရှာဖွေမှု သို့မဟုတ် စစ်ထုတ်မှုများနှင့် ကိုက်ညီသော VPN အက်ပ် မရှိပါ။</string>
     <string name="server_vpn_catalog_enabled">ကတ်တလောက်တွင် ဖွင့်ထားသည်</string>
+    <string name="server_vpn_partial_label">(တစ်စိတ်တစ်ပိုင်း)</string>
     <string name="server_vpn_catalog_disabled">ကတ်တလောက်တွင် မဖွင့်ထားပါ</string>
     <string name="server_vpn_new_badge">အသစ်</string>
     <string name="server_vpn_catalog_update_title">ကတ်တလောက် အပ်ဒိတ် ရရှိနိုင်ပါပြီ</string>

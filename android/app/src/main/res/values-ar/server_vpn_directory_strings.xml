@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">جارٍ التحقق من كتالوج الخادم…</string>
     <string name="server_vpn_no_matches">لا توجد تطبيقات VPN تطابق البحث أو عوامل التصفية.</string>
     <string name="server_vpn_catalog_enabled">مفعّل في الكتالوج</string>
+    <string name="server_vpn_partial_label">(جزئي)</string>
     <string name="server_vpn_catalog_disabled">غير مفعّل في الكتالوج</string>
     <string name="server_vpn_new_badge">جديد</string>
     <string name="server_vpn_catalog_update_title">تحديث الكتالوج متاح</string>

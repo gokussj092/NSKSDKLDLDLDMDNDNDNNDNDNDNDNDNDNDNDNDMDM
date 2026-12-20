@@ -11,6 +11,7 @@
     <string name="server_vpn_catalog_refreshing">Sunucu kataloğu kontrol ediliyor…</string>
     <string name="server_vpn_no_matches">Arama veya filtrelerle eşleşen VPN yok.</string>
     <string name="server_vpn_catalog_enabled">Katalogda etkin</string>
+    <string name="server_vpn_partial_label">(Kısmi)</string>
     <string name="server_vpn_catalog_disabled">Katalogda etkin değil</string>
     <string name="server_vpn_new_badge">Yeni</string>
     <string name="server_vpn_catalog_update_title">Katalog güncellemesi mevcut</string>

@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">সার্ভার ক্যাটালগ পরীক্ষা করা হচ্ছে…</string>
     <string name="server_vpn_no_matches">আপনার খোঁজ বা ফিল্টারের সঙ্গে কোনো VPN অ্যাপ মেলেনি।</string>
     <string name="server_vpn_catalog_enabled">ক্যাটালগে চালু আছে</string>
+    <string name="server_vpn_partial_label">(আংশিক)</string>
     <string name="server_vpn_catalog_disabled">ক্যাটালগে চালু নেই</string>
     <string name="server_vpn_new_badge">নতুন</string>
     <string name="server_vpn_catalog_update_title">ক্যাটালগ আপডেট উপলব্ধ</string>

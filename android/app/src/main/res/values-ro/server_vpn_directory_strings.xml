@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Se verifică catalogul serverelor…</string>
     <string name="server_vpn_no_matches">Nicio aplicație VPN nu corespunde căutării sau filtrelor tale.</string>
     <string name="server_vpn_catalog_enabled">Activat în catalog</string>
+    <string name="server_vpn_partial_label">(Parțial)</string>
     <string name="server_vpn_catalog_disabled">Neactivat în catalog</string>
     <string name="server_vpn_new_badge">Nou</string>
     <string name="server_vpn_catalog_update_title">Actualizare de catalog disponibilă</string>

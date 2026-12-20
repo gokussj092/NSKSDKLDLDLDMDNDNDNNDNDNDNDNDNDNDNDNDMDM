@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Kontrola katalogu serveru…</string>
     <string name="server_vpn_no_matches">Žádné aplikace VPN neodpovídají vašemu hledání ani filtrům.</string>
     <string name="server_vpn_catalog_enabled">Povoleno v katalogu</string>
+    <string name="server_vpn_partial_label">(Částečné)</string>
     <string name="server_vpn_catalog_disabled">Nepovoleno v katalogu</string>
     <string name="server_vpn_new_badge">Nové</string>
     <string name="server_vpn_catalog_update_title">K dispozici je aktualizace katalogu</string>

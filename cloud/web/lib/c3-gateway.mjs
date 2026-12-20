@@ -14,6 +14,7 @@ import {publicFormats} from "./file-format-catalog.mjs";
 import {publicTextFormats} from "./text-format-catalog.mjs";
 import {allowsHcPartial} from "./hc-partial-result.mjs";
 import {allowsDarkTextPartial} from "./dark-text-partial.mjs";
+import {allowsHonestPartial,contradictsComplete} from "./partial-result.mjs";
 import {takeStreakAccountToken,withDecodeStreak} from "./commerce/decode-account-streak.mjs";
 import {prepareAds,checkAdsGate,withAdsDirective} from "./commerce/ads-policy.mjs";
 import {takePlayTesterFields} from "./commerce/play-testers.mjs";
@@ -241,16 +242,16 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
       decoded.structuredJson.sources.some(x=>x?.status==="error") &&
       Array.isArray(decoded.warnings) && decoded.warnings.includes("PARTIAL_SOURCE_FAILURE");
     const partialHc=allowsHcPartial(kind,payload,decoded);
-    const partialDocnet=kind==="server-vpn"&&["docnet-vpn","mm-tunnel","katiba-vpn","teamhz-plus","tunneldoom-vpn","gtk-vpn"].includes(payload?.providerId)&&
-      decoded.providerId===payload.providerId&&decoded.kind==="vpn_catalog"&&decoded.isPartial===true&&
-      (payload.providerId==="docnet-vpn"?Array.isArray(decoded.structuredJson?.configs):
-        decoded.structuredJson?.decryptionStatus?.complete===false&&
-        Number.isSafeInteger(decoded.structuredJson?.decryptionStatus?.unresolvedFields)&&
-        decoded.structuredJson.decryptionStatus.unresolvedFields>0)&&Array.isArray(decoded.warnings)&&
-      decoded.warnings.length===1&&decoded.warnings[0]==="ENCRYPTED_FIELDS_PENDING"&&
-      isDeepStrictEqual(JSON.parse(decoded.rawText),decoded.structuredJson);
+    // CAT 163: honest partials are delivered labelled, not blocked.
+    // Any live/file/text/cloud route passes when the document proves
+    // sealed fields remain (shared strict shape in partial-result.mjs);
+    // MKK/HC/Dark keep their narrow forms above/below. A result that
+    // claims complete while its decryptionStatus says incomplete is
+    // rejected instead of being served mislabelled as complete.
+    const partialHonest=allowsHonestPartial(kind,payload,decoded);
     const partialDark=allowsDarkTextPartial(kind,payload,decoded);
-    if(decoded.status!=="success" || (decoded.isPartial!==false && !partialMkk && !partialHc && !partialDocnet && !partialDark) ||
+    if(decoded.status!=="success" || (decoded.isPartial!==false && !partialMkk && !partialHc && !partialHonest && !partialDark) ||
+       (decoded.isPartial===false && contradictsComplete(decoded,payload?.providerId??null,kind==="server-vpn"||kind==="catalog")) ||
        typeof decoded.rawText!=="string" || !decoded.rawText.length ||
        Buffer.byteLength(decoded.rawText,"utf8")>(isMkk?32*1024*1024:4*1024*1024))
       throw Error("INVALID_WORKER_RESULT");
@@ -263,7 +264,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
     if(kind==="server-vpn" && ["thailand-vpn","kham-vpn"].includes(payload?.providerId)){
       let parsed;
       try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
-      if(decoded.kind!=="vpn_catalog"||decoded.providerId!==payload.providerId||decoded.isPartial!==false||
+      if(decoded.kind!=="vpn_catalog"||decoded.providerId!==payload.providerId||
          !isRecord(parsed)||!isDeepStrictEqual(parsed,decoded.structuredJson)||!Array.isArray(parsed.Servers)||!parsed.Servers.length||
          parsed.Servers.some(row=>!isRecord(row)))throw Error("INVALID_WORKER_RESULT");
       if(payload.providerId==="thailand-vpn"){
@@ -285,7 +286,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
     if(kind==="server-vpn" && payload?.providerId==="creeb-tunnel"){
       let parsed;
       try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
-      if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId || decoded.isPartial!==false ||
+      if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId ||
          !isRecord(parsed) || !isDeepStrictEqual(parsed,decoded.structuredJson) ||
          typeof parsed.FileName!=="string" || !parsed.FileName ||
          typeof parsed.Version!=="string" || !parsed.Version ||
@@ -360,7 +361,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
       let parsed;
       try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
       if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId || !isRecord(parsed) ||
-         parsed.provider!==payload.providerId || parsed.complete!==true || !isRecord(parsed.catalogs) ||
+         parsed.provider!==payload.providerId || !(parsed.complete===true||(parsed.complete===false&&partialHonest)) || !isRecord(parsed.catalogs) ||
          Object.keys(parsed.catalogs).sort().join(",")!=="servers,users" || !isDeepStrictEqual(parsed,decoded.structuredJson))
         throw Error("INVALID_WORKER_RESULT");
       for(const [source,section,name] of [["servers","Servers","p0PgL3l0d89mnssz7ImPJA=="],["users","Usuarios","Name"]]){
@@ -449,7 +450,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
       let parsed;
       try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
       if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId ||
-         !isRecord(parsed) || parsed.provider!==payload.providerId || parsed.complete!==true ||
+         !isRecord(parsed) || parsed.provider!==payload.providerId || !(parsed.complete===true||(parsed.complete===false&&partialHonest)) ||
          !isRecord(parsed.catalogs) || Object.keys(parsed.catalogs).sort().join(",")!=="free,premium" ||
          ["free","premium"].some(mode=>!isRecord(parsed.catalogs[mode]) ||
            typeof parsed.catalogs[mode].Version!=="string" || !parsed.catalogs[mode].Version ||
@@ -462,7 +463,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
       let parsed;
       try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
       if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId ||
-         !isRecord(parsed) || parsed.provider!==payload.providerId || parsed.complete!==true ||
+         !isRecord(parsed) || parsed.provider!==payload.providerId || !(parsed.complete===true||(parsed.complete===false&&partialHonest)) ||
          !isRecord(parsed.catalogs) || Object.keys(parsed.catalogs).sort().join(",")!=="servers,users" ||
          !Array.isArray(parsed.catalogs.servers?.Servers) || !parsed.catalogs.servers.Servers.length ||
          !Array.isArray(parsed.catalogs.users?.Usuarios) || !parsed.catalogs.users.Usuarios.length ||
@@ -473,7 +474,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
       let parsed;
       try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
       if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId ||
-         !isRecord(parsed) || parsed.provider!==payload.providerId || parsed.complete!==true ||
+         !isRecord(parsed) || parsed.provider!==payload.providerId || !(parsed.complete===true||(parsed.complete===false&&partialHonest)) ||
          !isRecord(parsed.catalogs) || Object.keys(parsed.catalogs).sort().join(",")!=="servers,udp" ||
          !isRecord(parsed.catalogs.servers) || typeof parsed.catalogs.servers.Version!=="string" ||
          !Array.isArray(parsed.catalogs.servers.Servers) || !Array.isArray(parsed.catalogs.servers.Tweaks) ||
@@ -601,7 +602,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
       let parsed;
       try{parsed=JSON.parse(decoded.rawText);}catch{throw Error("INVALID_WORKER_RESULT");}
       if(decoded.kind!=="vpn_catalog" || decoded.providerId!==payload.providerId ||
-         !isRecord(parsed) || parsed.provider!==payload.providerId || parsed.complete!==true ||
+         !isRecord(parsed) || parsed.provider!==payload.providerId || !(parsed.complete===true||(parsed.complete===false&&partialHonest)) ||
          !isRecord(parsed.catalogs) || Object.keys(parsed.catalogs).sort().join(",")!=="base64,raw" ||
          ["base64","raw"].some(name=>{
            const doc=parsed.catalogs[name];

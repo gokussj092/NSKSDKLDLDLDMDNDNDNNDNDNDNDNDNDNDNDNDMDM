@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Ana duba kundin sabar…</string>
     <string name="server_vpn_no_matches">Babu app na VPN da ya dace da bincikenka ko matatunka.</string>
     <string name="server_vpn_catalog_enabled">An kunna a cikin kundin bayanai</string>
+    <string name="server_vpn_partial_label">(Wani ɓangare)</string>
     <string name="server_vpn_catalog_disabled">Ba a kunna ba a cikin kundin bayanai</string>
     <string name="server_vpn_new_badge">Sabon</string>
     <string name="server_vpn_catalog_update_title">Sabunta kundin bayanai ta zo</string>

@@ -11,6 +11,7 @@
     <string name="server_vpn_catalog_refreshing">サーバーカタログを確認中…</string>
     <string name="server_vpn_no_matches">条件に一致する VPN アプリはありません。</string>
     <string name="server_vpn_catalog_enabled">カタログで有効</string>
+    <string name="server_vpn_partial_label">(部分的)</string>
     <string name="server_vpn_catalog_disabled">カタログで無効</string>
     <string name="server_vpn_new_badge">新着</string>
     <string name="server_vpn_catalog_update_title">カタログの更新があります</string>

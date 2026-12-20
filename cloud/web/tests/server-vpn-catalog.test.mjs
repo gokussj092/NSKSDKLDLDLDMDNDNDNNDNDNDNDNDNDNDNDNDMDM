@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
-import {catalog,iconFor,CATALOG_VERSION,RECHECK_SECONDS,activeCatalogVersion} from "../lib/server-vpn-catalog.mjs";
+import {catalog,iconFor,CATALOG_VERSION,RECHECK_SECONDS,activeCatalogVersion,PARTIAL_CATALOG_IDS} from "../lib/server-vpn-catalog.mjs";
 import {POST as list} from "../app/api/v1/server-vpn/catalog/route.js";
 import {POST as getIcon} from "../app/api/v1/server-vpn/icon/route.js";
 
@@ -512,4 +512,17 @@ test("Custom original PNG and validated live catalog follow provider controls",(
  assert.equal(catalog({availability:{"custom":false}}).apps.find(x=>x.id==="custom").decodeEnabled,false);
  assert.equal(providerEnabled("custom",{CLOUD_SERVER_VPN_ENABLED:"true"}),true);
  assert(providerIds().includes("custom"));
+});
+
+test("CAT 163 partial card metadata only on deterministic partials",()=>{
+ assert.equal(CATALOG_VERSION,163);
+ const apps=catalog().apps;
+ const flagged=apps.filter(app=>app.partial===true).map(app=>app.id).sort();
+ assert.deepEqual(flagged,[...PARTIAL_CATALOG_IDS].sort());
+ for(const id of ["mm-tunnel","katiba-vpn","teamhz-plus","shield-tunnel",
+     "bee-vpn","deeptune-vpn","at-net-vpn","reg-tunnel","mk-tunnel-vpn","kays-vpn"])
+   assert.equal(apps.find(app=>app.id===id).partial,true,id);
+ // Conditional/disabled/source-dependent partials: no static flag.
+ for(const id of ["maya-tun-pro","edoz-tunnel-pro","mkk-hyper","docnet-vpn","gtk-vpn"])
+   assert.notEqual(apps.find(app=>app.id===id)?.partial,true,id);
 });

@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">सर्भर क्याटलग जाँच गर्दै…</string>
     <string name="server_vpn_no_matches">कुनै VPN एप तपाईंको खोज वा फिल्टरसँग मेल खाँदैन।</string>
     <string name="server_vpn_catalog_enabled">क्याटलगमा सक्षम छ</string>
+    <string name="server_vpn_partial_label">(आंशिक)</string>
     <string name="server_vpn_catalog_disabled">क्याटलगमा सक्षम छैन</string>
     <string name="server_vpn_new_badge">नयाँ</string>
     <string name="server_vpn_catalog_update_title">क्याटलग अपडेट उपलब्ध छ</string>

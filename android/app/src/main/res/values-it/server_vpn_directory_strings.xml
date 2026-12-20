@@ -11,6 +11,7 @@
     <string name="server_vpn_catalog_refreshing">Verifica del catalogo server…</string>
     <string name="server_vpn_no_matches">Nessuna app VPN corrisponde ai filtri.</string>
     <string name="server_vpn_catalog_enabled">Abilitata nel catalogo</string>
+    <string name="server_vpn_partial_label">(Parziale)</string>
     <string name="server_vpn_catalog_disabled">Non abilitata nel catalogo</string>
     <string name="server_vpn_new_badge">Nuovo</string>
     <string name="server_vpn_catalog_update_title">Aggiornamento catalogo disponibile</string>

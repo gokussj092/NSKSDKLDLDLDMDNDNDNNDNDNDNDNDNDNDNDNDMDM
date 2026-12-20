@@ -47,3 +47,50 @@ test("HC partial exception rejects truncation, mismatched JSON and unknown parti
   assert.equal(allowsHcPartial("text",payload,response()),false);
   assert.equal(allowsHcPartial("file",{format:"tls"},response()),false);
 });
+
+// CAT 163: honest partials on live/file/text routes pass the gateway
+// labelled, not blocked; invalid shapes and complete claims that
+// contradict sealed-field evidence stay rejected.
+const partialDoc=()=>({Version:"1",Servers:[{Name:"synthetic"}],Networks:[{Name:"synthetic"}],
+  decryptionStatus:{complete:false,unresolvedFields:2,
+    locations:["Servers[0].Payload"]}});
+const partialResult=extra=>{const structuredJson=partialDoc();
+  return {status:"success",isPartial:true,
+    warnings:["ENCRYPTED_FIELDS_PENDING"],structuredJson,
+    rawText:JSON.stringify(structuredJson),...extra};};
+
+test("gateway accepts honest partials on live, file and text routes",async()=>{
+  for(const providerId of ["bee-vpn","deeptune-vpn","at-net-vpn","reg-tunnel","mm-tunnel"]){
+    const reply=await fetchWorker("server-vpn",{providerId,dataBase64:"YWJj"},
+      {workerToken:"test-only"},
+      forward(partialResult({kind:"vpn_catalog",providerId})));
+    assert.equal(reply.status,200,providerId);
+    assert.equal((await reply.json()).isPartial,true,providerId);
+  }
+  for(const format of ["awg","osp","kvpn","onessh","flex","tcx"]){
+    const reply=await fetchWorker("file",{format,dataBase64:"YWJj"},
+      {workerToken:"test-only"},forward(partialResult({format})));
+    assert.equal(reply.status,200,format);
+    assert.equal((await reply.json()).isPartial,true,format);
+  }
+  const text=await fetchWorker("text",{text:"synthetic://x"},
+    {workerToken:"test-only"},forward(partialResult({kind:"text"})));
+  assert.equal(text.status,200);
+  assert.equal((await text.json()).isPartial,true);
+});
+
+test("gateway rejects invalid partials and mislabelled completes",async()=>{
+  const noWarning=partialResult({kind:"vpn_catalog",providerId:"bee-vpn"});
+  noWarning.warnings=[];
+  await assert.rejects(fetchWorker("server-vpn",
+    {providerId:"bee-vpn",dataBase64:"YWJj"},{workerToken:"test-only"},
+    forward(noWarning)),/INVALID_WORKER_RESULT/);
+  const corrupt=partialResult({format:"awg"});
+  corrupt.rawText=corrupt.rawText.slice(0,-5);
+  await assert.rejects(fetchWorker("file",{format:"awg",dataBase64:"YWJj"},
+    {workerToken:"test-only"},forward(corrupt)),/INVALID_WORKER_RESULT/);
+  const mislabelled=partialResult({format:"awg"});
+  mislabelled.isPartial=false;mislabelled.warnings=[];
+  await assert.rejects(fetchWorker("file",{format:"awg",dataBase64:"YWJj"},
+    {workerToken:"test-only"},forward(mislabelled)),/INVALID_WORKER_RESULT/);
+});

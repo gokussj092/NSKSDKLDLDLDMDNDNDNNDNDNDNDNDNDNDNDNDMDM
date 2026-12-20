@@ -38,6 +38,96 @@ CATALOG_TIMEOUT_SECONDS = 120
 _ALLOWED_RUNTIMES = frozenset({"python", "node", "php"})
 
 
+# CAT 163 honest-partial marking (Pedro order 2026-12-20: partials are
+# delivered labelled "(Parcial)", never blocked at the gateway and
+# never presented as complete). The document itself must prove sealed
+# fields remain; this mirrors the shared gateway/cache validator in
+# cloud/web/lib/partial-result.mjs. No provider/format list: hidden
+# partials (bee/deeptune/at-net/reg/mk live, onessh/flex/tcx files)
+# are marked exactly when their document proves it, nothing invented.
+def _partial_positive(value) -> bool:
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return value > 0
+    return (isinstance(value, list) and bool(value)
+            and all(isinstance(item, str) and item for item in value))
+
+
+def _decryption_status_partial(status) -> bool:
+    if not isinstance(status, dict) or status.get("complete") is not False:
+        return False
+    for key in ("unresolvedFields", "sealedFields", "failed",
+                "failedFields", "failed_fields", "locations"):
+        value = status.get(key)
+        if value is not None and not (
+                (isinstance(value, int) and not isinstance(value, bool)
+                 and value >= 0)
+                or (isinstance(value, list)
+                    and all(isinstance(i, str) and i for i in value))):
+            return False
+    for key, value in status.items():
+        if key == "complete":
+            continue
+        if re.search(r"unresolved|sealed|failed|missing|pending|locations",
+                     key, re.IGNORECASE) and _partial_positive(value):
+            return True
+    # Zero sealed fields can still be honest when the status itself
+    # explains what is missing (non-empty reason/missing descriptor).
+    return status.get("unresolvedFields") == 0 and any(
+        key not in ("complete", "unresolvedFields")
+        and ((isinstance(value, str) and bool(value))
+             or _partial_positive(value))
+        for key, value in status.items())
+
+
+def _honest_partial_document(structured, provider_id=None,
+                             catalog=False) -> bool:
+    if not isinstance(structured, dict):
+        return False
+    keys = [key for key in structured
+            if key not in ("decryptionStatus", "complete")]
+    if not keys or all(structured[key] is None for key in keys):
+        return False
+    status = structured.get("decryptionStatus")
+    if status is not None:
+        if not isinstance(status, dict) or not isinstance(
+                status.get("complete"), bool):
+            return False
+        if status["complete"]:
+            return False
+        if _decryption_status_partial(status):
+            return True
+        # MK Tunnel: 0 sealed fields, partial only because the local
+        # preset_configs are not part of the live document.
+        if (provider_id == "mk-tunnel-vpn"
+                and status.get("unresolvedFields") == 0
+                and isinstance(structured.get("preset_configs"), list)
+                and isinstance(structured.get("servers"), dict)):
+            return True
+        if structured.get("complete") is not False:
+            return False
+    if catalog and structured.get("complete") is False:
+        # Multisource bundle (e.g. Edoz/AboWaged): top-level
+        # complete:false with real catalog content.
+        return ((isinstance(structured.get("catalogs"), dict)
+                 and bool(structured["catalogs"]))
+                or (isinstance(structured.get("sources"), list)
+                    and bool(structured["sources"]))
+                or (isinstance(structured.get("configs"), list)
+                    and bool(structured["configs"]))
+                or isinstance(structured.get("servers"), dict)
+                or isinstance(structured.get("Servers"), list))
+    # DocNet: configuration fields stay sealed, document is the
+    # configs list only (card disabled; shape kept for re-enabling).
+    if provider_id == "docnet-vpn":
+        configs = structured.get("configs")
+        return (isinstance(configs, list) and bool(configs)
+                and all(isinstance(item, dict) for item in configs)
+                and structured.get("total", len(configs)) == len(configs))
+    return False
+
+
 class DecodeFailure(Exception):
     """A sanitized error is safe to share with a caller."""
 
@@ -1050,32 +1140,11 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         except ValueError:
             pass
         hc_unresolved = suffix == "hc" and isinstance(structured, dict) and bool(structured.get("UnresolvedFields"))
-        # AboWaged .awg: sealed profile fields are reported in
-        # decryptionStatus; never present them as a complete decode.
-        awg_unresolved = suffix == "awg" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
-        # OSP Tunnel .osp: same honest-partial reporting (generic
-        # recursive scan, sealed fields stay encoded).
-        osp_unresolved = suffix == "osp" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
-        # Lets VPN Go .letsvpngo / Cloud Custom .cld: same honest-partial reporting.
-        lets_unresolved = suffix in ("letsvpngo", "noypivpn") and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
-        cld_unresolved = suffix == "cld" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
-        # MAYA TUN PRO .maya: same honest-partial reporting.
-        maya_unresolved = suffix == "maya" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
-        # MK Tunnel VPN .xtun: XTUN:: bloqueado en el servidor, sellado honesto.
-        xtun_unresolved = suffix == "xtun" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
-        # MinaProNet .mina: same honest-partial reporting (generic scan).
-        mina_unresolved = suffix == "mina" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
-        # MegaTunnel .mega: same honest-partial reporting.
-        mega_unresolved = suffix == "mega" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
-        # Surya Tunnel 1.7 .sa/.st: sealed _locked blobs reported in
-        # decryptionStatus; never present them as a complete decode.
-        surya_unresolved = suffix in ("sa", "st") and isinstance(structured, dict) and structured.get("format") == "suryavpn-config" and structured.get("decryptionStatus",{}).get("complete") is False
-        # 1FTunnel 151 Server security: sealed credential field reported
-        # in decryptionStatus; never present it as a complete decode.
-        onef_unresolved = suffix == "1ftnl" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
-        # Kays VPN .kvpn (CAT 161): device-locked or unknown-epoch files
-        # return an explicit partial; never present them as complete.
-        kvpn_unresolved = suffix == "kvpn" and isinstance(structured, dict) and structured.get("decryptionStatus",{}).get("complete") is False
+        # CAT 163: any file whose document proves sealed fields remain
+        # is marked partial (awg/osp/letsvpngo/noypivpn/cld/maya/xtun/
+        # mina/mega/sa/st/1ftnl/kvpn before, plus onessh/flex/tcx and
+        # every other format when its document proves it).
+        file_unresolved = _honest_partial_document(structured)
         result = {
             "apiVersion": "v1",
             "status": "success",
@@ -1089,8 +1158,8 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             # Keep output including trailing newline; no truncation or masking.
             "rawText": raw_text,
             "structuredJson": structured,
-            "isPartial": awg_unresolved or cld_unresolved or hc_unresolved or lets_unresolved or maya_unresolved or mega_unresolved or mina_unresolved or osp_unresolved or surya_unresolved or xtun_unresolved or onef_unresolved or kvpn_unresolved,
-            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if awg_unresolved or cld_unresolved or lets_unresolved or maya_unresolved or mega_unresolved or mina_unresolved or osp_unresolved or surya_unresolved or xtun_unresolved or onef_unresolved or kvpn_unresolved else []),
+            "isPartial": hc_unresolved or file_unresolved,
+            "warnings": ["HC_UNRESOLVED_FIELDS"] if hc_unresolved else (["ENCRYPTED_FIELDS_PENDING"] if file_unresolved else []),
         }
         if compatible_export is not None:
             from exports.job import prepare
@@ -1163,10 +1232,8 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
-        supplied_partial = provider_id == "docnet-vpn" or (provider_id in ("mm-tunnel", "katiba-vpn", "teamhz-plus", "shield-tunnel", "tunneldoom-vpn", "abowaged-vpn", "mnr-tunnel-plus", "osp-tunnel", "vip-snipher-pro", "lets-vpn-go", "safe-tunnel-vpn", "cloud-custom", "noypi-vpn", "msy-vpn", "s-tunnel", "tour-vpn", "sl-tunnel", "maya-tun-pro", "mk-tunnel-vpn", "http-tweak", "asly-tunnel-vpn", "minapronet-vpn", "ac-tunnel-pro", "megatunnel", "http-fenixvpn", "more-tunnel-vpn", "gtk-vpn", "ut-loop-lite-vpn", "lulu-v2ray-vpn", "sibo-vpn", "kays-vpn") and
-            isinstance(structured,dict) and structured.get("decryptionStatus",{}).get("complete") is False) or (
-            provider_id == "edoz-tunnel-pro" and isinstance(structured,dict)
-            and structured.get("complete") is False)
+        supplied_partial = provider_id != "mkk-hyper" and _honest_partial_document(
+            structured, provider_id, catalog=True)
         return {
             "apiVersion":"v1","status":"success","kind":"vpn_catalog",
             "providerId":provider_id,"rawText":raw_text,
@@ -1281,14 +1348,11 @@ def decode_text(text: str, *, timeout: int = TIMEOUT_SECONDS, credentials: dict 
         except ValueError:
             structured = None
         # Honest-partial reporting for text, same contract as file:
-        # a structured document whose decryptionStatus is incomplete
-        # (e.g. Dark Tunnel VLESS split-blob, sealed EncryptedConfig
-        # tail) is delivered marked isPartial instead of failing
-        # closed at the gateway. isPartial must always be present:
-        # the gateway rejects worker results without it.
-        text_unresolved = isinstance(structured, dict) and isinstance(
-            structured.get("decryptionStatus"), dict) and structured[
-                "decryptionStatus"].get("complete") is False
+        # a structured document proving sealed fields remain (e.g.
+        # Dark Tunnel VLESS split-blob) is delivered marked isPartial
+        # instead of failing closed at the gateway. isPartial must
+        # always be present: the gateway rejects results without it.
+        text_unresolved = _honest_partial_document(structured)
         return {
             "apiVersion": "v1",
             "status": "success",
@@ -1344,7 +1408,10 @@ def decode_catalog(contents: bytes, *, timeout: int = CATALOG_TIMEOUT_SECONDS) -
             structured = json.loads(text)
         except (ValueError, UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
+        nur_partial = _honest_partial_document(structured, catalog=True)
         return {
             "apiVersion": "v1", "status": "success", "kind": "nur_catalog",
             "rawText": text, "structuredJson": structured,
+            "isPartial": nur_partial,
+            "warnings": ["ENCRYPTED_FIELDS_PENDING"] if nur_partial else [],
         }

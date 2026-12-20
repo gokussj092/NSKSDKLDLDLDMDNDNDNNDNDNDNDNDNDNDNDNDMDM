@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Έλεγχος καταλόγου διακομιστή…</string>
     <string name="server_vpn_no_matches">Καμία εφαρμογή VPN δεν αντιστοιχεί στην αναζήτηση ή τα φίλτρα σας.</string>
     <string name="server_vpn_catalog_enabled">Ενεργοποιημένο στον κατάλογο</string>
+    <string name="server_vpn_partial_label">(Μερικό)</string>
     <string name="server_vpn_catalog_disabled">Μη ενεργοποιημένο στον κατάλογο</string>
     <string name="server_vpn_new_badge">Νέο</string>
     <string name="server_vpn_catalog_update_title">Διαθέσιμη ενημέρωση καταλόγου</string>

@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">சர்வர் பட்டியல் சரிபார்க்கப்படுகிறது…</string>
     <string name="server_vpn_no_matches">உங்கள் தேடல் அல்லது வடிப்பான்களுடன் எந்த VPN செயலியும் பொருந்தவில்லை.</string>
     <string name="server_vpn_catalog_enabled">பட்டியலில் இயக்கப்பட்டது</string>
+    <string name="server_vpn_partial_label">(பகுதி)</string>
     <string name="server_vpn_catalog_disabled">பட்டியலில் இயக்கப்படவில்லை</string>
     <string name="server_vpn_new_badge">புதியது</string>
     <string name="server_vpn_catalog_update_title">பட்டியல் புதுப்பிப்பு கிடைக்கிறது</string>

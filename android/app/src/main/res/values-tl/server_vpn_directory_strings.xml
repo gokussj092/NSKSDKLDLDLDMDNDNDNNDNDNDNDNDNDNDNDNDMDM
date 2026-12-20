@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Sinusuri ang catalog ng server…</string>
     <string name="server_vpn_no_matches">Walang VPN app na tumutugma sa iyong paghahanap o mga filter.</string>
     <string name="server_vpn_catalog_enabled">Pinagana sa catalog</string>
+    <string name="server_vpn_partial_label">(Bahagyang)</string>
     <string name="server_vpn_catalog_disabled">Hindi pinagana sa catalog</string>
     <string name="server_vpn_new_badge">Bago</string>
     <string name="server_vpn_catalog_update_title">May update sa catalog</string>

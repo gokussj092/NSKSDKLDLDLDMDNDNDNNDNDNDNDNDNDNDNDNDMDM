@@ -3,6 +3,7 @@ import {randomUUID} from "node:crypto";
 import {mkdir,open,readFile,readdir,rename,stat,unlink} from "node:fs/promises";
 import {join} from "node:path";
 import {jsonReply} from "./responses.mjs";
+import {allowsHonestPartial,contradictsComplete} from "./partial-result.mjs";
 
 export const TTL_MS=4*60*60*1000;
 export const REFRESH_AHEAD_MS=15*60*1000;
@@ -28,11 +29,20 @@ const lockKey=id=>PREFIX+"lock:"+id;
 const backoffKey=id=>PREFIX+"retry:"+id;
 const pathFor=(root,id)=>join(root,"catalog-"+id+".json");
 const SCHEMA=2;
-const complete=(value)=>value?.status==="success"&&value.isPartial===false&&typeof value.rawText==="string"&&value.rawText.length>0;
+const complete=(id,value)=>value?.status==="success"&&value.isPartial===false&&typeof value.rawText==="string"&&value.rawText.length>0&&!contradictsComplete(value,id,true);
+// CAT 163: an accepted honest partial live catalog is cached like a
+// complete one (same TTL, revalidated on every read through this
+// same gate, no retry backoff). User file/text results never reach
+// this cache; only fixed-provider live catalogs do. A result that
+// claims complete while its document says partial is never cached.
+function honestPartial(id,value){
+ if(value?.kind==="nur_catalog")return allowsHonestPartial("catalog",{},value);
+ return allowsHonestPartial("server-vpn",{providerId:id},value);
+}
 // MKK is a fixed-source aggregate. Its worker contract already validates the
 // full document; a successful partial must retain its explicit source warning.
 function accepted(id,value){
- if(id!=="mkk-hyper")return complete(value);
+ if(id!=="mkk-hyper")return complete(id,value)||honestPartial(id,value);
  if(value?.status!=="success"||value.kind!=="vpn_catalog"||value.providerId!==id||
     typeof value.rawText!=="string"||!value.rawText.length)return false;
  const doc=value.structuredJson;
@@ -174,8 +184,9 @@ export async function renewDemandedCatalog(redis,configs){
     const response=await ctx.load();
     if(response.status!==429){
      const result=response.ok?await response.json().catch(()=>null):null;
-     // Never degrade an unexpired complete MKK snapshot to a partial one.
-     const downgrade=ctx.id==="mkk-hyper"&&current(old,ctx.now)&&old.result.isPartial===false&&result?.isPartial===true;
+     // Never degrade an unexpired complete snapshot to a partial
+     // one; a partial snapshot upgrades to complete on renewal.
+     const downgrade=current(old,ctx.now)&&old.result.isPartial===false&&result?.isPartial===true;
      if(downgrade||!accepted(ctx.id,result)||!await writeEntry(redis,ctx,result,token))
       await redis.set(backoffKey(ctx.id),"1",{EX:RETRY_SECONDS});
     }

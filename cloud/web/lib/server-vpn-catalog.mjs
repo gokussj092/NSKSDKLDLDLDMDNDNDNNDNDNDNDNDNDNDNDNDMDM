@@ -7,7 +7,23 @@ import {providerEnabled} from "./server-vpn-provider.mjs";
 import {SUPPLIED_CATALOG_ITEMS,suppliedProviderConfigured} from "./supplied-integrations.mjs";
 import {catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 
-export const CATALOG_VERSION = 163; // CAT 163 (2026-12-20): OneSSH 3.1.31/code 131 update in place, counts unchanged 203/347/128/148: exports now OSX2 (fmt=2), content key RSA-OAEP wrapped to the registered device key (/api/device + /api/wrap), ECDSA-signed, honest partial offline; real OSX2 sample signature valid, flags 0, 0 wrapped entries, cfg sealed; OSX1/open/cloud routes unchanged complete; still no live catalog/card. CAT 162 (2026-12-20): GTK VPN card stays visible but DISABLED (remote:null, decodeEnabled=false, app shows Desactivado) at Pedro order: live list carries no credentials, per-server credentials sealed by Play Integrity on /connect, no bypass; .gtk file route unchanged; counts unchanged apps 203, formats 347, supplied 128, text 148.
+export const CATALOG_VERSION = 163; // CAT 163 (2026-12-20): honest partials delivered labelled "(Parcial)" instead of blocked/mislabelled complete (Pedro order): shared strict partial validator for live/file/text/cloud, partial live catalogs cached, partial:true card metadata below; OneSSH 3.1.31/code131 OSX2 honest partial offline included, counts unchanged apps 203, formats 347, supplied 128, text 148. CAT 162: GTK VPN card visible but DISABLED (remote:null, Play Integrity sealed credentials, no bypass).
+
+/** Cards whose live catalog is deterministically partial today, so
+ * the app labels them "(Parcial)" before decoding. Conditional
+ * partials (maya-tun-pro, edoz-tunnel-pro: complete live today,
+ * sealed only if a field/source fails) and MKK (partial only when a
+ * source fails) carry no static flag; their result isPartial labels
+ * them. Disabled cards (docnet-vpn, gtk-vpn) carry none either.
+ * mk-tunnel-vpn: live document always lacks local preset_configs.
+ * kays-vpn: live catalog keeps requestable/metadata-only entries
+ * unopened. */
+export const PARTIAL_CATALOG_IDS = Object.freeze([
+  "mm-tunnel","katiba-vpn","teamhz-plus","shield-tunnel",
+  "bee-vpn","deeptune-vpn","at-net-vpn","reg-tunnel",
+  "mk-tunnel-vpn","kays-vpn",
+]);
+const partialCatalogIds=new Set(PARTIAL_CATALOG_IDS);
 export const RECHECK_SECONDS = 15 * 60; // Version-only recovery; full download occurs on version change.
 
 /** Monotonic deployment version. Bump this override for ANY metadata, icon
@@ -233,6 +249,7 @@ export function catalog({availability=null,methodStates=null,version=activeCatal
       name:x.name,
       methodRevision:Number.isSafeInteger(methodStates?.[x.id]?.methodRevision) && methodStates[x.id].methodRevision>=0 ? methodStates[x.id].methodRevision : 0,
       maintenance:methodStates?.[x.id]?.maintenance===true,
+      ...(partialCatalogIds.has(x.id)?{partial:true}:{}),
       iconSha256:iconFor(x.id).sha256,
       iconMimeType:iconFor(x.id).mimeType,
       // No decode button for a provider until its remote broker is enabled.

@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Inaangalia katalogi ya seva…</string>
     <string name="server_vpn_no_matches">Hakuna programu za VPN zinazolingana na utafutaji au vichujio vyako.</string>
     <string name="server_vpn_catalog_enabled">Imewashwa kwenye katalogi</string>
+    <string name="server_vpn_partial_label">(Kwa sehemu)</string>
     <string name="server_vpn_catalog_disabled">Haijawashwa kwenye katalogi</string>
     <string name="server_vpn_new_badge">Mpya</string>
     <string name="server_vpn_catalog_update_title">Sasisho la katalogi linapatikana</string>

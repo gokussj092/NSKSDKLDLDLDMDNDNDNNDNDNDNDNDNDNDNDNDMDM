@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Memeriksa katalog server…</string>
     <string name="server_vpn_no_matches">Tidak ada aplikasi VPN yang cocok dengan pencarian atau filter.</string>
     <string name="server_vpn_catalog_enabled">Diaktifkan dalam katalog</string>
+    <string name="server_vpn_partial_label">(Sebagian)</string>
     <string name="server_vpn_catalog_disabled">Belum diaktifkan dalam katalog</string>
     <string name="server_vpn_new_badge">Baru</string>
     <string name="server_vpn_catalog_update_title">Pembaruan katalog tersedia</string>

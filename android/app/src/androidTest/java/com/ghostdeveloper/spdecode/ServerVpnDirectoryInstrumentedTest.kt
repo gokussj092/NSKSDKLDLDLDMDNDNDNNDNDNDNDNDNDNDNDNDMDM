@@ -32,6 +32,15 @@ class ServerVpnDirectoryInstrumentedTest {
             apps,"zebra-vpn",ServerVpnListFilter.ALL,emptySet()).map { it.id })
     }
 
+    @Test fun partialDefaultsOffAndIsPresentationOnly() {
+        assertFalse(app("a-vpn","Alpha",true).partial)
+        val partial=ServerVpnApp("b-vpn","Beta",
+            Bitmap.createBitmap(1,1,Bitmap.Config.ARGB_8888),true,
+            partial=true)
+        assertTrue(partial.partial)
+        assertTrue(partial.decodeEnabled)
+    }
+
     @Test fun favoritesFilterOnlyIncludesSavedIds() {
         val apps=listOf(app("a-vpn","Alpha",true),app("b-vpn","Beta",false))
         assertEquals(listOf("b-vpn"),ServerVpnDirectory.visible(

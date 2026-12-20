@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">سرور کیٹلاگ چیک ہو رہا ہے…</string>
     <string name="server_vpn_no_matches">آپ کی تلاش یا فلٹرز سے کوئی VPN ایپ مطابق نہیں ہے۔</string>
     <string name="server_vpn_catalog_enabled">کیٹلاگ میں فعال ہے</string>
+    <string name="server_vpn_partial_label">(جزوی)</string>
     <string name="server_vpn_catalog_disabled">کیٹلاگ میں فعال نہیں ہے</string>
     <string name="server_vpn_new_badge">نیا</string>
     <string name="server_vpn_catalog_update_title">کیٹلاگ اپ ڈیٹ دستیاب ہے</string>

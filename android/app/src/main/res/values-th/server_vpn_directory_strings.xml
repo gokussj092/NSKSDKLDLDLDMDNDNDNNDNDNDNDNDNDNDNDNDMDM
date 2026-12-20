@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">กำลังตรวจสอบแค็ตตาล็อกเซิร์ฟเวอร์…</string>
     <string name="server_vpn_no_matches">ไม่มีแอป VPN ตรงกับการค้นหาหรือตัวกรองของคุณ</string>
     <string name="server_vpn_catalog_enabled">เปิดใช้งานในแค็ตตาล็อกแล้ว</string>
+    <string name="server_vpn_partial_label">(บางส่วน)</string>
     <string name="server_vpn_catalog_disabled">ยังไม่ได้เปิดใช้งานในแค็ตตาล็อก</string>
     <string name="server_vpn_new_badge">ใหม่</string>
     <string name="server_vpn_catalog_update_title">มีอัปเดตแค็ตตาล็อก</string>

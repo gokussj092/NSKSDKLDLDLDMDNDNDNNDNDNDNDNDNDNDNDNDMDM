@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">កំពុងពិនិត្យកាតាឡុកម៉ាស៊ីនមេ…</string>
     <string name="server_vpn_no_matches">គ្មានកម្មវិធី VPN ដែលត្រូវគ្នានឹងការស្វែងរក ឬតម្រងរបស់អ្នកទេ។</string>
     <string name="server_vpn_catalog_enabled">បានបើកនៅក្នុងកាតាឡុក</string>
+    <string name="server_vpn_partial_label">(ផ្នែកខ្លះ)</string>
     <string name="server_vpn_catalog_disabled">មិនបានបើកនៅក្នុងកាតាឡុកទេ</string>
     <string name="server_vpn_new_badge">ថ្មី</string>
     <string name="server_vpn_catalog_update_title">មានបច្ចុប្បន្នភាពកាតាឡុក</string>

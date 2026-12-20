@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">서버 카탈로그 확인 중…</string>
     <string name="server_vpn_no_matches">검색이나 필터와 일치하는 VPN 앱이 없습니다.</string>
     <string name="server_vpn_catalog_enabled">카탈로그에서 사용 중</string>
+    <string name="server_vpn_partial_label">(부분)</string>
     <string name="server_vpn_catalog_disabled">카탈로그에서 사용 중이 아님</string>
     <string name="server_vpn_new_badge">신규</string>
     <string name="server_vpn_catalog_update_title">카탈로그 업데이트 사용 가능</string>

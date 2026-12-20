@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Szerverkatalógus ellenőrzése…</string>
     <string name="server_vpn_no_matches">Egyetlen VPN-alkalmazás sem felel meg a keresésnek vagy a szűrőknek.</string>
     <string name="server_vpn_catalog_enabled">Engedélyezve a katalógusban</string>
+    <string name="server_vpn_partial_label">(Részleges)</string>
     <string name="server_vpn_catalog_disabled">Nincs engedélyezve a katalógusban</string>
     <string name="server_vpn_new_badge">Új</string>
     <string name="server_vpn_catalog_update_title">Katalógusfrissítés érhető el</string>

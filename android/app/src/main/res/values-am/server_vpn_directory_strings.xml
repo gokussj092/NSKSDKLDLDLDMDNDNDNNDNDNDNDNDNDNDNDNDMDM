@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">የሰርቨር ካታሎግ በመፈተሽ ላይ…</string>
     <string name="server_vpn_no_matches">ከፍለጋዎ ወይም ከማጣሪያዎችዎ ጋር የሚዛመድ የVPN መተግበሪያ የለም።</string>
     <string name="server_vpn_catalog_enabled">በካታሎግ ውስጥ ነቅቷል</string>
+    <string name="server_vpn_partial_label">(ከፊል)</string>
     <string name="server_vpn_catalog_disabled">በካታሎግ ውስጥ አልነቃም</string>
     <string name="server_vpn_new_badge">አዲስ</string>
     <string name="server_vpn_catalog_update_title">የካታሎግ ዝመና ይገኛል</string>

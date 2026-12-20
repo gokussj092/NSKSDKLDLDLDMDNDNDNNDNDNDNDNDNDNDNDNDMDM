@@ -1281,6 +1281,15 @@ private fun ServerVpnScreen(
                                             app.decodeEnabled -> R.string.server_vpn_catalog_enabled
                                             else -> R.string.server_vpn_catalog_disabled
                                         }),color=Secondary,fontSize=11.sp)
+                                        // Honest-partial catalogs carry only
+                                        // this label under the enabled line:
+                                        // no warning, dialog or notice.
+                                        if(app.partial && app.decodeEnabled &&
+                                            !app.maintenance) Text(
+                                            stringResource(R.string.server_vpn_partial_label),
+                                            color=Secondary,fontSize=11.sp,
+                                            modifier=Modifier.testTag(
+                                                "server_vpn_partial_label"))
                                         when(ServerVpnBadgePriority.resolve(
                                             maintenance=app.maintenance,
                                             updated=app.id in updatedProviderIds,

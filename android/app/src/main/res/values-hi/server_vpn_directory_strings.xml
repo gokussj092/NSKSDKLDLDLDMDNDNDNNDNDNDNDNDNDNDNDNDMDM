@@ -11,6 +11,7 @@
     <string name="server_vpn_catalog_refreshing">सर्वर कैटलॉग जाँचा जा रहा है…</string>
     <string name="server_vpn_no_matches">कोई VPN ऐप मेल नहीं खाता।</string>
     <string name="server_vpn_catalog_enabled">कैटलॉग में सक्रिय</string>
+    <string name="server_vpn_partial_label">(आंशिक)</string>
     <string name="server_vpn_catalog_disabled">कैटलॉग में निष्क्रिय</string>
     <string name="server_vpn_new_badge">नया</string>
     <string name="server_vpn_catalog_update_title">कैटलॉग अपडेट उपलब्ध है</string>

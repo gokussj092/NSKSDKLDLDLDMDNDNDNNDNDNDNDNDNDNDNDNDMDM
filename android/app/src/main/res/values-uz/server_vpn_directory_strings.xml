@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Server katalogi tekshirilmoqda…</string>
     <string name="server_vpn_no_matches">Qidiruv yoki filtrlarga mos VPN ilovalar topilmadi.</string>
     <string name="server_vpn_catalog_enabled">Katalogda yoqilgan</string>
+    <string name="server_vpn_partial_label">(Qisman)</string>
     <string name="server_vpn_catalog_disabled">Katalogda yoqilmagan</string>
     <string name="server_vpn_new_badge">Yangi</string>
     <string name="server_vpn_catalog_update_title">Katalog yangilanishi mavjud</string>

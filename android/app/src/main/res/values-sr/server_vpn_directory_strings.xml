@@ -10,6 +10,7 @@
     <string name="server_vpn_catalog_refreshing">Провера каталога сервера…</string>
     <string name="server_vpn_no_matches">Ниједна VPN апликација не одговара вашој претрази или филтерима.</string>
     <string name="server_vpn_catalog_enabled">Омогућено у каталогу</string>
+    <string name="server_vpn_partial_label">(Делимично)</string>
     <string name="server_vpn_catalog_disabled">Није омогућено у каталогу</string>
     <string name="server_vpn_new_badge">Ново</string>
     <string name="server_vpn_catalog_update_title">Доступно је ажурирање каталога</string>
