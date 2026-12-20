@@ -374,9 +374,11 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
             return None
         return json.dumps(result, ensure_ascii=False, indent=2)
     if lowered.startswith(("onessh://", "onex://", "onessh-lock://")):
-        # OneSSH 3.0 (CAT 117): open links are base64url JSON;
-        # onessh-lock:// is OSX1 AES-256-GCM (HKDF over the embedded
-        # master32), optional exporter password with the
+        # OneSSH 3.1.31 (CAT 117/163): open links are base64url JSON;
+        # onessh-lock:// OSX1 is AES-256-GCM (HKDF over the embedded
+        # master32, complete); OSX2 (3.1.31) is device-key wrapped
+        # and returns the honest partial from the decoder. Optional
+        # exporter password with the
         # PASSWORD_REQUIRED / AUTH_FAILED contract. Cloud codes are
         # never fetched (may be one-import-only). The schemes are
         # unambiguous: a None result is final.

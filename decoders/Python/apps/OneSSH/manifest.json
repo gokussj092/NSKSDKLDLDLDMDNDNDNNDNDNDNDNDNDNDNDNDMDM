@@ -3,10 +3,10 @@
     "entrypoint": null,
     "liveVerified": false,
     "method": "No live catalog: the app has no server list and does not download one; profiles are created/imported by the user. No broker entry, no catalog card.",
-    "notes": "VERIFIED_REAL 2026-12-17: 5 real .onessh files (4 locked, 1 unlocked) and 1 real signed cloud link decoded complete, 22/22 cfg fields, no sealed fields. Cloud links accepted only in explicit forms (https://cloud.onessh.net/c/<code>, onessh-cloud://cloud.onessh.net/<code>, shortened onessh://cloud/<code>); bare codes never claimed (ambiguous with HTTP Injector Cloud). HWID collected before fetch; fetched lock cached 10 min for password retries.",
+    "notes": "VERIFIED_REAL 2026-12-17: 5 real .onessh files (4 locked, 1 unlocked) and 1 real signed cloud link decoded complete, 22/22 cfg fields, no sealed fields (OSX1). CAT 163 2026-12-20: OneSSH 3.1.31/code 131 update, real OSX2 sample verified envelope-only: ECDSA signature valid, flags 0 (no exporter password), 0 wrapped-key entries, content key behind registered-device RSA wrap (/api/device + /api/wrap), every cfg field sealed offline = honest partial. Cloud links accepted only in explicit forms (https://cloud.onessh.net/c/<code>, onessh-cloud://cloud.onessh.net/<code>, shortened onessh://cloud/<code>); bare codes never claimed (ambiguous with HTTP Injector Cloud). HWID collected before fetch; fetched lock cached 10 min for password retries.",
     "status": "no_live_catalog",
     "url": null,
-    "validatedOn": "2026-12-17"
+    "validatedOn": "2026-12-20"
   },
   "deployment": "pending",
   "engine": "python",
@@ -16,8 +16,8 @@
     "extensions": [
       "onessh"
     ],
-    "method": ".onessh text file holding onessh:// / onex:// (base64url JSON profile, clear) or onessh-lock:// (OSX1 AES-256-GCM, HKDF-HMAC-SHA256 over the APK-embedded master32, optional exporter password via PBKDF2-HMAC-SHA256 100k; cloud exports ECDSA P-256 signed). Complete {v, mode, cfg, lock, made} returned, nothing removed.",
-    "notes": "Text schemes onessh://, onex:// and onessh-lock:// are registered in text_bridge.py. Exporter password via stdin, exit 3 PASSWORD_REQUIRED/AUTH_FAILED.",
+    "method": ".onessh text file holding onessh:// / onex:// (base64url JSON profile, clear) or onessh-lock:// (OSX1 AES-256-GCM, HKDF-HMAC-SHA256 over the APK-embedded master32, optional exporter password via PBKDF2-HMAC-SHA256 100k, complete; OSX2 3.1.31 AES-256-GCM with content key wrapped to the registered device RSA key, ECDSA-signed, honest partial offline). Complete {v, mode, cfg, lock, made} returned for OSX1, nothing removed.",
+    "notes": "Text schemes onessh://, onex:// and onessh-lock:// are registered in text_bridge.py. Exporter password via stdin, exit 3 PASSWORD_REQUIRED/AUTH_FAILED. Real OSX2 sample 2026-12-20: signature valid, no password, 0 wrapped entries, cfg sealed offline.",
     "realFileSampleVerified": true,
     "supported": true
   },
@@ -36,6 +36,6 @@
     "onessh-cloud://",
     "https://cloud.onessh.net/c/"
   ],
-  "versionCode": 3,
-  "versionName": "3.0"
+  "versionCode": 131,
+  "versionName": "3.1.31"
 }

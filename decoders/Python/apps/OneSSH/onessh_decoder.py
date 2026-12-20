@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OneSSH 3.0 (.onessh file, onessh:// / onex:// / onessh-lock://) decoder.
+"""OneSSH 3.1.31 (.onessh file, onessh:// / onex:// / onessh-lock://) decoder.
 
 net.onessh.app has no server catalog: profiles are created/imported by
 the user, so this is a file/text-only decoder (no catalog card).
@@ -20,6 +20,19 @@ the user, so this is a file/text-only decoder (no catalog card).
               {"v":2,"mode":"locked|unlocked","cfg":{22 fields},
                "lock":{...},"made":epoch} -- returned whole, no field
               removed or left encrypted.
+
+OSX2 (3.1.31, fmt=2 exports): "OSX2" | flags(1) | key_id(8) |
+nonce(12) | ct_len(4, BE) | AES-256-GCM ciphertext+tag |
+wrapped_count(1) | [name_len(1) | HWID | wrap_len(2, BE) | RSA-OAEP
+wrap]... | sig_len(2, BE) | ECDSA P-256 DER signature over everything
+before it. The content key is NOT in the APK anymore: it is wrapped
+to the registered device RSA key (AndroidKeyStore, optional hardware
+attestation at /api/device) or fetched from /api/wrap/<key_id> for a
+registered HWID. Without that device key the config cannot open
+offline, so OSX2 returns an honest partial result (signature
+verified, every cfg field sealed) instead of pretending to decode.
+Optional exporter password wraps the content key further
+(HKDF info "onessh-lock-v2-pw").
 
 Cloud codes/links (cloud.onessh.net/c/<code>) are deliberately NOT
 fetched here: they may be one-import-only and fetching would burn the
@@ -96,11 +109,71 @@ def _verify_signature(data, sig):
         return False
 
 
+def _decode_locked_osx2(blob, password=None):
+    """OSX2 (3.1.31): content key wrapped to a registered device.
+
+    The signature is verified and the envelope is parsed, but the
+    AES-GCM content key only exists wrapped to the importing phone's
+    AndroidKeyStore RSA key (or behind /api/wrap for a registered
+    HWID), so every cfg field stays sealed here: honest partial.
+    """
+    if len(blob) < 30:
+        raise DecodeError("damaged config")
+    flags = blob[4]
+    has_pw = bool(flags & 2)
+    ct_len = struct.unpack(">I", blob[25:29])[0]
+    end = 29 + ct_len
+    if ct_len < 16 or end >= len(blob):
+        raise DecodeError("damaged config")
+    wrapped = blob[end]
+    off = end + 1
+    for _ in range(wrapped):
+        if off >= len(blob):
+            raise DecodeError("damaged config")
+        name_len = blob[off]
+        if off + 3 + name_len > len(blob):
+            raise DecodeError("damaged config")
+        wrap_len = struct.unpack(
+            ">H", blob[off + 1 + name_len:off + 3 + name_len])[0]
+        off += 3 + name_len + wrap_len
+        if off > len(blob):
+            raise DecodeError("damaged config")
+    if off + 2 > len(blob):
+        raise DecodeError("damaged config")
+    sig_len = struct.unpack(">H", blob[off:off + 2])[0]
+    sig = blob[off + 2:off + 2 + sig_len]
+    if len(sig) != sig_len or off + 2 + sig_len != len(blob):
+        raise DecodeError("damaged config")
+    sig_ok = _verify_signature(blob[:off], sig)
+    if sig_ok is False:
+        raise DecodeError("config signature is not valid")
+    if has_pw and not password:
+        raise PasswordRequired("password required")
+    return {
+        "isPartial": True,
+        "warnings": ["ENCRYPTED_FIELDS_PENDING"],
+        "decryptionStatus": {
+            "complete": False,
+            "sealedFields": None,
+            "reason": "OSX2 content key is wrapped to the registered "
+                      "device key; it is not in the APK and cannot be "
+                      "opened offline",
+        },
+        "_meta": {"format": "onessh-lock-osx2", "flags": flags,
+                  "signed": True, "signature_valid": sig_ok,
+                  "password_protected": has_pw,
+                  "wrapped_key_entries": wrapped,
+                  "complete": False},
+    }
+
+
 def _decode_locked(text, password=None):
     s = text.strip()
     if s.lower().startswith("onessh-lock://"):
         s = s[len("onessh-lock://"):]
     blob = _b64url_decode(s)
+    if blob[:4] == b"OSX2":
+        return _decode_locked_osx2(blob, password)
     if len(blob) < 37 or blob[:4] != b"OSX1":
         raise DecodeError("not a OneSSH locked config")
     flags = blob[4]

@@ -430,7 +430,7 @@
     },
     {
       "suffix": "onessh",
-      "name": "OneSSH 3.0",
+      "name": "OneSSH 3.1.31",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,

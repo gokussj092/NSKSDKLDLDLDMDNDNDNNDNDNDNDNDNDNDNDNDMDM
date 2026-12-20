@@ -7,7 +7,7 @@ import {providerEnabled} from "./server-vpn-provider.mjs";
 import {SUPPLIED_CATALOG_ITEMS,suppliedProviderConfigured} from "./supplied-integrations.mjs";
 import {catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 
-export const CATALOG_VERSION = 162; // CAT 162 (2026-12-20): GTK VPN card stays visible but DISABLED (remote:null, decodeEnabled=false, app shows Desactivado) at Pedro order: live list carries no credentials, per-server credentials sealed by Play Integrity on /connect, no bypass; .gtk file route unchanged; counts unchanged apps 203, formats 347, supplied 128, text 148.
+export const CATALOG_VERSION = 163; // CAT 163 (2026-12-20): OneSSH 3.1.31/code 131 update in place, counts unchanged 203/347/128/148: exports now OSX2 (fmt=2), content key RSA-OAEP wrapped to the registered device key (/api/device + /api/wrap), ECDSA-signed, honest partial offline; real OSX2 sample signature valid, flags 0, 0 wrapped entries, cfg sealed; OSX1/open/cloud routes unchanged complete; still no live catalog/card. CAT 162 (2026-12-20): GTK VPN card stays visible but DISABLED (remote:null, decodeEnabled=false, app shows Desactivado) at Pedro order: live list carries no credentials, per-server credentials sealed by Play Integrity on /connect, no bypass; .gtk file route unchanged; counts unchanged apps 203, formats 347, supplied 128, text 148.
 export const RECHECK_SECONDS = 15 * 60; // Version-only recovery; full download occurs on version change.
 
 /** Monotonic deployment version. Bump this override for ANY metadata, icon

@@ -1,0 +1,13 @@
+{
+  "package": "net.onessh.app",
+  "versionName": "3.1.31",
+  "versionCode": 131,
+  "previousIntegrated": {"versionName": "3.0", "versionCode": 3},
+  "status": "PARTIAL",
+  "catalog": "none: no server list, profiles are user-created/imported; no card, no broker",
+  "file": ".onessh OSX1 complete; OSX2 honest partial (device-key wrapped)",
+  "text": ["onessh://", "onex://", "onessh-lock://", "onessh://cloud/", "onessh-cloud://"],
+  "cloud": "cloud.onessh.net explicit links only, unchanged",
+  "realSample": "OSX2 .onessh 2026-12-20: signature valid, flags 0, 0 wrapped entries, cfg sealed offline",
+  "validatedOn": "2026-12-20"
+}

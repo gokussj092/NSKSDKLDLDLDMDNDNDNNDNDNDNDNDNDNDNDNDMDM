@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Worker entry point for .onessh files (OneSSH 3.0).
+"""Worker entry point for .onessh files (OneSSH 3.1.31).
 
 Contract with cloud/workers/python/engine.py (protected "onessh"
 route): invoked as [python, worker_bridge.py, <input.onessh>] with the

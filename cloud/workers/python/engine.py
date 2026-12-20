@@ -339,6 +339,11 @@ _C8_FILE_ENGINES = {
     "ultra": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
     "ut": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
     "ultratunnel": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
+    # CAT 163 (2026-12-20): OneSSH 3.1.31/code 131 update. Exports
+    # are now OSX2 (fmt=2): content key wrapped to the registered
+    # device RSA key (/api/device + /api/wrap), ECDSA-signed, honest
+    # partial offline (real sample: signature valid, flags 0, 0
+    # wrapped entries, cfg sealed). OSX1/open still complete.
     # CAT 117 (2026-12-17): OneSSH 3.0 .onessh file/text decoder, no
     # live catalog and no catalog card (the app has no server list;
     # the Telegram bot picks it up from this same runtime map).
@@ -349,7 +354,7 @@ _C8_FILE_ENGINES = {
     # (stdin, exit 3 PASSWORD_REQUIRED/AUTH_FAILED). Cloud codes are
     # not fetched (may be one-import-only). Synthetic vectors only;
     # no real .onessh sample yet.
-    "onessh": ("decoders/Python/apps/OneSSH/onessh_decoder.py", "OneSSH 3.0"),
+    "onessh": ("decoders/Python/apps/OneSSH/onessh_decoder.py", "OneSSH 3.1.31"),
     # SSH Tunnel 4.7 (com.coldplay.sshtunnel) .sshtun file-only
     # decoder, no live catalog and no catalog card (the app has no
     # server list; profiles are user-created and shared as encrypted
