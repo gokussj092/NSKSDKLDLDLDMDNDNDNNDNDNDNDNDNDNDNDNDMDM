@@ -22,6 +22,8 @@ data class CatalogTransferUiState(
     val paused:Boolean=false,
     val resumable:Boolean=false,
     val displayVersion:String?=null,
+    val errorCode:String?=null,
+    val privateDnsAdBlock:Boolean=false,
 )
 
 @Composable
@@ -74,6 +76,16 @@ internal fun CatalogTransferDialog(
                         if(state.resumable)OutlinedButton(onClick=onDiscard){Text(stringResource(R.string.catalog_transfer_discard))}
                     }
                     if(state.resumable)Text(stringResource(R.string.catalog_transfer_retention),color=colors.onSurfaceVariant)
+                    if(state.privateDnsAdBlock)Text(
+                        stringResource(R.string.catalog_private_dns_warning),
+                        color=colors.onSurfaceVariant,
+                        style=MaterialTheme.typography.bodyMedium,
+                        textAlign=TextAlign.Center)
+                    if(state.paused && !state.errorCode.isNullOrBlank())Text(
+                        stringResource(R.string.catalog_transfer_error_code,state.errorCode),
+                        color=colors.onSurfaceVariant,
+                        style=MaterialTheme.typography.bodySmall,
+                        textAlign=TextAlign.Center)
                     Text(stringResource(if(percent==100)R.string.catalog_transfer_verifying else R.string.catalog_transfer_downloading),
                         color=colors.onSurface,
                         style=MaterialTheme.typography.titleMedium,

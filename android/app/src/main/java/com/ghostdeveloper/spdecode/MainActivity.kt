@@ -43,6 +43,7 @@ import com.ghostdeveloper.spdecode.cloud.CloudCatalogUpdates
 import com.ghostdeveloper.spdecode.cloud.CloudLegalConsent
 import com.ghostdeveloper.spdecode.cloud.CloudLegalConsentDialog
 import com.ghostdeveloper.spdecode.cloud.CatalogTransferWorker
+import com.ghostdeveloper.spdecode.cloud.CatalogDownloadDiagnostics
 import com.ghostdeveloper.spdecode.cloud.ServerVpnApp
 import com.ghostdeveloper.spdecode.cloud.ServerVpnCatalogRepository
 import com.ghostdeveloper.spdecode.parity.AndroidDecoderCatalog
@@ -390,7 +391,8 @@ class MainActivity : ComponentActivity() {
                 catalogTransfer=CatalogTransferUiState(
                     receivedBytes=progress.getLong(CatalogTransferWorker.RECEIVED,0L),
                     totalBytes=progress.getLong(CatalogTransferWorker.TOTAL,-1L),
-                    resumable=progress.getBoolean(CatalogTransferWorker.RESUMABLE,catalogDownloadChunks))
+                    resumable=progress.getBoolean(CatalogTransferWorker.RESUMABLE,catalogDownloadChunks),
+                    privateDnsAdBlock=CatalogDownloadDiagnostics.privateDns(this).adBlockSuspected)
             }
             return
         }
@@ -417,7 +419,9 @@ class MainActivity : ComponentActivity() {
                 catalogTransfer=if (showCard) CatalogTransferUiState(
                     receivedBytes=done.outputData.getLong(CatalogTransferWorker.RECEIVED,0L),
                     totalBytes=done.outputData.getLong(CatalogTransferWorker.TOTAL,-1L),
-                    paused=true, resumable=done.outputData.getBoolean(CatalogTransferWorker.RESUMABLE,false)) else null
+                    paused=true, resumable=done.outputData.getBoolean(CatalogTransferWorker.RESUMABLE,false),
+                    errorCode=done.outputData.getString(CatalogTransferWorker.ERROR_CODE),
+                    privateDnsAdBlock=CatalogDownloadDiagnostics.privateDns(this).adBlockSuspected) else null
             }
             else -> catalogTransfer=null
         }

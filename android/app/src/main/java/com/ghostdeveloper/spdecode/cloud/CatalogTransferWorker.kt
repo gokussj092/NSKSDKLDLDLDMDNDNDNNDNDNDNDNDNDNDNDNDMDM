@@ -51,6 +51,7 @@ internal class CatalogTransferWorker(
         const val TOTAL = "total-bytes"
         const val RESUMABLE = "resumable"
         const val DISPLAY_VERSION = "display-version"
+        const val ERROR_CODE = "error-code"
         private const val CHANNEL = "catalog-transfer-v1"
         private const val MAX_ATTEMPTS = 4
 
@@ -88,9 +89,11 @@ internal class CatalogTransferWorker(
     private var resumable = false
     private var verifying = false
     private var lastPostedAt = -1L
+    private var lastErrorCode: String? = null
 
     private fun progress() = workDataOf(
         VERSION to version, RECEIVED to received, TOTAL to total, RESUMABLE to resumable,
+        ERROR_CODE to (lastErrorCode ?: ""),
     )
 
     private fun notification(title: Int, text: String?, ongoing: Boolean): Notification {
@@ -156,7 +159,11 @@ internal class CatalogTransferWorker(
     override suspend fun doWork(): Result {
         if (!CloudLegalConsent.accepted(app) ||
             (automatic && !CloudCatalogUpdates.downloadInBackground(app))) return Result.success()
-        val repository = ServerVpnCatalogRepository(app, CloudDecodeClient(app))
+        val client = CloudDecodeClient(app)
+        // Reports queued by earlier failed downloads (possibly with a
+        // broken session) go out as soon as a session works again.
+        CatalogDownloadDiagnostics.flush(app, client)
+        val repository = ServerVpnCatalogRepository(app, client)
         val previous = repository.currentVersion()
         if (automatic && version <= previous) return Result.success()
         if (automatic) CloudCatalogUpdates.recordAutomaticAttempt(app, version)
@@ -216,21 +223,46 @@ internal class CatalogTransferWorker(
             }
             val installed = repository.currentVersion()
             if (installed < version || installed < 1) {
+                val error = IllegalStateException("Catalog version $installed below target $version")
+                lastErrorCode = CatalogDownloadDiagnostics.errorCode(error)
+                CatalogDownloadDiagnostics.recordAndFlush(app, client, error,
+                    stage = "install", received = received, total = total,
+                    previousVersion = previous, targetVersion = version,
+                    automatic = automatic, attempt = runAttemptCount)
                 finalNotice(R.string.server_vpn_catalog_update_error)
                 return Result.failure(progress())
             }
             if (installed > previous || !automatic) finalNotice(R.string.catalog_transfer_completed)
             Result.success(workDataOf(DISPLAY_VERSION to repository.displayVersion().orEmpty()))
-        } catch (_: TimeoutCancellationException) {
+        } catch (error: TimeoutCancellationException) {
             if (runAttemptCount + 1 < MAX_ATTEMPTS) Result.retry()
-            else Result.failure(progress()).also { finalNotice(R.string.catalog_transfer_paused) }
+            else {
+                lastErrorCode = CatalogDownloadDiagnostics.errorCode(error)
+                CatalogDownloadDiagnostics.recordAndFlush(app, client, error,
+                    stage = "timeout", received = received, total = total,
+                    previousVersion = previous, targetVersion = version,
+                    automatic = automatic, attempt = runAttemptCount)
+                Result.failure(progress()).also { finalNotice(R.string.catalog_transfer_paused) }
+            }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
             val transient = error is IOException ||
                 (error is CloudDecodeClient.Failure && error.httpStatus in setOf(408, 429, 500, 502, 503, 504))
             if (transient && runAttemptCount + 1 < MAX_ATTEMPTS) Result.retry()
-            else Result.failure(progress()).also { finalNotice(R.string.catalog_transfer_paused) }
+            else {
+                // Every final catalog-download failure is reported to the
+                // server (queued first if the session itself is broken):
+                // first download with no catalog, manual update and
+                // automatic/background update alike.
+                lastErrorCode = CatalogDownloadDiagnostics.errorCode(error)
+                CatalogDownloadDiagnostics.recordAndFlush(app, client, error,
+                    stage = CatalogDownloadDiagnostics.stage(received, total, verifying, error),
+                    received = received, total = total,
+                    previousVersion = previous, targetVersion = version,
+                    automatic = automatic, attempt = runAttemptCount)
+                Result.failure(progress()).also { finalNotice(R.string.catalog_transfer_paused) }
+            }
         } finally {
             notifications.cancel(notificationId)
         }

@@ -3,4 +3,6 @@
     <string name="catalog_auto_title">Automatic Server VPN catalog updates</string>
     <string name="catalog_auto_detail">Checks catalog versions with your own SP-DECODE server over HTTPS while the app is open, and optionally performs infrequent recovery checks in the background. New catalog data and icons are downloaded only after a version change. No Firebase, account or push token is required. You can disable this at any time.</string>
     <string name="catalog_auto_switch">Enable background catalog sync</string>
+    <string name="catalog_private_dns_warning">An ad-blocking private DNS was detected. It can block ads and interfere with the catalog download. Please turn off the private DNS in your device settings and try again. The download is not blocked, but it may fail while it stays on.</string>
+    <string name="catalog_transfer_error_code">Error code: %1$s</string>
 </resources>

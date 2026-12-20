@@ -937,6 +937,19 @@ internal class CloudDecodeClient(context: Context) {
         return id
     }
 
+    /**
+     * Sanitized catalog-download failure report (see
+     * CatalogDownloadDiagnostics). Authenticated like every diagnostic;
+     * the caller queues it locally first so it survives a broken session.
+     */
+    suspend fun reportCatalogDownloadError(report:JSONObject) {
+        requireLegalConsent()
+        require(report.optString("type")=="catalog-download")
+        withContext(Dispatchers.IO){
+            extract(CloudNativeTransport.post(CloudOperation.TELEMETRY,report,session()))
+        }
+    }
+
     /** Optional count of installations; random ID created only after user opts in. */
     suspend fun registerOptInActivity(installationId:String) {
         requireLegalConsent()

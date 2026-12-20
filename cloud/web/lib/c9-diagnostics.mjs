@@ -10,10 +10,10 @@ const bucket=bytes=>Number.isSafeInteger(bytes)&&bytes>=0
   ? bytes===0?"0 B":bytes<=65536?"≤64 KiB":bytes<=1048576?"≤1 MiB":bytes<=8388608?"≤8 MiB":">8 MiB"
   :"No disponible";
 export const sizeBucket=bucket;
-const OPERATIONS=new Set(["catalog-challenge","catalog-session","catalog-legacy","catalog-manifest","catalog-chunk","catalog-watch"]);
-const STAGES=new Set(["admission","transport","dispatch","hpke-edge","hpke-read","hpke-open","hpke-replay","hpke-unpack","hpke-dispatch","hpke-reply","hpke-seal"]);
+const OPERATIONS=new Set(["catalog-challenge","catalog-session","catalog-legacy","catalog-manifest","catalog-chunk","catalog-watch","catalog-client"]);
+const STAGES=new Set(["admission","transport","dispatch","hpke-edge","hpke-read","hpke-open","hpke-replay","hpke-unpack","hpke-dispatch","hpke-reply","hpke-seal","session","manifest","chunk","validation","cache","timeout","install","network"]);
 const boundedInt=(value,min,max)=>Number.isSafeInteger(value)&&value>=min&&value<=max?value:null;
-export function sanitizeDiagnostic({service,format,code,bytes,source,appVersion,severity,operation,stage,status,versionCode,sdk,detail}={}){
+export function sanitizeDiagnostic({service,format,code,bytes,source,appVersion,severity,operation,stage,status,versionCode,sdk,detail,exceptionClass,previousCatalogVersion,targetCatalogVersion,automatic,attempt}={}){
  if(!SERVICE_IDS.has(service))return null;
  const safeFormat=typeof format==="string"&&KNOWN_FORMAT.test(format)?format:"other";
  const safeCode=typeof code==="string"&&KNOWN_ERROR.test(code)?code:"OTHER_ERROR";
@@ -27,6 +27,11 @@ export function sanitizeDiagnostic({service,format,code,bytes,source,appVersion,
  const safeVersionCode=boundedInt(versionCode,1,2147483647);if(safeVersionCode!==null)extra.versionCode=safeVersionCode;
  const safeSdk=boundedInt(sdk,19,100);if(safeSdk!==null)extra.sdk=safeSdk;
  if(typeof detail==="string"&&KNOWN_ERROR.test(detail))extra.detail=detail;
+ if(typeof exceptionClass==="string"&&/^[A-Za-z][A-Za-z0-9_]{0,47}$/.test(exceptionClass))extra.exceptionClass=exceptionClass;
+ const safePrevious=boundedInt(previousCatalogVersion,0,999999999);if(safePrevious!==null)extra.previousCatalogVersion=safePrevious;
+ const safeTarget=boundedInt(targetCatalogVersion,0,999999999);if(safeTarget!==null)extra.targetCatalogVersion=safeTarget;
+ if(typeof automatic==="boolean")extra.automatic=automatic;
+ const safeAttempt=boundedInt(attempt,0,99);if(safeAttempt!==null)extra.attempt=safeAttempt;
  return {service,format:safeFormat,code:safeCode,sizeBucket:bucket(bytes),
   source:source==="user"?"user":"worker",appVersion:safeVersion,...extra,
   // A reference that expired or was consumed is an expected Cloud lifecycle
@@ -152,4 +157,46 @@ export async function catalogDownloadStats(redis,days=7){
    versionCode:versionCode==="unknown"?null:Number(versionCode),
    sdk:sdk==="unknown"?null:Number(sdk),count};
  }).sort((a,b)=>b.count-a.count).slice(0,100);
+}
+
+/**
+ * Client-reported catalog-download failure: the app queues every final
+ * download failure locally (first download, manual update, automatic
+ * update) and sends it here once a session works, so local causes the
+ * server never sees (cache, validation, timeout, ad-blocking private
+ * DNS) become visible in the same panel table. Only sanitized enums,
+ * bounded integers and the exception class are kept: no private-DNS
+ * hostname, IP, identity, token or file name. The aggregate counter
+ * counts every report; the incident list keeps a one-minute
+ * deduplicated sample like the server-recorded failures.
+ */
+export async function recordClientCatalogDownloadFailure(redis,{stage,code,status,exceptionClass,
+    appVersion,versionCode,sdk,receivedBytes,previousCatalogVersion,targetCatalogVersion,
+    automatic,attempt,privateDnsActive,privateDnsAdBlock}={}){
+ const safeStage=STAGES.has(stage)?stage:"network";
+ const safeCode=typeof code==="string"&&KNOWN_ERROR.test(code)?code:"OTHER_ERROR";
+ const detail=privateDnsAdBlock===true?"PRIVATE_DNS_ADBLOCK":
+   privateDnsActive===true?"PRIVATE_DNS_ACTIVE":"NO_PRIVATE_DNS";
+ try{
+  if(typeof redis.hIncrBy==="function"){
+   const field=["catalog-client",safeStage,safeCode,
+    boundedInt(versionCode,1,2147483647)??"unknown",boundedInt(sdk,19,100)??"unknown"].join(":");
+   const counterKey="spc9:catalog-ops:"+day();
+   await redis.hIncrBy(counterKey,field,1);
+   await redis.expire(counterKey,RETENTION);
+  }
+ }catch{}
+ const key=["catalog-client",safeStage,safeCode,detail,versionCode||"",sdk||""].join(":");
+ const now=Date.now();
+ if((catalogRecordedAt.get(key)||0)+60000>now)return null;
+ if(catalogRecordedAt.size>=256)catalogRecordedAt.clear();
+ catalogRecordedAt.set(key,now);
+ try{
+  return await recordIncident(redis,{service:"serverVpn",format:"catalog-client",code:safeCode,
+   bytes:Number.isSafeInteger(receivedBytes)&&receivedBytes>=0?receivedBytes:undefined,
+   source:"user",operation:"catalog-client",stage:safeStage,
+   status:Number.isSafeInteger(status)&&status>=400?status:undefined,
+   detail,exceptionClass,previousCatalogVersion,targetCatalogVersion,automatic,attempt,
+   versionCode,sdk,appVersion});
+ }catch{return null; /* Diagnostics must never change the client outcome. */}
 }

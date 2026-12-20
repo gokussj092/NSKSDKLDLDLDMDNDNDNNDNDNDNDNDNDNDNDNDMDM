@@ -3,7 +3,7 @@ import {settings} from "./c3-config.mjs";
 import {store,throttle} from "./c3-store.mjs";
 import {requireSession} from "./c3-session.mjs";
 import {enabled,notEnabled,boundedBody,failure} from "./c3-gateway.mjs";
-import {recordIncident,recordOptInInstallation} from "./c9-diagnostics.mjs";
+import {recordIncident,recordOptInInstallation,recordClientCatalogDownloadFailure} from "./c9-diagnostics.mjs";
 const send=(value,status=200)=>Response.json(value,{status,headers:{"Cache-Control":"no-store"}});
 const serviceIds=new Set(["files","httpInjector","serverVpn"]);
 const errorCode=/^[A-Z][A-Z0-9_]{2,49}$/;
@@ -35,6 +35,34 @@ export async function diagnosticRequest(request,{storeProvider=store}={}){
    if(!await throttle(redis,"spc9:report:"+claims.jti,3,86400))return failure("RATE_LIMITED",429);
    const id=await recordIncident(redis,{service:payload.service,format:payload.format,
        code:payload.code,source:"user",appVersion:payload.appVersion});
+   return send({status:"ok",reportId:id},201);
+  }
+  if(payload.type==="catalog-download"){
+   const keys="appVersion,attempt,automatic,code,exception,previousCatalogVersion,privateDnsActive,privateDnsAdBlock,receivedBytes,sdk,stage,status,targetCatalogVersion,totalBytes,type,versionCode";
+   if(Object.keys(payload).sort().join(",")!==keys||
+      typeof payload.stage!=="string"||!/^[a-z-]{3,20}$/.test(payload.stage)||
+      typeof payload.code!=="string"||!errorCode.test(payload.code)||
+      !Number.isSafeInteger(payload.status)||payload.status<0||payload.status>599||
+      typeof payload.exception!=="string"||!/^[A-Za-z][A-Za-z0-9_]{0,47}$/.test(payload.exception)||
+      typeof payload.appVersion!=="string"||!versions.test(payload.appVersion)||
+      !Number.isSafeInteger(payload.versionCode)||payload.versionCode<1||
+      !Number.isSafeInteger(payload.sdk)||payload.sdk<19||payload.sdk>100||
+      !Number.isSafeInteger(payload.receivedBytes)||payload.receivedBytes<0||
+      !Number.isSafeInteger(payload.totalBytes)||payload.totalBytes<-1||
+      !Number.isSafeInteger(payload.previousCatalogVersion)||payload.previousCatalogVersion<0||
+      !Number.isSafeInteger(payload.targetCatalogVersion)||payload.targetCatalogVersion<0||
+      typeof payload.automatic!=="boolean"||
+      !Number.isSafeInteger(payload.attempt)||payload.attempt<0||payload.attempt>99||
+      typeof payload.privateDnsActive!=="boolean"||
+      typeof payload.privateDnsAdBlock!=="boolean")return failure("INVALID_REQUEST",400);
+   if(!await throttle(redis,"spc9:catalog-report:"+claims.jti,30,86400))return failure("RATE_LIMITED",429);
+   const id=await recordClientCatalogDownloadFailure(redis,{stage:payload.stage,code:payload.code,
+       status:payload.status,exceptionClass:payload.exception,appVersion:payload.appVersion,
+       versionCode:payload.versionCode,sdk:payload.sdk,receivedBytes:payload.receivedBytes,
+       previousCatalogVersion:payload.previousCatalogVersion,
+       targetCatalogVersion:payload.targetCatalogVersion,automatic:payload.automatic,
+       attempt:payload.attempt,privateDnsActive:payload.privateDnsActive,
+       privateDnsAdBlock:payload.privateDnsAdBlock});
    return send({status:"ok",reportId:id},201);
   }
   return failure("INVALID_REQUEST",400);

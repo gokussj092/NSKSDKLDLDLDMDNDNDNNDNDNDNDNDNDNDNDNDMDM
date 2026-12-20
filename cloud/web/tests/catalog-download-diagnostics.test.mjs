@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {recordCatalogDownloadFailure,readIncidents,sanitizeDiagnostic,catalogDownloadStats} from "../lib/c9-diagnostics.mjs";
+import {recordCatalogDownloadFailure,recordClientCatalogDownloadFailure,readIncidents,sanitizeDiagnostic,catalogDownloadStats} from "../lib/c9-diagnostics.mjs";
 class MemoryRedis {
  constructor(){this.records=new Map();this.hashes=new Map();}
  async lPush(k,v){this.records.set(k,[v,...(this.records.get(k)||[])]);return this.records.get(k).length;}
@@ -58,4 +58,29 @@ test("transport records catalog ops and panel renders operation/version",()=>{
  assert.match(panel,/Errores descarga de catálogo/);
  assert.match(panel,/catalog-manifest/);
  assert.match(panel,/Android SDK/);
+});
+
+test("client-reported catalog download failures land in the same panel store",async()=>{
+ const redis=new MemoryRedis();
+ const id=await recordClientCatalogDownloadFailure(redis,{stage:"session",code:"RATE_LIMITED",
+  status:429,exceptionClass:"Failure",appVersion:"1.1.49",versionCode:64,sdk:33,
+  receivedBytes:0,previousCatalogVersion:0,targetCatalogVersion:160,automatic:false,attempt:3,
+  privateDnsActive:true,privateDnsAdBlock:true,
+  privateDnsServerName:"dns.adguard-dns.com",ip:"203.0.113.9"});
+ assert.match(id,/^[0-9a-f-]{36}$/);
+ const rows=await readIncidents(redis,7);
+ const row=rows.find(r=>r.operation==="catalog-client");
+ assert.equal(row.code,"RATE_LIMITED");assert.equal(row.stage,"session");
+ assert.equal(row.detail,"PRIVATE_DNS_ADBLOCK");assert.equal(row.exceptionClass,"Failure");
+ assert.equal(row.versionCode,64);assert.equal(row.sdk,33);assert.equal(row.source,"user");
+ assert.equal(row.previousCatalogVersion,0);assert.equal(row.targetCatalogVersion,160);
+ const stats=await catalogDownloadStats(redis,7);
+ assert.equal(stats.find(r=>r.operation==="catalog-client").count,1);
+ const stored=JSON.stringify([...redis.records]);
+ for(const value of ["dns.adguard-dns.com","203.0.113.9"])assert.ok(!stored.includes(value),value);
+ // Unknown stage/code collapse to safe enums instead of being stored raw.
+ const raw=sanitizeDiagnostic({service:"serverVpn",format:"catalog-client",code:"bad code!",
+  operation:"catalog-client",stage:"evil",exceptionClass:"x;drop"});
+ assert.equal(raw.code,"OTHER_ERROR");assert.equal(raw.stage,undefined);
+ assert.equal(raw.exceptionClass,undefined);
 });
