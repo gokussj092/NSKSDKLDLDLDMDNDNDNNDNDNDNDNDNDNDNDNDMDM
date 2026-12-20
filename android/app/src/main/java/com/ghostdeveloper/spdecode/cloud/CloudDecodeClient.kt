@@ -337,7 +337,9 @@ internal class CloudDecodeClient(context: Context) {
             (response.optBoolean("isPartial",true) &&
              !allowsMkkHyperPartial(operation,payload,response) &&
              !(operation==CloudOperation.FILE && payload.optString("format")=="hc" &&
-               CloudHcPartialResult.allows(response))))
+               CloudHcPartialResult.allows(response)) &&
+             !(operation==CloudOperation.TEXT &&
+               CloudDarkTextPartialResult.allows(payload,response))))
             throw IOException("CLOUD_PARTIAL_RESULT_REJECTED")
         if (!response.has("rawText") || response.isNull("rawText"))
             throw IOException("CLOUD_MISSING_RESULT")
