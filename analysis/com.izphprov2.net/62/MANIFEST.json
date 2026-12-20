@@ -1,0 +1,23 @@
+{
+  "package": "com.izphprov2.net",
+  "versionName": "6.2",
+  "versionCode": 62,
+  "previousVersionName": "6.0",
+  "previousVersionCode": 60,
+  "baseApkSha256": "ecd48aa6531618b09001de31be170f442defee9d00958aef99f42e36ff38563a",
+  "updateOfExistingCard": "izph-vpn-pro",
+  "countChange": false,
+  "catalogLiveVerified": true,
+  "catalogComplete": true,
+  "liveVersion": "3410",
+  "servers": 108,
+  "networks": 339,
+  "leafFields": 8262,
+  "sealed": 0,
+  "embeddedVersion": "3390",
+  "embeddedServers": 89,
+  "embeddedNetworks": 339,
+  "realSampleVerified": false,
+  "playIntegrityRequired": false,
+  "notes": "Same source URL, icon, signer and crypto as 6.0; agent label 6.2. Real exported sample still pending."
+}

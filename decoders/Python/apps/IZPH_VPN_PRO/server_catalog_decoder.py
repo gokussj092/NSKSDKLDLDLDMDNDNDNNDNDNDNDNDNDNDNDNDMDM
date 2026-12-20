@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download the fixed IZPH VPN PRO build 60 source or decode saved catalog bytes."""
+"""Download the fixed IZPH VPN PRO build 62 source or decode saved catalog bytes."""
 import argparse
 from pathlib import Path
 import sys
@@ -11,7 +11,7 @@ else:
 
 SOURCE = 'https://raw.githubusercontent.com/kiranoble/config/refs/heads/main/izph49'
 # Tool identifier; the original Volley StringRequest has no custom headers.
-USER_AGENT = 'IZPH VPN PRO/6.0'
+USER_AGENT = 'IZPH VPN PRO/6.2'
 
 class _NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):

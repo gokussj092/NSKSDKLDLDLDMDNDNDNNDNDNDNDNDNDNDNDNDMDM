@@ -13,8 +13,11 @@ if __package__:
 else:
     from codec import DecodeError, MAX_BYTES, decode_catalog, render
 
-# Fixed update URLs recovered from the APK DEX.
-CATALOG_URL = "https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/supervpn/servr_superflash_sv5c"
+# Fixed update URLs recovered from the 187.0.1 APK DEX (sfLZGvPE1o19).
+# Servers rotated to gen.spei.click; its users endpoint still answers 404
+# (no catalog published), so users keeps the previous fixed source whose
+# single record is identical to the 187 packaged users catalog.
+CATALOG_URL = "https://gen.spei.click/updates/superflash/servr_superflash_sv5c"
 USERS_URL = "https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/supervpn/user_superflash_sv5c"
 BUNDLE_KIND = "spdecode-superflash-vpn-catalogs-v1"
 
@@ -25,7 +28,7 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 def download(*, users=False) -> bytes:
-    request = Request(USERS_URL if users else CATALOG_URL, headers={"User-Agent": "SuperFlash VPN/184.0.1", "Accept-Encoding": "identity"})
+    request = Request(USERS_URL if users else CATALOG_URL, headers={"User-Agent": "Dalvik/2.1.0 (Linux; U; Android 14)", "Accept": "application/octet-stream", "Accept-Encoding": "identity"})
     try:
         with build_opener(_NoRedirect()).open(request, timeout=25) as response:
             if response.status != 200 or response.headers.get("Content-Encoding", "identity") != "identity":

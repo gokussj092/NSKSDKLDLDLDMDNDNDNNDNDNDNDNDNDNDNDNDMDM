@@ -1,0 +1,21 @@
+{
+  "package": "netfree.mx.store",
+  "versionName": "104.1.29",
+  "versionCode": 132,
+  "apksSha256": "f8b648cbb4abb57b50199e5d527a6c1ccf01426827ad62e0e8199e0f87306fc9",
+  "baseApkSha256": "ea1b8d94cfa6d5de57cd367ac31ba44af466ca06ffaf0e6e7e5141c5e2d13bf4",
+  "certificateSha256": "0df454e6429e1e131aff6f49e1337cb5ef4c1abcd87427d22a5258c07f6d8c9e",
+  "updateOf": "speicers-pro-vpn (104.1.17/120 public, 104.1.20/123 investigated)",
+  "catalogLiveVerified": true,
+  "catalogComplete": true,
+  "liveVersion": "8",
+  "liveServers": 73,
+  "liveLeafFields": 1272,
+  "liveEncryptedFields": 1000,
+  "sealed": 0,
+  "embeddedVersion": "4",
+  "embeddedServers": 69,
+  "realSampleVerified": false,
+  "cloudLinkConnected": false,
+  "notes": "Broker switches legacy GitHub -> signed SPCF1 two-GET. Import link single-use/device-bound, not redeemed. No count change."
+}

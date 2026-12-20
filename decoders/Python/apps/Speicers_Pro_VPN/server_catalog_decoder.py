@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Speicers`Pro VPN 104.1.17/104.1.20 (120/123): descarga privada para Python/Termux."""
+"""Speicers`Pro VPN 104.1.29 (132): descarga privada para Python/Termux.
+
+Compatibilidad histórica 104.1.17/104.1.20 (120/123) conservada:
+WakkoDev, glifos y SPCF1 abren con el mismo lector.
+"""
 from __future__ import annotations
 
 import argparse
@@ -48,6 +52,13 @@ FIELD_NAMES = {
     "udpport": "2kDKELRmSE143VdcX3FPzw==", "udpserver": "ITkWvEHp29BmMaLMEGUFcw==",
     "udpup": "B5jcTSGuJUFbTtH5O1IaBg==", "v2rayJson": "W4CbS1nMWo6Y2noeUFHmXQ==",
     "v2rayid": "EtNSBhechjWxm2t50NyB9Q==", "v2raypath": "aH2nzD4eDLxPSxIAlVivdg==",
+    # Build132: three more field-cipher keys on combo (SSH+V2Ray+UDP)
+    # records. Semantics unconfirmed (names are documentation only,
+    # output keeps the opaque keys); every live/embedded value opens
+    # with the same field cipher to an empty string, 0 sealed.
+    "comboExtra1": "UxdyIntdYykCdV76crKnwg==",
+    "comboExtra2": "l7MIgkbuXMmGaaQGd54F2w==",
+    "comboExtra3": "QSln2zKCBJvqH9qV4M0ifg==",
 }
 
 
@@ -257,16 +268,48 @@ def decode_catalog(data):
         _validate(obj)
         return obj
     except (ValueError, UnicodeError, TypeError, RecursionError) as exc:
-        raise DecodeError("Catálogo inválido o incompatible con Speicers Pro 120/123.") from exc
+        raise DecodeError("Catálogo inválido o incompatible con Speicers Pro 120/123/132.") from exc
 
 
 def render(obj):
     return json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False)
 
 
+def decode_bundle(data):
+    """Broker bundle: signed manifest + SPCF1 file, bound together.
+
+    The web broker packs both fixed GETs; here both signatures, the
+    size/SHA-256 binding and Version/count equality are re-verified
+    exactly like the app before any field is served. Raw catalog
+    bytes (embedded/legacy/SPCF1) keep the historical path.
+    """
+    try:
+        bundle = _json(bounded(data).decode("utf-8"))
+    except (ValueError, UnicodeError):
+        return None
+    if not isinstance(bundle, dict) or bundle.get("kind") != "spdecode-speicers-catalog-v1":
+        return None
+    try:
+        manifest_bytes = base64.b64decode(bundle["manifest"], validate=True)
+        file_bytes = base64.b64decode(bundle["body"], validate=True)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise DecodeError("Bundle de catálogo incompatible.") from exc
+    manifest = update_manifest(manifest_bytes)
+    if (len(file_bytes) != manifest["size"]
+            or hashlib.sha256(file_bytes).hexdigest() != manifest["sha256"]
+            or not file_bytes.startswith(b"SPCF1\n")):
+        raise DecodeError("Actualización incompleta o alterada.")
+    document = decode_catalog(file_bytes)
+    if (document.get("Version") != manifest["version"]
+            or len(document.get("Servers", [])) != manifest["count"]):
+        raise DecodeError("La lista no coincide con la publicación firmada.")
+    return document
+
+
 def run(data: bytes) -> str:
     """Offline worker entry point; never downloads data."""
-    return render(decode_catalog(data))
+    document = decode_bundle(data)
+    return render(document if document is not None else decode_catalog(data))
 
 
 class _NoRedirect(HTTPRedirectHandler):

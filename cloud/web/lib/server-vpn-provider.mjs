@@ -19,6 +19,7 @@ import {ALFAISAL_SOURCE,ALFAISAL_METADATA,alfaisalConfigured,alfaisalRequest} fr
 import {HALCON_SOURCE,halconConfigured,halconRequest} from "./halcon-protocol.mjs";
 import {publicIpv4} from "./c35-provider.mjs";
 import {suppliedProviderIds,suppliedProviderConfigured,suppliedRequests,packSuppliedCatalog} from "./supplied-integrations.mjs";
+import {SPEICERS_MANIFEST_URL,SPEICERS_AGENT,SPEICERS_MANIFEST_MAX,SPEICERS_FILE_MAX,speicersParseManifest,speicersVerifyFile,speicersPackBundle} from "./speicers-protocol.mjs";
 import {KAYS_CATALOG_URL,KAYS_BOOT_URL,KAYS_PAYLOAD_URL,kaysCatalogRequest,kaysBootRequest,kaysPayloadRequest,kaysDecryptPayload,kaysParseCatalog,kaysParseBoot,kaysPackBundle} from "./kays-protocol.mjs";
 import {OPENTUNNEL_GENERATE_URL,buildGenerateBody,inventOpentunnelCredentials,
   isValidOpentunnelDeviceId,markOpentunnelCredentialsMissing,
@@ -38,7 +39,7 @@ const TURBOMX_SOURCES=Object.freeze({
   users:"https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/turbomx/user_turbomx_sv5c",
 });
 const SUPERFLASH_SOURCES=Object.freeze({
-  servers:"https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/supervpn/servr_superflash_sv5c",
+  servers:"https://gen.spei.click/updates/superflash/servr_superflash_sv5c",
   users:"https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/supervpn/user_superflash_sv5c",
 });
 const ONSPACE_SOURCES=Object.freeze({
@@ -84,7 +85,7 @@ const PROVIDERS = Object.freeze({
   "opentunnel-ssh": {url:"https://api.roosterkid.com/api/opentunnel/servers/",agent:"SP-DECODE/1.0"},
   "md-proxy-vpn": {url:"https://strongteam.co/api/ultrasystem/ultrav3.txt",agent:"MD PROXY VPN"},
   "litron-pro-vpn": {url:"https://godtechprime.github.io/litroproadfix.txt",agent:"SP-DECODE/1.0"},
-  "speigo-vpn-configs": {url:"https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/speigo/servr_speigosx_sv5c",agent:"SP-DECODE/1.0",headers:{Accept:"application/octet-stream"}},
+  "speigo-vpn-configs": {url:"https://gen.spei.click/updates/speigo/servr_speigosx_sv5c",agent:"SP-DECODE/1.0",headers:{Accept:"application/octet-stream"}},
   "speigo-vpn-ssh": {url:"https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/speigo/user_speigo_sv5c",agent:"SP-DECODE/1.0",headers:{Accept:"application/octet-stream"}},
   // Build76 updater sets no UA; analytical Android runtime profile.
   "genis-vpn": {url:"https://raw.githubusercontent.com/nemygoku/genisvpn/refs/heads/main/genis",agent:"Dalvik/2.1.0 (Linux; U; Android 14)"},
@@ -104,7 +105,7 @@ const PROVIDERS = Object.freeze({
   "zig-tunnel": {url:"https://zimbotunnel.co.zw/default_config.hs",agent:"okhttp/5.3.2"},
   "enaa-tunnel": {url:"https://strongteam.co/api/wolftunnellite/enaav1.txt",agent:"Enaa Tunnel"},
   "alfaisal-tunnel-plus": {url:ALFAISAL_SOURCE,agent:"ALFAISAL Tunnel+/39"},
-  "izph-vpn-pro": {url:"https://raw.githubusercontent.com/kiranoble/config/refs/heads/main/izph49",agent:"IZPH VPN PRO/6.0"},
+  "izph-vpn-pro": {url:"https://raw.githubusercontent.com/kiranoble/config/refs/heads/main/izph49",agent:"IZPH VPN PRO/6.2"},
   "vip-snipher-pro": {
     url:"https://raw.githubusercontent.com/Civ3snipher/NEW-VIP-SNIPHER-PRO-3/refs/heads/main/update.json?ref=main",
     agent:"VIP Snipher Pro/2.9",
@@ -124,7 +125,9 @@ const PROVIDERS = Object.freeze({
     method:"POST",body:Buffer.from("hash=xsandokUpdatex")},
   "apna-vpn": {url:"https://paperonboard.com/updater/3c3c4c58d864ca394da16656b4d0c4",agent:"Dalvik/2.1.0"},
   "any-vpn": {url:"https://free-panel.myprotectionservices.com/uploads/json/1e760370dff563b8fa00.json",agent:"okhttp/5.0.0-alpha.12"},
-  "speicers-pro-vpn": {url:"https://raw.githubusercontent.com/satanas66666/Aplicaciones/refs/heads/main/speicerspro/servidores_pro",agent:"Speicers Pro/104.1.17"},
+  // CAT 161 (104.1.29/code132): signed SPCF1 feed, dedicated broker below;
+  // the legacy GitHub catalog (build120) is no longer what the app reads.
+  "speicers-pro-vpn": {url:SPEICERS_MANIFEST_URL,agent:SPEICERS_AGENT},
   "tx-tunnel": {url:"https://strongteam.co/api/txtunnelnew/",agent:"Go-http-client/1.1",
     headers:{"Content-Type":"application/x-www-form-urlencoded"},
     method:"POST",body:Buffer.from("hash=xsandokUpdatex")},
@@ -279,7 +282,14 @@ const PROVIDERS = Object.freeze({
   "gtk-vpn": {url:"https://gtkpro.xyz:9443/api/servers",agent:"SP-DECODE/1.0 (+https://spdecode.xyz)",headers:{"X-App-Version":"1.0.1750"}},
   "xhypher-tunnel-pro": {url:"https://raw.githubusercontent.com/XyrussProject/infinite88/refs/heads/main/xhyphertunnelpro888.hs",agent:"Xhypher Tunnel Pro/43"},
   "turbomx-vpn": {url:TURBOMX_SOURCES.servers,agent:"TurboMX VPN/143.1.26"},
-  "superflash-vpn": {url:SUPERFLASH_SOURCES.servers,agent:"SuperFlash VPN/184.0.1"},
+  // Live catalog revalidated 2026-12-20 (187.0.1/code187): updater rotated
+  // servers to gen.spei.click (Version 3, 267 servers, 3750 leaves, 0 sealed;
+  // plain GET Accept octet-stream, Dalvik UA like the app, no auth/integrity).
+  // New-host users endpoint answers 404 "no catalog published yet", so users
+  // stays on the previous fixed source (Version 5, 1 record, identical to the
+  // 187 packaged users) until that endpoint publishes; paired fetch would
+  // otherwise fail whole. No redirects (paired list below).
+  "superflash-vpn": {url:SUPERFLASH_SOURCES.servers,agent:"Dalvik/2.1.0 (Linux; U; Android 14)"},
   "rmp-tunnel-pro": {url:"https://raw.githubusercontent.com/pipoyrichards/RMPSYSTEM/refs/heads/main/RMPPRO",agent:"RMP TUNNEL PRO/RMP-5"},
   // Live catalog validated 2026-11-22 (Version 10.4, 40 free servers, 1255 payloads;
   // bytes identical to live RMPPRO). UA "RMP TUNNEL LITE/RMP-4" is the app's own
@@ -521,6 +531,58 @@ async function downloadHalcon(provider){
   // as expired/replayed; this POST is never retried.
   const packed=Buffer.from(JSON.stringify({kind:"spdecode-halcon-catalog-v2",
     timestamp:signed.timestamp,body:answer.data.toString("base64")}));
+  if(packed.length>MAX_BYTES)fail("REMOTE_TOO_LARGE");
+  return packed;
+}
+
+async function downloadSpeicersPro(provider){
+  // CAT 161: two fixed GETs exactly like the app (signed manifest,
+  // then the SPCF1 file it binds by size/SHA-256). Redirects never
+  // follow; only transient socket/HTTP failures retry on a vetted
+  // IP. The packed bundle lets the offline worker re-verify both
+  // signatures and the Version/count binding before serving.
+  const deadline=Date.now()+DEADLINE_MS;
+  async function get(url,accept,limit){
+    const dest=new URL(url);
+    if(dest.protocol!=="https:"||dest.hostname!=="gen.spei.click"||
+       dest.port||dest.username||dest.password||dest.search||dest.hash)
+      fail("REMOTE_NETWORK_DENIED");
+    const addresses=await vettedIpv4(dest.hostname);
+    const attempts=addresses.length===1?[addresses[0],addresses[0]]:addresses;
+    for(const ip of attempts){
+      const remaining=deadline-Date.now();
+      if(remaining<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+      let answer;
+      try{
+        answer=await pinnedRequest(url,ip,provider.agent,
+          Math.min(CONNECT_MS,remaining),
+          {"Cache-Control":"no-cache",Accept:accept},
+          {method:"GET",body:null,maxBytes:limit});
+      }catch(error){
+        if(error instanceof VpnProviderError){
+          if(!error.retryable)throw error;
+          continue;
+        }
+        if(!RETRY_CODES.has(error?.code))fail("REMOTE_PROVIDER_UNAVAILABLE");
+        continue;
+      }
+      if(answer.redirect!==undefined)fail("REMOTE_NETWORK_DENIED");
+      if(!Buffer.isBuffer(answer.data)||!answer.data.length||
+         answer.data.length>limit)fail("REMOTE_RESPONSE_INVALID");
+      return answer.data;
+    }
+    fail("REMOTE_PROVIDER_UNAVAILABLE");
+  }
+  const manifestBytes=await get(SPEICERS_MANIFEST_URL,
+    "application/json",SPEICERS_MANIFEST_MAX);
+  let manifest;
+  try{manifest=speicersParseManifest(manifestBytes);}
+  catch(error){fail(error.message);}
+  const fileBytes=await get(manifest.url,
+    "application/octet-stream",SPEICERS_FILE_MAX);
+  try{speicersVerifyFile(manifest,fileBytes);}
+  catch(error){fail(error.message);}
+  const packed=speicersPackBundle(manifestBytes,fileBytes);
   if(packed.length>MAX_BYTES)fail("REMOTE_TOO_LARGE");
   return packed;
 }
@@ -1055,6 +1117,10 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
   if(id==="halcon-r-net"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     return downloadHalcon(provider);
+  }
+  if(id==="speicers-pro-vpn"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadSpeicersPro(provider);
   }
   if(id==="alfaisal-tunnel-plus"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");

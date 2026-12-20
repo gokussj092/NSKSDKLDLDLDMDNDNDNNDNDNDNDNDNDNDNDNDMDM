@@ -1,3 +1,18 @@
+# Validación build132 — CAT 161 (2026-12-20, staging)
+
+- Vivo SPCF1 real descargado dos veces con el lector: Version 8,
+  73 servidores, 1,272 campos hoja, 1,000 campos cifrados, 0 sellados.
+- Incluido real: Version 4, 69 servidores, 1,063 hoja, 807 cifrados,
+  0 sellados. Secundario: Version 9, 32 servidores, 418 hoja.
+- Bundle broker (manifiesto+archivo) verificado en el worker:
+  firmas, tamaño/SHA-256 y Version/count; bundle alterado rechazado.
+- Tests Python `test_speicers_pro` + `test_speicers_spcf1` y Node
+  `speicers-pro-vpn.test.mjs` + `server-vpn-provider.test.mjs`
+  corridos localmente en staging (ver RESULTS del expediente 132).
+- Falta muestra `.sks` real de 132 y enlace cloud real (no canjear).
+
+---
+
 # Revisión build123 — 2026-11-01
 
 ```sh

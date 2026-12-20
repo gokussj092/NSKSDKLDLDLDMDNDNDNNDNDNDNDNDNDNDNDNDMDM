@@ -3,9 +3,10 @@
   "name": "IZPH VPN PRO",
   "package": "com.izphprov2.net",
   "compatibleVersions": [
-    "6.0"
+    "6.0",
+    "6.2"
   ],
-  "versionCode": 60,
+  "versionCode": 62,
   "engine": "python-izph-cbc-customxxtea-threefish256-pbkdf2",
   "engineVersion": 1,
   "catalog": {
@@ -15,60 +16,51 @@
     "appRequestLocation": "IZPHPROMain.V() / Volley StringRequest",
     "appCustomHeaders": {},
     "appAuthorizationRequired": false,
-    "toolUserAgent": "IZPH VPN PRO/6.0",
+    "toolUserAgent": "IZPH VPN PRO/6.2",
     "sourceObservedStatus": 200,
-    "sourceValidatedOn": "2026-11-01",
+    "sourceValidatedOn": "2026-12-20",
     "realCliDownloadEqual": true,
     "remoteValidated": true,
     "publicBrokerEnabled": true,
     "cardRemote": "izph-vpn-pro",
-    "publicCatalogVersion": 59,
-    "publicCatalogCards": 54,
-    "versionPolicy": "Keep59 by explicit owner instruction for this unreleased server batch",
-    "embeddedResource": "R.raw.g /servers/0x7f110006 -> res/ae/e.rj",
+    "embeddedResource": "R.raw.servers /0x7f110005 -> res/ae/e.js (servers_old 0x7f110006 -> res/ae/f.rj, byte-identical to build60 included)",
     "embeddedProof": {
-      "source": "included.enc",
-      "bytes": 279596,
-      "sha256": "3300d7238a43f8710cc418366944c5a85e8d01fe4120318158461e7bb86559b1",
-      "version": "1000.0.1208",
-      "servers": 60,
-      "networks": 110,
-      "processed": 1598,
-      "nonempty": 1224,
-      "mode0": 878,
-      "mode1": 246,
-      "mode2": 100,
-      "completeJdkEqual": true,
-      "zeroCiphertextFields": 0,
-      "nativeCasesEqual": 6,
-      "completeRealWorkerEqual": true,
-      "completeStdinCliEqual": true,
-      "renderedBytes": 153284
+      "source": "res/ae/e.js",
+      "bytes": 507352,
+      "sha256": "747d15005eddb91d09f3752ff642065a1f42aa2fb92aad665f0468c1d50e7b42",
+      "version": "3390",
+      "servers": 89,
+      "networks": 339,
+      "processed": 4078,
+      "nonempty": 2816,
+      "mode0": 2133,
+      "mode1": 523,
+      "mode2": 160,
+      "leafFields": 7843,
+      "sealed": 0,
+      "renderedBytes": 342983
     },
     "remoteProof": {
-      "source": "remote.enc",
-      "bytes": 480620,
-      "sha256": "40e2155da7be0d23bf54fedc239b4cb3adfd2f4dd103dffa3bb8944c0241269e",
-      "version": "3234",
-      "servers": 84,
-      "networks": 303,
-      "processed": 3692,
-      "nonempty": 2560,
-      "mode0": 1939,
-      "mode1": 471,
-      "mode2": 150,
-      "completeJdkEqual": true,
-      "zeroCiphertextFields": 0,
-      "nativeCasesEqual": 6,
-      "completeRealWorkerEqual": true,
-      "completeStdinCliEqual": true,
-      "renderedBytes": 322051
+      "source": "live izph49 GET 2026-12-20 (twice, byte-identical)",
+      "bytes": 521260,
+      "sha256": "12dc6f82932408a27835d6253075136dc6f0617061b4fdfee07744760fe118b1",
+      "version": "3410",
+      "servers": 108,
+      "networks": 339,
+      "processed": 4348,
+      "nonempty": 2988,
+      "mode0": 2248,
+      "mode1": 582,
+      "mode2": 158,
+      "leafFields": 8262,
+      "sealed": 0,
+      "renderedBytes": 353443
     }
   },
   "files": {
     "newRoute": false,
-    "historicalRoute": "izph.py / .izph / izph://",
-    "validation": "Historical primitive corrected against independent Java/native; no exported build60 profile supplied; no new .rj/.json global routes"
+    "historicalRoute": "izph.py / .izph / izph:// + izphvpnpro://",
+    "validation": "Build62 export/import is izphvpnpro://<mode0 server JSON> (file content identical); synthetic profile verified complete; no real exported 6.2 sample supplied; no new .js/.rj global routes"
   },
   "dependencies": {
     "python": ">=3.10",
@@ -84,27 +76,26 @@
     "Preserve legitimate final AES ciphertext zero",
     "Historical network SSCommand field"
   ],
-  "sourceApkSha256": "127e4124714108d56b1eb20d9cc61ea69eb5f3cf01ac9f76ca8c8f8c27d8d4c7",
-  "sourceNativeSha256": "3c6ad15db5484317c557ae1c1935b102f264c86420552cd53d449045a09ca8c5",
+  "sourceApkSha256": "ecd48aa6531618b09001de31be170f442defee9d00958aef99f42e36ff38563a",
+  "sourceNativeSha256": "55ec50e56132d0d3d89b2fb7aadff97b319d4874fb2998db6d5dedca5975a599",
   "signer": {
     "sha1": "b54eb2646f84cafdab35d6c55bd7e01608cdd43d",
     "sha256": "c1d7cc7d6f31cf485d9c293f568f606792a27d15ad8176b1dbe5539ece5c9fc8"
   },
   "originalInput": {
-    "filename": "IZPH-VPN-PRO-6.0-build60.xapk",
-    "bytes": 70977739,
-    "sha256": "202e41a764200958803af9ef95a62f6d0737bad7848c09fb116a449025e87b64",
-    "libraryFileId": "libfile_a15ccafb31208191a0160f6bbcbbc6d0"
-  },
-  "remoteOriginal": {
-    "filename": "remote.enc",
-    "bytes": 480620,
-    "sha256": "40e2155da7be0d23bf54fedc239b4cb3adfd2f4dd103dffa3bb8944c0241269e",
-    "libraryFileId": "libfile_7adc7c99a8c08191afcdd165d30c128d"
+    "filename": "IZPH_VPN_PRO_6.2_5_kr2s.apks",
+    "splits": [
+      "base.apk",
+      "split_config.arm64_v8a.apk",
+      "split_config.es.apk",
+      "split_config.xhdpi.apk"
+    ],
+    "baseApkBytes": 26601883,
+    "baseApkSha256": "ecd48aa6531618b09001de31be170f442defee9d00958aef99f42e36ff38563a"
   },
   "icon": {
     "file": "IZPH_VPN_PRO.png",
-    "source": "base.apk:res/h/cd.png",
+    "source": "base.apk:res/h/cc.png (byte-identical to build60 icon, unchanged)",
     "width": 512,
     "height": 512,
     "bytes": 156041,
@@ -112,28 +103,21 @@
     "policy": "Exact original PNG; no redraw, resize or conversion"
   },
   "validation": {
-    "checkedOn": "2026-11-01",
-    "pythonFocusedTests": 22,
-    "izphNewPythonTests": 10,
-    "nodeFocusedTests": 152,
-    "izphNodeTests": 6,
-    "skipCount": 0,
-    "nativePrimitiveCases": 13,
-    "completeJcaWorkerCliEquality": true,
-    "realCliDownload": true,
-    "realWorkerGatewayEqual": true,
-    "nodeProviderTransport": "mocked",
-    "internalHttpTransport": "simulated",
-    "fullJniExecuted": false,
-    "androidVpnConnectionTested": false,
-    "deployed": false
+    "checkedOn": "2026-12-20",
+    "liveCatalogComplete": true,
+    "embeddedCatalogComplete": true,
+    "syntheticProfileTextAndFile": true,
+    "realSampleVerified": false,
+    "playIntegrityRequired": false,
+    "deployed": false,
+    "note": "CAT 161 update of existing card; no count change; CATALOG_VERSION unchanged by this overlay"
   },
   "latestVersionCheck": {
-    "checkedOn": "2026-11-01",
-    "googlePlayVersion": "6.0",
-    "downloadedApkVersion": "6.0",
-    "downloadedVersionCode": 60,
-    "staleMirrorIndexVersion": "5.9",
-    "source": "https://play.google.com/store/apps/details?id=com.izphprov2.net"
+    "checkedOn": "2026-12-20",
+    "downloadedApkVersion": "6.2",
+    "downloadedVersionCode": 62,
+    "previousVersion": "6.0",
+    "previousVersionCode": 60,
+    "source": "supplied .apks splits"
   }
 }

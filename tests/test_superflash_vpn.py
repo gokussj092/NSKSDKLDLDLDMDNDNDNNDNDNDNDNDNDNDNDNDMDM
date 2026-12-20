@@ -38,6 +38,11 @@ class SuperFlashSmoke(unittest.TestCase):
                     catalog.run(raw)
                 self.assertNotIn('invalid-cipher', str(e.exception))
 
+    def test_187_sources_rotated_servers_users_previous(self):
+        self.assertEqual(catalog.CATALOG_URL,
+            'https://gen.spei.click/updates/superflash/servr_superflash_sv5c')
+        self.assertIn('apksdemons/apks2', catalog.USERS_URL)
+
     def test_pair_requires_both_correct_sources_and_refuses_duplicates_redirects(self):
         with patch.object(codec, 'SIGNATURE_PUBLIC_KEY', bytes.fromhex(self.v['testPublicKey'])):
             bundle = json.loads(catalog.pack_catalogs(self.servers, self.users))

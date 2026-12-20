@@ -93,7 +93,7 @@ test("authenticated IZPH broker forwards all bytes and returns the complete work
   });
   t.mock.method(https,"request",(url,options,callback)=>{
     assert.equal(url.href,"https://raw.githubusercontent.com/kiranoble/config/refs/heads/main/izph49");
-    assert.equal(options.headers["User-Agent"],"IZPH VPN PRO/6.0");
+    assert.equal(options.headers["User-Agent"],"IZPH VPN PRO/6.2");
     assert.equal(options.headers.Authorization,undefined);
     const req=new EventEmitter();req.destroy=()=>{};
     req.end=()=>queueMicrotask(()=>{

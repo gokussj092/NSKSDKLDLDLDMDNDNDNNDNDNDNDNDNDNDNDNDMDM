@@ -3,29 +3,30 @@
   "name": "SuperFlash VPN",
   "package": "speicers.diablo.vpn",
   "compatibleVersions": [
-    "184.0.1"
+    "184.0.1",
+    "187.0.1"
   ],
-  "versionCode": 184,
+  "versionCode": 187,
   "engine": "python-sv5c-v2-ed25519-xchacha20poly1305-aes256cbc-rot5",
   "engineVersion": 1,
   "catalog": {
     "entrypoint": "server_catalog_decoder.py",
     "providerId": "superflash-vpn",
     "sources": {
-      "servers": "https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/supervpn/servr_superflash_sv5c",
+      "servers": "https://gen.spei.click/updates/superflash/servr_superflash_sv5c",
       "users": "https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/supervpn/user_superflash_sv5c"
     },
-    "validatedOn": "2026-10-22",
+    "validatedOn": "2026-12-20",
     "remoteAuthorization": "Explicit user authorization for external server and user catalogs",
     "remoteValidated": true,
-    "remoteServersObserved": 268,
+    "remoteServersObserved": 267,
     "remoteUsersObserved": 1,
     "remoteVersions": {
-      "servers": "27",
+      "servers": "3",
       "users": "5"
     },
-    "remoteFieldsProcessed": 2900,
-    "remoteNonemptyFieldsCompared": 2189,
+    "remoteFieldsProcessed": 3758,
+    "remoteNonemptyFieldsCompared": 3048,
     "sourceEvidence": [
       {
         "source": "servers.sv5c",
@@ -68,7 +69,7 @@
         "sha256": "0d276bc2717d650fc5c76fe5030fbe542365c310de870d0022e91f400074df0a"
       }
     ],
-    "validation": "Entire actual remote and embedded documents equal original ARM64 KDF/AAD + host libsodium + JDK fields; real CLI --all, stdin outside repo and isolated worker return the complete pair with isPartial:false.",
+    "validation": "187.0.1: new-host servers Version 3 (267 records, 3750 leaves) and previous-source users Version 5 (1 record) decode complete offline, 0 sealed; new-host users endpoint 404 not published yet, packaged 187 users record identical. Packaged servers Version 1 also complete.",
     "publicCatalogVersion": 29,
     "publicCatalogCards": 31,
     "deploymentEnabledByDefault": false,
@@ -103,7 +104,7 @@
       "../HTTP_FenixVPN/field_names.json": "0352b854bbb8153ac6a961e624e19e93de32ffdd3acc618d5f1a5ca02b2ad798"
     }
   },
-  "sourceApkSha256": "3bf75d95c878884811a924b06b6d4be7e92e44a4bc895670f192a9bd4b7d1f25",
+  "sourceApkSha256": "902dd6d32a26586c9b44819350e47e024118aa644387b77eca7aad4d64226ae7",
   "sourceNativeSha256": "d98368bf814482a9eb29fe246916cfc43e465ce07e17cd3de949d5def8a186fb",
   "analysisTools": [
     "scripts/apk_analysis/elf_inspect.py",

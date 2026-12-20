@@ -1,4 +1,4 @@
-"""Build123 signed catalog/publication, synthetic fixtures only."""
+"""Build123/132 signed catalog/publication, synthetic fixtures only."""
 import base64
 import hashlib
 import hmac
@@ -15,7 +15,7 @@ from Crypto.PublicKey import RSA
 from Crypto.Hash import SHA256
 from Crypto.Signature import pkcs1_15
 from decoders.Python.apps.Speicers_Pro_VPN import server_catalog_decoder as codec
-from tests.test_speicers_pro import catalog
+from tests.test_speicers_pro import catalog, seal_field
 
 
 def url64(raw):return base64.urlsafe_b64encode(raw).decode().rstrip('=')
@@ -130,6 +130,30 @@ class SpeicersSpcfTests(unittest.TestCase):
         self.assertEqual(opener.request.get_header('Accept'),'application/json')
         self.assertEqual(opener.request.get_header('User-agent'),'Dalvik/2.1.0')
         self.assertEqual(response.limit,16001);self.assertEqual(opener.timeout,20)
+
+    def test_broker_bundle_reverified_and_combo_fields_open_empty(self):
+        # Build132: broker packs manifest+file; worker re-verifies the
+        # binding and opens the three combo-record field keys.
+        _,data,manifest=self.fixture()
+        bundle=json.dumps({'kind':'spdecode-speicers-catalog-v1',
+            'manifest':base64.b64encode(self.signed(manifest)).decode(),
+            'body':base64.b64encode(data).decode()}).encode()
+        result=json.loads(codec.run(bundle))
+        self.assertEqual(result['Version'],'1')
+        self.assertEqual(len(result['Servers']),2)
+        for changed in ({'count':1},{'version':'2'},
+                        {'sha256':'a'*64,'url':codec.UPDATE_ORIGIN+'/updates/servers/1/'+'a'*64+'.png'}):
+            bad=json.dumps({'kind':'spdecode-speicers-catalog-v1',
+                'manifest':base64.b64encode(self.signed({**manifest,**changed})).decode(),
+                'body':base64.b64encode(data).decode()}).encode()
+            with self.assertRaises(ValueError):codec.run(bad)
+        obj=catalog()
+        for name in ('comboExtra1','comboExtra2','comboExtra3'):
+            obj['Servers'][0][codec.FIELD_NAMES[name]]=seal_field('')
+        from tests.test_speicers_pro import seal
+        opened=codec.decode_catalog(seal(json.dumps(obj)))
+        for name in ('comboExtra1','comboExtra2','comboExtra3'):
+            self.assertEqual(opened['Servers'][0][codec.FIELD_NAMES[name]],'')
 
 
 if __name__=='__main__':unittest.main()

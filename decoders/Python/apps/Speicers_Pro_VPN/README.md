@@ -1,4 +1,32 @@
-# Speicers Pro VPN — build123 y compatibilidad histórica
+# Speicers Pro VPN — build132 y compatibilidad histórica
+
+## Estado actual — CAT 161 (2026-12-20, staging, sin desplegar)
+
+Actualización de tarjeta existente `speicers-pro-vpn` (sin cambio de
+conteos): **104.1.29/código 132** (`netfree.mx.store`, misma firma que
+120/123, icono byte-idéntico). El feed SPCF1 que en build123 aún no
+publicaba **ya publica**: manifiesto firmado + archivo SPCF1
+descargados y abiertos completos dos veces como hace la app
+(Version 8, 73 servidores, 1,272 campos hoja, 1,000 campos cifrados
+abiertos, 0 sellados). El broker pasa de la fuente GitHub histórica
+del build120 (Version 35/74, sigue respondiendo) al feed firmado en
+dos GET; el worker re-verifica ambas firmas, tamaño/SHA-256 y la
+igualdad Version/count antes de servir. Incluido SPCF1 Version 4,
+69 servidores, 1,063 campos hoja, 807 cifrados, 0 sellados;
+secundario de glifos sin cambios (Version 9, 32 servidores).
+
+Tres claves de campo nuevas en registros combo (SSH+V2Ray+UDP) se
+abren con el mismo cifrado de campo conocido; en vivo e incluido
+todos sus valores descifran a cadena vacía. Archivo `.sks` sin
+cambios (ruta genérica ya registrada, falta muestra real). Sin
+esquema de texto propietario: `speicerspro://import?url=` solo
+precarga un enlace HTTPS de importación cloud de un solo uso,
+ligado al dispositivo (hash del Android ID), con contraseña
+opcional y Play Integrity opcional según la política del enlace;
+no se conecta ni se canjea sin un enlace real (canjearlo lo consume).
+`speicerspro://payment` sigue siendo retorno de pago.
+
+---
 
 ## Estado actual — 2026-11-01
 

@@ -1,4 +1,4 @@
-"""Strict IZPH VPN PRO 6.0 catalog reader; reuse the historical IZPH primitives."""
+"""Strict IZPH VPN PRO 6.2 catalog reader; reuse the historical IZPH primitives."""
 from __future__ import annotations
 import base64
 import json
@@ -50,7 +50,7 @@ def decode_special(text):
     raw = _b64(text)
     if not raw or len(raw) % 32:
         raise DecodeError('Bloques IZPH Threefish inválidos.')
-    # Original build60 increments the tweak: (blockIndex, blockIndex * 64).
+    # Original build60/62 increments the tweak: (blockIndex, blockIndex * 64).
     clear = izph.izph_threefish256_decrypt(raw, HKDF32)
     # Keep legitimate trailing AES ciphertext zeros up to a block boundary.
     size = ((len(clear.rstrip(bytes(1))) + 15) // 16) * 16
@@ -103,4 +103,4 @@ def decode_catalog(data: bytes) -> dict:
         render(doc)
         return doc
     except (ValueError, UnicodeError, TypeError, KeyError, RecursionError, OverflowError, izph.IZPHError) as exc:
-        raise DecodeError('Catálogo inválido o incompatible con IZPH VPN PRO 6.0.') from exc
+        raise DecodeError('Catálogo inválido o incompatible con IZPH VPN PRO 6.2.') from exc

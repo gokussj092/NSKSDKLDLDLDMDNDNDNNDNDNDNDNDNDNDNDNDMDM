@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'decoders/Python/apps/IZPH_VPN_PRO'
 V = json.loads((ROOT / 'tests/golden/izph_vectors.json').read_text())
 
-def seal(text):
+def seal(text, mode=10):
     # Construct malformed inner documents through the independent encoder.
-    line = '10\t' + base64.b64encode(text.encode()).decode() + '\n'
+    line = f'{mode}\t' + base64.b64encode(text.encode()).decode() + '\n'
     result = subprocess.run(['java', str(ROOT / 'tests/golden/izph_oracle.java')],
                             input=line, text=True, capture_output=True, check=True, timeout=30)
     return base64.b64decode(result.stdout.strip(), validate=True)
@@ -78,7 +78,7 @@ class IzphCatalogTests(unittest.TestCase):
 
     def test_fixed_source_errors_are_sanitized_and_never_fall_back(self):
         self.assertIn('/kiranoble/config/', catalog.SOURCE)
-        self.assertEqual(catalog.USER_AGENT, 'IZPH VPN PRO/6.0')
+        self.assertEqual(catalog.USER_AGENT, 'IZPH VPN PRO/6.2')
         class Opener:
             def open(self, request, timeout):
                 self_request = request.full_url
@@ -110,5 +110,24 @@ class IzphCatalogTests(unittest.TestCase):
         self.assertNotEqual(len(stream.rstrip(bytes(1))) % 16, 0)
         self.assertEqual(codec.decode_special(edge['cipher']), edge['plain'])
         self.assertEqual(izph.izph_decrypt_type1(edge['cipher'].encode()).decode(), edge['plain'])
+
+    def test_synthetic_profile_text_and_file_routes_62(self):
+        # Build 62 exports one server object as izphvpnpro://<mode0 JSON>;
+        # the same bytes are the .izph file content. No real sample supplied.
+        from decoders.Python import izph
+        profile = {
+            'Name': seal('Synthetic Server').decode(),
+            'ServerIPHost': seal('synthetic.example.invalid', 11).decode(),
+            'Username': seal('synthetic-user', 12).decode(),
+            'Password': seal('synthetic-pass', 12).decode(),
+            'Protocol': 1, 'isLocked': False,
+        }
+        outer = seal(json.dumps(profile)).decode()
+        expected = {'Name': 'Synthetic Server',
+                    'ServerIPHost': 'synthetic.example.invalid',
+                    'Username': 'synthetic-user', 'Password': 'synthetic-pass',
+                    'Protocol': 1, 'isLocked': False}
+        self.assertEqual(json.loads(izph.run(('izphvpnpro://' + outer).encode())), expected)
+        self.assertEqual(json.loads(izph.run(outer.encode())), expected)
 
 if __name__ == '__main__':unittest.main()

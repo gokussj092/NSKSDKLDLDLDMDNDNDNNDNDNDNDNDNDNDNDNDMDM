@@ -1,3 +1,49 @@
+# Actualización build132 — CAT 161 (2026-12-20, staging)
+
+APKS `Speicers_Pro_VPN_104.1.29_6_rkf5.apks` SHA-256
+`f8b648cbb4abb57b50199e5d527a6c1ccf01426827ad62e0e8199e0f87306fc9`;
+base.apk SHA-256
+`ea1b8d94cfa6d5de57cd367ac31ba44af466ca06ffaf0e6e7e5141c5e2d13bf4`.
+Paquete `netfree.mx.store`, 104.1.29/código 132, etiqueta
+Speicers`Pro VPN, certificado SHA-256
+`0df454e6429e1e131aff6f49e1337cb5ef4c1abcd87427d22a5258c07f6d8c9e`
+(el mismo de 120/123). Icono xxxhdpi byte-idéntico al registrado.
+
+## Catálogo vivo SPCF1 ya publicado
+
+La ruta de build123 (`GET https://gen.spei.click/updates/servers.json`
++ archivo firmado bajo `/updates/servers/<version>/<sha256>.png`,
+sin sesión/cuenta/token/Play Integrity) ahora responde 200:
+descargada y abierta completa dos veces, Version 8, 73 servidores,
+1,272 campos hoja, 1,000 ocurrencias de campos cifrados abiertas,
+0 sellados. Incluido `assets/flags/config.png` SPCF1 Version 4,
+69 servidores, 1,063 hoja, 807 cifrados, 0 sellados. Secundario
+`assets/config/config.json` glifos Version 9, 32 servidores,
+418 hoja. La fuente GitHub histórica sigue en Version 35/74 y ya no
+es lo que lee la app; el broker de staging cambia al feed firmado
+en dos GET con bundle manifiesto+archivo para el worker.
+
+Tres claves opacas nuevas solo en registros combo (SSH+V2Ray+UDP):
+39 valores en vivo y 12 en el incluido, todos abren con el cifrado
+de campo conocido a cadena vacía (padding válido); se registran
+como comboExtra1/2/3 sin inventar semántica. Campos planos nuevos
+(`ssh_userpass_enabled`, `v2_idpath_enabled`, `xhttp_*`, etc.) se
+conservan tal cual. No se descargó la fuente de usuarios.
+
+## Archivo, texto y cloud
+
+`.sks` (ConfigParser) sin cambios frente a 120/123; ruta genérica
+ya registrada, falta muestra real exportada de 132. Sin texto
+propietario. Nuevo `ImportLinkActivity`
+(`speicerspro://import?url=<https>`, exportada): el enlace real es
+`https://<origen>/i/<token32>[#<clave43>]`, con contraseña opcional,
+preview/redeem en el origen del generador, un solo uso, ligado a
+`device_id` = hash del Android ID y Play Integrity opcional
+(`attest_device`). Sin enlace real no se conecta ni se canjea:
+canjear consume el enlace y lo liga a otro dispositivo.
+
+---
+
 # Revisión posterior de la API — 2026-11-01
 
 La conexión ya se consiguió en dos GET nuevos con las cabeceras del APK.

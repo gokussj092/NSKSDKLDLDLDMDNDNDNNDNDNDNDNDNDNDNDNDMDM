@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.request import Request,build_opener,HTTPRedirectHandler
 if not __package__:sys.path.insert(0,str(Path(__file__).resolve().parents[4]))
 from decoders.Python.apps.SpeiGo_VPN.codec import DecodeError,MAX_BYTES,decode_catalog,render
-SOURCES={1:'https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/speigo/servr_speigosx_sv5c',2:'https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/speigo/user_speigo_sv5c'}
+SOURCES={1:'https://gen.spei.click/updates/speigo/servr_speigosx_sv5c',2:'https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/speigo/user_speigo_sv5c'}
 class _NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*a,**kw):raise DecodeError('SpeiGo redirect denied')
 def download(purpose=1):

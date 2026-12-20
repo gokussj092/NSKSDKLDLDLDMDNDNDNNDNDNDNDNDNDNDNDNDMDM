@@ -1,0 +1,6 @@
+{
+  "python": ">=3.10",
+  "packages": [
+    "pycryptodome==3.23.0"
+  ]
+}

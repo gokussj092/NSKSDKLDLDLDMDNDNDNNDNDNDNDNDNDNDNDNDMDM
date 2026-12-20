@@ -1,4 +1,4 @@
-"""SuperFlash 184.0.1 SV5C v2, release 157; offline, authenticated full records."""
+"""SuperFlash 187.0.1 SV5C v2, release 157; offline, authenticated full records."""
 from __future__ import annotations
 import hashlib
 import hmac
@@ -119,4 +119,4 @@ def decode_sv5c(data: bytes, *, release_code: int, signature_key: bytes,
         shared._validate(result)
         return result
     except (ValueError, UnicodeError, RecursionError, TypeError, struct.error, OverflowError):
-        raise DecodeError('Catálogo inválido o incompatible con SuperFlash VPN 184.0.1.') from None
+        raise DecodeError('Catálogo inválido o incompatible con SuperFlash VPN 187.0.1.') from None

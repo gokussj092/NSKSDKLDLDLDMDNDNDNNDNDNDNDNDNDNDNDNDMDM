@@ -53,6 +53,11 @@ class SpeigoTests(unittest.TestCase):
             for purpose,data in [(1,A),(2,B)]:
                 p.return_value.open.return_value=Reply(data);self.assertEqual(configs.download(purpose),data);req=p.return_value.open.call_args.args[0];self.assertEqual(req.full_url,configs.SOURCES[purpose]);self.assertEqual(req.get_header('Accept-encoding'),'identity')
         with self.assertRaises(ValueError):configs._NoRedirect().redirect_request(None)
+    def test_build165_fixed_sources(self):
+        # Configs migrated to the app's new host; SSH keeps the legacy source
+        # until the new users endpoint publishes (404 on 2026-12-20).
+        self.assertEqual(configs.SOURCES[1],'https://gen.spei.click/updates/speigo/servr_speigosx_sv5c')
+        self.assertEqual(configs.SOURCES[2],'https://raw.githubusercontent.com/apksdemons/apks2/refs/heads/main/speigo/user_speigo_sv5c')
     def test_original_icon_is_identical_in_both_locations(self):
         a=(ROOT/'decoders/Python/apps/SpeiGo_VPN/SpeiGo_VPN.png').read_bytes();b=(ROOT/'cloud/web/public/server-vpn-icons/speigo-vpn.png').read_bytes()
         self.assertEqual(a,b);self.assertEqual(len(a),21564);self.assertEqual(hashlib.sha256(a).hexdigest(),'09acd58c6af0d0892530574cd33e3d417ed1743bea741337de33f56b87dc6581')

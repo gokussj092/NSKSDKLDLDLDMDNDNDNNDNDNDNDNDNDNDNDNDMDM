@@ -1,4 +1,4 @@
-"""SpeiGo build159: two separately authenticated SV5C v2/release112 catalogs."""
+"""SpeiGo build165 (material unchanged from build159): two separately authenticated SV5C v2/release112 catalogs."""
 from decoders.Python.apps.SuperFlash_VPN import codec as wire
 DecodeError=wire.DecodeError
 MAX_BYTES=wire.MAX_BYTES

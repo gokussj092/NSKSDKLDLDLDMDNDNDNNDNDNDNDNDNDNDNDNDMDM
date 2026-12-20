@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Speicers 104.1.17 .sks: reuse the byte-identical canonical GCM/DES reader."""
+"""Speicers 104.1.29 .sks: reuse the byte-identical canonical GCM/DES reader."""
 from __future__ import annotations
 import argparse
 from pathlib import Path
@@ -26,7 +26,7 @@ def main():
         print(result)
         return 0
     except (OSError, ValueError):
-        print("Archivo SKS inválido o incompatible con Speicers 104.1.17.", file=sys.stderr)
+        print("Archivo SKS inválido o incompatible con Speicers 104.1.29.", file=sys.stderr)
         return 1
 
 

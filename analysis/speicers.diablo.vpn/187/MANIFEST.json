@@ -1,0 +1,21 @@
+{
+  "package": "speicers.diablo.vpn",
+  "versionName": "187.0.1",
+  "versionCode": 187,
+  "apksSha256": "0dfa9c21d9552360970dba47c491d6690fa1cf47bb75c18e2c94ddb0cd7de245",
+  "baseApkSha256": "902dd6d32a26586c9b44819350e47e024118aa644387b77eca7aad4d64226ae7",
+  "previousVersion": "184.0.1/code184",
+  "update": true,
+  "catalogLiveVerified": true,
+  "catalogComplete": true,
+  "servers": 267,
+  "serversVersion": "3",
+  "users": 1,
+  "usersVersion": "5",
+  "leafFields": 3758,
+  "nonemptyLeafFields": 3048,
+  "sealed": 0,
+  "newHostUsers": "404 not published yet; previous source kept",
+  "realSampleVerified": false,
+  "notes": "Servers rotated to gen.spei.click; no count change; no secrets/env."
+}
