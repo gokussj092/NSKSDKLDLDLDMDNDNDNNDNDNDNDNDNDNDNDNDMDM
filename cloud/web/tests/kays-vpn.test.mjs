@@ -8,7 +8,7 @@ import {kaysConfigured,kaysCatalogRequest,kaysPayloadRequest,
  kaysDecryptPayload,kaysParseCatalog,kaysParseBoot,KAYS_CATALOG_URL}
  from "../lib/kays-protocol.mjs";
 import {providerEnabled,downloadVpnCatalog} from "../lib/server-vpn-provider.mjs";
-import {catalog} from "../lib/server-vpn-catalog.mjs";
+import {CATALOG_VERSION,SERVER_VPN_METHODS,iconFor} from "../lib/server-vpn-catalog.mjs";
 import {suppliedProviderConfigured,suppliedRequests}
  from "../lib/supplied-integrations.mjs";
 
@@ -61,16 +61,17 @@ test("Kays config requires all four env values in app shape",t=>{
  environment(t);
  assert.equal(suppliedProviderConfigured("kays-vpn"),true);
  assert.equal(providerEnabled("kays-vpn"),true);
- assert.equal(catalog().apps.find(x=>x.id==="kays-vpn").decodeEnabled,true);
- assert.equal(catalog().apps.length,203);
- assert.equal(catalog().catalogVersion,161);
+ assert.equal(SERVER_VPN_METHODS.length,203);
+ assert.equal(SERVER_VPN_METHODS.some(x=>x.id==="kays-vpn"),true);
+ assert.equal(CATALOG_VERSION,161);
+ assert.equal(iconFor("kays-vpn").mimeType,"image/png");
  const request=suppliedRequests("kays-vpn")[0];
  assert.equal(request.url,KAYS_CATALOG_URL);
  assert.equal(request.headers.apikey,ENV.SPDECODE_KAYS_API_KEY);
  assert.deepEqual(JSON.parse(request.body.toString()),
   {p_key:ENV.SPDECODE_KAYS_APP_KEY,p_device:ENV.SPDECODE_KAYS_DEVICE_ID});
- assert(!JSON.stringify(catalog()).includes(ENV.SPDECODE_KAYS_API_KEY));
- assert(!JSON.stringify(catalog()).includes(ENV.SPDECODE_KAYS_APP_KEY));
+ assert(!JSON.stringify(SERVER_VPN_METHODS).includes(ENV.SPDECODE_KAYS_API_KEY));
+ assert(!JSON.stringify(SERVER_VPN_METHODS).includes(ENV.SPDECODE_KAYS_APP_KEY));
 });
 
 test("Kays card stays disabled until env secrets are installed",t=>{
@@ -78,7 +79,7 @@ test("Kays card stays disabled until env secrets are installed",t=>{
   SPDECODE_KAYS_API_KEY:"",SPDECODE_KAYS_APP_KEY:"",
   SPDECODE_KAYS_PAYLOAD_SECRET:"",SPDECODE_KAYS_DEVICE_ID:""});
  assert.equal(providerEnabled("kays-vpn"),false);
- assert.equal(catalog().apps.find(x=>x.id==="kays-vpn").decodeEnabled,false);
+ assert.equal(suppliedProviderConfigured("kays-vpn"),false);
 });
 
 test("payload2 proof, decrypt, deny and catalog stripping",()=>{
