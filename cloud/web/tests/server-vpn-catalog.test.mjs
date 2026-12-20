@@ -214,6 +214,11 @@ test("EUT VPN retains the original bundled icon while its API requires an accept
  assert(!providerIds().includes("eut-vpn"));
 });
 
+test("GTK VPN stays visible but disabled while credentials require Play Integrity",()=>{
+ const app=catalog({availability:{"gtk-vpn":true}}).apps.find(x=>x.id==="gtk-vpn");
+ assert(app);assert.equal(app.name,"GTK VPN");assert.equal(app.decodeEnabled,false);
+});
+
 test("Focus original launcher icon and validated source follow provider controls",()=>{
  const app=catalog({availability:{"focus-vpn-cloud":true}}).apps.find(x=>x.id==="focus-vpn-cloud");
  assert.equal(app.name,"Focus VPN Cloud");assert.equal(app.decodeEnabled,true);

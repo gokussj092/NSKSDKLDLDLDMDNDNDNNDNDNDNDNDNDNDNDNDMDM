@@ -7,7 +7,7 @@ import {providerEnabled} from "./server-vpn-provider.mjs";
 import {SUPPLIED_CATALOG_ITEMS,suppliedProviderConfigured} from "./supplied-integrations.mjs";
 import {catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 
-export const CATALOG_VERSION = 161; // CAT 161 (2026-12-20): +Kays VPN 0.1.67/code167 new app CONNECTED via supplied (Supabase RPC boot/catalog/payload2 broker, plugs/servers payloads decrypted live, requestable metadata + payloadMissing honest partial, no Play Integrity), +.kvpn file format, +kvpn1: text prefix (passes the shipped Android validator regex); apps 202->203, formats 346->347, supplied 127->128, text 147->148. Kays secrets only in protected server env (SPDECODE_KAYS_*), never in git/catalog/result.
+export const CATALOG_VERSION = 162; // CAT 162 (2026-12-20): GTK VPN card stays visible but DISABLED (remote:null, decodeEnabled=false, app shows Desactivado) at Pedro order: live list carries no credentials, per-server credentials sealed by Play Integrity on /connect, no bypass; .gtk file route unchanged; counts unchanged apps 203, formats 347, supplied 128, text 148.
 export const RECHECK_SECONDS = 15 * 60; // Version-only recovery; full download occurs on version change.
 
 /** Monotonic deployment version. Bump this override for ANY metadata, icon
@@ -148,9 +148,10 @@ const BASE_ITEMS = [
   // Live catalog validated 2026-12-03 (v393, 42 servers + users v406, 1 user;
   // PARTIAL: 98 sealed AEAD field values - ENCRYPTED_FIELDS_PENDING).
   {id:"teamhz-plus", name:"TeamHz Plus", icon:"teamhz-plus.png", remote:"teamhz-plus"},
-  // Live catalog validated 2026-12-03 (80 servers, 50 free + 30 premium;
-  // all fields plaintext; no catalog version field, fetch date is the marker).
-  {id:"gtk-vpn", name:"GTK VPN", icon:"gtk-vpn.png", remote:"gtk-vpn"},
+  // Disabled 2026-12-20 (CAT 162, Pedro order): visible card, no live
+  // decode. The GTKX list has no credentials; per-server credentials are
+  // sealed by Play Integrity on /connect. .gtk file route stays active.
+  {id:"gtk-vpn", name:"GTK VPN", icon:"gtk-vpn.png", remote:null},
   {id:"xhypher-tunnel-pro", name:"Xhypher Tunnel Pro", icon:"xhypher-tunnel-pro.png", remote:"xhypher-tunnel-pro"},
   // Official endpoint returns HTML; a valid signed OTA response is still required.
   {id:"ut-loop-pro-vpn", name:"UT Loop Pro VPN", icon:"ut-loop-pro-vpn.png", remote:null},
