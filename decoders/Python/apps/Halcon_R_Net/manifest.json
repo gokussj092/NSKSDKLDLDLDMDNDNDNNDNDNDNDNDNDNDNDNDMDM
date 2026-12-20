@@ -2,18 +2,18 @@
   "id": "halcon-r-net",
   "packageName": "com.halcon.connect",
   "name": "HALCON RAMOS Conectividad",
-  "versionName": "4.1.4",
-  "versionCode": 1391,
+  "versionName": "5.0.6",
+  "versionCode": 1442,
   "engine": "symbol-base64-sha256-aes256-gcm",
   "catalog": {
     "supported": true,
-    "verifiedVersion": "635",
-    "verifiedServers": 101,
-    "source": "fixed-original-updater",
+    "verifiedVersion": "928",
+    "verifiedServers": 324,
+    "source": "fixed-original-updater-v2",
     "requiresBackendSecrets": true
   },
   "files": [],
   "text": [],
-  "evidence": "analysis/com.halcon.connect/1391/MANIFEST.json",
+  "evidence": "analysis/com.halcon.connect/1442/MANIFEST.json",
   "productionDeploymentVerified": false
 }

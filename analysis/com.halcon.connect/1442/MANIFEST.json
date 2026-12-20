@@ -1,0 +1,26 @@
+{
+  "package": "com.halcon.connect",
+  "versionName": "5.0.6",
+  "versionCode": 1442,
+  "minSdk": 24,
+  "targetSdk": 36,
+  "apksSha256": "a0a37027eefe143a04106dc130ffd9bfc72dfd9f6310983270c808b42299a78e",
+  "baseApkSha256": "040eef2ef06d90dc6dd002db715d9fcbaf93ea1f7014bf85ec1dde6887ce5ac2",
+  "nativeLibSha256": "f1766ee9f99f0cd93b309f18d1251ddd694f5300da90e2f0a14061117ba28201",
+  "signingCertSha256": "2be6738f8bce247b7f9403e57d9695d3cefb2669492234c86b3b4ce26ccb9ee8",
+  "catalog": {
+    "version": "928",
+    "servers": 324,
+    "leafFields": 4870,
+    "sealedFields": 0,
+    "source": "fixed-original-updater-v2",
+    "envelopeBytes": 2316792,
+    "backup": "github-raw-http-404"
+  },
+  "files": [],
+  "text": [],
+  "cloud": [],
+  "iconSha256": "859825df9e151d9b77039cc7f4a42b75feb3b9ea823999fa567ec823a173f143",
+  "realSampleVerified": false,
+  "deployment": "pending"
+}

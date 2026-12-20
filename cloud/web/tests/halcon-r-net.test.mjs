@@ -15,8 +15,8 @@ import {catalog,CATALOG_VERSION,iconFor} from "../lib/server-vpn-catalog.mjs";
 import {PUBLIC_PROVIDER_IDS,updateProvider,providerAllowed} from "../lib/c12-provider-controls.mjs";
 import {fetchWorker} from "../lib/c3-gateway.mjs";
 
-const synthetic={CLOUD_API_ENABLED:"true",CLOUD_SERVER_VPN_ENABLED:"true",SPDECODE_HALCON_REQUEST_SECRET:"synthetic-request-key!",
-  SPDECODE_HALCON_CATALOG_PASSWORD:"S".repeat(65)+"A".repeat(64)};
+const synthetic={CLOUD_API_ENABLED:"true",CLOUD_SERVER_VPN_ENABLED:"true",SPDECODE_HALCON_REQUEST_SECRET:"R".repeat(64),
+  SPDECODE_HALCON_CATALOG_PASSWORD:"S".repeat(64)+"A".repeat(64).repeat(65)+"A".repeat(64)};
 const expected=JSON.parse(fs.readFileSync(new URL("../../../analysis/com.halcon.connect/1391/tests/fixtures/catalog.expected.json",import.meta.url)));
 function env(t){
   for(const [key,value] of Object.entries(synthetic)){
@@ -54,7 +54,10 @@ test("Halcon signing matches the original timestamp+secret protocol",()=>{
   assert.equal(signed.headers["X-Auth-Hash"],hash);
   assert.equal(signed.headers["X-Timestamp"],String(timestamp));
   assert.equal(signed.headers["X-App-ID"],"HalconRNet_2026");
-  assert.equal(signed.body.toString(),`hash=${hash}&timestamp=${timestamp}`);
+  assert.equal(signed.timestamp,String(timestamp));
+  assert.equal(signed.headers["X-App-Version"],"5.0.6(1442)");
+  assert.equal(signed.headers["X-Integrity-Status"],"pi_error");
+  assert.equal(signed.body.toString(),`hash=${hash}&timestamp=${timestamp}&integrity_status=pi_error&integrity_error=PI_UNKNOWN&integrity_msg=Sin+resultado&app_version=5.0.6%281442%29&vpn_active=0`);
   assert(!signed.body.includes(Buffer.from(synthetic.SPDECODE_HALCON_CATALOG_PASSWORD)));
   assert.throws(()=>halconRequest(synthetic,-1));
 });
@@ -80,10 +83,13 @@ test("Halcon sends one signed POST only to the fixed original TLS destination",a
     const stamp=options.headers["X-Timestamp"];
     const hash=createHash("sha256").update(stamp+synthetic.SPDECODE_HALCON_REQUEST_SECRET).digest("hex");
     assert.equal(options.headers["X-Auth-Hash"],hash);
-    assert.equal(body.toString(),`hash=${hash}&timestamp=${stamp}`);
+    assert.equal(body.toString(),`hash=${hash}&timestamp=${stamp}&integrity_status=pi_error&integrity_error=PI_UNKNOWN&integrity_msg=Sin+resultado&app_version=5.0.6%281442%29&vpn_active=0`);
     assert(!JSON.stringify(options).includes(synthetic.SPDECODE_HALCON_CATALOG_PASSWORD));
   }});
-  assert.equal((await downloadVpnCatalog("halcon-r-net")).toString(),"synthetic encrypted envelope");
+  const packed=JSON.parse((await downloadVpnCatalog("halcon-r-net")).toString());
+  assert.equal(packed.kind,"spdecode-halcon-catalog-v2");
+  assert.match(packed.timestamp,/^[0-9]{1,12}$/);
+  assert.equal(Buffer.from(packed.body,"base64").toString(),"synthetic encrypted envelope");
   await assert.rejects(()=>downloadVpnCatalog("halcon-r-net","https://example.org/"),{code:"UNSUPPORTED_FORMAT"});
   assert.equal(calls,1);
 });

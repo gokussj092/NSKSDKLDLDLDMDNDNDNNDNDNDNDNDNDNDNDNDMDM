@@ -514,7 +514,14 @@ async function downloadHalcon(provider){
   if(Object.hasOwn(answer,"redirect"))fail("REMOTE_NETWORK_DENIED");
   if(!Buffer.isBuffer(answer.data)||!answer.data.length||
      answer.data.subarray(0,64).toString("utf8").trimStart().startsWith("<"))fail("REMOTE_RESPONSE_INVALID");
-  return answer.data;
+  // Build1442 (CAT 159): the envelope password ends with the signed
+  // timestamp, so pack it with the body for the offline worker
+  // (Sibo precedent). Reusing a timestamp is rejected by the panel
+  // as expired/replayed; this POST is never retried.
+  const packed=Buffer.from(JSON.stringify({kind:"spdecode-halcon-catalog-v2",
+    timestamp:signed.timestamp,body:answer.data.toString("base64")}));
+  if(packed.length>MAX_BYTES)fail("REMOTE_TOO_LARGE");
+  return packed;
 }
 
 async function downloadHttpConexion(provider,{forceRefresh=false}={}){
