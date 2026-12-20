@@ -192,12 +192,18 @@ internal class ServerVpnCatalogRepository(
             val name=entry.getString("name")
             val suffix=entry.getString("suffix")
             val kind=entry.getString("kind")
-            // Prefix syntax must agree with the VPS validator: no relative
-            // paths, dot segments, URLs or arbitrarily executable routes.
+            // Prefix syntax: no relative paths, dot segments, URLs or
+            // arbitrarily executable routes. Widened after CAT 160 to also
+            // accept vendor markers with a double colon and/or underscore
+            // (MKCONFIG::, XTUN::, SIBOVPN_SV1/2/3::): shipped APKs up to
+            // 1.1.47 rejected those and discarded the WHOLE catalog, so the
+            // server removed them and must NOT re-register them until this
+            // widened validator is widespread (server contract test
+            // text-format-android-contract keeps guarding shipped APKs).
             require(prefix.length in 4..64 &&
                 !prefix.startsWith("http://",ignoreCase=true) &&
                 !prefix.startsWith("https://",ignoreCase=true) &&
-                prefix.matches(Regex("""^(?:[A-Za-z0-9][A-Za-z0-9-]{1,62}://[A-Za-z0-9/_-]*|[A-Za-z0-9][A-Za-z0-9-]{1,62}:|[A-Za-z0-9][A-Za-z0-9-]{1,62}\.)$""")) &&
+                prefix.matches(Regex("""^(?:[A-Za-z0-9][A-Za-z0-9_-]{1,62}://[A-Za-z0-9/_-]*|[A-Za-z0-9][A-Za-z0-9_-]{1,62}::?|[A-Za-z0-9][A-Za-z0-9_-]{1,62}\.)$""")) &&
                 seen.add(prefix.lowercase(java.util.Locale.ROOT)))
             require(name.length in 1..80 && name==name.trim())
             require(suffix.matches(Regex("^[a-z0-9_-]{1,32}$")))

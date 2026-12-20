@@ -62,4 +62,31 @@ class RemoteFormatCatalogInstrumentedTest {
         assertFalse(embedded.contains("decoders/Python/"))
         assertFalse(embedded.contains("\"script\""))
     }
+
+    @Test fun textPrefixesWithDoubleColonAndUnderscoreAreAccepted() {
+        // CAT 160: MKCONFIG::, XTUN:: and SIBOVPN_SV1/2/3:: broke catalog
+        // downloads on shipped APKs; the widened validator must accept them
+        // (server re-registers them only once this APK is widespread).
+        fun entry(prefix:String,suffix:String)=JSONObject()
+            .put("prefix",prefix).put("name",suffix).put("suffix",suffix)
+            .put("kind","text")
+        val prefixes=listOf(
+            "MKCONFIG::" to "mkconfig","XTUN::" to "xtun",
+            "SIBOVPN_SV3::" to "sibovpn","SIBOVPN_SV2::" to "sibovpn",
+            "SIBOVPN_SV1::" to "sibovpn","vendor_name:" to "vendor",
+            "darktunnel://" to "dark","1FTNL:" to "1ftunnel")
+        val record=JSONObject().put("textSchemaVersion",1)
+            .put("textCount",prefixes.size)
+            .put("textFormats",JSONArray().apply {
+                prefixes.forEach { put(entry(it.first,it.second)) } })
+        val routes=repository().validateTextFormats(record)
+        assertEquals(prefixes.map { it.first },routes.map { it.prefix })
+        for(bad in listOf("evil:::","_evil:","../evil:","https://evil.example/",
+                          "scheme://../secrets","evil name:")) {
+            val invalid=JSONObject().put("textSchemaVersion",1).put("textCount",1)
+                .put("textFormats",JSONArray().put(entry(bad,"evil")))
+            assertThrows(bad,IllegalArgumentException::class.java) {
+                repository().validateTextFormats(invalid) }
+        }
+    }
 }
