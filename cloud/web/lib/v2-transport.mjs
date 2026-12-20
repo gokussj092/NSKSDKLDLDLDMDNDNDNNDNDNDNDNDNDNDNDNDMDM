@@ -6,6 +6,7 @@ import { v2Settings } from "./v2-config.mjs";
 import {v2PlayPolicyStatus} from "./v2-play-policy.mjs";
 import {v2DevicePolicyStatus} from "./v2-device-admission-policy.mjs";
 import {recordAdmission,playSignals} from "./v2-admission-diagnostics.mjs";
+import {recordCatalogDownloadFailure} from "./c9-diagnostics.mjs";
 import {v2PolicyStatus} from "./v2-availability-policy.mjs";
 import { store, ipKey, throttle } from "./c3-store.mjs";
 import { sign, verifySignature } from "./c3-session.mjs";
@@ -151,6 +152,8 @@ async function jsonTransportCore(request,options={}) {
   if(request.method!=="POST" || url.search || !/^(1|2|[4-9]|1[0-9]|2[0-9]|3[01])$/.test(header))
     return fail("INVALID_REQUEST",400); // No QA/beta or arbitrary proxy.
   const op=Number(header);
+  const diag=options.catalogDiag||null;
+  if(diag){diag.op=op;diag.stage="admission";}
   try {
     const redis=await (options.storeProvider||store)();
     if(await maintenanceEnabled(redis))return fail("SERVICE_UNAVAILABLE",503);
@@ -169,6 +172,7 @@ async function jsonTransportCore(request,options={}) {
       const authorization=request.headers.get("authorization")||"";
       if(!authorization.startsWith("Bearer "))return fail("UNAUTHORIZED",401);
       bearer=authorization.slice(7);claims=verifySignature(bearer,cfg.signingKey,undefined,audience);
+      if(diag&&claims){diag.versionCode=claims.versionCode;diag.sdk=claims.sdk;}
       if(!await validBoundClaims(redis,claims,cfg))return fail("UNAUTHORIZED",401);
       if(claims.hpke===true && !options.hpkeWireBytes)
         return fail("ENCRYPTED_TRANSPORT_REQUIRED",426);
@@ -240,6 +244,7 @@ async function jsonTransportCore(request,options={}) {
         recordAdmissionStage(2,"SESSION_SCHEMA");
         return fail("INVALID_REQUEST",400);
       }
+      if(diag){diag.appVersion=body.versionName;diag.versionCode=body.versionCode;}
       const raw=await redis.getDel("spc2:challenge:"+body.challengeId);
       if(!raw)return fail("EXPIRED_CHALLENGE",401);
       const challenge=JSON.parse(raw);
@@ -262,6 +267,7 @@ async function jsonTransportCore(request,options={}) {
          }
        }
        const playReason=verdict===null?"PLAY_NOT_PROVIDED":integrityVerdictReason(verdict,{...cfg,nonce});
+       if(diag){diag.sdk=playSignals(verdict).sdk;if(playReason)diag.detail=playReason;}
        const playValid=playReason===null;
        if(cfg.playIntegrityRequired&&!playValid){
          await recordAdmission(redis,"SESSION","OBSERVED",playReason,playSignals(verdict));
@@ -280,7 +286,7 @@ async function jsonTransportCore(request,options={}) {
            (!cfg.playIntegrityRequired&&(!Number.isSafeInteger(result.versionCode)||
               result.versionCode<cfg.minimumVersionCode)) ||
            !await rememberKey(redis,sessionKey,result.level,cfg,result.versionCode))
-           {await recordAdmission(redis,"SESSION","OBSERVED","HARDWARE_ATTESTATION");return fail("ATTESTATION_REJECTED",403);}
+           {await recordAdmission(redis,"SESSION","OBSERVED","HARDWARE_ATTESTATION");if(diag)diag.detail="HARDWARE_ATTESTATION";return fail("ATTESTATION_REJECTED",403);}
         hardware=await registeredKey(redis,sessionKey,cfg);
       }
       if(cfg.requireHardware&&!hardware)return fail("INTEGRITY_REJECTED",403);
@@ -296,6 +302,7 @@ async function jsonTransportCore(request,options={}) {
         key:sessionKey,hardware:!!hardware,hpke:Boolean(options.hpkeWireBytes),
         playIntegrityVerified:cfg.playIntegrityRequired,
         versionCode:cfg.playIntegrityRequired?Number(app.versionCode):hardware.versionCode,
+        sdk:playSignals(verdict).sdk,
         certificates:cfg.playIntegrityRequired?
           app.certificateSha256Digest.map(x=>Buffer.from(x,"base64url").toString("hex")):
           cfg.certificateDigests.slice(),epoch:cfg.epoch};
@@ -345,6 +352,7 @@ async function jsonTransportCore(request,options={}) {
     const internal=new Request(new URL("/api/v1/"+routes[op],url),{
       method:"POST",headers,body:dispatchBytes,signal:request.signal});
     bindVerifiedRequest(internal,{...claims,hpke:Boolean(options.hpkeWireBytes)});
+    if(diag)diag.stage="dispatch";
     return await (options.dispatch||dispatch)(op,internal);
   } catch(error) {
     if(error?.code==="ENGINE_UNAVAILABLE")return fail("ENGINE_UNAVAILABLE",503);
@@ -355,7 +363,21 @@ async function jsonTransportCore(request,options={}) {
 }
 
 async function jsonTransportRequest(request,options={}) {
-  const response=await jsonTransportCore(request,options);
+  const catalogDiag={};
+  const response=await jsonTransportCore(request,{...options,catalogDiag});
+  // Catalog-download failures (session admission, legacy bundle, manifest,
+  // chunk) land in the admin incident panel with operation/stage/status/code
+  // and bounded version/SDK only. Recording is deduplicated and can never
+  // change the response the client receives.
+  if(!response.ok&&[1,2,10,13,19,20].includes(catalogDiag.op)){
+    try{
+      const redis=await (options.storeProvider||store)();
+      let code;try{code=(await response.clone().json())?.error?.code;}catch{}
+      await recordCatalogDownloadFailure(redis,{op:catalogDiag.op,stage:catalogDiag.stage,
+        status:response.status,code,detail:catalogDiag.detail,
+        versionCode:catalogDiag.versionCode,sdk:catalogDiag.sdk,appVersion:catalogDiag.appVersion});
+    }catch{ /* Diagnostics do not change the terminal decision. */ }
+  }
   if(request.headers.get("x-sp-operation")==="2"){
     try {
       const redis=await (options.storeProvider||store)();
@@ -405,17 +427,27 @@ async function boundedReply(reply) {
 export async function transportRequest(request,options={}) {
   const type=request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
   const env=options.env||process.env;
+  const earlyOp=Number(request.headers.get("x-sp-operation")||"");
+  const recordEarly=async(stage,status,code)=>{
+    if(![1,2,10,13,19,20].includes(earlyOp))return;
+    try{await recordCatalogDownloadFailure(await (options.storeProvider||store)(),
+      {op:earlyOp,stage,status,code});}catch{}
+  };
   if(type!=="application/octet-stream") {
-    if(requiresHpke(env))return fail("ENCRYPTED_TRANSPORT_REQUIRED",426);
+    if(requiresHpke(env)){await recordEarly("transport",426,"ENCRYPTED_TRANSPORT_REQUIRED");
+      return fail("ENCRYPTED_TRANSPORT_REQUIRED",426);}
     return jsonTransportRequest(request,options);
   }
-  if(!isHpkeEnabled(env))return fail("SERVICE_UNAVAILABLE",503);
+  if(!isHpkeEnabled(env)){await recordEarly("transport",503,"SERVICE_UNAVAILABLE");
+    return fail("SERVICE_UNAVAILABLE",503);}
   const url=new URL(request.url),name=request.headers.get("x-sp-operation")||"";
   if(request.method!=="POST"||url.search||!/^(1|2|[4-9]|1[0-9]|2[0-9]|3[01])$/.test(name))
     return fail("INVALID_REQUEST",400);
   const op=Number(name);
-  if(op>=4 && !(request.headers.get("authorization")||"").startsWith("Bearer "))
+  if(op>=4 && !(request.headers.get("authorization")||"").startsWith("Bearer ")){
+    await recordEarly("transport",401,"UNAUTHORIZED");
     return fail("UNAUTHORIZED",401);
+  }
   let opened,stage="edge";
   try {
     // Apply independent edge throttling before accepting large crypto payloads.
@@ -426,16 +458,20 @@ export async function transportRequest(request,options={}) {
     const traffic=rateClass(op);
     const ceiling=traffic==="metadata"?6000:traffic==="admission"?900:
       traffic==="upload"?1200:traffic==="analysis"?720:600;
-    if(!await throttle(redis,"spc2:hpke-edge:v3:"+traffic+":"+ipKey(request),ceiling,60))
+    if(!await throttle(redis,"spc2:hpke-edge:v3:"+traffic+":"+ipKey(request),ceiling,60)){
+      await recordCatalogDownloadFailure(redis,{op,stage:"hpke-edge",status:429,code:"RATE_LIMITED"});
       return fail("RATE_LIMITED",429);
+    }
     const max=op===5?HPKE_MAX_BYTES:(op===6?1024*1024+512:bodyLimit(op)+512);
     stage="read";
     const wire=await readHpkeBytes(request,max);
     stage="open";
     opened=await openHpkeRequest(wire,op,env);
     stage="replay";
-    if(await redis.set("spc2:hpke-replay:"+opened.replayId,"1",{EX:150,NX:true})!=="OK")
+    if(await redis.set("spc2:hpke-replay:"+opened.replayId,"1",{EX:150,NX:true})!=="OK"){
+      await recordCatalogDownloadFailure(redis,{op,stage:"hpke-replay",status:400,code:"INVALID_REQUEST"});
       return fail("INVALID_REQUEST",400);
+    }
     stage="unpack";
     const decoded=unpackHpkeBody(opened.plaintext,op);
     const headers=new Headers(request.headers);
@@ -456,6 +492,10 @@ export async function transportRequest(request,options={}) {
     }});
   }catch(error) {
     recordSafeHpkeFailure(op,stage,error);
+    try{await recordCatalogDownloadFailure(await (options.storeProvider||store)(),
+      {op,stage:"hpke-"+stage,status:error?.message==="INPUT_TOO_LARGE"?413:400,
+       code:error?.message==="INPUT_TOO_LARGE"?"INPUT_TOO_LARGE":"INVALID_REQUEST",
+       detail:classifyHpkeFailure(error)});}catch{}
     // Do not disclose key IDs, invalid tags, keyring state or parsing exceptions.
     // Public HTTP response semantics stay unchanged for untrusted clients.
     return fail(error?.message==="INPUT_TOO_LARGE"?"INPUT_TOO_LARGE":"INVALID_REQUEST",

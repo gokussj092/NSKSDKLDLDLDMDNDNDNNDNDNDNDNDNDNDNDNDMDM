@@ -2,6 +2,7 @@
 import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 const labels={files:"Archivos / texto",httpInjector:"HTTP Injector Cloud",serverVpn:"Server VPN"};
+const operations={"catalog-challenge":"Challenge (descarga)","catalog-session":"Sesión (descarga)","catalog-legacy":"Catálogo legacy","catalog-manifest":"Manifiesto","catalog-chunk":"Fragmento","catalog-watch":"Vigilancia de versión"};
 const fmt=new Intl.NumberFormat("es-MX");
 export default function AdminDiagnostics({showIncidents=true}){
  const [days,setDays]=useState(7),[data,setData]=useState(null),[error,setError]=useState("");
@@ -47,25 +48,44 @@ export default function AdminDiagnostics({showIncidents=true}){
      <strong>{fmt.format(data.incidents.filter(x=>x.severity!=="warning").length)}</strong><small className="muted">Desde el reinicio correspondiente · muestra limitada</small></article>
     <article className="admin-card"><span className="muted">Advertencias de compatibilidad</span>
      <strong>{fmt.format(data.incidents.filter(x=>x.severity==="warning").length)}</strong><small className="muted">No son fallos operativos</small></article>
+    <article className="admin-card"><span className="muted">Errores descarga de catálogo</span>
+     <strong>{fmt.format(data.incidents.filter(x=>x.operation).length)}</strong><small className="muted">Sesión, legacy, manifiesto y fragmentos · muestra deduplicada por minuto</small></article>
     <article className="admin-card"><span className="muted">Reportes manuales</span>
      <strong>{fmt.format(data.incidents.filter(x=>x.source==="user").length)}</strong><small className="muted">Enviados expresamente</small></article>
    </div>
    <p className="muted">Las instalaciones son estimaciones de dispositivos que aceptaron las condiciones Cloud y estuvieron activos. No representan personas únicas. No se almacenan identificadores en claro y los incidentes no incluyen archivos.</p>
    {showIncidents&&<section className="admin-card admin-report-card">
+    <h2>Errores de descarga de catálogo (agregado)</h2>
+    <div className="admin-table-wrap"><table className="admin-table"><thead><tr>
+     <th>Operación</th><th>Etapa</th><th>Código</th><th>Versión (código)</th><th>Android SDK</th><th>Fallos</th>
+    </tr></thead><tbody>
+     {(data.catalogDownloads||[]).map(row=><tr key={[row.operation,row.stage,row.code,row.versionCode,row.sdk].join(":")}>
+      <td>{operations[row.operation]||row.operation}</td><td>{row.stage}</td>
+      <td><code>{row.code}</code></td><td>{row.versionCode??"—"}</td>
+      <td>{row.sdk??"—"}</td><td>{fmt.format(row.count)}</td>
+     </tr>)}
+     {!(data.catalogDownloads||[]).length&&<tr><td colSpan={6}>Sin fallos de descarga registrados en este periodo.</td></tr>}
+    </tbody></table></div>
+    <p className="muted">Contador agregado de todos los fallos de sesión, catálogo legacy, manifiesto, fragmentos y vigilancia de versión. Sin IP ni identidad; la lista de incidentes de abajo es una muestra deduplicada por minuto.</p>
+   </section>}
+   {showIncidents&&<section className="admin-card admin-report-card">
     <h2>Incidentes recientes</h2>
     <div className="admin-table-wrap"><table className="admin-table"><thead><tr>
-     <th>UTC</th><th>Estado</th><th>Origen</th><th>Servicio</th><th>Formato</th><th>Código</th><th>Tamaño</th><th>Referencia</th>
+     <th>UTC</th><th>Estado</th><th>Origen</th><th>Servicio</th><th>Formato</th><th>Código</th><th>Operación / etapa</th><th>Versión / SDK</th><th>Tamaño</th><th>Referencia</th>
     </tr></thead><tbody>
      {data.incidents.map(row=><tr key={row.id}>
       <td>{new Date(row.at).toLocaleString("es-MX",{timeZone:"UTC"})}</td>
       <td>{row.severity==="warning"?"Advertencia":"Error"}</td><td>{row.source==="user"?"Usuario":"Servidor"}</td>
       <td>{labels[row.service]||"Otro"}</td><td>{row.format}</td>
-      <td><code>{row.code}</code></td><td>{row.sizeBucket}</td>
+      <td><code>{row.code}</code>{row.detail&&row.detail!==row.code?<><br/><small className="muted">{row.detail}</small></>:null}</td>
+      <td>{row.operation?<>{operations[row.operation]||row.operation}<br/><small className="muted">{row.stage||"—"}{row.status?" · HTTP "+row.status:""}</small></>:"—"}</td>
+      <td>{row.appVersion&&row.appVersion!=="not-provided"?row.appVersion:"—"}{row.versionCode?" ("+row.versionCode+")":""}{row.sdk?<><br/><small className="muted">Android SDK {row.sdk}</small></>:null}</td>
+      <td>{row.sizeBucket}</td>
       <td title={row.id}><code>{row.id.slice(0,8)}</code></td>
      </tr>)}
-     {!data.incidents.length&&<tr><td colSpan={8}>Sin incidencias registradas en este periodo.</td></tr>}
+     {!data.incidents.length&&<tr><td colSpan={10}>Sin incidencias registradas en este periodo.</td></tr>}
     </tbody></table></div>
-    <p className="muted">Retención: {data.retentionDays} días, máximo 150 registros por día. Las solicitudes de contraseña/HWID y las cancelaciones no crean incidencias automáticas. Las versiones incompatibles se clasifican como advertencias. El reinicio de errores se gestiona en Informes.</p>
+    <p className="muted">Retención: {data.retentionDays} días, máximo 150 registros por día. Las solicitudes de contraseña/HWID y las cancelaciones no crean incidencias automáticas. Las versiones incompatibles se clasifican como advertencias. Los errores de descarga de catálogo (sesión, legacy, manifiesto, fragmentos) se registran en el servidor con operación, etapa, estado HTTP, código y versión/SDK acotados, sin IP ni identidad; fallos idénticos se deduplican por minuto, así que es una muestra representativa, no un contador exacto. El reinicio de errores se gestiona en Informes.</p>
    </section>}
   </>}
  </section>;

@@ -42,6 +42,10 @@ on:
       - cloud/web/tests/dark-text-partial.test.mjs
       - cloud/workers/python/engine.py
       - cloud/workers/python/text_bridge.py
+      - cloud/web/lib/c9-diagnostics.mjs
+      - cloud/web/lib/v2-transport.mjs
+      - cloud/web/app/admin/admin-diagnostics.jsx
+      - cloud/web/tests/catalog-download-diagnostics.test.mjs
   workflow_dispatch:
 
 permissions:
@@ -65,4 +69,4 @@ jobs:
           node-version: "22"
       - name: Validate shipped formats order (regression guard for CAT 117-124 outage)
         working-directory: cloud/web
-        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs tests/compose-env-contract.test.mjs tests/dark-text-partial.test.mjs
+        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs tests/compose-env-contract.test.mjs tests/dark-text-partial.test.mjs tests/catalog-download-diagnostics.test.mjs

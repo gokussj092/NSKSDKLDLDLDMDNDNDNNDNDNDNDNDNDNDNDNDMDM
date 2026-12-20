@@ -10,13 +10,25 @@ const bucket=bytes=>Number.isSafeInteger(bytes)&&bytes>=0
   ? bytes===0?"0 B":bytes<=65536?"≤64 KiB":bytes<=1048576?"≤1 MiB":bytes<=8388608?"≤8 MiB":">8 MiB"
   :"No disponible";
 export const sizeBucket=bucket;
-export function sanitizeDiagnostic({service,format,code,bytes,source,appVersion,severity}={}){
+const OPERATIONS=new Set(["catalog-challenge","catalog-session","catalog-legacy","catalog-manifest","catalog-chunk","catalog-watch"]);
+const STAGES=new Set(["admission","transport","dispatch","hpke-edge","hpke-read","hpke-open","hpke-replay","hpke-unpack","hpke-dispatch","hpke-reply","hpke-seal"]);
+const boundedInt=(value,min,max)=>Number.isSafeInteger(value)&&value>=min&&value<=max?value:null;
+export function sanitizeDiagnostic({service,format,code,bytes,source,appVersion,severity,operation,stage,status,versionCode,sdk,detail}={}){
  if(!SERVICE_IDS.has(service))return null;
  const safeFormat=typeof format==="string"&&KNOWN_FORMAT.test(format)?format:"other";
  const safeCode=typeof code==="string"&&KNOWN_ERROR.test(code)?code:"OTHER_ERROR";
  const safeVersion=typeof appVersion==="string"&&/^\d{1,3}(?:\.\d{1,3}){0,3}$/.test(appVersion)?appVersion:"not-provided";
+ const extra={};
+ // Catalog-download diagnostics (server-recorded only): fixed enums and
+ // bounded integers, never IPs, identities, tokens or request data.
+ if(OPERATIONS.has(operation))extra.operation=operation;
+ if(STAGES.has(stage))extra.stage=stage;
+ const safeStatus=boundedInt(status,400,599);if(safeStatus!==null)extra.status=safeStatus;
+ const safeVersionCode=boundedInt(versionCode,1,2147483647);if(safeVersionCode!==null)extra.versionCode=safeVersionCode;
+ const safeSdk=boundedInt(sdk,19,100);if(safeSdk!==null)extra.sdk=safeSdk;
+ if(typeof detail==="string"&&KNOWN_ERROR.test(detail))extra.detail=detail;
  return {service,format:safeFormat,code:safeCode,sizeBucket:bucket(bytes),
-  source:source==="user"?"user":"worker",appVersion:safeVersion,
+  source:source==="user"?"user":"worker",appVersion:safeVersion,...extra,
   // A reference that expired or was consumed is an expected Cloud lifecycle
   // condition, whether recorded by the backend or reported by a user.
   severity:service==="httpInjector" && safeFormat==="ehi" &&
@@ -81,4 +93,63 @@ export async function installationStats(redis){
  const monthly=await redis.pfCount(keys);
  return {activeToday:Math.max(0,Number(activeDay)||0),activeLast30Days:Math.max(0,Number(monthly)||0),
    privacy:"cloud_terms_accepted_approximate_installations",retentionDays:32};
+}
+
+const CATALOG_OPS=new Map([[1,"catalog-challenge"],[2,"catalog-session"],[10,"catalog-legacy"],[13,"catalog-watch"],[19,"catalog-manifest"],[20,"catalog-chunk"]]);
+const catalogRecordedAt=new Map();
+/**
+ * Record a failed catalog-download step (session admission for the download,
+ * legacy bundle, chunk manifest or chunk) into the same privacy-minimised
+ * incident store the admin panel reads. Only the operation, stage, HTTP
+ * status, sanitized error code/detail and bounded app version/SDK are kept:
+ * no IP, identity, token, snapshot or lease data. Identical failures are
+ * deduplicated for one minute per process so a retrying client or a chunk
+ * flood cannot evict every other incident from the 150/day sample; the panel
+ * therefore shows a representative sample, not an exact counter.
+ */
+export async function recordCatalogDownloadFailure(redis,{op,stage,status,code,detail,versionCode,sdk,appVersion}={}){
+ const operation=CATALOG_OPS.get(op);
+ if(!operation||!Number.isSafeInteger(status)||status<400)return null;
+ const safeCode=typeof code==="string"&&KNOWN_ERROR.test(code)?code:"OTHER_ERROR";
+ const key=[operation,stage||"",status,safeCode,detail||"",versionCode||"",sdk||""].join(":");
+ // Aggregate counter counts every failure (the incident list below is a
+ // deduplicated sample). Field cardinality is bounded by the allowlists:
+ // operation:stage:code:versionCode:sdk, unknowns collapsed.
+ try{
+  if(typeof redis.hIncrBy==="function"){
+   const field=[operation,STAGES.has(stage)?stage:"unknown",safeCode,
+    boundedInt(versionCode,1,2147483647)??"unknown",boundedInt(sdk,19,100)??"unknown"].join(":");
+   const counterKey="spc9:catalog-ops:"+day();
+   await redis.hIncrBy(counterKey,field,1);
+   await redis.expire(counterKey,RETENTION);
+  }
+ }catch{}
+ const now=Date.now();
+ if((catalogRecordedAt.get(key)||0)+60000>now)return null;
+ if(catalogRecordedAt.size>=256)catalogRecordedAt.clear();
+ catalogRecordedAt.set(key,now);
+ try{
+  return await recordIncident(redis,{service:"serverVpn",format:operation,code:safeCode,
+   source:"worker",operation,stage,status,detail,versionCode,sdk,appVersion});
+ }catch{return null; /* Diagnostics must never change the download outcome. */}
+}
+
+export async function catalogDownloadStats(redis,days=7){
+ if(![1,7].includes(days)||typeof redis.hGetAll!=="function")return [];
+ const totals=new Map();
+ for(let i=0;i<days;i++){
+  let values={};try{values=await redis.hGetAll("spc9:catalog-ops:"+day(i))||{};}catch{}
+  for(const [field,raw] of Object.entries(values)){
+   const parts=field.split(":");
+   if(parts.length!==5||!OPERATIONS.has(parts[0]))continue;
+   const count=Number(raw);if(!Number.isSafeInteger(count)||count<1)continue;
+   totals.set(field,(totals.get(field)||0)+count);
+  }
+ }
+ return [...totals.entries()].map(([field,count])=>{
+  const [operation,stage,code,versionCode,sdk]=field.split(":");
+  return {operation,stage,code,
+   versionCode:versionCode==="unknown"?null:Number(versionCode),
+   sdk:sdk==="unknown"?null:Number(sdk),count};
+ }).sort((a,b)=>b.count-a.count).slice(0,100);
 }
