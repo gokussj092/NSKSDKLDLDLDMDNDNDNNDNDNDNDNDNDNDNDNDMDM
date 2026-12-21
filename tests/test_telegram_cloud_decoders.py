@@ -423,13 +423,15 @@ class TelegramHandlersTests(unittest.TestCase):
                 self.assertIsNone(get_session(first, 600))
         self.bot.reply_to.assert_not_called()
 
-    def test_new_pending_file_replaces_previous_for_same_chat_user(self):
+    def test_new_pending_file_keeps_previous_for_same_chat_user(self):
         first = self._message(group=True, message_id=1)
         second = self._message(group=True, message_id=2)
         self.documents.process_received_file(first)
         self.documents.process_received_file(second)
-        # One pending request per chat/user: the second file replaces the first.
-        self.assertEqual(len(self.credentials._pending), 1)
+        # One pending request per (chat, user, original message): the
+        # second file keeps its own request instead of replacing the first.
+        self.assertEqual(
+            sorted(self.credentials._pending), [(-40, 20, 1), (-40, 20, 2)])
         cancel = self._message(group=True, password="/cancel", reply=first)
         self.assertFalse(self.credentials._is_credential_reply(cancel))
         restrict = self._message(group=True, password="/restrictgroups@SampleBot", reply=first)
@@ -438,7 +440,9 @@ class TelegramHandlersTests(unittest.TestCase):
         self.assertTrue(self.credentials._is_credential_reply(reply))
         self.credentials.handle_credential_reply(reply)
         self.assertIn("password", self.prompts[-1].text)
-        self.assertEqual(len(self.credentials._pending), 1)
+        # Answering the second file leaves the first request pending;
+        # /cancel discards the sender's own requests in this chat.
+        self.assertEqual(len(self.credentials._pending), 2)
         self.assertTrue(self.credentials.cancel_pending_credentials(cancel))
         self.assertFalse(self.credentials._pending)
 

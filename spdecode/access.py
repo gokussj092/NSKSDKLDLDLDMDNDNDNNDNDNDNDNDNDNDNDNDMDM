@@ -6,6 +6,18 @@ from typing import Any
 from .config import AppConfig
 
 
+def is_bot_message(message: Any) -> bool:
+    """True when the sender is a bot (``from.is_bot``).
+
+    Bot messages are never answered or processed at all: no commands, no
+    decoding, no credential prompts or answers, no group recording. This
+    also covers anonymous group admins, whose ``from_user`` is Telegram's
+    GroupAnonymousBot. Callback queries carry the same ``from_user``
+    shape, so the same check applies to them.
+    """
+    return bool(getattr(getattr(message, "from_user", None), "is_bot", False))
+
+
 def is_admin(user_id: Any, config: AppConfig) -> bool:
     if user_id is None or isinstance(user_id, bool):
         return False
@@ -23,6 +35,8 @@ def can_use_private_chat(user_id: Any, config: AppConfig) -> bool:
 
 def is_authorized(message: Any, config: AppConfig) -> bool:
     """Apply independent permissions for group and private decoding."""
+    if is_bot_message(message):
+        return False
     user_id = getattr(getattr(message, "from_user", None), "id", None)
     chat = getattr(message, "chat", None)
     chat_id = getattr(chat, "id", None)

@@ -5,7 +5,8 @@ import time
 from pathlib import Path
 
 # El orden de importación conserva la prioridad de los handlers específicos.
-# activity registra primero para ver cada mensaje de grupo sin consumirlo;
+# activity registra primero: traga todo mensaje de un bot (from.is_bot) sin
+# responderlo ni procesarlo, y ve cada mensaje de grupo sin consumirlo;
 # fileicon va antes de documents para interceptar sus documentos y antes de
 # fallback para que un texto fuera de lugar vuelva a pedir lo que falta.
 from spdecode.handlers import activity as _activity  # noqa: F401

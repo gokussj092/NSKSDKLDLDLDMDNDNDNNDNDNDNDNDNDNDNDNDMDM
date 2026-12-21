@@ -8,8 +8,14 @@ a file caption is tried as the password before prompting.
 Also covers the no-ForceReply fix: the prompt is a normal message, and the
 owner can answer with a plain message or a reply to any message in the
 chat (prompt, original file, other bot/user message), from any thread,
-while the per-chat/user pending request is alive; other users, other
-chats, commands and expired requests never capture a password.
+while the pending request is alive; other users, other chats, commands
+and expired requests never capture a password.
+
+And the 2026-12-21 fixes: the prompt quotes the original file message
+(reply_to_message_id), pending state is keyed by
+(chat, user, original message) so only the user who sent that file can
+answer it — anyone else resolves and consumes nothing — and messages
+from bots (from.is_bot) are not answered or processed at all.
 """
 from __future__ import annotations
 
@@ -44,6 +50,7 @@ class CredentialPasswordTests(unittest.TestCase):
             decoder_timeout_seconds=20, max_file_size_bytes=16 * 1024 * 1024,
             text_session_timeout_seconds=600, text_session_max_chars=250000,
         )
+        self.settings = settings
         runtime = types.SimpleNamespace(bot=self.bot, settings=settings)
         self.runtime_patch = patch.dict(sys.modules, {"spdecode.runtime": runtime})
         self.runtime_patch.start()
@@ -64,6 +71,7 @@ class CredentialPasswordTests(unittest.TestCase):
             message_id=100 + self._sent_count, text=kwargs["text"],
             chat=types.SimpleNamespace(id=kwargs["chat_id"]),
             message_thread_id=kwargs.get("message_thread_id"),
+            reply_to_message_id=kwargs.get("reply_to_message_id"),
             from_user=types.SimpleNamespace(id=99, is_bot=True),
         )
         if kwargs["text"].startswith(self.credentials._PROMPT):
@@ -72,10 +80,11 @@ class CredentialPasswordTests(unittest.TestCase):
             self.prompts.append(sent)
         return sent
 
-    def _message(self, *, user=20, group=False, password="", reply=None, thread=None, message_id=1, caption=None):
+    def _message(self, *, user=20, group=False, password="", reply=None, thread=None, message_id=1,
+                 caption=None, is_bot=False):
         return types.SimpleNamespace(
             chat=types.SimpleNamespace(id=-40 if group else user, type="supergroup" if group else "private"),
-            from_user=types.SimpleNamespace(id=user),
+            from_user=types.SimpleNamespace(id=user, is_bot=is_bot),
             message_thread_id=thread, message_id=message_id, text=password, reply_to_message=reply,
             date=1763897400, caption=caption,
             document=types.SimpleNamespace(file_name="synthetic.HC", file_id="test", file_size=200),
@@ -265,6 +274,182 @@ class CredentialPasswordTests(unittest.TestCase):
         self.assertEqual(len(delivered), 1)
         self.assertFalse(self.credentials._pending)
 
+    def test_other_user_reply_to_original_file_cannot_consume_request(self):
+        original = self._message(user=20, group=True, thread=50, message_id=1)
+        prompt, delivered = self._pending_password_required(original)
+        stranger = self._message(
+            user=21, group=True, thread=50, password="secret-pw", reply=original, message_id=2)
+        # Routed to the credential handler so generic text handlers never
+        # see the password; the handler itself ignores it silently.
+        self.assertTrue(self.credentials._is_credential_reply(stranger))
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ) as mock_decode:
+            self.credentials.handle_credential_reply(stranger)
+        self.assertFalse(mock_decode.called)
+        self.assertFalse(delivered)
+        self.assertEqual(list(self.credentials._pending), [(-40, 20, 1)])
+        self.assertEqual(next(iter(self.credentials._pending.values())).attempts, 0)
+        self.assertEqual(self._notice_texts(), [])
+        # The owner can still answer afterwards.
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ):
+            self.credentials.handle_credential_reply(
+                self._message(user=20, group=True, thread=50, password="secret-pw",
+                              reply=original, message_id=3))
+        self.assertEqual(len(delivered), 1)
+        self.assertFalse(self.credentials._pending)
+
+    def test_reply_to_foreign_prompt_does_not_resolve_own_request(self):
+        # Both users have a pending file in the same chat. Replying to
+        # the other user's prompt must not fall back to one's own
+        # request and consume it with that password.
+        owner_prompt, owner_delivered = self._pending_password_required(
+            self._message(user=20, group=True, thread=50, message_id=1))
+        _, stranger_delivered = self._pending_password_required(
+            self._message(user=21, group=True, thread=50, message_id=2))
+        self.assertEqual(
+            sorted(self.credentials._pending), [(-40, 20, 1), (-40, 21, 2)])
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ) as mock_decode:
+            self.credentials.handle_credential_reply(self._message(
+                user=21, group=True, thread=50, password="secret-pw",
+                reply=owner_prompt, message_id=3))
+        self.assertFalse(mock_decode.called)
+        self.assertFalse(owner_delivered)
+        self.assertFalse(stranger_delivered)
+        self.assertEqual(len(self.credentials._pending), 2)
+        # A plain message from the stranger resolves only their own file.
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ):
+            self.credentials.handle_credential_reply(self._message(
+                user=21, group=True, thread=50, password="secret-pw", message_id=4))
+        self.assertFalse(owner_delivered)
+        self.assertEqual(len(stranger_delivered), 1)
+        self.assertEqual(list(self.credentials._pending), [(-40, 20, 1)])
+
+    # -- bot senders: never answered, never processed -------------------
+
+    def test_bot_message_cannot_answer_or_consume_request(self):
+        original = self._message(user=20, group=True, thread=50, message_id=1)
+        prompt, delivered = self._pending_password_required(original)
+        for reply in (None, prompt, original):
+            bot_answer = self._message(
+                user=99, group=True, thread=50, password="secret-pw",
+                reply=reply, message_id=2, is_bot=True)
+            self.assertFalse(self.credentials._is_credential_reply(bot_answer))
+            with patch.object(
+                self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+            ) as mock_decode:
+                self.credentials.handle_credential_reply(bot_answer)
+            self.assertFalse(mock_decode.called)
+        self.assertFalse(delivered)
+        self.assertEqual(list(self.credentials._pending), [(-40, 20, 1)])
+        self.assertEqual(next(iter(self.credentials._pending.values())).attempts, 0)
+        self.assertEqual(self._notice_texts(), [])
+        # The owner can still answer afterwards.
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ):
+            self.credentials.handle_credential_reply(
+                self._message(user=20, group=True, thread=50, password="secret-pw", message_id=3))
+        self.assertEqual(len(delivered), 1)
+        self.assertFalse(self.credentials._pending)
+
+    def test_bot_file_is_not_decoded_or_prompted(self):
+        bot_file = self._message(user=99, group=True, thread=50, message_id=1, is_bot=True)
+        with patch.object(self.credentials, "decode") as mock_decode:
+            handled = self.credentials.decode_and_reply(
+                bot_file, b"fixture-payload", suffix=None, deliver=lambda result: None)
+        self.assertTrue(handled)
+        self.assertFalse(mock_decode.called)
+        self.assertEqual(len(self.prompts), 0)
+        self.assertFalse(self.credentials._pending)
+        # The document handler's authorization gate also stops bots,
+        # even in an allowed group, before any download.
+        with patch.object(self.documents, "download_telegram_file") as mock_download:
+            self.documents.process_received_file(bot_file)
+        self.assertFalse(mock_download.called)
+        self.assertEqual(len(self.sent), 0)
+
+    def test_bot_is_never_authorized(self):
+        from spdecode.access import is_authorized, is_bot_message
+
+        for message in (
+            # Allowed group, and even an admin's id: still a bot.
+            self._message(user=99, group=True, is_bot=True),
+            self._message(user=20, group=True, is_bot=True),
+            self._message(user=20, is_bot=True),
+        ):
+            self.assertTrue(is_bot_message(message))
+            self.assertFalse(is_authorized(message, self.settings))
+        self.assertFalse(is_bot_message(self._message(user=20, group=True)))
+        self.assertTrue(is_authorized(self._message(user=20, group=True), self.settings))
+
+    def test_bot_gate_swallows_messages_and_callbacks_first(self):
+        # Real telebot dispatch: activity registers the bot gate first
+        # (main.py imports it before every other handler module), so a
+        # bot's command/file/callback never reaches later handlers,
+        # while a human's message still does.
+        import importlib.util
+
+        import telebot
+        from telebot import types as tg_types
+
+        real_bot = telebot.TeleBot("123456:fixture-token", threaded=False)
+        runtime = types.SimpleNamespace(
+            bot=real_bot, settings=self.settings, record_known_group=Mock())
+        spec = importlib.util.spec_from_file_location(
+            "activity_under_test",
+            Path(__file__).resolve().parents[1] / "spdecode" / "handlers" / "activity.py",
+        )
+        activity = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, {"spdecode.runtime": runtime}):
+            spec.loader.exec_module(activity)
+        seen = []
+        real_bot.message_handler(
+            content_types=list(activity._ALL_CONTENT_TYPES))(lambda message: seen.append(message))
+        callbacks = []
+        real_bot.callback_query_handler(func=lambda call: True)(
+            lambda call: callbacks.append(call))
+
+        def tg_message(message_id, user_id, is_bot, **extra):
+            return tg_types.Message.de_json(json.dumps({
+                "message_id": message_id,
+                "from": {"id": user_id, "is_bot": is_bot, "first_name": "Fixture"},
+                "chat": {"id": -40, "type": "supergroup", "title": "Fixture"},
+                "date": 1763897400,
+                **extra,
+            }))
+
+        real_bot.process_new_messages([
+            tg_message(1, 99, True, text="/start"),
+            tg_message(2, 99, True, document={
+                "file_id": "fixture", "file_unique_id": "fixture",
+                "file_name": "synthetic.HC", "file_size": 200}),
+            tg_message(3, 20, False, text="/start"),
+        ])
+        self.assertEqual([message.message_id for message in seen], [3])
+        # The bot's group activity was not recorded either; the human's was.
+        runtime.record_known_group.assert_called_once_with(-40, "Fixture")
+
+        def tg_callback(call_id, user_id, is_bot):
+            return tg_types.CallbackQuery.de_json(json.dumps({
+                "id": call_id,
+                "from": {"id": user_id, "is_bot": is_bot, "first_name": "Fixture"},
+                "chat_instance": "fixture",
+                "data": "menu:home:0",
+            }))
+
+        real_bot.process_new_callback_query([
+            tg_callback("bot-call", 99, True),
+            tg_callback("human-call", 20, False),
+        ])
+        self.assertEqual([call.id for call in callbacks], ["human-call"])
+
     # -- wrong password: the ONLY failure that gets a message -----------
 
     def test_wrong_password_replies_with_attempts_left(self):
@@ -351,17 +536,44 @@ class CredentialPasswordTests(unittest.TestCase):
     # -- no ForceReply: normal prompt, any answer form ------------------
 
     def test_prompt_is_normal_message_without_force_reply(self):
-        original = self._message(group=True, thread=50)
+        original = self._message(group=True, thread=50, message_id=7)
         prompt, _ = self._pending_password_required(original)
         self.bot.reply_to.assert_not_called()
         call = self.bot.send_message.call_args
         self.assertNotIn("reply_markup", call.kwargs)
         self.assertEqual(call.kwargs["chat_id"], -40)
         self.assertEqual(call.kwargs["message_thread_id"], 50)
+        # The prompt quotes the original file message.
+        self.assertEqual(call.kwargs["reply_to_message_id"], 7)
+        self.assertEqual(prompt.reply_to_message_id, 7)
         self.assertIn("normal message", prompt.text)
+        # Pending key is (chat, user, original message).
+        self.assertEqual(list(self.credentials._pending), [(-40, 20, 7)])
         pending = next(iter(self.credentials._pending.values()))
         self.assertEqual(pending.prompt_id, prompt.message_id)
         self.assertGreater(pending.expires_at, time.monotonic())
+
+    def test_prompt_quotes_original_even_if_it_was_deleted(self):
+        original = self._message(group=True, thread=50, message_id=7)
+        calls = []
+
+        def flaky(**kwargs):
+            calls.append(kwargs)
+            if len(calls) == 1:
+                raise Exception("message to be replied not found")
+            return self._send_message(**kwargs)
+
+        self.bot.send_message.side_effect = flaky
+        prompt, delivered = self._pending_password_required(original)
+        self.assertEqual(calls[0]["reply_to_message_id"], 7)
+        self.assertNotIn("reply_to_message_id", calls[1])
+        self.assertTrue(self.credentials._pending)
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ):
+            self.credentials.handle_credential_reply(
+                self._message(group=True, thread=50, password="secret-pw", message_id=8))
+        self.assertEqual(len(delivered), 1)
 
     def test_reply_to_original_file_and_to_any_message(self):
         bot_notice = types.SimpleNamespace(
@@ -445,12 +657,19 @@ class CredentialPasswordTests(unittest.TestCase):
         self.assertFalse(mock_decode.called)
         self.assertFalse(delivered)
 
-    def test_new_file_replaces_pending_for_same_chat_user(self):
+    def test_each_file_keeps_its_own_pending_for_same_chat_user(self):
+        # Keyed by (chat, user, original message): a second protected
+        # file from the same user does not replace the first request.
         first, first_delivered = self._pending_password_required(
             self._message(group=True, thread=50, message_id=1))
         second, second_delivered = self._pending_password_required(
             self._message(group=True, thread=50, message_id=2))
-        self.assertEqual(len(self.credentials._pending), 1)
+        self.assertEqual(
+            sorted(self.credentials._pending), [(-40, 20, 1), (-40, 20, 2)])
+        self.assertEqual(first.reply_to_message_id, 1)
+        self.assertEqual(second.reply_to_message_id, 2)
+        # A plain message resolves the most recent request; the first
+        # one stays pending.
         with patch.object(
             self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
         ):
@@ -458,6 +677,14 @@ class CredentialPasswordTests(unittest.TestCase):
                 group=True, thread=50, password="secret-pw", message_id=3))
         self.assertFalse(first_delivered)
         self.assertEqual(len(second_delivered), 1)
+        self.assertEqual(list(self.credentials._pending), [(-40, 20, 1)])
+        # Replying to the first prompt resolves the first file.
+        with patch.object(
+            self.credentials, "decode", return_value=DecodeResult('{"test": true}'),
+        ):
+            self.credentials.handle_credential_reply(self._message(
+                group=True, thread=50, password="secret-pw", reply=first, message_id=4))
+        self.assertEqual(len(first_delivered), 1)
         self.assertFalse(self.credentials._pending)
 
     # -- caption as password (files) ------------------------------------
