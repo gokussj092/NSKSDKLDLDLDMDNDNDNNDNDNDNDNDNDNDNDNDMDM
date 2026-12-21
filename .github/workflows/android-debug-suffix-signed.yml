@@ -5,6 +5,12 @@ name: SP-DECODE verification APK (.debug, signed)
 # Never publishes to Play and never deploys server/bot.
 on:
   workflow_dispatch:
+  # GitHub does not register dispatch-only workflows that exist only on a
+  # non-default branch; pushing this file itself also starts the build.
+  push:
+    branches: [ci/unity-ads-online-qa]
+    paths:
+      - .github/workflows/android-debug-suffix-signed.yml
 permissions:
   contents: read
 concurrency:
