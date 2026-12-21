@@ -491,9 +491,10 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
                 connection.connectTimeout = 8000
                 connection.readTimeout = 60000
                 connection.setRequestProperty("Accept", "application/zip")
-                if (signed == null)
+                if (signed == null) {
                     val q=com.ghostdeveloper.spdecode.NativeProfileRules.r(20,0,job.jobId)
                     connection.setRequestProperty(q[6], q[7] + token())
+                }
                 if (connection.responseCode !in 200..299) return@withContext false
                 val digest = MessageDigest.getInstance("SHA-256")
                 val buffer = ByteArray(256 * 1024)
