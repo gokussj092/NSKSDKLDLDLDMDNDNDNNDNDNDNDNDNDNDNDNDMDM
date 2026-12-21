@@ -1,5 +1,6 @@
 /** C9 privacy-minimised diagnostics: NO payloads, file names, IP addresses, credentials or URLs. */
 import {createHmac,randomUUID} from "node:crypto";
+import {recordProblemOutcome} from "./c16-problem-observability.mjs";
 const PREFIX="spc9:incidents:",INSTALL="spc9:install:";
 const RETENTION=8*86400,INSTALL_RETENTION=32*86400;
 const SERVICE_IDS=new Set(["files","httpInjector","serverVpn"]);
@@ -139,6 +140,10 @@ export async function recordCatalogDownloadFailure(redis,{op,stage,status,code,d
    await redis.expire(counterKey,RETENTION);
   }
  }catch{}
+ try{await recordProblemOutcome(redis,{kind:"catalog",route:"live",
+   app:"catalog-download",format:"catalog",variant:operation,
+   outcome:"failed",errorCode:safeCode,origin:"catalog-download",
+   appVersion});}catch{}
  const now=Date.now();
  if((catalogRecordedAt.get(key)||0)+60000>now)return null;
  if(catalogRecordedAt.size>=256)catalogRecordedAt.clear();
@@ -196,6 +201,10 @@ export async function recordClientCatalogDownloadFailure(redis,{stage,code,statu
    await redis.expire(counterKey,RETENTION);
   }
  }catch{}
+ try{await recordProblemOutcome(redis,{kind:"catalog",route:"live",
+   app:"catalog-download",format:"catalog",variant:"catalog-client",
+   outcome:"failed",errorCode:safeCode,origin:"catalog-download",
+   bytes:receivedBytes,appVersion});}catch{}
  const key=["catalog-client",safeStage,safeCode,detail,versionCode||"",sdk||""].join(":");
  const now=Date.now();
  if((catalogRecordedAt.get(key)||0)+60000>now)return null;

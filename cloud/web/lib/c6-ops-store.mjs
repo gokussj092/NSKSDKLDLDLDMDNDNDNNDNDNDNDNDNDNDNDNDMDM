@@ -1,6 +1,7 @@
 import { adminSettings } from "./c6-admin-auth.mjs";
 import {recordAutomaticIncident} from "./c9-diagnostics.mjs";
 import {recordOpsTelemetry,recordAdminAudit} from "./c14-ops-observability.mjs";
+import {recordProblemOutcome} from "./c16-problem-observability.mjs";
 let cache;
 export async function opsStore() {
   if(!adminSettings().enabled)throw Error("ADMIN_DISABLED");
@@ -71,6 +72,9 @@ export async function recordWorkerResult(redis,outcome,meta=null) {
       await recordOpsTelemetry(redis,{...meta,outcome,service,
         format:safeFormat(meta.kind,meta.format,meta.errorCode)});
     }catch{} // Observability can never change the user's decode result.
+    // C16 problem observability: cause grouping, success rate by
+    // app/route/version, partials, live origin health, alert queue.
+    try{await recordProblemOutcome(redis,{...meta,outcome});}catch{}
   }
 }
 export async function aggregateMetrics(redis) {

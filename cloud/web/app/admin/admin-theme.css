@@ -744,3 +744,9 @@ body:has(.sp-admin-frame),.sp-admin-shell,.sp-admin-frame .sp-admin-content{back
 .sp-support-image-pending>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-support-image-pending small{display:block;color:#a8a8a8}
 @media(max-width:640px){.sp-admin-locale{margin-left:6px}.sp-admin-toolbar small{display:none}}
+/* C16 problem observability forms: AMOLED black/white, dark-red accent. */
+.sp-obs-forms input{width:100%;min-width:0;min-height:42px;color:#f7f7f7;
+ background:#000;border:1px solid #3a3a3a;border-radius:11px;
+ padding:9px 12px;font:inherit;box-sizing:border-box}
+.sp-obs-forms input:focus-visible{outline:2px solid #991b1b;outline-offset:2px}
+.sp-obs-forms .button:disabled{opacity:.45;cursor:not-allowed}

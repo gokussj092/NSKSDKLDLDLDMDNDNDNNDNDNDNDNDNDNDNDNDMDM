@@ -5,6 +5,7 @@ import {requireSession} from "./c3-session.mjs";
 import {enabled,notEnabled,boundedBody,failure} from "./c3-gateway.mjs";
 import {recordIncident,recordOptInInstallation,recordClientCatalogDownloadFailure,
  recordDetailedFailure,DETAILED_SECTIONS,DETAILED_KINDS} from "./c9-diagnostics.mjs";
+import {recordProblemOutcome} from "./c16-problem-observability.mjs";
 const send=(value,status=200)=>Response.json(value,{status,headers:{"Cache-Control":"no-store"}});
 const serviceIds=new Set(["files","httpInjector","serverVpn"]);
 const errorCode=/^[A-Z][A-Z0-9_]{2,49}$/;
@@ -86,6 +87,14 @@ export async function diagnosticRequest(request,{storeProvider=store}={}){
    const id=await recordDetailedFailure(redis,{section:payload.section,app:payload.app,
        kind:payload.kind,variant:payload.variant,code:payload.code,source:"user",
        appVersion:payload.appVersion,versionCode:payload.versionCode,sdk:payload.sdk});
+   // C16: app-reported failures join the same cause grouping/state/
+   // alert queue as worker failures (route archivo/texto/nube/vivo).
+   try{await recordProblemOutcome(redis,{app:payload.app,
+     format:payload.app,route:payload.kind==="file"?"file":
+      payload.kind==="text"?"text":payload.kind==="cloud"?"cloud":
+      ["server-vpn","catalog","download"].includes(payload.kind)?"live":"other",
+     variant:payload.variant,outcome:"failed",errorCode:payload.code,
+     appVersion:payload.appVersion});}catch{}
    return send({status:"ok",reportId:id},201);
   }
   return failure("INVALID_REQUEST",400);

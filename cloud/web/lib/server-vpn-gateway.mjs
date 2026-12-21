@@ -12,6 +12,7 @@ import {packPairedVpnCatalogs} from "./paired-vpn-catalogs.mjs";
 import {packMkkSources} from "./mkk-source-bundle.mjs";
 import {sharedCatalog} from "./server-vpn-result-cache.mjs";
 import {catalogCacheConfig} from "./server-vpn-cache-controls.mjs";
+import {safePartialSummary} from "./c16-problem-observability.mjs";
 
 export async function decodeServerVpn(request,opts={}){
   if(!enabled())return notEnabled();
@@ -67,7 +68,8 @@ export async function decodeServerVpn(request,opts={}){
       await recordWorkerResult(redis,outcome,{
         kind:"server-vpn",format:providerId,bytes:downloadedBytes,errorCode,
         latencyMs:performance.now()-started,
-        appVersion,
+        appVersion,route:"live",app:providerId,origin:providerId,
+        partial:safePartialSummary(result),
       });
     }catch{}
 
@@ -86,6 +88,7 @@ export async function decodeServerVpn(request,opts={}){
     const code=error?.code||workerErrors[error?.message]||"SERVICE_UNAVAILABLE";
     if(redis&&lease)try{await recordWorkerResult(redis,"failed",{kind:"server-vpn",format:providerId,bytes:downloadedBytes,
       errorCode:code,latencyMs:started===null?null:performance.now()-started,
+      route:"live",app:providerId,origin:providerId,
       appVersion:request.headers.get("x-spdecode-app-version")});}catch{}
     if(code==="REMOTE_DECODER_FAILED")return failure(code,502);
     if(code==="OUTPUT_TOO_LARGE")return failure(code,413);

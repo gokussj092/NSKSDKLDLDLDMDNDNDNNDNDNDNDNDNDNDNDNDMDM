@@ -15,6 +15,7 @@ import {publicTextFormats} from "./text-format-catalog.mjs";
 import {allowsHcPartial} from "./hc-partial-result.mjs";
 import {allowsDarkTextPartial} from "./dark-text-partial.mjs";
 import {allowsHonestPartial,contradictsComplete} from "./partial-result.mjs";
+import {safePartialSummary} from "./c16-problem-observability.mjs";
 import {takeStreakAccountToken,withDecodeStreak} from "./commerce/decode-account-streak.mjs";
 import {prepareAds,checkAdsGate,withAdsDirective} from "./commerce/ads-policy.mjs";
 import {takePlayTesterFields} from "./commerce/play-testers.mjs";
@@ -708,6 +709,8 @@ export async function decodeRequest(request,kind,options={}) {
     lease=requestId;
     telemetry={
       kind,format:kind==="file"?payload.format:undefined,
+      route:kind==="file"?"file":kind==="text"?"text":"live",
+      app:kind==="file"?payload.format:undefined,
       formatVersion:kind==="file"&&payload.format==="rt"?rtEnvelopeVersion(payload.dataBase64):null,
       bytes:kind==="text"?Buffer.byteLength(payload.text,"utf8"):
         payload.dataBase64.length/4*3-
@@ -724,7 +727,7 @@ export async function decodeRequest(request,kind,options={}) {
       const source=isHttpCustomLegacyReference(payload.text) ?
         parseHttpCustomLegacyReference(payload.text) : payload.text;
       const data=await importHttpCustomReference(source,options.vendor || {});
-      telemetry={kind:"file",format:"hc",bytes:data.length};
+      telemetry={kind:"file",format:"hc",route:"cloud",app:"hc",bytes:data.length};
       outcome=await fetchWorker("file",{format:"hc",dataBase64:data.toString("base64"),
         ...(payload.credentials?{credentials:payload.credentials}:{})},cfg,options);
     }else if(kind==="text" && isVexReference(payload.text)){
@@ -735,7 +738,7 @@ export async function decodeRequest(request,kind,options={}) {
       // Injector Cloud). Fixed-host broker download, then the
       // isolated .vextunnel carrier worker; no worker egress.
       const data=await importVexReference(payload.text,options.vendor || {});
-      telemetry={kind:"file",format:"vextunnel",bytes:data.length};
+      telemetry={kind:"file",format:"vextunnel",route:"cloud",app:"vextunnel",bytes:data.length};
       outcome=await fetchWorker("file",{format:"vextunnel",dataBase64:data.toString("base64")},cfg,options);
     }else if(kind==="text" && isOneSshReference(payload.text)){
       if(!await providerAllowed("onessh-cloud"))return failure("REMOTE_NOT_CONFIGURED",503);
@@ -747,7 +750,7 @@ export async function decodeRequest(request,kind,options={}) {
       const hwid=payload.credentials?.hwid;
       if(typeof hwid!=="string" || !hwid)return failure("HWID_REQUIRED",422);
       const data=await importOneSshCached(payload.text,hwid,options);
-      telemetry={kind:"file",format:"onessh",bytes:data.length};
+      telemetry={kind:"file",format:"onessh",route:"cloud",app:"onessh",bytes:data.length};
       outcome=await fetchWorker("file",{format:"onessh",dataBase64:data.toString("base64"),
         ...(payload.credentials?.password?{credentials:{password:payload.credentials.password}}:{})},cfg,options);
     }else if(kind==="text" && payload.text.trim().startsWith("mnrtunneludp://")){
@@ -758,11 +761,21 @@ export async function decodeRequest(request,kind,options={}) {
       const data=await importMnrReference(payload.text,options.vendor || {});
       outcome=await fetchWorker("file",{format:"stp",dataBase64:data.toString("base64")},cfg,options);
     }else outcome=await fetchWorker(kind,workerPayload,cfg,options);
+    // C16 observability metadata only (partial/sealed field names,
+    // app/variant slugs); the client response below is unchanged.
+    let partialSummary=null,resultApp=undefined,resultVariant=undefined;
     if(kind==="file"&&outcome.ok){
       const body=await outcome.json();
+      partialSummary=safePartialSummary(body);
+      resultApp=body.providerId||body.format;resultVariant=body.variant;
       if(!requestedExport)delete body.compatibleExport;
       else if(exportUnavailable)body.compatibleExport=exportUnavailable;
       outcome=jsonReply(body,200);
+    }else if(outcome.ok){
+      try{const body=await outcome.clone().json();
+       partialSummary=safePartialSummary(body);
+       resultApp=body.providerId||body.format;resultVariant=body.variant;
+      }catch{}
     }
     let errorCode="";
     if(!outcome.ok){
@@ -777,6 +790,9 @@ export async function decodeRequest(request,kind,options={}) {
     try{await recordWorkerResult(redis,outcome.ok?"success":"failed",{
       ...telemetry,errorCode,latencyMs:performance.now()-started,
       appVersion:request.headers.get("x-spdecode-app-version"),
+      partial:partialSummary,
+      app:resultApp||telemetry.app,variant:resultVariant,
+      format:telemetry.format||resultApp,
     });}catch{}
     recorded=true;
     // The transport key is not the account's biometric/deletion key. Resolve
