@@ -161,8 +161,8 @@ internal object CloudNativeTransport {
         val encrypted=prepared?:prepare(operation,payload,attachment)
         try {
             // Request proof covers exactly the bytes passed to native HTTPS.
-            val proof=CloudRequestProof.signBytes(operation,BuildConfig.VERSION_NAME,encrypted.wire,bearer)
-            val returned=postNativeEncrypted(operation,encrypted.wire,bearer,BuildConfig.VERSION_NAME,
+            val proof=CloudRequestProof.signBytes(operation,BuildConfig.SPDECODE_PROTOCOL_VERSION,encrypted.wire,bearer)
+            val returned=postNativeEncrypted(operation,encrypted.wire,bearer,BuildConfig.SPDECODE_PROTOCOL_VERSION,
                 proof.timestamp,proof.nonce,proof.signature,actionChallenge,actionIntegrity)
             val newline=returned.indexOf('\n'.code.toByte())
             if(newline !in 3..4)throw IOException("CLOUD_INVALID_HTTP_ENVELOPE")

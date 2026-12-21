@@ -850,6 +850,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A public API origin is not a secret; all server secrets stay in the VPS.
         buildConfigField("boolean", "SPDECODE_CLOUD_ENABLED", enableCloud.toString())
+        // Canonical cloud protocol version. The .debug verification build keeps
+        // a -debug versionName for display, but native proof signing and the
+        // server contract require strict x.y.z; production value is identical
+        // to versionName, so Play behavior does not change.
+        buildConfigField("String", "SPDECODE_PROTOCOL_VERSION", "\"1.1.50\"")
         buildConfigField("boolean", "SPDECODE_PLAY_UPDATES", enablePlayUpdates.toString())
         buildConfigField("boolean", "SPDECODE_ADS_ENABLED", enableAdMobAds.toString())
         buildConfigField("String", "SPDECODE_ADMOB_BANNER_ID", "\""+(if(enableAdMobAds)admobBannerId else "")+"\"")

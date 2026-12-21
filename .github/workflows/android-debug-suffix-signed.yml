@@ -3,6 +3,8 @@ name: SP-DECODE verification APK (.debug, signed)
 # production keystore from CI secrets, but applicationId ends in .debug and
 # versionName ends in -debug so it installs alongside the Play version.
 # Never publishes to Play and never deploys server/bot.
+# Protocol version stays canonical x.y.z (see SPDECODE_PROTOCOL_VERSION);
+# only the displayed versionName and applicationId carry the debug suffix.
 on:
   workflow_dispatch:
   # GitHub does not register dispatch-only workflows that exist only on a

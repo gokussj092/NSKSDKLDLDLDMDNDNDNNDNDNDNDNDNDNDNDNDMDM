@@ -309,7 +309,7 @@ internal class CloudDecodeClient(context: Context) {
         // and before the worker sees the payload; old servers ignore extras.
         if(operation in setOf(CloudOperation.FILE,CloudOperation.TEXT,CloudOperation.IMPORT_CLOUD)) {
             installSource()?.let{requestPayload.put("installerPackage",it)}
-            requestPayload.put("versionName",BuildConfig.VERSION_NAME)
+            requestPayload.put("versionName",BuildConfig.SPDECODE_PROTOCOL_VERSION)
             requestPayload.put("versionCode",BuildConfig.VERSION_CODE)
         }
         onPhase(TransferPhase.PROCESSING)
@@ -552,7 +552,7 @@ internal class CloudDecodeClient(context: Context) {
         // app version, same contract as the decode payloads. The server reads
         // and strips these fields before validation.
         installSource()?.let{payload.put("installerPackage",it)}
-        payload.put("versionName",BuildConfig.VERSION_NAME)
+        payload.put("versionName",BuildConfig.SPDECODE_PROTOCOL_VERSION)
         payload.put("versionCode",BuildConfig.VERSION_CODE)
         onPhase(TransferPhase.SENDING)
         val bearer=session()
@@ -615,7 +615,7 @@ internal class CloudDecodeClient(context: Context) {
         val streakAccount=streakAuth.cachedAccountId()
         streakAuth.sessionToken()?.let{payload.put("accountToken",it)}
         installSource()?.let{payload.put("installerPackage",it)}
-        payload.put("versionName",BuildConfig.VERSION_NAME)
+        payload.put("versionName",BuildConfig.SPDECODE_PROTOCOL_VERSION)
         payload.put("versionCode",BuildConfig.VERSION_CODE)
         onPhase(TransferPhase.SENDING)
         val bearer=session()
@@ -680,7 +680,7 @@ internal class CloudDecodeClient(context: Context) {
         val streakAccount=streakAuth.cachedAccountId()
         streakAuth.sessionToken()?.let{payload.put("accountToken",it)}
         installSource()?.let{payload.put("installerPackage",it)}
-        payload.put("versionName",BuildConfig.VERSION_NAME)
+        payload.put("versionName",BuildConfig.SPDECODE_PROTOCOL_VERSION)
         payload.put("versionCode",BuildConfig.VERSION_CODE)
         onPhase(TransferPhase.SENDING)
         val bearer=session()
@@ -924,7 +924,7 @@ internal class CloudDecodeClient(context: Context) {
         requireLegalConsent()
         val data=JSONObject().put("type","report")
             .put("service",details.service).put("format",details.format)
-            .put("code",details.code).put("appVersion",BuildConfig.VERSION_NAME)
+            .put("code",details.code).put("appVersion",BuildConfig.SPDECODE_PROTOCOL_VERSION)
         val response=withContext(Dispatchers.IO){
             extract(CloudNativeTransport.post(CloudOperation.TELEMETRY,data,session()))
         }
