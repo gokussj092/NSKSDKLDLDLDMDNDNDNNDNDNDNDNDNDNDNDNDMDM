@@ -69,7 +69,7 @@ test("all supplied catalog methods reach pinned fixed sources and operator contr
   // CAT 164 existingBroker gRPC/REST downloaders have their own
   // mocked-transport regressions (cat164-tanda.test.mjs); the
   // https/http mocks here cannot serve http2 gRPC.
-  if(["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn"].includes(item.id))continue;
+  if(["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn","angelonet","silkroad-vpn"].includes(item.id))continue;
   const before=calls.length,result=await downloadVpnCatalog(item.id);
   assert(result.length);assert(calls.length>before);
   assert(calls.slice(before).every(x=>x.options.lookup));
