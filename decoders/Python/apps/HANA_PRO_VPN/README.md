@@ -18,9 +18,12 @@
 - `GET https://arprovpn.win/api/app?json=a35a4dd8838fc4c6dd16`
   GET plano HttpURLConnection, sin cabeceras propias ni autenticacion.
   Cuerpo = Base64 -> XTS modo 5 -> JSON.
-- Verificado 2026-12-12/13: catalogo v7.6.3, 34 servidores
-  (OVPN x6, SSH x9, SlowDNS x5, UDP x7, V2Ray x7), 426 tweaks;
-  406 campos GCM + 1860 CBC descifrados, 0 campos sellados.
+- Re-verificado 2026-12-21 (CAT 164, repeticion exacta 5.0/code 5):
+  catalogo v7.7.9, 32 servidores, 447 tweaks; 384 campos GCM +
+  1992 CBC descifrados, 11991 hojas de salida, 0 campos sellados
+  (los 42 aciertos de la heuristica de texto largo son Payload/Sni/
+  host/vless/DNSTTKey en claro). Antes, 2026-12-12/13: v7.6.3,
+  34 servidores, 426 tweaks, 406 GCM + 1860 CBC, 0 sellados.
   Contraste con captura root: 397/397 campos de `servers.db`
   descifran y son identicos a los 34 del catalogo vivo.
 - El dominio anterior de la familia, `jezvpn.xyz`, ya no sirve el

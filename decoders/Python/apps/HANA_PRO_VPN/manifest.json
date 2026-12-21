@@ -13,13 +13,13 @@
     "entrypoint": "hana_pro.py",
     "status": "live_verified",
     "liveVerified": true,
-    "liveVersion": "7.6.3",
-    "liveServers": 34,
-    "liveTweaks": 426,
+    "liveVersion": "7.7.9",
+    "liveServers": 32,
+    "liveTweaks": 447,
     "url": "https://arprovpn.win/api/app?json=a35a4dd8838fc4c6dd16",
     "method": "Plain GET (HttpURLConnection, no custom headers, no auth; broker sends the Dalvik User-Agent, verified the endpoint returns the same body for several UAs). Body: one-line Base64 -> NoobCrypt mode 5 AES-256-XTS (64-byte key, tweak = first 16 bytes, CTS) -> JSON; server/top-level fields mode 0 AES-256-GCM, tweak fields mode 1 AES-256-CBC/PKCS7. KEY32/KEY64 and modes 0-5 identical to AR PRO VPN 2.0 (same NoobDev family, libovpn3.so).",
-    "notes": "Live catalog v7.6.3 (34 servers, 426 tweaks, 0 sealed; 406 GCM + 1860 CBC fields decrypted) fetched and decrypted live 2026-12-12/13, re-fetched 2026-12-12 for staging (same Version and counts). Root capture cross-check: 397/397 servers.db fields decrypt and match the live catalog exactly. jezvpn.xyz (previous family domain, still in the catalog DefUpdateURL) no longer serves the catalog (302 to a video); the real URL is hardcoded in the APK (arprovpn.win). Result JSON excludes download APIs (DefUpdateURL, updater, cardLink) and ad IDs via catalog_output().",
-    "validatedOn": "2026-12-12"
+    "notes": "Live catalog v7.7.9 (32 servers, 447 tweaks, 0 sealed; 384 GCM + 1992 CBC fields decrypted, 11991 output leaves; the 42 long-plaintext heuristic hits are Payload/Sni/host/vless/DNSTTKey plaintext, no sealed envelope) re-fetched and decrypted live 2026-12-21 for the CAT 164 repeat check (same package/versionCode 5, icon byte-identical). Previous check v7.6.3 (34 servers, 426 tweaks) 2026-12-12/13; root capture cross-check then: 397/397 servers.db fields decrypt and match the live catalog exactly. jezvpn.xyz (previous family domain, still in the catalog DefUpdateURL) no longer serves the catalog (302 to a video); the real URL is hardcoded in the APK (arprovpn.win). Result JSON excludes download APIs (DefUpdateURL, updater, cardLink) and ad IDs via catalog_output().",
+    "validatedOn": "2026-12-21"
   },
   "files": {
     "entrypoint": "hana_pro.py",
