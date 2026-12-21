@@ -59,5 +59,14 @@ export function requireOrigin(request){
 export function reply(body,status=200){return Response.json(body,{status,headers:{
   'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff'}});}
 export async function safe(action){try{return await action();}
-  catch(e){if(!(e instanceof ShopError))return reply({error:{code:'SERVICE_UNAVAILABLE'}},503);
+  catch(e){
+    if(!(e instanceof ShopError)){
+      // Log only the PostgreSQL SQLSTATE (or a bounded error name) so a
+      // production 503 is diagnosable; never the message or details,
+      // which can embed values, ids or credentials.
+      console.error('[commerce] request failed',{
+        pgCode:/^[0-9A-Z]{5}$/.test(e?.code||'')?e.code:null,
+        errorName:/^[A-Za-z][A-Za-z0-9_]{0,47}$/.test(e?.name||'')?e.name:'Error'});
+      return reply({error:{code:'SERVICE_UNAVAILABLE'}},503);
+    }
     return reply({error:{code:e.code,...(e.details!==undefined?e.details:{})}},e.status);}}

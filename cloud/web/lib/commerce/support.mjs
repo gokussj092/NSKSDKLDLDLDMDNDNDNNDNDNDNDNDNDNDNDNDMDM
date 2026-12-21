@@ -218,16 +218,60 @@ function messageContent(input){
   }
   return {text:validateText(input.message),image};
 }
-async function insertAttachment(client,threadId,messageId,image,env,viewer='user'){
+// Migration 019 DDL, kept identical to sql/019_support_attachments.sql.
+// The VPS updater deploys code without running commerce migrations, so the
+// first image insert creates the table itself instead of failing with
+// 42P01; IF NOT EXISTS makes this a no-op once the migration has run.
+export const SUPPORT_ATTACHMENTS_DDL=`CREATE TABLE IF NOT EXISTS spdecode_shop.support_attachments (
+ id uuid PRIMARY KEY,
+ message_id uuid NOT NULL UNIQUE
+   REFERENCES spdecode_shop.support_messages(id) ON DELETE CASCADE,
+ thread_id uuid NOT NULL
+   REFERENCES spdecode_shop.support_threads(id) ON DELETE CASCADE,
+ mime_type varchar(16) NOT NULL
+   CHECK(mime_type IN ('image/jpeg','image/png','image/webp')),
+ byte_size integer NOT NULL CHECK(byte_size BETWEEN 1 AND 2097152),
+ width integer NOT NULL CHECK(width BETWEEN 1 AND 8192),
+ height integer NOT NULL CHECK(height BETWEEN 1 AND 8192),
+ sha256 char(64) NOT NULL CHECK(sha256 ~ '^[a-f0-9]{64}$'),
+ nonce bytea NOT NULL CHECK(octet_length(nonce)=12),
+ auth_tag bytea NOT NULL CHECK(octet_length(auth_tag)=16),
+ ciphertext bytea NOT NULL CHECK(octet_length(ciphertext) BETWEEN 1 AND 2097152),
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS support_attachments_thread
+ ON spdecode_shop.support_attachments(thread_id,created_at ASC,id ASC);`;
+// No REVOKE here: the migration keeps it, a freshly created table grants
+// PUBLIC nothing by default, and revoking as a non-owner role would fail
+// the whole insert on databases where 019 already ran under another role.
+export async function ensureSupportAttachmentsTable(client){
+  // Serialize concurrent first inserts inside their transactions so two
+  // simultaneous CREATE TABLE IF NOT EXISTS cannot race on pg_class.
+  await client.query(`SELECT pg_advisory_xact_lock(
+    hashtext('spdecode_support_attachments_019'))`);
+  await client.query(SUPPORT_ATTACHMENTS_DDL);
+}
+export async function insertAttachment(client,threadId,messageId,image,env,viewer='user'){
   if(!image)return null;
   const id=randomUUID();
   const encrypted=encryptSupportAttachment(secret(env),
     {threadId,messageId,attachmentId:id},image);
-  await client.query(`INSERT INTO spdecode_shop.support_attachments
+  try{
+    await ensureSupportAttachmentsTable(client);
+    await client.query(`INSERT INTO spdecode_shop.support_attachments
     (id,message_id,thread_id,mime_type,byte_size,width,height,sha256,nonce,auth_tag,ciphertext)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
     [id,messageId,threadId,image.mimeType,image.byteSize,image.width,image.height,
      image.sha256,encrypted.nonce,encrypted.authTag,encrypted.ciphertext]);
+  }catch(e){
+    // Explicit code for the client; the log carries only the PostgreSQL
+    // SQLSTATE/constraint identifiers, never the message (it can embed
+    // values), ids, or image data.
+    console.error('[support] attachment insert failed',{
+      pgCode:/^[0-9A-Z]{5}$/.test(e?.code||'')?e.code:'UNKNOWN',
+      constraint:/^[a-z0-9_]{1,63}$/.test(e?.constraint||'')?e.constraint:null});
+    fail('SUPPORT_ATTACHMENT_UNAVAILABLE',503);
+  }
   return {id,mimeType:image.mimeType,byteSize:image.byteSize,
     width:image.width,height:image.height,
     url:(viewer==='admin'?'/api/admin/support?attachment=':

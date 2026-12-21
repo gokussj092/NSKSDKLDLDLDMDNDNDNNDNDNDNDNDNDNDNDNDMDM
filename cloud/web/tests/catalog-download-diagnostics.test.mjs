@@ -55,7 +55,10 @@ test("transport records catalog ops and panel renders operation/version",()=>{
  assert.match(transport,/\[1,2,10,13,19,20\]\.includes\(catalogDiag\.op\)/);
  assert.match(transport,/sdk:playSignals\(verdict\)\.sdk/);
  const panel=readFileSync(new URL("../app/admin/admin-diagnostics.jsx",import.meta.url),"utf8");
- assert.match(panel,/Errores descarga de catálogo/);
+ assert.match(panel,/diag\.catalogErrors/);
+ const i18n=readFileSync(new URL("../app/admin/admin-i18n.jsx",import.meta.url),"utf8");
+ assert.match(i18n,/Errores descarga de catálogo/);
+ assert.match(i18n,/Catalog download errors/);
  assert.match(panel,/catalog-manifest/);
  assert.match(panel,/Android SDK/);
 });

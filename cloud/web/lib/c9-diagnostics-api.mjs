@@ -3,7 +3,8 @@ import {settings} from "./c3-config.mjs";
 import {store,throttle} from "./c3-store.mjs";
 import {requireSession} from "./c3-session.mjs";
 import {enabled,notEnabled,boundedBody,failure} from "./c3-gateway.mjs";
-import {recordIncident,recordOptInInstallation,recordClientCatalogDownloadFailure} from "./c9-diagnostics.mjs";
+import {recordIncident,recordOptInInstallation,recordClientCatalogDownloadFailure,
+ recordDetailedFailure,DETAILED_SECTIONS,DETAILED_KINDS} from "./c9-diagnostics.mjs";
 const send=(value,status=200)=>Response.json(value,{status,headers:{"Cache-Control":"no-store"}});
 const serviceIds=new Set(["files","httpInjector","serverVpn"]);
 const errorCode=/^[A-Z][A-Z0-9_]{2,49}$/;
@@ -63,6 +64,28 @@ export async function diagnosticRequest(request,{storeProvider=store}={}){
        targetCatalogVersion:payload.targetCatalogVersion,automatic:payload.automatic,
        attempt:payload.attempt,privateDnsActive:payload.privateDnsActive,
        privateDnsAdBlock:payload.privateDnsAdBlock});
+   return send({status:"ok",reportId:id},201);
+  }
+  if(payload.type==="error"){
+   // Future app builds report one detailed failure (section/app/kind/
+   // variant/code enums only, never file names, payloads or identities).
+   // Older builds never send this type; unknown values are rejected here
+   // instead of being stored, keeping the aggregate cardinality bounded.
+   const slug=/^[a-z0-9][a-z0-9._-]{0,47}$/;
+   if(Object.keys(payload).sort().join(",")!=="app,appVersion,code,kind,sdk,section,type,variant,versionCode"||
+      !DETAILED_SECTIONS.includes(payload.section)||
+      !DETAILED_KINDS.includes(payload.kind)||
+      typeof payload.app!=="string"||!slug.test(payload.app)||
+      typeof payload.variant!=="string"||!slug.test(payload.variant)||
+      typeof payload.code!=="string"||!errorCode.test(payload.code)||
+      typeof payload.appVersion!=="string"||!versions.test(payload.appVersion)||
+      !Number.isSafeInteger(payload.versionCode)||payload.versionCode<1||
+      !Number.isSafeInteger(payload.sdk)||payload.sdk<19||payload.sdk>100)
+    return failure("INVALID_REQUEST",400);
+   if(!await throttle(redis,"spc9:error-report:"+claims.jti,30,86400))return failure("RATE_LIMITED",429);
+   const id=await recordDetailedFailure(redis,{section:payload.section,app:payload.app,
+       kind:payload.kind,variant:payload.variant,code:payload.code,source:"user",
+       appVersion:payload.appVersion,versionCode:payload.versionCode,sdk:payload.sdk});
    return send({status:"ok",reportId:id},201);
   }
   return failure("INVALID_REQUEST",400);

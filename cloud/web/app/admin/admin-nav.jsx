@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useEffect,useState} from "react";
+import {AdminLocaleProvider,AdminLocaleSelector,useAdminI18n,navGroupLabel,navLinkLabel} from "./admin-i18n.jsx";
 export const groups=[
  {label:"General",links:[["Resumen","/admin","dashboard"],["Analítica","/admin/analytics","chart"],["Incidencias","/admin/reports","list"],["Solicitudes","/admin/requests","message"],["Diagnóstico","/admin/diagnostics","search"]]},
  {label:"Infraestructura",links:[["Estado del servidor","/admin/system","server"],["Mantenimiento","/admin/maintenance","power"],["Limpieza de caché","/admin/cleanup","refresh"],["API V1 y retiro","/admin/api-v1","clock"],["API V2","/admin/api-v2","shield"],["Google Play","/admin/play","phone"]]},
@@ -32,7 +33,8 @@ function NavIcon({name}){
   fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"
   strokeLinejoin="round" aria-hidden="true"><path d={icons[name]||icons.dashboard}/></svg>;
 }
-export default function AdminNav({children}){
+function AdminNavInner({children,onPrincipal}){
+ const {locale,t}=useAdminI18n();
  const pathname=usePathname(),[expanded,setExpanded]=useState(false),
   [principal,setPrincipal]=useState(null),[unread,setUnread]=useState(0);
  const permissionForPath={
@@ -51,8 +53,8 @@ export default function AdminNav({children}){
   let active=true;
   if(pathname==='/admin/login'){setPrincipal(null);return;}
   fetch('/api/admin/access',{credentials:'same-origin',cache:'no-store'})
-   .then(r=>r.ok?r.json():null).then(x=>{if(active)setPrincipal(x?.principal||null);})
-   .catch(()=>{if(active)setPrincipal(null);});
+   .then(r=>r.ok?r.json():null).then(x=>{if(active){setPrincipal(x?.principal||null);onPrincipal?.(x?.principal?.id||null);}})
+   .catch(()=>{if(active){setPrincipal(null);onPrincipal?.(null);}});
   return()=>{active=false};
  },[pathname]);
  // Insignia de no leídos en "Mensajes de soporte" (GET /api/admin/support, cada 30 s).
@@ -70,30 +72,38 @@ export default function AdminNav({children}){
  },[pathname,principal]);
  useEffect(()=>{const onKey=e=>{if(e.key==="Escape")setExpanded(false);};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey);},[]);
  if(pathname==="/admin/login")return children;
- const name=groups.flatMap(g=>g.links).find(item=>item[1]===pathname)?.[0]||"Panel";
+ const currentLink=groups.flatMap(g=>g.links).find(item=>item[1]===pathname);
+ const name=currentLink?navLinkLabel(locale,currentLink[1],currentLink[0]):t("common.panel");
  return <div className="sp-admin-shell" data-expanded={expanded?"true":"false"}>
   <div className="sp-admin-toolbar">
    <button type="button" className="sp-admin-hamburger" aria-controls="sp-admin-sidebar"
-    aria-expanded={expanded} aria-label={expanded?"Cerrar menú lateral":"Abrir menú lateral"}
+    aria-expanded={expanded} aria-label={expanded?t("common.closeMenu"):t("common.openMenu")}
     onClick={()=>setExpanded(x=>!x)}><span/><span/><span/></button>
-   <strong>{name}</strong><small>SP-DECODE · {principal?.role==='owner'?'Administración Cloud':principal?.name||'Equipo'}</small>
+   <strong>{name}</strong><small>SP-DECODE · {principal?.role==='owner'?t('common.cloudAdmin'):principal?.name||t('common.team')}</small>
+   <AdminLocaleSelector/>
    {typeof principal?.avatar==='string'&&principal.avatar.startsWith('data:image/jpeg;base64,')&&
     <img className="sp-admin-toolbar-avatar" src={principal.avatar} alt=""/>}
   </div>
-  {expanded&&<button className="sp-admin-menu-backdrop" type="button" aria-label="Cerrar menú" onClick={()=>setExpanded(false)}/>}
-  <aside id="sp-admin-sidebar" className="sp-admin-sidebar" aria-label="Menú lateral de administración" aria-hidden={!expanded} inert={!expanded}>
-   <div className="sp-admin-sidebar-brand"><img src="/icon.svg" width="36" height="36" alt=""/><div><strong>SP-DECODE</strong><span>Centro de administración</span></div></div>
-   <nav className="sp-admin-sidebar-scroll" aria-label="Secciones administrativas">
+  {expanded&&<button className="sp-admin-menu-backdrop" type="button" aria-label={t("common.close")} onClick={()=>setExpanded(false)}/>}
+  <aside id="sp-admin-sidebar" className="sp-admin-sidebar" aria-label={t("common.adminMenu")} aria-hidden={!expanded} inert={!expanded}>
+   <div className="sp-admin-sidebar-brand"><img src="/icon.svg" width="36" height="36" alt=""/><div><strong>SP-DECODE</strong><span>{t("common.adminCenter")}</span></div></div>
+   <nav className="sp-admin-sidebar-scroll" aria-label={t("common.adminSections")}>
     {filteredGroups.map(group=><section key={group.label} className="sp-admin-nav-group">
-      <h2>{group.label}</h2>
+      <h2>{navGroupLabel(locale,group.label)}</h2>
       {group.links.map(([label,url,icon])=><Link key={url} href={url} aria-current={pathname===url?"page":undefined}
        className={pathname===url?"current":""} onClick={()=>{if(window.innerWidth<980)setExpanded(false);}}>
-       <NavIcon name={icon}/><span>{label}</span>
+       <NavIcon name={icon}/><span>{navLinkLabel(locale,url,label)}</span>
        {url==='/admin/support'&&unread>0&&<span className="sp-admin-nav-badge"
-        aria-label={unread+' conversaciones sin leer'}>{unread>99?'99+':unread}</span>}</Link>)}
+        aria-label={t('common.unreadConversations',{n:unread})}>{unread>99?'99+':unread}</span>}</Link>)}
     </section>)}
    </nav>
   </aside>
   <div className="sp-admin-content">{children}</div>
  </div>;
+}
+export default function AdminNav({children}){
+ const [staffId,setStaffId]=useState(null);
+ return <AdminLocaleProvider staffId={staffId}>
+  <AdminNavInner onPrincipal={setStaffId}>{children}</AdminNavInner>
+ </AdminLocaleProvider>;
 }
