@@ -32,12 +32,13 @@ UPDATE spdecode_shop.products SET
  '{"1m":{"USD":599},"2m":{"USD":1099},"3m":{"USD":1549},"6m":{"USD":2799},"12m":{"USD":4999}}'::jsonb,true),
  version=version+1,updated_at=now()
  WHERE id='api-ip' AND NOT (settings ? 'termPrices');
--- Add the optional analysis-credit product without modifying existing prices.
+-- Add the optional analysis-credit product. Flat USD 1 per credit, no bundle discount;
+-- the server catalog is the price source of truth, never the app.
 ALTER TABLE spdecode_shop.products DROP CONSTRAINT IF EXISTS products_id_check;
 ALTER TABLE spdecode_shop.products ADD CONSTRAINT products_id_check
  CHECK(id IN ('offline-3','api-ip','analysis-credits','ads-free'));
 INSERT INTO spdecode_shop.products(id,settings) VALUES
- ('analysis-credits','{"id":"analysis-credits","enabled":false,"prices":{},"bundles":{"1c":{"USD":399},"5c":{"USD":1795},"10c":{"USD":3290},"25c":{"USD":7475},"50c":{"USD":13450},"100c":{"USD":23900}}}')
+ ('analysis-credits','{"id":"analysis-credits","enabled":false,"prices":{},"bundles":{"1c":{"USD":100},"5c":{"USD":500},"10c":{"USD":1000},"25c":{"USD":2500},"50c":{"USD":5000},"100c":{"USD":10000}}}')
  ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS spdecode_shop.settings (
  id text PRIMARY KEY, value jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now()
@@ -110,3 +111,14 @@ REVOKE ALL ON ALL TABLES IN SCHEMA spdecode_shop FROM PUBLIC;
 INSERT INTO spdecode_shop.products(id,settings) VALUES
  ('ads-free','{"id":"ads-free","enabled":false,"prices":{"USD":100},"days":30,"termPrices":{}}')
  ON CONFLICT DO NOTHING;
+
+-- Flat USD 1 per analysis credit, no bundle discount (owner decision 2026-12-20).
+-- Only rows still carrying the previous seeded bundles are repriced, so later
+-- administrator edits in the panel are never overwritten by re-running migrate.
+-- enabled/available and payment providers are untouched: sales stay off.
+UPDATE spdecode_shop.products SET
+ settings=jsonb_set(settings,'{bundles}',
+ '{"1c":{"USD":100},"5c":{"USD":500},"10c":{"USD":1000},"25c":{"USD":2500},"50c":{"USD":5000},"100c":{"USD":10000}}'::jsonb,true),
+ version=version+1,updated_at=now()
+ WHERE id='analysis-credits'
+   AND settings->'bundles'='{"1c":{"USD":399},"5c":{"USD":1795},"10c":{"USD":3290},"25c":{"USD":7475},"50c":{"USD":13450},"100c":{"USD":23900}}'::jsonb;
