@@ -2257,6 +2257,14 @@
       "credentialFields": []
     },
     {
+      "suffix": "stm",
+      "name": "STM TUNNEL 5.0",
+      "kind": "file",
+      "offlineSupported": true,
+      "cloudSupported": true,
+      "credentialFields": []
+    },
+    {
       "suffix": "stp",
       "name": "MNR TUNNEL PLUS 3.7",
       "kind": "file",

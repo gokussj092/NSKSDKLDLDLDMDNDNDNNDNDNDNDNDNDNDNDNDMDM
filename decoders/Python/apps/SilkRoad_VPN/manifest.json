@@ -1,0 +1,37 @@
+{
+  "id": "silkroad-vpn",
+  "name": "SilkRoad VPN",
+  "package": "com.silkroadvpn.pro",
+  "versionName": "5.0.0",
+  "versionCode": 1930,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "server_catalog_decoder.py",
+  "fileDecoder": null,
+  "extensions": [],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "status": "VERIFIED_LIVE",
+    "liveVerified": true,
+    "validatedOn": "2026-12-20",
+    "method": "gRPC TLS grpc.dtunnel.com.br:443, com.app.config.ConfigService/getConfigsV2, request {user_id}, metadata client-version 5.0.0; response data is AES-256-GCM envelope (key inline) -> JSON profile list; user_id only from SPDECODE_SILKROAD_VPN_REQUEST_ID server env (private ZIP, never git/chat); result strips url_check_user",
+    "notes": "30 profiles, 5 categories, 1152 leaf fields (1122 after stripping url_check_user), 0 sealed. No registrable file extension and no public text scheme of its own (dt://dtunnel:// stay Dark Tunnel, not duplicated; clipboard import sealed to the receiving device, no real sample). No Play Integrity/session/Keystore."
+  },
+  "files": {
+    "entrypoint": null,
+    "extensions": [],
+    "textPrefixes": [],
+    "supported": false,
+    "realFileSampleVerified": false,
+    "method": "no registrable file/text route (see catalog notes)"
+  },
+  "icon": {
+    "file": "SilkRoad_VPN.png"
+  },
+  "dependencies": [
+    "pycryptodome (decode only; broker uses Node built-in http2)"
+  ],
+  "sourceApkSha256": "0651c8525b9721240150031d03440228d686c3921f64bd72f77110c94f7f956c"
+}

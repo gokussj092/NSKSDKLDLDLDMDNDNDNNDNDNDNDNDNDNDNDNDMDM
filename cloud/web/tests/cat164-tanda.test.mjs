@@ -25,6 +25,8 @@ const ENV={
  SPDECODE_THEKINGVPN_REQUEST_ID:UUID,
  SPDECODE_SSHTPROJECT_CLIENT_ID:"synthetic-ssh-client-id",
  SPDECODE_ZR_CONECTA_VPN_APP_ID:"synthetic-zr-app-id",
+ SPDECODE_ANGELONET_REQUEST_ID:UUID,
+ SPDECODE_SILKROAD_VPN_REQUEST_ID:UUID,
 };
 function environment(t,extra=ENV){
  for(const [key,value] of Object.entries(extra)){
@@ -67,25 +69,26 @@ function grpcNetwork(t,payload){
  return calls;
 }
 
-test("CAT 164 counts: 208 apps, 132 supplied, 150 text, version 164",t=>{
+test("CAT 164 counts: 212 apps, 135 supplied, 151 text, version 164",t=>{
  environment(t);
  assert.equal(CATALOG_VERSION,164);
- assert.equal(SERVER_VPN_METHODS.length,208);
- assert.equal(SUPPLIED_INTEGRATIONS.length,132);
- assert.equal(publicTextFormats().length,150);
- // No catalog() here: it converts all 208 vendor icons and sharp is
+ assert.equal(SERVER_VPN_METHODS.length,212);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,135);
+ assert.equal(publicTextFormats().length,151);
+ // No catalog() here: it converts all 212 vendor icons and sharp is
  // not installed in catalog-integrity CI (CAT 161 lesson). Roster,
  // supplied inventory, text formats and the five new icons pin counts.
  for(const id of ["vpn-lurzavic","trymos","the-king-vpn",
-                  "ssh-t-project","zr-conecta-vpn"]){
+                  "ssh-t-project","zr-conecta-vpn","crissenhz-servers",
+                  "stm-tunnel","angelonet","silkroad-vpn"]){
   assert(SERVER_VPN_METHODS.some(x=>x.id===id),id);
   assert.equal(iconFor(id).mimeType,"image/png",id);
-  assert(providerIds().includes(id),id);
-  assert.equal(providerEnabled(id),true,id);
+  if(id!=="stm-tunnel"){assert(providerIds().includes(id),id);
+  assert.equal(providerEnabled(id),true,id);}
  }
  // TRY MOS is a plain card like conecta-http, never a supplied entry.
  assert(!SUPPLIED_INTEGRATIONS.some(x=>x.id==="trymos"));
- for(const id of ["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn"]){
+ for(const id of ["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn","stm-tunnel","angelonet","silkroad-vpn"]){
   const item=SUPPLIED_CATALOG_ITEMS.find(x=>x.id===id);
   assert(item,id);
   assert.equal(item.remote,id);
@@ -95,12 +98,14 @@ test("CAT 164 counts: 208 apps, 132 supplied, 150 text, version 164",t=>{
  assert.equal(prefixes.filter(p=>p==="vt://").length,1);
  assert.equal(prefixes.filter(p=>p==="vtunnel://").length,1);
  assert.equal(prefixes.filter(p=>p==="dt://").length,1);
+ assert.equal(prefixes.filter(p=>p==="stm://").length,1);
+ assert.equal(prefixes.filter(p=>p==="hexsecure://").length,1);
  assert(!JSON.stringify(SERVER_VPN_METHODS).includes(UUID));
 });
 
 test("CAT 164 DTunnel white-labels download over mocked gRPC, fail closed without secret",async t=>{
  environment(t);
- for(const id of ["vpn-lurzavic","trymos","the-king-vpn"]){
+ for(const id of ["vpn-lurzavic","trymos","the-king-vpn","angelonet","silkroad-vpn"]){
   const data=Buffer.from("SYNTHETIC-DATA-"+id);
   const message=Buffer.concat([Buffer.from([0x0a,data.length]),data]);
   const calls=grpcNetwork(t,message);
@@ -116,7 +121,9 @@ test("CAT 164 DTunnel white-labels download over mocked gRPC, fail closed withou
  // Missing / non-UUID secret never triggers a download.
  for(const [id,env] of [["vpn-lurzavic","SPDECODE_VPN_LURZAVIC_REQUEST_ID"],
                         ["trymos","SPDECODE_TRYMOS_REQUEST_ID"],
-                        ["the-king-vpn","SPDECODE_THEKINGVPN_REQUEST_ID"]]){
+                        ["the-king-vpn","SPDECODE_THEKINGVPN_REQUEST_ID"],
+                        ["angelonet","SPDECODE_ANGELONET_REQUEST_ID"],
+                        ["silkroad-vpn","SPDECODE_SILKROAD_VPN_REQUEST_ID"]]){
   delete process.env[env];
   await assert.rejects(()=>downloadVpnCatalog(id),
    {code:"REMOTE_NOT_CONFIGURED"},id);

@@ -73,7 +73,7 @@ const TEAMHZ_SOURCES=Object.freeze({
   servers:"https://raw.githubusercontent.com/alisa-gits/All-in-One/refs/heads/main/alisaww.json",
   users:"https://raw.githubusercontent.com/alisa-gits/All-in-One/refs/heads/main/archivo.json",
 });
-const PAIRED_SOURCES=Object.freeze({"speicers-turbo-vpn":SPEICERS_TURBO_SOURCES,"jyfast-vpn-ultra":JYFAST_SOURCES,"abowaged-vpn":ABOWAGED_SOURCES,"turbomx-vpn":TURBOMX_SOURCES,"superflash-vpn":SUPERFLASH_SOURCES,"onspace-vpn":ONSPACE_SOURCES,"http-socketclay":SOCKETCLAY_SOURCES,"http-wakko":WAKKO_SOURCES,"v2ray-tunnel-plus":V2PLUS_SOURCES,"stlray-vpn":STLRAY_SOURCES,"teamhz-plus":TEAMHZ_SOURCES});
+const PAIRED_SOURCES=Object.freeze({"speicers-turbo-vpn":SPEICERS_TURBO_SOURCES,"jyfast-vpn-ultra":JYFAST_SOURCES,"abowaged-vpn":ABOWAGED_SOURCES,"turbomx-vpn":TURBOMX_SOURCES,"superflash-vpn":SUPERFLASH_SOURCES,"onspace-vpn":ONSPACE_SOURCES,"http-socketclay":SOCKETCLAY_SOURCES,"http-wakko":WAKKO_SOURCES,"v2ray-tunnel-plus":V2PLUS_SOURCES,"stlray-vpn":STLRAY_SOURCES,"teamhz-plus":TEAMHZ_SOURCES,"crissenhz-servers":TEAMHZ_SOURCES});
 const PROVIDERS = Object.freeze({
   "thailand-vpn": {agent:"okhttp/4.12.0"},
   "kham-vpn": {url:"https://pukangvpn.xyz/khamvpn/Config.json",agent:"okhttp/4.12.0"},
@@ -223,6 +223,10 @@ const PROVIDERS = Object.freeze({
   "vpn-lurzavic": {url:"https://grpc.dtunnel.com.br",agent:"VPN LURZAVIC/5.0.0"},
   "trymos": {url:"https://grpc.dtunnel.com.br",agent:"TRY MOS/5.0.0"},
   "the-king-vpn": {url:"https://grpc.dtunnel.com.br",agent:"THE KING VPN/5.0.0"},
+  // CAT 164 same tanda: two more DTunnel white-labels (existingBroker
+  // supplied entries); secrets only from their SPDECODE_*_REQUEST_ID envs.
+  "angelonet": {url:"https://grpc.dtunnel.com.br",agent:"ANGELONET/5.0.0"},
+  "silkroad-vpn": {url:"https://grpc.dtunnel.com.br",agent:"SilkRoad VPN/5.0.0"},
   // CAT 164 VTunnel pair: SSH T PROJECT live catalog is the REST
   // bundle (X-App-Id secret header, one fixed 301 to the panel host);
   // ZR CONECTA VPN is gRPC GetConfigBundle (x-app-id secret header).
@@ -288,6 +292,9 @@ const PROVIDERS = Object.freeze({
   // (servers/users); this url is the "servers" source. No redirects,
   // ever - this id is in the no-redirect list below.
   "teamhz-plus": {url:TEAMHZ_SOURCES.servers,agent:"SP-DECODE/1.0 (+https://spdecode.xyz)"},
+  // CAT 164: CrissenHz Servers 8.5/code 85 reuses the TeamHz paired
+  // sources (Version 396, 42+1, 98 sealed partial). No redirects.
+  "crissenhz-servers": {url:TEAMHZ_SOURCES.servers,agent:"SP-DECODE/1.0 (+https://spdecode.xyz)"},
   // Live catalog revalidated 2026-12-18 (GTK VPN 1.0.1750): the plain
   // list is dead (outdated stub for every version); the app's GTKX
   // handshake on :9443 returns the lazy list (70 servers, 53 free +
@@ -1276,6 +1283,14 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     return downloadDtunnelVpn("SPDECODE_THEKINGVPN_REQUEST_ID","5.0.0");
   }
+  if(id==="angelonet"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadDtunnelVpn("SPDECODE_ANGELONET_REQUEST_ID","5.0.0");
+  }
+  if(id==="silkroad-vpn"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadDtunnelVpn("SPDECODE_SILKROAD_VPN_REQUEST_ID","5.0.0");
+  }
   if(id==="ssh-t-project"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     return downloadSshTProject(provider);
@@ -1351,7 +1366,7 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
         continue;
       }
       if(answer.redirect!==undefined){
-        if(["kham-vpn","opentunnel-ssh","md-proxy-vpn","xxpicore-tunnel","speigo-vpn-configs","speigo-vpn-ssh","litron-vpn","litron-pro-vpn","genis-vpn","http-conexion","namo-vpn","fnf-tunnel-bd","alsaher-vip","ha-tunnel-plus","ultra-tunnel","mm-tunnel","zig-tunnel","enaa-tunnel","izph-vpn-pro","vip-snipher-pro","netcol-vpn","wolf-custom-vpn","tunneldoom-vpn","mtm-tunnel-lite","mnr-tunnel-plus","bd-net-vpn","aura-net-vpn","apna-vpn","any-vpn","speicers-pro-vpn","7net-vpn","gcp-vpn","netflux-vpn","maya-tun-pro","pm-tunnel-lite","am-tunnel-lite","xhypher-tunnel-pro","focus-vpn-cloud","freedom-vpn","http-internet-infinito","megatunnel","mx-tunnel-pro","rjc-tunnel-pro","rmp-tunnel-pro","rmp-tunnel-lite","http-jireh","winzap-vpn","bshield-net","ways-tunnel","alsaherfree","pulse-tunnel","irfan-vpn","katiba-vpn","stlray-vpn","thaivpn-connect","exoticfast-vpn","asl-tunnel","sentinel-tunnel","v2ray-injector","dgm-tunnel","creeb-tunnel","teamhz-plus","gtk-vpn"].includes(id)||Object.hasOwn(PAIRED_SOURCES,id))fail("REMOTE_NETWORK_DENIED");
+        if(["kham-vpn","opentunnel-ssh","md-proxy-vpn","xxpicore-tunnel","speigo-vpn-configs","speigo-vpn-ssh","litron-vpn","litron-pro-vpn","genis-vpn","http-conexion","namo-vpn","fnf-tunnel-bd","alsaher-vip","ha-tunnel-plus","ultra-tunnel","mm-tunnel","zig-tunnel","enaa-tunnel","izph-vpn-pro","vip-snipher-pro","netcol-vpn","wolf-custom-vpn","tunneldoom-vpn","mtm-tunnel-lite","mnr-tunnel-plus","bd-net-vpn","aura-net-vpn","apna-vpn","any-vpn","speicers-pro-vpn","7net-vpn","gcp-vpn","netflux-vpn","maya-tun-pro","pm-tunnel-lite","am-tunnel-lite","xhypher-tunnel-pro","focus-vpn-cloud","freedom-vpn","http-internet-infinito","megatunnel","mx-tunnel-pro","rjc-tunnel-pro","rmp-tunnel-pro","rmp-tunnel-lite","http-jireh","winzap-vpn","bshield-net","ways-tunnel","alsaherfree","pulse-tunnel","irfan-vpn","katiba-vpn","stlray-vpn","thaivpn-connect","exoticfast-vpn","asl-tunnel","sentinel-tunnel","v2ray-injector","dgm-tunnel","creeb-tunnel","teamhz-plus","crissenhz-servers","gtk-vpn"].includes(id)||Object.hasOwn(PAIRED_SOURCES,id))fail("REMOTE_NETWORK_DENIED");
         const next=answer.redirect;
         if(typeof next!=="string"||next.length>2048)fail("REMOTE_NETWORK_DENIED");
         target=new URL(next,dest).href;

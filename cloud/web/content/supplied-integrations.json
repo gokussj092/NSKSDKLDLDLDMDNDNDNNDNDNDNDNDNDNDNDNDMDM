@@ -3420,6 +3420,68 @@
       "icon": "zr-conecta-vpn.png",
       "catalogState": "CONNECTED",
       "existingBroker": true
+    },
+    {
+      "id": "stm-tunnel",
+      "appDir": "STM_TUNNEL",
+      "name": "STM TUNNEL",
+      "package": "noob.stmtunnel.vpn",
+      "versionCode": 5,
+      "versionName": "5.0",
+      "catalogModule": "stm_tunnel.py",
+      "extensions": [
+        "stm"
+      ],
+      "textPrefixes": [
+        "stm://"
+      ],
+      "fileModule": "stm_tunnel.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://pwtunnelplus.xyz/api/app?json=22984bf6bb80515505f4",
+          "agent": "Dalvik/2.1.0",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "STM_TUNNEL.png",
+      "icon": "stm-tunnel.png",
+      "catalogState": "CONNECTED"
+    },
+    {
+      "id": "angelonet",
+      "appDir": "ANGELONET",
+      "name": "ANGELONET",
+      "package": "com.angelonet",
+      "versionCode": 100,
+      "versionName": "5.0.0",
+      "catalogModule": "server_catalog_decoder.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": null,
+      "requests": [],
+      "sourceIcon": "ANGELONET.png",
+      "icon": "angelonet.png",
+      "catalogState": "CONNECTED",
+      "existingBroker": true
+    },
+    {
+      "id": "silkroad-vpn",
+      "appDir": "SilkRoad_VPN",
+      "name": "SilkRoad VPN",
+      "package": "com.silkroadvpn.pro",
+      "versionCode": 1930,
+      "versionName": "5.0.0",
+      "catalogModule": "server_catalog_decoder.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": null,
+      "requests": [],
+      "sourceIcon": "SilkRoad_VPN.png",
+      "icon": "silkroad-vpn.png",
+      "catalogState": "CONNECTED",
+      "existingBroker": true
     }
   ]
 }

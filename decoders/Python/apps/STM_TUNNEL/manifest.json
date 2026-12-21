@@ -1,0 +1,46 @@
+{
+  "id": "stm-tunnel",
+  "name": "STM TUNNEL",
+  "package": "noob.stmtunnel.vpn",
+  "versionName": "5.0",
+  "versionCode": 5,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "stm_tunnel.py",
+  "fileDecoder": "stm_tunnel.py",
+  "extensions": [
+    "stm"
+  ],
+  "textPrefixes": [
+    "stm://"
+  ],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "stm_tunnel.py",
+    "status": "bundled_verified_live_redirect",
+    "liveVerified": false,
+    "validatedOn": "2026-12-20",
+    "method": "GET DefUpdateURL; one-line Base64 -> AES-256-XTS (mode 5) -> JSON; fields mode 0 (GCM) servers/top-level, mode 1 (CBC) tweaks. Keys derived from libovpn3.so (raw XOR masks, ROL6 for 64-byte key).",
+    "notes": "Bundled res/raw/noobdev.js complete: 1 server/1 tweak, 73 leaf fields, 0 sealed (Version 1.0.0). Live endpoint answered 302 to YouTube 2026-12-20 (partial-honest, AR PRO precedent); if the app updates on Pedro's phone he sends the catalog via channel. No tokens."
+  },
+  "files": {
+    "entrypoint": "stm_tunnel.py",
+    "extensions": [
+      "stm"
+    ],
+    "textPrefixes": [
+      "stm://"
+    ],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "Base64(IV + AES-256-CBC mode 1 of prefix + profile JSON, key32); decoder accepts any app prefix and decrypts inner mode-0 fields. stm:// carries the same body.",
+    "notes": "Synthetic round-trip verified; no real .stm/stm:// sample yet."
+  },
+  "icon": {
+    "file": "STM_TUNNEL.png"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES included)"
+  ],
+  "sourceApkSha256": "e3c8959b7978870237d4bfe223291c89683727312b99eaeb67a8ecc86ab2f9a6"
+}

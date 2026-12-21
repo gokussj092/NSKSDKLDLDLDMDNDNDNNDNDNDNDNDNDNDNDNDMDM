@@ -900,6 +900,12 @@
       "name": "SSH T PROJECT",
       "suffix": "vt",
       "kind": "text"
+    },
+    {
+      "prefix": "stm://",
+      "name": "STM TUNNEL 5.0",
+      "suffix": "stm",
+      "kind": "text"
     }
   ]
 }

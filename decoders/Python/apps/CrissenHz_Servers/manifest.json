@@ -1,0 +1,45 @@
+{
+  "id": "crissenhz-servers",
+  "name": "CrissenHz Servers",
+  "package": "com.crissenhz.servers",
+  "versionName": "8.5",
+  "versionCode": 85,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "server_catalog_decoder.py",
+  "fileDecoder": null,
+  "extensions": [
+    "sks"
+  ],
+  "textPrefixes": [
+    "hexsecure://"
+  ],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "status": "live_verified_partial_fields",
+    "liveVerified": true,
+    "validatedOn": "2026-12-20",
+    "method": "Paired TeamHz sources (Firebase Remote Config resolves the same servers/users URLs as TeamHz Plus); broker packs spdecode-teamhz-plus-catalogs-v1 and the TeamHz Plus decoder opens both blobs (custom-hex -> Base64 -> AES-256-CBC -> JSON). No tokens.",
+    "notes": "Live 2026-12-20: servers Version 396 (42 servers) + users Version 406 (1 user), 647 leaf fields, 98 sealed AEAD values -> PARTIAL (ENCRYPTED_FIELDS_PENDING, card labelled (Parcial) via PARTIAL_CATALOG_IDS). Alternate alexa53 sources use a different unrecovered key and are not fetched."
+  },
+  "files": {
+    "entrypoint": null,
+    "extensions": [
+      "sks"
+    ],
+    "textPrefixes": [
+      "hexsecure://"
+    ],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": ".sks already registered to the HTTP FenixVPN family decoder (synthetic .sks verified opening); hexsecure:// already registered to TeamHz Plus. Neither is duplicated; no real sample yet."
+  },
+  "icon": {
+    "file": "CrissenHz_Servers.png"
+  },
+  "dependencies": [
+    "pycryptodome (TeamHz Plus decoder)"
+  ],
+  "sourceApkSha256": "9a887aa21b8c20a141a2eb25ee980ad6afb46557ccc53b295e5f603288346b45"
+}

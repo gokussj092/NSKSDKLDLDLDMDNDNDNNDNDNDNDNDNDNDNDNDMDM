@@ -50,7 +50,7 @@ class Cat164DtunnelTests(unittest.TestCase):
         profiles = [{"name": "P1", "mode": "SSH_DIRECT",
                      "url_check_user": "https://check.invalid/",
                      "config_payload": "GET / HTTP/1.1"}]
-        for app_dir in ("VPN_LURZAVIC", "TRY_MOS", "THE_KING_VPN"):
+        for app_dir in ("VPN_LURZAVIC", "TRY_MOS", "THE_KING_VPN", "ANGELONET", "SilkRoad_VPN"):
             with self.subTest(app=app_dir):
                 mod = load_decoder(app_dir)
                 doc = json.loads(mod.run(dtunnel_envelope(profiles)))
@@ -162,3 +162,54 @@ class Cat164VtunnelTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Cat164SameTandaTests(unittest.TestCase):
+    """CrissenHz (paired TeamHz partial) + STM TUNNEL (.stm/stm://)."""
+
+    def test_stm_profile_and_text_round_trip(self):
+        mod = load_decoder("STM_TUNNEL", "stm_tunnel")
+        profile = {"Server": "synthetic.example", "Payload": "GET / HTTP/1.1",
+                   "isPassON": False, "ExpireDate": "2099-01-01"}
+        encoded = mod.encode_stm(profile)
+        self.assertEqual(mod.decode_profile(encoded)["Server"],
+                         "synthetic.example")
+        self.assertEqual(mod.decode("stm://" + encoded)["Payload"],
+                         "GET / HTTP/1.1")
+        self.assertEqual(mod.decode(encoded.encode())["Server"],
+                         "synthetic.example")
+
+    def test_stm_catalog_body_opens_and_strips_apis(self):
+        mod = load_decoder("STM_TUNNEL", "stm_tunnel")
+        doc = {"Servers": [{"Name": "S1"}], "Tweaks": [{"Name": "T1"}],
+               "Version": "9.9", "DefUpdateURL": "https://update.invalid/",
+               "updater": "https://update.invalid/", "Banner_ID": "x"}
+        body = base64.b64encode(
+            mod.mode_encrypt(5, json.dumps(doc).encode()))
+        out = mod.decode(body)
+        self.assertEqual(out["Version"], "9.9")
+        self.assertNotIn("DefUpdateURL", out)
+        self.assertNotIn("updater", out)
+        self.assertNotIn("Banner_ID", out)
+
+    def test_crissenhz_relabels_teamhz_bundle_partial(self):
+        # Synthetic paired bundle via the TeamHz container chain is
+        # covered by test_teamhz_plus; here pin the wrapper contract
+        # with a monkeypatched TeamHz decode (no vendor network).
+        folder = ROOT / "decoders/Python/apps/CrissenHz_Servers"
+        sys.path.insert(0, str(ROOT))
+        spec = importlib.util.spec_from_file_location(
+            "cat164_crissenhz", folder / "server_catalog_decoder.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        fake = {"provider": "teamhz-plus", "complete": True,
+                "catalogs": {"servers": {"Version": "396",
+                                         "Servers": [{"Name": "S"}]},
+                             "users": {"Version": "406", "Usuarios": [{}]}},
+                "decryptionStatus": {"complete": False,
+                                     "unresolvedFields": 98,
+                                     "locations": []}}
+        mod._teamhz_decode_catalog = lambda data: json.loads(json.dumps(fake))
+        out = json.loads(mod.run(b"synthetic-bundle"))
+        self.assertEqual(out["provider"], "crissenhz-servers")
+        self.assertEqual(out["decryptionStatus"]["unresolvedFields"], 98)

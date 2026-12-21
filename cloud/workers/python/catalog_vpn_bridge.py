@@ -121,6 +121,11 @@ PROVIDERS = {
     "the-king-vpn": "decoders.Python.apps.THE_KING_VPN.server_catalog_decoder",
     "ssh-t-project": "decoders.Python.apps.SSH_T_PROJECT.server_catalog_decoder",
     "zr-conecta-vpn": "decoders.Python.apps.ZR_CONECTA_VPN.server_catalog_decoder",
+    # CAT 164 same tanda: CrissenHz paired TeamHz partial +
+    # ANGELONET/SilkRoad DTunnel existingBroker entries.
+    "crissenhz-servers": "decoders.Python.apps.CrissenHz_Servers.server_catalog_decoder",
+    "angelonet": "decoders.Python.apps.ANGELONET.server_catalog_decoder",
+    "silkroad-vpn": "decoders.Python.apps.SilkRoad_VPN.server_catalog_decoder",
 }
 
 def decode(provider_id: str, payload: bytes) -> str:
@@ -131,7 +136,8 @@ def decode(provider_id: str, payload: bytes) -> str:
     if provider_id in BY_ID and provider_id not in {"catnet-vpn", "litron-vpn", "hx-tunnel", "eut-vpn",
             # CAT 164 existingBroker entries: catalog decoders expose
             # run(), not the supplied decode() contract.
-            "vpn-lurzavic", "the-king-vpn", "ssh-t-project", "zr-conecta-vpn"}:
+            "vpn-lurzavic", "the-king-vpn", "ssh-t-project", "zr-conecta-vpn",
+            "angelonet", "silkroad-vpn"}:
         return json.dumps(decode_supplied(provider_id, payload), ensure_ascii=False, indent=2)
     module_name = PROVIDERS.get(provider_id)
     if module_name is None:

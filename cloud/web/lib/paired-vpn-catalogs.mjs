@@ -13,6 +13,8 @@ const KINDS=Object.freeze({
  "v2ray-tunnel-plus":{kind:"spdecode-v2ray-tunnel-plus-catalogs-v1",sources:["base64","raw"]},
  "stlray-vpn":{kind:"spdecode-stlray-vpn-catalogs-v1",sources:["config","modes","policy"]},
  "teamhz-plus":{kind:"spdecode-teamhz-plus-catalogs-v1",sources:["servers","users"]},
+ // CAT 164: CrissenHz reuses the TeamHz paired bundle kind/decoder.
+ "crissenhz-servers":{kind:"spdecode-teamhz-plus-catalogs-v1",sources:["servers","users"]},
 });
 export function packPairedVpnCatalogs(providerId,sources){
  if(!Object.hasOwn(KINDS,providerId))throw new VpnProviderError("UNSUPPORTED_FORMAT");

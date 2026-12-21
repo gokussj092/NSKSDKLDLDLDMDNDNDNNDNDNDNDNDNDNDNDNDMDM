@@ -58,7 +58,7 @@ test("PausaVPN (M Light) is discoverable without changing m-light or .pausa rout
 
 test("all supplied catalog methods reach pinned fixed sources and operator controls",async t=>{
  environment(t,{SPDECODE_DTUNNEL_REQUEST_ID:"synthetic-authorized-account",SPDECODE_FMT_VPN_GITHUB_TOKEN:"synthetic-fmt-github-token",SPDECODE_RH_TUNNEL_GITHUB_TOKEN:"synthetic-rh-github-token",SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN:"synthetic-cloud-custom-token",SPDECODE_NOYPI_GITHUB_TOKEN:"synthetic-noypi-token",SPDECODE_UTLOOPLITE_API_KEY:"synthetic-utlooplite-key",SPDECODE_HUMTUNNELPLUS_GITHUB_TOKEN:"synthetic-humtunnelplus-token",SPDECODE_RHSECURELITE_GITHUB_TOKEN:"synthetic-rhsecurelite-token",SPDECODE_KAYS_API_KEY:"synthetic-kays-api-key-0001",SPDECODE_KAYS_APP_KEY:"synthetic-kays-app-key",SPDECODE_KAYS_PAYLOAD_SECRET:"ab".repeat(32),SPDECODE_KAYS_DEVICE_ID:"ABCDEFGHJKLMNPQRSTUVWXYZ23456789ABCDEF"});const calls=network(t,url=>({body:Buffer.from(url.href.includes("custom-codes1")?"[]":url.href.includes("kv_app_catalog")?JSON.stringify({plugs:[],servers:[],requestable:[]}):url.href.includes("kv_app_boot")?JSON.stringify({keys:[]}):"synthetic encrypted response")}));
- assert.equal(SUPPLIED_INTEGRATIONS.length,132); // CAT 164: +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn (CAT 161: +kays-vpn)
+ assert.equal(SUPPLIED_INTEGRATIONS.length,135); // CAT 164: +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn, same tanda +stm-tunnel/angelonet/silkroad-vpn (CAT 161: +kays-vpn)
  for(const item of SUPPLIED_CATALOG_ITEMS){
   assert(PUBLIC_PROVIDER_IDS.includes(item.id));
   const card=catalog().apps.find(x=>x.id===item.id);assert(card);assert(iconFor(item.id).bytes.length);

@@ -10,9 +10,11 @@ const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
 // CAT 164: +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn
-// (existingBroker dedicated downloaders, like catnet-vpn).
-if(document.schemaVersion!==1||document.apps.length!==132||
-   new Set(document.apps.map(x=>x.id)).size!==132)throw Error("INTEGRATION_INVENTORY_INVALID");
+// (existingBroker dedicated downloaders, like catnet-vpn);
+// same tanda +stm-tunnel (supplied, live 302 partial-honest) and
+// +angelonet/silkroad-vpn (existingBroker DTunnel).
+if(document.schemaVersion!==1||document.apps.length!==135||
+   new Set(document.apps.map(x=>x.id)).size!==135)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS

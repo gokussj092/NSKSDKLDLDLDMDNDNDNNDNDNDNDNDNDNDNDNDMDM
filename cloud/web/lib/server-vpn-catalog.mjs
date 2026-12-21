@@ -7,7 +7,7 @@ import {providerEnabled} from "./server-vpn-provider.mjs";
 import {SUPPLIED_CATALOG_ITEMS,suppliedProviderConfigured} from "./supplied-integrations.mjs";
 import {catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 
-export const CATALOG_VERSION = 164; // CAT 164 (2026-12-20): five new complete live apps (Pedro order): VPN LURZAVIC 5.0.0/1935, TRY MOS 5.0.0/3 (card like conecta-http, not supplied), THE KING VPN 5.0.0/100 (DTunnel gRPC getConfigsV2), SSH T PROJECT 1.1.5/6018 + ZR CONECTA VPN 1.1.6/456 (VTunnel; shared vt://vtunnel:// text registered once), counts apps 203->208, formats 347, supplied 128->132, text 148->150. CAT 163 (2026-12-20): honest partials delivered labelled "(Parcial)" instead of blocked/mislabelled complete (Pedro order): shared strict partial validator for live/file/text/cloud, partial live catalogs cached, partial:true card metadata below; OneSSH 3.1.31/code131 OSX2 honest partial offline included, counts unchanged apps 203, formats 347, supplied 128, text 148. CAT 162: GTK VPN card visible but DISABLED (remote:null, Play Integrity sealed credentials, no bypass).
+export const CATALOG_VERSION = 164; // CAT 164 (2026-12-20, same tanda, Pedro order, not deployed): +CrissenHz Servers 8.5/85 (paired TeamHz sources, partial 98 sealed), STM TUNNEL 5.0/5 (supplied, .stm + stm:// new, live 302 YouTube partial-honest), ANGELONET 5.0.0/100 + SilkRoad VPN 5.0.0/1930 (DTunnel gRPC complete); XUI Tunnel 6.0/6 exact repeat, untouched. Counts apps 208->212, formats 347->348, supplied 132->135, text 150->151. Earlier in CAT 164: five new complete live apps: VPN LURZAVIC 5.0.0/1935, TRY MOS 5.0.0/3 (card like conecta-http, not supplied), THE KING VPN 5.0.0/100 (DTunnel gRPC getConfigsV2), SSH T PROJECT 1.1.5/6018 + ZR CONECTA VPN 1.1.6/456 (VTunnel; shared vt://vtunnel:// text registered once), counts apps 203->208, formats 347, supplied 128->132, text 148->150. CAT 163 (2026-12-20): honest partials delivered labelled "(Parcial)" instead of blocked/mislabelled complete (Pedro order): shared strict partial validator for live/file/text/cloud, partial live catalogs cached, partial:true card metadata below; OneSSH 3.1.31/code131 OSX2 honest partial offline included, counts unchanged apps 203, formats 347, supplied 128, text 148. CAT 162: GTK VPN card visible but DISABLED (remote:null, Play Integrity sealed credentials, no bypass).
 
 /** Cards whose live catalog is deterministically partial today, so
  * the app labels them "(Parcial)" before decoding. Conditional
@@ -21,7 +21,7 @@ export const CATALOG_VERSION = 164; // CAT 164 (2026-12-20): five new complete l
 export const PARTIAL_CATALOG_IDS = Object.freeze([
   "mm-tunnel","katiba-vpn","teamhz-plus","shield-tunnel",
   "bee-vpn","deeptune-vpn","at-net-vpn","reg-tunnel",
-  "mk-tunnel-vpn","kays-vpn",
+  "mk-tunnel-vpn","kays-vpn","crissenhz-servers","stm-tunnel",
 ]);
 const partialCatalogIds=new Set(PARTIAL_CATALOG_IDS);
 export const RECHECK_SECONDS = 15 * 60; // Version-only recovery; full download occurs on version change.
@@ -167,6 +167,11 @@ const BASE_ITEMS = [
   // Live catalog validated 2026-12-03 (v393, 42 servers + users v406, 1 user;
   // PARTIAL: 98 sealed AEAD field values - ENCRYPTED_FIELDS_PENDING).
   {id:"teamhz-plus", name:"TeamHz Plus", icon:"teamhz-plus.png", remote:"teamhz-plus"},
+  // CAT 164: CrissenHz Servers 8.5/code 85, TeamHz white-label on the
+  // same paired sources (Version 396, 42 servers + 1 user, 647 fields,
+  // 98 sealed -> partial honest, "(Parcial)" label). .sks/hexsecure://
+  // already registered, not duplicated.
+  {id:"crissenhz-servers", name:"CrissenHz Servers", icon:"crissenhz-servers.png", remote:"crissenhz-servers"},
   // Disabled 2026-12-20 (CAT 162, Pedro order): visible card, no live
   // decode. The GTKX list has no credentials; per-server credentials are
   // sealed by Play Integrity on /connect. .gtk file route stays active.
