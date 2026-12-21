@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
@@ -63,12 +65,12 @@ class CloudPushInitializer:ContentProvider() {
                     val messaging=FirebaseMessaging.getInstance()
                     messaging.isAutoInitEnabled=enabled
                     if(enabled){
-                        messaging.subscribeToTopic("spdecode-notices-v1")
+                        messaging.subscribeToTopic(Q3.d(41,9,252,210,181,154,112,86,127,31,255,219,167,142,105,88,103,31,185))
                         CloudNoticePush.syncAccount(ctx)
                     }else{
                         jobScope.launch {
                             CloudNoticePush.revokeAccount(ctx)
-                            messaging.unsubscribeFromTopic("spdecode-notices-v1")
+                            messaging.unsubscribeFromTopic(Q3.d(41,9,252,210,181,154,112,86,127,31,255,219,167,142,105,88,103,31,185))
                             messaging.deleteToken()
                         }
                     }

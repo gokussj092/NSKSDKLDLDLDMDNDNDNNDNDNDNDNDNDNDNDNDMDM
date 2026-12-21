@@ -129,6 +129,10 @@ jobs:
               assert 'base/resources.pb' in names, 'Bundle resource table missing'
               assert any(x.startswith('base/dex/') and x.endswith('.dex') for x in names), 'Release dex missing'
               assert not any('adi-registration.properties' in x for x in names), 'Ownership proof leaked'
+              assert 'base/assets/decoder_catalog.json' not in names, 'Plaintext catalog packaged'
+              assert 'base/assets/a7c1.bin' in names, 'Encrypted catalog asset missing'
+              assert any(x.endswith('/libp7x2.so') for x in names), 'Opaque profile lib missing'
+              assert not any('libspdecode_profile' in x for x in names)
               dex=b''.join(bundle.read(x) for x in names if x.startswith('base/dex/') and x.endswith('.dex'))
               for token in (b'com/ironsource', b'com/unity3d/mediation', b'LevelPlay'):
                   assert token not in dex, 'Mediation SDK still packaged: '+repr(token)

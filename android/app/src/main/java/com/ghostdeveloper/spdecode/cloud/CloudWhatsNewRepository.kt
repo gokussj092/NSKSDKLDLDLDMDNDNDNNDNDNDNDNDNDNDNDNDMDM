@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +18,7 @@ data class CloudNewsNotice(val version:Int,val title:String,val subtitle:String,
 
 internal class CloudWhatsNewRepository(context:Context,private val client:CloudDecodeClient) {
     private val vault=ServerVpnSecureCache(context)
-    private val schedule=context.applicationContext.getSharedPreferences("spdecode-news-schedule",Context.MODE_PRIVATE)
+    private val schedule=context.applicationContext.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,31,245,216,189,192,127,72,34,12,236,210,170,128),Context.MODE_PRIVATE)
     companion object { private val mutex=Mutex() }
     private val supported=setOf("en","es","ar","fa","fr","id","ru","de","pt-BR","tr","vi","hi","ja","it","tl","ur","bn","th","am","uk","ko","zh-CN","ms","pl","ro","sw","ha","ta","my","km","ne","uz","sr","el","cs","hu")
 

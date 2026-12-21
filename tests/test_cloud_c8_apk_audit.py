@@ -10,7 +10,7 @@ class CloudSignedAPKAuditTests(unittest.TestCase):
             with zipfile.ZipFile(apk,"w") as z:
                 z.writestr("lib/arm64-v8a/libv7q3.so",b"test native")
                 z.writestr("classes.dex",dex_content)
-                z.writestr("assets/decoder_catalog.json","{}")
+                z.writestr("assets/a7c1.bin",b"SPV1synthetic")
                 for name in extra_assets:z.writestr(name,b"synthetic")
             return subprocess.run(["python3",str(AUDIT),str(apk)],
                                   cwd=ROOT,capture_output=True,text=True)

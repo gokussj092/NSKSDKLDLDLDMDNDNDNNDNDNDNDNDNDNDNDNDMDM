@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -31,7 +33,7 @@ private fun Context.hostActivity(): Activity? = when(this) {
 internal fun PrivateScreenSettings() {
     val context=LocalContext.current
     val prefs=remember(context) {
-        context.getSharedPreferences("spdecode-ui-preferences",Context.MODE_PRIVATE)
+        context.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,4,249,130,190,159,105,77,47,27,237,201,165,128,119),Context.MODE_PRIVATE)
     }
     var enabled by remember { mutableStateOf(prefs.getBoolean("private-screen",false)) }
     Surface(

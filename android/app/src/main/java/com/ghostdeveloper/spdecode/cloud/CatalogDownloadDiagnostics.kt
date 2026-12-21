@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.Build
@@ -28,7 +30,7 @@ import org.json.JSONObject
  * so the user is told to turn it off, but the transfer still runs.
  */
 internal object CatalogDownloadDiagnostics {
-    private const val PREFS = "spdecode-catalog-diagnostics"
+    private val PREFS get() = Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,13,225,198,161,139,107,80,54,8,227,236)
     private const val QUEUE = "pending-reports"
     private const val MAX_QUEUED = 20
 

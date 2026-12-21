@@ -379,7 +379,7 @@ internal fun CommerceAccountHome(language:String,user:CommerceIdentity?,
     var showCelebration by remember{mutableStateOf(false)}
     var creditsHighlight by remember{mutableStateOf(false)}
     val streakPrefs=remember(context){
-        context.getSharedPreferences("spdecode-streak",Context.MODE_PRIVATE)}
+        context.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,2,228,221,171,140,103),Context.MODE_PRIVATE)}
     // Presentation acknowledgement only, scoped to account + server reward id.
     LaunchedEffect(user?.id,streak?.rewardClaimId,streak?.chestOpen){
         val account=user?.id

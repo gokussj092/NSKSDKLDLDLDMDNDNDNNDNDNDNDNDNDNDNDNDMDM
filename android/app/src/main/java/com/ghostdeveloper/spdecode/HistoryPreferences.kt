@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
-private val Context.historyPreferencesStore by preferencesDataStore("spdecode-history-settings")
+private val Context.historyPreferencesStore by preferencesDataStore(Q3.d(41,9,252,210,181,154,112,86,127,25,249,220,186,130,126,82,103,26,237,211,178,140,106,68,49))
 
 data class SavedHistoryPreferences(val retentionDays:Int=0,val selectedId:String?=null,val lastTab:Int=0)
 

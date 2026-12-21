@@ -10,7 +10,8 @@ import java.util.Locale
  * in the server. This class NEVER performs local decryption.
  */
 object TextProtocolDecoder {
-    const val MAX_CHARS=250_000
+    // Text input cap lives in native code (opaque limit code 10).
+    val MAX_CHARS get() = NativeProfileRules.l(10)
     data class Input(val protocol:String,val app:String,val suffix:String,val content:String)
     private val link=Regex("""(?i)(?<![a-z0-9._-])([a-z0-9._-]+)://([^\s\x60]+)""")
     private val known=mapOf(

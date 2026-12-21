@@ -25,8 +25,13 @@ class CloudC5SourceIsolation(unittest.TestCase):
             assert 'exclude("com/ghostdeveloper/spdecode/'+name+'")' in GRADLE
         assert 'java.setSrcDirs(listOf(cloudSourceRoot))' in GRADLE
     def test_cloud_assets_allowlist(self):
-        assert 'from("src/main/assets/decoder_catalog.json")' in GRADLE
-        assert 'assets.setSrcDirs(listOf(cloudAssetRoot))' in GRADLE
+        # Catalog is packaged only encrypted (a7c1.bin via prepareCatalogVault);
+        # the plaintext source asset must never be copied into Cloud assets.
+        assert 'from("src/main/assets/decoder_catalog.json")' not in GRADLE
+        assert 'prepareCatalogVault' in GRADLE
+        assert '"a7c1.bin"' in GRADLE
+        assert 'parity/Q7.kt' in GRADLE
+        assert 'assets.setSrcDirs(listOf(cloudAssetRoot, catalogVaultAssets))' in GRADLE
         assert 'if (!enableCloud) implementation("org.bouncycastle:bcprov-jdk18on:1.86")' in GRADLE
     def test_only_non_decrypting_adapters(self):
         source="\n".join(p.read_text("utf-8") for p in CLOUD.rglob("*.kt"))

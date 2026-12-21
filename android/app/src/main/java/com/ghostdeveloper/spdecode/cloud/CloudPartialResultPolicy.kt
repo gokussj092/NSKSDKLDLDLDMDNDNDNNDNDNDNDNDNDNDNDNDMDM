@@ -33,7 +33,6 @@ internal object CloudPartialResultPolicy {
     private const val HC_UNRESOLVED="HC_UNRESOLVED_FIELDS"
     private val formatPattern=Regex("[\\p{L}\\p{N}._-]{1,64}")
     private val providerPattern=Regex("[a-z0-9-]{1,48}")
-    private const val MAX_DEPTH=256
 
     fun allows(operation:Int,payload:JSONObject,response:JSONObject):Boolean {
       return runCatching {
@@ -48,8 +47,9 @@ internal object CloudPartialResultPolicy {
         if(report.length()==0)return false
         val raw=response.opt("rawText") as? String ?:return false
         if(raw.isBlank())return false
-        val maximum=if(operation==CloudOperation.DECODE_SERVER &&
-            payload.optString("id")=="mkk-hyper")32*1024*1024 else 4*1024*1024
+        val maximum=com.ghostdeveloper.spdecode.NativeProfileRules.l(
+            if(operation==CloudOperation.DECODE_SERVER &&
+            payload.optString("id")=="mkk-hyper")12 else 11)
         if(raw.length>maximum || utf8Length(raw,maximum)>maximum)return false
         if(!same(JSONObject(raw),report,0))return false
         if(report.has("decryptionStatus")) {
@@ -195,7 +195,7 @@ internal object CloudPartialResultPolicy {
     }
 
     private fun same(a:Any?,b:Any?,depth:Int):Boolean {
-        if(depth>MAX_DEPTH)return false
+        if(depth>com.ghostdeveloper.spdecode.NativeProfileRules.l(13))return false
         return when {
             a is JSONObject && b is JSONObject -> a.length()==b.length() &&
                 a.keys().asSequence().all { b.has(it) && same(a.opt(it),b.opt(it),depth+1) }

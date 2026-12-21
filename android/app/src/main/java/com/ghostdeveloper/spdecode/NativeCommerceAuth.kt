@@ -58,8 +58,8 @@ internal class NativeCommerceAuth(private val context:Context) {
         }
         throw AuthFailure("ACTIVITY_REQUIRED")
     }
-    private val prefs=context.getSharedPreferences("spdecode-native-commerce-session",Context.MODE_PRIVATE)
-    private val keyAlias="spdecode_commerce_session_v1"
+    private val prefs=context.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,31,241,219,167,155,105,6,41,6,229,202,163,151,103,70,111,18,229,236,205,180,147,117),Context.MODE_PRIVATE)
+    private val keyAlias=Q3.d(41,9,252,210,181,154,112,86,13,18,255,194,163,136,126,72,47,54,251,194,181,150,109,76,44,62,246,174)
     private fun encrypt(value:String):String {
         val storage=KeyStore.getInstance("AndroidKeyStore").apply{load(null)}
         val key=(storage.getKey(keyAlias,null) as? SecretKey)?:run {

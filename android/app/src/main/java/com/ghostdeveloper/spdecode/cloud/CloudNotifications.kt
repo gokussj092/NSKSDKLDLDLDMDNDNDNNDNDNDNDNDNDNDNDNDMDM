@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -47,7 +49,7 @@ internal object CloudNoticePush {
 }
 
 internal object CloudNotifications {
-    private const val PREFS="spdecode-notifications"
+    private val PREFS get() = Q3.d(41,9,252,210,181,154,112,86,127,31,255,219,167,139,101,72,43,29,225,200,168,150)
     private const val CHANNEL="service-notices-chime-v2"
     private const val LEGACY_CHANNEL="service-notices-v1"
     private const val ACCOUNT_CHANNEL="account-alerts-v1"

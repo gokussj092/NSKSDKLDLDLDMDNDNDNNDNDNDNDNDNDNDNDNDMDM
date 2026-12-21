@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -24,7 +26,7 @@ internal class ServerVpnSecureCache(context: Context) {
     private val directory = File(context.applicationContext.noBackupFilesDir, "server_vpn_cache/v1")
     private val magic = byteArrayOf(0x53,0x56,0x43,0x32)
     private val oldMagic = byteArrayOf(0x53,0x56,0x43,0x31)
-    private val alias = "spdecode.server-vpn.device-cache.v1"
+    private val alias = Q3.d(41,9,252,210,181,154,112,86,124,2,245,221,184,136,126,6,60,25,230,137,162,128,114,74,33,4,173,252,223,190,148,126,20,47,73)
     private val store = "AndroidKeyStore"
     private val maxPlain = ServerVpnIconPolicy.CACHE_RECORD_BYTES
 

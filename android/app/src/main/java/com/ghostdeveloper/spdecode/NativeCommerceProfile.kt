@@ -53,7 +53,7 @@ internal object CommerceSession {
     fun beginCheckout(){checkoutPending=true}
     val adFreeActive:Boolean get() {
         val current=user?:return false
-        return entitlementChecked && NativeAdsGate.validServerEntitlement(
+        return entitlementChecked && NativeProfileRules.validServerEntitlement(
             current.id,adsExpiry,System.currentTimeMillis())
     }
     // Only a verified, unexpired server entitlement suppresses Unity Ads.
@@ -82,11 +82,6 @@ internal object CommerceSession {
     }
     fun clear(){user=null;adsExpiry=0;entitlementChecked=false;checkoutPending=false}
 }
-internal object NativeAdsGate {
-    init { System.loadLibrary("spdecode_profile") }
-    external fun validServerEntitlement(accountId:String,expiryMillis:Long,nowMillis:Long):Boolean
-}
-
 internal object CommerceProfileText {
     private val labels=listOf("Edit profile","Your profile","Display name","Unique username",
         "Change photo","Remove photo","Save changes","Cancel","Profile updated",

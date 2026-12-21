@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.content.Context
 import com.ghostdeveloper.spdecode.ServerVpnNewBadges
 import com.ghostdeveloper.spdecode.parity.AndroidDecoderCatalog
@@ -36,7 +38,7 @@ internal class ServerVpnCatalogRepository(
     private val client: CloudDecodeClient,
 ) {
     private val app=context.applicationContext
-    private val downloadPreferences=app.getSharedPreferences("spdecode-catalog-sync",Context.MODE_PRIVATE)
+    private val downloadPreferences=app.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,26,241,201,165),Context.MODE_PRIVATE)
     private val vault=ServerVpnSecureCache(context)
     private val newBadges=ServerVpnNewBadges(context)
     // A Worker and a recreated Activity may open the same encrypted cache.
@@ -125,7 +127,7 @@ internal class ServerVpnCatalogRepository(
     private fun verifiedApps(record:JSONObject?,verifyIcons:Boolean=true):List<ServerVpnApp> {
         if(record==null || record.optInt("catalogVersion",0)<1)return emptyList()
         val array=record.optJSONArray("apps")?:return emptyList()
-        if(array.length() !in 1..500)return emptyList()
+        if(array.length() !in 1..com.ghostdeveloper.spdecode.NativeProfileRules.l(1))return emptyList()
         val seen=mutableSetOf<String>()
         val apps=ArrayList<ServerVpnApp>(array.length())
         for(index in 0 until array.length()) {
@@ -133,8 +135,8 @@ internal class ServerVpnCatalogRepository(
             val id=app.optString("id")
             val name=app.optString("name")
             val checksum=app.optString("iconSha256")
-            if(!id.matches(Regex("[a-z0-9-]{1,48}")) || !seen.add(id) ||
-                name.isBlank() || name.length>80 ||
+            if(!id.matches(Regex("[a-z0-9-]+")) || id.length>com.ghostdeveloper.spdecode.NativeProfileRules.l(15) || !seen.add(id) ||
+                name.isBlank() || name.length>com.ghostdeveloper.spdecode.NativeProfileRules.l(14) ||
                 !checksum.matches(Regex("[0-9a-f]{64}"))) return emptyList()
             // Read new content-addressed entries; retain compatibility with
             // pre-migration encrypted caches using the former icon-ID key.
@@ -148,7 +150,7 @@ internal class ServerVpnCatalogRepository(
             val revision=if(app.has("methodRevision")) {
                 val raw=app.opt("methodRevision")
                 if(raw !is Number || raw.toDouble()!=raw.toInt().toDouble() ||
-                    raw.toInt() !in 0..1_000_000)return emptyList()
+                    raw.toInt() !in 0..com.ghostdeveloper.spdecode.NativeProfileRules.l(16))return emptyList()
                 raw.toInt()
             }else 0
             val maintenance=if(app.has("maintenance")) {
@@ -180,7 +182,7 @@ internal class ServerVpnCatalogRepository(
             detection.getBoolean("caseInsensitive") &&
             detection.getString("separator")==".")
         val array=record.getJSONArray("formats")
-        require(array.length() in 1..1024 && record.getInt("formatCount")==array.length())
+        require(array.length() in 1..com.ghostdeveloper.spdecode.NativeProfileRules.l(2) && record.getInt("formatCount")==array.length())
         val formats=ArrayList<AndroidDecoderCatalog.Format>(array.length())
         val seen=HashSet<String>()
         val supportedFields=setOf("password","hwid","publicKey","recipientKey")
@@ -191,14 +193,14 @@ internal class ServerVpnCatalogRepository(
             require(entry.keys().asSequence().toSet()==keys)
             val suffix=entry.getString("suffix")
             val name=entry.getString("name")
-            require(suffix.matches(Regex("^[\\p{L}\\p{N}_.-]{1,64}$")) &&
+            require(suffix.length<=com.ghostdeveloper.spdecode.NativeProfileRules.l(5) && suffix.matches(Regex("^[\\p{L}\\p{N}_.-]+$")) &&
                 suffix==suffix.lowercase(java.util.Locale.ROOT) && seen.add(suffix))
-            require(name.isNotBlank() && name==name.trim() && name.length<=120)
+            require(name.isNotBlank() && name==name.trim() && name.length<=com.ghostdeveloper.spdecode.NativeProfileRules.l(6))
             require(entry.getString("kind")=="file" &&
                 entry.getBoolean("cloudSupported"))
             entry.getBoolean("offlineSupported")
             val credentials=entry.getJSONArray("credentialFields")
-            require(credentials.length()<=3)
+            require(credentials.length()<=com.ghostdeveloper.spdecode.NativeProfileRules.l(9))
             val credentialNames=(0 until credentials.length()).map { j ->
                 credentials.getString(j)
             }
@@ -220,7 +222,7 @@ internal class ServerVpnCatalogRepository(
         if(record?.has("textSchemaVersion")!=true)return emptyList() // old VPS snapshot
         require(record.optInt("textSchemaVersion",-1)==1)
         val array=record.getJSONArray("textFormats")
-        require(array.length() in 1..256 && record.getInt("textCount")==array.length())
+        require(array.length() in 1..com.ghostdeveloper.spdecode.NativeProfileRules.l(3) && record.getInt("textCount")==array.length())
         val seen=HashSet<String>()
         val routes=ArrayList<CloudTextRoute>(array.length())
         val keys=setOf("prefix","name","suffix","kind")
@@ -239,13 +241,13 @@ internal class ServerVpnCatalogRepository(
             // server removed them and must NOT re-register them until this
             // widened validator is widespread (server contract test
             // text-format-android-contract keeps guarding shipped APKs).
-            require(prefix.length in 4..64 &&
+            require(prefix.length in 4..com.ghostdeveloper.spdecode.NativeProfileRules.l(7) &&
                 !prefix.startsWith("http://",ignoreCase=true) &&
                 !prefix.startsWith("https://",ignoreCase=true) &&
                 prefix.matches(Regex("""^(?:[A-Za-z0-9][A-Za-z0-9_-]{1,62}://[A-Za-z0-9/_-]*|[A-Za-z0-9][A-Za-z0-9_-]{1,62}::?|[A-Za-z0-9][A-Za-z0-9_-]{1,62}\.)$""")) &&
                 seen.add(prefix.lowercase(java.util.Locale.ROOT)))
-            require(name.length in 1..80 && name==name.trim())
-            require(suffix.matches(Regex("^[a-z0-9_-]{1,32}$")))
+            require(name.length in 1..com.ghostdeveloper.spdecode.NativeProfileRules.l(14) && name==name.trim())
+            require(suffix.length<=com.ghostdeveloper.spdecode.NativeProfileRules.l(8) && suffix.matches(Regex("^[a-z0-9_-]+$")))
             require(kind=="text" || kind=="cloud")
             routes.add(CloudTextRoute(prefix,name,suffix,kind))
         }
@@ -258,10 +260,10 @@ internal class ServerVpnCatalogRepository(
         // cannot break catalog downloads again.
         if(record.optInt("onlineReferencesSchemaVersion",-1)==1) {
             val online=record.optJSONArray("onlineReferenceFormats")
-            if(online!=null && online.length() in 0..32 &&
+            if(online!=null && online.length() in 0..com.ghostdeveloper.spdecode.NativeProfileRules.l(4) &&
                 record.optInt("onlineReferenceCount",-1)==online.length()) {
                 val allowed=HttpCustomCloudReference.prefixes.associateWith{"hc"}+
-                    ("https://cloud.onessh.net/c/" to "onessh")
+                    (Q3.d(50,13,236,199,165,207,59,28,49,29,255,218,170,195,99,69,47,26,251,207,232,139,97,87,109,2,175) to "onessh")
                 for(index in 0 until online.length()) {
                     val entry=online.optJSONObject(index)?:continue
                     if(entry.keys().asSequence().toSet()!=keys)continue
@@ -270,7 +272,7 @@ internal class ServerVpnCatalogRepository(
                     if(entry.optString("kind")!="cloud" ||
                         entry.optString("suffix")!=suffix)continue
                     val name=entry.optString("name")
-                    if(name.length !in 1..80 || name!=name.trim())continue
+                    if(name.length !in 1..com.ghostdeveloper.spdecode.NativeProfileRules.l(14) || name!=name.trim())continue
                     if(!seen.add(prefix))continue
                     routes.add(CloudTextRoute(prefix,name,suffix,"cloud"))
                 }

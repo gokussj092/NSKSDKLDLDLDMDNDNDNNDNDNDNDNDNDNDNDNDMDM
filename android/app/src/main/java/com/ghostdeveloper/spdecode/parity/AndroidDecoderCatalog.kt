@@ -57,8 +57,9 @@ object AndroidDecoderCatalog {
     }
 
     fun read(context: Context): List<Format> {
-        val source = context.assets.open("decoder_catalog.json").bufferedReader(Charsets.UTF_8)
-            .use { it.readText() }
+        // Encrypted at build time in Cloud and legacy; decrypted in
+        // memory only, then validated below exactly as before.
+        val source = Q7.readText(context)
         val doc = JSONObject(source)
         require(doc.getInt("schemaVersion") == 4)
         require(doc.getInt("botRegisteredSuffixes") == TOTAL_SUFFIXES)

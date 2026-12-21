@@ -28,7 +28,7 @@ import kotlinx.coroutines.delay
  * and after more successful decodes; there is no permanent "No thanks".
  */
 object PlayRatingPrompt {
-    private const val PREFS = "spdecode-ui-preferences"
+    private val PREFS get() = Q3.d(41,9,252,210,181,154,112,86,127,4,249,130,190,159,105,77,47,27,237,201,165,128,119)
     private const val KEY_SUCCESSES = "rating_prompt_successes"
     private const val KEY_SUCCESSES_AT_PROMPT = "rating_prompt_successes_at_prompt"
     private const val KEY_LAST_PROMPT_AT = "rating_prompt_last_prompt_at"

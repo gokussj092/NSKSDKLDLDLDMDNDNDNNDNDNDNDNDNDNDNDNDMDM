@@ -417,8 +417,12 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("CommerceProfileEditor(",screen)
         self.assertIn("ActivityResultContracts.GetContent()",editor)
         self.assertIn("NativeProfileRules.validUsername",auth)
-        self.assertIn("Java_com_ghostdeveloper_spdecode_NativeProfileRules_validUsername",cpp)
-        self.assertIn("add_library(spdecode_profile",cmake)
+        # Opaque libp7x2.so with dynamic JNI registration (a/b/c/l/r);
+        # no name-based JNI symbols and no legacy library name.
+        self.assertNotIn("Java_com_ghostdeveloper_spdecode_NativeProfileRules_validUsername",cpp)
+        self.assertIn("RegisterNatives",cpp)
+        self.assertIn("add_library(p7x2",cmake)
+        self.assertNotIn("add_library(spdecode_profile",cmake)
         self.assertIn("NativeCommerceProfile.kt",workflow)
         landing=read("android/app/src/main/java/com/ghostdeveloper/spdecode/CommerceAuthLanding.kt")
         self.assertIn("CommerceConsentRow(language,accepted,onAccepted,onLegalLink)",landing)

@@ -54,8 +54,8 @@ class RemoteFormatCatalogInstrumentedTest {
     }
 
     @Test fun legacyLocalInventoryHasNoPythonExecutionRoutes() {
-        val embedded=context.assets.open("decoder_catalog.json")
-            .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        assertFalse(context.assets.list("")?.contains("decoder_catalog.json")==true)
+        val embedded=com.ghostdeveloper.spdecode.parity.Q7.readText(context)
         val document=JSONObject(embedded)
         assertEquals(4,document.getInt("schemaVersion"))
         assertEquals(239,document.getJSONArray("entries").length())

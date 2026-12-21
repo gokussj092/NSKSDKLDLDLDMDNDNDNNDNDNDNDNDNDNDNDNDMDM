@@ -69,9 +69,10 @@ def inspect(expected_version: str | None = None, expected_code: int | None = Non
     flags = app.attrib if app is not None else {}
     record("history_backup_disabled",
            flags.get(ANDROID_NS + "allowBackup") == "false"
-           and flags.get(ANDROID_NS + "fullBackupContent") == "false"
+           and flags.get(ANDROID_NS + "fullBackupContent") == "@xml/backup_rules"
+           and flags.get(ANDROID_NS + "dataExtractionRules") == "@xml/data_extraction_rules"
            and flags.get(ANDROID_NS + "usesCleartextTraffic") == "false",
-           "Backup disabled, full-backup disabled, cleartext disabled in source manifest")
+           "Backup disabled, backup/data-extraction rules exclude everything, cleartext disabled in source manifest")
     build = BUILD.read_text("utf-8")
     version = re.search(r'versionName\s*=\s*"([^"]+)"', build)
     code = re.search(r'versionCode\s*=\s*(\d+)', build)

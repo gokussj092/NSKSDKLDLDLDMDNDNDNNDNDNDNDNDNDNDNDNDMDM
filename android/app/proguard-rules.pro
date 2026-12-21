@@ -41,12 +41,16 @@
     native <methods>;
 }
 
-# JNI profile validator uses name-based symbols in all online release ABIs.
+# JNI profile bridge (libp7x2.so) registers opaque native names (a/b/c/l/r)
+# dynamically in JNI_OnLoad, which resolves this class by name. Keep only
+# the class and its native methods; Kotlin wrappers are obfuscated.
 -keepclasseswithmembers,includedescriptorclasses class com.ghostdeveloper.spdecode.NativeProfileRules {
     native <methods>;
 }
 
-# Native ad-free projection validation; never keep broad commercial packages.
--keepclasseswithmembers,includedescriptorclasses class com.ghostdeveloper.spdecode.NativeAdsGate {
-    native <methods>;
-}
+# Component names that must NOT be renamed in source (documented, R8-opaque
+# for everything else): WorkManager persists Worker class names in its
+# database, the launcher activity-aliases persist the chosen icon by
+# component name, and manifest services/providers are resolved by name.
+# Renaming any of those in source would orphan pending work / icon state
+# on update, so they keep their names and rely on R8 for the rest.

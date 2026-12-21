@@ -395,6 +395,10 @@ jobs:
                   assert actual[:6] in (b'GIF87a',b'GIF89a')
               print('PASS: all four streak GIFs are packaged byte-for-byte')
               assert "assets/spdecode-play-updates-enabled.marker" not in files
+              assert "assets/decoder_catalog.json" not in files, 'Plaintext catalog packaged'
+              assert "assets/a7c1.bin" in files, 'Encrypted catalog asset missing'
+              assert any(x.endswith("/libp7x2.so") for x in files), 'Opaque profile lib missing'
+              assert not any("libspdecode_profile" in x for x in files)
               assert any(x.startswith("classes") and x.endswith(".dex") for x in files)
           print("PASS: signed external APK contains dex and no Play updater marker")
           PY

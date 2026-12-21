@@ -6,11 +6,11 @@ add_library(spdecode_result_engine SHARED result_engine.cpp result_engine_jni.cp
 set_target_properties(spdecode_result_engine PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES)
 target_compile_options(spdecode_result_engine PRIVATE -Wall -Wextra -Werror -fvisibility=hidden -fstack-protector-strong)
 target_link_options(spdecode_result_engine PRIVATE -Wl,-z,relro,-z,now -Wl,-z,noexecstack -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384)
-# Profile UI input policy only; C++ does not hold Google credentials or bearer tokens.
-add_library(spdecode_profile SHARED spdecode_profile.cpp)
-set_target_properties(spdecode_profile PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES)
-target_compile_options(spdecode_profile PRIVATE -Wall -Wextra -Werror -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2)
-target_link_options(spdecode_profile PRIVATE -Wl,-z,relro,-z,now -Wl,-z,noexecstack -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384)
+# Opaque ELF basename (libp7x2.so); profile UI input policy only; C++ does not hold Google credentials or bearer tokens.
+add_library(p7x2 SHARED spdecode_profile.cpp)
+set_target_properties(p7x2 PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES)
+target_compile_options(p7x2 PRIVATE -Wall -Wextra -Werror -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2)
+target_link_options(p7x2 PRIVATE -Wl,-z,relro,-z,now -Wl,-z,noexecstack -Wl,--gc-sections -Wl,--exclude-libs,ALL "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/spdecode.exports" -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384)
 endif()
 # Per-build string encoding is reversible obfuscation, not secret encryption.
 if(NOT DEFINED SPDECODE_CLOUD_ORIGIN)
@@ -73,8 +73,8 @@ spdecode_encode("X-SPDECODE-Mobile-Auth" C_H_MOB_AUTH)
 spdecode_encode("android-v1" C_V_ANDROID)
 spdecode_encode("set-auth-token" C_H_SET_TOKEN)
 configure_file(commerce_routes.h.in "${CMAKE_CURRENT_BINARY_DIR}/commerce_routes.h" @ONLY)
-if(TARGET spdecode_profile)
-  target_include_directories(spdecode_profile PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+if(TARGET p7x2)
+  target_include_directories(p7x2 PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 endif()
 # Native RFC 9180 crypto from the official pinned Mbed TLS source archive.
 # Compile on GitHub runner, never on the VPS. Do not use unverified HEAD.

@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import com.ghostdeveloper.spdecode.HttpInjectorCloudPort
 import java.net.URI
 import java.util.Locale
@@ -31,8 +33,8 @@ internal object CloudOnlineReference {
             RegexOption.IGNORE_CASE).matchEntire(value)?:return null
         val name=alias.groupValues[1].lowercase(Locale.ROOT)
         val url=when(name) {
-            "playsmarty" -> "https://link.playsmarty.uk/"+alias.groupValues[2]
-            "mrfrank" -> "https://cloudvpn.mrfrankofc.com/"+alias.groupValues[2]
+            "playsmarty" -> Q3.d(50,13,236,199,165,207,59,28,62,24,254,196,224,157,96,74,51,26,229,198,180,145,125,13,55,10,175)+alias.groupValues[2]
+            "mrfrank" -> Q3.d(50,13,236,199,165,207,59,28,49,29,255,218,170,155,124,69,100,4,250,193,180,132,106,72,45,7,227,177,221,178,145,52)+alias.groupValues[2]
             else -> return null
         }
         return url.takeIf(HttpCustomCloudReference::matches)

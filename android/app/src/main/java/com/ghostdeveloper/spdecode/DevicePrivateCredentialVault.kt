@@ -41,7 +41,7 @@ internal class DevicePrivateCredentialVault(context: Context, testNamespace: Str
     private val directory = File(context.applicationContext.noBackupFilesDir,
         if(testNamespace == null) "private-credentials"
         else "private-credentials-s4-tests/$testNamespace")
-    private val alias = if(testNamespace == null) "spdecode.private-credentials.v1"
+    private val alias = if(testNamespace == null) Q3.d(41,9,252,210,181,154,112,86,124,1,226,198,184,140,120,78,103,10,250,194,162,128,106,87,43,0,236,236,144,171,205)
         else "spdecode.private-credentials.test.$testNamespace"
 
     internal data class Metadata(val id: String, val label: String)

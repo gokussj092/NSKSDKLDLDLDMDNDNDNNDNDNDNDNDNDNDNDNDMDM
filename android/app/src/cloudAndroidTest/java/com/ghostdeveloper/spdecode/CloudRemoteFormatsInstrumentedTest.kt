@@ -120,8 +120,8 @@ class CloudRemoteFormatsInstrumentedTest {
     }
 
     @Test fun cloudPackagedCatalogHasNoPythonRoutesAndHttpInjectorErrorIsSpecific() {
-        val asset=context.assets.open("decoder_catalog.json")
-            .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        assertFalse(context.assets.list("")?.contains("decoder_catalog.json")==true)
+        val asset=com.ghostdeveloper.spdecode.parity.Q7.readText(context)
         assertEquals(4,JSONObject(asset).getInt("schemaVersion"))
         assertFalse(asset.contains("decoders/Python/"))
         assertFalse(asset.contains("\"script\""))

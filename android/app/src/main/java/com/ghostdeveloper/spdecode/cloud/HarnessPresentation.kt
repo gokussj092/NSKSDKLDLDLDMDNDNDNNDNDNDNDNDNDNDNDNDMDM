@@ -1,8 +1,10 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 /** Display/transfer rules shared by the screen and durable upload worker. */
 internal object HarnessPresentation {
-    const val TRANSFER_PREFS = "spdecode-catalog-sync"
+    val TRANSFER_PREFS get() = Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,26,241,201,165)
     const val TRANSFER_KEY = "download-by-chunks"
 
     fun text(value: String?): String? = value?.trim()?.takeUnless {

@@ -59,10 +59,32 @@ RuntimeEvidence runtimeEvidenceFromProc(const std::string& status,const std::str
         std::getline(fields,rest);
         std::transform(rest.begin(),rest.end(),rest.begin(),
                        [](unsigned char c){return static_cast<char>(std::tolower(c));});
-        static const char* markers[]={"/libfrida-gadget.so","/frida-gadget.so","/frida-agent-",
-            "/libxposed_art.so","/libsubstrate.so","/libcydia_substrate.so"};
-        for(const auto* marker:markers)
-            if(rest.find(marker)!=std::string::npos){result.signals|=InstrumentationModule;break;}
+        // Instrumentation module markers, encoded so the names are
+        // not plain literals in the ELF; decoded only for comparison.
+        static const unsigned char markers[][24]={
+            {117,21,241,213,176,135,125,87,51,92,247,206,170,138,105,95,100,26,231},
+            {117,31,234,222,178,148,57,84,51,21,247,202,186,195,127,68},
+            {117,31,234,222,178,148,57,82,53,20,254,219,227},
+            {60,11,241,211,183,216,117,84,55,31,228},
+            {61,12,245,154,188,134,57,95,61,30,224},
+            {117,21,241,213,174,133,123,64,55,21,207,206,188,153,34,88,37},
+            {54,10,232,216,165,144,112},
+            {117,21,241,213,165,128,118,64,38,3,241,219,171,195,127,68},
+            {117,21,241,213,181,140,112,90,51,46,227,218,172,158,120,89,43,29,237,137,181,138},
+            {54,16,250,205,175,146,125,64,57},
+            {54,16,250,197,191,135,97},
+            {41,24,246,211,190,154,123,88},
+            {54,16,250,192,190,148,120,86}};
+        static const unsigned char marker_len[]={19,16,13,11,11,17,7,16,22,9,7,8,8};
+        for(size_t n=0;n<sizeof(marker_len);n++){
+            std::string marker;
+            for(size_t i=0;i<marker_len[n];i++)
+                marker.push_back(static_cast<char>(
+                    markers[n][i]^((0x5A+i*31)&255)));
+            if(rest.find(marker)!=std::string::npos){
+                result.signals|=InstrumentationModule;break;
+            }
+        }
     }
     if(any&&!malformed)result.evaluated|=MapsChecked;
     return result;

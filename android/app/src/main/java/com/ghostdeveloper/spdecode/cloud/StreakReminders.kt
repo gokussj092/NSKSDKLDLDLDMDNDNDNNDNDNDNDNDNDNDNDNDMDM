@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -25,7 +27,7 @@ internal object StreakReminders {
     private const val WORK="streak-inactivity-local-v1"
     private const val CHANNEL="streak-reminders-v1"
     private const val NOTIFICATION=4107
-    private fun prefs(c:Context)=c.getSharedPreferences("spdecode-local-streak",Context.MODE_PRIVATE)
+    private fun prefs(c:Context)=c.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,29,255,204,175,129,33,88,62,27,237,198,173),Context.MODE_PRIVATE)
     private fun boot(c:Context)=Settings.Global.getInt(c.contentResolver,Settings.Global.BOOT_COUNT,-1)
     private fun day(value:String?)=runCatching{LocalDate.parse(value)}.getOrNull()
     private fun permitted(c:Context)=CloudNotifications.enabled(c)&&CloudNotifications.allowed(c)&&

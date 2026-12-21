@@ -2,6 +2,7 @@ package com.ghostdeveloper.spdecode
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.ghostdeveloper.spdecode.parity.Q7
 import com.ghostdeveloper.spdecode.parity.SecureAssetVault
 import java.security.MessageDigest
 import org.json.JSONObject
@@ -52,6 +53,21 @@ class SecureAssetVaultInstrumentedTest {
             fail("Vault asset re-used under another name")
         } catch (_: SecurityException) {
             // expected: per-filename authenticated associated data
+        }
+    }
+
+    @Test fun bundledCatalogIsEncryptedAndTamperFailsClosed() {
+        assertFalse(target.assets.list("")?.contains("decoder_catalog.json") == true)
+        val blob = target.assets.open("a7c1.bin").use { it.readBytes() }
+        assertEquals("SPV1", blob.copyOfRange(0, 4).toString(Charsets.US_ASCII))
+        assertTrue(Q7.readText(target).contains("\"schemaVersion\""))
+        val altered = blob.copyOf()
+        altered[altered.lastIndex] = (altered.last().toInt() xor 1).toByte()
+        try {
+            Q7.decrypt(altered)
+            fail("Altered catalog ciphertext accepted")
+        } catch (_: SecurityException) {
+            // expected: GCM authentication failed
         }
     }
 

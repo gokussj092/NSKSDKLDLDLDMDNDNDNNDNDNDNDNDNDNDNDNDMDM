@@ -17,7 +17,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     # baseline profiles. They contain optimization data, not decoder secrets.
     # Reject every other unknown asset, including vault/legacy material.
     permitted={
-        "assets/decoder_catalog.json",
+        "assets/a7c1.bin",
         "assets/dexopt/baseline.prof",
         "assets/dexopt/baseline.profm",
         # Public streak UI animations, explicitly packaged by prepareCloudAssets.
@@ -35,7 +35,9 @@ with zipfile.ZipFile(sys.argv[1]) as z:
             "assets/ad-viewer/omid-session-client-v1.js",
             "assets/ad-viewer/omsdk-v1.js",
         }
-    assert "assets/decoder_catalog.json" in assets,"Missing public decoder catalog"
+    assert "assets/decoder_catalog.json" not in assets,"Plaintext decoder catalog packaged"
+    assert "assets/a7c1.bin" in assets,"Missing encrypted decoder catalog"
+    assert not any("libspdecode_profile" in p for p in names),"Legacy profile library name packaged"
     assert set(assets) <= permitted,"Unexpected bundled assets: "+str(sorted(set(assets)-permitted))
     assert not any(p.endswith(".spv") for p in names),"Vaulted decoder material bundled"
     dex=[p for p in names if re.fullmatch(r"classes[0-9]*\.dex",p)]

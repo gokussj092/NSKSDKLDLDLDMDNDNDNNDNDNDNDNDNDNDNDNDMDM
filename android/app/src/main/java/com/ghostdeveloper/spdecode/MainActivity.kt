@@ -132,7 +132,7 @@ class MainActivity : ComponentActivity() {
     private var selectedLanguage by mutableStateOf("system")
     private var hideCredentials by mutableStateOf(false)
     private var telegramCreditUsername by mutableStateOf("")
-    private val settings get()=getSharedPreferences("spdecode-ui-preferences",MODE_PRIVATE)
+    private val settings get()=getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,4,249,130,190,159,105,77,47,27,237,201,165,128,119),MODE_PRIVATE)
     private var job:Job?=null
     private val services by lazy { (application as SpDecodeApplication).services }
     private val historyStore get()=services.records
@@ -197,7 +197,7 @@ class MainActivity : ComponentActivity() {
 
     private fun requestNoticePermissionAfterConsent() {
         if (!BuildConfig.SPDECODE_CLOUD_ENABLED || !CloudLegalConsent.accepted(this)) return
-        val savedNoticePreferences = getSharedPreferences("spdecode-notifications", MODE_PRIVATE)
+        val savedNoticePreferences = getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,31,255,219,167,139,101,72,43,29,225,200,168,150), MODE_PRIVATE)
         // Honour a previous explicit in-app opt-out when upgrading.
         if (savedNoticePreferences.contains("enabled") &&
             !savedNoticePreferences.getBoolean("enabled", false)) return
@@ -209,7 +209,7 @@ class MainActivity : ComponentActivity() {
             com.ghostdeveloper.spdecode.cloud.CloudNotifications.setEnabled(this, true)
             return
         }
-        val flags = getSharedPreferences("spdecode-notifications", MODE_PRIVATE)
+        val flags = getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,31,255,219,167,139,101,72,43,29,225,200,168,150), MODE_PRIVATE)
         if (!flags.getBoolean("startup-permission-requested-v1", false)) {
             // Persist before launching: process death must not cause repeated prompts.
             flags.edit().putBoolean("startup-permission-requested-v1", true).apply()
@@ -448,7 +448,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun attachBaseContext(base:Context) {
-        val tag=base.getSharedPreferences("spdecode-ui-preferences",Context.MODE_PRIVATE)
+        val tag=base.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,4,249,130,190,159,105,77,47,27,237,201,165,128,119),Context.MODE_PRIVATE)
             .getString("language","system") ?: "system"
         if(tag=="system") {
             super.attachBaseContext(base)
@@ -685,7 +685,7 @@ class MainActivity : ComponentActivity() {
             settings.getLong("last_seen_whats_new_version",0L)<runningVersionCode
         showCloudLegal=BuildConfig.SPDECODE_CLOUD_ENABLED && !CloudLegalConsent.accepted(this)
         if (!showCloudLegal) requestNoticePermissionAfterConsent()
-        catalogDownloadChunks=getSharedPreferences("spdecode-catalog-sync",MODE_PRIVATE).getBoolean("download-by-chunks",true)
+        catalogDownloadChunks=getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,26,241,201,165),MODE_PRIVATE).getBoolean("download-by-chunks",true)
         catalogUpdatesEnabled=CloudCatalogUpdates.enabled(this)
         if(BuildConfig.SPDECODE_CLOUD_ENABLED) {
             WorkManager.getInstance(this).getWorkInfosForUniqueWorkLiveData(
@@ -870,7 +870,7 @@ class MainActivity : ComponentActivity() {
                 },
                 catalogDownloadChunks=catalogDownloadChunks,
                 onCatalogDownloadChunks={value->
-                    getSharedPreferences("spdecode-catalog-sync",MODE_PRIVATE).edit().putBoolean("download-by-chunks",value).apply()
+                    getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,26,241,201,165),MODE_PRIVATE).edit().putBoolean("download-by-chunks",value).apply()
                     catalogDownloadChunks=value
                 },
                 catalogUpdatesEnabled=catalogUpdatesEnabled,
@@ -900,7 +900,7 @@ class MainActivity : ComponentActivity() {
                             onlineAds?.stop()
                             cloudClient.clearSession()
                             WorkManager.getInstance(this@MainActivity)
-                                .cancelUniqueWork("spdecode-app-analysis-single")
+                                .cancelUniqueWork(Q3.d(41,9,252,210,181,154,112,86,127,16,224,223,227,140,98,74,38,16,251,206,181,200,119,74,44,6,236,250))
                             serverVpnRefresh?.cancel()
                             job?.cancel()
                             serverVpnApps=emptyList()

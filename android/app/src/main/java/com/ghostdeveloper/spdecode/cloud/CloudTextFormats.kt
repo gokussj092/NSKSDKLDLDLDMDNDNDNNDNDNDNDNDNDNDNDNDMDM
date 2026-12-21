@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import com.ghostdeveloper.spdecode.TextProtocolDecoder
 
 /** Versioned public Cloud metadata, never executable routes or decryption keys. */
@@ -16,10 +18,13 @@ data class CloudTextRoute(
  * server validates in c35-provider (parseOneSshReference).
  */
 internal object OneSshCloudReference {
-    private val pattern=Regex(
-        "^(?:https://cloud\\.onessh\\.net/c/|onessh-cloud://cloud\\.onessh\\.net/|" +
-            "onessh://cloud/|onessh-cloud://)[A-Za-z0-9]{6,32}/?$",
-        RegexOption.IGNORE_CASE)
+    private val pattern:Regex get() {
+        val host=Regex.escape(Q3.d(57,21,247,194,178,219,123,93,55,2,227,199,224,131,105,95))
+        return Regex(
+            "^(?:https://"+host+"/c/|onessh-cloud://"+host+"/|" +
+                "onessh://cloud/|onessh-cloud://)[A-Za-z0-9]{6,32}/?$",
+            RegexOption.IGNORE_CASE)
+    }
     fun matches(raw:String):Boolean=pattern.matches(raw.trim())
 }
 

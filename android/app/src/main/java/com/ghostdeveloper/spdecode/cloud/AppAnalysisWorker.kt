@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -30,7 +32,7 @@ internal class AppAnalysisWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
 
     companion object {
-        private const val UNIQUE_NAME = "spdecode-app-analysis-single"
+        private val UNIQUE_NAME get() = Q3.d(41,9,252,210,181,154,112,86,127,16,224,223,227,140,98,74,38,16,251,206,181,200,119,74,44,6,236,250)
         fun enqueue(context: Context, replace: Boolean = false) {
             val request = OneTimeWorkRequestBuilder<AppAnalysisWorker>()
                 .setConstraints(Constraints.Builder()

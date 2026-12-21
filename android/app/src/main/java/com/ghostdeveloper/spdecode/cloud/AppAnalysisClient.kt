@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -92,8 +94,8 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         private const val MAX_CHUNK = 2 * 1024 * 1024
         private const val MAX_RESULT_BYTES = 32 * 1024 * 1024
         private const val WORK_BUDGET_MS = 6L * 60L * 1000L
-        private const val KEY_ALIAS = "spdecode_app_analysis_v1"
-        private const val PREFS = "spdecode-app-analysis"
+        private val KEY_ALIAS get() = Q3.d(41,9,252,210,181,154,112,86,13,16,224,223,145,140,98,74,38,16,251,206,181,186,114,18)
+        private val PREFS get() = Q3.d(41,9,252,210,181,154,112,86,127,16,224,223,227,140,98,74,38,16,251,206,181)
         // Cached preflight (balance/price/creditsPerAnalysis) is only a
         // display hint; the server re-decides at start. Never show it stale.
         private const val PREFLIGHT_CACHE_TTL_MS = 5L * 60L * 1000L

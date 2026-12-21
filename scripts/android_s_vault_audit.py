@@ -128,8 +128,15 @@ def check_apk(apk: Path, expected: dict) -> dict:
                 results[name] = {"encrypted": True, "bytes": len(data)}
             elif encrypted in names:
                 raise ValueError("Optional vault resource absent from source: " + name)
-        if "assets/decoder_catalog.json" not in names:
-            raise ValueError("Public decoder catalog must remain packaged")
+        if "assets/decoder_catalog.json" in names:
+            raise ValueError("PLAINTEXT decoder catalog present in APK")
+        if "assets/a7c1.bin" not in names:
+            raise ValueError("Encrypted decoder catalog (a7c1.bin) must remain packaged")
+        catalog_blob = zf.read("assets/a7c1.bin")
+        if not catalog_blob.startswith(MAGIC) or len(catalog_blob) < 33:
+            raise ValueError("Malformed encrypted decoder catalog asset")
+        if any("libspdecode_profile" in name for name in names):
+            raise ValueError("Legacy profile library name present in APK")
     return results
 
 

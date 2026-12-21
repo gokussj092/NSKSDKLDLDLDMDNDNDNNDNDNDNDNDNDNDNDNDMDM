@@ -51,6 +51,9 @@ val prepareSecureAssetVault = tasks.register("prepareSecureAssetVault") {
         try {
             source.walkTopDown().filter { it.isFile }.forEach { input ->
                 val relative = input.relativeTo(source).invariantSeparatorsPath
+                // The bundled catalog is encrypted separately (prepareCatalogVault)
+                // for Cloud and legacy; never package it in clear here.
+                if (relative == "decoder_catalog.json") return@forEach
                 val isProtected = relative in vaultNames
                 val output = File(destination, if (isProtected) "$relative.spv" else relative)
                 output.parentFile.mkdirs()
@@ -78,6 +81,9 @@ val prepareSecureAssetVault = tasks.register("prepareSecureAssetVault") {
             require(vaultNames.none { File(destination, it).exists() }) {
                 "Plaintext protected asset was packaged"
             }
+            require(!File(destination, "decoder_catalog.json").exists()) {
+                "Plaintext decoder catalog was packaged"
+            }
             val keyFile = File(
                 codeRoot,
                 "com/ghostdeveloper/spdecode/parity/VaultBuildKey.kt",
@@ -89,6 +95,67 @@ val prepareSecureAssetVault = tasks.register("prepareSecureAssetVault") {
                 """package com.ghostdeveloper.spdecode.parity
 
 internal object VaultBuildKey {
+    // Generated per build; these bytes are still extractable from the APK.
+    internal fun material(): ByteArray {
+        val a = intArrayOf($first)
+        val b = intArrayOf($second)
+        return ByteArray(32) { i -> (a[i] xor b[i]).toByte() }
+    }
+}
+""",
+                Charsets.UTF_8,
+            )
+        } finally {
+            key.fill(0)
+            share.fill(0)
+            other.fill(0)
+        }
+    }
+}
+
+// Bundled decoder catalog: encrypted at build time for BOTH Cloud
+// (APK/AAB) and legacy, packaged only as opaque asset a7c1.bin and
+// decrypted in memory by parity/Q7.kt. Per-build random AES-256-GCM key
+// split into two generated shares; recoverable by reverse engineering,
+// so this is hardening against plaintext extraction, not secrecy.
+val catalogVaultAssets = layout.buildDirectory.dir("generated/catalog-vault/assets")
+val catalogVaultKotlin = layout.buildDirectory.dir("generated/catalog-vault/kotlin")
+val prepareCatalogVault = tasks.register("prepareCatalogVault") {
+    val catalogSource = layout.projectDirectory.file("src/main/assets/decoder_catalog.json")
+    inputs.file(catalogSource)
+    outputs.dir(catalogVaultAssets)
+    outputs.dir(catalogVaultKotlin)
+    doLast {
+        val destination = catalogVaultAssets.get().asFile
+        val codeRoot = catalogVaultKotlin.get().asFile
+        destination.deleteRecursively()
+        codeRoot.deleteRecursively()
+        destination.mkdirs()
+        val random = SecureRandom()
+        val key = ByteArray(32).also(random::nextBytes)
+        val share = ByteArray(32).also(random::nextBytes)
+        val other = ByteArray(32) { i -> (key[i].toInt() xor share[i].toInt()).toByte() }
+        try {
+            val nonce = ByteArray(12).also(random::nextBytes)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"),
+                GCMParameterSpec(128, nonce))
+            cipher.updateAAD("spdecode:c1:catalog".toByteArray(Charsets.UTF_8))
+            File(destination, "a7c1.bin").writeBytes(
+                "SPV1".toByteArray(Charsets.US_ASCII) + nonce +
+                    cipher.doFinal(catalogSource.asFile.readBytes()))
+            require(!File(destination, "decoder_catalog.json").exists()) {
+                "Plaintext decoder catalog was packaged"
+            }
+            val keyFile = File(codeRoot,
+                "com/ghostdeveloper/spdecode/parity/Q7k.kt")
+            keyFile.parentFile.mkdirs()
+            val first = share.joinToString(",") { (it.toInt() and 255).toString() }
+            val second = other.joinToString(",") { (it.toInt() and 255).toString() }
+            keyFile.writeText(
+                """package com.ghostdeveloper.spdecode.parity
+
+internal object Q7k {
     // Generated per build; these bytes are still extractable from the APK.
     internal fun material(): ByteArray {
         val a = intArrayOf($first)
@@ -691,6 +758,10 @@ val prepareCloudOnlySources = tasks.register<Sync>("prepareCloudOnlySources") {
     from("src/main/java/com/ghostdeveloper/spdecode/parity/AndroidDecoderCatalog.kt") {
         into("com/ghostdeveloper/spdecode/parity")
     }
+    // Encrypted-catalog reader only; no other parity/decoder code in Cloud.
+    from("src/main/java/com/ghostdeveloper/spdecode/parity/Q7.kt") {
+        into("com/ghostdeveloper/spdecode/parity")
+    }
     from("src/cloud/java")
     if(enableAdMobAds) from("src/ads/java")
     if (enablePlayUpdates) from("src/playUpdate/java")
@@ -703,7 +774,7 @@ val prepareCloudOnlySources = tasks.register<Sync>("prepareCloudOnlySources") {
 val prepareCloudAssets = tasks.register<Sync>("prepareCloudAssets") {
     // No encrypted vault files, generated runtime vault key, network provider
     // endpoints, profile tables or other original decoder source materials.
-    from("src/main/assets/decoder_catalog.json")
+    // The decoder catalog arrives only encrypted via prepareCatalogVault.
     from("src/main/assets") {
         include("racha-fuego-naranja.gif", "racha-fuego-violeta.gif", "cofre_cerrado.gif", "cofre_abierto.gif")
     }
@@ -742,7 +813,8 @@ android {
         // Cloud source inputs are isolated from all 107 local engine classes.
         sourceSets.getByName("main").manifest.srcFile("src/cloud/AndroidManifest.xml")
         sourceSets.getByName("main").java.setSrcDirs(listOf(cloudSourceRoot))
-        sourceSets.getByName("main").assets.setSrcDirs(listOf(cloudAssetRoot))
+        sourceSets.getByName("main").java.srcDir(catalogVaultKotlin)
+        sourceSets.getByName("main").assets.setSrcDirs(listOf(cloudAssetRoot, catalogVaultAssets))
         // The Cloud binary deliberately excludes local decoder implementations.
         // Compile only Cloud instrumentation; historical offline suites use the
         // legacy test source set and would reference absent local engines.
@@ -750,8 +822,9 @@ android {
             listOf(file("src/cloudAndroidTest/java")))
     } else {
         // Non-distributed legacy baseline only, to protect historical CI.
-        sourceSets.getByName("main").assets.setSrcDirs(listOf(vaultPackagedAssets))
+        sourceSets.getByName("main").assets.setSrcDirs(listOf(vaultPackagedAssets, catalogVaultAssets))
         sourceSets.getByName("main").java.srcDir(vaultGeneratedKotlin)
+        sourceSets.getByName("main").java.srcDir(catalogVaultKotlin)
     }
     // Viewer and native result tests exercise the same production classes in both builds.
     if (!nativeOffline) sourceSets.getByName("androidTest").java.srcDir("src/sharedAndroidTest/java")
@@ -955,7 +1028,11 @@ tasks.configureEach {
         } else if (enableCloud) {
             dependsOn(prepareCloudOnlySources)
             dependsOn(prepareCloudAssets)
-        } else dependsOn(prepareSecureAssetVault)
+            dependsOn(prepareCatalogVault)
+        } else {
+            dependsOn(prepareSecureAssetVault)
+            dependsOn(prepareCatalogVault)
+        }
     }
 }
 

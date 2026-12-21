@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** Optional device-side privacy gate for an already authenticated server session.
  * This is not an independent server MFA factor. No biometric data is stored. */
 internal object NativeDeviceAccountGuard {
-    private const val PREF="spdecode-device-account-gate"
+    private val PREF get() = Q3.d(41,9,252,210,181,154,112,86,127,21,245,217,167,142,105,6,43,10,235,200,179,139,112,14,37,0,244,250)
     var unlocked by mutableStateOf(false)
         private set
     fun enabled(context:Context):Boolean =
@@ -37,9 +37,9 @@ internal object NativeDeviceAccountGuard {
     private fun hashAccount(id:String):String =
         MessageDigest.getInstance("SHA-256").digest(id.toByteArray(Charsets.UTF_8))
             .take(12).joinToString(""){"%02x".format(it)}
-    private fun alias(id:String)="spdecode_account_ec_v1_"+hashAccount(id)
+    private fun alias(id:String)=Q3.d(41,9,252,210,181,154,112,86,13,16,243,204,161,152,98,95,21,12,235,248,176,212,91)+hashAccount(id)
     private fun keyPrefs(context:Context)=context.getSharedPreferences(
-        "spdecode_account_device_key_ids",Context.MODE_PRIVATE)
+        Q3.d(41,9,252,210,181,154,112,86,13,16,243,204,161,152,98,95,21,13,237,209,175,134,97,124,41,4,249,192,215,185,143),Context.MODE_PRIVATE)
     fun ensureDeviceKey(context:Context,accountId:String):DeviceKey {
         require(supported(context)&&accountId.isNotBlank())
         val keyName=alias(accountId)

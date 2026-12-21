@@ -34,7 +34,8 @@ class PhaseA239CatalogInstrumentedTest {
         assertEquals(0, planned.count { it.migrationPhase == "F" })
         assertTrue(planned.all { it.portStatus == AndroidDecoderCatalog.PENDING_STATUS })
         // Public asset no longer includes implementation details or Python paths.
-        val bundled=context.assets.open("decoder_catalog.json").bufferedReader().use { it.readText() }
+        assertFalse(context.assets.list("")?.contains("decoder_catalog.json")==true)
+        val bundled=com.ghostdeveloper.spdecode.parity.Q7.readText(context)
         assertFalse(bundled.contains("decoders/Python/"))
         assertFalse(bundled.contains("\"script\""))
         assertFalse(bundled.contains("\"originalRuntime\""))

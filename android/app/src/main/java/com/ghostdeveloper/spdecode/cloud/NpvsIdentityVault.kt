@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -32,9 +34,9 @@ internal class NpvsIdentityVault(context:Context) {
         value.getString("source"),value.getString("kind"),value.optString("fileSha256")) { readMaterial(id) }
     private fun key():SecretKey {
         val store=KeyStore.getInstance("AndroidKeyStore").apply{load(null)}
-        (store.getKey("spdecode.npvs.identity.v1",null) as? SecretKey)?.let{return it}
+        (store.getKey(Q3.d(41,9,252,210,181,154,112,86,124,31,224,217,189,195,101,79,47,7,252,206,178,156,42,85,115),null) as? SecretKey)?.let{return it}
         return KeyGenerator.getInstance("AES","AndroidKeyStore").apply {
-            init(KeyGenParameterSpec.Builder("spdecode.npvs.identity.v1",
+            init(KeyGenParameterSpec.Builder(Q3.d(41,9,252,210,181,154,112,86,124,31,224,217,189,195,101,79,47,7,252,206,178,156,42,85,115),
                 KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())

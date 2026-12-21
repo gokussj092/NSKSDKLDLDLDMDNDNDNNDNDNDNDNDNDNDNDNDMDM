@@ -29,7 +29,7 @@ import javax.crypto.spec.GCMParameterSpec
  */
 class SecureDecodeHistory(context: Context) {
     private val directory = File(context.noBackupFilesDir, "decode-history")
-    private val alias = "spdecode.history.aes.v1"
+    private val alias = Q3.d(41,9,252,210,181,154,112,86,124,25,249,220,186,130,126,82,100,8,237,212,232,147,53)
     private val secretKey: SecretKey by lazy { key() }
 
     private fun key(): SecretKey {

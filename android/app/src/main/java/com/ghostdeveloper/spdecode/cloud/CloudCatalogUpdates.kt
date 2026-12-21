@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -22,7 +24,7 @@ import kotlinx.coroutines.isActive
 
 /** No Firebase, user accounts, device messaging tokens, or persistent background sockets. */
 internal object CloudCatalogUpdates {
-    private const val PREFS="spdecode-catalog-sync"
+    private val PREFS get() = Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,26,241,201,165)
     private const val CONSENT="allow-background-sync"
     private const val DOWNLOAD="catalog-download-in-background"
     private const val BACKUP="catalog-version-recovery"

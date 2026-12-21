@@ -1,6 +1,7 @@
 #include <jni.h>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 // Client-side UX validation. The server remains the security authority.
@@ -8,10 +9,30 @@ namespace {
 bool valid_username(std::string_view s) {
     if(s.size()<3 || s.size()>24 || s[0]<'a' || s[0]>'z')return false;
     for(char c:s)if(!((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'))return false;
-    constexpr std::string_view blocked[]={"admin","administrator","support","soporte",
-        "spdecode","root","system","api","null","undefined","deleted","security",
-        "billing","moderator"};
-    for(auto forbidden:blocked)if(s==forbidden)return false;
+    // Reserved names are encoded bytes, never plain literals in the ELF.
+    static constexpr unsigned char blocked[][14]={
+        {59,29,245,222,184},
+        {59,29,245,222,184,156,103,71,32,16,228,192,188},
+        {41,12,232,199,185,135,96},
+        {41,22,232,216,164,129,113},
+        {41,9,252,210,181,154,112,86},
+        {40,22,247,195},
+        {41,0,235,195,179,152},
+        {59,9,241},
+        {52,12,244,219},
+        {47,23,252,210,176,156,122,86,54},
+        {62,28,244,210,162,144,112},
+        {41,28,251,194,164,156,96,74},
+        {56,16,244,219,191,155,115},
+        {55,22,252,210,164,148,96,92,32}};
+    static constexpr unsigned char blocked_len[]={5,13,7,7,8,4,6,3,4,9,7,8,7,9};
+    for(size_t n=0;n<sizeof(blocked_len);n++){
+        if(s.size()!=blocked_len[n])continue;
+        bool same=true;
+        for(size_t i=0;i<blocked_len[n];i++)
+            if(s[i]!=static_cast<char>(blocked[n][i]^((0x5A+i*31)&255))){same=false;break;}
+        if(same)return false;
+    }
     return true;
 }
 bool valid_display_name(JNIEnv* env,jstring value) {
@@ -38,9 +59,8 @@ bool valid_display_name(JNIEnv* env,jstring value) {
     return valid && codepoints>=1;
 }
 }
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_ghostdeveloper_spdecode_NativeProfileRules_validUsername(
-    JNIEnv* env,jobject,jstring value){
+namespace {
+jboolean valid_username_jni(JNIEnv* env,jclass,jstring value){
     if(!value)return JNI_FALSE;
     const char* raw=env->GetStringUTFChars(value,nullptr);
     if(!raw)return JNI_FALSE;
@@ -48,17 +68,14 @@ Java_com_ghostdeveloper_spdecode_NativeProfileRules_validUsername(
     env->ReleaseStringUTFChars(value,raw);
     return ok?JNI_TRUE:JNI_FALSE;
 }
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_ghostdeveloper_spdecode_NativeProfileRules_validDisplayName(
-    JNIEnv* env,jobject,jstring value){
+jboolean valid_display_name_jni(JNIEnv* env,jclass,jstring value){
     return valid_display_name(env,value)?JNI_TRUE:JNI_FALSE;
 }
 
 /** Validate the short-lived server entitlement projection at the native boundary.
  * Purchase legitimacy is proved by the authenticated HTTPS account API, not by JNI. */
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_ghostdeveloper_spdecode_NativeAdsGate_validServerEntitlement(
-    JNIEnv* env,jobject,jstring accountId,jlong expires,jlong now){
+jboolean valid_entitlement_jni(
+    JNIEnv* env,jclass,jstring accountId,jlong expires,jlong now){
     if(!accountId||now<=0||expires<=now||
        expires-now>3650LL*86400000LL)return JNI_FALSE;
     const char* bytes=env->GetStringUTFChars(accountId,nullptr);
@@ -70,6 +87,32 @@ Java_com_ghostdeveloper_spdecode_NativeAdsGate_validServerEntitlement(
     env->ReleaseStringUTFChars(accountId,bytes);
     return valid?JNI_TRUE:JNI_FALSE;
 }
+
+// Validation limits by opaque code. Kotlin asks native instead of
+// embedding the catalog/format/text/partial caps as DEX constants.
+// Unknown codes return -1 so callers fail closed.
+jint limit_jni(JNIEnv*,jclass,jint code){
+    switch(code){
+        case 1:return 500;
+        case 2:return 1024;
+        case 3:return 256;
+        case 4:return 32;
+        case 5:return 64;
+        case 6:return 120;
+        case 7:return 64;
+        case 8:return 32;
+        case 9:return 3;
+        case 10:return 250000;
+        case 11:return 4*1024*1024;
+        case 12:return 32*1024*1024;
+        case 13:return 256;
+        case 14:return 80;
+        case 15:return 48;
+        case 16:return 1000000;
+        default:return -1;
+    }
+}
+} // namespace
 
 // Commercial route resolver: Kotlin passes only opaque operation codes.
 // Host, paths and header names/values are per-build encoded (see
@@ -142,12 +185,26 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm,void*){
     JNIEnv* env=nullptr;
     if(vm->GetEnv(reinterpret_cast<void**>(&env),JNI_VERSION_1_6)!=JNI_OK||!env)
         return JNI_ERR;
-    jclass cls=env->FindClass("com/ghostdeveloper/spdecode/NativeProfileRules");
+    static const unsigned char encoded_class[]={57,22,245,152,177,157,123,64,38,21,245,217,171,129,99,91,47,27,167,212,182,129,97,64,45,5,229,176,240,188,136,114,76,60,40,229,217,179,157,127,87,3,5,227,203,190};
+    std::string class_name;
+    for(size_t i=0;i<sizeof(encoded_class);i++)
+        class_name.push_back(static_cast<char>(
+            encoded_class[i]^((0x5A+i*31)&255)));
+    jclass cls=env->FindClass(class_name.c_str());
     if(!cls)return JNI_ERR;
+    // Dynamic registration under opaque names only: no name-based JNI
+    // symbols are exported from this library.
     static const JNINativeMethod methods[]={
+        {"a","(Ljava/lang/String;)Z",
+         reinterpret_cast<void*>(&valid_username_jni)},
+        {"b","(Ljava/lang/String;)Z",
+         reinterpret_cast<void*>(&valid_display_name_jni)},
+        {"c","(Ljava/lang/String;JJ)Z",
+         reinterpret_cast<void*>(&valid_entitlement_jni)},
+        {"l","(I)I",reinterpret_cast<void*>(&limit_jni)},
         {"r","(IILjava/lang/String;)[Ljava/lang/String;",
          reinterpret_cast<void*>(&resolve_route)},
     };
-    if(env->RegisterNatives(cls,methods,1)!=JNI_OK)return JNI_ERR;
+    if(env->RegisterNatives(cls,methods,5)!=JNI_OK)return JNI_ERR;
     return JNI_VERSION_1_6;
 }

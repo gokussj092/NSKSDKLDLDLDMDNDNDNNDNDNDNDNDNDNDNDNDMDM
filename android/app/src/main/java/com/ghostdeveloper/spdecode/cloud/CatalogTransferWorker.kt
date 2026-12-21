@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode.cloud
 
+import com.ghostdeveloper.spdecode.Q3
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -43,9 +45,9 @@ internal class CatalogTransferWorker(
     parameters: WorkerParameters,
 ) : CoroutineWorker(context, parameters) {
     companion object {
-        const val WORK_NAME = "spdecode-catalog-transfer"
-        const val AUTO_TAG = "spdecode-catalog-automatic"
-        const val BACKGROUND_TAG = "spdecode-catalog-in-notifications"
+        val WORK_NAME get() = Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,29,250,198,168,150,98,70,48)
+        val AUTO_TAG get() = Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,8,253,211,169,136,101,87,43,2)
+        val BACKGROUND_TAG get() = Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,0,230,138,168,138,112,74,36,8,227,254,202,180,147,117,73)
         const val VERSION = "catalog-version"
         const val RECEIVED = "received-bytes"
         const val TOTAL = "total-bytes"
@@ -72,7 +74,7 @@ internal class CatalogTransferWorker(
 
     private val app = applicationContext
     private val textContext: Context by lazy {
-        val tag = app.getSharedPreferences("spdecode-ui-preferences", Context.MODE_PRIVATE)
+        val tag = app.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,4,249,130,190,159,105,77,47,27,237,201,165,128,119), Context.MODE_PRIVATE)
             .getString("language", "system")
         if (tag == null || tag == "system") app
         else app.createConfigurationContext(Configuration(app.resources.configuration).apply {
@@ -167,7 +169,7 @@ internal class CatalogTransferWorker(
         val previous = repository.currentVersion()
         if (automatic && version <= previous) return Result.success()
         if (automatic) CloudCatalogUpdates.recordAutomaticAttempt(app, version)
-        resumable = background || app.getSharedPreferences("spdecode-catalog-sync", Context.MODE_PRIVATE)
+        resumable = background || app.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,26,241,201,165), Context.MODE_PRIVATE)
             .getBoolean("download-by-chunks", true)
         if (Build.VERSION.SDK_INT >= 26) {
             notifications.createNotificationChannel(NotificationChannel(

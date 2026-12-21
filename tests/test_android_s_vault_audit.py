@@ -26,7 +26,7 @@ class AndroidPhaseSVaultAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / "smoke.apk"
             with zipfile.ZipFile(archive, "w") as z:
-                z.writestr("assets/decoder_catalog.json", "{}")
+                z.writestr("assets/a7c1.bin", b"SPV1" + b"n" * 12 + b"x" * 17)
                 z.writestr("assets/generic_b_profiles.json.spv", b"SPV1" + b"n" * 12 + b"x" * 17)
             self.assertEqual(1, len(check_apk(archive, expected)))
             with zipfile.ZipFile(archive, "a") as z:
@@ -39,7 +39,7 @@ class AndroidPhaseSVaultAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / "missing.apk"
             with zipfile.ZipFile(archive, "w") as z:
-                z.writestr("assets/decoder_catalog.json", "{}")
+                z.writestr("assets/a7c1.bin", b"SPV1" + b"n" * 12 + b"x" * 17)
             with self.assertRaisesRegex(ValueError, "missing"):
                 check_apk(archive, expected)
             with zipfile.ZipFile(archive, "a") as z:
