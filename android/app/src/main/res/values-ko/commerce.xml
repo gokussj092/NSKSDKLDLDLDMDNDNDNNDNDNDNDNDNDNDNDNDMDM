@@ -7,4 +7,14 @@
     <string name="account_store">스토어</string>
     <string name="account_open_menu">메뉴 열기</string>
     <string name="ads_privacy_options">광고 개인정보 보호 옵션</string>
+    <string name="store_buy">구매</string>
+    <string name="store_temporarily_disabled">일시적으로 비활성화됨</string>
+    <string name="store_active">활성</string>
+    <string name="store_no_subscription">구독 없음</string>
+    <string name="store_remove_ads">광고 제거</string>
+    <string name="store_analysis_credits">분석 크레딧</string>
+    <string name="store_credits">크레딧</string>
+    <string name="store_credit_balance">크레딧 잔액: %1$d</string>
+    <string name="store_choose_pack">패키지 선택</string>
+    <string name="store_renew_access">이용 갱신</string>
 </resources>

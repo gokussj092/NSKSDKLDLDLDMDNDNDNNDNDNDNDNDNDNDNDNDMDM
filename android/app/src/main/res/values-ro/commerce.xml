@@ -7,4 +7,14 @@
     <string name="account_store">Magazin</string>
     <string name="account_open_menu">Deschide meniul</string>
     <string name="ads_privacy_options">Opțiuni de confidențialitate pentru publicitate</string>
+    <string name="store_buy">Cumpără</string>
+    <string name="store_temporarily_disabled">Dezactivat temporar</string>
+    <string name="store_active">Activ</string>
+    <string name="store_no_subscription">Fără abonament</string>
+    <string name="store_remove_ads">Elimină reclamele</string>
+    <string name="store_analysis_credits">Credite de analiză</string>
+    <string name="store_credits">credite</string>
+    <string name="store_credit_balance">Sold credite: %1$d</string>
+    <string name="store_choose_pack">Alege un pachet</string>
+    <string name="store_renew_access">Reînnoiește accesul</string>
 </resources>

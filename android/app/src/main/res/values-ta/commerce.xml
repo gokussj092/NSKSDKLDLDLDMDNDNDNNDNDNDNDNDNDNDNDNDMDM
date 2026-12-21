@@ -7,4 +7,14 @@
     <string name="account_store">கடை</string>
     <string name="account_open_menu">மெனுவைத் திற</string>
     <string name="ads_privacy_options">விளம்பர தனியுரிமை விருப்பங்கள்</string>
+    <string name="store_buy">வாங்கு</string>
+    <string name="store_temporarily_disabled">தற்காலிகமாக முடக்கப்பட்டது</string>
+    <string name="store_active">செயலில் உள்ளது</string>
+    <string name="store_no_subscription">சந்தா இல்லை</string>
+    <string name="store_remove_ads">விளம்பரங்களை அகற்று</string>
+    <string name="store_analysis_credits">பகுப்பாய்வு கிரெடிட்கள்</string>
+    <string name="store_credits">கிரெடிட்கள்</string>
+    <string name="store_credit_balance">கிரெடிட் இருப்பு: %1$d</string>
+    <string name="store_choose_pack">தொகுப்பைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="store_renew_access">அணுகலைப் புதுப்பிக்கவும்</string>
 </resources>

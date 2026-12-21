@@ -6,4 +6,14 @@
     <string name="account_my_account">حسابي</string>
     <string name="account_store">المتجر</string>
     <string name="account_open_menu">فتح القائمة</string>
+    <string name="store_buy">شراء</string>
+    <string name="store_temporarily_disabled">معطّل مؤقتًا</string>
+    <string name="store_active">نشط</string>
+    <string name="store_no_subscription">لا اشتراك</string>
+    <string name="store_remove_ads">إزالة الإعلانات</string>
+    <string name="store_analysis_credits">أرصدة التحليل</string>
+    <string name="store_credits">أرصدة</string>
+    <string name="store_credit_balance">رصيد الأرصدة: %1$d</string>
+    <string name="store_choose_pack">اختر حزمة</string>
+    <string name="store_renew_access">تجديد الوصول</string>
 </resources>

@@ -7,4 +7,14 @@
     <string name="account_store">ហាង</string>
     <string name="account_open_menu">បើកម៉ឺនុយ</string>
     <string name="ads_privacy_options">ជម្រើសឯកជនភាពនៃការផ្សាយពាណិជ្ជកម្ម</string>
+    <string name="store_buy">ទិញ</string>
+    <string name="store_temporarily_disabled">បិទជាបណ្តោះអាសន្ន</string>
+    <string name="store_active">សកម្ម</string>
+    <string name="store_no_subscription">គ្មានការជាវ</string>
+    <string name="store_remove_ads">ដកការផ្សាយពាណិជ្ជកម្ម</string>
+    <string name="store_analysis_credits">ក្រេឌីតវិភាគ</string>
+    <string name="store_credits">ក្រេឌីត</string>
+    <string name="store_credit_balance">សមតុល្យក្រេឌីត: %1$d</string>
+    <string name="store_choose_pack">ជ្រើសកញ្ចប់</string>
+    <string name="store_renew_access">បន្តសិទ្ធិចូលប្រើ</string>
 </resources>

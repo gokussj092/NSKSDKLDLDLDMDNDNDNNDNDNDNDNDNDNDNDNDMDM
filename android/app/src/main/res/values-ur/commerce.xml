@@ -7,4 +7,14 @@
     <string name="account_store">اسٹور</string>
     <string name="account_open_menu">مینیو کھولیں</string>
     <string name="ads_privacy_options">اشتہارات کی پرائیویسی کے اختیارات</string>
+    <string name="store_buy">خریدیں</string>
+    <string name="store_temporarily_disabled">عارضی طور پر غیر فعال</string>
+    <string name="store_active">فعال</string>
+    <string name="store_no_subscription">کوئی رکنیت نہیں</string>
+    <string name="store_remove_ads">اشتہارات ہٹائیں</string>
+    <string name="store_analysis_credits">تجزیہ کریڈٹس</string>
+    <string name="store_credits">کریڈٹس</string>
+    <string name="store_credit_balance">کریڈٹ بیلنس: %1$d</string>
+    <string name="store_choose_pack">پیک منتخب کریں</string>
+    <string name="store_renew_access">رسائی کی تجدید کریں</string>
 </resources>

@@ -7,4 +7,14 @@
     <string name="account_store">ሱቅ</string>
     <string name="account_open_menu">ምናሌ ክፈት</string>
     <string name="ads_privacy_options">የማስታወቂያ የግላዊነት አማራጮች</string>
+    <string name="store_buy">ግዛ</string>
+    <string name="store_temporarily_disabled">ለጊዜው ተሰናክሏል</string>
+    <string name="store_active">ንቁ</string>
+    <string name="store_no_subscription">ምዝገባ የለም</string>
+    <string name="store_remove_ads">ማስታወቂያዎችን አስወግድ</string>
+    <string name="store_analysis_credits">የትንታኔ ክሬዲቶች</string>
+    <string name="store_credits">ክሬዲቶች</string>
+    <string name="store_credit_balance">የክሬዲት ቀሪ ሂሳብ: %1$d</string>
+    <string name="store_choose_pack">ጥቅል ምረጥ</string>
+    <string name="store_renew_access">መዳረሻ አድስ</string>
 </resources>

@@ -7,4 +7,14 @@
     <string name="account_store">Duka</string>
     <string name="account_open_menu">Fungua menyu</string>
     <string name="ads_privacy_options">Chaguo za faragha za matangazo</string>
+    <string name="store_buy">Nunua</string>
+    <string name="store_temporarily_disabled">Imezimwa kwa muda</string>
+    <string name="store_active">Inatumika</string>
+    <string name="store_no_subscription">Hakuna usajili</string>
+    <string name="store_remove_ads">Ondoa matangazo</string>
+    <string name="store_analysis_credits">Mikopo ya uchambuzi</string>
+    <string name="store_credits">mikopo</string>
+    <string name="store_credit_balance">Salio la mikopo: %1$d</string>
+    <string name="store_choose_pack">Chagua kifurushi</string>
+    <string name="store_renew_access">Fanya upya ufikiaji</string>
 </resources>

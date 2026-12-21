@@ -7,4 +7,14 @@
     <string name="account_store">Obchod</string>
     <string name="account_open_menu">Otevřít nabídku</string>
     <string name="ads_privacy_options">Možnosti ochrany osobních údajů u reklam</string>
+    <string name="store_buy">Koupit</string>
+    <string name="store_temporarily_disabled">Dočasně deaktivováno</string>
+    <string name="store_active">Aktivní</string>
+    <string name="store_no_subscription">Žádné předplatné</string>
+    <string name="store_remove_ads">Odebrat reklamy</string>
+    <string name="store_analysis_credits">Kredity na analýzu</string>
+    <string name="store_credits">kreditů</string>
+    <string name="store_credit_balance">Zůstatek kreditů: %1$d</string>
+    <string name="store_choose_pack">Vyberte balíček</string>
+    <string name="store_renew_access">Obnovit přístup</string>
 </resources>

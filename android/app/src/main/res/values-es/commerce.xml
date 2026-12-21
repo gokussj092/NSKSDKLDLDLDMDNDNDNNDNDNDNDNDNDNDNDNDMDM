@@ -7,4 +7,14 @@
     <string name="account_store">Tienda</string>
     <string name="account_open_menu">Abrir menú</string>
     <string name="ads_privacy_options">Opciones de privacidad de anuncios</string>
+    <string name="store_buy">Comprar</string>
+    <string name="store_temporarily_disabled">Desactivado por el momento</string>
+    <string name="store_active">Activo</string>
+    <string name="store_no_subscription">Sin suscripción</string>
+    <string name="store_remove_ads">Quitar anuncios</string>
+    <string name="store_analysis_credits">Créditos de análisis</string>
+    <string name="store_credits">créditos</string>
+    <string name="store_credit_balance">Saldo de créditos: %1$d</string>
+    <string name="store_choose_pack">Elige un paquete</string>
+    <string name="store_renew_access">Renovar acceso</string>
 </resources>

@@ -7,4 +7,14 @@
     <string name="account_store">Shago</string>
     <string name="account_open_menu">Buɗe menu</string>
     <string name="ads_privacy_options">Zaɓuɓɓukan sirri na talla</string>
+    <string name="store_buy">Saya</string>
+    <string name="store_temporarily_disabled">An kashe na ɗan lokaci</string>
+    <string name="store_active">Mai aiki</string>
+    <string name="store_no_subscription">Babu biyan kuɗi</string>
+    <string name="store_remove_ads">Cire tallace-tallace</string>
+    <string name="store_analysis_credits">Kiredit na bincike</string>
+    <string name="store_credits">kiredit</string>
+    <string name="store_credit_balance">Ragowar kiredit: %1$d</string>
+    <string name="store_choose_pack">Zaɓi kunshi</string>
+    <string name="store_renew_access">Sabunta damar shiga</string>
 </resources>

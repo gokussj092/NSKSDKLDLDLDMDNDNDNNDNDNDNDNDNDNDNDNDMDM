@@ -7,4 +7,14 @@
     <string name="account_store">ဆိုင်</string>
     <string name="account_open_menu">မီနူးဖွင့်ရန်</string>
     <string name="ads_privacy_options">ကြော်ငြာ ကိုယ်ရေးကိုယ်တာ ရွေးချယ်စရာများ</string>
+    <string name="store_buy">ဝယ်ယူရန်</string>
+    <string name="store_temporarily_disabled">ယာယီပိတ်ထားသည်</string>
+    <string name="store_active">အသုံးပြုနေသည်</string>
+    <string name="store_no_subscription">စာရင်းသွင်းမှုမရှိပါ</string>
+    <string name="store_remove_ads">ကြော်ငြာများဖယ်ရှားရန်</string>
+    <string name="store_analysis_credits">ခွဲခြမ်းစိတ်ဖြာမှု ခရက်ဒစ်</string>
+    <string name="store_credits">ခရက်ဒစ်</string>
+    <string name="store_credit_balance">ခရက်ဒစ် လက်ကျန်: %1$d</string>
+    <string name="store_choose_pack">အထုပ်ရွေးပါ</string>
+    <string name="store_renew_access">အသုံးပြုခွင့် သက်တမ်းတိုးပါ</string>
 </resources>

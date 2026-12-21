@@ -6,4 +6,14 @@
     <string name="account_my_account">Tài khoản của tôi</string>
     <string name="account_store">Cửa hàng</string>
     <string name="account_open_menu">Mở trình đơn</string>
+    <string name="store_buy">Mua</string>
+    <string name="store_temporarily_disabled">Tạm thời bị vô hiệu hóa</string>
+    <string name="store_active">Đang hoạt động</string>
+    <string name="store_no_subscription">Chưa có gói</string>
+    <string name="store_remove_ads">Xóa quảng cáo</string>
+    <string name="store_analysis_credits">Tín dụng phân tích</string>
+    <string name="store_credits">tín dụng</string>
+    <string name="store_credit_balance">Số dư tín dụng: %1$d</string>
+    <string name="store_choose_pack">Chọn gói</string>
+    <string name="store_renew_access">Gia hạn quyền truy cập</string>
 </resources>

@@ -6,4 +6,14 @@
     <string name="account_my_account">マイアカウント</string>
     <string name="account_store">ストア</string>
     <string name="account_open_menu">メニューを開く</string>
+    <string name="store_buy">購入</string>
+    <string name="store_temporarily_disabled">現在無効</string>
+    <string name="store_active">有効</string>
+    <string name="store_no_subscription">購読なし</string>
+    <string name="store_remove_ads">広告を削除</string>
+    <string name="store_analysis_credits">解析クレジット</string>
+    <string name="store_credits">クレジット</string>
+    <string name="store_credit_balance">クレジット残高: %1$d</string>
+    <string name="store_choose_pack">パックを選択</string>
+    <string name="store_renew_access">利用を更新</string>
 </resources>

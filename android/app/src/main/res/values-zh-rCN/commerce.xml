@@ -7,4 +7,14 @@
     <string name="account_store">商店</string>
     <string name="account_open_menu">打开菜单</string>
     <string name="ads_privacy_options">广告隐私选项</string>
+    <string name="store_buy">购买</string>
+    <string name="store_temporarily_disabled">暂时禁用</string>
+    <string name="store_active">已激活</string>
+    <string name="store_no_subscription">无订阅</string>
+    <string name="store_remove_ads">移除广告</string>
+    <string name="store_analysis_credits">分析额度</string>
+    <string name="store_credits">额度</string>
+    <string name="store_credit_balance">额度余额：%1$d</string>
+    <string name="store_choose_pack">选择套餐</string>
+    <string name="store_renew_access">续订访问</string>
 </resources>

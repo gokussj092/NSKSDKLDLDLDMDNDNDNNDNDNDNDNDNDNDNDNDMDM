@@ -7,4 +7,14 @@
     <string name="account_store">स्टोर</string>
     <string name="account_open_menu">मेनु खोल्नुहोस्</string>
     <string name="ads_privacy_options">विज्ञापन गोपनीयता विकल्पहरू</string>
+    <string name="store_buy">किन्नुहोस्</string>
+    <string name="store_temporarily_disabled">अस्थायी रूपमा असक्षम</string>
+    <string name="store_active">सक्रिय</string>
+    <string name="store_no_subscription">सदस्यता छैन</string>
+    <string name="store_remove_ads">विज्ञापन हटाउनुहोस्</string>
+    <string name="store_analysis_credits">विश्लेषण क्रेडिट</string>
+    <string name="store_credits">क्रेडिट</string>
+    <string name="store_credit_balance">क्रेडिट ब्यालेन्स: %1$d</string>
+    <string name="store_choose_pack">प्याक छान्नुहोस्</string>
+    <string name="store_renew_access">पहुँच नवीकरण गर्नुहोस्</string>
 </resources>

@@ -7,4 +7,14 @@
     <string name="account_store">ร้านค้า</string>
     <string name="account_open_menu">เปิดเมนู</string>
     <string name="ads_privacy_options">ตัวเลือกความเป็นส่วนตัวด้านโฆษณา</string>
+    <string name="store_buy">ซื้อ</string>
+    <string name="store_temporarily_disabled">ปิดใช้งานชั่วคราว</string>
+    <string name="store_active">ใช้งานอยู่</string>
+    <string name="store_no_subscription">ไม่มีการสมัครสมาชิก</string>
+    <string name="store_remove_ads">ลบโฆษณา</string>
+    <string name="store_analysis_credits">เครดิตการวิเคราะห์</string>
+    <string name="store_credits">เครดิต</string>
+    <string name="store_credit_balance">ยอดเครดิต: %1$d</string>
+    <string name="store_choose_pack">เลือกแพ็ก</string>
+    <string name="store_renew_access">ต่ออายุการเข้าถึง</string>
 </resources>

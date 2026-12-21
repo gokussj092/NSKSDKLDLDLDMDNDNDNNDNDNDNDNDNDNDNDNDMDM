@@ -10,7 +10,8 @@ import java.net.URL
  * by the authenticated server before any real checkout. Prices and currencies
  * are server-owned; absent prices never become locally invented prices. */
 internal data class StoreCreditOffer(
-    val planId:String, val credits:Int, val priceCents:Int, val available:Boolean
+    val planId:String, val credits:Int, val priceCents:Int, val available:Boolean,
+    val prices:Map<String,Int> = mapOf("USD" to priceCents),val providers:List<String> = emptyList()
 )
 internal data class StoreApiOffer(
     val planId:String, val days:Int, val priceCents:Int, val available:Boolean,
@@ -29,16 +30,33 @@ internal data class NativeStoreCatalog(
     val authEnabled:Boolean,
     val live:Boolean
 ) {
+    // Visibility is server-owned: a priced plan delivered by the server is
+    // shown with its server price and a Buy button even while the sale is
+    // disabled. The app never invents a plan, a price or visibility, and a
+    // plan the server does not deliver is not shown as purchasable.
     // Sandbox is for private QA, never a customer-facing purchase.
-    val publicSalesOpen:Boolean get()=live&&authEnabled&&!BuildConfig.SPDECODE_PLAY_UPDATES
-    val purchasableApiPlans:List<StoreApiOffer> get()=if(publicSalesOpen&&apiVersion>0)
-        apiPlans.filter{it.available&&it.prices.keys.any{currency->it.providers.any{p->p!="mercadopago"||currency=="MXN"}}}
-        else emptyList()
-    val adFreeForSale:StoreAdFreeOffer? get()=adFree?.takeIf{offer->
-        publicSalesOpen&&offer.version>0&&offer.available&&offer.prices.keys.any{currency->
-            offer.providers.any{p->p!="mercadopago"||currency=="MXN"}
-        }
-    }
+    val serverSalesOpen:Boolean get()=live&&authEnabled
+    // Play builds keep public sale off until Pedro orders otherwise; the
+    // button then stays visible (when the server delivers the plan) but grey.
+    val publicSalesOpen:Boolean get()=serverSalesOpen&&!BuildConfig.SPDECODE_PLAY_UPDATES
+    fun saleEnabled(available:Boolean,providers:List<String>,prices:Map<String,Int>,
+        version:Int,buildAllows:Boolean=!BuildConfig.SPDECODE_PLAY_UPDATES):Boolean =
+        serverSalesOpen&&buildAllows&&available&&version>0&&
+            prices.keys.any{currency->providers.any{p->p!="mercadopago"||currency=="MXN"}}
+    fun creditSaleEnabled(offer:StoreCreditOffer,
+        buildAllows:Boolean=!BuildConfig.SPDECODE_PLAY_UPDATES):Boolean =
+        saleEnabled(offer.available,offer.providers,offer.prices,creditsVersion,buildAllows)
+    fun apiSaleEnabled(offer:StoreApiOffer,
+        buildAllows:Boolean=!BuildConfig.SPDECODE_PLAY_UPDATES):Boolean =
+        saleEnabled(offer.available,offer.providers,offer.prices,apiVersion,buildAllows)
+    fun adFreeSaleEnabled(offer:StoreAdFreeOffer,
+        buildAllows:Boolean=!BuildConfig.SPDECODE_PLAY_UPDATES):Boolean =
+        saleEnabled(offer.available,offer.providers,offer.prices,offer.version,buildAllows)
+    val purchasableCreditPacks:List<StoreCreditOffer> get()=
+        creditPacks.filter{creditSaleEnabled(it)}
+    val purchasableApiPlans:List<StoreApiOffer> get()=
+        apiPlans.filter{apiSaleEnabled(it)}
+    val adFreeForSale:StoreAdFreeOffer? get()=adFree?.takeIf{adFreeSaleEnabled(it)}
     companion object {
         private const val URL_CATALOG="https://spdecode.xyz/api/store/catalog"
         suspend fun load():NativeStoreCatalog?=withContext(Dispatchers.IO) {
@@ -101,7 +119,7 @@ internal data class NativeStoreCatalog(
                         val cents=amounts["USD"]?:amounts.values.firstOrNull()?:0
                         if(cents in 100..1_000_000){
                             ads=StoreAdFreeOffer(cents,product.optInt("version",0),
-                                plan.optBoolean("available",false)&&methods.isNotEmpty(),
+                                plan.optBoolean("available",false),
                                 methods,amounts)
                         }
                     }
@@ -114,18 +132,19 @@ internal data class NativeStoreCatalog(
                     val plan=plans.optJSONObject(j)?:continue
                     val term=plan.optString("id")
                     val amounts=prices(plan)
-                    val price=if(id=="analysis-credits") amounts["USD"]?:0 else amounts["USD"]?:amounts.values.firstOrNull()?:0
+                    val price=amounts["USD"]?:amounts.values.firstOrNull()?:0
                     if(price !in 100..1_000_000 || term.isBlank())continue
                     val enabled=plan.optBoolean("available",false)
                     if(id=="analysis-credits"){
                         val amount=plan.optInt("credits",0)
                         if(amount !in 1..100 || term!="${amount}c")continue
-                        credits=credits+StoreCreditOffer(term,amount,price,enabled)
+                        credits=credits+StoreCreditOffer(term,amount,price,enabled,
+                            amounts,providers(product))
                     }else{
                         val days=plan.optInt("days",0)
                         if(days !in 1..3650 || term !in setOf("base","1m","2m","3m","6m","12m"))
                             continue
-                        api=api+StoreApiOffer(term,days,price,enabled&&providers(product).isNotEmpty(),amounts,providers(product))
+                        api=api+StoreApiOffer(term,days,price,enabled,amounts,providers(product))
                     }
                 }
             }

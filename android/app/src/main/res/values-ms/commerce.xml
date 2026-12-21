@@ -7,4 +7,14 @@
     <string name="account_store">Kedai</string>
     <string name="account_open_menu">Buka menu</string>
     <string name="ads_privacy_options">Pilihan privasi pengiklanan</string>
+    <string name="store_buy">Beli</string>
+    <string name="store_temporarily_disabled">Dilumpuhkan buat sementara</string>
+    <string name="store_active">Aktif</string>
+    <string name="store_no_subscription">Tiada langganan</string>
+    <string name="store_remove_ads">Alih keluar iklan</string>
+    <string name="store_analysis_credits">Kredit analisis</string>
+    <string name="store_credits">kredit</string>
+    <string name="store_credit_balance">Baki kredit: %1$d</string>
+    <string name="store_choose_pack">Pilih pakej</string>
+    <string name="store_renew_access">Perbaharui akses</string>
 </resources>

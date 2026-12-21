@@ -7,4 +7,14 @@
     <string name="account_store">Store</string>
     <string name="account_open_menu">Buksan ang menu</string>
     <string name="ads_privacy_options">Mga opsyon sa privacy ng advertising</string>
+    <string name="store_buy">Bumili</string>
+    <string name="store_temporarily_disabled">Pansamantalang naka-disable</string>
+    <string name="store_active">Aktibo</string>
+    <string name="store_no_subscription">Walang subscription</string>
+    <string name="store_remove_ads">Alisin ang mga ad</string>
+    <string name="store_analysis_credits">Mga credit sa pagsusuri</string>
+    <string name="store_credits">credits</string>
+    <string name="store_credit_balance">Balanse ng credit: %1$d</string>
+    <string name="store_choose_pack">Pumili ng pack</string>
+    <string name="store_renew_access">I-renew ang access</string>
 </resources>

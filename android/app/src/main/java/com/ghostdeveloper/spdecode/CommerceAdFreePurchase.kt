@@ -1,6 +1,7 @@
 package com.ghostdeveloper.spdecode
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,6 +12,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -19,30 +22,27 @@ import org.json.JSONObject
 import java.util.Locale
 
 private val silver=Color(0xFFF8F8F8)
-private val pale=Color(0xFFADB4B0)
-private val shell=Color(0xFF222222)
-private val ivy=Color(0xFFB7DBBE)
+private val pale=Color(0xFFB0B0B0)
+private val shell=Color(0xFF202020)
+private val raisedGrey=Color(0xFF303030)
+private val darkRed=Color(0xFFB71C1C)
 
-internal object StorefrontLabels {
-    private val words=mapOf(
-        "es" to ("Desactivado por el momento" to "Comprar"),
-        "en" to ("Temporarily disabled" to "Buy"),
-        "pt" to ("Desativado por enquanto" to "Comprar"),
-        "fr" to ("Désactivé pour le moment" to "Acheter"),
-        "de" to ("Derzeit deaktiviert" to "Kaufen"),
-        "it" to ("Disattivato per il momento" to "Acquista"),
-        "ru" to ("Временно отключено" to "Купить"),
-        "tr" to ("Şimdilik devre dışı" to "Satın al"),
-        "ar" to ("معطّل مؤقتًا" to "شراء"),
-        "fa" to ("فعلاً غیرفعال" to "خرید"),
-        "hi" to ("फ़िलहाल निष्क्रिय" to "खरीदें"),
-        "ja" to ("現在無効" to "購入"),
-        "id" to ("Dinonaktifkan sementara" to "Beli"),
-        "vi" to ("Tạm thời bị vô hiệu hóa" to "Mua")
-    )
-    private fun labels(language:String)=words[language.substringBefore('-').let{if(it=="in")"id" else it}]?:words.getValue("en")
-    fun disabled(language:String)=labels(language).first
-    fun buy(language:String)=labels(language).second
+/** Buy action for every server-delivered plan: real storefront icon, white
+ * when the server sale is enabled and this build may sell, grey while the
+ * server or the Play build keeps the sale disabled. Visibility itself is
+ * decided by the caller from the server catalog, never hardcoded here. */
+@Composable
+internal fun StoreBuyButton(enabled:Boolean,onClick:()->Unit,modifier:Modifier=Modifier){
+    Button(onClick=onClick,enabled=enabled,
+        modifier=modifier.fillMaxWidth().testTag("store_buy_button"),
+        shape=RoundedCornerShape(18.dp),
+        colors=ButtonDefaults.buttonColors(containerColor=silver,contentColor=Color.Black,
+            disabledContainerColor=raisedGrey,disabledContentColor=pale),
+        contentPadding=PaddingValues(vertical=15.dp)){
+        Icon(Icons.Outlined.Storefront,null,modifier=Modifier.size(21.dp))
+        Spacer(Modifier.width(9.dp))
+        Text(stringResource(R.string.store_buy),fontWeight=FontWeight.SemiBold)
+    }
 }
 
 internal object CommercePaymentText {
@@ -84,19 +84,28 @@ internal object CommercePaymentText {
 @Composable
 internal fun CommerceAdFreePurchase(language:String,offer:StoreAdFreeOffer?,
     auth:NativeCommerceAuth,onSignIn:()->Unit,onOpenCheckout:(String)->Unit,
-    onReloadCatalog:()->Unit,apiOffer:StoreApiOffer?=null,apiVersion:Int=0,allowedIp:String="",publicSalesOpen:Boolean=false){
+    onReloadCatalog:()->Unit,apiOffer:StoreApiOffer?=null,apiVersion:Int=0,allowedIp:String="",
+    publicSalesOpen:Boolean=false,creditOffer:StoreCreditOffer?=null,creditVersion:Int=0,
+    buyAllowed:Boolean=true){
     val tr:(String)->String={CommercePaymentText.get(language,it)}
     val scope=rememberCoroutineScope()
     val identity=CommerceSession.user
     val isApi=apiOffer!=null
-    val product=if(isApi)"api-ip" else "ads-free"
-    val term=apiOffer?.planId?:"base"
-    val version=if(isApi)apiVersion else offer?.version?:0
-    val methods=apiOffer?.providers?:offer?.providers.orEmpty()
-    val prices=(apiOffer?.prices?:offer?.prices.orEmpty()).filterKeys{currency->
+    val isCredits=creditOffer!=null
+    val isAds=!isApi&&!isCredits
+    // A priced plan delivered by the server is visible with its price and a
+    // Buy button; no delivered plan means no price and no Buy button here.
+    val planDelivered=isApi||isCredits||offer!=null
+    val product=when{isApi->"api-ip";isCredits->"analysis-credits";else->"ads-free"}
+    val term=apiOffer?.planId?:creditOffer?.planId?:"base"
+    val version=when{isApi->apiVersion;isCredits->creditVersion;else->offer?.version?:0}
+    val methods=apiOffer?.providers?:creditOffer?.providers?:offer?.providers.orEmpty()
+    val serverPrices=apiOffer?.prices?:creditOffer?.prices?:offer?.prices.orEmpty()
+    val prices=serverPrices.filterKeys{currency->
         methods.any{it!="mercadopago"||currency=="MXN"}
     }
-    var currency by remember(prices,methods){mutableStateOf(prices.keys.firstOrNull { code->methods.any{it!="mercadopago"||code=="MXN"} }?:prices.keys.firstOrNull().orEmpty())}
+    var currency by remember(prices,methods,serverPrices){mutableStateOf(
+        prices.keys.firstOrNull()?:serverPrices.keys.firstOrNull().orEmpty())}
     val availableMethods=methods.filter{it!="mercadopago"||currency=="MXN"}
     var provider by remember(availableMethods){mutableStateOf(availableMethods.firstOrNull().orEmpty())}
     var region by remember{mutableStateOf("")}
@@ -111,49 +120,76 @@ internal fun CommerceAdFreePurchase(language:String,offer:StoreAdFreeOffer?,
     var requestKey by remember(product,term,version,currency,provider,country,region,allowedIp){mutableStateOf(java.util.UUID.randomUUID().toString())}
     var busy by remember{mutableStateOf(false)}
     var notice by remember{mutableStateOf<String?>(null)}
-    val saleEnabled=publicSalesOpen && !BuildConfig.SPDECODE_PLAY_UPDATES && (apiOffer?.available?:offer?.available?:false) && availableMethods.isNotEmpty() && version>0
+    val planAvailable=apiOffer?.available?:creditOffer?.available?:offer?.available?:false
+    // Enabled only when the server sale is active (live + auth + available +
+    // a compatible provider) and this build may sell; Play builds keep the
+    // public sale off, so there the button stays visible but grey.
+    val saleEnabled=publicSalesOpen && !BuildConfig.SPDECODE_PLAY_UPDATES &&
+        planAvailable && availableMethods.isNotEmpty() && prices.isNotEmpty() && version>0
+    val buyEnabled=saleEnabled&&buyAllowed&&!busy
     Column(verticalArrangement=Arrangement.spacedBy(16.dp)){
-        if(!isApi)Text(CommerceI18n.translate(language,"Sin anuncios","Ad-free"),
+        if(isAds)Text(stringResource(R.string.store_remove_ads),
             color=silver,fontSize=29.sp,fontWeight=FontWeight.Bold)
-        if(!isApi)Column(Modifier.fillMaxWidth().background(shell,RoundedCornerShape(24.dp))
+        if(isAds)Column(Modifier.fillMaxWidth().background(shell,RoundedCornerShape(24.dp))
             .padding(22.dp),horizontalAlignment=Alignment.CenterHorizontally,
             verticalArrangement=Arrangement.spacedBy(12.dp)){
-            AdFreeSymbol(modifier=Modifier.size(65.dp))
+            AdFreeSymbol(modifier=Modifier.size(72.dp))
             Text(tr("Ad-free for 30 days"),color=silver,fontSize=21.sp,
                 fontWeight=FontWeight.Bold)
             if(CommerceSession.adFreeActive){
-                Text(tr("Your ad-free access is active"),color=ivy,fontSize=14.sp)
+                Text(stringResource(R.string.store_active),color=silver,
+                    fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+                Text(tr("Your ad-free access is active"),color=pale,fontSize=14.sp)
                 if(CommerceSession.adsExpiry>System.currentTimeMillis()){
                     val expiry=java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM,
                         Locale.forLanguageTag(language)).format(java.util.Date(CommerceSession.adsExpiry))
                     Text(CommerceI18n.translate(language,"Válido hasta ","Active until ")+expiry,
                         color=pale,fontSize=12.sp)
                 }
-            }else if(saleEnabled){
-                Text(prices[currency]?.let{String.format(Locale.US,"%.2f %s",it/100.0,currency)}
+            }else{
+                Text(stringResource(R.string.store_no_subscription),color=pale,
+                    fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+            }
+            if(offer!=null){
+                val shownCurrency=if(serverPrices.containsKey(currency))currency
+                    else serverPrices.keys.firstOrNull().orEmpty()
+                Text(serverPrices[shownCurrency]?.let{
+                        String.format(Locale.US,"%.2f %s",it/100.0,shownCurrency)}
                     ?:tr("Payment service unavailable"),
                     color=silver,fontSize=26.sp,fontWeight=FontWeight.Bold)
             }
         }
-        if(!saleEnabled){
-            Text(StorefrontLabels.disabled(language),color=pale,fontSize=14.sp)
+        if(!planDelivered){
+            Text(stringResource(R.string.store_temporarily_disabled),
+                color=pale,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+        }else if(!saleEnabled){
+            StoreBuyButton(enabled=false,onClick={})
+            Text(stringResource(R.string.store_temporarily_disabled),
+                color=pale,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
         }else if(identity==null){
-            Button(onClick=onSignIn,modifier=Modifier.fillMaxWidth(),
-                colors=ButtonDefaults.buttonColors(containerColor=silver,contentColor=Color.Black)){
-                Text(tr("Sign in to continue"))
-            }
-        }else if(saleEnabled){
+            StoreBuyButton(enabled=buyEnabled,onClick=onSignIn)
+            Text(tr("Sign in to continue"),color=pale,fontSize=14.sp)
+        }else{
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                prices.keys.forEach{code-> FilterChip(selected=currency==code,onClick={currency=code},label={Text(code)},enabled=!busy) }
+                prices.keys.forEach{code->
+                    FilterChip(selected=currency==code,onClick={currency=code},
+                        label={Text(code)},enabled=!busy,
+                        colors=FilterChipDefaults.filterChipColors(
+                            selectedContainerColor=silver,selectedLabelColor=Color.Black,
+                            containerColor=raisedGrey,labelColor=silver,
+                            disabledContainerColor=raisedGrey,disabledLabelColor=pale))
+                }
             }
             Text(tr("Select payment method"),color=silver,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
             availableMethods.forEach{id->
-                Row(Modifier.fillMaxWidth().background(if(provider==id)Color(0xFF303D34)else shell,
-                    RoundedCornerShape(15.dp)).clickable{
-                        provider=id;quote=null;notice=null
-                    }.padding(15.dp),verticalAlignment=Alignment.CenterVertically){
+                Row(Modifier.fillMaxWidth()
+                    .background(if(provider==id)raisedGrey else shell,RoundedCornerShape(15.dp))
+                    .then(if(provider==id)Modifier.border(1.dp,darkRed,RoundedCornerShape(15.dp))
+                        else Modifier)
+                    .clickable{provider=id;quote=null;notice=null}
+                    .padding(15.dp),verticalAlignment=Alignment.CenterVertically){
                     Icon(if(provider==id)Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                        null,tint=if(provider==id)ivy else pale)
+                        null,tint=if(provider==id)silver else pale)
                     Spacer(Modifier.width(12.dp))
                     Text(when(id){"stripe"->"Stripe";"paypal"->"PayPal";"mercadopago"->"Mercado Pago";else->id},
                         color=silver,fontSize=16.sp)
@@ -163,7 +199,8 @@ internal fun CommerceAdFreePurchase(language:String,offer:StoreAdFreeOffer?,
                 fontWeight=FontWeight.Medium)
             Box(Modifier.fillMaxWidth()){
                 OutlinedButton(modifier=Modifier.fillMaxWidth(),
-                    onClick={countryMenu=true}){
+                    onClick={countryMenu=true},
+                    colors=ButtonDefaults.outlinedButtonColors(contentColor=silver)){
                     Text(Locale("",country).getDisplayCountry(
                         Locale.forLanguageTag(language)).ifBlank{country},
                         modifier=Modifier.weight(1f),color=silver)
@@ -179,20 +216,28 @@ internal fun CommerceAdFreePurchase(language:String,offer:StoreAdFreeOffer?,
                 }
             }
             OutlinedTextField(value=region,onValueChange={region=it.uppercase(Locale.ROOT).filter{ch->ch in 'A'..'Z'||ch in '0'..'9'||ch=='-'}.take(12)},singleLine=true,
-                label={Text(CommerceI18n.translate(language,"Estado / región (opcional)","State / region (optional)"))},modifier=Modifier.fillMaxWidth(),enabled=!busy)
+                label={Text(CommerceI18n.translate(language,"Estado / región (opcional)","State / region (optional)"))},
+                modifier=Modifier.fillMaxWidth(),enabled=!busy,
+                colors=OutlinedTextFieldDefaults.colors(
+                    focusedTextColor=silver,unfocusedTextColor=silver,
+                    focusedBorderColor=silver,unfocusedBorderColor=pale,
+                    focusedLabelColor=silver,unfocusedLabelColor=pale,
+                    cursorColor=silver))
             if(quote==null){
-                Button(onClick={
+                OutlinedButton(onClick={
                     scope.launch{
                         busy=true;notice=null
                         try{quote=auth.quoteProduct(product,term,provider,currency,country,region,allowedIp)}
                         catch(_:Exception){notice=tr("Couldn't complete your request")}
                         finally{busy=false}
                     }
-                },enabled=!busy&&saleEnabled&&provider.isNotEmpty()&&Regex("[A-Z]{2}").matches(country),
+                },enabled=buyEnabled&&provider.isNotEmpty()&&Regex("[A-Z]{2}").matches(country),
                     modifier=Modifier.fillMaxWidth(),
-                    colors=ButtonDefaults.buttonColors(containerColor=silver,contentColor=Color.Black)){
+                    colors=ButtonDefaults.outlinedButtonColors(contentColor=silver,
+                        disabledContentColor=pale)){
                     Text(tr("Calculate total"))
                 }
+                StoreBuyButton(enabled=false,onClick={})
             }else{
                 Column(Modifier.fillMaxWidth().background(shell,RoundedCornerShape(20.dp))
                     .padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
@@ -203,10 +248,12 @@ internal fun CommerceAdFreePurchase(language:String,offer:StoreAdFreeOffer?,
                     Text(tr("Total")+": "+String.format(Locale.US,"%.2f %s",total/100.0,currency),
                         color=silver,fontSize=22.sp,fontWeight=FontWeight.Bold)
                     Row(verticalAlignment=Alignment.CenterVertically){
-                        Checkbox(checked=accepted,onCheckedChange={accepted=it},enabled=!busy)
+                        Checkbox(checked=accepted,onCheckedChange={accepted=it},enabled=!busy,
+                            colors=CheckboxDefaults.colors(checkedColor=silver,
+                                checkmarkColor=Color.Black,uncheckedColor=pale))
                         Text(CommerceI18n.translate(language,"Acepto los términos de compra","I accept the purchase terms"),color=silver,fontSize=13.sp)
                     }
-                    Button(onClick={
+                    StoreBuyButton(enabled=buyEnabled&&accepted&&total>=100,onClick={
                         scope.launch {
                             busy=true;notice=null
                             try {
@@ -220,21 +267,20 @@ internal fun CommerceAdFreePurchase(language:String,offer:StoreAdFreeOffer?,
                                 notice=tr("Couldn't complete your request")
                             }finally{busy=false}
                         }
-                    },modifier=Modifier.fillMaxWidth(),enabled=!busy&&saleEnabled&&accepted&&total>=100,
-                        colors=ButtonDefaults.buttonColors(containerColor=silver,contentColor=Color.Black)){
-                        Text(StorefrontLabels.buy(language))
-                    }
+                    })
                 }
             }
         }
         OutlinedButton(modifier=Modifier.fillMaxWidth(),enabled=!busy,
-            onClick={notice=null;quote=null;onReloadCatalog()}){
+            onClick={notice=null;quote=null;onReloadCatalog()},
+            colors=ButtonDefaults.outlinedButtonColors(contentColor=silver,
+                disabledContentColor=pale)){
             Icon(Icons.Outlined.Refresh,null,tint=silver)
             Spacer(Modifier.width(9.dp))
             Text(CommerceI18n.translate(language,"Actualizar precios","Refresh prices"),
                 color=silver)
         }
-        if(!isApi && identity!=null && (CommerceSession.checkoutPending||CommerceSession.adFreeActive)){
+        if(isAds && identity!=null && (CommerceSession.checkoutPending||CommerceSession.adFreeActive)){
             OutlinedButton(modifier=Modifier.fillMaxWidth(),enabled=!busy,
                 onClick={
                     scope.launch{
@@ -246,13 +292,14 @@ internal fun CommerceAdFreePurchase(language:String,offer:StoreAdFreeOffer?,
                         }catch(_:Exception){notice=tr("Couldn't complete your request")}
                         finally{busy=false}
                     }
-                }){
+                },colors=ButtonDefaults.outlinedButtonColors(contentColor=silver,
+                    disabledContentColor=pale)){
                 Icon(Icons.Outlined.Refresh,null,tint=silver)
                 Spacer(Modifier.width(9.dp))
                 Text(tr("Check purchase"),color=silver)
             }
         }
-        if(busy)LinearProgressIndicator(Modifier.fillMaxWidth(),color=ivy)
-        if(notice!=null)Text(notice.orEmpty(),color=ivy,fontSize=13.sp)
+        if(busy)LinearProgressIndicator(Modifier.fillMaxWidth(),color=silver)
+        if(notice!=null)Text(notice.orEmpty(),color=silver,fontSize=13.sp)
     }
 }

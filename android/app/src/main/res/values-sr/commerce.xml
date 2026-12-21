@@ -7,4 +7,14 @@
     <string name="account_store">Продавница</string>
     <string name="account_open_menu">Отвори мени</string>
     <string name="ads_privacy_options">Опције приватности оглашавања</string>
+    <string name="store_buy">Купи</string>
+    <string name="store_temporarily_disabled">Привремено онемогућено</string>
+    <string name="store_active">Активно</string>
+    <string name="store_no_subscription">Нема претплате</string>
+    <string name="store_remove_ads">Уклони огласе</string>
+    <string name="store_analysis_credits">Кредити за анализу</string>
+    <string name="store_credits">кредита</string>
+    <string name="store_credit_balance">Стање кредита: %1$d</string>
+    <string name="store_choose_pack">Изаберите пакет</string>
+    <string name="store_renew_access">Обнови приступ</string>
 </resources>

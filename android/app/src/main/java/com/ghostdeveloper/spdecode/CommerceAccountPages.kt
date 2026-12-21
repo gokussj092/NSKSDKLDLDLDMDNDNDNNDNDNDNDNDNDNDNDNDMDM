@@ -52,7 +52,7 @@ import java.util.Locale
 private val midnight=Color.Black
 private val sectionPanel=Color(0xFF202020)
 private val sectionRaised=Color(0xFF303030)
-private val accent=Color(0xFFB6D9C0)
+private val accent=Color(0xFFF7F7F7)
 private val foreground=Color(0xFFF7F7F7)
 private val secondary=Color(0xFFABABAB)
 
@@ -130,13 +130,16 @@ private fun SectionCard(content:@Composable ColumnScope.()->Unit){
 }
 
 @Composable
-private fun SectionButton(title:String,description:String,icon:ImageVector,onClick:()->Unit){
+private fun SectionButton(title:String,description:String,icon:ImageVector,
+    iconContent:(@Composable ()->Unit)?=null,onClick:()->Unit){
     Row(Modifier.fillMaxWidth().background(sectionPanel,RoundedCornerShape(19.dp))
         .clickable(onClick=onClick).padding(horizontal=17.dp,vertical=17.dp),
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(14.dp)){
         Box(Modifier.size(44.dp).background(sectionRaised,RoundedCornerShape(14.dp)),
-            contentAlignment=Alignment.Center){Icon(icon,null,tint=foreground)}
+            contentAlignment=Alignment.Center){
+            if(iconContent!=null)iconContent() else Icon(icon,null,tint=foreground)
+        }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
             Text(title,color=foreground,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
             Text(description,color=secondary,fontSize=12.sp,maxLines=2)
@@ -411,9 +414,11 @@ internal fun CommerceAccountHome(language:String,user:CommerceIdentity?,
         items(snapshot,"orders").size.toString(),Icons.Outlined.ReceiptLong){onNavigate("orders")}
     SectionButton(tr("API licenses"),
         activeLicenses(snapshot,"api-ip").size.toString(),Icons.Outlined.Dns){onNavigate("api")}
-    SectionButton(tr("Ad-free experience"),
-        if(CommerceSession.adFreeActive)tr("Active") else tr("Inactive"),
-        Icons.Outlined.VerifiedUser){onNavigate("ad-free")}
+    SectionButton(stringResource(R.string.store_remove_ads),
+        if(CommerceSession.adFreeActive)stringResource(R.string.store_active)
+        else stringResource(R.string.store_no_subscription),
+        Icons.Outlined.Block,
+        iconContent={AdFreeSymbol(modifier=Modifier.size(36.dp))}){onNavigate("ad-free")}
     SectionButton(tr("Account security"),tr("Linked account"),
         Icons.Outlined.Shield){onNavigate("security")}
     SectionButton(CommerceI18n.translate(language,"Notificaciones","Notifications"),
@@ -562,23 +567,30 @@ internal fun CommerceSecurityPage(language:String,user:CommerceIdentity?,
 @Composable
 internal fun CommerceAdFreePage(language:String,onExplore:()->Unit){
     val tr:(String)->String={CommerceAccountWords.get(language,it)}
-    Text(tr("Ad-free experience"),color=foreground,fontSize=28.sp,fontWeight=FontWeight.Bold)
+    Text(stringResource(R.string.store_remove_ads),color=foreground,
+        fontSize=28.sp,fontWeight=FontWeight.Bold)
     SectionCard {
         Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center){
-            AdFreeSymbol(modifier=Modifier.size(65.dp))
+            AdFreeSymbol(modifier=Modifier.size(72.dp))
         }
-        Text(if(CommerceSession.adFreeActive)tr("Active") else tr("No subscription"),
+        Text(if(CommerceSession.adFreeActive)stringResource(R.string.store_active)
+            else stringResource(R.string.store_no_subscription),
             color=foreground,fontSize=21.sp,fontWeight=FontWeight.Bold)
         if(CommerceSession.adFreeActive){
             Text(tr("Valid until")+": "+
                 friendlyDate(Instant.ofEpochMilli(CommerceSession.adsExpiry).toString(),language),
-                color=accent,fontSize=14.sp)
+                color=secondary,fontSize=14.sp)
         }else{
             Text(tr("30 days without ads"),color=secondary)
         }
     }
     Button(onClick=onExplore,modifier=Modifier.fillMaxWidth(),
-        colors=ButtonDefaults.buttonColors(containerColor=foreground,contentColor=midnight)){
-        Text(if(CommerceSession.adFreeActive)tr("Renew access") else tr("Explore plans"))
+        shape=RoundedCornerShape(18.dp),
+        colors=ButtonDefaults.buttonColors(containerColor=foreground,contentColor=midnight),
+        contentPadding=PaddingValues(vertical=15.dp)){
+        Icon(Icons.Outlined.Storefront,null,modifier=Modifier.size(21.dp))
+        Spacer(Modifier.width(9.dp))
+        Text(if(CommerceSession.adFreeActive)stringResource(R.string.store_renew_access)
+            else tr("Explore plans"),fontWeight=FontWeight.SemiBold)
     }
 }

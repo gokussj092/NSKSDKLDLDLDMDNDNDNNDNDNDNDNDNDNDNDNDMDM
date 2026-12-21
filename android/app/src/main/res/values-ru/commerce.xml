@@ -6,4 +6,14 @@
     <string name="account_my_account">Моя учётная запись</string>
     <string name="account_store">Магазин</string>
     <string name="account_open_menu">Открыть меню</string>
+    <string name="store_buy">Купить</string>
+    <string name="store_temporarily_disabled">Временно отключено</string>
+    <string name="store_active">Активно</string>
+    <string name="store_no_subscription">Нет подписки</string>
+    <string name="store_remove_ads">Убрать рекламу</string>
+    <string name="store_analysis_credits">Кредиты анализа</string>
+    <string name="store_credits">кредитов</string>
+    <string name="store_credit_balance">Баланс кредитов: %1$d</string>
+    <string name="store_choose_pack">Выберите пакет</string>
+    <string name="store_renew_access">Продлить доступ</string>
 </resources>

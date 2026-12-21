@@ -6,4 +6,14 @@
     <string name="account_my_account">Mon compte</string>
     <string name="account_store">Boutique</string>
     <string name="account_open_menu">Ouvrir le menu</string>
+    <string name="store_buy">Acheter</string>
+    <string name="store_temporarily_disabled">Désactivé pour le moment</string>
+    <string name="store_active">Actif</string>
+    <string name="store_no_subscription">Aucun abonnement</string>
+    <string name="store_remove_ads">Supprimer les publicités</string>
+    <string name="store_analysis_credits">Crédits d’analyse</string>
+    <string name="store_credits">crédits</string>
+    <string name="store_credit_balance">Solde de crédits : %1$d</string>
+    <string name="store_choose_pack">Choisir un pack</string>
+    <string name="store_renew_access">Renouveler l’accès</string>
 </resources>

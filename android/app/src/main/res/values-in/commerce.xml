@@ -6,4 +6,14 @@
     <string name="account_my_account">Akun saya</string>
     <string name="account_store">Toko</string>
     <string name="account_open_menu">Buka menu</string>
+    <string name="store_buy">Beli</string>
+    <string name="store_temporarily_disabled">Dinonaktifkan sementara</string>
+    <string name="store_active">Aktif</string>
+    <string name="store_no_subscription">Tanpa langganan</string>
+    <string name="store_remove_ads">Hapus iklan</string>
+    <string name="store_analysis_credits">Kredit analisis</string>
+    <string name="store_credits">kredit</string>
+    <string name="store_credit_balance">Saldo kredit: %1$d</string>
+    <string name="store_choose_pack">Pilih paket</string>
+    <string name="store_renew_access">Perpanjang akses</string>
 </resources>

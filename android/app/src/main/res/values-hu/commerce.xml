@@ -7,4 +7,14 @@
     <string name="account_store">Áruház</string>
     <string name="account_open_menu">Menü megnyitása</string>
     <string name="ads_privacy_options">Hirdetési adatvédelmi beállítások</string>
+    <string name="store_buy">Vásárlás</string>
+    <string name="store_temporarily_disabled">Ideiglenesen letiltva</string>
+    <string name="store_active">Aktív</string>
+    <string name="store_no_subscription">Nincs előfizetés</string>
+    <string name="store_remove_ads">Hirdetések eltávolítása</string>
+    <string name="store_analysis_credits">Elemzési kreditek</string>
+    <string name="store_credits">kredit</string>
+    <string name="store_credit_balance">Kreditegyenleg: %1$d</string>
+    <string name="store_choose_pack">Válasszon csomagot</string>
+    <string name="store_renew_access">Hozzáférés megújítása</string>
 </resources>

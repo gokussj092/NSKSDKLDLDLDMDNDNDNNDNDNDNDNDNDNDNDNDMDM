@@ -7,4 +7,14 @@
     <string name="account_store">Магазин</string>
     <string name="account_open_menu">Відкрити меню</string>
     <string name="ads_privacy_options">Параметри конфіденційності реклами</string>
+    <string name="store_buy">Купити</string>
+    <string name="store_temporarily_disabled">Тимчасово вимкнено</string>
+    <string name="store_active">Активно</string>
+    <string name="store_no_subscription">Немає підписки</string>
+    <string name="store_remove_ads">Прибрати рекламу</string>
+    <string name="store_analysis_credits">Кредити аналізу</string>
+    <string name="store_credits">кредитів</string>
+    <string name="store_credit_balance">Баланс кредитів: %1$d</string>
+    <string name="store_choose_pack">Виберіть пакет</string>
+    <string name="store_renew_access">Продовжити доступ</string>
 </resources>

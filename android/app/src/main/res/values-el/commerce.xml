@@ -7,4 +7,14 @@
     <string name="account_store">Κατάστημα</string>
     <string name="account_open_menu">Άνοιγμα μενού</string>
     <string name="ads_privacy_options">Επιλογές απορρήτου διαφημίσεων</string>
+    <string name="store_buy">Αγορά</string>
+    <string name="store_temporarily_disabled">Προσωρινά απενεργοποιημένο</string>
+    <string name="store_active">Ενεργό</string>
+    <string name="store_no_subscription">Χωρίς συνδρομή</string>
+    <string name="store_remove_ads">Κατάργηση διαφημίσεων</string>
+    <string name="store_analysis_credits">Πιστώσεις ανάλυσης</string>
+    <string name="store_credits">πιστώσεις</string>
+    <string name="store_credit_balance">Υπόλοιπο πιστώσεων: %1$d</string>
+    <string name="store_choose_pack">Επιλέξτε πακέτο</string>
+    <string name="store_renew_access">Ανανέωση πρόσβασης</string>
 </resources>

@@ -6,4 +6,14 @@
     <string name="account_my_account">حساب من</string>
     <string name="account_store">فروشگاه</string>
     <string name="account_open_menu">باز کردن منو</string>
+    <string name="store_buy">خرید</string>
+    <string name="store_temporarily_disabled">فعلاً غیرفعال</string>
+    <string name="store_active">فعال</string>
+    <string name="store_no_subscription">بدون اشتراک</string>
+    <string name="store_remove_ads">حذف تبلیغات</string>
+    <string name="store_analysis_credits">اعتبار تحلیل</string>
+    <string name="store_credits">اعتبار</string>
+    <string name="store_credit_balance">موجودی اعتبار: %1$d</string>
+    <string name="store_choose_pack">یک بسته انتخاب کنید</string>
+    <string name="store_renew_access">تمدید دسترسی</string>
 </resources>

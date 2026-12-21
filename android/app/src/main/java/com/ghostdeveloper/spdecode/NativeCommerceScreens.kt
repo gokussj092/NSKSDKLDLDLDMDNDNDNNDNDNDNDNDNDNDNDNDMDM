@@ -5,6 +5,7 @@ import android.util.Patterns
 import com.ghostdeveloper.spdecode.cloud.CloudNoticePush
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -40,7 +42,7 @@ private val raised=Color(0xFF303030)
 private val white=Color(0xFFF7F7F7)
 private val muted=Color(0xFFB0B0B0)
 private val stroke=Color(0xFF444444)
-private val good=Color(0xFFB8DCC0)
+private val darkRed=Color(0xFFB71C1C)
 
 // The app recreates on language changes; this helper is safe in click handlers.
 private fun local(es:String,en:String):String =
@@ -85,7 +87,7 @@ internal object CommercialServerIp {
     }
 }
 
-private data class ApiTerm(val key:String,val days:Int,val priceCents:Int,val available:Boolean)
+private data class ApiTerm(val key:String,val days:Int,val priceCents:Int,val currency:String,val available:Boolean)
 private fun usd(cents:Int):String = "$"+(cents/100)+"."+((cents%100).toString().padStart(2,'0'))
 
 @Composable
@@ -113,6 +115,7 @@ private fun Note(text:String) {
 }
 @Composable
 private fun ProductTile(name:String,description:String,price:String,details:String,icon:@Composable ()->Unit,
+    showBuy:Boolean=false,buyEnabled:Boolean=false,onBuy:()->Unit={},
     onClick:()->Unit){
     Column(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(19.dp))
         .clickable(onClick=onClick).padding(18.dp),
@@ -132,14 +135,17 @@ private fun ProductTile(name:String,description:String,price:String,details:Stri
             horizontalArrangement=Arrangement.SpaceBetween,
             modifier=Modifier.fillMaxWidth()){
             Text(price,color=white,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
-            Text(details,color=white,fontSize=12.sp)
+            if(details.isNotEmpty())Text(details,color=white,fontSize=12.sp)
         }
+        // Visible only when the server delivers a priced plan for this
+        // product; white when the sale is enabled, grey while disabled.
+        if(showBuy)StoreBuyButton(enabled=buyEnabled,onClick=onBuy)
     }
 }
 @Composable
 private fun SimpleFeature(title:String,subtitle:String?=null){
     Row(verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(11.dp)){
-        Icon(Icons.Outlined.CheckCircle,null,tint=good,modifier=Modifier.size(19.dp))
+        Icon(Icons.Outlined.CheckCircle,null,tint=white,modifier=Modifier.size(19.dp))
         Column(verticalArrangement=Arrangement.spacedBy(3.dp)){
             Text(title,color=white,fontSize=14.sp)
             if(subtitle!=null)Text(subtitle,color=muted,fontSize=12.sp)
@@ -147,7 +153,10 @@ private fun SimpleFeature(title:String,subtitle:String?=null){
     }
 }
 
-/** Customer storefront: display real purchasable offers only. */
+/** Customer storefront: priced plans delivered by the server are visible
+ * with their server price and a Buy button (white when the server sale is
+ * enabled and this build may sell, grey while disabled). Plans or prices
+ * the server does not deliver are never invented locally. */
 @Composable
 internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
     onLegalLink:(String)->Unit={},onCheckoutUrl:(String)->Unit={},
@@ -156,6 +165,7 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
     var page by rememberSaveable(start){mutableStateOf(entryPage)}
     var detail by rememberSaveable {mutableStateOf("home")}
     var term by rememberSaveable {mutableIntStateOf(0)}
+    var creditIndex by rememberSaveable {mutableIntStateOf(0)}
     var serverIp by rememberSaveable {mutableStateOf("")}
     var notice by remember {mutableStateOf<String?>(null)}
     val context=LocalContext.current
@@ -189,18 +199,31 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
             catalogLoaded=false
             catalog=NativeStoreCatalog.load()
             catalogLoaded=true
+            // Credit balance comes from the authenticated server snapshot.
+            if(CommerceSession.user!=null)accountSnapshot=auth.account()
         }
     }
-    val disabledLabel=StorefrontLabels.disabled(language)
-    val buyLabel=StorefrontLabels.buy(language)
-    val publicSalesOpen=catalogLoaded&&catalog?.publicSalesOpen==true
-    val availableApiOffers=if(publicSalesOpen)catalog?.purchasableApiPlans.orEmpty() else emptyList()
-    val adFreeOffer=if(publicSalesOpen)catalog?.adFreeForSale else null
-    val apiTerms=availableApiOffers.map {
-        val currency=it.prices.keys.first{code->it.providers.any{p->p!="mercadopago"||code=="MXN"}}
-        ApiTerm(it.planId,it.days,it.prices.getValue(currency),it.available)
+    val disabledLabel=stringResource(R.string.store_temporarily_disabled)
+    val publicSalesOpen=catalog?.publicSalesOpen==true
+    // Visible offers are exactly the priced plans the server delivered,
+    // whether or not the sale is currently enabled.
+    val creditPacks=catalog?.creditPacks.orEmpty()
+    val apiOffers=catalog?.apiPlans.orEmpty()
+    val adFreeOffer=catalog?.adFree
+    fun displayPrice(prices:Map<String,Int>,providers:List<String>):String{
+        val currency=prices.keys.firstOrNull{code->
+            providers.any{p->p!="mercadopago"||code=="MXN"}}
+            ?:prices.keys.firstOrNull()?:return disabledLabel
+        return usd(prices.getValue(currency))+" "+currency
+    }
+    val apiTerms=apiOffers.map {
+        val currency=it.prices.keys.firstOrNull{code->
+            it.providers.any{p->p!="mercadopago"||code=="MXN"}}
+            ?:it.prices.keys.first()
+        ApiTerm(it.planId,it.days,it.prices.getValue(currency),currency,it.available)
     }
     LaunchedEffect(apiTerms.size){if(term !in apiTerms.indices)term=0}
+    LaunchedEffect(creditPacks.size){if(creditIndex !in creditPacks.indices)creditIndex=0}
     fun resetEmailStep(){
         emailPasswordStep = false
         emailPassword = ""
@@ -297,12 +320,64 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                     "credits" -> {
                         Text(local("CRÉDITOS / ANÁLISIS APK","CREDITS / APK ANALYSIS"),
                             fontSize=11.sp,color=muted)
-                        Text(local("Créditos de análisis","Analysis credits"),
+                        Text(stringResource(R.string.store_analysis_credits),
                             color=white,fontSize=26.sp,fontWeight=FontWeight.Bold)
                         Text(local("Un crédito permite analizar una aplicación APK/APKS elegible. Los archivos VPN normales no consumen estos créditos.",
                             "One credit covers one eligible APK/APKS analysis. Normal VPN file decoding does not use these credits."),
                             color=muted,fontSize=13.sp)
-                        SlateCard{Text(disabledLabel,color=muted,fontWeight=FontWeight.SemiBold)}
+                        if(CommerceSession.user!=null){
+                            val balance=accountSnapshot?.optJSONObject("credits")
+                                ?.optInt("available",0)
+                            if(balance!=null)SlateCard{
+                                Row(verticalAlignment=Alignment.CenterVertically,
+                                    horizontalArrangement=Arrangement.spacedBy(11.dp)){
+                                    Icon(Icons.Outlined.Toll,null,tint=white,
+                                        modifier=Modifier.size(24.dp))
+                                    Text(stringResource(R.string.store_credit_balance,balance),
+                                        color=white,fontWeight=FontWeight.SemiBold,
+                                        fontSize=16.sp)
+                                }
+                            }
+                        }
+                        if(!catalogLoaded)LinearProgressIndicator(Modifier.fillMaxWidth(),color=white)
+                        else if(creditPacks.isEmpty())
+                            SlateCard{Text(disabledLabel,color=muted,fontWeight=FontWeight.SemiBold)}
+                        else SlateCard{
+                            Text(stringResource(R.string.store_choose_pack),
+                                color=white,fontWeight=FontWeight.Bold)
+                            creditPacks.forEachIndexed{index,pack->
+                                Row(Modifier.fillMaxWidth().background(
+                                    if(creditIndex==index)Color(0xFF414141)else raised,
+                                    RoundedCornerShape(12.dp))
+                                    .then(if(creditIndex==index)
+                                        Modifier.border(1.dp,darkRed,RoundedCornerShape(12.dp))
+                                        else Modifier)
+                                    .clickable{creditIndex=index}
+                                    .padding(13.dp),verticalAlignment=Alignment.CenterVertically){
+                                    Icon(if(creditIndex==index)Icons.Outlined.CheckCircle
+                                        else Icons.Outlined.RadioButtonUnchecked,null,
+                                        tint=white,modifier=Modifier.size(20.dp))
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(pack.credits.toString()+" "+
+                                        stringResource(R.string.store_credits),
+                                        color=white,modifier=Modifier.weight(1f))
+                                    Text(displayPrice(pack.prices,pack.providers),color=white)
+                                }
+                            }
+                            val selectedPack=creditPacks.getOrNull(creditIndex)
+                            if(selectedPack!=null){
+                                CommerceAdFreePurchase(language,null,auth,
+                                    onSignIn={page="login"},onOpenCheckout=onCheckoutUrl,
+                                    onReloadCatalog={scope.launch{
+                                        catalogLoaded=false
+                                        catalog=NativeStoreCatalog.load()
+                                        catalogLoaded=true
+                                        accountSnapshot=auth.account()
+                                    }},creditOffer=selectedPack,
+                                    creditVersion=catalog?.creditsVersion?:0,
+                                    publicSalesOpen=publicSalesOpen)
+                            }
+                        }
                     }
                     "api" -> {
                         Text("API / SP-DECODE",color=muted,fontSize=11.sp)
@@ -321,21 +396,25 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                             HorizontalDivider(color=stroke)
                             Row(verticalAlignment=Alignment.CenterVertically,
                                 horizontalArrangement=Arrangement.spacedBy(9.dp)){
-                                Icon(Icons.Outlined.Block,null,tint=muted)
+                                Icon(Icons.Outlined.Block,null,tint=darkRed)
                                 Text(local("No incluye análisis de aplicaciones APK/APKS",
                                     "APK/APKS application analysis is not included"),
                                     color=muted,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
                             }
                         }
-                        if(!catalogLoaded)LinearProgressIndicator(Modifier.fillMaxWidth(),color=good)
-                        else if(availableApiOffers.isEmpty())SlateCard{Text(disabledLabel,color=muted,fontWeight=FontWeight.SemiBold)}
+                        if(!catalogLoaded)LinearProgressIndicator(Modifier.fillMaxWidth(),color=white)
+                        else if(apiOffers.isEmpty())SlateCard{Text(disabledLabel,color=muted,fontWeight=FontWeight.SemiBold)}
                         else SlateCard{
                             Text(local("Duración del acceso","Access duration"),
                                 color=white,fontWeight=FontWeight.Bold)
                             apiTerms.forEachIndexed{index,item->
                                 Row(Modifier.fillMaxWidth().background(
                                     if(term==index)Color(0xFF414141)else raised,
-                                    RoundedCornerShape(12.dp)).clickable{term=index}
+                                    RoundedCornerShape(12.dp))
+                                    .then(if(term==index)
+                                        Modifier.border(1.dp,darkRed,RoundedCornerShape(12.dp))
+                                        else Modifier)
+                                    .clickable{term=index}
                                     .padding(13.dp),verticalAlignment=Alignment.CenterVertically){
                                     Icon(if(term==index)Icons.Outlined.CheckCircle
                                         else Icons.Outlined.RadioButtonUnchecked,null,
@@ -343,9 +422,7 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                                     Spacer(Modifier.width(10.dp))
                                     Text(item.days.toString()+" "+local("días","days"),
                                         color=white,modifier=Modifier.weight(1f))
-                                    val offer=availableApiOffers[index]
-                                    val displayCurrency=offer.prices.keys.first{code->offer.providers.any{p->p!="mercadopago"||code=="MXN"}}
-                                    Text(usd(item.priceCents)+" "+displayCurrency,color=white)
+                                    Text(usd(item.priceCents)+" "+item.currency,color=white)
                                 }
                             }
                             HorizontalDivider(color=stroke)
@@ -372,8 +449,8 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                                     color=Color(0xFFFFB9B9),fontSize=12.sp)
                             Note(local("Puedes comprar sin IP y configurarla después desde Mi cuenta. La clave no funcionará sin vincular una IP pública válida. Puedes cambiarla más adelante.",
                                 "You may buy without an IP, then bind a public server IP from My account before the key can be used. You may change it later."))
-                            val selectedOffer=availableApiOffers.getOrNull(term)
-                            if(selectedOffer!=null && (serverIp.isBlank()||CommercialServerIp.isPublicLiteral(serverIp))){
+                            val selectedOffer=apiOffers.getOrNull(term)
+                            if(selectedOffer!=null){
                                 CommerceAdFreePurchase(language,null,auth,
                                     onSignIn={page="login"},onOpenCheckout=onCheckoutUrl,
                                     onReloadCatalog={scope.launch{
@@ -381,7 +458,10 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                                         catalog=NativeStoreCatalog.load()
                                         catalogLoaded=true
                                         accountSnapshot=auth.account()
-                                    }},apiOffer=selectedOffer,apiVersion=catalog?.apiVersion?:0,allowedIp=serverIp.trim(),publicSalesOpen=publicSalesOpen)
+                                    }},apiOffer=selectedOffer,apiVersion=catalog?.apiVersion?:0,
+                                    allowedIp=serverIp.trim(),publicSalesOpen=publicSalesOpen,
+                                    buyAllowed=serverIp.isBlank()||
+                                        CommercialServerIp.isPublicLiteral(serverIp))
                             }
                         }
                     }
@@ -414,40 +494,63 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                             }
                         }
                         if(!catalogLoaded)LinearProgressIndicator(
-                            modifier=Modifier.fillMaxWidth(),color=good)
+                            modifier=Modifier.fillMaxWidth(),color=white)
                         else if(catalog==null)Note(local(
                             "No se pudo cargar la tienda. Inténtalo de nuevo más tarde.",
                             "The store is unavailable. Please try again later."))
                         Text(local("Explorar productos","Browse products"),fontSize=19.sp,
                             fontWeight=FontWeight.Bold,color=white)
-                        ProductTile(local("Créditos de análisis","Analysis credits"),
+                        ProductTile(stringResource(R.string.store_analysis_credits),
                             local("Análisis de APK/APKS y resultados técnicos",
                                 "APK/APKS analysis and technical results"),
-                            disabledLabel,
-                            "",
-                            {Icon(Icons.Outlined.Inventory2,null,tint=white,modifier=Modifier.size(29.dp))}){
+                            creditPacks.firstOrNull()?.let{pack->
+                                pack.credits.toString()+" "+
+                                    stringResource(R.string.store_credits)+" · "+
+                                    displayPrice(pack.prices,pack.providers)
+                            }?:disabledLabel,
+                            if(CommerceSession.user!=null)
+                                accountSnapshot?.optJSONObject("credits")
+                                    ?.let{stringResource(R.string.store_credit_balance,
+                                        it.optInt("available",0))}.orEmpty()
+                            else "",
+                            {Icon(Icons.Outlined.Inventory2,null,tint=white,modifier=Modifier.size(29.dp))},
+                            showBuy=creditPacks.isNotEmpty(),
+                            buyEnabled=catalog?.purchasableCreditPacks?.isNotEmpty()==true,
+                            onBuy={detail="credits"}){
                             detail="credits"
                         }
                         ProductTile(local("API Comercial","Commercial API"),
                             local("Archivos, textos, métodos online y catálogos",
                                 "Files, text, online methods and catalogs"),
                             apiTerms.firstOrNull()?.let{offer->
-                                val selected=availableApiOffers.first()
-                                usd(offer.priceCents)+" "+selected.prices.keys.first{code->selected.providers.any{p->p!="mercadopago"||code=="MXN"}}
+                                usd(offer.priceCents)+" "+offer.currency
                             }?:disabledLabel,
-                            if(availableApiOffers.isNotEmpty())buyLabel else "",
-                            {Icon(Icons.Outlined.Code,null,tint=white,modifier=Modifier.size(29.dp))}){
+                            "",
+                            {Icon(Icons.Outlined.Code,null,tint=white,modifier=Modifier.size(29.dp))},
+                            showBuy=apiOffers.isNotEmpty(),
+                            buyEnabled=catalog?.purchasableApiPlans?.isNotEmpty()==true,
+                            onBuy={detail="api"}){
                             detail="api"
                         }
-                        ProductTile(local("Quitar anuncios","Remove ads"),
+                        ProductTile(stringResource(R.string.store_remove_ads),
                             local("Un mes completo sin publicidad","One month without ads"),
                             when {
-                                CommerceSession.adFreeActive -> CommerceAccountWords.get(language,"Active")
-                                adFreeOffer!=null -> adFreeOffer.prices.entries.first{entry->adFreeOffer.providers.any{p->p!="mercadopago"||entry.key=="MXN"}}.let{usd(it.value)+" "+it.key}
+                                CommerceSession.adFreeActive ->
+                                    stringResource(R.string.store_active)
+                                adFreeOffer!=null ->
+                                    displayPrice(adFreeOffer.prices,adFreeOffer.providers)
                                 else -> disabledLabel
                             },
-                            if(adFreeOffer!=null)buyLabel else "",
-                            {AdFreeSymbol(modifier=Modifier.size(29.dp))}){
+                            if(CommerceSession.adFreeActive&&adFreeOffer!=null)
+                                displayPrice(adFreeOffer.prices,adFreeOffer.providers)
+                            else if(!CommerceSession.adFreeActive)
+                                stringResource(R.string.store_no_subscription)
+                            else "",
+                            {AdFreeSymbol(modifier=Modifier.size(42.dp))},
+                            showBuy=adFreeOffer!=null,
+                            buyEnabled=adFreeOffer!=null&&
+                                catalog?.adFreeSaleEnabled(adFreeOffer)==true,
+                            onBuy={detail="ads"}){
                             detail="ads"
                         }
                         ProductTile(local("Canjear código de regalo","Redeem gift code"),

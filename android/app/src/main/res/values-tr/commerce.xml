@@ -6,4 +6,14 @@
     <string name="account_my_account">Hesabım</string>
     <string name="account_store">Mağaza</string>
     <string name="account_open_menu">Menüyü aç</string>
+    <string name="store_buy">Satın al</string>
+    <string name="store_temporarily_disabled">Şimdilik devre dışı</string>
+    <string name="store_active">Etkin</string>
+    <string name="store_no_subscription">Abonelik yok</string>
+    <string name="store_remove_ads">Reklamları kaldır</string>
+    <string name="store_analysis_credits">Analiz kredileri</string>
+    <string name="store_credits">kredi</string>
+    <string name="store_credit_balance">Kredi bakiyesi: %1$d</string>
+    <string name="store_choose_pack">Paket seç</string>
+    <string name="store_renew_access">Erişimi yenile</string>
 </resources>
