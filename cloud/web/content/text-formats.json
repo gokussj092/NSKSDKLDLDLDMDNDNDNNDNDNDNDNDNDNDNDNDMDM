@@ -1,911 +1,917 @@
 {
-  "schemaVersion": 1,
-  "formats": [
-    {
-      "prefix": "falcontunnel://import/",
-      "name": "Falcon Tunnel",
-      "suffix": "falcon",
-      "kind": "text"
-    },
-    {
-      "prefix": "1ftunnel://locked-v2/",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "xhyphertunnelpro://",
-      "name": "Xhypher Tunnel Pro",
-      "suffix": "xhypher",
-      "kind": "text"
-    },
-    {
-      "prefix": "1ftunnel://locked/",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "vextunnel://cloud/",
-      "name": "Vex Tunnel Cloud",
-      "suffix": "vextunnel",
-      "kind": "cloud"
-    },
-    {
-      "prefix": "1ftunnel://1ftlb/",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "1ftunnel://1FTnl/",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "1ftunnel://1FT1/",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "chntunnellite://",
-      "name": "CHN TUNNEL LITE",
-      "suffix": "chn-tunnel-lite",
-      "kind": "text"
-    },
-    {
-      "prefix": "mytunnelproxy://",
-      "name": "My Tunnel Proxy",
-      "suffix": "mtp",
-      "kind": "text"
-    },
-    {
-      "prefix": "safetunnelvpn://",
-      "name": "Safe Tunnel Vpn 1.5",
-      "suffix": "safetunnel",
-      "kind": "text"
-    },
-    {
-      "prefix": "tcxtunnelplus://",
-      "name": "TCx Tunnel Plus",
-      "suffix": "tcx",
-      "kind": "text"
-    },
-    {
-      "prefix": "binkevoltvpn://",
-      "name": "Binke Volt",
-      "suffix": "bvv",
-      "kind": "text"
-    },
-    {
-      "prefix": "eut-settings://",
-      "name": "EUT VPN",
-      "suffix": "eut",
-      "kind": "text"
-    },
-    {
-      "prefix": "mnrtunneludp://",
-      "name": "MNR TUNNEL PLUS",
-      "suffix": "stp",
-      "kind": "cloud"
-    },
-    {
-      "prefix": "1ftunnel://c/",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-dns://",
-      "name": "NetMod DNS",
-      "suffix": "nm",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-vless://",
-      "name": "NetMod VLESS",
-      "suffix": "nm",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-vmess://",
-      "name": "NetMod VMESS",
-      "suffix": "nm",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-trojan://",
-      "name": "NetMod TROJAN",
-      "suffix": "nm",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-socks://",
-      "name": "NetMod SOCKS",
-      "suffix": "nm",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-ss://",
-      "name": "NetMod SS",
-      "suffix": "nm",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-ssr://",
-      "name": "NetMod SSR",
-      "suffix": "nm",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-ssh://",
-      "name": "NetMod SSH",
-      "suffix": "nm",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-wireguard://",
-      "name": "NetMod WIREGUARD",
-      "suffix": "nm",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-trojan-go://",
-      "name": "NetMod TROJAN-GO",
-      "suffix": "nm",
-      "kind": "text"
-    },
-    {
-      "prefix": "nm-xray-json://",
-      "name": "NetModSyna Xray JSON",
-      "suffix": "nm-xray-json",
-      "kind": "text"
-    },
-    {
-      "prefix": "pmtunnellite://",
-      "name": "PM Tunnel Lite",
-      "suffix": "pmtunnel",
-      "kind": "text"
-    },
-    {
-      "prefix": "actunnelvpn://",
-      "name": "AC TUNNEL VPN",
-      "suffix": "actun",
-      "kind": "text"
-    },
-    {
-      "prefix": "eut-payload://",
-      "name": "EUT VPN",
-      "suffix": "eut",
-      "kind": "text"
-    },
-    {
-      "prefix": "slipnet-enc://",
-      "name": "SlipNet",
-      "suffix": "slipnet",
-      "kind": "text"
-    },
-    {
-      "prefix": "xveontunnel://",
-      "name": "XVEON Tunnel Pro",
-      "suffix": "xveon",
-      "kind": "text"
-    },
-    {
-      "prefix": "bshieldnet://",
-      "name": "B SHIELD NET",
-      "suffix": "bshield",
-      "kind": "text"
-    },
-    {
-      "prefix": "darktunnel://",
-      "name": "Dark Tunnel",
-      "suffix": "dark",
-      "kind": "text"
-    },
-    {
-      "prefix": "isv-config://",
-      "name": "STR VIP Proxy",
-      "suffix": "isc",
-      "kind": "text"
-    },
-    {
-      "prefix": "izphvpnpro://",
-      "name": "IZPH VPN Pro",
-      "suffix": "izph",
-      "kind": "text"
-    },
-    {
-      "prefix": "juanscript://",
-      "name": "JuanScript",
-      "suffix": "juan",
-      "kind": "text"
-    },
-    {
-      "prefix": "netfluxvpn://",
-      "name": "NetFlux VPN",
-      "suffix": "netflux",
-      "kind": "text"
-    },
-    {
-      "prefix": "npvt-vless://",
-      "name": "NPV Tunnel",
-      "suffix": "npvs",
-      "kind": "text"
-    },
-    {
-      "prefix": "npvt-vmess://",
-      "name": "NPV Tunnel",
-      "suffix": "npvs",
-      "kind": "text"
-    },
-    {
-      "prefix": "slipstream://",
-      "name": "Custom 1.4",
-      "suffix": "cst",
-      "kind": "text"
-    },
-    {
-      "prefix": "wyrvpnlite://",
-      "name": "WyrLite",
-      "suffix": "wyrl",
-      "kind": "text"
-    },
-    {
-      "prefix": "dgmtunnel://",
-      "name": "DGM Tunnel 15.11.2026",
-      "suffix": "dgm",
-      "kind": "text"
-    },
-    {
-      "prefix": "hamaratnl://",
-      "name": "HAMARA TUNNEL LITE",
-      "suffix": "hamaratnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "hexsecure://",
-      "name": "TeamHz Plus",
-      "suffix": "hexsecure",
-      "kind": "text"
-    },
-    {
-      "prefix": "httptweak://",
-      "name": "HTTP Tweak",
-      "suffix": "httptweak",
-      "kind": "text"
-    },
-    {
-      "prefix": "letsvpngo://",
-      "name": "Lets VPN Go",
-      "suffix": "lets-vpn-go",
-      "kind": "text"
-    },
-    {
-      "prefix": "osptunnel://",
-      "name": "OSP Tunnel",
-      "suffix": "osp",
-      "kind": "text"
-    },
-    {
-      "prefix": "snitunnel://",
-      "name": "SNI Tunnel",
-      "suffix": "sni-tunnel",
-      "kind": "text"
-    },
-    {
-      "prefix": "tourtweak://",
-      "name": "Tour VPN 1.4",
-      "suffix": "tour",
-      "kind": "text"
-    },
-    {
-      "prefix": "vextunnel://",
-      "name": "Vex Tunnel",
-      "suffix": "vextunnel",
-      "kind": "text"
-    },
-    {
-      "prefix": "zamvipnet://",
-      "name": "Zam VIP NET / Free VIP Net",
-      "suffix": "zvn",
-      "kind": "text"
-    },
-    {
-      "prefix": "1ftunnel://",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "npvt-ssh://",
-      "name": "NPV Tunnel",
-      "suffix": "npvs",
-      "kind": "text"
-    },
-    {
-      "prefix": "7netvpn://",
-      "name": "7NET VPN",
-      "suffix": "7net",
-      "kind": "text"
-    },
-    {
-      "prefix": "apnavpn://",
-      "name": "APNA VPN",
-      "suffix": "apnavpn",
-      "kind": "text"
-    },
-    {
-      "prefix": "arjienx://",
-      "name": "Custom 1.4",
-      "suffix": "cst",
-      "kind": "text"
-    },
-    {
-      "prefix": "bshield://",
-      "name": "B SHIELD NET",
-      "suffix": "bshield",
-      "kind": "text"
-    },
-    {
-      "prefix": "dtunnel://",
-      "name": "Dark Tunnel",
-      "suffix": "dark",
-      "kind": "text"
-    },
-    {
-      "prefix": "flexnet://",
-      "name": "FlexNet",
-      "suffix": "flex",
-      "kind": "text"
-    },
-    {
-      "prefix": "hccloud://",
-      "name": "HTTP Custom Cloud (enlaces compatibles)",
-      "suffix": "hc",
-      "kind": "cloud"
-    },
-    {
-      "prefix": "rmplite://",
-      "name": "RMP Tunnel Lite",
-      "suffix": "rmplite",
-      "kind": "text"
-    },
-    {
-      "prefix": "snipher://",
-      "name": "VertexSnipher",
-      "suffix": "vertexsnipher",
-      "kind": "text"
-    },
-    {
-      "prefix": "v2rayng://",
-      "name": "Tx Tunnel",
-      "suffix": "txtunnel",
-      "kind": "text"
-    },
-    {
-      "prefix": "wyrlite://",
-      "name": "WyrLite",
-      "suffix": "wyrl",
-      "kind": "text"
-    },
-    {
-      "prefix": "xhypher://",
-      "name": "Xhypher Tunnel Pro",
-      "suffix": "xhypher",
-      "kind": "text"
-    },
-    {
-      "prefix": "xtravpn://",
-      "name": "XtraVPN",
-      "suffix": "xtravpn",
-      "kind": "text"
-    },
-    {
-      "prefix": "custom://",
-      "name": "Custom 1.4",
-      "suffix": "cst",
-      "kind": "text"
-    },
-    {
-      "prefix": "intvpn://",
-      "name": "IntVPN",
-      "suffix": "intvpn",
-      "kind": "text"
-    },
-    {
-      "prefix": "longx2://",
-      "name": "LONGX2 VPN",
-      "suffix": "longx2",
-      "kind": "text"
-    },
-    {
-      "prefix": "SabDev://",
-      "name": "RH Tunnel Lite",
-      "suffix": "hs",
-      "kind": "text"
-    },
-    {
-      "prefix": "trojan://",
-      "name": "Trojan",
-      "suffix": "trojan",
-      "kind": "text"
-    },
-    {
-      "prefix": "wyrvpn://",
-      "name": "WyrVPN",
-      "suffix": "wyrvpn",
-      "kind": "text"
-    },
-    {
-      "prefix": "acvpn://",
-      "name": "AC Tunnel VPN",
-      "suffix": "acvpn",
-      "kind": "text"
-    },
-    {
-      "prefix": "bdnet://",
-      "name": "BD NET VPN",
-      "suffix": "bdnet",
-      "kind": "text"
-    },
-    {
-      "prefix": "dnstt://",
-      "name": "Custom 1.4",
-      "suffix": "cst",
-      "kind": "text"
-    },
-    {
-      "prefix": "insan://",
-      "name": "STLRAY 1.1.47",
-      "suffix": "insan",
-      "kind": "text"
-    },
-    {
-      "prefix": "pausa://",
-      "name": "PausaVPN (M Light)",
-      "suffix": "pausa",
-      "kind": "text"
-    },
-    {
-      "prefix": "shanS://",
-      "name": "RH Tunnel Lite",
-      "suffix": "hs",
-      "kind": "text"
-    },
-    {
-      "prefix": "shanP://",
-      "name": "CreebTunnel 2.8",
-      "suffix": "cret",
-      "kind": "text"
-    },
-    {
-      "prefix": "v2box://",
-      "name": "V2Box",
-      "suffix": "v2box",
-      "kind": "text"
-    },
-    {
-      "prefix": "v2ray://",
-      "name": "SNI Tunnel",
-      "suffix": "sni-tunnel",
-      "kind": "text"
-    },
-    {
-      "prefix": "vless://",
-      "name": "VLESS",
-      "suffix": "vless",
-      "kind": "text"
-    },
-    {
-      "prefix": "vmess://",
-      "name": "VMess",
-      "suffix": "vmess",
-      "kind": "text"
-    },
-    {
-      "prefix": "xjdev://",
-      "name": "XJ VPN",
-      "suffix": "xj",
-      "kind": "text"
-    },
-    {
-      "prefix": "xjgcp://",
-      "name": "XJ VPN",
-      "suffix": "xj",
-      "kind": "text"
-    },
-    {
-      "prefix": "xjvpn://",
-      "name": "XJ VPN",
-      "suffix": "xj",
-      "kind": "text"
-    },
-    {
-      "prefix": "xveon://",
-      "name": "XVEON Tunnel Pro",
-      "suffix": "xveon",
-      "kind": "text"
-    },
-    {
-      "prefix": "zivpn://",
-      "name": "ZiVPN Tunnel",
-      "suffix": "zivpn",
-      "kind": "text"
-    },
-    {
-      "prefix": "7net://",
-      "name": "7NET VPN",
-      "suffix": "7net",
-      "kind": "text"
-    },
-    {
-      "prefix": "dark://",
-      "name": "Dark Tunnel",
-      "suffix": "dark",
-      "kind": "text"
-    },
-    {
-      "prefix": "flex://",
-      "name": "FlexNet",
-      "suffix": "flex",
-      "kind": "text"
-    },
-    {
-      "prefix": "happ://",
-      "name": "HAPP",
-      "suffix": "happ",
-      "kind": "text"
-    },
-    {
-      "prefix": "izph://",
-      "name": "IZPH VPN Pro",
-      "suffix": "izph",
-      "kind": "text"
-    },
-    {
-      "prefix": "maya://",
-      "name": "MAYA TUN PRO",
-      "suffix": "maya",
-      "kind": "text"
-    },
-    {
-      "prefix": "mobi://",
-      "name": "JuanScript",
-      "suffix": "juan",
-      "kind": "text"
-    },
-    {
-      "prefix": "npvt://",
-      "name": "NPV Tunnel",
-      "suffix": "npvs",
-      "kind": "text"
-    },
-    {
-      "prefix": "sray://",
-      "name": "STLRAY 1.1.47",
-      "suffix": "sray",
-      "kind": "text"
-    },
-    {
-      "prefix": "test://",
-      "name": "STLRAY 1.1.47",
-      "suffix": "test",
-      "kind": "text"
-    },
-    {
-      "prefix": "v2rc://",
-      "name": "SNI Tunnel 1.3.7",
-      "suffix": "v2rc",
-      "kind": "text"
-    },
-    {
-      "prefix": "wyrl://",
-      "name": "WyrLite",
-      "suffix": "wyrl",
-      "kind": "text"
-    },
-    {
-      "prefix": "wyst://",
-      "name": "Ways Tunnel",
-      "suffix": "wyst",
-      "kind": "text"
-    },
-    {
-      "prefix": "1ftlb.",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "1FTnl.",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "dns://",
-      "name": "DNS Tunnel",
-      "suffix": "dns",
-      "kind": "text"
-    },
-    {
-      "prefix": "eut://",
-      "name": "EUT VPN",
-      "suffix": "eut",
-      "kind": "text"
-    },
-    {
-      "prefix": "gpx://",
-      "name": "STLRAY 1.1.47",
-      "suffix": "gpx",
-      "kind": "text"
-    },
-    {
-      "prefix": "hyb://",
-      "name": "STLRAY 1.1.47",
-      "suffix": "sray",
-      "kind": "text"
-    },
-    {
-      "prefix": "mkk://",
-      "name": "MKK Hyper VPN",
-      "suffix": "mkk",
-      "kind": "text"
-    },
-    {
-      "prefix": "nad://",
-      "name": "NadiaVPN",
-      "suffix": "nad",
-      "kind": "text"
-    },
-    {
-      "prefix": "npv://",
-      "name": "NPV Tunnel",
-      "suffix": "npvs",
-      "kind": "text"
-    },
-    {
-      "prefix": "npvs1:",
-      "name": "NPVS",
-      "suffix": "npvs",
-      "kind": "text"
-    },
-    {
-      "prefix": "opq://",
-      "name": "STLRAY 1.1.47",
-      "suffix": "opq",
-      "kind": "text"
-    },
-    {
-      "prefix": "osp://",
-      "name": "OSP Tunnel",
-      "suffix": "osp",
-      "kind": "text"
-    },
-    {
-      "prefix": "ssc://",
-      "name": "SSC Custom",
-      "suffix": "ssc",
-      "kind": "text"
-    },
-    {
-      "prefix": "SVPN1:",
-      "name": "Surya Tunnel 1.7",
-      "suffix": "st",
-      "kind": "text"
-    },
-    {
-      "prefix": "SVPN2:",
-      "name": "Surya Tunnel 1.7",
-      "suffix": "st",
-      "kind": "text"
-    },
-    {
-      "prefix": "SVPN3:",
-      "name": "Surya Tunnel 1.7",
-      "suffix": "st",
-      "kind": "text"
-    },
-    {
-      "prefix": "SVPN4:",
-      "name": "Surya Tunnel 1.7",
-      "suffix": "st",
-      "kind": "text"
-    },
-    {
-      "prefix": "tls://",
-      "name": "TLS Tunnel",
-      "suffix": "tls",
-      "kind": "text"
-    },
-    {
-      "prefix": "tvc://",
-      "name": "STLRAY 1.1.47",
-      "suffix": "tvc",
-      "kind": "text"
-    },
-    {
-      "prefix": "vpn://",
-      "name": "DTunnel Mod",
-      "suffix": "vpn",
-      "kind": "text"
-    },
-    {
-      "prefix": "xvn://",
-      "name": "XVEON Tunnel Pro",
-      "suffix": "xveon",
-      "kind": "text"
-    },
-    {
-      "prefix": "1FTNL:",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "1FT1.",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "dt://",
-      "name": "Dark Tunnel",
-      "suffix": "dark",
-      "kind": "text"
-    },
-    {
-      "prefix": "gv://",
-      "name": "STLRAY 1.1.47",
-      "suffix": "gv",
-      "kind": "text"
-    },
-    {
-      "prefix": "ua://",
-      "name": "Ultra Custom",
-      "suffix": "ua",
-      "kind": "text"
-    },
-    {
-      "prefix": "uv://",
-      "name": "STLRAY 1.1.47",
-      "suffix": "uv",
-      "kind": "text"
-    },
-    {
-      "prefix": "xj://",
-      "name": "XJ VPN",
-      "suffix": "xj",
-      "kind": "text"
-    },
-    {
-      "prefix": "onessh://cloud/",
-      "name": "OneSSH Cloud",
-      "suffix": "onessh",
-      "kind": "cloud"
-    },
-    {
-      "prefix": "onessh-cloud://",
-      "name": "OneSSH Cloud",
-      "suffix": "onessh",
-      "kind": "cloud"
-    },
-    {
-      "prefix": "onessh-lock://",
-      "name": "OneSSH",
-      "suffix": "onessh",
-      "kind": "text"
-    },
-    {
-      "prefix": "onessh://",
-      "name": "OneSSH",
-      "suffix": "onessh",
-      "kind": "text"
-    },
-    {
-      "prefix": "onex://",
-      "name": "OneSSH",
-      "suffix": "onessh",
-      "kind": "text"
-    },
-    {
-      "prefix": "noypivpn://",
-      "name": "NOYPI VPN 1.8",
-      "suffix": "noypivpn",
-      "kind": "text"
-    },
-    {
-      "prefix": "1FTC:",
-      "name": "1FTunnel",
-      "suffix": "1ftnl",
-      "kind": "text"
-    },
-    {
-      "prefix": "cld.",
-      "name": "Cloud Custom 2.0.0",
-      "suffix": "cld",
-      "kind": "text"
-    },
-    {
-      "prefix": "actunnelpro://",
-      "name": "Ac Tunnel Pro",
-      "suffix": "actunnelpro",
-      "kind": "text"
-    },
-    {
-      "prefix": "mega-tun://",
-      "name": "MegaTunnel 1.17.1",
-      "suffix": "mega",
-      "kind": "text"
-    },
-    {
-      "prefix": "moretunnelvpn://",
-      "name": "MORE TUNNEL VPN",
-      "suffix": "moretunnelvpn",
-      "kind": "text"
-    },
-    {
-      "prefix": "AAK3:",
-      "name": "Hum Tunnel Plus 2.0",
-      "suffix": "humtunnelplus",
-      "kind": "text"
-    },
-    {
-      "prefix": "AAK2:",
-      "name": "Hum Tunnel Plus 2.0",
-      "suffix": "humtunnelplus",
-      "kind": "text"
-    },
-    {
-      "prefix": "zynet-server://",
-      "name": "Zynet VPN 0.0.23",
-      "suffix": "zynet",
-      "kind": "text"
-    },
-    {
-      "prefix": "zynet-payload://",
-      "name": "Zynet VPN 0.0.23",
-      "suffix": "zynet",
-      "kind": "text"
-    },
-    {
-      "prefix": "luluv2raytweak://",
-      "name": "LU LU V2RAY VPN 1.0.12",
-      "suffix": "luluv2ray",
-      "kind": "text"
-    },
-    {
-      "prefix": "sibovpn://cloud/",
-      "name": "SiboVPN 2.0.7 Cloud",
-      "suffix": "sv",
-      "kind": "cloud"
-    },
-    {
-      "prefix": "kvpn1:",
-      "name": "Kays VPN 0.1.67",
-      "suffix": "kvpn",
-      "kind": "text"
-    },
-    {
-      "prefix": "vt://",
-      "name": "SSH T PROJECT",
-      "suffix": "vt",
-      "kind": "text"
-    },
-    {
-      "prefix": "vtunnel://",
-      "name": "SSH T PROJECT",
-      "suffix": "vt",
-      "kind": "text"
-    },
-    {
-      "prefix": "stm://",
-      "name": "STM TUNNEL 5.0",
-      "suffix": "stm",
-      "kind": "text"
-    }
-  ]
+ "schemaVersion": 1,
+ "formats": [
+  {
+   "prefix": "falcontunnel://import/",
+   "name": "Falcon Tunnel",
+   "suffix": "falcon",
+   "kind": "text"
+  },
+  {
+   "prefix": "1ftunnel://locked-v2/",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "xhyphertunnelpro://",
+   "name": "Xhypher Tunnel Pro",
+   "suffix": "xhypher",
+   "kind": "text"
+  },
+  {
+   "prefix": "1ftunnel://locked/",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "vextunnel://cloud/",
+   "name": "Vex Tunnel Cloud",
+   "suffix": "vextunnel",
+   "kind": "cloud"
+  },
+  {
+   "prefix": "1ftunnel://1ftlb/",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "1ftunnel://1FTnl/",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "1ftunnel://1FT1/",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "chntunnellite://",
+   "name": "CHN TUNNEL LITE",
+   "suffix": "chn-tunnel-lite",
+   "kind": "text"
+  },
+  {
+   "prefix": "mytunnelproxy://",
+   "name": "My Tunnel Proxy",
+   "suffix": "mtp",
+   "kind": "text"
+  },
+  {
+   "prefix": "safetunnelvpn://",
+   "name": "Safe Tunnel Vpn 1.5",
+   "suffix": "safetunnel",
+   "kind": "text"
+  },
+  {
+   "prefix": "tcxtunnelplus://",
+   "name": "TCx Tunnel Plus",
+   "suffix": "tcx",
+   "kind": "text"
+  },
+  {
+   "prefix": "binkevoltvpn://",
+   "name": "Binke Volt",
+   "suffix": "bvv",
+   "kind": "text"
+  },
+  {
+   "prefix": "eut-settings://",
+   "name": "EUT VPN",
+   "suffix": "eut",
+   "kind": "text"
+  },
+  {
+   "prefix": "mnrtunneludp://",
+   "name": "MNR TUNNEL PLUS",
+   "suffix": "stp",
+   "kind": "cloud"
+  },
+  {
+   "prefix": "1ftunnel://c/",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-dns://",
+   "name": "NetMod DNS",
+   "suffix": "nm",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-vless://",
+   "name": "NetMod VLESS",
+   "suffix": "nm",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-vmess://",
+   "name": "NetMod VMESS",
+   "suffix": "nm",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-trojan://",
+   "name": "NetMod TROJAN",
+   "suffix": "nm",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-socks://",
+   "name": "NetMod SOCKS",
+   "suffix": "nm",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-ss://",
+   "name": "NetMod SS",
+   "suffix": "nm",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-ssr://",
+   "name": "NetMod SSR",
+   "suffix": "nm",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-ssh://",
+   "name": "NetMod SSH",
+   "suffix": "nm",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-wireguard://",
+   "name": "NetMod WIREGUARD",
+   "suffix": "nm",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-trojan-go://",
+   "name": "NetMod TROJAN-GO",
+   "suffix": "nm",
+   "kind": "text"
+  },
+  {
+   "prefix": "nm-xray-json://",
+   "name": "NetModSyna Xray JSON",
+   "suffix": "nm-xray-json",
+   "kind": "text"
+  },
+  {
+   "prefix": "pmtunnellite://",
+   "name": "PM Tunnel Lite",
+   "suffix": "pmtunnel",
+   "kind": "text"
+  },
+  {
+   "prefix": "actunnelvpn://",
+   "name": "AC TUNNEL VPN",
+   "suffix": "actun",
+   "kind": "text"
+  },
+  {
+   "prefix": "eut-payload://",
+   "name": "EUT VPN",
+   "suffix": "eut",
+   "kind": "text"
+  },
+  {
+   "prefix": "slipnet-enc://",
+   "name": "SlipNet",
+   "suffix": "slipnet",
+   "kind": "text"
+  },
+  {
+   "prefix": "xveontunnel://",
+   "name": "XVEON Tunnel Pro",
+   "suffix": "xveon",
+   "kind": "text"
+  },
+  {
+   "prefix": "bshieldnet://",
+   "name": "B SHIELD NET",
+   "suffix": "bshield",
+   "kind": "text"
+  },
+  {
+   "prefix": "darktunnel://",
+   "name": "Dark Tunnel",
+   "suffix": "dark",
+   "kind": "text"
+  },
+  {
+   "prefix": "isv-config://",
+   "name": "STR VIP Proxy",
+   "suffix": "isc",
+   "kind": "text"
+  },
+  {
+   "prefix": "izphvpnpro://",
+   "name": "IZPH VPN Pro",
+   "suffix": "izph",
+   "kind": "text"
+  },
+  {
+   "prefix": "juanscript://",
+   "name": "JuanScript",
+   "suffix": "juan",
+   "kind": "text"
+  },
+  {
+   "prefix": "netfluxvpn://",
+   "name": "NetFlux VPN",
+   "suffix": "netflux",
+   "kind": "text"
+  },
+  {
+   "prefix": "npvt-vless://",
+   "name": "NPV Tunnel",
+   "suffix": "npvs",
+   "kind": "text"
+  },
+  {
+   "prefix": "npvt-vmess://",
+   "name": "NPV Tunnel",
+   "suffix": "npvs",
+   "kind": "text"
+  },
+  {
+   "prefix": "slipstream://",
+   "name": "Custom 1.4",
+   "suffix": "cst",
+   "kind": "text"
+  },
+  {
+   "prefix": "wyrvpnlite://",
+   "name": "WyrLite",
+   "suffix": "wyrl",
+   "kind": "text"
+  },
+  {
+   "prefix": "dgmtunnel://",
+   "name": "DGM Tunnel 15.11.2026",
+   "suffix": "dgm",
+   "kind": "text"
+  },
+  {
+   "prefix": "hamaratnl://",
+   "name": "HAMARA TUNNEL LITE",
+   "suffix": "hamaratnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "hexsecure://",
+   "name": "TeamHz Plus",
+   "suffix": "hexsecure",
+   "kind": "text"
+  },
+  {
+   "prefix": "httptweak://",
+   "name": "HTTP Tweak",
+   "suffix": "httptweak",
+   "kind": "text"
+  },
+  {
+   "prefix": "letsvpngo://",
+   "name": "Lets VPN Go",
+   "suffix": "lets-vpn-go",
+   "kind": "text"
+  },
+  {
+   "prefix": "osptunnel://",
+   "name": "OSP Tunnel",
+   "suffix": "osp",
+   "kind": "text"
+  },
+  {
+   "prefix": "snitunnel://",
+   "name": "SNI Tunnel",
+   "suffix": "sni-tunnel",
+   "kind": "text"
+  },
+  {
+   "prefix": "tourtweak://",
+   "name": "Tour VPN 1.4",
+   "suffix": "tour",
+   "kind": "text"
+  },
+  {
+   "prefix": "vextunnel://",
+   "name": "Vex Tunnel",
+   "suffix": "vextunnel",
+   "kind": "text"
+  },
+  {
+   "prefix": "zamvipnet://",
+   "name": "Zam VIP NET / Free VIP Net",
+   "suffix": "zvn",
+   "kind": "text"
+  },
+  {
+   "prefix": "1ftunnel://",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "npvt-ssh://",
+   "name": "NPV Tunnel",
+   "suffix": "npvs",
+   "kind": "text"
+  },
+  {
+   "prefix": "7netvpn://",
+   "name": "7NET VPN",
+   "suffix": "7net",
+   "kind": "text"
+  },
+  {
+   "prefix": "apnavpn://",
+   "name": "APNA VPN",
+   "suffix": "apnavpn",
+   "kind": "text"
+  },
+  {
+   "prefix": "arjienx://",
+   "name": "Custom 1.4",
+   "suffix": "cst",
+   "kind": "text"
+  },
+  {
+   "prefix": "bshield://",
+   "name": "B SHIELD NET",
+   "suffix": "bshield",
+   "kind": "text"
+  },
+  {
+   "prefix": "dtunnel://",
+   "name": "Dark Tunnel",
+   "suffix": "dark",
+   "kind": "text"
+  },
+  {
+   "prefix": "flexnet://",
+   "name": "FlexNet",
+   "suffix": "flex",
+   "kind": "text"
+  },
+  {
+   "prefix": "hccloud://",
+   "name": "HTTP Custom Cloud (enlaces compatibles)",
+   "suffix": "hc",
+   "kind": "cloud"
+  },
+  {
+   "prefix": "rmplite://",
+   "name": "RMP Tunnel Lite",
+   "suffix": "rmplite",
+   "kind": "text"
+  },
+  {
+   "prefix": "snipher://",
+   "name": "VertexSnipher",
+   "suffix": "vertexsnipher",
+   "kind": "text"
+  },
+  {
+   "prefix": "v2rayng://",
+   "name": "Tx Tunnel",
+   "suffix": "txtunnel",
+   "kind": "text"
+  },
+  {
+   "prefix": "wyrlite://",
+   "name": "WyrLite",
+   "suffix": "wyrl",
+   "kind": "text"
+  },
+  {
+   "prefix": "xhypher://",
+   "name": "Xhypher Tunnel Pro",
+   "suffix": "xhypher",
+   "kind": "text"
+  },
+  {
+   "prefix": "xtravpn://",
+   "name": "XtraVPN",
+   "suffix": "xtravpn",
+   "kind": "text"
+  },
+  {
+   "prefix": "custom://",
+   "name": "Custom 1.4",
+   "suffix": "cst",
+   "kind": "text"
+  },
+  {
+   "prefix": "intvpn://",
+   "name": "IntVPN",
+   "suffix": "intvpn",
+   "kind": "text"
+  },
+  {
+   "prefix": "longx2://",
+   "name": "LONGX2 VPN",
+   "suffix": "longx2",
+   "kind": "text"
+  },
+  {
+   "prefix": "SabDev://",
+   "name": "RH Tunnel Lite",
+   "suffix": "hs",
+   "kind": "text"
+  },
+  {
+   "prefix": "trojan://",
+   "name": "Trojan",
+   "suffix": "trojan",
+   "kind": "text"
+  },
+  {
+   "prefix": "wyrvpn://",
+   "name": "WyrVPN",
+   "suffix": "wyrvpn",
+   "kind": "text"
+  },
+  {
+   "prefix": "acvpn://",
+   "name": "AC Tunnel VPN",
+   "suffix": "acvpn",
+   "kind": "text"
+  },
+  {
+   "prefix": "bdnet://",
+   "name": "BD NET VPN",
+   "suffix": "bdnet",
+   "kind": "text"
+  },
+  {
+   "prefix": "dnstt://",
+   "name": "Custom 1.4",
+   "suffix": "cst",
+   "kind": "text"
+  },
+  {
+   "prefix": "insan://",
+   "name": "STLRAY 1.1.47",
+   "suffix": "insan",
+   "kind": "text"
+  },
+  {
+   "prefix": "pausa://",
+   "name": "PausaVPN (M Light)",
+   "suffix": "pausa",
+   "kind": "text"
+  },
+  {
+   "prefix": "shanS://",
+   "name": "RH Tunnel Lite",
+   "suffix": "hs",
+   "kind": "text"
+  },
+  {
+   "prefix": "shanP://",
+   "name": "CreebTunnel 2.8",
+   "suffix": "cret",
+   "kind": "text"
+  },
+  {
+   "prefix": "v2box://",
+   "name": "V2Box",
+   "suffix": "v2box",
+   "kind": "text"
+  },
+  {
+   "prefix": "v2ray://",
+   "name": "SNI Tunnel",
+   "suffix": "sni-tunnel",
+   "kind": "text"
+  },
+  {
+   "prefix": "vless://",
+   "name": "VLESS",
+   "suffix": "vless",
+   "kind": "text"
+  },
+  {
+   "prefix": "vmess://",
+   "name": "VMess",
+   "suffix": "vmess",
+   "kind": "text"
+  },
+  {
+   "prefix": "xjdev://",
+   "name": "XJ VPN",
+   "suffix": "xj",
+   "kind": "text"
+  },
+  {
+   "prefix": "xjgcp://",
+   "name": "XJ VPN",
+   "suffix": "xj",
+   "kind": "text"
+  },
+  {
+   "prefix": "xjvpn://",
+   "name": "XJ VPN",
+   "suffix": "xj",
+   "kind": "text"
+  },
+  {
+   "prefix": "xveon://",
+   "name": "XVEON Tunnel Pro",
+   "suffix": "xveon",
+   "kind": "text"
+  },
+  {
+   "prefix": "zivpn://",
+   "name": "ZiVPN Tunnel",
+   "suffix": "zivpn",
+   "kind": "text"
+  },
+  {
+   "prefix": "7net://",
+   "name": "7NET VPN",
+   "suffix": "7net",
+   "kind": "text"
+  },
+  {
+   "prefix": "dark://",
+   "name": "Dark Tunnel",
+   "suffix": "dark",
+   "kind": "text"
+  },
+  {
+   "prefix": "flex://",
+   "name": "FlexNet",
+   "suffix": "flex",
+   "kind": "text"
+  },
+  {
+   "prefix": "happ://",
+   "name": "HAPP",
+   "suffix": "happ",
+   "kind": "text"
+  },
+  {
+   "prefix": "izph://",
+   "name": "IZPH VPN Pro",
+   "suffix": "izph",
+   "kind": "text"
+  },
+  {
+   "prefix": "maya://",
+   "name": "MAYA TUN PRO",
+   "suffix": "maya",
+   "kind": "text"
+  },
+  {
+   "prefix": "mobi://",
+   "name": "JuanScript",
+   "suffix": "juan",
+   "kind": "text"
+  },
+  {
+   "prefix": "npvt://",
+   "name": "NPV Tunnel",
+   "suffix": "npvs",
+   "kind": "text"
+  },
+  {
+   "prefix": "sray://",
+   "name": "STLRAY 1.1.47",
+   "suffix": "sray",
+   "kind": "text"
+  },
+  {
+   "prefix": "test://",
+   "name": "STLRAY 1.1.47",
+   "suffix": "test",
+   "kind": "text"
+  },
+  {
+   "prefix": "v2rc://",
+   "name": "SNI Tunnel 1.3.7",
+   "suffix": "v2rc",
+   "kind": "text"
+  },
+  {
+   "prefix": "wyrl://",
+   "name": "WyrLite",
+   "suffix": "wyrl",
+   "kind": "text"
+  },
+  {
+   "prefix": "wyst://",
+   "name": "Ways Tunnel",
+   "suffix": "wyst",
+   "kind": "text"
+  },
+  {
+   "prefix": "1ftlb.",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "1FTnl.",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "dns://",
+   "name": "DNS Tunnel",
+   "suffix": "dns",
+   "kind": "text"
+  },
+  {
+   "prefix": "eut://",
+   "name": "EUT VPN",
+   "suffix": "eut",
+   "kind": "text"
+  },
+  {
+   "prefix": "gpx://",
+   "name": "STLRAY 1.1.47",
+   "suffix": "gpx",
+   "kind": "text"
+  },
+  {
+   "prefix": "hyb://",
+   "name": "STLRAY 1.1.47",
+   "suffix": "sray",
+   "kind": "text"
+  },
+  {
+   "prefix": "mkk://",
+   "name": "MKK Hyper VPN",
+   "suffix": "mkk",
+   "kind": "text"
+  },
+  {
+   "prefix": "nad://",
+   "name": "NadiaVPN",
+   "suffix": "nad",
+   "kind": "text"
+  },
+  {
+   "prefix": "npv://",
+   "name": "NPV Tunnel",
+   "suffix": "npvs",
+   "kind": "text"
+  },
+  {
+   "prefix": "npvs1:",
+   "name": "NPVS",
+   "suffix": "npvs",
+   "kind": "text"
+  },
+  {
+   "prefix": "opq://",
+   "name": "STLRAY 1.1.47",
+   "suffix": "opq",
+   "kind": "text"
+  },
+  {
+   "prefix": "osp://",
+   "name": "OSP Tunnel",
+   "suffix": "osp",
+   "kind": "text"
+  },
+  {
+   "prefix": "ssc://",
+   "name": "SSC Custom",
+   "suffix": "ssc",
+   "kind": "text"
+  },
+  {
+   "prefix": "SVPN1:",
+   "name": "Surya Tunnel 1.7",
+   "suffix": "st",
+   "kind": "text"
+  },
+  {
+   "prefix": "SVPN2:",
+   "name": "Surya Tunnel 1.7",
+   "suffix": "st",
+   "kind": "text"
+  },
+  {
+   "prefix": "SVPN3:",
+   "name": "Surya Tunnel 1.7",
+   "suffix": "st",
+   "kind": "text"
+  },
+  {
+   "prefix": "SVPN4:",
+   "name": "Surya Tunnel 1.7",
+   "suffix": "st",
+   "kind": "text"
+  },
+  {
+   "prefix": "tls://",
+   "name": "TLS Tunnel",
+   "suffix": "tls",
+   "kind": "text"
+  },
+  {
+   "prefix": "tvc://",
+   "name": "STLRAY 1.1.47",
+   "suffix": "tvc",
+   "kind": "text"
+  },
+  {
+   "prefix": "vpn://",
+   "name": "DTunnel Mod",
+   "suffix": "vpn",
+   "kind": "text"
+  },
+  {
+   "prefix": "xvn://",
+   "name": "XVEON Tunnel Pro",
+   "suffix": "xveon",
+   "kind": "text"
+  },
+  {
+   "prefix": "1FTNL:",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "1FT1.",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "dt://",
+   "name": "Dark Tunnel",
+   "suffix": "dark",
+   "kind": "text"
+  },
+  {
+   "prefix": "gv://",
+   "name": "STLRAY 1.1.47",
+   "suffix": "gv",
+   "kind": "text"
+  },
+  {
+   "prefix": "ua://",
+   "name": "Ultra Custom",
+   "suffix": "ua",
+   "kind": "text"
+  },
+  {
+   "prefix": "uv://",
+   "name": "STLRAY 1.1.47",
+   "suffix": "uv",
+   "kind": "text"
+  },
+  {
+   "prefix": "xj://",
+   "name": "XJ VPN",
+   "suffix": "xj",
+   "kind": "text"
+  },
+  {
+   "prefix": "onessh://cloud/",
+   "name": "OneSSH Cloud",
+   "suffix": "onessh",
+   "kind": "cloud"
+  },
+  {
+   "prefix": "onessh-cloud://",
+   "name": "OneSSH Cloud",
+   "suffix": "onessh",
+   "kind": "cloud"
+  },
+  {
+   "prefix": "onessh-lock://",
+   "name": "OneSSH",
+   "suffix": "onessh",
+   "kind": "text"
+  },
+  {
+   "prefix": "onessh://",
+   "name": "OneSSH",
+   "suffix": "onessh",
+   "kind": "text"
+  },
+  {
+   "prefix": "onex://",
+   "name": "OneSSH",
+   "suffix": "onessh",
+   "kind": "text"
+  },
+  {
+   "prefix": "noypivpn://",
+   "name": "NOYPI VPN 1.8",
+   "suffix": "noypivpn",
+   "kind": "text"
+  },
+  {
+   "prefix": "1FTC:",
+   "name": "1FTunnel",
+   "suffix": "1ftnl",
+   "kind": "text"
+  },
+  {
+   "prefix": "cld.",
+   "name": "Cloud Custom 2.0.0",
+   "suffix": "cld",
+   "kind": "text"
+  },
+  {
+   "prefix": "actunnelpro://",
+   "name": "Ac Tunnel Pro",
+   "suffix": "actunnelpro",
+   "kind": "text"
+  },
+  {
+   "prefix": "mega-tun://",
+   "name": "MegaTunnel 1.17.1",
+   "suffix": "mega",
+   "kind": "text"
+  },
+  {
+   "prefix": "moretunnelvpn://",
+   "name": "MORE TUNNEL VPN",
+   "suffix": "moretunnelvpn",
+   "kind": "text"
+  },
+  {
+   "prefix": "AAK3:",
+   "name": "Hum Tunnel Plus 2.0",
+   "suffix": "humtunnelplus",
+   "kind": "text"
+  },
+  {
+   "prefix": "AAK2:",
+   "name": "Hum Tunnel Plus 2.0",
+   "suffix": "humtunnelplus",
+   "kind": "text"
+  },
+  {
+   "prefix": "zynet-server://",
+   "name": "Zynet VPN 0.0.23",
+   "suffix": "zynet",
+   "kind": "text"
+  },
+  {
+   "prefix": "zynet-payload://",
+   "name": "Zynet VPN 0.0.23",
+   "suffix": "zynet",
+   "kind": "text"
+  },
+  {
+   "prefix": "luluv2raytweak://",
+   "name": "LU LU V2RAY VPN 1.0.12",
+   "suffix": "luluv2ray",
+   "kind": "text"
+  },
+  {
+   "prefix": "sibovpn://cloud/",
+   "name": "SiboVPN 2.0.7 Cloud",
+   "suffix": "sv",
+   "kind": "cloud"
+  },
+  {
+   "prefix": "kvpn1:",
+   "name": "Kays VPN 0.1.67",
+   "suffix": "kvpn",
+   "kind": "text"
+  },
+  {
+   "prefix": "vt://",
+   "name": "SSH T PROJECT",
+   "suffix": "vt",
+   "kind": "text"
+  },
+  {
+   "prefix": "vtunnel://",
+   "name": "SSH T PROJECT",
+   "suffix": "vt",
+   "kind": "text"
+  },
+  {
+   "prefix": "stm://",
+   "name": "STM TUNNEL 5.0",
+   "suffix": "stm",
+   "kind": "text"
+  },
+  {
+   "prefix": "exotictunnelplus://",
+   "name": "Exotic Tunnel Plus 1.8",
+   "suffix": "exotictunnelplus",
+   "kind": "text"
+  }
+ ]
 }

@@ -317,6 +317,10 @@ _C8_FILE_ENGINES = {
     # .asl is a protected format (isPassON/MyPass gate, stdin password,
     # exit 3 PASSWORD_REQUIRED/AUTH_FAILED; native key hex-decoded).
     "rj": ("decoders/Python/apps/ExoticFast_VIP/file_decoder.py", "ExoticFast VIP Rk1"),
+    # CAT 164 same tanda: Exotic Tunnel Plus 1.8 carrier (app update
+    # file is generic .js/.rj; .rj retries this reader in decode_file
+    # only after ExoticFast fails, .js stays unregistered generic).
+    "exotictunnelplus": ("decoders/Python/apps/Exotic_Tunnel_Plus/Exotic_Tunnel_Plus_archivos.py", "Exotic Tunnel Plus 1.8"),
     "asl": ("decoders/Python/apps/ASL_Tunnel/file_decoder.py", "ASL TUNNEL 3.0"),
     # C8 (2026-11-27 integration): Sentinel Tunnel 4.0.0, .st override.
     # The frozen C0 decoders/Python/sentinel.py route uses the stored
@@ -1108,6 +1112,18 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             fallback_runtime = sys.executable if canonical["runtime"] == "python" else shutil.which(canonical["runtime"])
             if fallback_runtime:
                 attempts.append((canonical, canonical["source"], fallback_runtime, False, None))
+    if suffix == "rj":
+        # Shared .rj: ExoticFast VIP owns the suffix; Exotic Tunnel
+        # Plus 1.8 update files use the same generic suffix with a
+        # RENZ modo-0 envelope. Retry its reader only on plain
+        # decode failure (attempt loop never retries credential,
+        # version or protection errors). ExoticFast files that open
+        # keep their exact route/result.
+        attempts.append(({"source": "decoders/Python/apps/Exotic_Tunnel_Plus/Exotic_Tunnel_Plus_archivos.py",
+                          "runtime": "python", "name": "Exotic Tunnel Plus 1.8",
+                          "phase": "C8"},
+                         str(ROOT / "decoders/Python/apps/Exotic_Tunnel_Plus/Exotic_Tunnel_Plus_archivos.py"),
+                         sys.executable, False, None))
 
     with tempfile.TemporaryDirectory(prefix="spdecode-c2-") as folder:
         input_file = Path(folder) / ("input." + input_suffix)

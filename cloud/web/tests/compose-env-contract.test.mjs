@@ -22,7 +22,7 @@ function requiredEnvNames(){
  const supplied=JSON.parse(read("../content/supplied-integrations.json"));
  for(const app of supplied.apps??[]){
   for(const request of app.requests??[]){
-   const env=request.secretHeader?.env;
+   const env=request.secretHeader?.env??request.secretQuery?.env;
    if(env)names.add(env);
   }
  }

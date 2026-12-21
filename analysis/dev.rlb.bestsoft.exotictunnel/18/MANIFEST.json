@@ -1,0 +1,25 @@
+{
+ "package": "dev.rlb.bestsoft.exotictunnel",
+ "versionName": "1.8",
+ "versionCode": 18,
+ "apkSha256": "fd53752273147c2281f0157853ecf2f0683c034e8ad2f9cd9f3429102a651fbe",
+ "apksSha256": "3137b5494fa7bf39904918131a296ae9dcf73ae61517e438328ccb97a975b8d5",
+ "state": "VERIFIED_PRESERVED_LIVE",
+ "catalogVersion": 164,
+ "counts": {
+  "apps": 215,
+  "formats": 349,
+  "supplied": 139,
+  "text": 152
+ },
+ "routes": {
+  "file": ".js/.rj app update same modo-0 envelope; .js generic unregistered, .rj fallback after ExoticFast, .exotictunnelplus carrier; synthetic verified, real sample missing",
+  "text": "exotictunnelplus:// synthetic verified, real link missing",
+  "cloud": "none (account auth only, not connected)",
+  "live": "complete preserved Version 17.7, 7 servers, 8 networks, 253 leaves, 93/93 envelopes, 0 sealed; fresh re-fetch empty reply in analysis env"
+ },
+ "playIntegrity": false,
+ "tokens": [
+  "SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN"
+ ]
+}

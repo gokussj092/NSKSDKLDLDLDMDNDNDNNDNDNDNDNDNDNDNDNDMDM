@@ -8,7 +8,7 @@ import {downloadVpnCatalog,providerIds,providerEnabled}
  from "../lib/server-vpn-provider.mjs";
 import {CATALOG_VERSION,SERVER_VPN_METHODS,iconFor}
  from "../lib/server-vpn-catalog.mjs";
-import {SUPPLIED_INTEGRATIONS,SUPPLIED_CATALOG_ITEMS}
+import {SUPPLIED_INTEGRATIONS,SUPPLIED_CATALOG_ITEMS,suppliedRequests,suppliedProviderConfigured}
  from "../lib/supplied-integrations.mjs";
 import {publicTextFormats} from "../lib/text-format-catalog.mjs";
 
@@ -28,6 +28,7 @@ const ENV={
  SPDECODE_ANGELONET_REQUEST_ID:UUID,
  SPDECODE_SILKROAD_VPN_REQUEST_ID:UUID,
  SPDECODE_BOOST_ANDROID_ID:"0123456789abcdef",
+ SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN:"synthetic-exotic-token",
 };
 function environment(t,extra=ENV){
  for(const [key,value] of Object.entries(extra)){
@@ -70,18 +71,18 @@ function grpcNetwork(t,payload){
  return calls;
 }
 
-test("CAT 164 counts: 214 apps, 138 supplied, 151 text, version 164",t=>{
+test("CAT 164 counts: 215 apps, 139 supplied, 152 text, version 164",t=>{
  environment(t);
  assert.equal(CATALOG_VERSION,164);
- assert.equal(SERVER_VPN_METHODS.length,214);
- assert.equal(SUPPLIED_INTEGRATIONS.length,138);
- assert.equal(publicTextFormats().length,151);
- // No catalog() here: it converts all 214 vendor icons and sharp is
+ assert.equal(SERVER_VPN_METHODS.length,215);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,139);
+ assert.equal(publicTextFormats().length,152);
+ // No catalog() here: it converts all 215 vendor icons and sharp is
  // not installed in catalog-integrity CI (CAT 161 lesson). Roster,
  // supplied inventory, text formats and the five new icons pin counts.
  for(const id of ["vpn-lurzavic","trymos","the-king-vpn",
                   "ssh-t-project","zr-conecta-vpn","crissenhz-servers",
-                  "stm-tunnel","angelonet","silkroad-vpn","boost","solid-tunnel-vpn"]){
+                  "stm-tunnel","angelonet","silkroad-vpn","boost","solid-tunnel-vpn","exotic-tunnel-plus"]){
   assert(SERVER_VPN_METHODS.some(x=>x.id===id),id);
   // BOOST original icon is 384px: iconFor would convert it with
   // sharp, which catalog-integrity CI does not install (CAT 161
@@ -95,7 +96,7 @@ test("CAT 164 counts: 214 apps, 138 supplied, 151 text, version 164",t=>{
  // Stark VPN Reloaded is supplied FILE_ONLY: no card, no catalog item.
  assert(SUPPLIED_INTEGRATIONS.some(x=>x.id==="stark-vpn-reloaded"&&x.catalogState==="FILE_ONLY"));
  assert(!SERVER_VPN_METHODS.some(x=>x.id==="stark-vpn-reloaded"));
- for(const id of ["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn","stm-tunnel","angelonet","silkroad-vpn","boost","solid-tunnel-vpn"]){
+ for(const id of ["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn","stm-tunnel","angelonet","silkroad-vpn","boost","solid-tunnel-vpn","exotic-tunnel-plus"]){
   const item=SUPPLIED_CATALOG_ITEMS.find(x=>x.id===id);
   assert(item,id);
   assert.equal(item.remote,id);
@@ -107,6 +108,7 @@ test("CAT 164 counts: 214 apps, 138 supplied, 151 text, version 164",t=>{
  assert.equal(prefixes.filter(p=>p==="dt://").length,1);
  assert.equal(prefixes.filter(p=>p==="stm://").length,1);
  assert.equal(prefixes.filter(p=>p==="hexsecure://").length,1);
+ assert.equal(prefixes.filter(p=>p==="exotictunnelplus://").length,1);
  assert(!JSON.stringify(SERVER_VPN_METHODS).includes(UUID));
 });
 
@@ -258,4 +260,17 @@ test("BOOST guest request shape over mocked https",async t=>{
  const sent=JSON.parse(calls[0].body.toString("utf8"));
  assert.equal(typeof sent.data,"string");
  assert(!calls[0].body.toString("utf8").includes("0123456789abcdef"));
+});
+
+test("Exotic Tunnel Plus token travels only via secretQuery env",async t=>{
+ environment(t);
+ const [request]=suppliedRequests("exotic-tunnel-plus");
+ assert.equal(new URL(request.url).hostname,"tigervipfastvpn.xyz");
+ assert.equal(new URL(request.url).searchParams.get("json"),"synthetic-exotic-token");
+ assert(!JSON.stringify(SUPPLIED_INTEGRATIONS).includes("synthetic-exotic-token"));
+ delete process.env.SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN;
+ assert.equal(suppliedProviderConfigured("exotic-tunnel-plus"),false);
+ assert.throws(()=>suppliedRequests("exotic-tunnel-plus"),/REMOTE_NOT_CONFIGURED/);
+ process.env.SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN="bad token with spaces";
+ assert.equal(suppliedProviderConfigured("exotic-tunnel-plus"),false);
 });

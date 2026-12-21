@@ -1,3550 +1,3584 @@
 {
-  "schemaVersion": 1,
-  "sourceCommit": "361e73c",
-  "apps": [
-    {
-      "id": "24clan-vpn-lite",
-      "appDir": "24clan_VPN_Lite",
-      "name": "24clan VPN Lite",
-      "package": "net.tcodes.vpn",
-      "versionCode": 71,
-      "versionName": "7.5",
-      "catalogModule": "24clan_VPN_Lite.py",
-      "extensions": [
-        "green"
-      ],
-      "textPrefixes": [],
-      "fileModule": "24clan_VPN_Lite.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://24clanvpn.com/updater/bf6d1060f2f2480eba5845c748c5b6",
-          "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "24clan_VPN_Lite.png",
-      "icon": "24clan-vpn-lite.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "ace-injector",
-      "appDir": "ACE_Injector",
-      "name": "ACE Injector",
-      "package": "vpn.aceinjector.by.toxicdeemodder",
-      "versionCode": 20261203,
-      "versionName": "20261203",
-      "catalogModule": "ace_injector.py",
-      "extensions": [
-        "acei"
-      ],
-      "textPrefixes": [],
-      "fileModule": "ace_injector.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://oukmmlkobspzmkbjxect.supabase.co/rest/v1/servers?select=*&active=eq.true&order=sort_order.asc,id.asc&limit=100",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
-          "method": "GET",
-          "headers": {
-            "apikey": "sb_publishable_urIq5VDcwCsCPsJs33NzpQ_hf0nJT7x",
-            "Authorization": "Bearer sb_publishable_urIq5VDcwCsCPsJs33NzpQ_hf0nJT7x",
-            "Accept": "application/json"
-          }
-        }
-      ],
-      "sourceIcon": "ACE_Injector.png",
-      "icon": "ace-injector.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "apna-tunnel-lite",
-      "appDir": "APNA_Tunnel_Lite",
-      "name": "APNA Tunnel Lite",
-      "package": "com.apnatunnel.lite",
-      "versionCode": 51,
-      "versionName": "APNA",
-      "catalogModule": "APNA_Tunnel_Lite.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://paperonboard.com/updater/6aa1acd5d8b2b25e6884eae4483e57",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "APNA_Tunnel_Lite.png",
-      "icon": "apna-tunnel-lite.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "ar-pro-vpn",
-      "appDir": "AR_PRO_VPN",
-      "name": "AR PRO VPN",
-      "package": "noob.arpro.vpn",
-      "versionCode": 3,
-      "versionName": "3.0",
-      "catalogModule": "arpro.py",
-      "extensions": [
-        "ar"
-      ],
-      "textPrefixes": [],
-      "fileModule": "arpro.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://jezvpn.xyz/api/app?json=20ec37d9ba9316e8a793",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "AR_PRO_VPN.png",
-      "icon": "ar-pro-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "at-net-vpn",
-      "appDir": "AT_NET_VPN",
-      "name": "AT NET VPN",
-      "package": "com.technore.atnetvpn",
-      "versionCode": 106,
-      "versionName": "v1.11.27.1",
-      "catalogModule": "AT_NET_VPN.py",
-      "extensions": [
-        "atnet"
-      ],
-      "textPrefixes": [],
-      "fileModule": "AT_NET_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/atnetvpnnew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex"
-        }
-      ],
-      "sourceIcon": "AT_NET_VPN.png",
-      "icon": "at-net-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "binke-volt",
-      "appDir": "Binke_Volt",
-      "name": "Binke Volt",
-      "package": "xyz.binkevoltvpn.org",
-      "versionCode": 11,
-      "versionName": "1.1",
-      "catalogModule": "Binke_Volt.py",
-      "extensions": [
-        "bvv",
-        "js",
-        "rj"
-      ],
-      "textPrefixes": [
-        "binkevoltvpn://"
-      ],
-      "fileModule": "Binke_Volt_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/snapb/B_SHIELD/refs/heads/main/Benben_cnofig.js",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Binke_Volt.png",
-      "icon": "binke-volt.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "catnet-vpn",
-      "appDir": "CATNET_VPN",
-      "name": "CATNET VPN",
-      "package": "net.catnet.vpn",
-      "versionCode": 43,
-      "versionName": "1.3.9",
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [],
-      "sourceIcon": "CATNET_VPN.png",
-      "icon": "catnet-vpn.png",
-      "catalogState": "CONNECTED",
-      "existingBroker": true
-    },
-    {
-      "id": "continent-vpn",
-      "appDir": "CONTINENT_VPN",
-      "name": "CONTINENT VPN",
-      "package": "com.socksfast.vpn",
-      "versionCode": 16,
-      "versionName": "1.1.6",
-      "catalogModule": "ContinentVPN.py",
-      "extensions": [
-        "cont"
-      ],
-      "textPrefixes": [],
-      "fileModule": "ContinentVPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/freecont/freesurf/main/free237.json",
-          "agent": "ContinentVPN-App",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "CONTINENT_VPN.png",
-      "icon": "continent-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "dtunnel-mod",
-      "appDir": "DTunnel_Mod",
-      "name": "DTunnel Mod",
-      "package": "com.dtunnel.v2ray.pro",
-      "versionCode": 9,
-      "versionName": "4.2.5",
-      "catalogModule": "DTunnel.py",
-      "extensions": [],
-      "textPrefixes": [
-        "vpn://"
-      ],
-      "fileModule": "DTunnel_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://dtmod.cloud/api/dtunnelmod",
-          "agent": "DTunnelMod (@DTunnelMod, @DTunnelModGroup, @LightXVD)",
-          "method": "GET",
-          "headers": {
-            "dtunnel-update": "app_config"
-          },
-          "secretHeader": {
-            "header": "dtunnel-token",
-            "env": "SPDECODE_DTUNNEL_REQUEST_ID"
-          }
-        }
-      ],
-      "sourceIcon": "DTunnel.png",
-      "icon": "dtunnel-mod.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "docnet-vpn",
-      "appDir": "DocNet_VPN",
-      "name": "DocNet VPN",
-      "package": "tech.docnet.docnetvpn",
-      "versionCode": 314,
-      "versionName": "6.1.4",
-      "catalogModule": "DocNet_VPN.py",
-      "extensions": [],
-      "textPrefixes": [
-        "docnet://docnet.tech",
-        "https://import.docnet.tech"
-      ],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://docnet.tech/configs/",
-          "agent": "Dart/3.4 (dart:io)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "DocNet_VPN.png",
-      "icon": "docnet-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "edoz-tunnel",
-      "appDir": "EDOZ_Tunnel",
-      "name": "EDOZ Tunnel",
-      "package": "net.androidtechvilla.edoztunnel",
-      "versionCode": 28,
-      "versionName": "3.7",
-      "catalogModule": "EDOZ_Tunnel.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/chrisrepair/Updates/main/Edoztunnnel%20lite%20V7%202024",
-          "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "EDOZ_Tunnel.png",
-      "icon": "edoz-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "edoz-tunnel-pro",
-      "appDir": "EDOZ_Tunnel_Pro",
-      "name": "EDOZ Tunnel Pro",
-      "package": "net.androidtechvilla.edoztunnelpro",
-      "versionCode": 15,
-      "versionName": "2.4",
-      "catalogModule": "EDOZ_Tunnel_Pro.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/chrisrepair/Updates/main/Edoztunnel%20Pro%20V7%202024",
-          "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
-          "method": "GET",
-          "headers": {}
-        },
-        {
-          "name": "vip",
-          "url": "https://raw.githubusercontent.com/chrisrepair/Updates/main/Edoztunnel%20Pro%20VIP%20V3",
-          "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "EDOZ_Tunnel_Pro.png",
-      "icon": "edoz-tunnel-pro.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "edoz-injector",
-      "appDir": "Edoz_Injector",
-      "name": "Edoz Injector",
-      "package": "net.androidtechvilla.edozinjector",
-      "versionCode": 4,
-      "versionName": "Edoz Injector Reloaded",
-      "catalogModule": "EdozInjector.py",
-      "extensions": [
-        "zoba"
-      ],
-      "textPrefixes": [],
-      "fileModule": "EdozInjector_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/chrisrepair/Updates/refs/heads/main/Chizzy%20Tribe%20VPN%20V1",
-          "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "EdozInjector.png",
-      "icon": "edoz-injector.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "e-san-vpn",
-      "appDir": "E_SAN_VPN",
-      "name": "E-SAN VPN",
-      "package": "com.misaki.esanvpn",
-      "versionCode": 74,
-      "versionName": "1.6.4",
-      "catalogModule": "E_SAN_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "E_SAN_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://e-san-vpn.in.net/ServerUpdate/e-san-vpn.json",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "E_SAN_VPN.png",
-      "icon": "e-san-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "fat-tunnel-lite",
-      "appDir": "Fat_Tunnel_Lite",
-      "name": "Fat Tunnel Lite",
-      "package": "vpn.jx.strongudp",
-      "versionCode": 12,
-      "versionName": "Fat V1.12",
-      "catalogModule": "Fat_Tunnel_Lite.py",
-      "extensions": [
-        "fat"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Fat_Tunnel_Lite_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/fattunnel/",
-          "agent": "Fat Tunnel Lite",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Fat_Tunnel_Lite.png",
-      "icon": "fat-tunnel-lite.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "guruz-tunnel",
-      "appDir": "Guruz_Tunnel",
-      "name": "Guruz Tunnel",
-      "package": "com.guruz.tunnel",
-      "versionCode": 186,
-      "versionName": "18.6",
-      "catalogModule": "Guruz_Tunnel.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/guruzgh-ed/conf/refs/heads/main/gt.js",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Guruz_Tunnel.png",
-      "icon": "guruz-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "guruz-vpn",
-      "appDir": "Guruz_VPN",
-      "name": "Guruz VPN",
-      "package": "guruz.vpn.tunnel",
-      "versionCode": 184,
-      "versionName": "18.4",
-      "catalogModule": "Guruz_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/gv.js",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Guruz_VPN.png",
-      "icon": "guruz-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "hamara-tunnel-lite",
-      "appDir": "HAMARA_TUNNEL_LITE",
-      "name": "HAMARA TUNNEL LITE",
-      "package": "com.hamarateam.litetunnel",
-      "versionCode": 20,
-      "versionName": "2.9",
-      "catalogModule": "HAMARA_TUNNEL_LITE.py",
-      "extensions": [
-        "hamaratnl"
-      ],
-      "textPrefixes": [
-        "hamaratnl://"
-      ],
-      "fileModule": "HAMARA_TUNNEL_LITE_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://paperonboard.com/updater/d146deb8a1d4f91cc0a7bbdac230da",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "HAMARA_TUNNEL_LITE.png",
-      "icon": "hamara-tunnel-lite.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "hx-tunnel",
-      "appDir": "HX_Tunnel_VPN",
-      "name": "HX Tunnel VPN",
-      "package": "com.hxtunnel.vpn",
-      "versionCode": 15,
-      "versionName": "Hx-Build15",
-      "catalogModule": "HX_Tunnel_VPN.py",
-      "extensions": [
-        "hxt"
-      ],
-      "textPrefixes": [],
-      "fileModule": "HX_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://ctxrelay.online/updater/e7aa9907021632c39b0e0573e11861",
-          "agent": "HX Tunnel VPN/Hx-Build15",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "HX_Tunnel_VPN.png",
-      "icon": "hx-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "handsome-fast",
-      "appDir": "Handsome_Fast",
-      "name": "Handsome Fast",
-      "package": "com.handsomefast.app",
-      "versionCode": 13,
-      "versionName": "2.2",
-      "catalogModule": "Handsome_Fast.py",
-      "extensions": [
-        "hsome"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Handsome_Fast_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/pipoyrichards/HANDSOMEFAST/refs/heads/main/FEBRUARY",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Handsome_Fast.png",
-      "icon": "handsome-fast.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "hex-custom",
-      "appDir": "Hex_Custom",
-      "name": "Hex Custom",
-      "package": "com.hex.custom.jotchuast",
-      "versionCode": 107,
-      "versionName": "10.6.7",
-      "catalogModule": "Hex_Custom.py",
-      "extensions": [
-        "hexcm"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Hex_Custom_10.6.7.py",
-      "requests": [],
-      "sourceIcon": "Hex_Custom.png",
-      "icon": "hex-custom.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "rev-hunter",
-      "appDir": "Hunter_VPN",
-      "name": "Rev Hunter",
-      "package": "com.hunter.net",
-      "versionCode": 48,
-      "versionName": "48",
-      "catalogModule": "Hunter_VPN.py",
-      "extensions": [
-        "rev",
-        "custom"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Hunter_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://update.revhuntervpn.com/cache/48",
-          "agent": "RevHunter/48",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Hunter_VPN.png",
-      "icon": "rev-hunter.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "ignix-vpn-max",
-      "appDir": "IGNIX_VPN_MAX",
-      "name": "IGNIX VPN MAX",
-      "package": "http.ignixmax.vpn",
-      "versionCode": 44,
-      "versionName": "44",
-      "catalogModule": "IGNIX_VPN_MAX.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "IGNIX_VPN_MAX_archivos.py",
-      "requests": [],
-      "sourceIcon": "IGNIX_VPN_MAX.png",
-      "icon": "ignix-vpn-max.png",
-      "catalogState": "CIPHER_PENDING"
-    },
-    {
-      "id": "ip-tunnel",
-      "appDir": "IP_Tunnel",
-      "name": "IP Tunnel",
-      "package": "com.iptunnel.tunnel",
-      "versionCode": 55,
-      "versionName": "1.5.5-alpha",
-      "catalogModule": "IP_Tunnel.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "IP_Tunnel_archivos.py",
-      "requests": [],
-      "sourceIcon": "IP_Tunnel.png",
-      "icon": "ip-tunnel.png",
-      "catalogState": "PLAY_INTEGRITY_REQUIRED"
-    },
-    {
-      "id": "jetroi",
-      "appDir": "JetRoi",
-      "name": "JetRoi",
-      "package": "co.strongteam.jetroi",
-      "versionCode": 15,
-      "versionName": "v1.11.27.1",
-      "catalogModule": "JetRoi.py",
-      "extensions": [
-        "bcnet",
-        "bccnet"
-      ],
-      "textPrefixes": [],
-      "fileModule": "JetRoi_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/bcnetlitenew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex"
-        }
-      ],
-      "sourceIcon": "JetRoi.png",
-      "icon": "jetroi.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "lets-vpn-go",
-      "appDir": "Lets_VPN_Go",
-      "name": "Lets VPN Go",
-      "package": "smith.vpn.ko.ni.pro",
-      "versionCode": 17,
-      "versionName": "1.7",
-      "catalogModule": "Lets_VPN_Go.py",
-      "extensions": [
-        "js",
-        "rj"
-      ],
-      "textPrefixes": [
-        "letsvpngo://"
-      ],
-      "fileModule": "Lets_VPN_Go_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/TkMasterc/LetsVPN/refs/heads/main/README.md",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Lets_VPN_Go.png",
-      "icon": "lets-vpn-go.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "linklayer",
-      "appDir": "LinkLayer",
-      "name": "LinkLayer VPN",
-      "package": "com.newtoolsworks.linklayer",
-      "versionCode": 93,
-      "versionName": "3.11.2",
-      "catalogModule": "LinkLayer.py",
-      "extensions": [
-        "lnk"
-      ],
-      "textPrefixes": [],
-      "fileModule": "LinkLayer_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://linklayer.newtoolsworks.com/free.php",
-          "agent": "Go-http-client/1.1",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "LinkLayer.png",
-      "icon": "linklayer.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "litron-vpn",
-      "appDir": "Litron_VPN",
-      "name": "LITRON VPN",
-      "package": "com.fleet.vpn",
-      "versionCode": 25,
-      "versionName": null,
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://godtechprime.github.io/latestv2ray.txt",
-          "agent": "okhttp/5.0.0-alpha.3",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Fleet_VPN.png",
-      "icon": "litron-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "mm-tunnel",
-      "appDir": "MM_Tunnel",
-      "name": "MM Tunnel",
-      "package": "co.strongteam.marvsudp",
-      "versionCode": 58,
-      "versionName": "v1.12.14.1",
-      "catalogModule": "Marvs_UDP.py",
-      "extensions": [
-        "mmt"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Marvs_UDP_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/mmtunnelnew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex"
-        }
-      ],
-      "sourceIcon": "Marvs_UDP.png",
-      "icon": "mm-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "marvs-ssh",
-      "appDir": "Marvs_SSH",
-      "name": "Marvs SSH / T20-VPN",
-      "package": "vpn.marvs.ssh",
-      "versionCode": 47,
-      "versionName": "v1.10.5.3",
-      "catalogModule": "Marvs_SSH.py",
-      "extensions": [
-        "t20"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Marvs_SSH_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/t20/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex"
-        }
-      ],
-      "sourceIcon": "Marvs_SSH.png",
-      "icon": "marvs-ssh.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "netmx-vpn",
-      "appDir": "NetMx_VPN",
-      "name": "NetMx VPN",
-      "package": "com.imxfree.vpn",
-      "versionCode": 207,
-      "versionName": "2.0.7",
-      "catalogModule": "NetMx_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "NetMx_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/MarVarGueZ/Mio/refs/heads/main/vpsvip.json",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "NetMx_VPN.png",
-      "icon": "netmx-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "osp-tunnel",
-      "appDir": "OSP_Tunnel",
-      "name": "OSP Tunnel",
-      "package": "xyz.osptunnel.org",
-      "versionCode": 37,
-      "versionName": "3.7",
-      "catalogModule": "OSP_Tunnel.py",
-      "extensions": [
-        "osp"
-      ],
-      "textPrefixes": [
-        "osptunnel://",
-        "osp://"
-      ],
-      "fileModule": "OSP_Tunnel_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/MAKE-MONEY-MILLION-DOLLAR-PER-DAY/7net-Team/refs/heads/main/7net%2BAll_Team.js",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "OSP_Tunnel.png",
-      "icon": "osp-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "oneftunnel",
-      "appDir": "OneFTunnel",
-      "name": "1FTunnel",
-      "package": "com.oneftunnel.app",
-      "versionCode": 151,
-      "versionName": "0.7.25",
-      "catalogModule": "1FTunnel.py",
-      "extensions": [
-        "1ftnl"
-      ],
-      "textPrefixes": [
-        "1FTnl.",
-        "1FT1.",
-        "1ftunnel://1FTnl/",
-        "1ftunnel://1FT1/",
-        "1ftunnel://locked-v2/",
-        "1ftunnel://locked/",
-        "1FTlb.",
-        "1ftunnel://1FTlb/",
-        "1ftunnel://",
-        "1ftunnel://c/",
-        "1FTC:",
-        "1FTNL:"
-      ],
-      "fileModule": "1FTunnel_archivos.py",
-      "requests": [],
-      "sourceIcon": "1FTunnel.png",
-      "icon": "oneftunnel.png",
-      "catalogState": "USER_PROFILES_ONLY"
-    },
-    {
-      "id": "pnt-vpn",
-      "appDir": "PNT_VPN",
-      "name": "PNT VPN",
-      "package": "com.pntvpn.net",
-      "versionCode": 28,
-      "versionName": "1.2.8",
-      "catalogModule": "PNT_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "updater",
-          "url": "https://raw.githubusercontent.com/sansoe2022/new_pntvpn/refs/heads/main/v28Api.json",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        },
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/sansoe2022/new_pntvpn/refs/heads/main/v28Config",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "PNT_VPN.png",
-      "icon": "pnt-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "pukang-vpn",
-      "appDir": "PUKANG_VPN",
-      "name": "PUKANG VPN",
-      "package": "com.pukangvpn.th",
-      "versionCode": 87,
-      "versionName": "8.7",
-      "catalogModule": "PUKANG_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "PUKANG_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://pukangvpn.xyz/pukangvpn/Config.json",
-          "agent": "okhttp/5.3.2",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "PUKANG_VPN.png",
-      "icon": "pukang-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "peru-vpn",
-      "appDir": "Peru_VPN",
-      "name": "Peru VPN",
-      "package": "com.peru.vpn",
-      "versionCode": 412,
-      "versionName": "4.1.2",
-      "catalogModule": "Peru_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "Peru_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://free.tunneldoom.space/config.json",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Peru_VPN.png",
-      "icon": "peru-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "ra-tunnel",
-      "appDir": "RA_Tunnel",
-      "name": "RA Tunnel Lite",
-      "package": "org.ratunnellite.xyz",
-      "versionCode": 14,
-      "versionName": "1.4",
-      "catalogModule": "RA_Tunnel.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/rajon-apps-2026/RA-Tunnel-Lite-Updater/refs/heads/main/update.js",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "RA_Tunnel.png",
-      "icon": "ra-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "reg-tunnel",
-      "appDir": "REG_Tunnel_VPN",
-      "name": "REG Tunnel VPN",
-      "package": "io.isvsoft.pub.regtunnelvpn",
-      "versionCode": 102,
-      "versionName": "v1.11.27.1",
-      "catalogModule": "REG_Tunnel_VPN.py",
-      "extensions": [
-        "reg"
-      ],
-      "textPrefixes": [],
-      "fileModule": "REG_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/regtunnelnew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex"
-        }
-      ],
-      "sourceIcon": "REG_Tunnel_VPN.png",
-      "icon": "reg-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "rjc-tunnel-vpn",
-      "appDir": "RJC_Tunnel_VPN",
-      "name": "RJC Tunnel VPN",
-      "package": "com.rjctunnel.vpn",
-      "versionCode": 19,
-      "versionName": "RJC-19",
-      "catalogModule": "RJC_Tunnel_VPN.py",
-      "extensions": [
-        "rjc"
-      ],
-      "textPrefixes": [],
-      "fileModule": "RJC_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/pipoyrichards/RJCTUNNEL/refs/heads/main/FEBRUARY",
-          "agent": "datatransport/3.3.0 android/",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "RJC_Tunnel_VPN.png",
-      "icon": "rjc-tunnel-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "rnv-tunnel-vpn",
-      "appDir": "RNV_Tunnel_VPN",
-      "name": "RNV Tunnel VPN",
-      "package": "io.isvsoft.pub.rnvtunnelvpn",
-      "versionCode": 103,
-      "versionName": "v1.11.27.1",
-      "catalogModule": "RNV_Tunnel_VPN.py",
-      "extensions": [
-        "rnv"
-      ],
-      "textPrefixes": [],
-      "fileModule": "RNV_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/rnvtunnelnew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex"
-        }
-      ],
-      "sourceIcon": "RNV_Tunnel_VPN.png",
-      "icon": "rnv-tunnel-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "rovpn",
-      "appDir": "RoVPN",
-      "name": "RoVPN",
-      "package": "com.mobileapp.rovpn",
-      "versionCode": 76,
-      "versionName": "7.6",
-      "catalogModule": "RoVPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "RoVPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://iovpn.me/app/config/rooojshsh727272h3n.php",
-          "agent": "okhttp/4.12.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "RoVPN.png",
-      "icon": "rovpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "slow-dns",
-      "appDir": "SLOW_DNS",
-      "name": "SLOW DNS",
-      "package": "slowdns.minapronetvpn.com.eg",
-      "versionCode": 6,
-      "versionName": "6.0.0",
-      "catalogModule": "SLOW_DNS.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "updater",
-          "url": "https://raw.githubusercontent.com/MinaDiNabil/update.link/refs/heads/main/slowdns_updater",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        },
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/MinaDiNabil/update.link/refs/heads/main/slowdns_config.json",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "SLOW_DNS.png",
-      "icon": "slow-dns.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "sni-tunnel",
-      "appDir": "SNI_Tunnel",
-      "name": "SNI Tunnel",
-      "package": "com.asnly.snitunnel",
-      "versionCode": 32,
-      "versionName": "1.3.0",
-      "catalogModule": "SNI_Tunnel.py",
-      "extensions": [],
-      "textPrefixes": [
-        "snitunnel://",
-        "v2ray://"
-      ],
-      "fileModule": "SNI_Tunnel_archivos.py",
-      "requests": [],
-      "sourceIcon": "SNI_Tunnel.png",
-      "icon": "sni-tunnel.png",
-      "catalogState": "USER_SUBSCRIPTIONS_ONLY"
-    },
-    {
-      "id": "sn-vpn",
-      "appDir": "SN_VPN",
-      "name": "SN VPN",
-      "package": "com.snnombre.snvpn",
-      "versionCode": 545,
-      "versionName": "5.4.5",
-      "catalogModule": "snvpn_snx1_decoder.py",
-      "extensions": [
-        "sn"
-      ],
-      "textPrefixes": [],
-      "fileModule": "snvpn_snx1_decoder.py",
-      "requests": [],
-      "sourceIcon": "SN_VPN.png",
-      "icon": "sn-vpn.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "s-tunnel",
-      "appDir": "S_Tunnel",
-      "name": "S Tunnel",
-      "package": "com.stunnel.dev",
-      "versionCode": 157,
-      "versionName": "11.4.7",
-      "catalogModule": "S_Tunnel.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "http://servers.jk5.fun/servers.json",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "S_Tunnel.png",
-      "icon": "s-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "shield-tunnel",
-      "appDir": "Shield_Tunnel",
-      "name": "Shield Tunnel / One Shield Tunnel",
-      "package": "one.shield.tunnel",
-      "versionCode": 82,
-      "versionName": "v1.11.27.1",
-      "catalogModule": "Shield_Tunnel.py",
-      "extensions": [
-        "ost"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Shield_Tunnel_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/oneshieldtunnelnew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatexx"
-        }
-      ],
-      "sourceIcon": "Shield_Tunnel.png",
-      "icon": "shield-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "shield-vpn",
-      "appDir": "Shield_VPN",
-      "name": "Shield VPN",
-      "package": "litron.shield.vpn",
-      "versionCode": 18,
-      "versionName": "18.0",
-      "catalogModule": "Shield_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://godtechprime.github.io/shieldneko.txt",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Shield_VPN.png",
-      "icon": "shield-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "siam-vpn",
-      "appDir": "Siam_VPN",
-      "name": "Siam VPN",
-      "package": "siam.pro.net",
-      "versionCode": 49,
-      "versionName": "4.9",
-      "catalogModule": "Siam_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "Siam_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "http://unifi.thai-vpn.com/app-patch/patch-siam-3",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Siam_VPN.png",
-      "icon": "siam-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "trm-tunnel",
-      "appDir": "TRM_Tunnel",
-      "name": "TRM Tunnel",
-      "package": "com.trm.tunnel",
-      "versionCode": 19,
-      "versionName": "2.8",
-      "catalogModule": "TRM_Tunnel.py",
-      "extensions": [
-        "hxt"
-      ],
-      "textPrefixes": [],
-      "fileModule": "TRM_Tunnel_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://trmrelay.store/updater/b30b74ddd6a4c221face88bdcd27df",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "TRM_Tunnel.png",
-      "icon": "trm-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "trp-tunnel",
-      "appDir": "TRP_Tunnel",
-      "name": "TRP Tunnel",
-      "package": "com.trptunnel.xyz",
-      "versionCode": 109,
-      "versionName": "1.0.9",
-      "catalogModule": "TRP_Tunnel.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/Jcacanog12/trinet-pro-reborn-auto/refs/heads/main/Trinetv5",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "TRP_Tunnel.png",
-      "icon": "trp-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "udp-thunder-vpn",
-      "appDir": "UDP_Thunder_VPN",
-      "name": "UDP Thunder VPN",
-      "package": "com.udpthunder.vpn",
-      "versionCode": 6,
-      "versionName": "1.5",
-      "catalogModule": "UDP_Thunder_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "UDP_Thunder_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://freedomnavigate.com/updater/2ee4ec6e75df8910d98e7bb33f12e1",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "UDP_Thunder_VPN.png",
-      "icon": "udp-thunder-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "v2box",
-      "appDir": "V2Box",
-      "name": "V2Box",
-      "package": "dev.hexasoftware.v2box",
-      "versionCode": 88,
-      "versionName": "6.2.3",
-      "catalogModule": "V2Box.py",
-      "extensions": [
-        "v2box"
-      ],
-      "textPrefixes": [
-        "v2box://locked=",
-        "v2box://install-config",
-        "v2box://install-sub"
-      ],
-      "fileModule": "V2Box_archivos.py",
-      "requests": [],
-      "sourceIcon": "V2Box.png",
-      "icon": "v2box.png",
-      "catalogState": "USER_SUBSCRIPTIONS_ONLY"
-    },
-    {
-      "id": "v2ovpn",
-      "appDir": "V2OVPN",
-      "name": "V2OVPN",
-      "package": "com.v2rayservice.v2ovpn",
-      "versionCode": 63,
-      "versionName": "2.2.3",
-      "catalogModule": "V2OVPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "V2OVPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://iovpn.me/app/config/rooojshsh727272h3n.php",
-          "agent": "okhttp/4.12.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "V2OVPN.png",
-      "icon": "v2ovpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "vc-vpn",
-      "appDir": "VC_VPN",
-      "name": "VC VPN",
-      "package": "com.vc.vpn",
-      "versionCode": 80,
-      "versionName": "8.0",
-      "catalogModule": "VC_VPN.py",
-      "extensions": [
-        "tgv",
-        "vcv"
-      ],
-      "textPrefixes": [],
-      "fileModule": "VC_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/guruzgh-ed/conf/refs/heads/main/vc.js",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "VC_VPN.png",
-      "icon": "vc-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "vertexsnipher",
-      "appDir": "VertexSnipher",
-      "name": "VertexSnipher",
-      "package": "codes.juanscript.vertexsnipher",
-      "versionCode": 46,
-      "versionName": "0.1.46",
-      "catalogModule": "VertexSnipher.py",
-      "extensions": [],
-      "textPrefixes": [
-        "snipher://"
-      ],
-      "fileModule": "VertexSnipher_archivos.py",
-      "requests": [],
-      "sourceIcon": "VertexSnipher.png",
-      "icon": "vertexsnipher.png",
-      "catalogState": "PROVIDER_IDENTITY_REQUIRED"
-    },
-    {
-      "id": "xj-vpn",
-      "appDir": "XJ_VPN",
-      "name": "XJ VPN",
-      "package": "net.xj.vpn",
-      "versionCode": 99,
-      "versionName": "1.9.7",
-      "catalogModule": "XJ_VPN.py",
-      "extensions": [
-        "xj"
-      ],
-      "textPrefixes": [
-        "xj://",
-        "xjgcp://",
-        "xjdev://",
-        "xjvpn://"
-      ],
-      "fileModule": "XJ_VPN_archivos.py",
-      "requests": [],
-      "sourceIcon": "XJ_VPN.png",
-      "icon": "xj-vpn.png",
-      "catalogState": "PLAY_INTEGRITY_REQUIRED"
-    },
-    {
-      "id": "xui-tunnel",
-      "appDir": "XUI_Tunnel",
-      "name": "XUI Tunnel VPN",
-      "package": "com.xui_tunnel",
-      "versionCode": 6,
-      "versionName": "6.0",
-      "catalogModule": "XUI_Tunnel.py",
-      "extensions": [
-        "xui"
-      ],
-      "textPrefixes": [],
-      "fileModule": "XUI_Tunnel_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://deeptun.xyz/api/app?json=fb05d52c82789ba38e2a",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "XUI_Tunnel.png",
-      "icon": "xui-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "xveon-tunnel-pro",
-      "appDir": "XVEON_Tunnel_Pro",
-      "name": "XVEON Tunnel Pro",
-      "package": "com.xveon.tunnelpro",
-      "versionCode": 8,
-      "versionName": "8.1",
-      "extensions": [
-        "xveon",
-        "xvn"
-      ],
-      "textPrefixes": [
-        "xveontunnel://",
-        "xveon://",
-        "xvn://"
-      ],
-      "fileModule": "file_decoder.py",
-      "requests": [],
-      "sourceIcon": "XVEON_Tunnel_Pro.png",
-      "icon": "xveon-tunnel-pro.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "xtravpn",
-      "appDir": "XtraVPN",
-      "name": "XtraVPN",
-      "package": "com.xtravpn.dev",
-      "versionCode": 62,
-      "versionName": "1.0.36",
-      "catalogModule": "XtraVPN.py",
-      "extensions": [],
-      "textPrefixes": [
-        "xtravpn://"
-      ],
-      "fileModule": null,
-      "requests": [],
-      "sourceIcon": "XtraVPN.png",
-      "icon": "xtravpn.png",
-      "catalogState": "CUSTOM_CODE_URL_REQUIRED"
-    },
-    {
-      "id": "yla-vpn",
-      "appDir": "YLA_VPN",
-      "name": "YLA VPN",
-      "package": "com.thuaung.ylavpn",
-      "versionCode": 10,
-      "versionName": "1.2.4",
-      "catalogModule": "YLA_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [],
-      "sourceIcon": "YLA_VPN.png",
-      "icon": "yla-vpn.png",
-      "catalogState": "PROVIDER_SIGNATURE_REQUIRED"
-    },
-    {
-      "id": "zam-vip-net",
-      "appDir": "Zam_VIP_NET",
-      "name": "Zam VIP NET / Free VIP Net",
-      "package": "zam.freevipnet.com",
-      "versionCode": 42,
-      "versionName": "42.0",
-      "catalogModule": "Zam_VIP_NET.py",
-      "extensions": [
-        "zvn",
-        "js",
-        "rj"
-      ],
-      "textPrefixes": [
-        "zamvipnet://"
-      ],
-      "fileModule": "Zam_VIP_NET_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://www.zamscript.xyz/api/json/l160D7cKZ9XXUQTJMjnpZKNp5QvVBMEC0GRihMCQBr2mSPNBrkvWMv547qVefd5F",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Zam_VIP_NET.png",
-      "icon": "zam-vip-net.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "tsc-vpn-proxy",
-      "appDir": "TSC_VPN_Proxy",
-      "name": "TSC VPN Proxy",
-      "package": "xyz.tscvpnproxy.app",
-      "versionCode": 6,
-      "versionName": "6.4.3",
-      "catalogModule": "TSC_VPN_Proxy.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "TSC_VPN_Proxy_archivos.py",
-      "requests": [],
-      "sourceIcon": "TSC_VPN_Proxy.png",
-      "icon": "tsc-vpn-proxy.png",
-      "catalogState": "PROVIDER_SIGNATURE_REQUIRED"
-    },
-    {
-      "id": "minapronet-vpn",
-      "appDir": "MinaProNet",
-      "name": "MinaProNet",
-      "package": "vpn.minapronet.com.eg",
-      "versionCode": 88,
-      "versionName": "88.0.0",
-      "catalogModule": "MinaProNet.py",
-      "extensions": [
-        "mina"
-      ],
-      "textPrefixes": [],
-      "fileModule": "MinaProNet_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/MinaDiNabil/update.link/refs/heads/main/v2ray-verified.json",
-          "agent": "okhttp/4.12.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "MinaProNet.png",
-      "icon": "minapronet-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "pph-good-vpn",
-      "appDir": "PPH_GOOD_VPN",
-      "name": "PPH GOOD VPN",
-      "package": "com.skphvpn.mm",
-      "versionCode": 77,
-      "versionName": "1.7.4",
-      "catalogModule": "PPH_GOOD_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "PPH_GOOD_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/PaingPainghein/freevip2027/refs/heads/main/updatedapi.json",
-          "agent": "okhttp/4.12.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "PPH_GOOD_VPN.png",
-      "icon": "pph-good-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "chn-tunnel-lite",
-      "appDir": "CHN_Tunnel_Lite",
-      "name": "CHN TUNNEL LITE",
-      "package": "com.chntunnel.lite",
-      "versionCode": 14,
-      "versionName": "1.4",
-      "catalogModule": "CHN_Tunnel_Lite.py",
-      "extensions": [],
-      "textPrefixes": [
-        "chntunnellite://"
-      ],
-      "fileModule": "CHN_Tunnel_Lite_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://choton.xyz/uploads/json/aa7b2249663bc6b01c68.json",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "CHN_Tunnel_Lite.png",
-      "icon": "chn-tunnel-lite.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "tcx-tunnel-plus",
-      "appDir": "TCx_Tunnel",
-      "name": "TCx Tunnel Plus",
-      "package": "org.tcx.tunnel.plus",
-      "versionCode": 115,
-      "versionName": "1.0.15",
-      "catalogModule": "TCx_Tunnel.py",
-      "extensions": [
-        "tcx"
-      ],
-      "textPrefixes": [
-        "tcxtunnelplus://"
-      ],
-      "fileModule": "TCx_Tunnel_archivos.py",
-      "requests": [],
-      "sourceIcon": "TCx_Tunnel.png",
-      "icon": "tcx-tunnel-plus.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "zivpn-tunnel",
-      "appDir": "ZIVPN",
-      "name": "ZIVPN Tunnel",
-      "package": "com.zi.zivpn",
-      "versionCode": 184,
-      "versionName": "2.2.5",
-      "catalogModule": "ZIVPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "ZIVPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://zivpn-ssh.web.app/profiles.json",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "ZIVPN.png",
-      "icon": "zivpn-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "fmt-vpn",
-      "appDir": "FMT_VPN",
-      "name": "FMT VPN",
-      "package": "com.rsphvpnofficial.v2",
-      "versionCode": 65,
-      "versionName": "65-16kb-page-size",
-      "catalogModule": "FMT_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "FMT_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://api.github.com/repos/johnberic/Panel_files/contents/fmt-vpn.json",
-          "agent": "Alexis-VPN-App",
-          "method": "GET",
-          "headers": {
-            "Accept": "application/vnd.github.v3.raw"
-          },
-          "secretHeader": {
-            "header": "Authorization",
-            "env": "SPDECODE_FMT_VPN_GITHUB_TOKEN",
-            "prefix": "Bearer "
-          }
-        }
-      ],
-      "sourceIcon": "FMT_VPN.png",
-      "icon": "fmt-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "http-tweak",
-      "appDir": "HTTP_Tweak",
-      "name": "HTTP Tweak",
-      "package": "com.wyrhub.tun",
-      "versionCode": 632,
-      "versionName": "1.8.17",
-      "catalogModule": "HTTP_Tweak.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "HTTP_Tweak_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/Wyr-Hub/HTTPTweak/refs/heads/main/public_servers.json",
-          "agent": "Mozilla/5.0 (Linux; Android 14; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
-          "method": "GET",
-          "headers": {
-            "Accept": "application/json,text/plain,*/*"
-          }
-        },
-        {
-          "name": "tweaks",
-          "url": "https://raw.githubusercontent.com/Wyr-Hub/HTTPTweak/refs/heads/main/public_tweaks.json",
-          "agent": "Mozilla/5.0 (Linux; Android 14; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
-          "method": "GET",
-          "headers": {
-            "Accept": "application/json,text/plain,*/*"
-          }
-        }
-      ],
-      "sourceIcon": "HTTP_Tweak.png",
-      "icon": "http-tweak.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "wyrvpn",
-      "appDir": "WyrVPN",
-      "name": "WyrVPN",
-      "package": "com.wyrhub.vpn",
-      "versionCode": 473,
-      "versionName": "2.6.9",
-      "catalogModule": "WyrVPN.py",
-      "extensions": [
-        "wyr"
-      ],
-      "textPrefixes": [
-        "wyrvpn://"
-      ],
-      "fileModule": "WyrVPN_archivos.py",
-      "requests": [],
-      "sourceIcon": "WyrVPN.png",
-      "icon": "wyrvpn.png",
-      "catalogState": "PROVIDER_IDENTITY_REQUIRED"
-    },
-    {
-      "id": "mt-king-net",
-      "appDir": "MT_King_Net",
-      "name": "MT KING NET",
-      "package": "app.mtkingnet.buildd",
-      "versionCode": 25,
-      "versionName": "15.35.2",
-      "catalogModule": "MT_King_Net.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "MT_King_Net_archivos.py",
-      "requests": [],
-      "sourceIcon": "MT_King_Net.png",
-      "icon": "mt-king-net.png",
-      "catalogState": "PROVIDER_SIGNATURE_REQUIRED"
-    },
-    {
-      "id": "marvs-v2ray",
-      "appDir": "Marvs_V2Ray",
-      "name": "Marvs V2Ray",
-      "package": "vpn.marvs.v2ray",
-      "versionCode": 22,
-      "versionName": "RHV1",
-      "catalogModule": "Marvs_V2Ray.py",
-      "extensions": [
-        "bbtun"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Marvs_V2Ray_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/bbtunnel/bb1.txt",
-          "agent": "Go-http-client/1.1",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Marvs_V2Ray.png",
-      "icon": "marvs-v2ray.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "bee-vpn",
-      "appDir": "Bee_VPN",
-      "name": "Bee VPN",
-      "package": "co.strongteam.beevpn",
-      "versionCode": 67,
-      "versionName": "v1.11.27.1",
-      "catalogModule": "Bee_VPN.py",
-      "extensions": [
-        "bee"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Bee_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/beevpnnew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatexx"
-        }
-      ],
-      "sourceIcon": "Bee_VPN.png",
-      "icon": "bee-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "vlx-tunnel-vpn",
-      "appDir": "VLX_Tunnel_VPN",
-      "name": "VLX Tunnel VPN",
-      "package": "dev.jx.clickconnect",
-      "versionCode": 19,
-      "versionName": "v1.11.24.2",
-      "catalogModule": "VLX_Tunnel_VPN.py",
-      "extensions": [
-        "vlx"
-      ],
-      "textPrefixes": [],
-      "fileModule": "VLX_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/vlxnew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex"
-        }
-      ],
-      "sourceIcon": "VLX_Tunnel_VPN.png",
-      "icon": "vlx-tunnel-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "jk-vpn",
-      "appDir": "JK_VPN",
-      "name": "JK VPN",
-      "package": "com.fastvpn.jk",
-      "versionCode": 15,
-      "versionName": "1.5",
-      "catalogModule": "JK_VPN_catalogo.py",
-      "extensions": [
-        "hs"
-      ],
-      "textPrefixes": [],
-      "fileModule": "JK_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/Khinnainglin441/All-VPN/main/jkvpn.hs",
-          "agent": "okhttp/4.12.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "JK_VPN.png",
-      "icon": "jk-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "rh-tunnel-lite",
-      "appDir": "RH_Tunnel_Lite",
-      "name": "RH Tunnel Lite",
-      "package": "com.rhtunnelmax.app",
-      "versionCode": 52,
-      "versionName": "39.0.1",
-      "catalogModule": "RH_Tunnel_Lite.py",
-      "extensions": [
-        "hs"
-      ],
-      "textPrefixes": [
-        "SabDev://",
-        "shanS://"
-      ],
-      "fileModule": "RH_Tunnel_Lite_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://api.github.com/repos/polashvpn/polashdevapi/contents/rhtunnel.json?ref=main",
-          "agent": "SabrinaPro-App",
-          "method": "GET",
-          "headers": {
-            "Cache-Control": "no-cache",
-            "Accept": "application/vnd.github.v3.raw"
-          },
-          "secretHeader": {
-            "header": "Authorization",
-            "env": "SPDECODE_RH_TUNNEL_GITHUB_TOKEN",
-            "prefix": "Bearer "
-          }
-        }
-      ],
-      "sourceIcon": "RH_Tunnel_Lite.png",
-      "icon": "rh-tunnel-lite.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "eut-vpn",
-      "appDir": "EUT_VPN",
-      "name": "EUT VPN",
-      "package": "xyz.eutvpn.app",
-      "versionCode": 370,
-      "versionName": "2.4.1",
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [
-        "eut"
-      ],
-      "textPrefixes": [
-        "eut-payload://"
-      ],
-      "fileModule": "EUT_VPN_archivos.py",
-      "requests": [],
-      "sourceIcon": "EUT_VPN.png",
-      "icon": "eut-vpn.png",
-      "catalogState": "PROVIDER_IDENTITY_REQUIRED"
-    },
-    {
-      "id": "m-light",
-      "appDir": "M_Light",
-      "name": "PausaVPN (M Light)",
-      "package": "com.pausatotal.mlight",
-      "versionCode": 80,
-      "versionName": "3.1.55",
-      "catalogModule": "M_Light.py",
-      "extensions": [
-        "pausa"
-      ],
-      "textPrefixes": [
-        "pausa://"
-      ],
-      "fileModule": "M_Light_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/PausaStudio/pausada258/refs/heads/main/config.json",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "M_Light.png",
-      "icon": "m-light.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "deeptune-vpn",
-      "appDir": "DeepTune_VPN",
-      "name": "DeepTune-VPN",
-      "package": "tun.deep.vpn",
-      "versionCode": 8,
-      "versionName": "v8",
-      "catalogModule": "deeptune_vpn_catalog.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "deeptune_vpn.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/deeptune/deep3.txt",
-          "agent": "DeepTune-VPN",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "deeptune_vpn.png",
-      "icon": "deeptune-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "str-vip-proxy",
-      "appDir": "STR_VIP_Proxy",
-      "name": "STR VIP Proxy",
-      "package": "app.isvsoft.strvipproxy",
-      "versionCode": 1,
-      "versionName": "1.42.5",
-      "catalogModule": "STR_VIP_Proxy.py",
-      "extensions": [
-        "isc"
-      ],
-      "textPrefixes": [
-        "isv-config://"
-      ],
-      "fileModule": "STR_VIP_Proxy_archivos.py",
-      "requests": [],
-      "sourceIcon": "STR_VIP_Proxy.png",
-      "icon": "str-vip-proxy.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "click-tunnel",
-      "appDir": "Click_Tunnel",
-      "name": "Click Tunnel",
-      "package": "com.clicktunnel.vpn",
-      "versionCode": 1,
-      "versionName": "1.0",
-      "catalogModule": "Click_Tunnel.py",
-      "extensions": [
-        "sup",
-        "wsuiou"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Click_Tunnel_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/uptechvpn/Click-Tunnel/refs/heads/main/Click%20Tunnel",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Click_Tunnel.png",
-      "icon": "click-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "mo-vpn",
-      "appDir": "MO_VPN",
-      "name": "MO VPN",
-      "package": "com.movpn.vpnth",
-      "versionCode": 6,
-      "versionName": "1.0.6",
-      "catalogModule": "MO_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "MO_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "updater",
-          "url": "https://raw.githubusercontent.com/sansoe2022/PNT_VPN/refs/heads/main/api.json",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {
-            "Accept": "application/json"
-          }
-        },
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/sansoe2022/PNT_VPN/refs/heads/main/config.gen",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {
-            "Accept": "*/*"
-          }
-        }
-      ],
-      "sourceIcon": "MO_VPN.png",
-      "icon": "mo-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "good-vpn",
-      "appDir": "Good_VPN",
-      "name": "GOOD VPN",
-      "package": "com.ovpnsevice.goodvpn",
-      "versionCode": 30,
-      "versionName": "3.0",
-      "catalogModule": "Good_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "Good_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/Anurak2534/ohmvpn/refs/heads/main/newgood.json",
-          "agent": "okhttp/5.2.1",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Good_VPN.png",
-      "icon": "good-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "altaufik-vpn",
-      "appDir": "Altaufik_VPN",
-      "name": "ALTAUFIK VPN",
-      "package": "net.tcodes.altaufikvpn",
-      "versionCode": 44,
-      "versionName": "5.01",
-      "catalogModule": "Altaufik_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://24clanvpn.com/updater/6ccbf3270197580767739262e2bcef",
-          "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Altaufik_VPN.png",
-      "icon": "altaufik-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "fx-tunnel",
-      "appDir": "Fx_Tunnel",
-      "name": "Fx Tunnel",
-      "package": "com.fx.tunnel",
-      "versionCode": 39,
-      "versionName": "4.8",
-      "catalogModule": "Fx_Tunnel.py",
-      "extensions": [
-        "fxt"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Fx_Tunnel_archivos.py",
-      "requests": [],
-      "sourceIcon": "Fx_Tunnel.png",
-      "icon": "fx-tunnel.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "hex-tunnel",
-      "appDir": "Hex_Tunnel",
-      "name": "Hex Tunnel / HexVPN",
-      "package": "com.hex.tunnel.jotchuast",
-      "versionCode": 73,
-      "versionName": "1.7.3-Rev",
-      "extensions": [
-        "hexcm"
-      ],
-      "textPrefixes": [],
-      "fileModule": "file_decoder.py",
-      "requests": [],
-      "sourceIcon": "HexVPN.png",
-      "icon": "hexvpn.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "xu-tunnel",
-      "appDir": "XU_Tunnel",
-      "name": "XU Tunnel",
-      "package": "com.technore.xrptunnelplus",
-      "versionCode": 6,
-      "versionName": "6.0",
-      "extensions": [
-        "xu"
-      ],
-      "textPrefixes": [],
-      "fileModule": "xutunnel_archivos.py",
-      "requests": [],
-      "sourceIcon": "xu-tunnel.png",
-      "icon": "xu-tunnel.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "top-plug-sa",
-      "appDir": "TopPlugSA",
-      "name": "TOP-PLUG-SA",
-      "package": "mobi.ascensionrpg.khonavpn.activationtest",
-      "versionCode": 89,
-      "versionName": "0.29.26",
-      "extensions": [
-        "tpc"
-      ],
-      "textPrefixes": [],
-      "fileModule": "topplugsa.py",
-      "requests": [],
-      "sourceIcon": "topplugsa.png",
-      "icon": "top-plug-sa.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "mehaf-vpn",
-      "appDir": "MehafVPN",
-      "name": "Mehaf VPN",
-      "package": "vpn.jx.udpstrong",
-      "versionCode": 15,
-      "versionName": "v1.0.9.20",
-      "extensions": [
-        "mehaf"
-      ],
-      "textPrefixes": [],
-      "fileModule": "MehafVPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/mehaf/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdateMehafx"
-        }
-      ],
-      "sourceIcon": "mehafvpn-icon-192.png",
-      "icon": "mehaf-vpn.png",
-      "catalogState": "CONNECTED",
-      "catalogModule": "MehafVPN.py"
-    },
-    {
-      "id": "nadia-vpn",
-      "appDir": "NadiaVPN",
-      "name": "NadiaVPN",
-      "package": "com.danaelh4.nadvpn",
-      "versionCode": 45,
-      "versionName": "1.4.6",
-      "extensions": [
-        "nad"
-      ],
-      "textPrefixes": [
-        "nad://sec2:",
-        "nad://pw2:",
-        "nad://"
-      ],
-      "fileModule": "file_decoder.py",
-      "requests": [],
-      "sourceIcon": "NadiaVPN.png",
-      "icon": "nadiavpn.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "fnf-vpn-pro",
-      "appDir": "FNF_VPN_Pro",
-      "name": "FNF VPN Pro",
-      "package": "noob.fnfvpn.pro",
-      "versionCode": 2,
-      "versionName": "2.0",
-      "catalogModule": "FNFVPNPro.py",
-      "extensions": [
-        "fnf"
-      ],
-      "textPrefixes": [],
-      "fileModule": "FNFVPNPro_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://juanscript.codes/api/json/iAna6qqv8bJaoeyZHSGPu5DzX1oaWhvFHSMzujkhUsFxaKebnGYzEf0uCcxpAP4T",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "FNF_VPN_Pro.png",
-      "icon": "fnf-vpn-pro.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "hana-pro-vpn",
-      "appDir": "HANA_PRO_VPN",
-      "name": "HANA PRO VPN",
-      "package": "noob.hanapro.vpntunnel",
-      "versionCode": 5,
-      "versionName": "5.0",
-      "catalogModule": "hana_pro.py",
-      "extensions": [
-        "hana"
-      ],
-      "textPrefixes": [],
-      "fileModule": "hana_pro.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://arprovpn.win/api/app?json=a35a4dd8838fc4c6dd16",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "HANA_PRO_VPN.png",
-      "icon": "hana-pro-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "looktow-vpn",
-      "appDir": "Looktow_VPN",
-      "name": "Looktow VPN",
-      "package": "com.vpn.looktow",
-      "versionCode": 9,
-      "versionName": "1.0.9",
-      "catalogModule": "looktow.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://ball-vpnproxy.online/Looktow/update.php",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 15; 2409BRN2CL Build/AP3A.240905.015.A2)",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "array=%7B%22limitTime%22%3A+0%2C+%22Bonus%22%3A+0%2C+%22date%22%3A+%22date%22%2C+%22time%22%3A+0%2C+%22install%22%3A+%22com.android.vending%22%2C+%22size%22%3A+16034184%2C+%22sizecls%22%3A+7588996%2C+%22md5cls%22%3A+%227a1dba9cce6c6abeec32fa535d9c174d%22%7D&AndroidID=a1b2c3d4e5f60718&Sdkversion=35&integrityApi=655442442128&userAgent=Dalvik%2F2.1.0+%28Linux%3B+U%3B+Android+15%3B+2409BRN2CL+Build%2FAP3A.240905.015.A2%29&versionCode=9&versionFile=0&packageName=com.vpn.looktow&CheckSign=bf%3A23%3A10%3Ab5%3A5c%3A5b%3A21%3A76%3A9d%3Ace%3A1b%3Ab0%3A4f%3Ab3%3A34%3A80%3A63%3A4b%3A06%3A48&isUpdate=true"
-        }
-      ],
-      "sourceIcon": "Looktow_VPN.png",
-      "icon": "looktow-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "vex-tunnel",
-      "appDir": "Vex_Tunnel",
-      "name": "Vex Tunnel",
-      "package": "codes.juanscript.vextunnel",
-      "versionCode": 25,
-      "versionName": "0.0.25",
-      "catalogModule": "vex_tunnel.py",
-      "extensions": [
-        "vextunnel"
-      ],
-      "textPrefixes": [
-        "vextunnel://"
-      ],
-      "fileModule": "vex_tunnel.py",
-      "requests": [],
-      "sourceIcon": "Vex_Tunnel.png",
-      "icon": "vex-tunnel.png",
-      "catalogState": "PLAY_INTEGRITY_REQUIRED"
-    },
-    {
-      "id": "velmora-vpn",
-      "appDir": "Velmora_VPN",
-      "name": "Velmora VPN",
-      "package": "com.jx.sockshttp",
-      "versionCode": 10,
-      "versionName": "v1.12.14.1",
-      "catalogModule": "Velmora_VPN.py",
-      "extensions": [
-        "vel"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Velmora_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/velmoravpnnew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex"
-        }
-      ],
-      "sourceIcon": "Velmora_VPN.png",
-      "icon": "velmora-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "fly-net-vpn",
-      "appDir": "FlyNet_VPN",
-      "name": "FLY NET VPN",
-      "package": "co.strongteam.civ3udp",
-      "versionCode": 112,
-      "versionName": "FlynetV4",
-      "catalogModule": "FlyNet_VPN.py",
-      "extensions": [
-        "fly",
-        "flynet",
-        "flynetvpn"
-      ],
-      "textPrefixes": [],
-      "fileModule": "FlyNet_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/flynet/v1/",
-          "agent": "FLY NET VPN",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "FlyNet_VPN.png",
-      "icon": "fly-net-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "ry-tunnel-lite",
-      "appDir": "RY_Tunnel_Lite",
-      "name": "RY Tunnel Lite",
-      "package": "co.strongteam.pokz",
-      "versionCode": 25,
-      "versionName": "v1.11.27.1",
-      "catalogModule": "RY_Tunnel_Lite.py",
-      "extensions": [
-        "rylite"
-      ],
-      "textPrefixes": [],
-      "fileModule": "RY_Tunnel_Lite_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/rytunnelnew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex"
-        }
-      ],
-      "sourceIcon": "RY_Tunnel_Lite.png",
-      "icon": "ry-tunnel-lite.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "fix-tunnel-vpn",
-      "appDir": "Fix_Tunnel_VPN",
-      "name": "Fix Tunnel VPN",
-      "package": "co.strongteam.miksocks2",
-      "versionCode": 39,
-      "versionName": "v3.01",
-      "catalogModule": "Fix_Tunnel_VPN.py",
-      "extensions": [
-        "fix"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Fix_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/fixtunnel/v1/fixv2.txt",
-          "agent": "Fix Tunnel VPN",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Fix_Tunnel_VPN.png",
-      "icon": "fix-tunnel-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "sny-tunnel",
-      "appDir": "SNY_Tunnel",
-      "name": "SNY Tunnel",
-      "package": "civ.snipher.ssh",
-      "versionCode": 44,
-      "versionName": "v1.11.27.1",
-      "catalogModule": "SNY_Tunnel.py",
-      "extensions": [
-        "sny"
-      ],
-      "textPrefixes": [],
-      "fileModule": "SNY_Tunnel_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/snytunnelnew/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex"
-        }
-      ],
-      "sourceIcon": "SNY_Tunnel.png",
-      "icon": "sny-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "pti-proxy-vpn",
-      "appDir": "PTI_Proxy_VPN",
-      "name": "PTI PROXY VPN",
-      "package": "co.strongteam.pokzudp",
-      "versionCode": 18,
-      "versionName": "v18",
-      "catalogModule": "PTI_Proxy_VPN.py",
-      "extensions": [
-        "pti"
-      ],
-      "textPrefixes": [],
-      "fileModule": "PTI_Proxy_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/pti/v1/",
-          "agent": "PTI PROXY VPN",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "PTI_Proxy_VPN.png",
-      "icon": "pti-proxy-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "mt-v2ray-pro",
-      "appDir": "MT_V2ray_PRO",
-      "name": "MT V2ray PRO",
-      "package": "dev.vpnempire.vpn",
-      "versionCode": 16,
-      "versionName": "v1.6",
-      "catalogModule": "MT_V2ray_PRO.py",
-      "extensions": [
-        "mtv2ray",
-        "mtv2raypro"
-      ],
-      "textPrefixes": [],
-      "fileModule": "MT_V2ray_PRO_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/mtv2raypro/mtconfig.txt",
-          "agent": "MT V2ray PRO",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "MT_V2ray_PRO.png",
-      "icon": "mt-v2ray-pro.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "stronghold-vpn-dark",
-      "appDir": "StrongHold_VPN_Dark",
-      "name": "StrongHold VPN Dark",
-      "package": "co.strongteam.dark",
-      "versionCode": 50,
-      "versionName": "v1.11.23.1",
-      "catalogModule": "StrongHold_VPN_Dark.py",
-      "extensions": [
-        "strong"
-      ],
-      "textPrefixes": [],
-      "fileModule": "StrongHold_VPN_Dark_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/strongholdvpndark/",
-          "agent": "Go-http-client/1.1",
-          "method": "POST",
-          "headers": {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          "body": "hash=xsandokUpdatex&size=22.94"
-        }
-      ],
-      "sourceIcon": "StrongHold_VPN_Dark.png",
-      "icon": "stronghold-vpn-dark.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "hassi-tunnel-vpn",
-      "appDir": "Hassi_Tunnel_VPN",
-      "name": "Hassi Tunnel VPN",
-      "package": "co.strongteam.jimztahudp",
-      "versionCode": 34,
-      "versionName": "Hassi v4",
-      "catalogModule": "Hassi_Tunnel_VPN.py",
-      "extensions": [
-        "htv"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Hassi_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/hassi/hassi2.txt",
-          "agent": "Hassi Tunnel VPN",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Hassi_Tunnel_VPN.png",
-      "icon": "hassi-tunnel-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "big-boss-vpn",
-      "appDir": "Big_Boss_VPN",
-      "name": "Big Boss VPN",
-      "package": "co.strongteam.jimztah",
-      "versionCode": 32,
-      "versionName": "BigBoss_3",
-      "catalogModule": "Big_Boss_VPN.py",
-      "extensions": [
-        "big"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Big_Boss_VPN_archivos.py",
-      "requests": [],
-      "sourceIcon": "Big_Boss_VPN.png",
-      "icon": "big-boss-vpn.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "bottle-tunnel-vip",
-      "appDir": "Bottle_Tunnel_VIP",
-      "name": "Bottle Tunnel VIP",
-      "package": "co.strongteam.sshempire",
-      "versionCode": 19,
-      "versionName": "v1.7",
-      "catalogModule": "Bottle_Tunnel_VIP.py",
-      "extensions": [
-        "bottle"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Bottle_Tunnel_VIP_archivos.py",
-      "requests": [],
-      "sourceIcon": "Bottle_Tunnel_VIP.png",
-      "icon": "bottle-tunnel-vip.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "tsm-king-pro",
-      "appDir": "TSM_King_PRO",
-      "name": "TSM King PRO",
-      "package": "co.strongteam.gwapovpn",
-      "versionCode": 36,
-      "versionName": "v1.10.11.1",
-      "catalogModule": "TSM_King_PRO.py",
-      "extensions": [
-        "tsm"
-      ],
-      "textPrefixes": [],
-      "fileModule": "TSM_King_PRO_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://anuambiav2ray.xyz/api/app?json=306e72da5fbed8326225",
-          "agent": "TSM King PRO",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "TSM_King_PRO.png",
-      "icon": "tsm-king-pro.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "90net-vpn",
-      "appDir": "NinetyNet_VPN",
-      "name": "90NET VPN",
-      "package": "com.ninetynetvpn.org",
-      "versionCode": 30,
-      "versionName": "3.0",
-      "catalogModule": "NinetyNet_VPN.py",
-      "extensions": [
-        "90net"
-      ],
-      "textPrefixes": [],
-      "fileModule": "NinetyNet_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/mrupco/net9vpn0/refs/heads/main/90netold.js",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "NinetyNet_VPN.png",
-      "icon": "90net-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "mnr-tunnel-pro",
-      "appDir": "MNR_TUNNEL_PRO",
-      "name": "MNR TUNNEL PRO",
-      "package": "com.mnrtunnel.udp",
-      "versionCode": 36,
-      "versionName": "3.2",
-      "catalogModule": "MNR_TUNNEL_PRO.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "MNR_TUNNEL_PRO_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/buttacuore2025/up/refs/heads/main/mnrprojson",
-          "agent": "Mozilla",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "MNR_TUNNEL_PRO.png",
-      "icon": "mnr-tunnel-pro.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "safe-tunnel-vpn",
-      "appDir": "Safe_Tunnel_VPN",
-      "name": "Safe Tunnel Vpn",
-      "package": "com.safetunnelvpn.app",
-      "versionCode": 15,
-      "versionName": "1.5",
-      "catalogModule": "Safe_Tunnel_VPN.py",
-      "extensions": [
-        "safetunnel",
-        "rlb",
-        "mhr"
-      ],
-      "textPrefixes": [
-        "safetunnelvpn://",
-        "safetunnel://",
-        "rlb://"
-      ],
-      "fileModule": "Safe_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://24tunnel.xyz/api/files/app?json=ff50be4e4a84ee43a260",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Safe_Tunnel_VPN.png",
-      "icon": "safe-tunnel-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "cloud-custom",
-      "appDir": "Cloud_Custom",
-      "name": "Cloud Custom",
-      "package": "org.cloudcustom.com",
-      "versionCode": 2,
-      "versionName": "2.0.0",
-      "catalogModule": "Cloud_Custom.py",
-      "extensions": [
-        "cld"
-      ],
-      "textPrefixes": [
-        "cld."
-      ],
-      "fileModule": "Cloud_Custom_archivos.py",
-      "requests": [
-        {
-          "name": "public",
-          "url": "https://api.github.com/repos/custom-codes1/public/contents/config?ref=main",
-          "agent": "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
-          "method": "GET",
-          "headers": {
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28"
-          },
-          "secretHeader": {
-            "header": "Authorization",
-            "env": "SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN",
-            "prefix": "Bearer "
-          }
-        },
-        {
-          "name": "servers",
-          "url": "https://api.github.com/repos/custom-codes1/servers/contents/config?ref=main",
-          "agent": "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
-          "method": "GET",
-          "headers": {
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28"
-          },
-          "secretHeader": {
-            "header": "Authorization",
-            "env": "SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN",
-            "prefix": "Bearer "
-          }
-        }
-      ],
-      "sourceIcon": "Cloud_Custom.png",
-      "icon": "cloud-custom.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "tour-vpn",
-      "appDir": "Tour_VPN",
-      "name": "Tour VPN",
-      "package": "com.najdev.tourvpn",
-      "versionCode": 4,
-      "versionName": "1.4",
-      "catalogModule": "Tour_VPN.py",
-      "extensions": [
-        "tour"
-      ],
-      "textPrefixes": [
-        "tourtweak://"
-      ],
-      "fileModule": "Tour_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://kohinurvipvpn.xyz/api/app?json=2b8ef1b8311058d80c49",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Tour_VPN.png",
-      "icon": "tour-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "noypi-vpn",
-      "appDir": "NOYPI_VPN",
-      "name": "NOYPI VPN",
-      "package": "org.noypivpn.xyz",
-      "versionCode": 18,
-      "versionName": "1.8",
-      "catalogModule": "NOYPI_VPN.py",
-      "extensions": [
-        "js",
-        "rj"
-      ],
-      "textPrefixes": [
-        "noypivpn://"
-      ],
-      "fileModule": "NOYPI_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/Civ3snipher/NOYPI-VPN-PRO/refs/heads/main/update.js",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28"
-          },
-          "secretHeader": {
-            "header": "Authorization",
-            "env": "SPDECODE_NOYPI_GITHUB_TOKEN",
-            "prefix": "Bearer "
-          }
-        }
-      ],
-      "sourceIcon": "NOYPI_VPN.png",
-      "icon": "noypi-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "sl-tunnel",
-      "appDir": "SL_Tunnel",
-      "name": "SL Tunnel",
-      "package": "online.zarray.sltunnel",
-      "versionCode": 10,
-      "versionName": "10.0.0",
-      "catalogModule": "SL_Tunnel.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "SL_Tunnel_archivos.py",
-      "requests": [
-        {
-          "name": "version",
-          "url": "https://api.zarray.online:2096/api/v3/configs/version",
-          "agent": "SentinelTunnel/1.0",
-          "method": "GET",
-          "headers": {},
-          "zarraySignedHeaders": true
-        },
-        {
-          "name": "ssh",
-          "url": "https://api.zarray.online:2096/api/v3/configs/ssh",
-          "agent": "SentinelTunnel/1.0",
-          "method": "GET",
-          "headers": {},
-          "zarraySignedHeaders": true
-        },
-        {
-          "name": "ssl",
-          "url": "https://api.zarray.online:2096/api/v3/configs/ssl",
-          "agent": "SentinelTunnel/1.0",
-          "method": "GET",
-          "headers": {},
-          "zarraySignedHeaders": true
-        },
-        {
-          "name": "ssl_ovpn",
-          "url": "https://api.zarray.online:2096/api/v3/configs/ssl_ovpn",
-          "agent": "SentinelTunnel/1.0",
-          "method": "GET",
-          "headers": {},
-          "zarraySignedHeaders": true
-        },
-        {
-          "name": "openvpn",
-          "url": "https://api.zarray.online:2096/api/v3/configs/openvpn",
-          "agent": "SentinelTunnel/1.0",
-          "method": "GET",
-          "headers": {},
-          "zarraySignedHeaders": true
-        },
-        {
-          "name": "hy2",
-          "url": "https://api.zarray.online:2096/api/v3/configs/hy2",
-          "agent": "SentinelTunnel/1.0",
-          "method": "GET",
-          "headers": {},
-          "zarraySignedHeaders": true
-        },
-        {
-          "name": "xray",
-          "url": "https://api.zarray.online:2096/api/v3/configs/xray",
-          "agent": "SentinelTunnel/1.0",
-          "method": "GET",
-          "headers": {},
-          "zarraySignedHeaders": true
-        },
-        {
-          "name": "dnstt",
-          "url": "https://api.zarray.online:2096/api/v3/configs/dnstt",
-          "agent": "SentinelTunnel/1.0",
-          "method": "GET",
-          "headers": {},
-          "zarraySignedHeaders": true
-        }
-      ],
-      "sourceIcon": "SL_Tunnel.png",
-      "icon": "sl-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "mk-tunnel-vpn",
-      "appDir": "MK_Tunnel_VPN",
-      "name": "MK Tunnel VPN",
-      "package": "com.mktunnel.vpn",
-      "versionCode": 25,
-      "versionName": "1.0.25",
-      "catalogModule": "MK_Tunnel_VPN.py",
-      "extensions": [
-        "xtun"
-      ],
-      "textPrefixes": [
-        "MKCONFIG::",
-        "XTUN::"
-      ],
-      "fileModule": "MK_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "sync",
-          "url": "https://mktunnelvpn.xyz/api/v1/config/sync",
-          "agent": "Dart/3.5 (dart:io)",
-          "method": "GET",
-          "headers": {
-            "Accept": "application/json",
-            "X-API-KEY": "mk_vpn_live_api_key_2026"
-          }
-        },
-        {
-          "name": "networks",
-          "url": "https://mktunnelvpn.xyz/api/v1/networks/local?country=BD",
-          "agent": "Dart/3.5 (dart:io)",
-          "method": "GET",
-          "headers": {
-            "Accept": "application/json",
-            "X-API-KEY": "mk_vpn_live_api_key_2026"
-          }
-        }
-      ],
-      "sourceIcon": "MK_Tunnel_VPN.png",
-      "icon": "mk-tunnel-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "asly-tunnel-vpn",
-      "appDir": "Asly_Tunnel_VPN",
-      "name": "Asly Tunnel VPN",
-      "package": "org.aslytunnelvpn.xyz",
-      "versionCode": 126,
-      "versionName": "v1.0.8.9",
-      "catalogModule": "Asly_Tunnel_VPN.py",
-      "extensions": [
-        "asly"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Asly_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/asly/aslyv1.txt",
-          "agent": "Asly Tunnel VPN",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Asly_Tunnel_VPN.png",
-      "icon": "asly-tunnel-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "ac-tunnel-pro",
-      "appDir": "Ac_Tunnel_Pro",
-      "name": "Ac Tunnel Pro",
-      "package": "xyz.actunnel.pro",
-      "versionCode": 16,
-      "versionName": "1.6",
-      "catalogModule": "Ac_Tunnel_Pro.py",
-      "extensions": [],
-      "textPrefixes": [
-        "actunnelpro://"
-      ],
-      "fileModule": "Ac_Tunnel_Pro_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://juanscript.codes/api/json/U8j7SrbRJupGaTMzgrd97Nsg3mfx47NaJ21JUSjoUMAmyOQex6wQd2GihePekvb2",
-          "agent": "okhttp/4.12.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Ac_Tunnel_Pro.png",
-      "icon": "ac-tunnel-pro.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "taj-tunnel-pro",
-      "appDir": "Taj_Tunnel_Pro",
-      "name": "Taj Tunnel Pro",
-      "package": "com.tajtunnel.pro",
-      "versionCode": 36,
-      "versionName": "TAJ-Build36",
-      "catalogModule": "Taj_Tunnel_Pro.py",
-      "extensions": [
-        "taj"
-      ],
-      "textPrefixes": [],
-      "fileModule": "Taj_Tunnel_Pro_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://gismoplay.com/updater/1906266efd28bb1a6301e8df7d4471",
-          "agent": "Taj Tunnel Pro/TAJ-Build36",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Taj_Tunnel_Pro.png",
-      "icon": "taj-tunnel-pro.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "more-tunnel-vpn",
-      "appDir": "More_Tunnel_VPN",
-      "name": "MORE TUNNEL VPN",
-      "package": "com.more.tunnel.vpn",
-      "versionCode": 21,
-      "versionName": "2.1",
-      "catalogModule": "More_Tunnel_VPN.py",
-      "extensions": [],
-      "textPrefixes": [
-        "moretunnelvpn://"
-      ],
-      "fileModule": "More_Tunnel_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://robiulbhi.xyz/api/app?json=2248cd294d78489c993c",
-          "agent": "okhttp/4.12.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "More_Tunnel_VPN.png",
-      "icon": "more-tunnel-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "ut-loop-lite-vpn",
-      "appDir": "UT_Loop_Lite_VPN",
-      "name": "UT Loop Lite VPN",
-      "package": "loop.uchetechs.vpn",
-      "versionCode": 61,
-      "versionName": "25.12.26",
-      "catalogModule": "UT_Loop_Lite_VPN.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://api.utloop.xyz/v1/ota/config?package=loop.uchetechs.vpn",
-          "agent": "okhttp/4.12.0",
-          "method": "GET",
-          "headers": {},
-          "secretHeader": {
-            "header": "X-Api-Key",
-            "env": "SPDECODE_UTLOOPLITE_API_KEY",
-            "prefix": ""
-          }
-        }
-      ],
-      "sourceIcon": "UT_Loop_Lite_VPN.png",
-      "icon": "ut-loop-lite-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "tunelguard-vpn",
-      "appDir": "TunelGuard_VPN",
-      "name": "TunelGuard VPN",
-      "package": "tunnel.guard.vpn",
-      "versionCode": 205,
-      "versionName": "20.5",
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [
-        "tgv"
-      ],
-      "textPrefixes": [],
-      "fileModule": "file_decoder.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/tg.js",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "TunelGuard_VPN.png",
-      "icon": "tunelguard-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "hum-tunnel-plus",
-      "appDir": "Hum_Tunnel_Plus",
-      "name": "Hum Tunnel Plus",
-      "package": "com.humtunnel.plus",
-      "versionCode": 11,
-      "versionName": "2.0",
-      "catalogModule": "Hum_Tunnel_Plus.py",
-      "extensions": [],
-      "textPrefixes": [
-        "AAK3:",
-        "AAK2:"
-      ],
-      "fileModule": "Hum_Tunnel_Plus_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://raw.githubusercontent.com/aujazkosh123/VPN-config/main/H111.json",
-          "agent": "HumTunnelPlus",
-          "method": "GET",
-          "headers": {
-            "Accept": "application/json, text/plain, */*"
-          },
-          "secretHeader": {
-            "header": "Authorization",
-            "env": "SPDECODE_HUMTUNNELPLUS_GITHUB_TOKEN",
-            "prefix": "token "
-          }
-        }
-      ],
-      "sourceIcon": "Hum_Tunnel_Plus.png",
-      "icon": "hum-tunnel-plus.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "zynet-vpn",
-      "appDir": "Zynet_VPN",
-      "name": "Zynet VPN",
-      "package": "codes.juanscript.zynet",
-      "versionCode": 23,
-      "versionName": "0.0.23",
-      "catalogModule": "Zynet_VPN.py",
-      "extensions": [
-        "zynet"
-      ],
-      "textPrefixes": [
-        "zynet-server://",
-        "zynet-payload://"
-      ],
-      "fileModule": "Zynet_VPN_archivos.py",
-      "requests": [],
-      "sourceIcon": "Zynet_VPN.png",
-      "icon": "zynet-vpn.png",
-      "catalogState": "PLAY_INTEGRITY_REQUIRED"
-    },
-    {
-      "appDir": "RH_Secure_VPN",
-      "catalogModule": "RH_Secure_VPN.py",
-      "catalogState": "CONNECTED",
-      "extensions": [
-        "js",
-        "rj"
-      ],
-      "fileModule": "RH_Secure_VPN_archivos.py",
-      "icon": "rh-secure-vpn.png",
-      "id": "rh-secure-vpn",
-      "name": "RH SECURE VPN",
-      "package": "com.rkbuild.rhsecurevpn",
-      "requests": [
-        {
-          "method": "GET",
-          "name": "servers",
-          "url": "https://bd-rh-team.xyz/api/app?json=1dfaeb69348808bb31cc",
-          "agent": "Dalvik/2.1.0"
-        }
-      ],
-      "sourceIcon": "RH_Secure_VPN.png",
-      "textPrefixes": [],
-      "versionCode": 1,
-      "versionName": "Rk1"
-    },
-    {
-      "id": "rh-secure-lite",
-      "appDir": "RH_Secure_Lite",
-      "name": "RH SECURE LITE",
-      "package": "com.rhteam.rhsecurelite",
-      "versionCode": 3,
-      "versionName": "2.0.1",
-      "catalogModule": "RH_Secure_Lite.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": "RH_Secure_Lite_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://api.github.com/repos/polashvpn/polashdevapi/contents/rhtunnel.json?ref=main",
-          "agent": "SabrinaPro-App",
-          "method": "GET",
-          "headers": {
-            "Cache-Control": "no-cache",
-            "Accept": "application/vnd.github.v3.raw"
-          },
-          "secretHeader": {
-            "header": "Authorization",
-            "env": "SPDECODE_RHSECURELITE_GITHUB_TOKEN",
-            "prefix": "Bearer "
-          }
-        }
-      ],
-      "sourceIcon": "RH_Secure_Lite.png",
-      "icon": "rh-secure-lite.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "v2ray-dns",
-      "appDir": "V2Ray_DNS",
-      "name": "V2Ray DNS",
-      "package": "com.v2raydns.app",
-      "versionCode": 26,
-      "versionName": "2.3.0",
-      "catalogModule": "V2Ray_DNS.py",
-      "extensions": [
-        "vdns"
-      ],
-      "textPrefixes": [],
-      "fileModule": "V2Ray_DNS_archivos.py",
-      "requests": [],
-      "sourceIcon": "V2Ray_DNS.png",
-      "icon": "v2ray-dns.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "lulu-v2ray-vpn",
-      "appDir": "LuLu_V2Ray_VPN",
-      "name": "LU LU V2RAY VPN",
-      "package": "com.luluv2ray.app",
-      "versionCode": 12,
-      "versionName": "1.0.12",
-      "catalogModule": "LuLu_V2Ray_VPN.py",
-      "extensions": [
-        "luluv2ray"
-      ],
-      "textPrefixes": [
-        "luluv2raytweak://"
-      ],
-      "fileModule": "LuLu_V2Ray_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://luluv2rayvpn.xyz/api/app?json=f3442758f88396d1ac9b",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "LuLu_V2Ray_VPN.png",
-      "icon": "lulu-v2ray-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "sibo-vpn",
-      "appDir": "Sibo_VPN",
-      "name": "SiboVPN",
-      "package": "com.sibovpn.kestrel_vpn",
-      "versionCode": 5009,
-      "versionName": "2.0.7",
-      "catalogModule": "Sibo_VPN.py",
-      "extensions": [
-        "sv"
-      ],
-      "textPrefixes": [
-        "SIBOVPN_SV3::",
-        "SIBOVPN_SV2::",
-        "SIBOVPN_SV1::",
-        "sibovpn://cloud/"
-      ],
-      "fileModule": "Sibo_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "http://102.210.146.77:3000/api/app/bootstrap",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
-          "method": "GET",
-          "headers": {},
-          "siboProofHeaders": true
-        }
-      ],
-      "sourceIcon": "Sibo_VPN.png",
-      "icon": "sibo-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "kays-vpn",
-      "appDir": "Kays_VPN",
-      "name": "Kays VPN",
-      "package": "com.example.kaysvpn",
-      "versionCode": 167,
-      "versionName": "0.1.67",
-      "catalogModule": "Kays_VPN.py",
-      "extensions": [
-        "kvpn"
-      ],
-      "textPrefixes": [
-        "kvpn1:"
-      ],
-      "fileModule": "Kays_VPN_archivos.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://zzknbfubycepunxlozmu.supabase.co/rest/v1/rpc/kv_app_catalog",
-          "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
-          "method": "POST",
-          "headers": {},
-          "kaysRpc": true
-        }
-      ],
-      "sourceIcon": "Kays_VPN.png",
-      "icon": "kays-vpn.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "vpn-lurzavic",
-      "appDir": "VPN_LURZAVIC",
-      "name": "VPN LURZAVIC",
-      "package": "app.lurzavic",
-      "versionCode": 1935,
-      "versionName": "5.0.0",
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [],
-      "sourceIcon": "VPN_LURZAVIC.png",
-      "icon": "vpn-lurzavic.png",
-      "catalogState": "CONNECTED",
-      "existingBroker": true
-    },
-    {
-      "id": "the-king-vpn",
-      "appDir": "THE_KING_VPN",
-      "name": "THE KING VPN",
-      "package": "app.thekingvpn",
-      "versionCode": 100,
-      "versionName": "5.0.0",
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [],
-      "sourceIcon": "THE_KING_VPN.png",
-      "icon": "the-king-vpn.png",
-      "catalogState": "CONNECTED",
-      "existingBroker": true
-    },
-    {
-      "id": "ssh-t-project",
-      "appDir": "SSH_T_PROJECT",
-      "name": "SSH T PROJECT",
-      "package": "app.sshtproject.lite",
-      "versionCode": 6018,
-      "versionName": "1.1.5",
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [],
-      "textPrefixes": [
-        "vt://",
-        "vtunnel://"
-      ],
-      "fileModule": "SSH_T_PROJECT_archivos.py",
-      "requests": [],
-      "sourceIcon": "SSH_T_PROJECT.png",
-      "icon": "ssh-t-project.png",
-      "catalogState": "CONNECTED",
-      "existingBroker": true
-    },
-    {
-      "id": "zr-conecta-vpn",
-      "appDir": "ZR_CONECTA_VPN",
-      "name": "ZR CONECTA VPN",
-      "package": "app.zrconectavpn",
-      "versionCode": 456,
-      "versionName": "1.1.6",
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [],
-      "sourceIcon": "ZR_CONECTA_VPN.png",
-      "icon": "zr-conecta-vpn.png",
-      "catalogState": "CONNECTED",
-      "existingBroker": true
-    },
-    {
-      "id": "stm-tunnel",
-      "appDir": "STM_TUNNEL",
-      "name": "STM TUNNEL",
-      "package": "noob.stmtunnel.vpn",
-      "versionCode": 5,
-      "versionName": "5.0",
-      "catalogModule": "stm_tunnel.py",
-      "extensions": [
-        "stm"
-      ],
-      "textPrefixes": [
-        "stm://"
-      ],
-      "fileModule": "stm_tunnel.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://pwtunnelplus.xyz/api/app?json=22984bf6bb80515505f4",
-          "agent": "Dalvik/2.1.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "STM_TUNNEL.png",
-      "icon": "stm-tunnel.png",
-      "catalogState": "CONNECTED"
-    },
-    {
-      "id": "angelonet",
-      "appDir": "ANGELONET",
-      "name": "ANGELONET",
-      "package": "com.angelonet",
-      "versionCode": 100,
-      "versionName": "5.0.0",
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [],
-      "sourceIcon": "ANGELONET.png",
-      "icon": "angelonet.png",
-      "catalogState": "CONNECTED",
-      "existingBroker": true
-    },
-    {
-      "id": "silkroad-vpn",
-      "appDir": "SilkRoad_VPN",
-      "name": "SilkRoad VPN",
-      "package": "com.silkroadvpn.pro",
-      "versionCode": 1930,
-      "versionName": "5.0.0",
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [],
-      "sourceIcon": "SilkRoad_VPN.png",
-      "icon": "silkroad-vpn.png",
-      "catalogState": "CONNECTED",
-      "existingBroker": true
-    },
-    {
-      "id": "boost",
-      "appDir": "BOOST",
-      "name": "BOOST",
-      "package": "com.proxy.fastnode",
-      "versionCode": 100112,
-      "versionName": "3.7.11",
-      "catalogModule": "server_catalog_decoder.py",
-      "extensions": [],
-      "textPrefixes": [],
-      "fileModule": null,
-      "requests": [],
-      "sourceIcon": "BOOST.png",
-      "icon": "boost.png",
-      "catalogState": "CONNECTED",
-      "existingBroker": true
-    },
-    {
-      "id": "stark-vpn-reloaded",
-      "appDir": "Stark_VPN_Reloaded",
-      "name": "Stark VPN Reloaded",
-      "package": "istark.vpn.starkreloaded",
-      "versionCode": 54,
-      "versionName": "8.4-rc",
-      "catalogModule": "stark_vpn_reloaded.py",
-      "extensions": [
-        "stk"
-      ],
-      "textPrefixes": [],
-      "fileModule": "stark_vpn_reloaded.py",
-      "requests": [],
-      "sourceIcon": "Stark_VPN_Reloaded.png",
-      "icon": "stark-vpn-reloaded.png",
-      "catalogState": "FILE_ONLY"
-    },
-    {
-      "id": "solid-tunnel-vpn",
-      "appDir": "Solid_Tunnel_VPN",
-      "name": "Solid Tunnel VPN",
-      "package": "solid.solidudptunnel.vpn",
-      "versionCode": 9,
-      "versionName": "v1.0.8.8",
-      "catalogModule": "solid_tunnel_vpn.py",
-      "extensions": [
-        "solid"
-      ],
-      "textPrefixes": [],
-      "fileModule": "solid_tunnel_vpn.py",
-      "requests": [
-        {
-          "name": "servers",
-          "url": "https://strongteam.co/api/ultrasystem/ultrav3.txt",
-          "agent": "Go-http-client/2.0",
-          "method": "GET",
-          "headers": {}
-        }
-      ],
-      "sourceIcon": "Solid_Tunnel_VPN.png",
-      "icon": "solid-tunnel-vpn.png",
-      "catalogState": "CONNECTED"
+ "schemaVersion": 1,
+ "sourceCommit": "361e73c",
+ "apps": [
+  {
+   "id": "24clan-vpn-lite",
+   "appDir": "24clan_VPN_Lite",
+   "name": "24clan VPN Lite",
+   "package": "net.tcodes.vpn",
+   "versionCode": 71,
+   "versionName": "7.5",
+   "catalogModule": "24clan_VPN_Lite.py",
+   "extensions": [
+    "green"
+   ],
+   "textPrefixes": [],
+   "fileModule": "24clan_VPN_Lite.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://24clanvpn.com/updater/bf6d1060f2f2480eba5845c748c5b6",
+     "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
+     "method": "GET",
+     "headers": {}
     }
-  ]
+   ],
+   "sourceIcon": "24clan_VPN_Lite.png",
+   "icon": "24clan-vpn-lite.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "ace-injector",
+   "appDir": "ACE_Injector",
+   "name": "ACE Injector",
+   "package": "vpn.aceinjector.by.toxicdeemodder",
+   "versionCode": 20261203,
+   "versionName": "20261203",
+   "catalogModule": "ace_injector.py",
+   "extensions": [
+    "acei"
+   ],
+   "textPrefixes": [],
+   "fileModule": "ace_injector.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://oukmmlkobspzmkbjxect.supabase.co/rest/v1/servers?select=*&active=eq.true&order=sort_order.asc,id.asc&limit=100",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "GET",
+     "headers": {
+      "apikey": "sb_publishable_urIq5VDcwCsCPsJs33NzpQ_hf0nJT7x",
+      "Authorization": "Bearer sb_publishable_urIq5VDcwCsCPsJs33NzpQ_hf0nJT7x",
+      "Accept": "application/json"
+     }
+    }
+   ],
+   "sourceIcon": "ACE_Injector.png",
+   "icon": "ace-injector.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "apna-tunnel-lite",
+   "appDir": "APNA_Tunnel_Lite",
+   "name": "APNA Tunnel Lite",
+   "package": "com.apnatunnel.lite",
+   "versionCode": 51,
+   "versionName": "APNA",
+   "catalogModule": "APNA_Tunnel_Lite.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://paperonboard.com/updater/6aa1acd5d8b2b25e6884eae4483e57",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "APNA_Tunnel_Lite.png",
+   "icon": "apna-tunnel-lite.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "ar-pro-vpn",
+   "appDir": "AR_PRO_VPN",
+   "name": "AR PRO VPN",
+   "package": "noob.arpro.vpn",
+   "versionCode": 3,
+   "versionName": "3.0",
+   "catalogModule": "arpro.py",
+   "extensions": [
+    "ar"
+   ],
+   "textPrefixes": [],
+   "fileModule": "arpro.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://jezvpn.xyz/api/app?json=20ec37d9ba9316e8a793",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "AR_PRO_VPN.png",
+   "icon": "ar-pro-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "at-net-vpn",
+   "appDir": "AT_NET_VPN",
+   "name": "AT NET VPN",
+   "package": "com.technore.atnetvpn",
+   "versionCode": 106,
+   "versionName": "v1.11.27.1",
+   "catalogModule": "AT_NET_VPN.py",
+   "extensions": [
+    "atnet"
+   ],
+   "textPrefixes": [],
+   "fileModule": "AT_NET_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/atnetvpnnew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex"
+    }
+   ],
+   "sourceIcon": "AT_NET_VPN.png",
+   "icon": "at-net-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "binke-volt",
+   "appDir": "Binke_Volt",
+   "name": "Binke Volt",
+   "package": "xyz.binkevoltvpn.org",
+   "versionCode": 11,
+   "versionName": "1.1",
+   "catalogModule": "Binke_Volt.py",
+   "extensions": [
+    "bvv",
+    "js",
+    "rj"
+   ],
+   "textPrefixes": [
+    "binkevoltvpn://"
+   ],
+   "fileModule": "Binke_Volt_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/snapb/B_SHIELD/refs/heads/main/Benben_cnofig.js",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Binke_Volt.png",
+   "icon": "binke-volt.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "catnet-vpn",
+   "appDir": "CATNET_VPN",
+   "name": "CATNET VPN",
+   "package": "net.catnet.vpn",
+   "versionCode": 43,
+   "versionName": "1.3.9",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [],
+   "sourceIcon": "CATNET_VPN.png",
+   "icon": "catnet-vpn.png",
+   "catalogState": "CONNECTED",
+   "existingBroker": true
+  },
+  {
+   "id": "continent-vpn",
+   "appDir": "CONTINENT_VPN",
+   "name": "CONTINENT VPN",
+   "package": "com.socksfast.vpn",
+   "versionCode": 16,
+   "versionName": "1.1.6",
+   "catalogModule": "ContinentVPN.py",
+   "extensions": [
+    "cont"
+   ],
+   "textPrefixes": [],
+   "fileModule": "ContinentVPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/freecont/freesurf/main/free237.json",
+     "agent": "ContinentVPN-App",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "CONTINENT_VPN.png",
+   "icon": "continent-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "dtunnel-mod",
+   "appDir": "DTunnel_Mod",
+   "name": "DTunnel Mod",
+   "package": "com.dtunnel.v2ray.pro",
+   "versionCode": 9,
+   "versionName": "4.2.5",
+   "catalogModule": "DTunnel.py",
+   "extensions": [],
+   "textPrefixes": [
+    "vpn://"
+   ],
+   "fileModule": "DTunnel_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://dtmod.cloud/api/dtunnelmod",
+     "agent": "DTunnelMod (@DTunnelMod, @DTunnelModGroup, @LightXVD)",
+     "method": "GET",
+     "headers": {
+      "dtunnel-update": "app_config"
+     },
+     "secretHeader": {
+      "header": "dtunnel-token",
+      "env": "SPDECODE_DTUNNEL_REQUEST_ID"
+     }
+    }
+   ],
+   "sourceIcon": "DTunnel.png",
+   "icon": "dtunnel-mod.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "docnet-vpn",
+   "appDir": "DocNet_VPN",
+   "name": "DocNet VPN",
+   "package": "tech.docnet.docnetvpn",
+   "versionCode": 314,
+   "versionName": "6.1.4",
+   "catalogModule": "DocNet_VPN.py",
+   "extensions": [],
+   "textPrefixes": [
+    "docnet://docnet.tech",
+    "https://import.docnet.tech"
+   ],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://docnet.tech/configs/",
+     "agent": "Dart/3.4 (dart:io)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "DocNet_VPN.png",
+   "icon": "docnet-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "edoz-tunnel",
+   "appDir": "EDOZ_Tunnel",
+   "name": "EDOZ Tunnel",
+   "package": "net.androidtechvilla.edoztunnel",
+   "versionCode": 28,
+   "versionName": "3.7",
+   "catalogModule": "EDOZ_Tunnel.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/chrisrepair/Updates/main/Edoztunnnel%20lite%20V7%202024",
+     "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "EDOZ_Tunnel.png",
+   "icon": "edoz-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "edoz-tunnel-pro",
+   "appDir": "EDOZ_Tunnel_Pro",
+   "name": "EDOZ Tunnel Pro",
+   "package": "net.androidtechvilla.edoztunnelpro",
+   "versionCode": 15,
+   "versionName": "2.4",
+   "catalogModule": "EDOZ_Tunnel_Pro.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/chrisrepair/Updates/main/Edoztunnel%20Pro%20V7%202024",
+     "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
+     "method": "GET",
+     "headers": {}
+    },
+    {
+     "name": "vip",
+     "url": "https://raw.githubusercontent.com/chrisrepair/Updates/main/Edoztunnel%20Pro%20VIP%20V3",
+     "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "EDOZ_Tunnel_Pro.png",
+   "icon": "edoz-tunnel-pro.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "edoz-injector",
+   "appDir": "Edoz_Injector",
+   "name": "Edoz Injector",
+   "package": "net.androidtechvilla.edozinjector",
+   "versionCode": 4,
+   "versionName": "Edoz Injector Reloaded",
+   "catalogModule": "EdozInjector.py",
+   "extensions": [
+    "zoba"
+   ],
+   "textPrefixes": [],
+   "fileModule": "EdozInjector_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/chrisrepair/Updates/refs/heads/main/Chizzy%20Tribe%20VPN%20V1",
+     "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "EdozInjector.png",
+   "icon": "edoz-injector.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "e-san-vpn",
+   "appDir": "E_SAN_VPN",
+   "name": "E-SAN VPN",
+   "package": "com.misaki.esanvpn",
+   "versionCode": 74,
+   "versionName": "1.6.4",
+   "catalogModule": "E_SAN_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "E_SAN_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://e-san-vpn.in.net/ServerUpdate/e-san-vpn.json",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "E_SAN_VPN.png",
+   "icon": "e-san-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "fat-tunnel-lite",
+   "appDir": "Fat_Tunnel_Lite",
+   "name": "Fat Tunnel Lite",
+   "package": "vpn.jx.strongudp",
+   "versionCode": 12,
+   "versionName": "Fat V1.12",
+   "catalogModule": "Fat_Tunnel_Lite.py",
+   "extensions": [
+    "fat"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Fat_Tunnel_Lite_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/fattunnel/",
+     "agent": "Fat Tunnel Lite",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Fat_Tunnel_Lite.png",
+   "icon": "fat-tunnel-lite.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "guruz-tunnel",
+   "appDir": "Guruz_Tunnel",
+   "name": "Guruz Tunnel",
+   "package": "com.guruz.tunnel",
+   "versionCode": 186,
+   "versionName": "18.6",
+   "catalogModule": "Guruz_Tunnel.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/guruzgh-ed/conf/refs/heads/main/gt.js",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Guruz_Tunnel.png",
+   "icon": "guruz-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "guruz-vpn",
+   "appDir": "Guruz_VPN",
+   "name": "Guruz VPN",
+   "package": "guruz.vpn.tunnel",
+   "versionCode": 184,
+   "versionName": "18.4",
+   "catalogModule": "Guruz_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/gv.js",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Guruz_VPN.png",
+   "icon": "guruz-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "hamara-tunnel-lite",
+   "appDir": "HAMARA_TUNNEL_LITE",
+   "name": "HAMARA TUNNEL LITE",
+   "package": "com.hamarateam.litetunnel",
+   "versionCode": 20,
+   "versionName": "2.9",
+   "catalogModule": "HAMARA_TUNNEL_LITE.py",
+   "extensions": [
+    "hamaratnl"
+   ],
+   "textPrefixes": [
+    "hamaratnl://"
+   ],
+   "fileModule": "HAMARA_TUNNEL_LITE_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://paperonboard.com/updater/d146deb8a1d4f91cc0a7bbdac230da",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "HAMARA_TUNNEL_LITE.png",
+   "icon": "hamara-tunnel-lite.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "hx-tunnel",
+   "appDir": "HX_Tunnel_VPN",
+   "name": "HX Tunnel VPN",
+   "package": "com.hxtunnel.vpn",
+   "versionCode": 15,
+   "versionName": "Hx-Build15",
+   "catalogModule": "HX_Tunnel_VPN.py",
+   "extensions": [
+    "hxt"
+   ],
+   "textPrefixes": [],
+   "fileModule": "HX_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://ctxrelay.online/updater/e7aa9907021632c39b0e0573e11861",
+     "agent": "HX Tunnel VPN/Hx-Build15",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "HX_Tunnel_VPN.png",
+   "icon": "hx-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "handsome-fast",
+   "appDir": "Handsome_Fast",
+   "name": "Handsome Fast",
+   "package": "com.handsomefast.app",
+   "versionCode": 13,
+   "versionName": "2.2",
+   "catalogModule": "Handsome_Fast.py",
+   "extensions": [
+    "hsome"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Handsome_Fast_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/pipoyrichards/HANDSOMEFAST/refs/heads/main/FEBRUARY",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Handsome_Fast.png",
+   "icon": "handsome-fast.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "hex-custom",
+   "appDir": "Hex_Custom",
+   "name": "Hex Custom",
+   "package": "com.hex.custom.jotchuast",
+   "versionCode": 107,
+   "versionName": "10.6.7",
+   "catalogModule": "Hex_Custom.py",
+   "extensions": [
+    "hexcm"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Hex_Custom_10.6.7.py",
+   "requests": [],
+   "sourceIcon": "Hex_Custom.png",
+   "icon": "hex-custom.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "rev-hunter",
+   "appDir": "Hunter_VPN",
+   "name": "Rev Hunter",
+   "package": "com.hunter.net",
+   "versionCode": 48,
+   "versionName": "48",
+   "catalogModule": "Hunter_VPN.py",
+   "extensions": [
+    "rev",
+    "custom"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Hunter_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://update.revhuntervpn.com/cache/48",
+     "agent": "RevHunter/48",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Hunter_VPN.png",
+   "icon": "rev-hunter.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "ignix-vpn-max",
+   "appDir": "IGNIX_VPN_MAX",
+   "name": "IGNIX VPN MAX",
+   "package": "http.ignixmax.vpn",
+   "versionCode": 44,
+   "versionName": "44",
+   "catalogModule": "IGNIX_VPN_MAX.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "IGNIX_VPN_MAX_archivos.py",
+   "requests": [],
+   "sourceIcon": "IGNIX_VPN_MAX.png",
+   "icon": "ignix-vpn-max.png",
+   "catalogState": "CIPHER_PENDING"
+  },
+  {
+   "id": "ip-tunnel",
+   "appDir": "IP_Tunnel",
+   "name": "IP Tunnel",
+   "package": "com.iptunnel.tunnel",
+   "versionCode": 55,
+   "versionName": "1.5.5-alpha",
+   "catalogModule": "IP_Tunnel.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "IP_Tunnel_archivos.py",
+   "requests": [],
+   "sourceIcon": "IP_Tunnel.png",
+   "icon": "ip-tunnel.png",
+   "catalogState": "PLAY_INTEGRITY_REQUIRED"
+  },
+  {
+   "id": "jetroi",
+   "appDir": "JetRoi",
+   "name": "JetRoi",
+   "package": "co.strongteam.jetroi",
+   "versionCode": 15,
+   "versionName": "v1.11.27.1",
+   "catalogModule": "JetRoi.py",
+   "extensions": [
+    "bcnet",
+    "bccnet"
+   ],
+   "textPrefixes": [],
+   "fileModule": "JetRoi_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/bcnetlitenew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex"
+    }
+   ],
+   "sourceIcon": "JetRoi.png",
+   "icon": "jetroi.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "lets-vpn-go",
+   "appDir": "Lets_VPN_Go",
+   "name": "Lets VPN Go",
+   "package": "smith.vpn.ko.ni.pro",
+   "versionCode": 17,
+   "versionName": "1.7",
+   "catalogModule": "Lets_VPN_Go.py",
+   "extensions": [
+    "js",
+    "rj"
+   ],
+   "textPrefixes": [
+    "letsvpngo://"
+   ],
+   "fileModule": "Lets_VPN_Go_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/TkMasterc/LetsVPN/refs/heads/main/README.md",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Lets_VPN_Go.png",
+   "icon": "lets-vpn-go.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "linklayer",
+   "appDir": "LinkLayer",
+   "name": "LinkLayer VPN",
+   "package": "com.newtoolsworks.linklayer",
+   "versionCode": 93,
+   "versionName": "3.11.2",
+   "catalogModule": "LinkLayer.py",
+   "extensions": [
+    "lnk"
+   ],
+   "textPrefixes": [],
+   "fileModule": "LinkLayer_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://linklayer.newtoolsworks.com/free.php",
+     "agent": "Go-http-client/1.1",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "LinkLayer.png",
+   "icon": "linklayer.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "litron-vpn",
+   "appDir": "Litron_VPN",
+   "name": "LITRON VPN",
+   "package": "com.fleet.vpn",
+   "versionCode": 25,
+   "versionName": null,
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://godtechprime.github.io/latestv2ray.txt",
+     "agent": "okhttp/5.0.0-alpha.3",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Fleet_VPN.png",
+   "icon": "litron-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "mm-tunnel",
+   "appDir": "MM_Tunnel",
+   "name": "MM Tunnel",
+   "package": "co.strongteam.marvsudp",
+   "versionCode": 58,
+   "versionName": "v1.12.14.1",
+   "catalogModule": "Marvs_UDP.py",
+   "extensions": [
+    "mmt"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Marvs_UDP_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/mmtunnelnew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex"
+    }
+   ],
+   "sourceIcon": "Marvs_UDP.png",
+   "icon": "mm-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "marvs-ssh",
+   "appDir": "Marvs_SSH",
+   "name": "Marvs SSH / T20-VPN",
+   "package": "vpn.marvs.ssh",
+   "versionCode": 47,
+   "versionName": "v1.10.5.3",
+   "catalogModule": "Marvs_SSH.py",
+   "extensions": [
+    "t20"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Marvs_SSH_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/t20/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex"
+    }
+   ],
+   "sourceIcon": "Marvs_SSH.png",
+   "icon": "marvs-ssh.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "netmx-vpn",
+   "appDir": "NetMx_VPN",
+   "name": "NetMx VPN",
+   "package": "com.imxfree.vpn",
+   "versionCode": 207,
+   "versionName": "2.0.7",
+   "catalogModule": "NetMx_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "NetMx_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/MarVarGueZ/Mio/refs/heads/main/vpsvip.json",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "NetMx_VPN.png",
+   "icon": "netmx-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "osp-tunnel",
+   "appDir": "OSP_Tunnel",
+   "name": "OSP Tunnel",
+   "package": "xyz.osptunnel.org",
+   "versionCode": 37,
+   "versionName": "3.7",
+   "catalogModule": "OSP_Tunnel.py",
+   "extensions": [
+    "osp"
+   ],
+   "textPrefixes": [
+    "osptunnel://",
+    "osp://"
+   ],
+   "fileModule": "OSP_Tunnel_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/MAKE-MONEY-MILLION-DOLLAR-PER-DAY/7net-Team/refs/heads/main/7net%2BAll_Team.js",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "OSP_Tunnel.png",
+   "icon": "osp-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "oneftunnel",
+   "appDir": "OneFTunnel",
+   "name": "1FTunnel",
+   "package": "com.oneftunnel.app",
+   "versionCode": 151,
+   "versionName": "0.7.25",
+   "catalogModule": "1FTunnel.py",
+   "extensions": [
+    "1ftnl"
+   ],
+   "textPrefixes": [
+    "1FTnl.",
+    "1FT1.",
+    "1ftunnel://1FTnl/",
+    "1ftunnel://1FT1/",
+    "1ftunnel://locked-v2/",
+    "1ftunnel://locked/",
+    "1FTlb.",
+    "1ftunnel://1FTlb/",
+    "1ftunnel://",
+    "1ftunnel://c/",
+    "1FTC:",
+    "1FTNL:"
+   ],
+   "fileModule": "1FTunnel_archivos.py",
+   "requests": [],
+   "sourceIcon": "1FTunnel.png",
+   "icon": "oneftunnel.png",
+   "catalogState": "USER_PROFILES_ONLY"
+  },
+  {
+   "id": "pnt-vpn",
+   "appDir": "PNT_VPN",
+   "name": "PNT VPN",
+   "package": "com.pntvpn.net",
+   "versionCode": 28,
+   "versionName": "1.2.8",
+   "catalogModule": "PNT_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "updater",
+     "url": "https://raw.githubusercontent.com/sansoe2022/new_pntvpn/refs/heads/main/v28Api.json",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    },
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/sansoe2022/new_pntvpn/refs/heads/main/v28Config",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "PNT_VPN.png",
+   "icon": "pnt-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "pukang-vpn",
+   "appDir": "PUKANG_VPN",
+   "name": "PUKANG VPN",
+   "package": "com.pukangvpn.th",
+   "versionCode": 87,
+   "versionName": "8.7",
+   "catalogModule": "PUKANG_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "PUKANG_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://pukangvpn.xyz/pukangvpn/Config.json",
+     "agent": "okhttp/5.3.2",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "PUKANG_VPN.png",
+   "icon": "pukang-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "peru-vpn",
+   "appDir": "Peru_VPN",
+   "name": "Peru VPN",
+   "package": "com.peru.vpn",
+   "versionCode": 412,
+   "versionName": "4.1.2",
+   "catalogModule": "Peru_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "Peru_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://free.tunneldoom.space/config.json",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Peru_VPN.png",
+   "icon": "peru-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "ra-tunnel",
+   "appDir": "RA_Tunnel",
+   "name": "RA Tunnel Lite",
+   "package": "org.ratunnellite.xyz",
+   "versionCode": 14,
+   "versionName": "1.4",
+   "catalogModule": "RA_Tunnel.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/rajon-apps-2026/RA-Tunnel-Lite-Updater/refs/heads/main/update.js",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "RA_Tunnel.png",
+   "icon": "ra-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "reg-tunnel",
+   "appDir": "REG_Tunnel_VPN",
+   "name": "REG Tunnel VPN",
+   "package": "io.isvsoft.pub.regtunnelvpn",
+   "versionCode": 102,
+   "versionName": "v1.11.27.1",
+   "catalogModule": "REG_Tunnel_VPN.py",
+   "extensions": [
+    "reg"
+   ],
+   "textPrefixes": [],
+   "fileModule": "REG_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/regtunnelnew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex"
+    }
+   ],
+   "sourceIcon": "REG_Tunnel_VPN.png",
+   "icon": "reg-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "rjc-tunnel-vpn",
+   "appDir": "RJC_Tunnel_VPN",
+   "name": "RJC Tunnel VPN",
+   "package": "com.rjctunnel.vpn",
+   "versionCode": 19,
+   "versionName": "RJC-19",
+   "catalogModule": "RJC_Tunnel_VPN.py",
+   "extensions": [
+    "rjc"
+   ],
+   "textPrefixes": [],
+   "fileModule": "RJC_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/pipoyrichards/RJCTUNNEL/refs/heads/main/FEBRUARY",
+     "agent": "datatransport/3.3.0 android/",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "RJC_Tunnel_VPN.png",
+   "icon": "rjc-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "rnv-tunnel-vpn",
+   "appDir": "RNV_Tunnel_VPN",
+   "name": "RNV Tunnel VPN",
+   "package": "io.isvsoft.pub.rnvtunnelvpn",
+   "versionCode": 103,
+   "versionName": "v1.11.27.1",
+   "catalogModule": "RNV_Tunnel_VPN.py",
+   "extensions": [
+    "rnv"
+   ],
+   "textPrefixes": [],
+   "fileModule": "RNV_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/rnvtunnelnew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex"
+    }
+   ],
+   "sourceIcon": "RNV_Tunnel_VPN.png",
+   "icon": "rnv-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "rovpn",
+   "appDir": "RoVPN",
+   "name": "RoVPN",
+   "package": "com.mobileapp.rovpn",
+   "versionCode": 76,
+   "versionName": "7.6",
+   "catalogModule": "RoVPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "RoVPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://iovpn.me/app/config/rooojshsh727272h3n.php",
+     "agent": "okhttp/4.12.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "RoVPN.png",
+   "icon": "rovpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "slow-dns",
+   "appDir": "SLOW_DNS",
+   "name": "SLOW DNS",
+   "package": "slowdns.minapronetvpn.com.eg",
+   "versionCode": 6,
+   "versionName": "6.0.0",
+   "catalogModule": "SLOW_DNS.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "updater",
+     "url": "https://raw.githubusercontent.com/MinaDiNabil/update.link/refs/heads/main/slowdns_updater",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    },
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/MinaDiNabil/update.link/refs/heads/main/slowdns_config.json",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "SLOW_DNS.png",
+   "icon": "slow-dns.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "sni-tunnel",
+   "appDir": "SNI_Tunnel",
+   "name": "SNI Tunnel",
+   "package": "com.asnly.snitunnel",
+   "versionCode": 32,
+   "versionName": "1.3.0",
+   "catalogModule": "SNI_Tunnel.py",
+   "extensions": [],
+   "textPrefixes": [
+    "snitunnel://",
+    "v2ray://"
+   ],
+   "fileModule": "SNI_Tunnel_archivos.py",
+   "requests": [],
+   "sourceIcon": "SNI_Tunnel.png",
+   "icon": "sni-tunnel.png",
+   "catalogState": "USER_SUBSCRIPTIONS_ONLY"
+  },
+  {
+   "id": "sn-vpn",
+   "appDir": "SN_VPN",
+   "name": "SN VPN",
+   "package": "com.snnombre.snvpn",
+   "versionCode": 545,
+   "versionName": "5.4.5",
+   "catalogModule": "snvpn_snx1_decoder.py",
+   "extensions": [
+    "sn"
+   ],
+   "textPrefixes": [],
+   "fileModule": "snvpn_snx1_decoder.py",
+   "requests": [],
+   "sourceIcon": "SN_VPN.png",
+   "icon": "sn-vpn.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "s-tunnel",
+   "appDir": "S_Tunnel",
+   "name": "S Tunnel",
+   "package": "com.stunnel.dev",
+   "versionCode": 157,
+   "versionName": "11.4.7",
+   "catalogModule": "S_Tunnel.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "http://servers.jk5.fun/servers.json",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "S_Tunnel.png",
+   "icon": "s-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "shield-tunnel",
+   "appDir": "Shield_Tunnel",
+   "name": "Shield Tunnel / One Shield Tunnel",
+   "package": "one.shield.tunnel",
+   "versionCode": 82,
+   "versionName": "v1.11.27.1",
+   "catalogModule": "Shield_Tunnel.py",
+   "extensions": [
+    "ost"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Shield_Tunnel_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/oneshieldtunnelnew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatexx"
+    }
+   ],
+   "sourceIcon": "Shield_Tunnel.png",
+   "icon": "shield-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "shield-vpn",
+   "appDir": "Shield_VPN",
+   "name": "Shield VPN",
+   "package": "litron.shield.vpn",
+   "versionCode": 18,
+   "versionName": "18.0",
+   "catalogModule": "Shield_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://godtechprime.github.io/shieldneko.txt",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Shield_VPN.png",
+   "icon": "shield-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "siam-vpn",
+   "appDir": "Siam_VPN",
+   "name": "Siam VPN",
+   "package": "siam.pro.net",
+   "versionCode": 49,
+   "versionName": "4.9",
+   "catalogModule": "Siam_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "Siam_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "http://unifi.thai-vpn.com/app-patch/patch-siam-3",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Siam_VPN.png",
+   "icon": "siam-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "trm-tunnel",
+   "appDir": "TRM_Tunnel",
+   "name": "TRM Tunnel",
+   "package": "com.trm.tunnel",
+   "versionCode": 19,
+   "versionName": "2.8",
+   "catalogModule": "TRM_Tunnel.py",
+   "extensions": [
+    "hxt"
+   ],
+   "textPrefixes": [],
+   "fileModule": "TRM_Tunnel_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://trmrelay.store/updater/b30b74ddd6a4c221face88bdcd27df",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "TRM_Tunnel.png",
+   "icon": "trm-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "trp-tunnel",
+   "appDir": "TRP_Tunnel",
+   "name": "TRP Tunnel",
+   "package": "com.trptunnel.xyz",
+   "versionCode": 109,
+   "versionName": "1.0.9",
+   "catalogModule": "TRP_Tunnel.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/Jcacanog12/trinet-pro-reborn-auto/refs/heads/main/Trinetv5",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "TRP_Tunnel.png",
+   "icon": "trp-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "udp-thunder-vpn",
+   "appDir": "UDP_Thunder_VPN",
+   "name": "UDP Thunder VPN",
+   "package": "com.udpthunder.vpn",
+   "versionCode": 6,
+   "versionName": "1.5",
+   "catalogModule": "UDP_Thunder_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "UDP_Thunder_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://freedomnavigate.com/updater/2ee4ec6e75df8910d98e7bb33f12e1",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "UDP_Thunder_VPN.png",
+   "icon": "udp-thunder-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "v2box",
+   "appDir": "V2Box",
+   "name": "V2Box",
+   "package": "dev.hexasoftware.v2box",
+   "versionCode": 88,
+   "versionName": "6.2.3",
+   "catalogModule": "V2Box.py",
+   "extensions": [
+    "v2box"
+   ],
+   "textPrefixes": [
+    "v2box://locked=",
+    "v2box://install-config",
+    "v2box://install-sub"
+   ],
+   "fileModule": "V2Box_archivos.py",
+   "requests": [],
+   "sourceIcon": "V2Box.png",
+   "icon": "v2box.png",
+   "catalogState": "USER_SUBSCRIPTIONS_ONLY"
+  },
+  {
+   "id": "v2ovpn",
+   "appDir": "V2OVPN",
+   "name": "V2OVPN",
+   "package": "com.v2rayservice.v2ovpn",
+   "versionCode": 63,
+   "versionName": "2.2.3",
+   "catalogModule": "V2OVPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "V2OVPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://iovpn.me/app/config/rooojshsh727272h3n.php",
+     "agent": "okhttp/4.12.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "V2OVPN.png",
+   "icon": "v2ovpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "vc-vpn",
+   "appDir": "VC_VPN",
+   "name": "VC VPN",
+   "package": "com.vc.vpn",
+   "versionCode": 80,
+   "versionName": "8.0",
+   "catalogModule": "VC_VPN.py",
+   "extensions": [
+    "tgv",
+    "vcv"
+   ],
+   "textPrefixes": [],
+   "fileModule": "VC_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/guruzgh-ed/conf/refs/heads/main/vc.js",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "VC_VPN.png",
+   "icon": "vc-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "vertexsnipher",
+   "appDir": "VertexSnipher",
+   "name": "VertexSnipher",
+   "package": "codes.juanscript.vertexsnipher",
+   "versionCode": 46,
+   "versionName": "0.1.46",
+   "catalogModule": "VertexSnipher.py",
+   "extensions": [],
+   "textPrefixes": [
+    "snipher://"
+   ],
+   "fileModule": "VertexSnipher_archivos.py",
+   "requests": [],
+   "sourceIcon": "VertexSnipher.png",
+   "icon": "vertexsnipher.png",
+   "catalogState": "PROVIDER_IDENTITY_REQUIRED"
+  },
+  {
+   "id": "xj-vpn",
+   "appDir": "XJ_VPN",
+   "name": "XJ VPN",
+   "package": "net.xj.vpn",
+   "versionCode": 99,
+   "versionName": "1.9.7",
+   "catalogModule": "XJ_VPN.py",
+   "extensions": [
+    "xj"
+   ],
+   "textPrefixes": [
+    "xj://",
+    "xjgcp://",
+    "xjdev://",
+    "xjvpn://"
+   ],
+   "fileModule": "XJ_VPN_archivos.py",
+   "requests": [],
+   "sourceIcon": "XJ_VPN.png",
+   "icon": "xj-vpn.png",
+   "catalogState": "PLAY_INTEGRITY_REQUIRED"
+  },
+  {
+   "id": "xui-tunnel",
+   "appDir": "XUI_Tunnel",
+   "name": "XUI Tunnel VPN",
+   "package": "com.xui_tunnel",
+   "versionCode": 6,
+   "versionName": "6.0",
+   "catalogModule": "XUI_Tunnel.py",
+   "extensions": [
+    "xui"
+   ],
+   "textPrefixes": [],
+   "fileModule": "XUI_Tunnel_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://deeptun.xyz/api/app?json=fb05d52c82789ba38e2a",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "XUI_Tunnel.png",
+   "icon": "xui-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "xveon-tunnel-pro",
+   "appDir": "XVEON_Tunnel_Pro",
+   "name": "XVEON Tunnel Pro",
+   "package": "com.xveon.tunnelpro",
+   "versionCode": 8,
+   "versionName": "8.1",
+   "extensions": [
+    "xveon",
+    "xvn"
+   ],
+   "textPrefixes": [
+    "xveontunnel://",
+    "xveon://",
+    "xvn://"
+   ],
+   "fileModule": "file_decoder.py",
+   "requests": [],
+   "sourceIcon": "XVEON_Tunnel_Pro.png",
+   "icon": "xveon-tunnel-pro.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "xtravpn",
+   "appDir": "XtraVPN",
+   "name": "XtraVPN",
+   "package": "com.xtravpn.dev",
+   "versionCode": 62,
+   "versionName": "1.0.36",
+   "catalogModule": "XtraVPN.py",
+   "extensions": [],
+   "textPrefixes": [
+    "xtravpn://"
+   ],
+   "fileModule": null,
+   "requests": [],
+   "sourceIcon": "XtraVPN.png",
+   "icon": "xtravpn.png",
+   "catalogState": "CUSTOM_CODE_URL_REQUIRED"
+  },
+  {
+   "id": "yla-vpn",
+   "appDir": "YLA_VPN",
+   "name": "YLA VPN",
+   "package": "com.thuaung.ylavpn",
+   "versionCode": 10,
+   "versionName": "1.2.4",
+   "catalogModule": "YLA_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [],
+   "sourceIcon": "YLA_VPN.png",
+   "icon": "yla-vpn.png",
+   "catalogState": "PROVIDER_SIGNATURE_REQUIRED"
+  },
+  {
+   "id": "zam-vip-net",
+   "appDir": "Zam_VIP_NET",
+   "name": "Zam VIP NET / Free VIP Net",
+   "package": "zam.freevipnet.com",
+   "versionCode": 42,
+   "versionName": "42.0",
+   "catalogModule": "Zam_VIP_NET.py",
+   "extensions": [
+    "zvn",
+    "js",
+    "rj"
+   ],
+   "textPrefixes": [
+    "zamvipnet://"
+   ],
+   "fileModule": "Zam_VIP_NET_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://www.zamscript.xyz/api/json/l160D7cKZ9XXUQTJMjnpZKNp5QvVBMEC0GRihMCQBr2mSPNBrkvWMv547qVefd5F",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Zam_VIP_NET.png",
+   "icon": "zam-vip-net.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "tsc-vpn-proxy",
+   "appDir": "TSC_VPN_Proxy",
+   "name": "TSC VPN Proxy",
+   "package": "xyz.tscvpnproxy.app",
+   "versionCode": 6,
+   "versionName": "6.4.3",
+   "catalogModule": "TSC_VPN_Proxy.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "TSC_VPN_Proxy_archivos.py",
+   "requests": [],
+   "sourceIcon": "TSC_VPN_Proxy.png",
+   "icon": "tsc-vpn-proxy.png",
+   "catalogState": "PROVIDER_SIGNATURE_REQUIRED"
+  },
+  {
+   "id": "minapronet-vpn",
+   "appDir": "MinaProNet",
+   "name": "MinaProNet",
+   "package": "vpn.minapronet.com.eg",
+   "versionCode": 88,
+   "versionName": "88.0.0",
+   "catalogModule": "MinaProNet.py",
+   "extensions": [
+    "mina"
+   ],
+   "textPrefixes": [],
+   "fileModule": "MinaProNet_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/MinaDiNabil/update.link/refs/heads/main/v2ray-verified.json",
+     "agent": "okhttp/4.12.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "MinaProNet.png",
+   "icon": "minapronet-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "pph-good-vpn",
+   "appDir": "PPH_GOOD_VPN",
+   "name": "PPH GOOD VPN",
+   "package": "com.skphvpn.mm",
+   "versionCode": 77,
+   "versionName": "1.7.4",
+   "catalogModule": "PPH_GOOD_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "PPH_GOOD_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/PaingPainghein/freevip2027/refs/heads/main/updatedapi.json",
+     "agent": "okhttp/4.12.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "PPH_GOOD_VPN.png",
+   "icon": "pph-good-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "chn-tunnel-lite",
+   "appDir": "CHN_Tunnel_Lite",
+   "name": "CHN TUNNEL LITE",
+   "package": "com.chntunnel.lite",
+   "versionCode": 14,
+   "versionName": "1.4",
+   "catalogModule": "CHN_Tunnel_Lite.py",
+   "extensions": [],
+   "textPrefixes": [
+    "chntunnellite://"
+   ],
+   "fileModule": "CHN_Tunnel_Lite_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://choton.xyz/uploads/json/aa7b2249663bc6b01c68.json",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "CHN_Tunnel_Lite.png",
+   "icon": "chn-tunnel-lite.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "tcx-tunnel-plus",
+   "appDir": "TCx_Tunnel",
+   "name": "TCx Tunnel Plus",
+   "package": "org.tcx.tunnel.plus",
+   "versionCode": 115,
+   "versionName": "1.0.15",
+   "catalogModule": "TCx_Tunnel.py",
+   "extensions": [
+    "tcx"
+   ],
+   "textPrefixes": [
+    "tcxtunnelplus://"
+   ],
+   "fileModule": "TCx_Tunnel_archivos.py",
+   "requests": [],
+   "sourceIcon": "TCx_Tunnel.png",
+   "icon": "tcx-tunnel-plus.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "zivpn-tunnel",
+   "appDir": "ZIVPN",
+   "name": "ZIVPN Tunnel",
+   "package": "com.zi.zivpn",
+   "versionCode": 184,
+   "versionName": "2.2.5",
+   "catalogModule": "ZIVPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "ZIVPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://zivpn-ssh.web.app/profiles.json",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "ZIVPN.png",
+   "icon": "zivpn-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "fmt-vpn",
+   "appDir": "FMT_VPN",
+   "name": "FMT VPN",
+   "package": "com.rsphvpnofficial.v2",
+   "versionCode": 65,
+   "versionName": "65-16kb-page-size",
+   "catalogModule": "FMT_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "FMT_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://api.github.com/repos/johnberic/Panel_files/contents/fmt-vpn.json",
+     "agent": "Alexis-VPN-App",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/vnd.github.v3.raw"
+     },
+     "secretHeader": {
+      "header": "Authorization",
+      "env": "SPDECODE_FMT_VPN_GITHUB_TOKEN",
+      "prefix": "Bearer "
+     }
+    }
+   ],
+   "sourceIcon": "FMT_VPN.png",
+   "icon": "fmt-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "http-tweak",
+   "appDir": "HTTP_Tweak",
+   "name": "HTTP Tweak",
+   "package": "com.wyrhub.tun",
+   "versionCode": 632,
+   "versionName": "1.8.17",
+   "catalogModule": "HTTP_Tweak.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "HTTP_Tweak_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/Wyr-Hub/HTTPTweak/refs/heads/main/public_servers.json",
+     "agent": "Mozilla/5.0 (Linux; Android 14; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/json,text/plain,*/*"
+     }
+    },
+    {
+     "name": "tweaks",
+     "url": "https://raw.githubusercontent.com/Wyr-Hub/HTTPTweak/refs/heads/main/public_tweaks.json",
+     "agent": "Mozilla/5.0 (Linux; Android 14; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/json,text/plain,*/*"
+     }
+    }
+   ],
+   "sourceIcon": "HTTP_Tweak.png",
+   "icon": "http-tweak.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "wyrvpn",
+   "appDir": "WyrVPN",
+   "name": "WyrVPN",
+   "package": "com.wyrhub.vpn",
+   "versionCode": 473,
+   "versionName": "2.6.9",
+   "catalogModule": "WyrVPN.py",
+   "extensions": [
+    "wyr"
+   ],
+   "textPrefixes": [
+    "wyrvpn://"
+   ],
+   "fileModule": "WyrVPN_archivos.py",
+   "requests": [],
+   "sourceIcon": "WyrVPN.png",
+   "icon": "wyrvpn.png",
+   "catalogState": "PROVIDER_IDENTITY_REQUIRED"
+  },
+  {
+   "id": "mt-king-net",
+   "appDir": "MT_King_Net",
+   "name": "MT KING NET",
+   "package": "app.mtkingnet.buildd",
+   "versionCode": 25,
+   "versionName": "15.35.2",
+   "catalogModule": "MT_King_Net.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "MT_King_Net_archivos.py",
+   "requests": [],
+   "sourceIcon": "MT_King_Net.png",
+   "icon": "mt-king-net.png",
+   "catalogState": "PROVIDER_SIGNATURE_REQUIRED"
+  },
+  {
+   "id": "marvs-v2ray",
+   "appDir": "Marvs_V2Ray",
+   "name": "Marvs V2Ray",
+   "package": "vpn.marvs.v2ray",
+   "versionCode": 22,
+   "versionName": "RHV1",
+   "catalogModule": "Marvs_V2Ray.py",
+   "extensions": [
+    "bbtun"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Marvs_V2Ray_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/bbtunnel/bb1.txt",
+     "agent": "Go-http-client/1.1",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Marvs_V2Ray.png",
+   "icon": "marvs-v2ray.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "bee-vpn",
+   "appDir": "Bee_VPN",
+   "name": "Bee VPN",
+   "package": "co.strongteam.beevpn",
+   "versionCode": 67,
+   "versionName": "v1.11.27.1",
+   "catalogModule": "Bee_VPN.py",
+   "extensions": [
+    "bee"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Bee_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/beevpnnew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatexx"
+    }
+   ],
+   "sourceIcon": "Bee_VPN.png",
+   "icon": "bee-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "vlx-tunnel-vpn",
+   "appDir": "VLX_Tunnel_VPN",
+   "name": "VLX Tunnel VPN",
+   "package": "dev.jx.clickconnect",
+   "versionCode": 19,
+   "versionName": "v1.11.24.2",
+   "catalogModule": "VLX_Tunnel_VPN.py",
+   "extensions": [
+    "vlx"
+   ],
+   "textPrefixes": [],
+   "fileModule": "VLX_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/vlxnew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex"
+    }
+   ],
+   "sourceIcon": "VLX_Tunnel_VPN.png",
+   "icon": "vlx-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "jk-vpn",
+   "appDir": "JK_VPN",
+   "name": "JK VPN",
+   "package": "com.fastvpn.jk",
+   "versionCode": 15,
+   "versionName": "1.5",
+   "catalogModule": "JK_VPN_catalogo.py",
+   "extensions": [
+    "hs"
+   ],
+   "textPrefixes": [],
+   "fileModule": "JK_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/Khinnainglin441/All-VPN/main/jkvpn.hs",
+     "agent": "okhttp/4.12.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "JK_VPN.png",
+   "icon": "jk-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "rh-tunnel-lite",
+   "appDir": "RH_Tunnel_Lite",
+   "name": "RH Tunnel Lite",
+   "package": "com.rhtunnelmax.app",
+   "versionCode": 52,
+   "versionName": "39.0.1",
+   "catalogModule": "RH_Tunnel_Lite.py",
+   "extensions": [
+    "hs"
+   ],
+   "textPrefixes": [
+    "SabDev://",
+    "shanS://"
+   ],
+   "fileModule": "RH_Tunnel_Lite_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://api.github.com/repos/polashvpn/polashdevapi/contents/rhtunnel.json?ref=main",
+     "agent": "SabrinaPro-App",
+     "method": "GET",
+     "headers": {
+      "Cache-Control": "no-cache",
+      "Accept": "application/vnd.github.v3.raw"
+     },
+     "secretHeader": {
+      "header": "Authorization",
+      "env": "SPDECODE_RH_TUNNEL_GITHUB_TOKEN",
+      "prefix": "Bearer "
+     }
+    }
+   ],
+   "sourceIcon": "RH_Tunnel_Lite.png",
+   "icon": "rh-tunnel-lite.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "eut-vpn",
+   "appDir": "EUT_VPN",
+   "name": "EUT VPN",
+   "package": "xyz.eutvpn.app",
+   "versionCode": 370,
+   "versionName": "2.4.1",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [
+    "eut"
+   ],
+   "textPrefixes": [
+    "eut-payload://"
+   ],
+   "fileModule": "EUT_VPN_archivos.py",
+   "requests": [],
+   "sourceIcon": "EUT_VPN.png",
+   "icon": "eut-vpn.png",
+   "catalogState": "PROVIDER_IDENTITY_REQUIRED"
+  },
+  {
+   "id": "m-light",
+   "appDir": "M_Light",
+   "name": "PausaVPN (M Light)",
+   "package": "com.pausatotal.mlight",
+   "versionCode": 80,
+   "versionName": "3.1.55",
+   "catalogModule": "M_Light.py",
+   "extensions": [
+    "pausa"
+   ],
+   "textPrefixes": [
+    "pausa://"
+   ],
+   "fileModule": "M_Light_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/PausaStudio/pausada258/refs/heads/main/config.json",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "M_Light.png",
+   "icon": "m-light.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "deeptune-vpn",
+   "appDir": "DeepTune_VPN",
+   "name": "DeepTune-VPN",
+   "package": "tun.deep.vpn",
+   "versionCode": 8,
+   "versionName": "v8",
+   "catalogModule": "deeptune_vpn_catalog.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "deeptune_vpn.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/deeptune/deep3.txt",
+     "agent": "DeepTune-VPN",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "deeptune_vpn.png",
+   "icon": "deeptune-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "str-vip-proxy",
+   "appDir": "STR_VIP_Proxy",
+   "name": "STR VIP Proxy",
+   "package": "app.isvsoft.strvipproxy",
+   "versionCode": 1,
+   "versionName": "1.42.5",
+   "catalogModule": "STR_VIP_Proxy.py",
+   "extensions": [
+    "isc"
+   ],
+   "textPrefixes": [
+    "isv-config://"
+   ],
+   "fileModule": "STR_VIP_Proxy_archivos.py",
+   "requests": [],
+   "sourceIcon": "STR_VIP_Proxy.png",
+   "icon": "str-vip-proxy.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "click-tunnel",
+   "appDir": "Click_Tunnel",
+   "name": "Click Tunnel",
+   "package": "com.clicktunnel.vpn",
+   "versionCode": 1,
+   "versionName": "1.0",
+   "catalogModule": "Click_Tunnel.py",
+   "extensions": [
+    "sup",
+    "wsuiou"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Click_Tunnel_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/uptechvpn/Click-Tunnel/refs/heads/main/Click%20Tunnel",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Click_Tunnel.png",
+   "icon": "click-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "mo-vpn",
+   "appDir": "MO_VPN",
+   "name": "MO VPN",
+   "package": "com.movpn.vpnth",
+   "versionCode": 6,
+   "versionName": "1.0.6",
+   "catalogModule": "MO_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "MO_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "updater",
+     "url": "https://raw.githubusercontent.com/sansoe2022/PNT_VPN/refs/heads/main/api.json",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/json"
+     }
+    },
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/sansoe2022/PNT_VPN/refs/heads/main/config.gen",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {
+      "Accept": "*/*"
+     }
+    }
+   ],
+   "sourceIcon": "MO_VPN.png",
+   "icon": "mo-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "good-vpn",
+   "appDir": "Good_VPN",
+   "name": "GOOD VPN",
+   "package": "com.ovpnsevice.goodvpn",
+   "versionCode": 30,
+   "versionName": "3.0",
+   "catalogModule": "Good_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "Good_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/Anurak2534/ohmvpn/refs/heads/main/newgood.json",
+     "agent": "okhttp/5.2.1",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Good_VPN.png",
+   "icon": "good-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "altaufik-vpn",
+   "appDir": "Altaufik_VPN",
+   "name": "ALTAUFIK VPN",
+   "package": "net.tcodes.altaufikvpn",
+   "versionCode": 44,
+   "versionName": "5.01",
+   "catalogModule": "Altaufik_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://24clanvpn.com/updater/6ccbf3270197580767739262e2bcef",
+     "agent": "Apache-HttpClient/UNAVAILABLE (java 1.4)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Altaufik_VPN.png",
+   "icon": "altaufik-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "fx-tunnel",
+   "appDir": "Fx_Tunnel",
+   "name": "Fx Tunnel",
+   "package": "com.fx.tunnel",
+   "versionCode": 39,
+   "versionName": "4.8",
+   "catalogModule": "Fx_Tunnel.py",
+   "extensions": [
+    "fxt"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Fx_Tunnel_archivos.py",
+   "requests": [],
+   "sourceIcon": "Fx_Tunnel.png",
+   "icon": "fx-tunnel.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "hex-tunnel",
+   "appDir": "Hex_Tunnel",
+   "name": "Hex Tunnel / HexVPN",
+   "package": "com.hex.tunnel.jotchuast",
+   "versionCode": 73,
+   "versionName": "1.7.3-Rev",
+   "extensions": [
+    "hexcm"
+   ],
+   "textPrefixes": [],
+   "fileModule": "file_decoder.py",
+   "requests": [],
+   "sourceIcon": "HexVPN.png",
+   "icon": "hexvpn.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "xu-tunnel",
+   "appDir": "XU_Tunnel",
+   "name": "XU Tunnel",
+   "package": "com.technore.xrptunnelplus",
+   "versionCode": 6,
+   "versionName": "6.0",
+   "extensions": [
+    "xu"
+   ],
+   "textPrefixes": [],
+   "fileModule": "xutunnel_archivos.py",
+   "requests": [],
+   "sourceIcon": "xu-tunnel.png",
+   "icon": "xu-tunnel.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "top-plug-sa",
+   "appDir": "TopPlugSA",
+   "name": "TOP-PLUG-SA",
+   "package": "mobi.ascensionrpg.khonavpn.activationtest",
+   "versionCode": 89,
+   "versionName": "0.29.26",
+   "extensions": [
+    "tpc"
+   ],
+   "textPrefixes": [],
+   "fileModule": "topplugsa.py",
+   "requests": [],
+   "sourceIcon": "topplugsa.png",
+   "icon": "top-plug-sa.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "mehaf-vpn",
+   "appDir": "MehafVPN",
+   "name": "Mehaf VPN",
+   "package": "vpn.jx.udpstrong",
+   "versionCode": 15,
+   "versionName": "v1.0.9.20",
+   "extensions": [
+    "mehaf"
+   ],
+   "textPrefixes": [],
+   "fileModule": "MehafVPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/mehaf/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdateMehafx"
+    }
+   ],
+   "sourceIcon": "mehafvpn-icon-192.png",
+   "icon": "mehaf-vpn.png",
+   "catalogState": "CONNECTED",
+   "catalogModule": "MehafVPN.py"
+  },
+  {
+   "id": "nadia-vpn",
+   "appDir": "NadiaVPN",
+   "name": "NadiaVPN",
+   "package": "com.danaelh4.nadvpn",
+   "versionCode": 45,
+   "versionName": "1.4.6",
+   "extensions": [
+    "nad"
+   ],
+   "textPrefixes": [
+    "nad://sec2:",
+    "nad://pw2:",
+    "nad://"
+   ],
+   "fileModule": "file_decoder.py",
+   "requests": [],
+   "sourceIcon": "NadiaVPN.png",
+   "icon": "nadiavpn.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "fnf-vpn-pro",
+   "appDir": "FNF_VPN_Pro",
+   "name": "FNF VPN Pro",
+   "package": "noob.fnfvpn.pro",
+   "versionCode": 2,
+   "versionName": "2.0",
+   "catalogModule": "FNFVPNPro.py",
+   "extensions": [
+    "fnf"
+   ],
+   "textPrefixes": [],
+   "fileModule": "FNFVPNPro_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://juanscript.codes/api/json/iAna6qqv8bJaoeyZHSGPu5DzX1oaWhvFHSMzujkhUsFxaKebnGYzEf0uCcxpAP4T",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "FNF_VPN_Pro.png",
+   "icon": "fnf-vpn-pro.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "hana-pro-vpn",
+   "appDir": "HANA_PRO_VPN",
+   "name": "HANA PRO VPN",
+   "package": "noob.hanapro.vpntunnel",
+   "versionCode": 5,
+   "versionName": "5.0",
+   "catalogModule": "hana_pro.py",
+   "extensions": [
+    "hana"
+   ],
+   "textPrefixes": [],
+   "fileModule": "hana_pro.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://arprovpn.win/api/app?json=a35a4dd8838fc4c6dd16",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "HANA_PRO_VPN.png",
+   "icon": "hana-pro-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "looktow-vpn",
+   "appDir": "Looktow_VPN",
+   "name": "Looktow VPN",
+   "package": "com.vpn.looktow",
+   "versionCode": 9,
+   "versionName": "1.0.9",
+   "catalogModule": "looktow.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://ball-vpnproxy.online/Looktow/update.php",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 15; 2409BRN2CL Build/AP3A.240905.015.A2)",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "array=%7B%22limitTime%22%3A+0%2C+%22Bonus%22%3A+0%2C+%22date%22%3A+%22date%22%2C+%22time%22%3A+0%2C+%22install%22%3A+%22com.android.vending%22%2C+%22size%22%3A+16034184%2C+%22sizecls%22%3A+7588996%2C+%22md5cls%22%3A+%227a1dba9cce6c6abeec32fa535d9c174d%22%7D&AndroidID=a1b2c3d4e5f60718&Sdkversion=35&integrityApi=655442442128&userAgent=Dalvik%2F2.1.0+%28Linux%3B+U%3B+Android+15%3B+2409BRN2CL+Build%2FAP3A.240905.015.A2%29&versionCode=9&versionFile=0&packageName=com.vpn.looktow&CheckSign=bf%3A23%3A10%3Ab5%3A5c%3A5b%3A21%3A76%3A9d%3Ace%3A1b%3Ab0%3A4f%3Ab3%3A34%3A80%3A63%3A4b%3A06%3A48&isUpdate=true"
+    }
+   ],
+   "sourceIcon": "Looktow_VPN.png",
+   "icon": "looktow-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "vex-tunnel",
+   "appDir": "Vex_Tunnel",
+   "name": "Vex Tunnel",
+   "package": "codes.juanscript.vextunnel",
+   "versionCode": 25,
+   "versionName": "0.0.25",
+   "catalogModule": "vex_tunnel.py",
+   "extensions": [
+    "vextunnel"
+   ],
+   "textPrefixes": [
+    "vextunnel://"
+   ],
+   "fileModule": "vex_tunnel.py",
+   "requests": [],
+   "sourceIcon": "Vex_Tunnel.png",
+   "icon": "vex-tunnel.png",
+   "catalogState": "PLAY_INTEGRITY_REQUIRED"
+  },
+  {
+   "id": "velmora-vpn",
+   "appDir": "Velmora_VPN",
+   "name": "Velmora VPN",
+   "package": "com.jx.sockshttp",
+   "versionCode": 10,
+   "versionName": "v1.12.14.1",
+   "catalogModule": "Velmora_VPN.py",
+   "extensions": [
+    "vel"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Velmora_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/velmoravpnnew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex"
+    }
+   ],
+   "sourceIcon": "Velmora_VPN.png",
+   "icon": "velmora-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "fly-net-vpn",
+   "appDir": "FlyNet_VPN",
+   "name": "FLY NET VPN",
+   "package": "co.strongteam.civ3udp",
+   "versionCode": 112,
+   "versionName": "FlynetV4",
+   "catalogModule": "FlyNet_VPN.py",
+   "extensions": [
+    "fly",
+    "flynet",
+    "flynetvpn"
+   ],
+   "textPrefixes": [],
+   "fileModule": "FlyNet_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/flynet/v1/",
+     "agent": "FLY NET VPN",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "FlyNet_VPN.png",
+   "icon": "fly-net-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "ry-tunnel-lite",
+   "appDir": "RY_Tunnel_Lite",
+   "name": "RY Tunnel Lite",
+   "package": "co.strongteam.pokz",
+   "versionCode": 25,
+   "versionName": "v1.11.27.1",
+   "catalogModule": "RY_Tunnel_Lite.py",
+   "extensions": [
+    "rylite"
+   ],
+   "textPrefixes": [],
+   "fileModule": "RY_Tunnel_Lite_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/rytunnelnew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex"
+    }
+   ],
+   "sourceIcon": "RY_Tunnel_Lite.png",
+   "icon": "ry-tunnel-lite.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "fix-tunnel-vpn",
+   "appDir": "Fix_Tunnel_VPN",
+   "name": "Fix Tunnel VPN",
+   "package": "co.strongteam.miksocks2",
+   "versionCode": 39,
+   "versionName": "v3.01",
+   "catalogModule": "Fix_Tunnel_VPN.py",
+   "extensions": [
+    "fix"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Fix_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/fixtunnel/v1/fixv2.txt",
+     "agent": "Fix Tunnel VPN",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Fix_Tunnel_VPN.png",
+   "icon": "fix-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "sny-tunnel",
+   "appDir": "SNY_Tunnel",
+   "name": "SNY Tunnel",
+   "package": "civ.snipher.ssh",
+   "versionCode": 44,
+   "versionName": "v1.11.27.1",
+   "catalogModule": "SNY_Tunnel.py",
+   "extensions": [
+    "sny"
+   ],
+   "textPrefixes": [],
+   "fileModule": "SNY_Tunnel_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/snytunnelnew/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex"
+    }
+   ],
+   "sourceIcon": "SNY_Tunnel.png",
+   "icon": "sny-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "pti-proxy-vpn",
+   "appDir": "PTI_Proxy_VPN",
+   "name": "PTI PROXY VPN",
+   "package": "co.strongteam.pokzudp",
+   "versionCode": 18,
+   "versionName": "v18",
+   "catalogModule": "PTI_Proxy_VPN.py",
+   "extensions": [
+    "pti"
+   ],
+   "textPrefixes": [],
+   "fileModule": "PTI_Proxy_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/pti/v1/",
+     "agent": "PTI PROXY VPN",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "PTI_Proxy_VPN.png",
+   "icon": "pti-proxy-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "mt-v2ray-pro",
+   "appDir": "MT_V2ray_PRO",
+   "name": "MT V2ray PRO",
+   "package": "dev.vpnempire.vpn",
+   "versionCode": 16,
+   "versionName": "v1.6",
+   "catalogModule": "MT_V2ray_PRO.py",
+   "extensions": [
+    "mtv2ray",
+    "mtv2raypro"
+   ],
+   "textPrefixes": [],
+   "fileModule": "MT_V2ray_PRO_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/mtv2raypro/mtconfig.txt",
+     "agent": "MT V2ray PRO",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "MT_V2ray_PRO.png",
+   "icon": "mt-v2ray-pro.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "stronghold-vpn-dark",
+   "appDir": "StrongHold_VPN_Dark",
+   "name": "StrongHold VPN Dark",
+   "package": "co.strongteam.dark",
+   "versionCode": 50,
+   "versionName": "v1.11.23.1",
+   "catalogModule": "StrongHold_VPN_Dark.py",
+   "extensions": [
+    "strong"
+   ],
+   "textPrefixes": [],
+   "fileModule": "StrongHold_VPN_Dark_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/strongholdvpndark/",
+     "agent": "Go-http-client/1.1",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded"
+     },
+     "body": "hash=xsandokUpdatex&size=22.94"
+    }
+   ],
+   "sourceIcon": "StrongHold_VPN_Dark.png",
+   "icon": "stronghold-vpn-dark.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "hassi-tunnel-vpn",
+   "appDir": "Hassi_Tunnel_VPN",
+   "name": "Hassi Tunnel VPN",
+   "package": "co.strongteam.jimztahudp",
+   "versionCode": 34,
+   "versionName": "Hassi v4",
+   "catalogModule": "Hassi_Tunnel_VPN.py",
+   "extensions": [
+    "htv"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Hassi_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/hassi/hassi2.txt",
+     "agent": "Hassi Tunnel VPN",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Hassi_Tunnel_VPN.png",
+   "icon": "hassi-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "big-boss-vpn",
+   "appDir": "Big_Boss_VPN",
+   "name": "Big Boss VPN",
+   "package": "co.strongteam.jimztah",
+   "versionCode": 32,
+   "versionName": "BigBoss_3",
+   "catalogModule": "Big_Boss_VPN.py",
+   "extensions": [
+    "big"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Big_Boss_VPN_archivos.py",
+   "requests": [],
+   "sourceIcon": "Big_Boss_VPN.png",
+   "icon": "big-boss-vpn.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "bottle-tunnel-vip",
+   "appDir": "Bottle_Tunnel_VIP",
+   "name": "Bottle Tunnel VIP",
+   "package": "co.strongteam.sshempire",
+   "versionCode": 19,
+   "versionName": "v1.7",
+   "catalogModule": "Bottle_Tunnel_VIP.py",
+   "extensions": [
+    "bottle"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Bottle_Tunnel_VIP_archivos.py",
+   "requests": [],
+   "sourceIcon": "Bottle_Tunnel_VIP.png",
+   "icon": "bottle-tunnel-vip.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "tsm-king-pro",
+   "appDir": "TSM_King_PRO",
+   "name": "TSM King PRO",
+   "package": "co.strongteam.gwapovpn",
+   "versionCode": 36,
+   "versionName": "v1.10.11.1",
+   "catalogModule": "TSM_King_PRO.py",
+   "extensions": [
+    "tsm"
+   ],
+   "textPrefixes": [],
+   "fileModule": "TSM_King_PRO_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://anuambiav2ray.xyz/api/app?json=306e72da5fbed8326225",
+     "agent": "TSM King PRO",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "TSM_King_PRO.png",
+   "icon": "tsm-king-pro.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "90net-vpn",
+   "appDir": "NinetyNet_VPN",
+   "name": "90NET VPN",
+   "package": "com.ninetynetvpn.org",
+   "versionCode": 30,
+   "versionName": "3.0",
+   "catalogModule": "NinetyNet_VPN.py",
+   "extensions": [
+    "90net"
+   ],
+   "textPrefixes": [],
+   "fileModule": "NinetyNet_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/mrupco/net9vpn0/refs/heads/main/90netold.js",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "NinetyNet_VPN.png",
+   "icon": "90net-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "mnr-tunnel-pro",
+   "appDir": "MNR_TUNNEL_PRO",
+   "name": "MNR TUNNEL PRO",
+   "package": "com.mnrtunnel.udp",
+   "versionCode": 36,
+   "versionName": "3.2",
+   "catalogModule": "MNR_TUNNEL_PRO.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "MNR_TUNNEL_PRO_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/buttacuore2025/up/refs/heads/main/mnrprojson",
+     "agent": "Mozilla",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "MNR_TUNNEL_PRO.png",
+   "icon": "mnr-tunnel-pro.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "safe-tunnel-vpn",
+   "appDir": "Safe_Tunnel_VPN",
+   "name": "Safe Tunnel Vpn",
+   "package": "com.safetunnelvpn.app",
+   "versionCode": 15,
+   "versionName": "1.5",
+   "catalogModule": "Safe_Tunnel_VPN.py",
+   "extensions": [
+    "safetunnel",
+    "rlb",
+    "mhr"
+   ],
+   "textPrefixes": [
+    "safetunnelvpn://",
+    "safetunnel://",
+    "rlb://"
+   ],
+   "fileModule": "Safe_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://24tunnel.xyz/api/files/app?json=ff50be4e4a84ee43a260",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Safe_Tunnel_VPN.png",
+   "icon": "safe-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "cloud-custom",
+   "appDir": "Cloud_Custom",
+   "name": "Cloud Custom",
+   "package": "org.cloudcustom.com",
+   "versionCode": 2,
+   "versionName": "2.0.0",
+   "catalogModule": "Cloud_Custom.py",
+   "extensions": [
+    "cld"
+   ],
+   "textPrefixes": [
+    "cld."
+   ],
+   "fileModule": "Cloud_Custom_archivos.py",
+   "requests": [
+    {
+     "name": "public",
+     "url": "https://api.github.com/repos/custom-codes1/public/contents/config?ref=main",
+     "agent": "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+     },
+     "secretHeader": {
+      "header": "Authorization",
+      "env": "SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN",
+      "prefix": "Bearer "
+     }
+    },
+    {
+     "name": "servers",
+     "url": "https://api.github.com/repos/custom-codes1/servers/contents/config?ref=main",
+     "agent": "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+     },
+     "secretHeader": {
+      "header": "Authorization",
+      "env": "SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN",
+      "prefix": "Bearer "
+     }
+    }
+   ],
+   "sourceIcon": "Cloud_Custom.png",
+   "icon": "cloud-custom.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "tour-vpn",
+   "appDir": "Tour_VPN",
+   "name": "Tour VPN",
+   "package": "com.najdev.tourvpn",
+   "versionCode": 4,
+   "versionName": "1.4",
+   "catalogModule": "Tour_VPN.py",
+   "extensions": [
+    "tour"
+   ],
+   "textPrefixes": [
+    "tourtweak://"
+   ],
+   "fileModule": "Tour_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://kohinurvipvpn.xyz/api/app?json=2b8ef1b8311058d80c49",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Tour_VPN.png",
+   "icon": "tour-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "noypi-vpn",
+   "appDir": "NOYPI_VPN",
+   "name": "NOYPI VPN",
+   "package": "org.noypivpn.xyz",
+   "versionCode": 18,
+   "versionName": "1.8",
+   "catalogModule": "NOYPI_VPN.py",
+   "extensions": [
+    "js",
+    "rj"
+   ],
+   "textPrefixes": [
+    "noypivpn://"
+   ],
+   "fileModule": "NOYPI_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/Civ3snipher/NOYPI-VPN-PRO/refs/heads/main/update.js",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+     },
+     "secretHeader": {
+      "header": "Authorization",
+      "env": "SPDECODE_NOYPI_GITHUB_TOKEN",
+      "prefix": "Bearer "
+     }
+    }
+   ],
+   "sourceIcon": "NOYPI_VPN.png",
+   "icon": "noypi-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "sl-tunnel",
+   "appDir": "SL_Tunnel",
+   "name": "SL Tunnel",
+   "package": "online.zarray.sltunnel",
+   "versionCode": 10,
+   "versionName": "10.0.0",
+   "catalogModule": "SL_Tunnel.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "SL_Tunnel_archivos.py",
+   "requests": [
+    {
+     "name": "version",
+     "url": "https://api.zarray.online:2096/api/v3/configs/version",
+     "agent": "SentinelTunnel/1.0",
+     "method": "GET",
+     "headers": {},
+     "zarraySignedHeaders": true
+    },
+    {
+     "name": "ssh",
+     "url": "https://api.zarray.online:2096/api/v3/configs/ssh",
+     "agent": "SentinelTunnel/1.0",
+     "method": "GET",
+     "headers": {},
+     "zarraySignedHeaders": true
+    },
+    {
+     "name": "ssl",
+     "url": "https://api.zarray.online:2096/api/v3/configs/ssl",
+     "agent": "SentinelTunnel/1.0",
+     "method": "GET",
+     "headers": {},
+     "zarraySignedHeaders": true
+    },
+    {
+     "name": "ssl_ovpn",
+     "url": "https://api.zarray.online:2096/api/v3/configs/ssl_ovpn",
+     "agent": "SentinelTunnel/1.0",
+     "method": "GET",
+     "headers": {},
+     "zarraySignedHeaders": true
+    },
+    {
+     "name": "openvpn",
+     "url": "https://api.zarray.online:2096/api/v3/configs/openvpn",
+     "agent": "SentinelTunnel/1.0",
+     "method": "GET",
+     "headers": {},
+     "zarraySignedHeaders": true
+    },
+    {
+     "name": "hy2",
+     "url": "https://api.zarray.online:2096/api/v3/configs/hy2",
+     "agent": "SentinelTunnel/1.0",
+     "method": "GET",
+     "headers": {},
+     "zarraySignedHeaders": true
+    },
+    {
+     "name": "xray",
+     "url": "https://api.zarray.online:2096/api/v3/configs/xray",
+     "agent": "SentinelTunnel/1.0",
+     "method": "GET",
+     "headers": {},
+     "zarraySignedHeaders": true
+    },
+    {
+     "name": "dnstt",
+     "url": "https://api.zarray.online:2096/api/v3/configs/dnstt",
+     "agent": "SentinelTunnel/1.0",
+     "method": "GET",
+     "headers": {},
+     "zarraySignedHeaders": true
+    }
+   ],
+   "sourceIcon": "SL_Tunnel.png",
+   "icon": "sl-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "mk-tunnel-vpn",
+   "appDir": "MK_Tunnel_VPN",
+   "name": "MK Tunnel VPN",
+   "package": "com.mktunnel.vpn",
+   "versionCode": 25,
+   "versionName": "1.0.25",
+   "catalogModule": "MK_Tunnel_VPN.py",
+   "extensions": [
+    "xtun"
+   ],
+   "textPrefixes": [
+    "MKCONFIG::",
+    "XTUN::"
+   ],
+   "fileModule": "MK_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "sync",
+     "url": "https://mktunnelvpn.xyz/api/v1/config/sync",
+     "agent": "Dart/3.5 (dart:io)",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/json",
+      "X-API-KEY": "mk_vpn_live_api_key_2026"
+     }
+    },
+    {
+     "name": "networks",
+     "url": "https://mktunnelvpn.xyz/api/v1/networks/local?country=BD",
+     "agent": "Dart/3.5 (dart:io)",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/json",
+      "X-API-KEY": "mk_vpn_live_api_key_2026"
+     }
+    }
+   ],
+   "sourceIcon": "MK_Tunnel_VPN.png",
+   "icon": "mk-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "asly-tunnel-vpn",
+   "appDir": "Asly_Tunnel_VPN",
+   "name": "Asly Tunnel VPN",
+   "package": "org.aslytunnelvpn.xyz",
+   "versionCode": 126,
+   "versionName": "v1.0.8.9",
+   "catalogModule": "Asly_Tunnel_VPN.py",
+   "extensions": [
+    "asly"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Asly_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/asly/aslyv1.txt",
+     "agent": "Asly Tunnel VPN",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Asly_Tunnel_VPN.png",
+   "icon": "asly-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "ac-tunnel-pro",
+   "appDir": "Ac_Tunnel_Pro",
+   "name": "Ac Tunnel Pro",
+   "package": "xyz.actunnel.pro",
+   "versionCode": 16,
+   "versionName": "1.6",
+   "catalogModule": "Ac_Tunnel_Pro.py",
+   "extensions": [],
+   "textPrefixes": [
+    "actunnelpro://"
+   ],
+   "fileModule": "Ac_Tunnel_Pro_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://juanscript.codes/api/json/U8j7SrbRJupGaTMzgrd97Nsg3mfx47NaJ21JUSjoUMAmyOQex6wQd2GihePekvb2",
+     "agent": "okhttp/4.12.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Ac_Tunnel_Pro.png",
+   "icon": "ac-tunnel-pro.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "taj-tunnel-pro",
+   "appDir": "Taj_Tunnel_Pro",
+   "name": "Taj Tunnel Pro",
+   "package": "com.tajtunnel.pro",
+   "versionCode": 36,
+   "versionName": "TAJ-Build36",
+   "catalogModule": "Taj_Tunnel_Pro.py",
+   "extensions": [
+    "taj"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Taj_Tunnel_Pro_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://gismoplay.com/updater/1906266efd28bb1a6301e8df7d4471",
+     "agent": "Taj Tunnel Pro/TAJ-Build36",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Taj_Tunnel_Pro.png",
+   "icon": "taj-tunnel-pro.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "more-tunnel-vpn",
+   "appDir": "More_Tunnel_VPN",
+   "name": "MORE TUNNEL VPN",
+   "package": "com.more.tunnel.vpn",
+   "versionCode": 21,
+   "versionName": "2.1",
+   "catalogModule": "More_Tunnel_VPN.py",
+   "extensions": [],
+   "textPrefixes": [
+    "moretunnelvpn://"
+   ],
+   "fileModule": "More_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://robiulbhi.xyz/api/app?json=2248cd294d78489c993c",
+     "agent": "okhttp/4.12.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "More_Tunnel_VPN.png",
+   "icon": "more-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "ut-loop-lite-vpn",
+   "appDir": "UT_Loop_Lite_VPN",
+   "name": "UT Loop Lite VPN",
+   "package": "loop.uchetechs.vpn",
+   "versionCode": 61,
+   "versionName": "25.12.26",
+   "catalogModule": "UT_Loop_Lite_VPN.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://api.utloop.xyz/v1/ota/config?package=loop.uchetechs.vpn",
+     "agent": "okhttp/4.12.0",
+     "method": "GET",
+     "headers": {},
+     "secretHeader": {
+      "header": "X-Api-Key",
+      "env": "SPDECODE_UTLOOPLITE_API_KEY",
+      "prefix": ""
+     }
+    }
+   ],
+   "sourceIcon": "UT_Loop_Lite_VPN.png",
+   "icon": "ut-loop-lite-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "tunelguard-vpn",
+   "appDir": "TunelGuard_VPN",
+   "name": "TunelGuard VPN",
+   "package": "tunnel.guard.vpn",
+   "versionCode": 205,
+   "versionName": "20.5",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [
+    "tgv"
+   ],
+   "textPrefixes": [],
+   "fileModule": "file_decoder.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/tg.js",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "TunelGuard_VPN.png",
+   "icon": "tunelguard-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "hum-tunnel-plus",
+   "appDir": "Hum_Tunnel_Plus",
+   "name": "Hum Tunnel Plus",
+   "package": "com.humtunnel.plus",
+   "versionCode": 11,
+   "versionName": "2.0",
+   "catalogModule": "Hum_Tunnel_Plus.py",
+   "extensions": [],
+   "textPrefixes": [
+    "AAK3:",
+    "AAK2:"
+   ],
+   "fileModule": "Hum_Tunnel_Plus_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/aujazkosh123/VPN-config/main/H111.json",
+     "agent": "HumTunnelPlus",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/json, text/plain, */*"
+     },
+     "secretHeader": {
+      "header": "Authorization",
+      "env": "SPDECODE_HUMTUNNELPLUS_GITHUB_TOKEN",
+      "prefix": "token "
+     }
+    }
+   ],
+   "sourceIcon": "Hum_Tunnel_Plus.png",
+   "icon": "hum-tunnel-plus.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "zynet-vpn",
+   "appDir": "Zynet_VPN",
+   "name": "Zynet VPN",
+   "package": "codes.juanscript.zynet",
+   "versionCode": 23,
+   "versionName": "0.0.23",
+   "catalogModule": "Zynet_VPN.py",
+   "extensions": [
+    "zynet"
+   ],
+   "textPrefixes": [
+    "zynet-server://",
+    "zynet-payload://"
+   ],
+   "fileModule": "Zynet_VPN_archivos.py",
+   "requests": [],
+   "sourceIcon": "Zynet_VPN.png",
+   "icon": "zynet-vpn.png",
+   "catalogState": "PLAY_INTEGRITY_REQUIRED"
+  },
+  {
+   "appDir": "RH_Secure_VPN",
+   "catalogModule": "RH_Secure_VPN.py",
+   "catalogState": "CONNECTED",
+   "extensions": [
+    "js",
+    "rj"
+   ],
+   "fileModule": "RH_Secure_VPN_archivos.py",
+   "icon": "rh-secure-vpn.png",
+   "id": "rh-secure-vpn",
+   "name": "RH SECURE VPN",
+   "package": "com.rkbuild.rhsecurevpn",
+   "requests": [
+    {
+     "method": "GET",
+     "name": "servers",
+     "url": "https://bd-rh-team.xyz/api/app?json=1dfaeb69348808bb31cc",
+     "agent": "Dalvik/2.1.0"
+    }
+   ],
+   "sourceIcon": "RH_Secure_VPN.png",
+   "textPrefixes": [],
+   "versionCode": 1,
+   "versionName": "Rk1"
+  },
+  {
+   "id": "rh-secure-lite",
+   "appDir": "RH_Secure_Lite",
+   "name": "RH SECURE LITE",
+   "package": "com.rhteam.rhsecurelite",
+   "versionCode": 3,
+   "versionName": "2.0.1",
+   "catalogModule": "RH_Secure_Lite.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "RH_Secure_Lite_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://api.github.com/repos/polashvpn/polashdevapi/contents/rhtunnel.json?ref=main",
+     "agent": "SabrinaPro-App",
+     "method": "GET",
+     "headers": {
+      "Cache-Control": "no-cache",
+      "Accept": "application/vnd.github.v3.raw"
+     },
+     "secretHeader": {
+      "header": "Authorization",
+      "env": "SPDECODE_RHSECURELITE_GITHUB_TOKEN",
+      "prefix": "Bearer "
+     }
+    }
+   ],
+   "sourceIcon": "RH_Secure_Lite.png",
+   "icon": "rh-secure-lite.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "v2ray-dns",
+   "appDir": "V2Ray_DNS",
+   "name": "V2Ray DNS",
+   "package": "com.v2raydns.app",
+   "versionCode": 26,
+   "versionName": "2.3.0",
+   "catalogModule": "V2Ray_DNS.py",
+   "extensions": [
+    "vdns"
+   ],
+   "textPrefixes": [],
+   "fileModule": "V2Ray_DNS_archivos.py",
+   "requests": [],
+   "sourceIcon": "V2Ray_DNS.png",
+   "icon": "v2ray-dns.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "lulu-v2ray-vpn",
+   "appDir": "LuLu_V2Ray_VPN",
+   "name": "LU LU V2RAY VPN",
+   "package": "com.luluv2ray.app",
+   "versionCode": 12,
+   "versionName": "1.0.12",
+   "catalogModule": "LuLu_V2Ray_VPN.py",
+   "extensions": [
+    "luluv2ray"
+   ],
+   "textPrefixes": [
+    "luluv2raytweak://"
+   ],
+   "fileModule": "LuLu_V2Ray_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://luluv2rayvpn.xyz/api/app?json=f3442758f88396d1ac9b",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "LuLu_V2Ray_VPN.png",
+   "icon": "lulu-v2ray-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "sibo-vpn",
+   "appDir": "Sibo_VPN",
+   "name": "SiboVPN",
+   "package": "com.sibovpn.kestrel_vpn",
+   "versionCode": 5009,
+   "versionName": "2.0.7",
+   "catalogModule": "Sibo_VPN.py",
+   "extensions": [
+    "sv"
+   ],
+   "textPrefixes": [
+    "SIBOVPN_SV3::",
+    "SIBOVPN_SV2::",
+    "SIBOVPN_SV1::",
+    "sibovpn://cloud/"
+   ],
+   "fileModule": "Sibo_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "http://102.210.146.77:3000/api/app/bootstrap",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "GET",
+     "headers": {},
+     "siboProofHeaders": true
+    }
+   ],
+   "sourceIcon": "Sibo_VPN.png",
+   "icon": "sibo-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "kays-vpn",
+   "appDir": "Kays_VPN",
+   "name": "Kays VPN",
+   "package": "com.example.kaysvpn",
+   "versionCode": 167,
+   "versionName": "0.1.67",
+   "catalogModule": "Kays_VPN.py",
+   "extensions": [
+    "kvpn"
+   ],
+   "textPrefixes": [
+    "kvpn1:"
+   ],
+   "fileModule": "Kays_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://zzknbfubycepunxlozmu.supabase.co/rest/v1/rpc/kv_app_catalog",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "POST",
+     "headers": {},
+     "kaysRpc": true
+    }
+   ],
+   "sourceIcon": "Kays_VPN.png",
+   "icon": "kays-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "vpn-lurzavic",
+   "appDir": "VPN_LURZAVIC",
+   "name": "VPN LURZAVIC",
+   "package": "app.lurzavic",
+   "versionCode": 1935,
+   "versionName": "5.0.0",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [],
+   "sourceIcon": "VPN_LURZAVIC.png",
+   "icon": "vpn-lurzavic.png",
+   "catalogState": "CONNECTED",
+   "existingBroker": true
+  },
+  {
+   "id": "the-king-vpn",
+   "appDir": "THE_KING_VPN",
+   "name": "THE KING VPN",
+   "package": "app.thekingvpn",
+   "versionCode": 100,
+   "versionName": "5.0.0",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [],
+   "sourceIcon": "THE_KING_VPN.png",
+   "icon": "the-king-vpn.png",
+   "catalogState": "CONNECTED",
+   "existingBroker": true
+  },
+  {
+   "id": "ssh-t-project",
+   "appDir": "SSH_T_PROJECT",
+   "name": "SSH T PROJECT",
+   "package": "app.sshtproject.lite",
+   "versionCode": 6018,
+   "versionName": "1.1.5",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [],
+   "textPrefixes": [
+    "vt://",
+    "vtunnel://"
+   ],
+   "fileModule": "SSH_T_PROJECT_archivos.py",
+   "requests": [],
+   "sourceIcon": "SSH_T_PROJECT.png",
+   "icon": "ssh-t-project.png",
+   "catalogState": "CONNECTED",
+   "existingBroker": true
+  },
+  {
+   "id": "zr-conecta-vpn",
+   "appDir": "ZR_CONECTA_VPN",
+   "name": "ZR CONECTA VPN",
+   "package": "app.zrconectavpn",
+   "versionCode": 456,
+   "versionName": "1.1.6",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [],
+   "sourceIcon": "ZR_CONECTA_VPN.png",
+   "icon": "zr-conecta-vpn.png",
+   "catalogState": "CONNECTED",
+   "existingBroker": true
+  },
+  {
+   "id": "stm-tunnel",
+   "appDir": "STM_TUNNEL",
+   "name": "STM TUNNEL",
+   "package": "noob.stmtunnel.vpn",
+   "versionCode": 5,
+   "versionName": "5.0",
+   "catalogModule": "stm_tunnel.py",
+   "extensions": [
+    "stm"
+   ],
+   "textPrefixes": [
+    "stm://"
+   ],
+   "fileModule": "stm_tunnel.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://pwtunnelplus.xyz/api/app?json=22984bf6bb80515505f4",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "STM_TUNNEL.png",
+   "icon": "stm-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "angelonet",
+   "appDir": "ANGELONET",
+   "name": "ANGELONET",
+   "package": "com.angelonet",
+   "versionCode": 100,
+   "versionName": "5.0.0",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [],
+   "sourceIcon": "ANGELONET.png",
+   "icon": "angelonet.png",
+   "catalogState": "CONNECTED",
+   "existingBroker": true
+  },
+  {
+   "id": "silkroad-vpn",
+   "appDir": "SilkRoad_VPN",
+   "name": "SilkRoad VPN",
+   "package": "com.silkroadvpn.pro",
+   "versionCode": 1930,
+   "versionName": "5.0.0",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [],
+   "sourceIcon": "SilkRoad_VPN.png",
+   "icon": "silkroad-vpn.png",
+   "catalogState": "CONNECTED",
+   "existingBroker": true
+  },
+  {
+   "id": "boost",
+   "appDir": "BOOST",
+   "name": "BOOST",
+   "package": "com.proxy.fastnode",
+   "versionCode": 100112,
+   "versionName": "3.7.11",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [],
+   "sourceIcon": "BOOST.png",
+   "icon": "boost.png",
+   "catalogState": "CONNECTED",
+   "existingBroker": true
+  },
+  {
+   "id": "stark-vpn-reloaded",
+   "appDir": "Stark_VPN_Reloaded",
+   "name": "Stark VPN Reloaded",
+   "package": "istark.vpn.starkreloaded",
+   "versionCode": 54,
+   "versionName": "8.4-rc",
+   "catalogModule": "stark_vpn_reloaded.py",
+   "extensions": [
+    "stk"
+   ],
+   "textPrefixes": [],
+   "fileModule": "stark_vpn_reloaded.py",
+   "requests": [],
+   "sourceIcon": "Stark_VPN_Reloaded.png",
+   "icon": "stark-vpn-reloaded.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "solid-tunnel-vpn",
+   "appDir": "Solid_Tunnel_VPN",
+   "name": "Solid Tunnel VPN",
+   "package": "solid.solidudptunnel.vpn",
+   "versionCode": 9,
+   "versionName": "v1.0.8.8",
+   "catalogModule": "solid_tunnel_vpn.py",
+   "extensions": [
+    "solid"
+   ],
+   "textPrefixes": [],
+   "fileModule": "solid_tunnel_vpn.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://strongteam.co/api/ultrasystem/ultrav3.txt",
+     "agent": "Go-http-client/2.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Solid_Tunnel_VPN.png",
+   "icon": "solid-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "exotic-tunnel-plus",
+   "appDir": "Exotic_Tunnel_Plus",
+   "name": "Exotic Tunnel Plus",
+   "package": "dev.rlb.bestsoft.exotictunnel",
+   "versionCode": 18,
+   "versionName": "1.8",
+   "catalogModule": "Exotic_Tunnel_Plus.py",
+   "extensions": [
+    "exotictunnelplus",
+    "js",
+    "rj"
+   ],
+   "textPrefixes": [
+    "exotictunnelplus://"
+   ],
+   "fileModule": "Exotic_Tunnel_Plus_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://tigervipfastvpn.xyz/api/app",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {},
+     "secretQuery": {
+      "param": "json",
+      "env": "SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN"
+     }
+    }
+   ],
+   "sourceIcon": "Exotic_Tunnel_Plus.png",
+   "icon": "exotic-tunnel-plus.png",
+   "catalogState": "CONNECTED"
+  }
+ ]
 }

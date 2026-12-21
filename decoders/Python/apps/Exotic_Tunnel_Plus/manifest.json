@@ -1,0 +1,56 @@
+{
+ "catalog": {
+  "entrypoint": "Exotic_Tunnel_Plus.py",
+  "url": "https://tigervipfastvpn.xyz/api/app",
+  "tokenEnv": "SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN",
+  "tokenNote": "Token solo en env del broker (secretQuery) y ZIP privado; nunca en git/chat. Sin token, fail-closed.",
+  "liveVersion": "17.7",
+  "liveServers": 7,
+  "liveNetworks": 8,
+  "liveLeaves": 253,
+  "liveFieldEnvelopes": 93,
+  "liveFieldsOpen": 93,
+  "liveFieldsSealed": 0,
+  "liveVerified": true,
+  "validatedOn": "2026-12-20",
+  "method": "Modo 0 (Base64 AES-128-CBC XXTEA delta estandar -4) + escaneo generico recursivo segunda capa; modo 1 Threefish tweak (n,n*128) en ServerIPHost/V2RayConfig. 93/93 abiertos, 0 sellados, dos cuerpos preservados identicos 11480 B. Re-fetch fresco en entorno de analisis: empty reply (host/proxy); verificar en produccion tras instalar token.",
+  "bundledVersion": "1.0",
+  "bundledServers": 1,
+  "bundledNetworks": 1,
+  "status": "connected_live_verified_preserved",
+  "notes": "App NUEVA distinta de exoticfast-vpn. Auth de cuenta en otro host no es ruta cloud de configs; no conectada."
+ },
+ "dependencies": [
+  "Python >=3.10; standard library only"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "Exotic_Tunnel_Plus.py",
+ "files": {
+  "entrypoint": "Exotic_Tunnel_Plus_archivos.py",
+  "extensions": [
+   "exotictunnelplus",
+   "js",
+   "rj"
+  ],
+  "method": "exotictunnelplus://<modo0>; archivo actualizacion .js/.rj mismo sobre. .js generico no registrado; .rj reintento tras ExoticFast en engine; .exotictunnelplus portador registrado.",
+  "notes": "VERIFIED_SYNTHETIC round-trip; falta muestra real .js/.rj y enlace real.",
+  "realFileSampleVerified": false,
+  "supported": true
+ },
+ "icon": {
+  "file": "exotic-tunnel-plus.png",
+  "sha256": "8da45044fc15d5176c0db8b94640b41c24e43915df4add3a55ceb71d3df80fe8",
+  "source": "res/i/ck.png 512x512 de base.apk (ic_app_icon 0x7f0800d1) redimensionado a 192x192"
+ },
+ "id": "exotic-tunnel-plus",
+ "name": "Exotic Tunnel Plus",
+ "package": "dev.rlb.bestsoft.exotictunnel",
+ "realSampleVerified": false,
+ "textPrefixes": [
+  "exotictunnelplus://"
+ ],
+ "textPrefixesNote": "Esquema que la app comparte/importa. Sin cloud de configs; auth solo cuenta.",
+ "versionCode": 18,
+ "versionName": "1.8"
+}

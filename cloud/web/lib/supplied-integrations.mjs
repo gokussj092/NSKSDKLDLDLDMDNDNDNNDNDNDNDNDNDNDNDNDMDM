@@ -15,9 +15,11 @@ const document=JSON.parse(readFileSync(source,"utf8"));
 // same tanda +stm-tunnel (supplied, live 302 partial-honest) and
 // +angelonet/silkroad-vpn (existingBroker DTunnel);
 // same tanda +boost (existingBroker guest/AES-RSA) and
-// +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR).
-if(document.schemaVersion!==1||document.apps.length!==138||
-   new Set(document.apps.map(x=>x.id)).size!==138)throw Error("INTEGRATION_INVENTORY_INVALID");
+// +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR);
+// same tanda +exotic-tunnel-plus (supplied CONNECTED, RENZ modo 0/1,
+// catalog token only via secretQuery env, never in git).
+if(document.schemaVersion!==1||document.apps.length!==139||
+   new Set(document.apps.map(x=>x.id)).size!==139)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS
@@ -25,7 +27,7 @@ export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS
  .map(x=>Object.freeze({id:x.id,name:x.name,icon:x.icon,remote:x.requests.length||x.existingBroker?x.id:null})));
 export const suppliedProviderIds=()=>SUPPLIED_INTEGRATIONS.filter(x=>x.requests.length).map(x=>x.id);
 function credential(id,request,env){
- const value=env[request.secretHeader.env];
+ const value=env[(request.secretHeader??request.secretQuery).env];
  if(value!==undefined&&value!=="")return value;
  return id==="dtunnel-mod"?DEFAULT_DTUNNEL_REQUEST_ID:undefined;
 }
@@ -33,8 +35,14 @@ export function suppliedProviderConfigured(id,env=process.env){
  const item=byId.get(id);if(!item?.requests.length)return false;
  // Kays VPN (CAT 161): four env values, checked in kays-protocol.mjs.
  if(item.requests.some(r=>r.kaysRpc))return kaysConfigured(env);
- return item.requests.every(r=>!r.secretHeader||
-  (typeof credential(id,r,env)==="string"&&/^[\x21-\x7e]{1,512}$/.test(credential(id,r,env))));
+ return item.requests.every(r=>{
+  if(!r.secretHeader&&!r.secretQuery)return true;
+  const value=credential(id,r,env);
+  if(typeof value!=="string")return false;
+  // secretQuery tokens travel in the URL: strict unreserved charset,
+  // fail closed otherwise. secretHeader keeps its historic charset.
+  return r.secretQuery?/^[A-Za-z0-9._~-]{8,256}$/.test(value)
+                      :/^[\x21-\x7e]{1,512}$/.test(value);});
 }
 export function suppliedRequests(id,env=process.env){
  const item=byId.get(id);if(!item?.requests.length)throw Error("UNSUPPORTED_FORMAT");
@@ -68,7 +76,11 @@ export function suppliedRequests(id,env=process.env){
     "x-sibo-sec":"2","x-sibo-ts":ts,"x-sibo-nonce":nonce,"x-sibo-cert":cert,
     "x-sibo-proof":createHmac("sha256",master)
      .update(`SIBOVPN_PROOF_V2|${r.method}|${path}|${device}|${ts}|${nonce}|${cert}`).digest("hex")});}
-  return {name:r.name,url:r.url,agent:r.agent,headers,method:r.method,body:r.body?Buffer.from(r.body):null};
+  let url=r.url;
+  if(r.secretQuery){const parsed=new URL(url);
+   parsed.searchParams.set(r.secretQuery.param,credential(id,r,env));
+   url=parsed.href;}
+  return {name:r.name,url,agent:r.agent,headers,method:r.method,body:r.body?Buffer.from(r.body):null};
  });
 }
 export function packSuppliedCatalog(id,sources){
