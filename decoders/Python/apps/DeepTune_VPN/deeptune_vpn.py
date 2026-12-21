@@ -47,9 +47,16 @@ SERVER_FIELDS = [
     "SSH_User", "SSH_Pass", "CustomCertificate", "SlowDNSHost", "SlowDNSKey",
     "V2rayUUID", "V2rayAddress", "V2rayHost", "V2raySNI", "V2rayConfig",
     "V2rayPath", "TrojanPass",
+    # CAT 164 revalidation 2026-12-20: mirror deeptune_vpn_catalog.py.
+    # The 2026-11-17 coordinator expansion was catalog-only, so the file
+    # route left these encrypted (bundled v1.01: 37 values still openable
+    # after decrypt_catalog: ServerIPHost/UDP_obfs/UDP_user/H2pass x9
+    # servers + BugDNS x1 network; 0 still openable with this list).
+    "ServerIPHost", "UDP_obfs", "UDP_user", "H2pass",
 ]
 NETWORK_FIELDS = [
     "Payload", "SNI", "V2rayConfig", "V2rayAddress", "V2rayHost", "V2raySNI",
+    "BugDNS",
 ]
 
 

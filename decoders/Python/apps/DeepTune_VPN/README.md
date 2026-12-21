@@ -98,3 +98,30 @@ falla con `ImportError` en el worker. Ver REPORT.md, spec §4.
 2. Añadir `cryptography` al `requirements.txt` del worker.
 3. Integración al repo: solo con autorización expresa del
    propietario. NO subir nada a GitHub sin ella.
+
+## Revalidación CAT 164 (2026-12-20, misma tanda sin desplegar)
+
+Muestra recibida `DeepTune-VPN_v8_12_8vmh.apks`: **repetición** de la
+build ya integrada — paquete `tun.deep.vpn`, versionName `v8`,
+versionCode 8 (el `_12` del nombre de archivo no es el versionCode).
+Splits: base + `config.arm64_v8a` (12 librerías nativas, incl.
+`libgojni.so` con el endpoint y el User-Agent) + `config.es` +
+`config.xhdpi`. Asset empaquetado idéntico en contenido: v1.01,
+9 servidores, 111 redes, 2.328 hojas.
+
+- Vivo exacto (GET `deep3.txt`, `User-Agent: DeepTune-VPN`):
+  **v3.26, 6 servidores, 132 redes, 3.042 hojas**; 982 campos listados
+  no vacíos, 888 descifrados, 94 en claro sin cambio; escaneo genérico
+  de hojas: **0 valores aún abribles**; sellados precisos: los mismos
+  **12** (`SlowDNSHost` ×3, `SlowDNSKey` ×6, `V2rayUUID` ×3), parcial
+  honesto vía `decryptionStatus` del bridge. Sin Play Integrity ni
+  sesión: la descarga responde sin autenticación.
+- Archivo: sin extensión propia registrable (sigue `extensions: []`);
+  `configfile.json`/`deep3.txt`/JSON plano por `deeptune_vpn.py`. La
+  ampliación de campos de 2026-11-17 era solo del catálogo: la ruta de
+  archivo dejaba 37 valores del asset cifrados; listas alineadas en
+  esta tanda (0 aún abribles tras el arreglo).
+- Texto/nube: sin esquema propio (solo enlaces estándar
+  vless/trojan ya cubiertos); sin ruta cloud.
+- Conteos sin cambio: 212 apps / 348 formatos / 135 supplied /
+  151 texto; `CATALOG_VERSION` se mantiene 164. Sin tokens/env nuevos.

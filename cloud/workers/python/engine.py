@@ -432,6 +432,15 @@ _C8_FILE_ENGINES = {
     "ultra": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
     "ut": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
     "ultratunnel": ("decoders/Python/apps/Ultra_Tunnel/file_decoder.py", "Ultra Tunnel 1.0.8.8"),
+    # CAT 164 (2026-12-20, same tanda, not deployed): MD PROXY VPN
+    # v1.0.8.8/code 29 exact repeat (base.apk byte-identical to the
+    # integrated build 29). The manifest declares .mdproxy
+    # (application/x-mdproxy) and the suffix was already registered,
+    # but it still routed to the frozen C0 ultra.py engine. Same
+    # authenticated envelope as Ultra (only UA/name differ), so route
+    # it to the app-dir decoder that opens EVERY field fail-closed
+    # and adds no synthetic field. No real .mdproxy sample yet.
+    "mdproxy": ("decoders/Python/apps/MD_Proxy_VPN/file_decoder.py", "MD PROXY VPN v1.0.8.8"),
     # CAT 163 (2026-12-20): OneSSH 3.1.31/code 131 update. Exports
     # are now OSX2 (fmt=2): content key wrapped to the registered
     # device RSA key (/api/device + /api/wrap), ECDSA-signed, honest
@@ -578,7 +587,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"maya", "mina", "ar", "bee", "bshield", "eut", "flynet", "flynetvpn", "fnf", "hsome", "letsvpngo", "mtv2ray", "mtv2raypro", "noypivpn", "osp", "ost", "safetunnel", "t20", "tcx", "tsm", "ultra", "ultratunnel", "ut", "v2box", "vel", "wyr", "xui"})
+_C8_GENERIC_FALLBACK = frozenset({"maya", "mina", "ar", "bee", "bshield", "eut", "flynet", "flynetvpn", "fnf", "hsome", "letsvpngo", "mtv2ray", "mtv2raypro", "noypivpn", "osp", "ost", "safetunnel", "t20", "tcx", "tsm", "ultra", "ultratunnel", "ut", "mdproxy", "v2box", "vel", "wyr", "xui"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:

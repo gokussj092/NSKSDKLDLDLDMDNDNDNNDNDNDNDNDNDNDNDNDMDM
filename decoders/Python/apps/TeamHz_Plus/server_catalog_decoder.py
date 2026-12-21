@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TeamHz Plus 16.1 (rx.teamhz.plus, versionCode 161) - live catalog decoder.
+"""TeamHz Plus 16.2 (rx.teamhz.plus, versionCode 162) - live catalog decoder.
 
 Bridge contract (see cloud/workers/python/catalog_vpn_bridge.py): the
 broker downloads the live feed and passes the raw bytes here; run()
@@ -35,7 +35,7 @@ The alternate alexa53 sources (teamservers/teamuser/serversjanuarys/
 usersjanuarys/keyhz/sep19) use the same container with a DIFFERENT,
 unrecovered key and are NOT fetched by the broker.
 
-VERIFIED_LIVE 2026-12-03: servers Version 393 (42 servers), users
+VERIFIED_LIVE 2026-12-20 (16.2/code 162, CAT 164): servers Version 396 (42 servers), users
 Version 406 (1 user "miami"); re-fetch byte-identical. Bundled
 assets (same chain): lulu.png Version 300 (5 servers), r4c8.dat
 Version 282 (1 user "sourceus") - decoded by
@@ -68,7 +68,7 @@ _MAX_LOCATIONS = 100
 
 # Sealed AEAD blobs are Base64 (standard or URL-safe, padding kept or
 # stripped), never shorter than 32 chars in the live catalog (min 32,
-# max 1680, v393/v406). Plaintext values are short hostnames, empty
+# max 1680, v396/v406). Plaintext values are short hostnames, empty
 # strings or readable text, so length + alphabet is a reliable
 # discriminator: a short or non-Base64 value is NOT counted sealed.
 _SEALED_SHAPE = re.compile(r"[A-Za-z0-9_+/=-]{32,}\Z")
@@ -88,7 +88,7 @@ def _decode_blob(raw: bytes) -> dict:
         doc = decrypt_catalog_text(raw.decode("utf-8-sig"))
     except (ValueError, RuntimeError, UnicodeError):
         raise DecodeError(
-            "TeamHz Plus catalog invalid or incompatible with 16.1."
+            "TeamHz Plus catalog invalid or incompatible with 16.2."
         ) from None
     if not isinstance(doc, dict):
         raise DecodeError("TeamHz Plus catalog has no valid JSON.")

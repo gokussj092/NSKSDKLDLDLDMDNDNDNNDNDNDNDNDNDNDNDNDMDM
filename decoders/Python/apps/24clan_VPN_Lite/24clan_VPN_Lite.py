@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""24clan VPN Lite 7.5: catalog decoder only, local or explicit HTTPS.
+"""24clan VPN Lite 7.5: catalog and .green profile decoder, local or explicit HTTPS.
 
 Python 3.10+ and PyCryptodome. See NOTES.md in this directory.
 For the app's embedded catalog use the local file assets/defconf from the
@@ -17,6 +17,7 @@ import math
 import os
 from pathlib import Path
 import re
+import struct
 import sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -36,6 +37,12 @@ USER_AGENT = "Apache-HttpClient/UNAVAILABLE (java 1.4)"
 # Shared OpenSSL format passphrase from h9.g, not an account credential.
 CATALOG_PASSPHRASE = b"mtscrypt"
 LIST_FIELDS = ("Servers", "PremiumServers", "Tweaks", "PremiumTweaks")
+# .green profile format (same family constant as 24clan VPN Green; the
+# Lite manifest registers *.green VIEW intents and SplashActivity /
+# MainActivity / ServersActivity / TweaksActivity import with it).
+PROFILE_KEY = b"technore_008515"
+_MASK = 0xFFFFFFFF
+_DELTA = (-1704280) & _MASK  # Modified XXTEA; NOT the usual 0x9e3779b9.
 
 
 class DecodeError(ValueError):
@@ -142,6 +149,62 @@ def decode(data: bytes | str) -> dict:
         if field in doc and (not isinstance(doc[field], list) or any(not isinstance(v, dict) for v in doc[field])):
             raise DecodeError("WRONG_DOCUMENT", "Las listas de catálogo deben contener objetos completos.")
     return doc
+
+
+def _mx(total, y, z, position, e, key):
+    return (((total ^ y) + (key[(position & 3) ^ e] ^ z))
+            ^ (((z >> 5) ^ (y << 2)) + ((y >> 3) ^ (z << 4)))) & _MASK
+
+
+def decrypt_profile_bytes(data: bytes | str) -> bytes:
+    """Open a .green profile body (Base64 modified-XXTEA) to JSON bytes."""
+    encrypted = _base64(_text(data))
+    if len(encrypted) < 8 or len(encrypted) % 4:
+        raise DecodeError("TRUNCATED", "El archivo no contiene palabras XXTEA completas.")
+    if encrypted.startswith(b"Salted__"):
+        raise DecodeError("WRONG_DOCUMENT", "Este es un catálogo, no un perfil .green.")
+    values = list(struct.unpack("<" + "I" * (len(encrypted) // 4), encrypted))
+    key = struct.unpack("<4I", PROFILE_KEY[:16].ljust(16, b"\0"))
+    count = len(values)
+    total = ((6 + 52 // count) * _DELTA) & _MASK
+    y = values[0]
+    while total:
+        e = (total >> 2) & 3
+        for position in range(count - 1, 0, -1):
+            values[position] = (values[position] - _mx(total, y, values[position - 1], position, e, key)) & _MASK
+            y = values[position]
+        values[0] = (values[0] - _mx(total, y, values[-1], 0, e, key)) & _MASK
+        y = values[0]
+        total = (total - _DELTA) & _MASK
+    length = values[-1]
+    maximum = count * 4 - 4
+    if not maximum - 3 <= length <= maximum:
+        raise DecodeError("DECRYPT_FAILED", "La longitud interna XXTEA no es válida para esta aplicación.")
+    return struct.pack("<" + "I" * (count - 1), *values[:-1])[:length]
+
+
+def decode_profile(data: bytes | str) -> dict:
+    """Return every original .green profile field, metadata included."""
+    return _json(decrypt_profile_bytes(data))
+
+
+def scan_stats(doc) -> dict:
+    """Leaf/sealed counts only. Sealed = still-encrypted-looking strings
+    (OpenSSL Salted__ Base64); Base64 OpenVPN certificate configs and
+    plaintext payloads are app data, not sealed fields."""
+    leaves = sealed = 0
+    pending = [doc]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+        else:
+            leaves += 1
+            if isinstance(value, str) and value.strip().startswith("U2FsdGVkX1"):
+                sealed += 1
+    return {"leaves": leaves, "sealed": sealed}
 
 
 def summary(doc: dict) -> dict:

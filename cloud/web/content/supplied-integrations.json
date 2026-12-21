@@ -10,9 +10,11 @@
       "versionCode": 71,
       "versionName": "7.5",
       "catalogModule": "24clan_VPN_Lite.py",
-      "extensions": [],
+      "extensions": [
+        "green"
+      ],
       "textPrefixes": [],
-      "fileModule": null,
+      "fileModule": "24clan_VPN_Lite.py",
       "requests": [
         {
           "name": "servers",
@@ -3482,6 +3484,67 @@
       "icon": "silkroad-vpn.png",
       "catalogState": "CONNECTED",
       "existingBroker": true
+    },
+    {
+      "id": "boost",
+      "appDir": "BOOST",
+      "name": "BOOST",
+      "package": "com.proxy.fastnode",
+      "versionCode": 100112,
+      "versionName": "3.7.11",
+      "catalogModule": "server_catalog_decoder.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": null,
+      "requests": [],
+      "sourceIcon": "BOOST.png",
+      "icon": "boost.png",
+      "catalogState": "CONNECTED",
+      "existingBroker": true
+    },
+    {
+      "id": "stark-vpn-reloaded",
+      "appDir": "Stark_VPN_Reloaded",
+      "name": "Stark VPN Reloaded",
+      "package": "istark.vpn.starkreloaded",
+      "versionCode": 54,
+      "versionName": "8.4-rc",
+      "catalogModule": "stark_vpn_reloaded.py",
+      "extensions": [
+        "stk"
+      ],
+      "textPrefixes": [],
+      "fileModule": "stark_vpn_reloaded.py",
+      "requests": [],
+      "sourceIcon": "Stark_VPN_Reloaded.png",
+      "icon": "stark-vpn-reloaded.png",
+      "catalogState": "FILE_ONLY"
+    },
+    {
+      "id": "solid-tunnel-vpn",
+      "appDir": "Solid_Tunnel_VPN",
+      "name": "Solid Tunnel VPN",
+      "package": "solid.solidudptunnel.vpn",
+      "versionCode": 9,
+      "versionName": "v1.0.8.8",
+      "catalogModule": "solid_tunnel_vpn.py",
+      "extensions": [
+        "solid"
+      ],
+      "textPrefixes": [],
+      "fileModule": "solid_tunnel_vpn.py",
+      "requests": [
+        {
+          "name": "servers",
+          "url": "https://strongteam.co/api/ultrasystem/ultrav3.txt",
+          "agent": "Go-http-client/2.0",
+          "method": "GET",
+          "headers": {}
+        }
+      ],
+      "sourceIcon": "Solid_Tunnel_VPN.png",
+      "icon": "solid-tunnel-vpn.png",
+      "catalogState": "CONNECTED"
     }
   ]
 }

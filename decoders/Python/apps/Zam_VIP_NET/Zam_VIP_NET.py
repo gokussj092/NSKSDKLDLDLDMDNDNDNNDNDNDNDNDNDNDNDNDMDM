@@ -38,7 +38,20 @@ Archivos propios (ver Zam_VIP_NET_archivos.py):
            manifest; tambien esquema de enlace de texto)
   .js / .rj -> texto con el cifrado modo 0 directamente.
 
-Solo stdlib. Uso:
+Revalidacion CAT 164 (2026-12-20, misma build 42.0/code 42, repetida):
+catalogo vivo Version 3.81, 91 servidores, 731 redes, 14009 campos
+hoja, 4805 campos cifrados candidatos abiertos, 0 sellados; escaneo
+generico posterior 0 aun abribles (30 hojas en claro parecen Base64:
+Username/Password y SlowDNS PubKey, ninguna abre). Incluido
+res/raw/g.js Version 1.0, 1 servidor, 1 red, 34 hojas, 0 sellados.
+decode_catalog()/decode_document() devuelven (doc, stats) con los
+sellados exactos (candidatos del sobre que no abren) para el parcial
+honesto del bridge; decode() conserva su contrato anterior.
+AES usa PyCryptodome si esta disponible (requirements.txt del worker
+lo fija) y cae a la implementacion stdlib si no: el sobre vivo de
+~849k caracteres en AES puro Python excede el presupuesto del worker.
+
+Solo stdlib (PyCryptodome opcional). Uso:
   python3 Zam_VIP_NET.py [--url URL] [--out JSON] [--raw-out JSON]
   python3 Zam_VIP_NET.py --self-test
 """
@@ -49,6 +62,31 @@ import json
 import struct
 import sys
 import urllib.request
+
+try:  # worker image pins pycryptodome; pure-Python fallback below
+    from Crypto.Cipher import AES as _CryptoAES
+except Exception:  # pragma: no cover - stdlib-only environments
+    _CryptoAES = None
+
+
+def _fast_aes_cbc_encrypt(data, key, iv):
+    if _CryptoAES is None:
+        return None
+    pad = 16 - (len(data) % 16)
+    padded = data + bytes([pad]) * pad
+    return _CryptoAES.new(key, _CryptoAES.MODE_CBC, iv).encrypt(padded)
+
+
+def _fast_aes_cbc_decrypt(data, key, iv):
+    if _CryptoAES is None or not data or len(data) % 16 != 0:
+        return None
+    out = _CryptoAES.new(key, _CryptoAES.MODE_CBC, iv).decrypt(data)
+    if not out:
+        return b""
+    pad = out[-1]
+    if pad < 1 or pad > 16 or out[-pad:] != bytes([pad]) * pad:
+        return b""
+    return bytes(out[:-pad])
 
 CATALOG_URL = ("https://www.zamscript.xyz/api/json/"
                "l160D7cKZ9XXUQTJMjnpZKNp5QvVBMEC0GRihMCQBr2mSPNBrkvWMv547qVefd5F")
@@ -202,6 +240,9 @@ def _aes_decrypt_block(rk, block):
 
 
 def _aes128_cbc_encrypt(data, key, iv):
+    fast = _fast_aes_cbc_encrypt(data, key, iv)
+    if fast is not None:
+        return fast
     if len(data) % 16 != 0:
         pad = 16 - (len(data) % 16)
         data = data + bytes([pad]) * pad
@@ -222,6 +263,9 @@ def _aes128_cbc_decrypt(data, key, iv):
     """AES-128-CBC con unpadding PKCS#7. Devuelve b"" si falla."""
     if not data or len(data) % 16 != 0:
         return b""
+    fast = _fast_aes_cbc_decrypt(data, key, iv)
+    if fast is not None:
+        return fast
     rk = _aes_key_expand(key)
     out = bytearray()
     prev = iv
@@ -242,6 +286,9 @@ def _aes256_cbc_decrypt(data, key, iv):
     """AES-256-CBC (misma estructura, expansion de 60 palabras)."""
     if not data or len(data) % 16 != 0:
         return b""
+    fast = _fast_aes_cbc_decrypt(data, key, iv)
+    if fast is not None:
+        return fast
     # expansion AES-256
     w = list(struct.unpack(">8I", key))
     for i in range(8, 60):
@@ -302,6 +349,9 @@ def _aes256_cbc_decrypt(data, key, iv):
 
 def _aes256_cbc_encrypt(data, key, iv):
     """AES-256-CBC con padding PKCS#7 (solo para --self-test)."""
+    fast = _fast_aes_cbc_encrypt(data, key, iv)
+    if fast is not None:
+        return fast
     if len(data) % 16 != 0:
         pad = 16 - (len(data) % 16)
         data = data + bytes([pad]) * pad
@@ -737,6 +787,63 @@ def decode(body_text):
     con todos los campos descifrados)."""
     envelope = decode_envelope(body_text)
     return decode_value(envelope)
+
+
+def _leaves(value, path=""):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield from _leaves(item, path + "/" + str(key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _leaves(item, "%s[%d]" % (path, index))
+    else:
+        yield path, value
+
+
+def _generic_scan(value, stats):
+    """Second pass: open any leaf that still looks encrypted AND opens
+    to something different (nested envelope). Plaintext that merely
+    looks like Base64 (live: Username/Password, SlowDNS PubKey) does
+    not open and is kept as-is, never counted as sealed."""
+    if isinstance(value, dict):
+        return {key: _generic_scan(item, stats)
+                for key, item in value.items()}
+    if isinstance(value, list):
+        return [_generic_scan(item, stats) for item in value]
+    if isinstance(value, str) and value and _looks_encrypted(value):
+        opened = decode_value(value)
+        if opened is not None and opened != value:
+            stats["genericOpened"] += 1
+            return _generic_scan(opened, stats)
+    return value
+
+
+def decode_document(value):
+    """Envelope/document value -> (decrypted doc, stats).
+
+    Sealed is exact: encrypted candidates in the source document
+    (Base64 mode 0/1 shape or mode 2 invisible characters) whose
+    decrypted counterpart is None. Nothing is invented for them."""
+    doc = decode_value(value)
+    stats = {"leaves": 0, "candidates": 0, "opened": 0, "sealed": 0,
+             "sealedLocations": [], "genericOpened": 0}
+    doc = _generic_scan(doc, stats)
+    decrypted = dict(_leaves(doc))
+    stats["leaves"] = len(decrypted)
+    for path, leaf in _leaves(value):
+        if isinstance(leaf, str) and leaf and _looks_encrypted(leaf):
+            stats["candidates"] += 1
+            if decrypted.get(path) is None:
+                stats["sealed"] += 1
+                stats["sealedLocations"].append(path)
+            else:
+                stats["opened"] += 1
+    return doc, stats
+
+
+def decode_catalog(body_text):
+    """Live catalog body -> (decrypted doc, stats); see decode_document."""
+    return decode_document(decode_envelope(body_text))
 
 
 def run(url=CATALOG_URL):

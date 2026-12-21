@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TeamHz Plus (rx.teamhz.plus, versionCode 161, versionName 16.1): catalog decoder.
+"""TeamHz Plus (rx.teamhz.plus, versionCode 162, versionName 16.2): catalog decoder.
 
 Standalone Python 3.10+; needs PyCryptodome (Crypto) for AES/ChaCha20-Poly1305.
 No APK needed at runtime for the default live catalog (public GitHub raw URLs
@@ -23,7 +23,7 @@ disassembled with Capstone; live fetch reproduced byte-identical):
     and hex-encoding it with the table "0123456789ABCDEF"; the key is
     crypto_hash_sha256 of that hex string (call at 0x8af54) and the IV
     is a fresh 16-byte zero array (NewByteArray(16) at 0x8b18c).
-    Verified: alisaww.json -> Version 393 (42 servers), archivo.json ->
+    Verified: alisaww.json -> Version 396 (42 servers), archivo.json ->
     Version 406 (1 user), bundled lulu.png -> Version 300 (5 servers),
     bundled r4c8.dat -> Version 282 (1 user).
   * Live sources (Firebase Remote Config, project teamhzpro; the app
@@ -202,7 +202,7 @@ def _http_get(url: str) -> bytes:
 
 def fetch_live(include_alternate: bool = False) -> dict:
     """Fetch and decrypt the live catalog (servers + users)."""
-    out: dict = {"app": {"package": "rx.teamhz.plus", "versionCode": 161, "versionName": "16.1"}}
+    out: dict = {"app": {"package": "rx.teamhz.plus", "versionCode": 162, "versionName": "16.2"}}
     servers_text = _http_get(SERVERS_URL).decode("utf-8")
     out["servers"] = decrypt_catalog_text(servers_text)
     users_text = _http_get(USERS_URL).decode("utf-8")

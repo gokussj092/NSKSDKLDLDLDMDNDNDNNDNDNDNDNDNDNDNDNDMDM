@@ -9,12 +9,15 @@ import {kaysConfigured,kaysCatalogRequest} from "./kays-protocol.mjs";
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
-// CAT 164: +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn
+// CAT 164: +stark-vpn-reloaded (FILE_ONLY .stk, live VMP-sealed partial-honest, no card);
+// +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn
 // (existingBroker dedicated downloaders, like catnet-vpn);
 // same tanda +stm-tunnel (supplied, live 302 partial-honest) and
-// +angelonet/silkroad-vpn (existingBroker DTunnel).
-if(document.schemaVersion!==1||document.apps.length!==135||
-   new Set(document.apps.map(x=>x.id)).size!==135)throw Error("INTEGRATION_INVENTORY_INVALID");
+// +angelonet/silkroad-vpn (existingBroker DTunnel);
+// same tanda +boost (existingBroker guest/AES-RSA) and
+// +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR).
+if(document.schemaVersion!==1||document.apps.length!==138||
+   new Set(document.apps.map(x=>x.id)).size!==138)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS

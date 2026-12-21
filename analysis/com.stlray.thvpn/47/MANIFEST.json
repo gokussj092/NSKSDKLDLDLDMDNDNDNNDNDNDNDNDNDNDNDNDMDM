@@ -1,0 +1,74 @@
+{
+ "app_name": "STLRAY",
+ "base_commit": "6674a67caf6e5656d38b54775149b886c092d0c2",
+ "catalog_version": 164,
+ "counts": {
+  "apps": 214,
+  "formats": 348,
+  "supplied": 138,
+  "text": 151
+ },
+ "inputs": [
+  {
+   "name": "base.apk",
+   "sha256": "1f6a692f5e74a69e1145fb15cce79d4351bd781d51a32dd79e67f431b1cb67e2"
+  },
+  {
+   "name": "split_config.arm64_v8a.apk",
+   "sha256": "6034e709f19bb005a74fec2c27f9186873bcab30b14766c74c852b75ea87e991"
+  }
+ ],
+ "limitations": [
+  "No live catalog claimed for 1.1.47; do not present partial as complete."
+ ],
+ "observed_at": "2026-12-20",
+ "package_name": "com.stlray.thvpn",
+ "partial": true,
+ "pending_from_phone": [
+  "catalog ZIP",
+  "real .sray sample",
+  "real sray:// link"
+ ],
+ "schema_version": 1,
+ "status": "PARTIAL_HONEST",
+ "targets": [
+  {
+   "kind": "catalog",
+   "note": "old live HTTP 410; new live sealed by native device identity (libnetcodec.so), not verified; card labelled (Parcial)",
+   "status": "PARTIAL"
+  },
+  {
+   "extensions": [
+    ".sray",
+    ".tvc",
+    ".gv",
+    ".uv",
+    ".gpx",
+    ".test",
+    ".insan",
+    ".opq"
+   ],
+   "kind": "file",
+   "note": "TVC codec from 1.1.36; real .sray sample pending",
+   "status": "VERIFIED_SYNTHETIC"
+  },
+  {
+   "kind": "text",
+   "note": "real sray:// link pending",
+   "schemes": [
+    "sray://",
+    "tvc://",
+    "uv://",
+    "gv://",
+    "gpx://",
+    "insan://",
+    "opq://",
+    "test://",
+    "hyb://"
+   ],
+   "status": "VERIFIED_SYNTHETIC"
+  }
+ ],
+ "version_code": 47,
+ "version_name": "1.1.47"
+}

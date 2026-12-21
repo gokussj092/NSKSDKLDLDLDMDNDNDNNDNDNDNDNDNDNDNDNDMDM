@@ -183,6 +183,17 @@ def decode_one(item, raw):
             doc["decryptionStatus"] = {"complete": False,
                                        "sealedFields": stats["sealed"]}
         return document(doc)
+    if app == "Solid_Tunnel_VPN":
+        # CAT 164: Solid Tunnel VPN v1.0.8.8 live catalog (Version
+        # 5.54, 40/900, 20294 leaves, 4862 envelopes, 0 sealed);
+        # decode_catalog generic-scans every nested envelope in
+        # parallel and reports sealed fields explicitly.
+        doc, stats = module.decode_catalog(raw)
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
     if app in {"RH_Secure_VPN", "RH_Secure_Lite"}:
         # CAT 154: RH SECURE VPN Rk1 (unauthenticated live catalog)
         # and RH SECURE LITE 2.0.1 (private GitHub catalog, token
@@ -327,6 +338,18 @@ def decode_one(item, raw):
         # decode() takes bytes (generic utf-8 path cannot). Raw keys
         # preserved, decryptionStatus from the generic scan.
         return document(module.decode(raw))
+    if app == "Zam_VIP_NET":
+        # CAT 164 revalidation (same 42.0/code 42): decode_catalog
+        # returns (doc, stats) with exact sealed candidates and a
+        # generic second scan; sealed fields stay explicit instead
+        # of silently becoming nulls (live 2026-12-20: 0 sealed).
+        doc, stats = module.decode_catalog(raw.decode("utf-8-sig"))
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"],
+                                       "locations": stats["sealedLocations"]}
+        return document(doc)
     result = module.decode(raw.decode("utf-8-sig"))
     if app == "MM_Tunnel":
         result,stats=module.decode_fields(result,workers=2,strict=False)
@@ -508,6 +531,14 @@ def file_decode(provider, raw, credentials=None):
     item = BY_ID[provider]
     module = load(item, "fileModule")
     app = item["appDir"]
+    if app == "24clan_VPN_Lite":
+        # .green profile (CAT 164 revalidation of 7.5/71): same
+        # modified-XXTEA format as 24clan VPN Green; suffix green was
+        # already registered, Lite now routes through supplied too.
+        try:
+            return document(module.decode_profile(raw))
+        except Exception as exc:
+            raise IntegrationError("DECODE_FAILED") from exc
     if app == "SSH_T_PROJECT":
         # CAT 164: shared VTunnel vt://vtunnel:// text route (also ZR
         # CONECTA VPN, whose key is tried second); decode_text returns
@@ -516,7 +547,16 @@ def file_decode(provider, raw, credentials=None):
             return document(module.decode_text(raw.decode("utf-8-sig")))
         except Exception as exc:
             raise IntegrationError("DECODE_FAILED") from exc
-    if app in {"Binke_Volt", "OSP_Tunnel", "Zam_VIP_NET"}:
+    if app == "Zam_VIP_NET":
+        # .zvn file / zamvipnet:// text (CAT 164): exact sealed stats.
+        doc, stats = module.decode_text_with_stats(raw.decode("utf-8-sig"))
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"],
+                                       "locations": stats["sealedLocations"]}
+        return document(doc)
+    if app in {"Binke_Volt", "OSP_Tunnel"}:
         return document(module.decode_text(raw.decode("utf-8-sig")))
     if app == "Hum_Tunnel_Plus":
         # Exported .json (AAK3:) has no registrable suffix, so this
@@ -535,6 +575,16 @@ def file_decode(provider, raw, credentials=None):
         # sibling for the (doc, stats) contract.
         from decoders.Python.apps.Zynet_VPN.Zynet_VPN import decode_blob_bytes
         doc, stats = decode_blob_bytes(raw)
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
+    if app == "Solid_Tunnel_VPN":
+        # CAT 164 file: .solid profile shared with NUR TUNNEL VPN
+        # (same envelope/schema); decode_file generic-scans nested
+        # envelopes and reports sealed fields explicitly.
+        doc, stats = module.decode_file(raw)
         if stats["sealed"] and isinstance(doc, dict):
             doc = dict(doc)
             doc["decryptionStatus"] = {"complete": False,

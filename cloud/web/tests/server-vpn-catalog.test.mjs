@@ -264,13 +264,16 @@ test("OnSpace VPN lossless original launcher and verified paired sources follow 
 });
 
 
-test("ProNeet keeps its original icon visible while both official updater files are empty",async t=>{
+test("ProNeet build 96: usuario live, token blank, partial card enabled",async t=>{
  const old=process.env.CLOUD_SERVER_VPN_ENABLED;process.env.CLOUD_SERVER_VPN_ENABLED="true";
  t.after(()=>{if(old===undefined)delete process.env.CLOUD_SERVER_VPN_ENABLED;else process.env.CLOUD_SERVER_VPN_ENABLED=old;});
  const app=catalog({availability:{"proneet-vpn":true}}).apps.find(x=>x.id==="proneet-vpn");
- assert.equal(app.name,"ProNeet VPN");assert.equal(app.decodeEnabled,false);
+ assert.equal(app.name,"ProNeet VPN");assert.equal(app.decodeEnabled,true);
+ assert.equal(app.partial,true);
  assert.equal(app.iconSha256,"3158eca3593b48108561aea234d3015f3e0e3c3c05fe4454bd86e78984aa1693");
- assert(!providerIds().includes("proneet-vpn"));assert.equal(providerEnabled("proneet-vpn",{CLOUD_SERVER_VPN_ENABLED:"true"}),false);
+ assert(providerIds().includes("proneet-vpn"));assert.equal(providerEnabled("proneet-vpn",{CLOUD_SERVER_VPN_ENABLED:"true"}),true);
+ assert.equal(catalog({availability:{"proneet-vpn":false}}).apps.find(x=>x.id==="proneet-vpn").decodeEnabled,false);
+ // Paired sources only: the default "servers" source is not valid.
  await assert.rejects(()=>downloadVpnCatalog("proneet-vpn"),{code:"UNSUPPORTED_FORMAT"});
 });
 

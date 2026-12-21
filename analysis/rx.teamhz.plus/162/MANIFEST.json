@@ -1,0 +1,30 @@
+{
+  "package": "rx.teamhz.plus",
+  "versionName": "16.2",
+  "versionCode": 162,
+  "apksSha256": "65c38b3c2b002020b948297f9ceaa0bea9bc769f1602bc08da78b431c08177a1",
+  "splits": {
+    "base.apk": "052aba72598b6d50b11ec8749fa5f779661494bb44ea1057b095938dc05d6052",
+    "split_config.arm64_v8a.apk": "0f0a5db72bb1b65d7ff7aeec2437f6748dd7b94e1606d0f1a16a133f29084c27",
+    "split_config.es.apk": "d7c4f8439e91921b52a85fd6b099120cd92ffd5202968e6e0688f51487cb5cf7",
+    "split_config.xhdpi.apk": "2ac9c2ad5ce0d26d633ac8ff559914bcc5d0335331489d8dba87ae20ff50d454"
+  },
+  "nativeLibsSplit": "split_config.arm64_v8a.apk (19 libs incl. libhexsecure.so, libsodium.so)",
+  "state": "PARTIAL",
+  "catalogVersion": 164,
+  "base": "6674a67caf6e5656d38b54775149b886c092d0c2",
+  "counts": {
+    "apps": 212,
+    "formats": 348,
+    "supplied": 135,
+    "text": 151
+  },
+  "routes": {
+    "file": "none (no import/export, no .sks; bundled assets decode)",
+    "text": "hexsecure:// already registered, 2 embedded 16.2 samples decode, real link missing",
+    "cloud": "none found",
+    "live": "paired servers Version 396 (42) + users Version 406 (1), 647 data leaves, 98 sealed AEAD fields, partial honest"
+  },
+  "playIntegrity": "AppCheck/Play Integrity SDK registrars present in dex; no app-code token call found and live catalog is plain GET 200, so catalog is not Play-Integrity sealed; no phone ZIP needed for catalog",
+  "tokens": []
+}

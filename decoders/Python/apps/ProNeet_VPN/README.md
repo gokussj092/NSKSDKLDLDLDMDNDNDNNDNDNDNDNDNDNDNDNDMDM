@@ -1,14 +1,17 @@
 # ProNeet VPN 27.11
 
-Paquete `com.proneet.vpn`, build 88. Lector offline de los catálogos completos
-de modo usuario y modo token, registrado en el worker `proneet-vpn` del PR #96.
+Paquete `com.proneet.vpn`, build 96 (actualización CAT 164, misma tanda sin
+desplegar; antes build 88). Lector de los catálogos de modo usuario y modo
+token, registrado en el worker `proneet-vpn`.
 
-**Estado remoto del 2026-10-22:** ambas URLs oficiales devuelven HTTP 200 con
-un único byte `0A` (salto de línea). GitHub confirma el mismo contenido vacío.
-La ficha se muestra con su icono y **descarga desactivada**. El lector funciona
-con ambos catálogos incluidos en el APK; no se presenta eso como una descarga
-actual de servidores. Habilitar el broker después de validar respuestas oficiales
-no vacías y ambos documentos completos.
+**Estado remoto del 2026-12-20 (build 96):** la URL de usuario ya publica el
+catálogo vivo completo **Version 1.0.1, 26 servidores, 1.172 campos hoja,
+598 campos procesados, 0 sellados**; la URL de token sigue devolviendo un
+único byte `0A`. La ficha se habilita como **parcial honesto** («(Parcial)»):
+el broker descarga ambas fuentes como la app (`ConfigUpdate` siempre pide
+las dos) y el sobre marca `complete:false` +
+`decryptionStatus.missingSources:["token"]`. Si token publica, el mismo
+sobre pasa a completo sin cambio de código. Sin Play Integrity.
 
 Requisitos: Python 3.10+ y PyCryptodome 3.23.0. Conservar `codec.py`,
 `../HTTP_FenixVPN/codec.py` y `../HTTP_FenixVPN/field_names.json` al copiar fuera
@@ -22,12 +25,15 @@ python server_catalog_decoder.py --token > token.json
 python server_catalog_decoder.py --all > catalogos.json
 ```
 
-Las tres últimas opciones consultan las fuentes fijas y actualmente terminan
-con código 1 y stdout vacío por el contenido remoto. Sin argumentos intenta
-ambos modos. Los errores van a stderr. `run(data: bytes) -> str` es offline;
-acepta una copia cifrada individual o el sobre dual de `pack_catalogs(usuario,token)`.
-La salida dual conserva cada versión bajo `catalogs.usuario` / `catalogs.token`,
-con `provider` y `complete:true` únicamente si ambos documentos se abren.
+`--usuario` descarga y abre el catálogo vivo; `--token` termina con código 1
+mientras esa fuente siga en blanco; `--all` (y sin argumentos) empaqueta
+ambas y devuelve el resultado parcial honesto. Los errores van a stderr.
+`run(data: bytes) -> str` es offline; acepta una copia cifrada individual o
+el sobre dual de `pack_catalogs(usuario,token)`. La salida dual conserva cada
+versión bajo `catalogs.usuario` / `catalogs.token`, con `provider` y
+`complete:true` únicamente si ambos documentos se abren; una fuente en
+blanco se reporta en `decryptionStatus.missingSources` con
+`complete:false`, y una fuente no blanca inválida sigue fallando cerrada.
 Entrada/salida/sobre limitados a 8 MiB, sin límite por número de servidores.
 
 Fuentes recuperadas de `ConfigUpdate`, seleccionadas por `Settings.isUserMode`:
@@ -57,8 +63,10 @@ El modo token sustituye credenciales por valores de dispositivo al conectarse
 en Android. Este lector devuelve los valores almacenados en el catálogo; no
 genera una identidad de dispositivo ni realiza una conexión VPN.
 
-Catálogos reales incluidos: **25 servidores usuario / 23 token**, ambos versión
-**1.0.0**. Los dos documentos completos y **572 campos cifrados no vacíos**
-coinciden con JDK independiente, CLI offline y worker aislado. Son recuentos por
-modo, no una afirmación de 48 servidores distintos. Ver [TESTING.md](TESTING.md).
-No se registra una extensión de perfil exportado sin muestra certificada.
+Catálogos reales incluidos en build 96: **25 servidores usuario / 23 token**,
+ambos versión **1.0.0** (assets refrescados frente a build 88, mismos
+conteos de campos: 575/266 y 529/306 procesados/no vacíos, 0 sellados).
+Son recuentos por modo, no una afirmación de 48 servidores distintos.
+Ver [TESTING.md](TESTING.md). No hay ruta de archivo exportado, esquema de
+texto ni nube de configuraciones: sin sufijo ni prefijo registrable, falta
+muestra real si algún día exporta perfiles.

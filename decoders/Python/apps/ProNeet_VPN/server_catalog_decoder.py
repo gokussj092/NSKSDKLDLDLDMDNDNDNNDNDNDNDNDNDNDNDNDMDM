@@ -23,7 +23,7 @@ class _NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args):raise DecodeError('La fuente fija ProNeet intentó redirigir la descarga.')
 
 
-def download(source='usuario') -> bytes:
+def _fetch(source='usuario') -> bytes:
     if source not in SOURCES:raise DecodeError('Modo ProNeet no reconocido.')
     request=Request(SOURCES[source],headers={'User-Agent':'ProNeet VPN/27.11','Accept-Encoding':'identity'})
     try:
@@ -33,8 +33,15 @@ def download(source='usuario') -> bytes:
             data=response.read(MAX_BYTES+1)
     except OSError:
         raise DecodeError('No se pudo descargar el catálogo ProNeet autorizado.') from None
-    if not data.strip() or len(data)>MAX_BYTES or data.lstrip().startswith(b'<'):
-        raise DecodeError('La fuente ProNeet está vacía, es incompatible o supera 8 MiB.')
+    if len(data)>MAX_BYTES or data.lstrip().startswith(b'<'):
+        raise DecodeError('La fuente ProNeet es incompatible o supera 8 MiB.')
+    return data
+
+
+def download(source='usuario') -> bytes:
+    data=_fetch(source)
+    if not data.strip():
+        raise DecodeError('La fuente ProNeet está vacía.')
     return data
 
 
@@ -46,7 +53,11 @@ def pack_catalogs(usuario: bytes, token: bytes) -> bytes:
 
 
 def run(data: bytes) -> str:
-    """Offline entrypoint; both modes retain independent original documents."""
+    """Offline entrypoint; both modes retain independent original documents.
+
+    A blank official source (token today) yields complete:false with
+    decryptionStatus.missingSources instead of failing the live mode.
+    """
     try:
         shared._bounded(data)
         if not data.lstrip().startswith(b'{'):return render(decode_catalog(data))
@@ -54,11 +65,25 @@ def run(data: bytes) -> str:
         if (not isinstance(bundle,dict) or set(bundle)!={'kind','catalogs'} or bundle['kind']!=BUNDLE_KIND
                 or not isinstance(bundle['catalogs'],dict) or set(bundle['catalogs'])!=set(SOURCES)):
             raise DecodeError('Sobre dual ProNeet inválido.')
-        docs={}
+        docs={};missing=[]
         for name in SOURCES:
             encoded=bundle['catalogs'][name]
             if not isinstance(encoded,str):raise DecodeError('Fuente ProNeet inválida.')
-            docs[name]=decode_catalog(base64.b64decode(encoded,validate=True))
+            raw=base64.b64decode(encoded,validate=True)
+            # CAT 164 (build 96): the official token updater still
+            # publishes only a blank line while usuario is live
+            # (Version 1.0.1). A blank source is a missing source,
+            # delivered partial-honest; a non-blank invalid source
+            # still fails closed below.
+            if not raw.strip():
+                missing.append(name);continue
+            docs[name]=decode_catalog(raw)
+        if not docs:raise DecodeError('Ambas fuentes ProNeet están vacías.')
+        if missing:
+            return render({'provider':'proneet-vpn','complete':False,
+                'catalogs':docs,
+                'decryptionStatus':{'complete':False,'unresolvedFields':0,
+                    'missingSources':missing}})
         return render({'provider':'proneet-vpn','complete':True,'catalogs':docs})
     except (ValueError,UnicodeError,RecursionError,TypeError):
         raise DecodeError('No se pudo abrir el catálogo completo ProNeet VPN 27.11.') from None
@@ -78,7 +103,7 @@ def main():
             with args.file.open('rb') as stream:data=stream.read(MAX_BYTES+1)
         elif args.stdin:data=sys.stdin.buffer.read(MAX_BYTES+1)
         elif args.usuario or args.token:data=download('token' if args.token else 'usuario')
-        else:data=pack_catalogs(download('usuario'),download('token'))
+        else:data=pack_catalogs(_fetch('usuario'),_fetch('token'))
         print(run(data));return 0
     except (OSError,ValueError):
         print('No se pudo descargar o abrir el catálogo ProNeet. Las fuentes oficiales pueden estar vacías.',file=sys.stderr);return 1

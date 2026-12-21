@@ -459,7 +459,7 @@
     },
     {
       "prefix": "insan://",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "suffix": "insan",
       "kind": "text"
     },
@@ -585,13 +585,13 @@
     },
     {
       "prefix": "sray://",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "suffix": "sray",
       "kind": "text"
     },
     {
       "prefix": "test://",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "suffix": "test",
       "kind": "text"
     },
@@ -639,13 +639,13 @@
     },
     {
       "prefix": "gpx://",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "suffix": "gpx",
       "kind": "text"
     },
     {
       "prefix": "hyb://",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "suffix": "sray",
       "kind": "text"
     },
@@ -675,7 +675,7 @@
     },
     {
       "prefix": "opq://",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "suffix": "opq",
       "kind": "text"
     },
@@ -723,7 +723,7 @@
     },
     {
       "prefix": "tvc://",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "suffix": "tvc",
       "kind": "text"
     },
@@ -759,7 +759,7 @@
     },
     {
       "prefix": "gv://",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "suffix": "gv",
       "kind": "text"
     },
@@ -771,7 +771,7 @@
     },
     {
       "prefix": "uv://",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "suffix": "uv",
       "kind": "text"
     },

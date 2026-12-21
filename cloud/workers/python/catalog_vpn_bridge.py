@@ -126,6 +126,8 @@ PROVIDERS = {
     "crissenhz-servers": "decoders.Python.apps.CrissenHz_Servers.server_catalog_decoder",
     "angelonet": "decoders.Python.apps.ANGELONET.server_catalog_decoder",
     "silkroad-vpn": "decoders.Python.apps.SilkRoad_VPN.server_catalog_decoder",
+    # CAT 164 same tanda: BOOST guest/AES-RSA existingBroker entry.
+    "boost": "decoders.Python.apps.BOOST.server_catalog_decoder",
 }
 
 def decode(provider_id: str, payload: bytes) -> str:
@@ -137,7 +139,7 @@ def decode(provider_id: str, payload: bytes) -> str:
             # CAT 164 existingBroker entries: catalog decoders expose
             # run(), not the supplied decode() contract.
             "vpn-lurzavic", "the-king-vpn", "ssh-t-project", "zr-conecta-vpn",
-            "angelonet", "silkroad-vpn"}:
+            "angelonet", "silkroad-vpn", "boost"}:
         return json.dumps(decode_supplied(provider_id, payload), ensure_ascii=False, indent=2)
     module_name = PROVIDERS.get(provider_id)
     if module_name is None:

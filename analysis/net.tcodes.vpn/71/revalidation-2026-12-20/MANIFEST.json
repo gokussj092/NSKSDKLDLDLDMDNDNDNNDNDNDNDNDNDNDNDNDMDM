@@ -1,0 +1,36 @@
+{
+  "package": "net.tcodes.vpn",
+  "versionCode": 71,
+  "versionName": "7.5",
+  "title": "24clan VPN Lite",
+  "catalogVersion": 164,
+  "deployed": false,
+  "status": "PARTIAL",
+  "classification": "exact repeat of integrated build; live updater emptied, embedded complete, .green route wired",
+  "sourceApkSha256": "99db78fb91a79f98defb423cbd0d89f93a7fe268834d04bb29741379ff358701",
+  "splits": {
+    "base.apk": "dcc78dcae31ae7cb6f444998ef4525259112410ec7457323032850abdcb44120",
+    "split_config.arm64_v8a.apk": "cef81537e986f9029f7a6ccc89a27caa4d3ed94fd37707c1600987ee9f759ab1",
+    "split_config.es.apk": "72a8d0eeb92b6cba6d8db5206348a383442a3c14832ece4ee60a226433244262",
+    "split_config.xhdpi.apk": "50dd67972971e50d078b6cc128f66917eb38e35d27dcfa27a5304ea3327ae70c"
+  },
+  "nativeLibsArm64": [
+    "libconscrypt_jni.so",
+    "libdns.so",
+    "libgojni.so",
+    "libmmkv.so",
+    "libovpncli.so",
+    "libpdnsd.so",
+    "libsshtun2socks.so",
+    "libstartdns.so",
+    "libtechnoreudp.so",
+    "libtoolChecker.so",
+    "libtun2socks.so"
+  ],
+  "counts": {
+    "apps": 212,
+    "formats": 348,
+    "supplied": 135,
+    "text": 151
+  }
+}

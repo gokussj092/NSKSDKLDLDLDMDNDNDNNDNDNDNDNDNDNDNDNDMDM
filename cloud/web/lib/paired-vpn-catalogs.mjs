@@ -15,6 +15,9 @@ const KINDS=Object.freeze({
  "teamhz-plus":{kind:"spdecode-teamhz-plus-catalogs-v1",sources:["servers","users"]},
  // CAT 164: CrissenHz reuses the TeamHz paired bundle kind/decoder.
  "crissenhz-servers":{kind:"spdecode-teamhz-plus-catalogs-v1",sources:["servers","users"]},
+ // CAT 164 same tanda: ProNeet paired usuario/token; a blank token
+ // source travels intact and the decoder marks it missing/partial.
+ "proneet-vpn":{kind:"spdecode-proneet-vpn-catalogs-v1",sources:["usuario","token"]},
 });
 export function packPairedVpnCatalogs(providerId,sources){
  if(!Object.hasOwn(KINDS,providerId))throw new VpnProviderError("UNSUPPORTED_FORMAT");

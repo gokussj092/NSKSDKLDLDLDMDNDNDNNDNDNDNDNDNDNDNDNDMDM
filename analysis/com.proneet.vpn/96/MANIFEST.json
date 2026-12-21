@@ -1,0 +1,73 @@
+{
+  "package": "com.proneet.vpn",
+  "versionName": "27.11",
+  "versionCode": 96,
+  "title": "ProNeet VPN 27.11/code 96",
+  "catalogVersion": 164,
+  "deployed": false,
+  "baseCommit": "6674a67caf6e5656d38b54775149b886c092d0c2",
+  "counts": {
+    "apps": 212,
+    "formats": 348,
+    "supplied": 135,
+    "text": 151
+  },
+  "identity": "update of existing proneet-vpn card (build 88 -> 96), not new, not exact repeat",
+  "apksSha256": "25c2d62298bee8632795be58a504fe916b35e8c1fe934601a01617859b2b6099",
+  "baseApkSha256": "39156b0e23d288d82eb30c6ddbc39d89b8c469134a1dcb46be16a8a24055a09b",
+  "splits": [
+    "base.apk",
+    "split_config.arm64_v8a.apk",
+    "split_config.es.apk",
+    "split_config.xhdpi.apk"
+  ],
+  "nativeLibsArm64": [
+    "libconscrypt_jni.so",
+    "libdns.so",
+    "libpdnsd.so",
+    "libtun2socks.so",
+    "libtun2socks2.so"
+  ],
+  "routes": {
+    "file": "none registrable, internal Config.json/Config.mvgl assets, missing real exported sample",
+    "text": "none, no scheme/host in manifest or dex",
+    "cloud": "none",
+    "live": "paired usuario+token plain GET; usuario complete, token blank partial-honest"
+  },
+  "playIntegrity": false,
+  "partial": true,
+  "sealedFields": 0,
+  "live": {
+    "usuario": {
+      "version": "1.0.1",
+      "servers": 26,
+      "leafFields": 1172,
+      "processedFields": 598,
+      "nonemptyFields": 273,
+      "sealedFields": 0,
+      "bytes": 39302
+    },
+    "token": {
+      "bytes": 1,
+      "status": "blank"
+    }
+  },
+  "bundled": {
+    "usuario": {
+      "version": "1.0.0",
+      "servers": 25,
+      "leafFields": 1127,
+      "processedFields": 575,
+      "nonemptyFields": 266,
+      "sealedFields": 0
+    },
+    "token": {
+      "version": "1.0.0",
+      "servers": 23,
+      "leafFields": 1037,
+      "processedFields": 529,
+      "nonemptyFields": 306,
+      "sealedFields": 0
+    }
+  }
+}

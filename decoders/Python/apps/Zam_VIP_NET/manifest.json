@@ -15,18 +15,22 @@
   "textPrefixes": [
     "zamvipnet://"
   ],
-  "dependencies": [],
+  "dependencies": [
+    "pycryptodome (optional fast AES; stdlib fallback)"
+  ],
   "credentials": [],
   "catalog": {
     "status": "live_verified",
     "method": "GET",
     "url": "https://www.zamscript.xyz/api/json/l160D7cKZ9XXUQTJMjnpZKNp5QvVBMEC0GRihMCQBr2mSPNBrkvWMv547qVefd5F",
-    "version": "2.458",
-    "servers": 113,
-    "networks": 591,
-    "payloads": 276,
-    "note": "0 campos indescifrables; usuario/clave zambro1/zambro1; 239 redes con SNIHost; 37 servidores V2Ray; 5 SlowDNS."
+    "version": "3.81",
+    "servers": 91,
+    "networks": 731,
+    "payloads": 336,
+    "validatedOn": "2026-12-20",
+    "note": "CAT 164 revalidation, same 42.0/code 42 build (repeat): 14009 leaf fields, 4805 encrypted candidates opened, 0 sealed, generic scan 0 still-openable; bundled res/raw/g.js Version 1.0, 1 server, 1 network, 34 leaves, 0 sealed. No Play Integrity/AppCheck/PairIP in the catalog route; no tokens/env. Real .zvn sample still missing."
   },
   "realSampleVerified": false,
-  "deployment": "pending"
+  "deployment": "pending",
+  "sourceApkSha256": "9efb92643d3f7ad7351213413b63d20ba025aa90678551da6daff4123b18b0b9"
 }

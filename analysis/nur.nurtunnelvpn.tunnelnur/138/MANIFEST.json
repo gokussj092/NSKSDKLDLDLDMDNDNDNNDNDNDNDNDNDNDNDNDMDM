@@ -1,0 +1,33 @@
+{
+  "package": "nur.nurtunnelvpn.tunnelnur",
+  "versionName": "v1.0.8.8",
+  "versionCode": 138,
+  "apksSha256": "e16d8c083174ae470458c464ede383e952929f50e321c549044a19e729b50336",
+  "baseApkSha256": "9c4a980265b6b20b9d7db212060ca93e074a317a6c21cf8a7843981c9b388d18",
+  "state": "VERIFIED",
+  "catalogVersion": 164,
+  "counts": {
+    "apps": 212,
+    "formats": 348,
+    "supplied": 135,
+    "text": 151
+  },
+  "routes": {
+    "file": ".nur/.nurtunnel/.solid already registered, synthetic verified, real sample missing",
+    "text": "no own scheme (v2rayng generic only)",
+    "cloud": "none found (voucher auth is account state, not a config reference)",
+    "live": "complete, Version 5.54, 40 servers / 900 networks, 4862/4862 fields, 0 sealed"
+  },
+  "bundled": {
+    "version": "3.95",
+    "servers": 56,
+    "networks": 859,
+    "fields": "4513/4513",
+    "sealed": 0
+  },
+  "playIntegrity": false,
+  "tokens": [
+    "CLOUD_NUR_FETCH_ENABLED",
+    "CLOUD_NUR_CATALOG_URL"
+  ]
+}

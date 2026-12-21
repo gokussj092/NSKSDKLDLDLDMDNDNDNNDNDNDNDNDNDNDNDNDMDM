@@ -5,7 +5,7 @@
   "compatibleVersions": [
     "27.11"
   ],
-  "versionCode": 88,
+  "versionCode": 96,
   "engine": "python-custom-base64-aes256-cbc",
   "engineVersion": 1,
   "catalog": {
@@ -15,52 +15,71 @@
       "usuario": "https://raw.githubusercontent.com/ProNeet-27/ProNet/refs/heads/main/MODO%20USUARIO",
       "token": "https://raw.githubusercontent.com/ProNeet-27/ProNet/refs/heads/main/MODO%20TOKEN"
     },
-    "validatedOn": "2026-10-22",
+    "validatedOn": "2026-12-20",
     "remoteAuthorization": "Explicit user authorization for external catalogs",
-    "remoteValidated": false,
+    "remoteValidated": true,
     "remoteHttpStatus": {
       "usuario": 200,
       "token": 200
     },
     "remoteBytes": {
-      "usuario": 1,
+      "usuario": 39302,
       "token": 1
     },
-    "remoteResponseSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
-    "remoteBlocker": "Both official update files contain only one LF byte; independently confirmed via GitHub Contents. No usable remote catalog.",
+    "remoteResponseSha256": "eac78b216f5fb15d33ab317baa619fe3fc35cb00a57f90844325a4832b3aadbb",
+    "remoteBlocker": "Token updater still publishes only one LF byte; usuario is live complete. Paired bundle is delivered partial-honest (missingSources:[token]) until token publishes.",
     "embeddedEvidence": [
       {
         "source": "config.json",
-        "bytes": 38028,
-        "sha256": "8cc07cd287ef6538dc4d164d1924b987a0b7786ea71c65a1cb87ad8dbffa7441",
+        "bytes": 38037,
+        "sha256": "b1ed627d0c8f72d09adace7973e013dfe3fd00de67880eab8cada35b35cd918d",
         "version": "1.0.0",
         "servers": 25,
+        "leafFields": 1127,
         "processedFields": 575,
         "nonemptyFields": 266,
-        "jdkCliEqual": true
+        "sealedFields": 0
       },
       {
         "source": "config.mvgl",
-        "bytes": 38253,
-        "sha256": "bb9ce7a7bf4cd1ce36f30bc0f03e1aae3490d234cf0c21ebd77500386845ec46",
+        "bytes": 38329,
+        "sha256": "81a22d58f5ac2e2f72647ca882fab0f79507dcc6b6b406fcb12e2a36e74e3b4a",
         "version": "1.0.0",
         "servers": 23,
+        "leafFields": 1037,
         "processedFields": 529,
         "nonemptyFields": 306,
-        "jdkCliEqual": true
+        "sealedFields": 0
       }
     ],
     "embeddedNonemptyFieldsCompared": 572,
-    "validation": "Complete actual embedded user/token documents and fields equal independent JDK, offline CLI and isolated worker. Actual download CLI rejects both empty feeds.",
-    "publicCatalogVersion": 26,
-    "publicCatalogCards": 28,
-    "remoteCardEnabled": false,
-    "deploymentEnabledByDefault": false,
-    "testScope": "3 Python and 20 public catalog web checks, no full suites. Positive parity is embedded data, not remote empty feeds."
+    "validation": "CAT 164 same tanda, build 96 update (not new, not exact repeat): same package/keys/fields/icon as build 88, bundled assets refreshed, usuario live Version 1.0.1 complete 26 servers/1172 leaves/598 processed/0 sealed, token blank partial-honest. No file/text/cloud route; no Play Integrity.",
+    "publicCatalogVersion": 164,
+    "remoteCardEnabled": true,
+    "deploymentEnabledByDefault": true,
+    "testScope": "Focused Python proneet tests + web catalog test; live usuario/token fetched exactly as ConfigUpdate (plain GET both files).",
+    "remoteEvidence": [
+      {
+        "source": "usuario",
+        "version": "1.0.1",
+        "servers": 26,
+        "leafFields": 1172,
+        "processedFields": 598,
+        "nonemptyFields": 273,
+        "sealedFields": 0
+      },
+      {
+        "source": "token",
+        "bytes": 1,
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "blank"
+      }
+    ],
+    "partial": true
   },
   "files": {
     "supported": false,
-    "validation": "Internal catalog assets are supported; no exported user profile sample or file route certified."
+    "validation": "No exported user profile sample or file route certified; Config.json/Config.mvgl are internal catalog assets, no suffix registered. No text scheme in manifest/dex, no cloud config route."
   },
   "icon": {
     "originalFile": "ProNeet_VPN.webp",
@@ -87,8 +106,8 @@
       "../HTTP_FenixVPN/field_names.json": "0352b854bbb8153ac6a961e624e19e93de32ffdd3acc618d5f1a5ca02b2ad798"
     }
   },
-  "sourceApkSha256": "b85efdbd83373fb098b8818da1a4972fa2d670ba415f01fee8c9ac93dc63461f",
-  "branch": "feat/austroplus-vpn-13-0-1-decoders",
-  "pullRequest": 96,
-  "analyzedBaseCommit": "729949b09a33bed54559e5d58915c86a323cc8c1"
+  "sourceApkSha256": "39156b0e23d288d82eb30c6ddbc39d89b8c469134a1dcb46be16a8a24055a09b",
+  "branch": "ci/unity-ads-online-qa",
+  "analyzedBaseCommit": "6674a67caf6e5656d38b54775149b886c092d0c2",
+  "sourceApksSha256": "25c2d62298bee8632795be58a504fe916b35e8c1fe934601a01617859b2b6099"
 }

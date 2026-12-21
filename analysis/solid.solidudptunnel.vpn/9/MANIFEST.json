@@ -1,0 +1,23 @@
+{
+  "package": "solid.solidudptunnel.vpn",
+  "versionName": "v1.0.8.8",
+  "versionCode": 9,
+  "apkSha256": "0929a7f6191cd38c8a078273a4f6263659be6034593562aded7e63992cbd7aa4",
+  "apksSha256": "1006368a39e0686629151db291c4cb562492d4ecd984c5c3260fc3cb3485b642",
+  "state": "VERIFIED",
+  "catalogVersion": 164,
+  "counts": {
+    "apps": 213,
+    "formats": 348,
+    "supplied": 136,
+    "text": 151
+  },
+  "routes": {
+    "file": ".solid synthetic verified, real sample missing (shared with NUR)",
+    "text": "generic v2rayng:// only, already registered",
+    "cloud": "generic subscription import, not connected",
+    "live": "complete Version 5.54, 40 servers, 900 networks, 20294 leaves, 0 sealed"
+  },
+  "playIntegrity": false,
+  "tokens": []
+}

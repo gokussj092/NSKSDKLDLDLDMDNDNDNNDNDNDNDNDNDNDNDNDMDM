@@ -1,4 +1,4 @@
-"""Focused ProNeet offline catalog checks; no successful live feed is assumed."""
+"""Focused ProNeet catalog checks; usuario live, token blank (build 96)."""
 import json
 from pathlib import Path
 import subprocess
@@ -39,6 +39,20 @@ class ProNeetSmoke(unittest.TestCase):
             def __enter__(self):return self
             def __exit__(self,*args):return False
             def read(self,limit):return b'\n'
+        # CAT 164 build 96: blank token source is partial-honest,
+        # never presented complete; both blank still fails.
+        data=catalog.pack_catalogs(self.v['usuario'].encode(),b'\n')
+        partial=json.loads(catalog.run(data))
+        self.assertEqual(partial['complete'],False)
+        self.assertEqual(partial['catalogs'],{'usuario':self.v['expectedUsuario']})
+        self.assertEqual(partial['decryptionStatus'],
+            {'complete':False,'unresolvedFields':0,'missingSources':['token']})
+        from cloud.workers.python.engine import decode_provider_catalog
+        result=decode_provider_catalog('proneet-vpn',data)
+        self.assertTrue(result['isPartial'])
+        self.assertEqual(result['warnings'],['ENCRYPTED_FIELDS_PENDING'])
+        with self.assertRaises(catalog.DecodeError):
+            catalog.run(catalog.pack_catalogs(b'\n',b'\n'))
         class Opener:
             def open(self,request,timeout):
                 self_url=request.full_url

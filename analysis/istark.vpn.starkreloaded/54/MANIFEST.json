@@ -1,0 +1,22 @@
+{
+  "package": "istark.vpn.starkreloaded",
+  "versionName": "8.4-rc",
+  "versionCode": 54,
+  "apkSha256": "33eb4f90270ac790682fe7009f2efe4d6374f42258557da60a8f06df9f3a3c26",
+  "state": "PARTIAL",
+  "catalogVersion": 164,
+  "counts": {
+    "apps": 212,
+    "formats": 348,
+    "supplied": 136,
+    "text": 151
+  },
+  "routes": {
+    "file": ".stk synthetic verified, real sample missing",
+    "text": "none found",
+    "cloud": "none found",
+    "live": "partial honest, VMP-sealed, phone ZIP pending"
+  },
+  "playIntegrity": false,
+  "tokens": []
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TeamHz Plus (rx.teamhz.plus, versionCode 161, versionName 16.1): bundled-asset
+"""TeamHz Plus (rx.teamhz.plus, versionCode 162, versionName 16.2): bundled-asset
 and hexsecure-link decoder.
 
 Standalone Python 3.10+; needs PyCryptodome (Crypto) for AES/ChaCha20-Poly1305.

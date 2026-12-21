@@ -1,0 +1,53 @@
+{
+  "id": "stark-vpn-reloaded",
+  "name": "Stark VPN Reloaded",
+  "package": "istark.vpn.starkreloaded",
+  "versionName": "8.4-rc",
+  "versionCode": 54,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "stark_vpn_reloaded.py",
+  "fileDecoder": "stark_vpn_reloaded.py",
+  "extensions": [
+    "stk"
+  ],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": null,
+    "status": "FILE_ONLY",
+    "liveStatus": "partial_honest_vmp_sealed",
+    "liveVerified": false,
+    "servers": 0,
+    "networks": 0,
+    "fieldsOpened": 0,
+    "fieldsTotal": 0,
+    "sealed": 0,
+    "validatedOn": "2026-12-20",
+    "method": "No live request recovered: Auto Server logic is inside the DexProtector native VMP (LibStarkVPN.i dispatch, encrypted assets/assets.dat 439160 bytes; no endpoint URL strings in any dex or resources.arsc, Firebase limited to FCM/analytics). No Play Integrity/AppCheck strings. Live catalog not obtained and not invented; owner sends catalog/app-data ZIP from the phone for the channel.",
+    "notes": "NEW supplied identity, FILE_ONLY without card: counts apps 212, formats 348 (.stk already registered), supplied 135->136, text 151 over base 6674a67c. CATALOG_VERSION stays 164 (same tanda, not deployed). No tokens."
+  },
+  "files": {
+    "entrypoint": "stark_vpn_reloaded.py",
+    "extensions": [
+      "stk"
+    ],
+    "textPrefixes": [],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "Base64(XXTEA(JSON)) with the app password embedded only in the operative script (same material as legacy decoders/JavaScript/stk.js); plaintext {config: profile JSON string} or bare profile; nested JSON strings parsed recursively, unknown fields and creator_note kept.",
+    "notes": "Synthetic .stk verified 2026-12-20: 15 leaf fields, 0 sealed, complete, cross-checked against legacy stk.js. Real .stk exported by 8.4-rc still missing. Text: no custom scheme in manifest, no registrable prefix. Cloud: no reference/code route found."
+  },
+  "icon": {
+    "file": "Stark_VPN_Reloaded.png",
+    "source": "base.apk res/Gc.png (mipmap xxxhdpi ic_launcher 192x192; round icon byte-identical)",
+    "width": 192,
+    "height": 192,
+    "bytes": 19961,
+    "sha256": "2a749ad7171b39b45e7c70b7306f6cc9d455c94f5cfd0a4a2a93dba97d82a7b9"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only"
+  ],
+  "sourceApkSha256": "33eb4f90270ac790682fe7009f2efe4d6374f42258557da60a8f06df9f3a3c26"
+}

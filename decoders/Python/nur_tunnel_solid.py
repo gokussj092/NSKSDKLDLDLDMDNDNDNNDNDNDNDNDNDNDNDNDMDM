@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NUR TUNNEL VPN 1.0.8.8 authenticated .solid profile decoder.
+"""NUR TUNNEL VPN v1.0.8.8/code 138 authenticated .solid/.nur decoder.
 
 Offline, non-interactive entrypoint for the SP-DECODE bot.
 Dependencies: pycryptodome and argon2-cffi. Never handles server catalogs.
@@ -120,6 +120,78 @@ def _values(document: dict[str, Any], audit: dict[str, Any]) -> dict[str, Any]:
         return node
 
     return visit(document)
+
+
+def _open_field(value: str) -> str | None:
+    try:
+        return _open(_text(value))[0]
+    except DecodeError:
+        return None
+
+
+def decode_fields(document: dict[str, Any], *, workers: int = 4,
+                  strict: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Open every listed encrypted field, in parallel when worthwhile.
+
+    CAT 164 revalidation (v1.0.8.8/code 138): the live catalog
+    (Version 5.54, 40 servers / 900 networks) carries 4,862 listed
+    Argon2id field envelopes (memory 8192 KiB) and the bundled asset
+    (Version 3.95, 56/859) 4,513; every one opens (0 sealed). The
+    old sequential _values() walk needs roughly 4x the parallel
+    wall time and can exceed the 120 s catalog budget, which is
+    the likely cause of the reported "service temporarily
+    unavailable". Same pattern as the supplied StrongTeam-family
+    catalogs (decode_fields(workers=4, strict=False)): a field that
+    fails authentication stays sealed and is reported by location
+    instead of failing the whole catalog; strict=True keeps the
+    fail-closed behaviour for single profiles.
+    """
+    locations: list[tuple[tuple[Any, ...], str, str]] = []
+    count = 0
+
+    def collect(node: Any, path: tuple[Any, ...] = (), field: str = "",
+                depth: int = 0) -> None:
+        nonlocal count
+        count += 1
+        if count > MAX_FIELDS or depth > MAX_DEPTH:
+            raise DecodeError("STRUCTURE_LIMIT", "JSON structure limit exceeded.")
+        if isinstance(node, dict):
+            for key, value in node.items():
+                collect(value, path + (key,), key, depth + 1)
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                collect(value, path + (index,), field, depth + 1)
+        elif isinstance(node, str) and field in ENCRYPTED_FIELDS and _candidate(node):
+            locations.append((path, field, node))
+
+    collect(document)
+    values = [value for _, _, value in locations]
+    if workers > 1 and len(values) > 32:
+        from multiprocessing import Pool
+        with Pool(workers) as pool:
+            opened = pool.map(_open_field, values, chunksize=16)
+    else:
+        opened = [_open_field(value) for value in values]
+    failed: list[str] = []
+    decrypted = 0
+    for (path, field, _value), plain in zip(locations, opened):
+        label = "".join(f"[{p}]" if isinstance(p, int) else
+                        (p if i == 0 else f".{p}")
+                        for i, p in enumerate(path))
+        if plain is None:
+            if strict:
+                raise DecodeError("AUTH_FAILED",
+                                  "NUR GCM authentication failed.")
+            failed.append(label)
+            continue
+        decrypted += 1
+        node: Any = document
+        for part in path[:-1]:
+            node = node[part]
+        node[path[-1]] = plain
+    stats = {"decrypted_fields": decrypted, "failed": len(failed),
+             "failed_fields": failed}
+    return document, stats
 
 
 def decode(data: bytes | str, *, decrypt_fields: bool = True,

@@ -126,8 +126,8 @@ export async function loadServerVpnResult(providerId,opts={},onBytes=()=>{},devi
       // Each omitted source is explicitly marked REMOTE_TOO_LARGE. Remaining
       // sources are passed intact, with the worker's partial warning visible.
       bytes=bundle.payload;
-    }else if(["speicers-turbo-vpn","jyfast-vpn-ultra","abowaged-vpn","http-socketclay","http-wakko","v2ray-tunnel-plus","onspace-vpn","superflash-vpn","turbomx-vpn","stlray-vpn","teamhz-plus","crissenhz-servers"].includes(providerId)){
-      const names=providerId==="jyfast-vpn-ultra"?["free","premium"]:providerId==="abowaged-vpn"?["servers","udp"]:providerId==="v2ray-tunnel-plus"?["base64","raw"]:providerId==="stlray-vpn"?["config","modes","policy"]:["servers","users"];
+    }else if(["speicers-turbo-vpn","jyfast-vpn-ultra","abowaged-vpn","http-socketclay","http-wakko","v2ray-tunnel-plus","onspace-vpn","superflash-vpn","turbomx-vpn","stlray-vpn","teamhz-plus","crissenhz-servers","proneet-vpn"].includes(providerId)){
+      const names=providerId==="jyfast-vpn-ultra"?["free","premium"]:providerId==="abowaged-vpn"?["servers","udp"]:providerId==="v2ray-tunnel-plus"?["base64","raw"]:providerId==="stlray-vpn"?["config","modes","policy"]:providerId==="proneet-vpn"?["usuario","token"]:["servers","users"];
       const sources=await Promise.all(names.map(async name=>[name,await downloadVpnCatalog(providerId,name)]));
       bytes=packPairedVpnCatalogs(providerId,Object.fromEntries(sources));
     }else if(providerId==="http-conexion"){

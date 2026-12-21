@@ -27,6 +27,7 @@ const ENV={
  SPDECODE_ZR_CONECTA_VPN_APP_ID:"synthetic-zr-app-id",
  SPDECODE_ANGELONET_REQUEST_ID:UUID,
  SPDECODE_SILKROAD_VPN_REQUEST_ID:UUID,
+ SPDECODE_BOOST_ANDROID_ID:"0123456789abcdef",
 };
 function environment(t,extra=ENV){
  for(const [key,value] of Object.entries(extra)){
@@ -69,18 +70,18 @@ function grpcNetwork(t,payload){
  return calls;
 }
 
-test("CAT 164 counts: 212 apps, 135 supplied, 151 text, version 164",t=>{
+test("CAT 164 counts: 214 apps, 138 supplied, 151 text, version 164",t=>{
  environment(t);
  assert.equal(CATALOG_VERSION,164);
- assert.equal(SERVER_VPN_METHODS.length,212);
- assert.equal(SUPPLIED_INTEGRATIONS.length,135);
+ assert.equal(SERVER_VPN_METHODS.length,214);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,138);
  assert.equal(publicTextFormats().length,151);
- // No catalog() here: it converts all 212 vendor icons and sharp is
+ // No catalog() here: it converts all 214 vendor icons and sharp is
  // not installed in catalog-integrity CI (CAT 161 lesson). Roster,
  // supplied inventory, text formats and the five new icons pin counts.
  for(const id of ["vpn-lurzavic","trymos","the-king-vpn",
                   "ssh-t-project","zr-conecta-vpn","crissenhz-servers",
-                  "stm-tunnel","angelonet","silkroad-vpn"]){
+                  "stm-tunnel","angelonet","silkroad-vpn","boost","solid-tunnel-vpn"]){
   assert(SERVER_VPN_METHODS.some(x=>x.id===id),id);
   assert.equal(iconFor(id).mimeType,"image/png",id);
   if(id!=="stm-tunnel"){assert(providerIds().includes(id),id);
@@ -88,7 +89,10 @@ test("CAT 164 counts: 212 apps, 135 supplied, 151 text, version 164",t=>{
  }
  // TRY MOS is a plain card like conecta-http, never a supplied entry.
  assert(!SUPPLIED_INTEGRATIONS.some(x=>x.id==="trymos"));
- for(const id of ["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn","stm-tunnel","angelonet","silkroad-vpn"]){
+ // Stark VPN Reloaded is supplied FILE_ONLY: no card, no catalog item.
+ assert(SUPPLIED_INTEGRATIONS.some(x=>x.id==="stark-vpn-reloaded"&&x.catalogState==="FILE_ONLY"));
+ assert(!SERVER_VPN_METHODS.some(x=>x.id==="stark-vpn-reloaded"));
+ for(const id of ["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn","stm-tunnel","angelonet","silkroad-vpn","boost","solid-tunnel-vpn"]){
   const item=SUPPLIED_CATALOG_ITEMS.find(x=>x.id===id);
   assert(item,id);
   assert.equal(item.remote,id);
@@ -207,4 +211,48 @@ test("SSH T PROJECT refuses any other redirect target",async t=>{
  });
  await assert.rejects(()=>downloadVpnCatalog("ssh-t-project"),
   {code:"REMOTE_NETWORK_DENIED"});
+});
+
+// BOOST same tanda: guest + main/game/stream over mocked https; the
+// mock cannot decrypt the AES session, so it echoes a synthetic
+// encrypted envelope built from the V-Encrypt-Key is impossible
+// without the private key -- instead assert fail-closed without the
+// android_id env and that the card/provider are registered above.
+test("BOOST fails closed without android_id secret",async t=>{
+ environment(t);
+ delete process.env.SPDECODE_BOOST_ANDROID_ID;
+ await assert.rejects(()=>downloadVpnCatalog("boost"),
+  {code:"REMOTE_NOT_CONFIGURED"});
+ process.env.SPDECODE_BOOST_ANDROID_ID="not-hex!";
+ await assert.rejects(()=>downloadVpnCatalog("boost"),
+  {code:"REMOTE_NOT_CONFIGURED"});
+});
+
+test("BOOST guest request shape over mocked https",async t=>{
+ environment(t);
+ const calls=[];
+ t.mock.method(dns,"lookup",async()=>[{address:"93.184.216.34",family:4}]);
+ t.mock.method(https,"request",(url,options,callback)=>{
+  const call={url,options};calls.push(call);
+  const req=new EventEmitter();req.destroy=()=>{};
+  req.end=body=>{call.body=body;queueMicrotask(()=>{
+   const res=new EventEmitter();res.statusCode=200;res.headers={};res.resume=()=>{};
+   callback(res);
+   res.emit("data",Buffer.from(JSON.stringify({error_code:10059,error:"synthetic"})));
+   res.emit("end");
+  });};
+  return req;
+ });
+ await assert.rejects(()=>downloadVpnCatalog("boost"),
+  {code:"REMOTE_RESPONSE_INVALID"});
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].url.href,"https://api.getboost.app/api/v2/sso/oath_login");
+ assert.equal(calls[0].options.method,"POST");
+ assert.equal(calls[0].options.headers["V-App-Sn"],"fastnode");
+ assert.equal(calls[0].options.headers["V-App-Version"],"3.7.11");
+ assert(calls[0].options.headers["V-Encrypt-Key"].length>100);
+ assert.equal(calls[0].options.headers["V-Run-Model"],undefined);
+ const sent=JSON.parse(calls[0].body.toString("utf8"));
+ assert.equal(typeof sent.data,"string");
+ assert(!calls[0].body.toString("utf8").includes("0123456789abcdef"));
 });

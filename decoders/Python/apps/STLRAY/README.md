@@ -1,10 +1,12 @@
-# STLRAY 1.1.36 — SP-DECODE provider
+# STLRAY 1.1.47 — SP-DECODE provider
 
-- **App:** STLRAY 1.1.36 (`com.stlray.thvpn`, versionCode 36)
+- **App:** STLRAY 1.1.47 (`com.stlray.thvpn`, versionCode 47); previous integrated build 1.1.36/code 36
 - **Provider id:** `stlray-vpn`
-- **Status:** VERIFIED_REAL (live catalog) / VERIFIED_SYNTHETIC (files
-  and links — round-trip only, no real exported file/link yet)
-- **Dossier:** `analysis/com.stlray.thvpn/36/`
+- **Status:** PARTIAL HONEST (Parcial) for 1.1.47 — live catalog NOT
+  verified: old source returns HTTP 410, new build seals it behind
+  native device identity. Files/links remain VERIFIED_SYNTHETIC
+  (TVC round-trip from 1.1.36; no real exported .sray/sray:// yet).
+- **Dossier:** `analysis/com.stlray.thvpn/47/` (previous: `36/`)
 
 ## Catalog (live, 3 files, PAIRED_SOURCES)
 
@@ -78,3 +80,15 @@ broker downloads, the worker only decrypts.
   live catalog; see the dossier).
 - Icons: `stlray-vpn.png` (SHA-256 in the group REPORT.md) — Pedro
   uploads it; never committed here.
+
+## CAT 164 revalidation — 1.1.47/code 47 (2026-12-20, not deployed)
+
+Update of the existing `stlray-vpn` card; counts unchanged.
+The 1.1.36 live source now returns **HTTP 410 Gone** and the new
+build's catalog path is sealed by native device identity
+(`libnetcodec.so` in the arm64 split), not reproduced offline.
+No live catalog is claimed for 47: the card joins
+`PARTIAL_CATALOG_IDS` so the app labels it **(Parcial)**.
+Pending from Pedro's phone: catalog ZIP, a real exported
+`.sray` file and a real `sray://` link. The THAIVPN2/TVC
+method above is the verified 1.1.36 record, kept as history.

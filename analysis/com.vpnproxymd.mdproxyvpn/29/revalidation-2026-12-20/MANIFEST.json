@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "package_name": "com.vpnproxymd.mdproxyvpn",
+  "app_name": "MD PROXY VPN",
+  "version_name": "v1.0.8.8",
+  "version_code": 29,
+  "observed_at": "2026-12-20",
+  "status": "VERIFIED",
+  "note": "CAT 164 same tanda revalidation, not deployed. Exact repeat: base.apk byte-identical to integrated build 29.",
+  "inputs": {
+    "archive": "MD_PROXY_VPN_v1.0.8.8_13_6xqo.apks",
+    "archiveSha256": "48da5e10c55f8d51f5f1a2173830a72eaf0bb6b0e1d163ae3c0de14c8a39eb56",
+    "splits": ["base.apk", "split_config.arm64_v8a.apk", "split_config.es.apk", "split_config.xhdpi.apk"],
+    "baseApkSha256": "69b73ec144a2e25afa7ed0e57ec1d7690ba2901cd0c9a27a1478494de06dede5",
+    "baseApkBytes": 31787088
+  },
+  "targets": [
+    {"kind": "catalog", "status": "VERIFIED_REAL", "scope": "live Version 5.54, 40 servers, 900 networks, 20294 leaves, 4862 unique encrypted fields opened, 0 sealed"},
+    {"kind": "file", "status": "VERIFIED_SYNTHETIC", "scope": ".mdproxy rerouted to app-dir decoder, golden vectors complete; real exported sample missing"},
+    {"kind": "text", "status": "VERIFIED_SYNTHETIC", "scope": "v2rayng:// generic already registered; no own scheme; real link missing"},
+    {"kind": "cloud", "status": "PENDING", "scope": "v2rayng install-sub subscription generic, not connected; no real reference"}
+  ]
+}

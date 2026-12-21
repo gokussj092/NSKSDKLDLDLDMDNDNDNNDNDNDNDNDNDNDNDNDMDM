@@ -88,3 +88,27 @@ Trabajo en `work/`: `apk/` extraído (base + splits), `smali/` (baksmali),
 `catalog_live_decrypted.json`, `catalog_live_readable.json`,
 `mode1.py`, `mode2.py`, `mode0_enc.py`, `tally_all.py`, `decode_full.py`,
 `obf_plain.json` (41 cadenas TLS), `manifest2.txt`.
+
+## Revalidacion CAT 164 (2026-12-20, sin desplegar)
+
+Misma build 42.0/code 42 ya integrada (repeticion exacta de version;
+`.apks` recibido con splits base + arm64_v8a + es + xhdpi, icono
+512x512 byte-identico al registrado). Sin cambio de conteos
+(212 apps / 348 formatos / 135 supplied / 151 texto,
+`CATALOG_VERSION` se mantiene 164).
+
+- Vivo exacto (GET de la app, UA Dalvik, sin auth/tokens): Version
+  3.81, 91 servidores, 731 redes (336 con Payload, 286 con SNIHost,
+  24 V2Ray, 8 SlowDNS), 14.009 campos hoja, 4.805 candidatos
+  cifrados abiertos, **0 sellados**; escaneo generico posterior 0
+  aun abribles (30 hojas en claro parecen Base64 y no abren).
+- Incluido `res/raw/g.js`: Version 1.0, 1/1, 34 hojas, 0 sellados.
+- Archivo `.zvn` (registrado) + `.js`/`.rj` genericos no adivinados
+  por extension, texto `zamvipnet://` (registrado): sintetico
+  verificado; falta muestra `.zvn` real exportada.
+- Cloud: sin ruta por codigo/referencia; nada conectado.
+- Play Integrity/AppCheck/PairIP: sin evidencia en el APK ni en la
+  ruta de catalogo; no hace falta ZIP de catalogo del telefono.
+- `decode_catalog()`/`decode_text_with_stats()` reportan sellados
+  exactos al bridge (parcial honesto si un campo deja de abrir) y el
+  AES usa PyCryptodome si esta disponible (fallback stdlib).

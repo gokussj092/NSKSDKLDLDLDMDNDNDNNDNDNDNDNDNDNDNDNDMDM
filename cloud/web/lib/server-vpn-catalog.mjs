@@ -7,7 +7,7 @@ import {providerEnabled} from "./server-vpn-provider.mjs";
 import {SUPPLIED_CATALOG_ITEMS,suppliedProviderConfigured} from "./supplied-integrations.mjs";
 import {catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 
-export const CATALOG_VERSION = 164; // CAT 164 (2026-12-20, same tanda, Pedro order, not deployed): +CrissenHz Servers 8.5/85 (paired TeamHz sources, partial 98 sealed), STM TUNNEL 5.0/5 (supplied, .stm + stm:// new, live 302 YouTube partial-honest), ANGELONET 5.0.0/100 + SilkRoad VPN 5.0.0/1930 (DTunnel gRPC complete); XUI Tunnel 6.0/6 exact repeat, untouched. Counts apps 208->212, formats 347->348, supplied 132->135, text 150->151. Earlier in CAT 164: five new complete live apps: VPN LURZAVIC 5.0.0/1935, TRY MOS 5.0.0/3 (card like conecta-http, not supplied), THE KING VPN 5.0.0/100 (DTunnel gRPC getConfigsV2), SSH T PROJECT 1.1.5/6018 + ZR CONECTA VPN 1.1.6/456 (VTunnel; shared vt://vtunnel:// text registered once), counts apps 203->208, formats 347, supplied 128->132, text 148->150. CAT 163 (2026-12-20): honest partials delivered labelled "(Parcial)" instead of blocked/mislabelled complete (Pedro order): shared strict partial validator for live/file/text/cloud, partial live catalogs cached, partial:true card metadata below; OneSSH 3.1.31/code131 OSX2 honest partial offline included, counts unchanged apps 203, formats 347, supplied 128, text 148. CAT 162: GTK VPN card visible but DISABLED (remote:null, Play Integrity sealed credentials, no bypass).
+export const CATALOG_VERSION = 164; // CAT 164 same tanda (2026-12-20, Pedro order, not deployed): +Solid Tunnel VPN v1.0.8.8/9 (supplied CONNECTED live Version 5.54, 40/900, 20294 leaves, 0 sealed; .solid shared with NUR) and +BOOST 3.7.11/100112 (existingBroker guest/AES-RSA main+game+stream complete, 185 nodes, 3773 leaves, 0 sealed) as new cards, +Stark VPN Reloaded 8.4-rc/54 (supplied FILE_ONLY .stk already registered, live VMP-sealed partial-honest, no card); updates/revalidations: DeepTune-VPN v8/8 repeat partial 12 sealed, 24clan VPN Lite 7.5/71 repeat partial (.green file route, live updater emptied), STLRAY 1.1.47/47 update partial (old live 410, new sealed native identity), ProNeet VPN 27.11/96 update partial (usuario live complete, token blank), TeamHz Plus 16.2/162 update partial 98 sealed, Zam VIP NET 42.0/42 repeat complete, NUR TUNNEL VPN v1.0.8.8/138 repeat complete (parallel fields), MD PROXY VPN v1.0.8.8/29 repeat complete (.mdproxy file route); Exotic Tunnel Plus 1.8/18 NOT integrated (tool withdrawn, empty overlay). Counts apps 212->214, formats 348, supplied 135->138, text 151. Earlier same tanda: +CrissenHz Servers 8.5/85 (paired TeamHz sources, partial 98 sealed), STM TUNNEL 5.0/5 (supplied, .stm + stm:// new, live 302 YouTube partial-honest), ANGELONET 5.0.0/100 + SilkRoad VPN 5.0.0/1930 (DTunnel gRPC complete); XUI Tunnel 6.0/6 exact repeat, untouched. Counts apps 208->212, formats 347->348, supplied 132->135, text 150->151. Earlier in CAT 164: five new complete live apps: VPN LURZAVIC 5.0.0/1935, TRY MOS 5.0.0/3 (card like conecta-http, not supplied), THE KING VPN 5.0.0/100 (DTunnel gRPC getConfigsV2), SSH T PROJECT 1.1.5/6018 + ZR CONECTA VPN 1.1.6/456 (VTunnel; shared vt://vtunnel:// text registered once), counts apps 203->208, formats 347, supplied 128->132, text 148->150. CAT 163 (2026-12-20): honest partials delivered labelled "(Parcial)" instead of blocked/mislabelled complete (Pedro order): shared strict partial validator for live/file/text/cloud, partial live catalogs cached, partial:true card metadata below; OneSSH 3.1.31/code131 OSX2 honest partial offline included, counts unchanged apps 203, formats 347, supplied 128, text 148. CAT 162: GTK VPN card visible but DISABLED (remote:null, Play Integrity sealed credentials, no bypass).
 
 /** Cards whose live catalog is deterministically partial today, so
  * the app labels them "(Parcial)" before decoding. Conditional
@@ -17,11 +17,16 @@ export const CATALOG_VERSION = 164; // CAT 164 (2026-12-20, same tanda, Pedro or
  * them. Disabled cards (docnet-vpn, gtk-vpn) carry none either.
  * mk-tunnel-vpn: live document always lacks local preset_configs.
  * kays-vpn: live catalog keeps requestable/metadata-only entries
- * unopened. */
+ * unopened. 24clan-vpn-lite: live updater file emptied (HTTP 200,
+ * 2 bytes, revalidated 2026-12-20); embedded v1.2 complete.
+ * proneet-vpn: usuario source live complete, token source still
+ * publishes only a blank line (build 96, CAT 164 same tanda).
+ * stlray-vpn: old live source HTTP 410, new catalog sealed by
+ * native device identity (1.1.47/code 47, CAT 164 same tanda). */
 export const PARTIAL_CATALOG_IDS = Object.freeze([
   "mm-tunnel","katiba-vpn","teamhz-plus","shield-tunnel",
   "bee-vpn","deeptune-vpn","at-net-vpn","reg-tunnel",
-  "mk-tunnel-vpn","kays-vpn","crissenhz-servers","stm-tunnel",
+  "mk-tunnel-vpn","kays-vpn","crissenhz-servers","stm-tunnel","24clan-vpn-lite","stlray-vpn","proneet-vpn",
 ]);
 const partialCatalogIds=new Set(PARTIAL_CATALOG_IDS);
 export const RECHECK_SECONDS = 15 * 60; // Version-only recovery; full download occurs on version change.
@@ -122,8 +127,9 @@ const BASE_ITEMS = [
   // CAT 164: TRY MOS 5.0.0/code 3, DTunnel gRPC like conecta-http
   // (catalog v1341, 9 profiles, 0 sealed); card only, not supplied.
   {id:"trymos", name:"TRY MOS", icon:"trymos.png", remote:"trymos"},
-  // Live catalog validated 2026-11-27 (config rev 150086 / 15.86,
-  // 76 servers, 38 payloads; 3 paired sources config/modes/policy).
+  // CAT 164 update 1.1.47/code47: old live source HTTP 410, new
+  // catalog sealed by native device identity; honest partial
+  // (Parcial), live NOT verified. Was 1.1.36 rev 150086, 76 servers.
   {id:"stlray-vpn", name:"STLRAY", icon:"stlray-vpn.png", remote:"stlray-vpn"},
   // Live catalog validated 2026-11-27 (Version 17.9, 1 server,
   // 24 networks).
@@ -164,7 +170,7 @@ const BASE_ITEMS = [
   // 10 networks; live MTK URL verified by construction - live download not
   // yet confirmed from a normal network; 10 shanz fields stay sealed).
   {id:"creeb-tunnel", name:"CreebTunnel", icon:"creeb-tunnel.png", remote:"creeb-tunnel"},
-  // Live catalog validated 2026-12-03 (v393, 42 servers + users v406, 1 user;
+  // Live catalog revalidated 2026-12-20 for 16.2/code 162 (v396, 42 servers + users v406, 1 user;
   // PARTIAL: 98 sealed AEAD field values - ENCRYPTED_FIELDS_PENDING).
   {id:"teamhz-plus", name:"TeamHz Plus", icon:"teamhz-plus.png", remote:"teamhz-plus"},
   // CAT 164: CrissenHz Servers 8.5/code 85, TeamHz white-label on the
@@ -185,8 +191,11 @@ const BASE_ITEMS = [
   // Live catalog validated 2026-11-22 (Version 10.4, 40 free servers, 1255 payloads; blob byte-identical to live RMPPRO).
   {id:"rmp-tunnel-lite", name:"RMP TUNNEL LITE", icon:"rmp-tunnel-lite.png", remote:"rmp-tunnel-lite"},
   {id:"rjc-tunnel-pro", name:"RJC TUNNEL PRO", icon:"rjc-tunnel-pro.png", remote:"rjc-tunnel-pro"},
-  // Build 88 updater files currently contain only a newline; offline catalogs work.
-  {id:"proneet-vpn", name:"ProNeet VPN", icon:"proneet-vpn.png", remote:null},
+  // CAT 164 same tanda, build 96 (27.11): usuario updater live
+  // complete (Version 1.0.1, 26 servers, 0 sealed), token updater
+  // still only a blank line -> paired fetch, partial honest
+  // "(Parcial)" until token publishes; counts unchanged.
+  {id:"proneet-vpn", name:"ProNeet VPN", icon:"proneet-vpn.png", remote:"proneet-vpn"},
   {id:"onspace-vpn", name:"OnSpace VPN", icon:"onspace-vpn.png", remote:"onspace-vpn"},
   {id:"mx-tunnel-pro", name:"Mx Tunnel PRO", icon:"mx-tunnel-pro.png", remote:"mx-tunnel-pro"},
   {id:"megatunnel", name:"MegaTunnel", icon:"megatunnel.png", remote:"megatunnel"},
@@ -207,6 +216,10 @@ const BASE_ITEMS = [
   {id:"http-fenixvpn", name:"HTTP FenixVPN", icon:"http-fenixvpn.png", remote:"http-fenixvpn"},
   {id:"austroplus-vpn", name:"AustroPlus VPN", icon:"austroplus-vpn.png", remote:"austroplus-vpn"},
   {id:"ac-tunnel-vpn", name:"AC TUNNEL VPN", icon:"ac-tunnel-vpn.png", remote:"ac-tunnel-vpn"},
+  // CAT 164 revalidation 2026-12-20 (v1.0.8.8/code 138, same build):
+  // live Version 5.54, 40 servers / 900 networks, 4,862/4,862 fields
+  // open, 0 sealed (bundled 3.95, 56/859, 4,513/4,513); fields now
+  // open in parallel (workers=4) inside the 120 s catalog budget.
   {id:"nur-tunnel", name:"NUR TUNNEL VPN", icon:"nur-tunnel.png", remote:"nur"},
   {id:"24clan-green", name:"24clan VPN Green", icon:"24clan-green.png", remote:"24clan-green"},
   {id:"hx-tunnel", name:"HX Tunnel VPN", icon:"hx-tunnel.png", remote:"hx-tunnel"},

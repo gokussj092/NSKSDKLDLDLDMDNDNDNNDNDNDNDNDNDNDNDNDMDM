@@ -1,0 +1,33 @@
+{
+  "id": "boost",
+  "name": "BOOST",
+  "package": "com.proxy.fastnode",
+  "versionName": "3.7.11",
+  "versionCode": 100112,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "server_catalog_decoder.py",
+  "fileDecoder": null,
+  "extensions": [],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "status": "VERIFIED_LIVE",
+    "liveVerified": true,
+    "validatedOn": "2026-12-20",
+    "method": "guest POST api/v2/sso/oath_login (mfp=02+base64 RSA-1024 chunked device fingerprint, android_id only from SPDECODE_BOOST_ANDROID_ID server env, private tokens.env, never git/chat), V-* headers, random AES-128-CBC key/IV wrapped RSA-4096 PKCS1 in V-Encrypt-Key, POST body {data:AES-CBC} and response data AES-CBC; sources POST /api/v4/node/list {protocol:-1,variant_key:1}, GET api/v1/game/node/list, GET api/v1/stream/node/list; V-Run-Model must be absent (1 = emulator flag, guest 10059)",
+    "notes": "Main 26 countries/124 nodes, game 8/29, stream 7/32, 3773 leaf fields, 0 sealed. No registrable file extension, no config text scheme (boost:// deeplink is login/restore only), no cloud config route. No Play Integrity/AppCheck/Keystore; Pedro does not need to send the catalog by channel."
+  },
+  "files": {
+    "entrypoint": null,
+    "extensions": [],
+    "textPrefixes": [],
+    "supported": false,
+    "realFileSampleVerified": false,
+    "method": "no registrable file/text/cloud config route (see catalog notes)"
+  },
+  "icon": {"file": "BOOST.png"},
+  "dependencies": ["none (broker uses Node built-in crypto)"],
+  "sourceApkSha256": "01c212b7f9027c9147cf82d7d375b570e1ebc932d5d27c1a03748f3a0ec73c75"
+}

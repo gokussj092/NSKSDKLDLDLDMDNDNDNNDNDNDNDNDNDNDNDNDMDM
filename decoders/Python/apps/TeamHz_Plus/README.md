@@ -1,16 +1,20 @@
-# TeamHz Plus 16.1 — live catalog (paired) + `hexsecure://`
+# TeamHz Plus 16.2 — live catalog (paired) + `hexsecure://`
 
-- **App:** TeamHz Plus, package `rx.teamhz.plus`, versionCode 161,
-  versionName `16.1`. XAPK `TeamHz_Plus_16.1_APKPure.xapk`
-  (73,949,463 B, SHA1 `58fc8f7ced793717d794a37572126cbfa504cfeb`,
-  matches APKPure). Suggested by Walter Sanson.
+- **App:** TeamHz Plus, package `rx.teamhz.plus`, versionCode 162,
+  versionName `16.2`. APKS `TeamHz_Plus_16.2_15_hmiw.apks`
+  (46,757,617 B, SHA-256
+  `65c38b3c2b002020b948297f9ceaa0bea9bc769f1602bc08da78b431c08177a1`;
+  base + arm64-v8a/es/xhdpi splits). Update of the integrated
+  16.1/code 161 card, same tanda CAT 164, not deployed.
+  Suggested by Walter Sanson.
 - **Catalog (live, verified):** Firebase Remote Config (project
   `teamhzpro`) resolves two URLs, fetched as PAIRED_SOURCES:
   `Servers30Oct` →
   `https://raw.githubusercontent.com/alisa-gits/All-in-One/refs/heads/main/alisaww.json`
-  (**Version 393, 42 servers**) and `teamusers30Oct` →
-  `.../archivo.json` (**Version 406, 1 user "miami"**). Re-fetch
-  2026-12-03 byte-identical. Container: custom 16-char hex alphabet
+  (**Version 396, 42 servers**) and `teamusers30Oct` →
+  `.../archivo.json` (**Version 406, 1 user "miami"**). Re-fetched live 2026-12-20 for 16.2:
+  servers Version 396 (42), users Version 406 (1), 647 data leaf
+  fields, 98 sealed (partial honest, `(Parcial)` label). Container: custom 16-char hex alphabet
   → Base64 → AES-256-CBC (key SHA-256 of the UPPERCASE hex of
   `"#HzPRO@WWMTP+apps!!"`, IV 16 zero bytes).
 - **Bundled assets (same chain):** `assets/flags/lulu.png` (Version
@@ -27,8 +31,8 @@
   container with a different, unrecovered key and are not fetched.
 - **`hexsecure://`:** ChaCha20-Poly1305 (IETF, nonce 12 + tag 16,
   Base64url body), key = 32-byte blob at `libhexsecure.so` 0x17e5e.
-  Verified against all 6 embedded sample links
-  (`HexTunnelDevz`, `JotchuaDevz19AZ`, `9fa7da74…` ×2, `a73f92a1` ×2).
+  Verified against the 2 embedded sample links in the 16.2
+  `libhexsecure.so` (same key/method as 16.1).
   No real link sample from the app yet; the manifest has no
   `hexsecure://` intent filter, so the import flow is paste-inside-
   the-app (unconfirmed). `text_decoder.py` is the text-bridge adapter.
@@ -39,4 +43,4 @@
   str`, no network I/O; accepts the paired bundle or a single servers
   blob); `TeamHz_Plus_archivos.py` decodes bundled assets and
   hexsecure links.
-- **Dossier:** `analysis/rx.teamhz.plus/161/`.
+- **Dossier:** `analysis/rx.teamhz.plus/162/`.

@@ -616,7 +616,7 @@
     },
     {
       "suffix": "insan",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -725,7 +725,7 @@
     },
     {
       "suffix": "solid",
-      "name": "NUR TUNNEL VPN (.solid)",
+      "name": "Solid Tunnel VPN / NUR TUNNEL VPN (.solid)",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,
@@ -1115,7 +1115,7 @@
     },
     {
       "suffix": "sray",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -1139,7 +1139,7 @@
     },
     {
       "suffix": "test",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -1654,7 +1654,7 @@
     },
     {
       "suffix": "gpx",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -2026,7 +2026,7 @@
     },
     {
       "suffix": "opq",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -2406,7 +2406,7 @@
     },
     {
       "suffix": "tvc",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,
@@ -2618,7 +2618,7 @@
     },
     {
       "suffix": "gv",
-      "name": "STLRAY 1.1.36 / Generic AES-GCM / PBKDF2",
+      "name": "STLRAY 1.1.47 / Generic AES-GCM / PBKDF2",
       "kind": "file",
       "offlineSupported": true,
       "cloudSupported": true,
@@ -2856,7 +2856,7 @@
     },
     {
       "suffix": "uv",
-      "name": "STLRAY 1.1.36",
+      "name": "STLRAY 1.1.47",
       "kind": "file",
       "offlineSupported": false,
       "cloudSupported": true,

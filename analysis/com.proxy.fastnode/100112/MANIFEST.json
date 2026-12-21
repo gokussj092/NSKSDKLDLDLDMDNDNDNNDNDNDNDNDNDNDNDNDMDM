@@ -1,0 +1,13 @@
+{
+  "package": "com.proxy.fastnode",
+  "appName": "BOOST",
+  "versionName": "3.7.11",
+  "versionCode": 100112,
+  "sourceApksSha256": "01c212b7f9027c9147cf82d7d375b570e1ebc932d5d27c1a03748f3a0ec73c75",
+  "baseApkSha256": "5137ebd4c03ae50dca235c9d6ecc9203460ee07886ba52fc53de32967bcb52de",
+  "splits": ["base.apk", "split_config.arm64_v8a.apk", "split_config.xhdpi.apk"],
+  "nativeLibs": ["libboost.so", "libboost_jni.so", "libcore_security.so", "libencryption.so", "libEncryptorP.so", "libbyopen.so", "libleaf.so", "libopenvpn.so", "libwg-go.so"],
+  "status": "VERIFIED_LIVE",
+  "validatedOn": "2026-12-20",
+  "counts": {"mainCountries": 26, "mainNodes": 124, "games": 8, "gameNodes": 29, "streams": 7, "streamNodes": 32, "leaves": 3773, "sealed": 0}
+}

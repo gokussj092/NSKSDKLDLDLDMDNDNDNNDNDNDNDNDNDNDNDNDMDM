@@ -170,6 +170,7 @@ services:
       SPDECODE_ZR_CONECTA_VPN_APP_ID: ${SPDECODE_ZR_CONECTA_VPN_APP_ID:-}
       SPDECODE_ANGELONET_REQUEST_ID: ${SPDECODE_ANGELONET_REQUEST_ID:-}
       SPDECODE_SILKROAD_VPN_REQUEST_ID: ${SPDECODE_SILKROAD_VPN_REQUEST_ID:-}
+      SPDECODE_BOOST_ANDROID_ID: ${SPDECODE_BOOST_ANDROID_ID:-}
       # Must increase on every roster, icon or provider-availability change.
       CLOUD_SERVER_VPN_CATALOG_VERSION: ${CLOUD_SERVER_VPN_CATALOG_VERSION:-11}
       # Optional versioned release notes. Validated server-side, no APK update required.

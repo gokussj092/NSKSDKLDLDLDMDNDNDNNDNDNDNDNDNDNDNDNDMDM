@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TeamHz Plus 16.1 (rx.teamhz.plus) - hexsecure:// text decoder.
+"""TeamHz Plus 16.2 (rx.teamhz.plus) - hexsecure:// text decoder.
 
 Text-bridge adapter over TeamHz_Plus.hexsecure_decode: ChaCha20-
 Poly1305 (IETF, nonce 12 + tag 16, Base64url body), key = 32-byte blob

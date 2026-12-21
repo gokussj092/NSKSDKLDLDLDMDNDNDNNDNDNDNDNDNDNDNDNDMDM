@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "package_name": "zam.freevipnet.com",
+  "version_code": 42,
+  "app_name": "Zam VIP NET / Free VIP Net",
+  "version_name": "42.0",
+  "status": "VERIFIED",
+  "revalidation": "2026-12-20",
+  "source_apks_sha256": "9efb92643d3f7ad7351213413b63d20ba025aa90678551da6daff4123b18b0b9",
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "CONNECTED",
+      "liveVersion": "3.81",
+      "servers": 91,
+      "networks": 731,
+      "leaves": 14009,
+      "candidates": 4805,
+      "sealed": 0
+    },
+    {
+      "kind": "files",
+      "extensions": [
+        "zvn",
+        "js",
+        "rj"
+      ]
+    },
+    {
+      "kind": "text",
+      "prefixes": [
+        "zamvipnet://"
+      ]
+    }
+  ],
+  "limitations": [
+    "Real .zvn sample still missing.",
+    "No cloud reference route found."
+  ]
+}

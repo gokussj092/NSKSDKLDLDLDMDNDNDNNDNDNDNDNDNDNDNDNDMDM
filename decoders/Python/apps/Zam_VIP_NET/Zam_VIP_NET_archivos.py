@@ -31,7 +31,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from Zam_VIP_NET import decrypt_mode0, encrypt_mode0, decode_value
+from Zam_VIP_NET import decrypt_mode0, encrypt_mode0, decode_value, decode_document
 
 PREFIX = "zamvipnet://"
 
@@ -53,6 +53,21 @@ def decode_text(text):
         raise ValueError("no se pudo descifrar el archivo (modo 0)")
     data = json.loads(plain.decode("utf-8"))
     return decode_value(data)
+
+
+def decode_text_with_stats(text):
+    """decode_text() plus exact sealed stats (CAT 164 honest partial)."""
+    text = text.strip()
+    if text.startswith(PREFIX):
+        text = text[len(PREFIX):]
+    if not text:
+        raise ValueError("archivo vacio")
+    if text.startswith("{"):
+        return decode_document(json.loads(text))
+    plain = decrypt_mode0(text)
+    if not plain:
+        raise ValueError("no se pudo descifrar el archivo (modo 0)")
+    return decode_document(json.loads(plain.decode("utf-8")))
 
 
 def decode_file(path):

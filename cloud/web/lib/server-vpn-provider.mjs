@@ -11,7 +11,7 @@ import {THAILAND_FIREBASE_OPTIONS,thailandResolver} from "./thailand-firebase.mj
  * only temporary socket errors may retry on a vetted IP (NUR C3.5 policy).
  */
 import dns from "node:dns/promises";
-import {createECDH,createDecipheriv,createHmac,randomBytes,randomUUID} from "node:crypto";
+import {createECDH,createCipheriv,createDecipheriv,createHmac,publicEncrypt,constants,randomBytes,randomUUID} from "node:crypto";
 import https from "node:https";
 import http from "node:http";
 import http2 from "node:http2";
@@ -73,7 +73,16 @@ const TEAMHZ_SOURCES=Object.freeze({
   servers:"https://raw.githubusercontent.com/alisa-gits/All-in-One/refs/heads/main/alisaww.json",
   users:"https://raw.githubusercontent.com/alisa-gits/All-in-One/refs/heads/main/archivo.json",
 });
-const PAIRED_SOURCES=Object.freeze({"speicers-turbo-vpn":SPEICERS_TURBO_SOURCES,"jyfast-vpn-ultra":JYFAST_SOURCES,"abowaged-vpn":ABOWAGED_SOURCES,"turbomx-vpn":TURBOMX_SOURCES,"superflash-vpn":SUPERFLASH_SOURCES,"onspace-vpn":ONSPACE_SOURCES,"http-socketclay":SOCKETCLAY_SOURCES,"http-wakko":WAKKO_SOURCES,"v2ray-tunnel-plus":V2PLUS_SOURCES,"stlray-vpn":STLRAY_SOURCES,"teamhz-plus":TEAMHZ_SOURCES,"crissenhz-servers":TEAMHZ_SOURCES});
+// CAT 164 same tanda: ProNeet VPN 27.11/code 96. ConfigUpdate always
+// downloads BOTH fixed files with a plain HttpURLConnection GET (no
+// custom UA/headers/auth). Usuario is live complete (Version 1.0.1,
+// 26 servers, 0 sealed); token still publishes only a blank line, so
+// the paired bundle is delivered partial-honest. No redirects.
+const PRONEET_SOURCES=Object.freeze({
+  usuario:"https://raw.githubusercontent.com/ProNeet-27/ProNet/refs/heads/main/MODO%20USUARIO",
+  token:"https://raw.githubusercontent.com/ProNeet-27/ProNet/refs/heads/main/MODO%20TOKEN",
+});
+const PAIRED_SOURCES=Object.freeze({"speicers-turbo-vpn":SPEICERS_TURBO_SOURCES,"jyfast-vpn-ultra":JYFAST_SOURCES,"abowaged-vpn":ABOWAGED_SOURCES,"turbomx-vpn":TURBOMX_SOURCES,"superflash-vpn":SUPERFLASH_SOURCES,"onspace-vpn":ONSPACE_SOURCES,"http-socketclay":SOCKETCLAY_SOURCES,"http-wakko":WAKKO_SOURCES,"v2ray-tunnel-plus":V2PLUS_SOURCES,"stlray-vpn":STLRAY_SOURCES,"teamhz-plus":TEAMHZ_SOURCES,"crissenhz-servers":TEAMHZ_SOURCES,"proneet-vpn":PRONEET_SOURCES});
 const PROVIDERS = Object.freeze({
   "thailand-vpn": {agent:"okhttp/4.12.0"},
   "kham-vpn": {url:"https://pukangvpn.xyz/khamvpn/Config.json",agent:"okhttp/4.12.0"},
@@ -227,6 +236,11 @@ const PROVIDERS = Object.freeze({
   // supplied entries); secrets only from their SPDECODE_*_REQUEST_ID envs.
   "angelonet": {url:"https://grpc.dtunnel.com.br",agent:"ANGELONET/5.0.0"},
   "silkroad-vpn": {url:"https://grpc.dtunnel.com.br",agent:"SilkRoad VPN/5.0.0"},
+  // CAT 164 same tanda: BOOST 3.7.11/100112 (com.proxy.fastnode),
+  // guest oath_login + encrypted main/game/stream catalogs; dedicated
+  // downloader below owns transport, android_id only from
+  // SPDECODE_BOOST_ANDROID_ID server env.
+  "boost": {url:"https://api.getboost.app",agent:"Android/34(Redmi_14C) FastNode/3.7.11 model/Xiaomi+board+Redmi_14C+hardware os/14"},
   // CAT 164 VTunnel pair: SSH T PROJECT live catalog is the REST
   // bundle (X-App-Id secret header, one fixed 301 to the panel host);
   // ZR CONECTA VPN is gRPC GetConfigBundle (x-app-id secret header).
@@ -317,6 +331,9 @@ const PROVIDERS = Object.freeze({
   // User-Agent, used in the live verification (dossier ANALYSIS.md §5, RESULTS.md).
   "rmp-tunnel-lite": {url:"https://raw.githubusercontent.com/pipoyrichards/RMPSYSTEM/refs/heads/main/RMPLITE",agent:"RMP TUNNEL LITE/RMP-4"},
   "rjc-tunnel-pro": {url:"https://raw.githubusercontent.com/pipoyrichards/RJCPRO/refs/heads/main/FEBRUARY",agent:"RJC TUNNEL PRO/RJC-6"},
+  // CAT 164 same tanda (build 96): paired usuario/token above; this
+  // url is the usuario source. App sets no UA; Dalvik profile.
+  "proneet-vpn": {url:PRONEET_SOURCES.usuario,agent:"Dalvik/2.1.0 (Linux; U; Android 14)"},
   "onspace-vpn": {url:ONSPACE_SOURCES.servers,agent:"OnSpace VPN/4.2"},
   "mx-tunnel-pro": {url:"https://rasedpanel.xyz/updater/750b71355b025b19884ee835b759d6",agent:"Mx Tunnel PRO/Mx-Build49"},
   "megatunnel": {url:"https://raw.githubusercontent.com/SpkHexX/HexX/refs/heads/main/MegaTunnel.js",agent:"MegaTunnel/1.17.1"},
@@ -1221,6 +1238,102 @@ async function downloadCatnet(provider){
   return get(CATNET_SOURCE,MAX_BYTES);
 }
 
+// CAT 164 same tanda: BOOST 3.7.11/code 100112 (com.proxy.fastnode).
+// Live catalog verified 2026-12-20 complete: guest oath_login, then
+// main (26 countries/124 nodes), game (8/29) and stream (7/32),
+// 3773 leaf fields, 0 sealed. Transport exactly like the app: V-*
+// headers, random 16-char AES-128-CBC key/IV wrapped RSA-4096 PKCS1
+// in V-Encrypt-Key, POST bodies {data:AES-CBC/base64}, response data
+// AES-CBC/base64. Guest mfp is "02"+base64 of the device fingerprint
+// JSON RSA-1024 chunk-encrypted (117-byte chunks); android_id is a
+// SERVER SECRET from SPDECODE_BOOST_ANDROID_ID only (private
+// tokens.env, never git/chat/worker). V-Run-Model is omitted on
+// purpose: "1" is the app's emulator flag and guest then fails 10059.
+// No Play Integrity/AppCheck in the app.
+const BOOST_PUBLIC_KEY="MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAy6odix5Gs3idq/0o8yodQ1sJKopcFki9cK2tzcSkgF5SAIUx6hED6rEB1cfXDDz+6cMUUYJMKDqggFSLc0apW7RVuGlB09aduJ4bnjfabAZsrv4gHmFH48CwD+ZScQ+/bIhCgPf6tBuZQFfUmKhDEeqM/CUtdsZQ0sVYYAetcCxklVtIPL8JKS6lbkOekVXP3UmP/rs5YG3CTyNIYCm55ChBJcPvnC0TOjzisPKH3v33mhpIjbWifZXIuX1OUG/48OfRM0MmM+zAsfFdgaSS+CkXEcvNqH0Izw8Xf69TSSpHYWfLKL2cwsiuYphHCPH5AsiG19p+qQx7rhu0S966Dt67wQP1Tlfs0aPacSOp7JpL8iAbKaLz/DRMLvlIomBl/iFkaYL8/Hvlo2I228acBqtoiw3G8HQqS1WinpzqofR39XTPQJOWj7pZt3FmzcRks8esf9srh4d0RkSh6Jy9exlMrHlkYJ9eqrtv/xWhEdVxKkp/kPSt/RKGe9i/y21EYxtSmi/vU0w2YA6RJ+qnDCNmfjo3k4cA63/c8NFkWUmb3ogXY31KRnFXThw6shC804Nb0gZi2mGOvUMVR49Dujf/l/s8HffRRgPRIjFbr41an2g75pBoRZLo1Gv1s7zcQfoDrYel4Gqs+0rXM5FsdC1/KpC5qBcUS9ghs3NUNAkCAwEAAQ==";
+const BOOST_FINGERPRINT_KEY="MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCXQ8fUn3aJfePWl+72zueR1/favtGo5qF/9ojsui027QwU4yod7joKVPG7Lg4Cdxp9UQCXji6jJ5a7kAWb9NWrq0mss3t491w2H3Ff/xjIIcWIjf8avMqB3Al1FpOONIM7nmIEhO7PdHnRlDLvBhnT+7Txe4Euw3dqZHKEarUk1QIDAQAB";
+function _boostRandom16(){
+  const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  return [...randomBytes(16)].map(b=>alphabet[b%alphabet.length]).join("");
+}
+async function downloadBoostVpn(provider){
+  const androidId=process.env.SPDECODE_BOOST_ANDROID_ID;
+  if(typeof androidId!=="string"||!/^[0-9a-fA-F]{8,64}$/.test(androidId))
+    fail("REMOTE_NOT_CONFIGURED");
+  const key=_boostRandom16(),iv=_boostRandom16();
+  const encryptKey=publicEncrypt(
+    {key:Buffer.from(BOOST_PUBLIC_KEY,"base64"),format:"der",type:"spki",
+     padding:constants.RSA_PKCS1_PADDING},
+    Buffer.from(`${key}|${iv}`,"utf8")).toString("base64");
+  const aesEncrypt=text=>{
+    const cipher=createCipheriv("aes-128-cbc",Buffer.from(key),Buffer.from(iv));
+    return Buffer.concat([cipher.update(text,"utf8"),cipher.final()]).toString("base64");
+  };
+  const aesDecrypt=text=>{
+    const decipher=createDecipheriv("aes-128-cbc",Buffer.from(key),Buffer.from(iv));
+    return Buffer.concat([decipher.update(Buffer.from(text,"base64")),decipher.final()]).toString("utf8");
+  };
+  const deadline=Date.now()+DEADLINE_MS;
+  const addresses=await vettedIpv4("api.getboost.app");
+  async function call(path,body,token){
+    const headers={"V-App-Sn":"fastnode","V-App-Version":"3.7.11",
+      "V-Brand":"Xiaomi","V-Device-Type":"Android","V-Device-Model":"Redmi 14C",
+      "V-System-Version":"14","V-App-Language":"en","V-Encrypt-Key":encryptKey,
+      ...(token?{"V-Access-Token":token}:{}),
+      ...(body!==undefined?{"Content-Type":"application/json; charset=utf-8"}:{})};
+    const payload=body===undefined?null:
+      Buffer.from(JSON.stringify({data:aesEncrypt(JSON.stringify(body))}),"utf8");
+    let answer,lastError;
+    for(let attempt=0;attempt<2;attempt++){
+      const budget=deadline-Date.now();
+      if(budget<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+      try{
+        answer=await pinnedRequest(`https://api.getboost.app/${path}`,
+          addresses[attempt%addresses.length],provider.agent,
+          Math.min(CONNECT_MS,budget),headers,
+          {method:body===undefined?"GET":"POST",body:payload});
+        break;
+      }catch(error){
+        lastError=error;
+        const transient=[429,500,502,503,504].includes(error.httpStatus)||RETRY_CODES.has(error.code);
+        if(attempt===0&&transient)continue;
+        if(error instanceof VpnProviderError)throw error;
+        fail("REMOTE_PROVIDER_UNAVAILABLE");
+      }
+    }
+    if(!answer)throw lastError instanceof VpnProviderError?lastError:
+      new VpnProviderError("REMOTE_PROVIDER_UNAVAILABLE");
+    if(Object.hasOwn(answer,"redirect"))fail("REMOTE_NETWORK_DENIED");
+    let doc;
+    try{doc=JSON.parse(answer.data.toString("utf8"));}catch{fail("REMOTE_RESPONSE_INVALID");}
+    if(doc.error_code!==10000||typeof doc.data!=="string"||!doc.data)
+      fail("REMOTE_RESPONSE_INVALID");
+    try{return JSON.parse(aesDecrypt(doc.data));}
+    catch{fail("REMOTE_RESPONSE_INVALID");}
+  }
+  const fingerprint=JSON.stringify({
+    meta:{sdk_ver:"a3.0.0",app_ver:"3.7.11",platform:"Android"},
+    app_info:{android_id:`${androidId}a`,os:"Android 14"},
+    native_info:{product_brand:"xiaomi",product_model:"23129RAA4G"}});
+  const fpBytes=Buffer.from(fingerprint,"utf8"),chunks=[];
+  for(let offset=0;offset<fpBytes.length;offset+=117){
+    chunks.push(publicEncrypt(
+      {key:Buffer.from(BOOST_FINGERPRINT_KEY,"base64"),format:"der",type:"spki",
+       padding:constants.RSA_PKCS1_PADDING},
+      fpBytes.subarray(offset,offset+117)));
+  }
+  const guest=await call("api/v2/sso/oath_login",
+    {mfp:"02"+Buffer.concat(chunks).toString("base64")});
+  const token=guest?.access_token;
+  if(typeof token!=="string"||!token)fail("REMOTE_RESPONSE_INVALID");
+  const main=await call("api/v4/node/list",{protocol:-1,variant_key:1},token);
+  const game=await call("api/v1/game/node/list",undefined,token);
+  const stream=await call("api/v1/stream/node/list",undefined,token);
+  const bundle=Buffer.from(JSON.stringify({main,game,stream}),"utf8");
+  if(!bundle.length||bundle.length>MAX_BYTES)fail("REMOTE_TOO_LARGE");
+  return bundle;
+}
+
 export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free":id==="v2ray-tunnel-plus"?"base64":"servers",options={}){
   // Existing CATNET keeps its dedicated preflight resolver. Every supplied
   // literal source uses the same pinned DNS/TLS transport as older providers.
@@ -1298,6 +1411,10 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
   if(id==="zr-conecta-vpn"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     return downloadZrConectaVpn();
+  }
+  if(id==="boost"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadBoostVpn(provider);
   }
   if(id==="catnet-vpn"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");

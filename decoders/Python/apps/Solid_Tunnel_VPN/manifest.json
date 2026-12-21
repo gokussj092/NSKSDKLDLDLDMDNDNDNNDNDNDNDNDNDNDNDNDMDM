@@ -1,0 +1,57 @@
+{
+  "id": "solid-tunnel-vpn",
+  "name": "Solid Tunnel VPN",
+  "package": "solid.solidudptunnel.vpn",
+  "versionName": "v1.0.8.8",
+  "versionCode": 9,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "solid_tunnel_vpn.py",
+  "fileDecoder": "solid_tunnel_vpn.py",
+  "extensions": [
+    "solid"
+  ],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "solid_tunnel_vpn.py",
+    "status": "CONNECTED",
+    "liveStatus": "complete",
+    "liveVerified": true,
+    "version": "5.54",
+    "servers": 40,
+    "networks": 900,
+    "fieldsOpened": 4862,
+    "fieldsTotal": 20294,
+    "sealed": 0,
+    "validatedOn": "2026-12-20",
+    "method": "GET https://strongteam.co/api/ultrasystem/ultrav3.txt (Libv2ray.cu/gfc native, Go-http-client/2.0); export-form envelope, generic recursive field scan parallel workers=6. Bundled assets/configfile.json Version 3.95, 56/859, 17622 leaves, 4513 envelopes, same method.",
+    "notes": "NEW supplied identity CONNECTED: counts apps 212->213, formats 348 (.solid already registered, shared with NUR), supplied 135->136, text 151 over base 6674a67c. CATALOG_VERSION stays 164 (same tanda, not deployed). No tokens, no Play Integrity/AppCheck, no phone ZIP."
+  },
+  "files": {
+    "entrypoint": "solid_tunnel_vpn.py",
+    "extensions": [
+      "solid"
+    ],
+    "textPrefixes": [],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "Same envelope family as NUR .solid (export carrier byte at index 3 / internal direct), Name/TunnelType profile, generic recursive field scan; accepts Solid and NUR profiles.",
+    "notes": "Synthetic .solid verified 2026-12-20, 0 sealed. Real .solid exported by v1.0.8.8 still missing. Text: only generic v2rayng://install-config/install-sub, already registered. Cloud: generic subscription import, no Solid reference route."
+  },
+  "icon": {
+    "file": "Solid_Tunnel_VPN.png",
+    "source": "base.apk res/mipmap-xxxhdpi-v4/ic_launcher.webp (mipmap xxxhdpi ic_launcher 192x192)",
+    "width": 192,
+    "height": 192,
+    "bytes": 35848,
+    "sha256": "429e5ae07ffcf40e3943894ee02c061a4d1de69d17b6478b6505881fed1a7fe8"
+  },
+  "dependencies": [
+    "Python >=3.10",
+    "argon2-cffi",
+    "pycryptodome"
+  ],
+  "sourceApkSha256": "0929a7f6191cd38c8a078273a4f6263659be6034593562aded7e63992cbd7aa4",
+  "sourceApksSha256": "1006368a39e0686629151db291c4cb562492d4ecd984c5c3260fc3cb3485b642"
+}
