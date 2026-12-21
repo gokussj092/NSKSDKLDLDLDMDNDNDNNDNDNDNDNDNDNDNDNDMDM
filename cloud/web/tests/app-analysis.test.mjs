@@ -200,7 +200,7 @@ test('preflight returns zero balance; start still enforces credits',async()=>{
  const rich=await newAccount(5);
  const ok=await preflight(rich,{db});
  assert.equal(ok.creditsAvailable,5);
- assert.equal(ok.creditPriceCents,399);
+ assert.equal(ok.creditPriceCents,100);
  assert.equal(ok.currency,'USD');
  assert.equal(ok.creditsPerAnalysis,1);
 });
@@ -479,7 +479,7 @@ test('V2 preflight: real balance at zero and positive credits',async()=>{
  assert.equal(ok.status,200);
  const body=await ok.json();
  assert.equal(body.creditsAvailable,5);
- assert.equal(body.creditPriceCents,399);
+ assert.equal(body.creditPriceCents,100);
  assert.equal(body.currency,'USD');
 });
 
