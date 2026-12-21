@@ -200,6 +200,13 @@ require(!nativeOffline || !enableCloud) { "Offline must not configure a Cloud or
 val enablePlayAab=providers.gradleProperty("spdecodePlayAab").orNull=="true"
 // AAB remains a Play distribution when the optional updater is isolated for Android 17 checks.
 val enablePlayUpdates=enablePlayAab && providers.gradleProperty("spdecodePlayUpdates").orNull!="false"
+// Opt-in verification build (-PspdecodeDebugSuffix=true): same release/R8
+// build signed with the permanent key, but applicationId ends in .debug and
+// versionName ends in -debug so it installs alongside the Play version.
+// Never used for Play AABs or Offline; normal builds are unchanged.
+val debugSuffixBuild=providers.gradleProperty("spdecodeDebugSuffix").orNull=="true"
+require(!debugSuffixBuild || !enablePlayAab) { "Debug-suffix verification APK must not be a Play AAB" }
+require(!debugSuffixBuild || !nativeOffline) { "Debug-suffix verification APK is Online-only" }
 require(!nativeOffline || !enablePlayAab) { "Standalone Offline APK must not include Play AAB updates" }
 require(!enablePlayAab || enableCloud) {
     "Play update AAB requires a Cloud build"
@@ -833,11 +840,13 @@ android {
     defaultConfig {
         applicationId = "com.ghostdeveloper.spdecode"
         if(nativeOffline) applicationId = "com.ghostdeveloper.spdecode" + ".offline"
+        if(debugSuffixBuild) applicationId = "com.ghostdeveloper.spdecode" + ".debug"
         minSdk = 24
         targetSdk = 36
         versionCode = 65
         versionName = "1.1.50"
         if(nativeOffline) versionName = listOf("1.1.27", "offline.alpha1").joinToString("-")
+        if(debugSuffixBuild) versionName = listOf("1.1.50", "debug").joinToString("-")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A public API origin is not a secret; all server secrets stay in the VPS.
         buildConfigField("boolean", "SPDECODE_CLOUD_ENABLED", enableCloud.toString())
