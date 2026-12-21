@@ -41,19 +41,16 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("RadioButton(selected=catalogDownloadChunks==value",read(prefix+"FunctionalSettingsPanel.kt"))
         self.assertIn('putBoolean("download-by-chunks",value)',read(prefix+"MainActivity.kt"))
         self.assertIn('CLOUD_CATALOG_CHUNKS_ENABLED: "true"',read("cloud/compose.yaml"))
-        self.assertIn("spdecodeAdsEveryFileQa=false",read(".github/workflows/android-unity-ads-online-qa.yml"))
+        self.assertNotIn("spdecodeAdsEveryFileQa",read(".github/workflows/android-unity-ads-online-qa.yml"))
 
-    def test_production_apk_qa_only_coming_soon(self):
+    def test_no_internal_qa_mode_in_app(self):
         app = read("android/app/src/main/java/com/ghostdeveloper/spdecode/SpDecodeApp.kt")
         gradle = read("android/app/build.gradle.kts")
-        stub = read("android/app/src/comingSoon/java/com/ghostdeveloper/spdecode/cloud/CloudApkQaDisabled.kt")
-        self.assertIn("2->if(BuildConfig.SPDECODE_APK_QA_ENABLED)", app)
-        self.assertIn('exclude("com/ghostdeveloper/spdecode/cloud/CloudApkQaClient.kt")', gradle)
-        self.assertIn('exclude("com/ghostdeveloper/spdecode/cloud/ApkQaWorker.kt")', gradle)
-        self.assertIn('if(!enableQaBuild) from("src/comingSoon/java")', gradle)
-        self.assertIn("APK_ANALYSIS_COMING_SOON", stub)
-        self.assertNotIn("apkQaRequest(", stub)
-        self.assertNotIn("/api/v1", stub)
+        self.assertIn("2->AppAnalysisScreen(", app)
+        self.assertNotIn("SPDECODE_APK_QA_ENABLED", app)
+        self.assertNotIn("SPDECODE_QA_BUILD", gradle)
+        self.assertNotIn("CloudQaSetupActivity", read("android/app/src/cloud/AndroidManifest.xml"))
+        self.assertFalse((ROOT/"android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/CloudApkQaClient.kt").exists())
 
     def test_ad_network_only_in_online_with_cmp(self):
         gradle = read("android/app/build.gradle.kts")
@@ -71,7 +68,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertEqual(activity.count("onlineAds?.onSavedResult("), 5)
         self.assertIn("ads_privacy_options", read("android/app/src/main/java/com/ghostdeveloper/spdecode/FunctionalSettingsPanel.kt"))
 
-    def test_ads_retry_and_frequency_are_qa_safe(self):
+    def test_ads_retry_and_frequency_are_production_safe(self):
         host = read("android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt")
         self.assertIn("MAX_DAILY_ADS=12", host)
         self.assertIn("MIN_INTERVAL_MS=240_000L", host)
@@ -86,22 +83,17 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertNotIn("count>=3", host)
         self.assertNotIn("putString(", host) # No decoded payloads stored in ad telemetry.
 
-    def test_every_file_ads_qa_excludes_catalogs_and_keeps_production_caps(self):
+    def test_ads_keep_production_caps_without_qa_mode(self):
         gradle = read("android/app/build.gradle.kts")
         activity = read("android/app/src/main/java/com/ghostdeveloper/spdecode/MainActivity.kt")
         host = read("android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt")
-        self.assertIn('spdecodeAdsEveryFileQa', gradle)
-        self.assertIn('SPDECODE_ADS_EVERY_FILE_QA', gradle)
-        self.assertIn('(!previewDeferred || BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)', gradle)
-        self.assertEqual(activity.count("&& !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA"), 2)
+        self.assertNotIn('spdecodeAdsEveryFileQa', gradle)
+        self.assertNotIn('SPDECODE_ADS_EVERY_FILE_QA', gradle)
         self.assertEqual(activity.count("onlineAds?.onSavedResult("), 5)
-        self.assertIn("val qaEveryFile=BuildConfig.SPDECODE_ADS_EVERY_FILE_QA", host)
-        self.assertIn("val blockedByPacing=serverToken==null&&!qaEveryFile&&now-preferences.getLong(\"last\",0)<MIN_INTERVAL_MS", host)
-        self.assertIn("val blockedByDailyCap=serverToken==null&&!qaEveryFile&&count>=MAX_DAILY_ADS", host)
-        self.assertIn("showQaFeedback(activity,feedback)", host)
-        self.assertIn("AdMob no inicializado", host)
-        self.assertIn("UMP no permite anuncios", host)
-        self.assertIn("success=(saved||qaEveryFile)", host)
+        self.assertIn("val blockedByPacing=serverToken==null&&now-preferences.getLong(\"last\",0)<MIN_INTERVAL_MS", host)
+        self.assertIn("val blockedByDailyCap=serverToken==null&&count>=MAX_DAILY_ADS", host)
+        self.assertNotIn("showQaFeedback", host)
+        self.assertIn("success=saved", host)
         self.assertNotIn('putString(', host)
 
     def test_decoded_catalogs_render_on_home_and_request_ads(self):
@@ -129,7 +121,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("NativeResultEngine.open(source)", viewer)
         self.assertIn("ContinuousJsonView", viewer)
 
-    def test_qa_defers_until_window_focus_returns(self):
+    def test_deferred_ad_waits_for_window_focus(self):
         interface = read("android/app/src/main/java/com/ghostdeveloper/spdecode/OnlineAds.kt")
         activity = read("android/app/src/main/java/com/ghostdeveloper/spdecode/MainActivity.kt")
         host = read("android/app/src/ads/java/com/ghostdeveloper/spdecode/ads/AdMobAdsHost.kt")
@@ -137,7 +129,6 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("override fun onWindowFocusChanged(hasFocus:Boolean)", activity)
         self.assertIn("onlineAds?.onWindowFocusChanged(this,hasFocus)", activity)
         self.assertIn('Log.i(LOG_TAG,"ad_deferred_$reason")', host)
-        self.assertIn("deferAd(activity,operationId,success,\"window_focus\",serverToken)", host)
         self.assertIn("activity.window.decorView.postDelayed({flushDeferred(activity)},150L)", host)
         self.assertIn("DEFERRED_AD_TTL_MS=30_000L", host)
         self.assertIn("if(!activity.hasWindowFocus())return", host)
@@ -152,10 +143,10 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("lastLoadRequestedElapsed=now", host)
         self.assertIn("now-lastLoadRequestedElapsed<LOAD_COOLDOWN_MS", host)
         self.assertIn("now<retryAfterElapsed", host)
-        self.assertIn("if(BuildConfig.DEBUG) Toast.makeText(", host)
+        self.assertNotIn("Toast.makeText(", host)
         self.assertIn("MAX_DAILY_ADS=12", host)
         self.assertIn("MIN_INTERVAL_MS=240_000L", host)
-        self.assertIn("val qaEveryFile=BuildConfig.SPDECODE_ADS_EVERY_FILE_QA", host)
+        self.assertNotIn("qaEveryFile", host)
 
     def test_native_commerce_navigation_and_api_ip_gate(self):
         drawer = read("android/app/src/main/java/com/ghostdeveloper/spdecode/AccountDrawer.kt")
@@ -245,7 +236,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertNotIn("creditsPage", app)
         self.assertNotIn("apk_credits_open", app)
         self.assertNotIn("showCreditsAction", app)
-        self.assertIn("2->if(BuildConfig.SPDECODE_APK_QA_ENABLED)", app)
+        self.assertIn("2->AppAnalysisScreen(", app)
         self.assertIn("showServerVpnRefresh=(activeTab==3 || activeTab==2)", app)
         self.assertIn('navigate("store")', drawer)
 
@@ -340,7 +331,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         account=read("cloud/web/lib/commerce/account-device.mjs")
         screen=read("android/app/src/main/java/com/ghostdeveloper/spdecode/NativeCommerceScreens.kt")
         drawer=read("android/app/src/main/java/com/ghostdeveloper/spdecode/AccountDrawer.kt")
-        client=read("android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/CloudApkQaClient.kt")
+        client=read("android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/AppAnalysisClient.kt")
         native=read("android/app/src/main/java/com/ghostdeveloper/spdecode/NativeCommerceAuth.kt")
         self.assertIn("verifyApkAccount",gateway)
         self.assertIn("reserveCredit(accountId,id)",gateway)
@@ -348,7 +339,6 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("releaseCredit(accountId,id)",gateway)
         self.assertIn("SIGN_IN_REQUIRED",gateway)
         self.assertIn('accountToken',client)
-        self.assertIn('CloudDecodeClient.Failure("SIGN_IN_REQUIRED",401)',client)
         self.assertIn("aes-256-gcm",support)
         self.assertIn("listAdminSupport",support)
         self.assertIn("makeDeletionChallenge",account)

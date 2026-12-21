@@ -12,10 +12,10 @@ LOCALES=("values","values-es","values-fr","values-de","values-in",
          "values-tr","values-vi","values-hi","values-ja","values-it")
 
 class CloudUserErrorsContracts(unittest.TestCase):
-    def test_qa_build_requires_play_only_when_server_policy_demands_it(self):
+    def test_play_required_only_when_server_policy_demands_it(self):
         source=(JAVA/"cloud/CloudDecodeClient.kt").read_text("utf-8")
         self.assertIn('val playRequired = challenge.optBoolean("integrityRequired", true)',source)
-        self.assertIn('if (playRequired && BuildConfig.SPDECODE_QA_BUILD)',source)
+        self.assertNotIn('SPDECODE_QA_BUILD',source)
         self.assertIn('CloudRequestProof.attest(',source)
         self.assertNotIn('CloudQaMemory.get()',source)
         self.assertIn('cloudClient.inspectHcRequirements(preview,',(JAVA/"MainActivity.kt").read_text("utf-8"))
@@ -23,9 +23,9 @@ class CloudUserErrorsContracts(unittest.TestCase):
 
     def test_bounded_status_and_no_transport_details_in_dialogs(self):
         source=(JAVA/"cloud/CloudUserErrors.kt").read_text("utf-8")
-        for code in ("UNAUTHORIZED","INTEGRITY_REJECTED","QA_ACCESS_DENIED","ENGINE_TIMEOUT",
+        for code in ("UNAUTHORIZED","INTEGRITY_REJECTED","ENGINE_TIMEOUT",
                      "RATE_LIMITED","PASSWORD_REQUIRED","HWID_REQUIRED","HWID_PASSWORD_REQUIRED",
-                     "AUTH_FAILED","UNSUPPORTED_FORMAT","SERVICE_MAINTENANCE","CLOUD_QA_CODE_REQUIRED",
+                     "AUTH_FAILED","UNSUPPORTED_FORMAT","SERVICE_MAINTENANCE",
                      "CLOUD_NATIVE_NETWORK_UNAVAILABLE"):
             self.assertIn(code,source)
         for status in (401,403,404,408,409,413,422,429,500,502,503,504):

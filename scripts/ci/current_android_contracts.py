@@ -68,14 +68,14 @@ def current_ui_sources(src: Path) -> int:
     if not kotlin:
         raise ContractError("Android Kotlin sources missing")
     launchers = 0
-    for activity in app.findall("activity"):
+    for activity in list(app.findall("activity")) + list(app.findall("activity-alias")):
         if not any(
             any(a.get(ns+"name")=="android.intent.action.MAIN" for a in intent.findall("action")) and
             any(c.get(ns+"name")=="android.intent.category.LAUNCHER" for c in intent.findall("category"))
             for intent in activity.findall("intent-filter")
         ):
             continue
-        name = activity.get(ns+"name", "")
+        name = activity.get(ns+"targetActivity") or activity.get(ns+"name", "")
         if not name.startswith(".") or not any(p.name==name.rsplit(".",1)[-1]+".kt" for p in kotlin):
             raise ContractError("Launcher class not backed by a Kotlin source")
         launchers += 1
