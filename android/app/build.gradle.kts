@@ -504,9 +504,7 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
                         if(ImportFilenameNormalizer.forDetection(prepared?.filename?:filename)
                             .endsWith(".npvs",ignoreCase=true) &&""")
         batch=replaceOnce(batch,
-            "                        else->summary
-                    }
-                    tab=0",
+            "                        else->summary\n                    }\n                    tab=0",
             """                        else->summary
                     }
                     if(!messageIsCredentialNotice && cloudFailureMessages.isNotEmpty()) {
