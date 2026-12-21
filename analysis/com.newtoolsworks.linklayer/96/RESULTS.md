@@ -8,4 +8,8 @@
   fields (V2RayXray). Synthetic round-trips pass.
 - Live free.php unchanged v3.1- IPV6, 3 locations, 0 payloads,
   complete. No text scheme, no own cloud.
-- Missing: sample password or unprotected VER6 export.
+- Real samples verified 2026-12-21 (same CAT 164, not deployed):
+  normal, HWID, password, HWID+password, carrier, anti-sniffer;
+  all complete, 61 leaves, 0 sealed. Protected variants need the
+  user password; HWID/carrier/sniffer are plain fields after open.
+  Decoder fix: accept gob root type id 64 (3.12.3), regression test.

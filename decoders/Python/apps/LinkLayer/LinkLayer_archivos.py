@@ -6,8 +6,9 @@ minSdk 21. Version de Google Play (actualizada 31 ago 2026).
 
 Formato: archivo .lnk que empieza por "VER6" (la app lo importa con
 ACTION_VIEW, mimeType application/octet-stream, pathPattern .*\\.lnk).
-Decodificador verificado en el repo SP-DECODE contra un exportado real
-autorizado de LinkLayer 3.11.2 (93); las constantes (IV, XOR_SALT) se
+Decodificador verificado contra exportados reales autorizados de
+LinkLayer 3.11.2 (93) y 3.12.3 (96: normal, HWID, password,
+HWID+password, carrier y anti-sniffer, 61 hojas/0 sellados); las constantes (IV, XOR_SALT) se
 verificaron en ESTE APK (libgojni.so: IV en 0x24f2260, XOR_SALT en 0x4691bc).
 
 Capas VER6 (configuration.d en libgojni.so):
@@ -255,7 +256,9 @@ def decode_gob(data: bytes) -> dict:
         if result is not None:
             raise InvalidConfigurationError("Unexpected additional Go gob message.")
         if type_id < 0:
-            if -type_id < 65 or -type_id in types or len(types) >= 16:
+            # Go gob assigns the first user type id 64; real 3.12.3 exports
+            # use 64 for NativeConfig (26 root fields incl. V2rayXray).
+            if -type_id < 64 or -type_id in types or len(types) >= 16:
                 raise InvalidConfigurationError("Invalid Go gob type id or count.")
             types[-type_id] = _read_type(message, -type_id)
         else:
@@ -443,18 +446,18 @@ def _zero(schema):
             for name, kind in schema.items()}
 
 
-def _gob(value):
+def _gob(value, schema=None):
     types = []
 
     def register(name, schema):
-        type_id = 65 + len(types)
+        type_id = 64 + len(types)
         record = [type_id, name, []]
         types.append(record)
         for field, kind in schema.items():
             record[2].append((field, register(field, kind) if isinstance(kind, dict) else kind))
         return type_id
 
-    root_id = register("NativeConfig", SCHEMA)
+    root_id = register("NativeConfig", SCHEMA if schema is None else schema)
     messages = []
     for type_id, name, fields in types:
         common = b"\x01" + _string(name) + b"\x01" + _int(type_id) + b"\x00"
@@ -471,7 +474,7 @@ def _gob(value):
             return _int(item)
         if type_id == 6:
             return _string(item)
-        fields = types[type_id - 65][2]
+        fields = types[type_id - 64][2]
         output = b""
         previous = -1
         for index, (name, kind) in enumerate(fields):

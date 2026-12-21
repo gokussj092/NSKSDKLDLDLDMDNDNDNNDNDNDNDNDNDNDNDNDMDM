@@ -154,4 +154,9 @@ La única entrada es el archivo `.lnk`.
   (e.g. V2RayXray). Synthetic VER6 + PROTECTED round-trips pass.
 - Live free catalog unchanged: v3.1- IPV6, 3 locations (USA 1,
   USA 2, Amsterdam 1), 0 payloads, complete. No text scheme,
-  no own cloud. Missing: sample password or unprotected export.
+  no own cloud. Real 3.12.3 samples verified 2026-12-21: normal, HWID,
+  password (PROTECTED), HWID+password (PROTECTED), carrier and
+  anti-sniffer variants all open complete, 61 leaves, 0 sealed
+  (password supplied locally for the protected variants; HWID and
+  carrier values are plain NativeConfig fields once opened, not
+  extra crypto layers). Root gob type id is 64 in 3.12.3.

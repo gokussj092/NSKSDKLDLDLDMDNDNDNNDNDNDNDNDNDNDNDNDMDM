@@ -58,6 +58,18 @@ class LinkLayerTests(unittest.TestCase):
             with self.assertRaises(link.PasswordRequiredError):
                 link.decode(wrapped, password=bad)
 
+    def test_real_3123_schema_root_type_id_64(self):
+        # Real 3.12.3 exports: NativeConfig is gob type id 64 (first
+        # user id), 26 root fields including V2rayXray, 61 leaves.
+        schema = dict(link.SCHEMA)
+        schema["V2rayXray"] = 6
+        value = link._zero(schema) | {
+            "BlockSniffer": True, "OnlyCarrier": "carrier-test",
+            "DeviceHWID": "hwid-sintetico", "Username": "u-test"}
+        out = link.decode(link._export(link._gob(value, schema), flag=0))
+        self.assertEqual(out, value)
+        self.assertEqual(len(out), 26)
+
 
 class CountsTests(unittest.TestCase):
     def test_counts_and_routes(self):
