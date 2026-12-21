@@ -1,0 +1,3037 @@
+{
+  "app": "Stark VPN Reloaded",
+  "package": "istark.vpn.starkreloaded",
+  "version": "8.4-rc",
+  "version_code": 54,
+  "catalog": "tweaks",
+  "catalog_version": "25.0",
+  "source": "phone app data (shared_prefs KEY_TWEAKS_BLOB, Base64+XXTEA), extracted 2026-12-21",
+  "entries_total": 210,
+  "entries_with_config": 207,
+  "entries": [
+    {
+      "name": "🌐 None or Direct"
+    },
+    {
+      "name": "👤 Custom Settings"
+    },
+    {
+      "name": "📥 Imported Settings"
+    },
+    {
+      "name": " 🇮🇳 IND | JIO 4G/5G FREE 2 (V2RAY)",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://www.asiacell.com/personal/my-account/connect-mifi HTTP/1.1[crlf]Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]X-Online-Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]Connection: keep-alive[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "cdn.rawgit.com"
+      }
+    },
+    {
+      "name": "✳️ ALL NET - Fast DNS",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "TRACE http://www.whatsapp.com/ HTTP/1.1[crlf]Host: www.whatsapp.com[crlf][crlf]CONNECT www.whatsapp.com@[host_port] [protocol][crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "openvpn://udp:53",
+        "primary_host": "spoon.momslaps.xyz",
+        "primary_nameserver": "ns.starkdns.com",
+        "custom_resolver": "8.8.4.4"
+      }
+    },
+    {
+      "name": "✳️ ALL NET | Cloudflare DNS",
+      "config": {
+        "connection_mode": 4,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "8080",
+        "proxy_port": "8080",
+        "custom_payload": "",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.22.71.205",
+        "primary_host": "spoon.momslaps.xyz",
+        "primary_nameserver": "ns.starkdns.com",
+        "custom_resolver": "1.1.1.1"
+      }
+    },
+    {
+      "name": "✳️ ALL NET | Google DNS",
+      "config": {
+        "connection_mode": 4,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "8080",
+        "proxy_port": "8080",
+        "custom_payload": "",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.22.71.205",
+        "primary_host": "spoon.momslaps.xyz",
+        "primary_nameserver": "ns.starkdns.com",
+        "custom_resolver": "8.8.4.4"
+      }
+    },
+    {
+      "name": "✳️ ALL NET | V2RAY 2024 🌎",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": true,
+        "use_v2ray_mod": true,
+        "proxy_host": "198.217.251.250:443",
+        "proxy_port": "198.217.251.250:443",
+        "custom_payload": "TRACE http://www.whatsapp.com/ HTTP/1.1[crlf]Host: www.whatsapp.com[crlf][crlf]CONNECT www.whatsapp.com@[host_port] [protocol][crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "strkv.toof.dns-dynamic.net@vless"
+      }
+    },
+    {
+      "name": "✳️ UDP Tunnel Free - All Net #1",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "hysteria://89.38.227.2:1-65535@myudp:udpvpn",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇦🇿 AZ - Azercell Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "go.crisp.chat"
+      }
+    },
+    {
+      "name": "🇧🇩 BD - BanglaLink YouTube-Tiktok Bypass",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: m.youtube.com[crlf]Upgrade: websocket[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "davinplumbingservices.com:80"
+      }
+    },
+    {
+      "name": "🇧🇩 BD - GP 189TK SocialPack Unlimited",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.youtube.com:443[host][crlf]Connection: Upgrade[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "davinplumbingservices.com:80"
+      }
+    },
+    {
+      "name": "🇧🇩 BD - GP Free 3 (V2Ray)",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.youtube.com:443[host][crlf]Connection: Upgrade[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "cdn-cli.expertdev.co"
+      }
+    },
+    {
+      "name": "🇧🇩 BD - GP/SKITTO 189TK SocialPack Unlimited",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.simfy.co.zw[crlf",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "cdn.snapchat.com"
+      }
+    },
+    {
+      "name": "🇧🇩 Bangladesh - Bangalink Unlimited 2023  🆕 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "188.114.97.3",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇧🇩 Bangladesh - Banglalink Free",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": " GET / HTTP/1.1[crlf]Host: sslwireless.com[crlf]Upgrade: Websocket[crlf]Connection: Keep-Alive[crlf]User-Agent: [ua][crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "firebaseinstallations.googleapis.com"
+      }
+    },
+    {
+      "name": "🇧🇷 BRA - TIM FREE NEW 4",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://www.asiacell.com/personal/my-account/connect-mifi HTTP/1.1[crlf]Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]X-Online-Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]Connection: keep-alive[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.18.4.18:80"
+      }
+    },
+    {
+      "name": "🇨🇩 DRC - AIRTEL FREE 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "172.66.0.251"
+      }
+    },
+    {
+      "name": "🇨🇩 DRC - Airtel Free 1",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.youtube.com:443[host][crlf]Connection: Upgrade[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "Openclassrooms.com"
+      }
+    },
+    {
+      "name": "🇨🇩 DRC - Airtel Free 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.youtube.com:443[host][crlf]Connection: Upgrade[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "pdfdrive.com"
+      }
+    },
+    {
+      "name": "🇨🇩 DRC - Vodacom Free 6",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "axiomac.com"
+      }
+    },
+    {
+      "name": "🇨🇩 DRC - Vodacom Free 7",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "",
+        "proxy_port": "",
+        "custom_payload": "HTTP/1.0[crlf]Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf]Connection: keep-alive[crlf]X-Online-Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "162.159.140.98"
+      }
+    },
+    {
+      "name": "🇨🇬 Congo - MTN Unlimited 1 (2022)",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "orange.ci",
+        "custom_sni": "104.21.24.197",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇨🇮 Cote D'Ivoire - MTN Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "i.ayo.ba"
+      }
+    },
+    {
+      "name": "🇨🇲 CMR - MTN 400 MB Daily",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "",
+        "proxy_port": "",
+        "custom_payload": "HTTP/1.0[crlf]Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf]Connection: keep-alive[crlf]X-Online-Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "community.acer.com"
+      }
+    },
+    {
+      "name": "🇨🇲 CMR - MTN Free 1",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "i.ayo.ba"
+      }
+    },
+    {
+      "name": "🇨🇲 CMR - MTN Free 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "i.ayo.ba"
+      }
+    },
+    {
+      "name": "🇨🇲 CMR - MTN Free 4",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "cdn.rawgit.com"
+      }
+    },
+    {
+      "name": "🇨🇲 CMR - MTN Free 5",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.18.12.135"
+      }
+    },
+    {
+      "name": "🇨🇴 COL - Tigo Free 4",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "winsports.zendesk.com:80"
+      }
+    },
+    {
+      "name": "🇨🇴 COL - WOM Free 6",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "172.67.176.167"
+      }
+    },
+    {
+      "name": "🇩🇪 DE - ORTEL Free 1",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "8080",
+        "use_proxy": true,
+        "use_v2ray_mod": true,
+        "proxy_host": "194.233.74.108:80",
+        "proxy_port": "194.233.74.108:80",
+        "custom_payload": "GET http://zero.o2online.de/lp/o2undsp-prepaid-wenig-guthaben/ HTTP/1.1[crlf]Host: http://zero.o2online.de/lp/o2undsp-prepaid-wenig-guthaben/[crlf][crlf]CONNECT [host_port] [protocol][crlf]Content-Length: 100000000[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "i.ayo.ba"
+      }
+    },
+    {
+      "name": "🇩🇪 DE - ORTEL Free 2",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "8080",
+        "use_proxy": true,
+        "use_v2ray_mod": true,
+        "proxy_host": "194.233.74.108:80",
+        "proxy_port": "194.233.74.108:80",
+        "custom_payload": "GET http://zero.o2online.de/lp/o2undsp-prepaid-wenig-guthaben/ HTTP/1.1[crlf]Host: http://zero.o2online.de/lp/o2undsp-prepaid-wenig-guthaben/[crlf][crlf]CONNECT [host_port] [protocol][crlf]Content-Length: 100000000[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "i.ayo.ba"
+      }
+    },
+    {
+      "name": "🇩🇪 DE - ORTEL Free 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "194.233.74.108:80",
+        "proxy_port": "194.233.74.108:80",
+        "custom_payload": "GET http://zero.o2online.de/lp/o2undsp-prepaid-wenig-guthaben/ HTTP/1.1[crlf]Host: http://zero.o2online.de/lp/o2undsp-prepaid-wenig-guthaben/[crlf][crlf]CONNECT [host_port] [protocol][crlf]Content-Length: 100000000[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "apps.ortelmobile.de"
+      }
+    },
+    {
+      "name": "🇩🇿 ALG - OOREDOO Free 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.simfy.co.zw[crlf",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "api.osnplus.com"
+      }
+    },
+    {
+      "name": "🇩🇿 ALG - OOREDOO Free 4",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.simfy.co.zw[crlf",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ooredoogroup.qualtrics.com:80"
+      }
+    },
+    {
+      "name": "🇩🇿 ALG - OOREDOO Free 5",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.anghami.com[crlf]Upgrade: websocket[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ooredoogroup.qualtrics.com:80"
+      }
+    },
+    {
+      "name": "🇪🇬 EGY - Vodafone Free 1",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "company.chunhomall.com"
+      }
+    },
+    {
+      "name": "🇪🇬 EGY - WII Router Upload Limit Bypass",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://www.asiacell.com/personal/my-account/connect-mifi HTTP/1.1[crlf]Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]X-Online-Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]Connection: keep-alive[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "learnpfizerhospitalproducts.com:80"
+      }
+    },
+    {
+      "name": "🇪🇹 ETH - EthioTelecom Mayya Unlimited",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.anghami.com[crlf]Upgrade: websocket[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "fplayer.mayya.et"
+      }
+    },
+    {
+      "name": "🇬🇧 UK - 02 Free 1",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.wales.nhs.uk"
+      }
+    },
+    {
+      "name": "🇬🇧 UK - EE Free 4",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "dronfield.gov.uk"
+      }
+    },
+    {
+      "name": "🇬🇭 GH - MTN 500MB Daily ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "104.26.14.41",
+        "custom_sni": "104.26.14.41",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇬🇭 GH - MTN 500MB Daily 6",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET [Host] [protocol[crlf][crlf]",
+        "custom_host": "109.123.247.137",
+        "custom_sni": "188.114.97.5:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇬🇭 GH - MTN 500MB Daily 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "104.26.14.41",
+        "custom_sni": "104.26.14.41",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇬🇭 GH - MTN 50MB Daily ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ghanahealthservice.org",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇬🇭 GH - MTN 50MB Daily ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "moe.gov.gh",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇬🇭 GH - Vodafone Unlimited ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.getepic.com[crlf]Connection: Upgrade[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]",
+        "custom_host": "162.159.135.42",
+        "custom_sni": "162.159.135.42",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇬🇭 GH -MTN Mashup Bundle ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "web.whatsapp.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇬🇭 GH -Vodafone Social Bundle",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "whatsapp.net",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇬🇷 GRC - Cosmote Free",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://eudata.cosmote.gr/ HTTP/1.1[crlf]Host: eudata.cosmote.gr/[crlf]X-Online-Host: eudata.cosmote.gr/[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "gn.total.com"
+      }
+    },
+    {
+      "name": "🇬🇹 GUA - Tigo Free ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "who.int",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇬🇹 GUA - Tigo Free 2024",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "sdk.iad-03.braze.com"
+      }
+    },
+    {
+      "name": "🇬🇹 GUA - Tigo GT Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "guatemala.gob.gt",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇬🇹 GUA - Tigo GT Free 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "askme.co.il",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇮🇩 IDN - Axil XL Edukasi 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "blog.webex.com:80"
+      }
+    },
+    {
+      "name": "🇮🇩 IDN - TRI OPOK",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.opensignal.com:80"
+      }
+    },
+    {
+      "name": "🇮🇩 IDN - Telkomsel OPOK 5",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.21.56.10:80"
+      }
+    },
+    {
+      "name": "🇮🇩 IDN - XL Xtra Combo Plus",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.18.62.203:80"
+      }
+    },
+    {
+      "name": "🇮🇩 IND - Axis Whatsapp Bundle",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://eudata.cosmote.gr/ HTTP/1.1[crlf]Host: eudata.cosmote.gr/[crlf]X-Online-Host: eudata.cosmote.gr/[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "staging.games.axis.co.id"
+      }
+    },
+    {
+      "name": "🇮🇩 IND - Axis XL FLEX",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ava.game.naver.com"
+      }
+    },
+    {
+      "name": "🇮🇩 IND - Axis XL Music",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://eudata.cosmote.gr/ HTTP/1.1[crlf]Host: eudata.cosmote.gr/[crlf]X-Online-Host: eudata.cosmote.gr/[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "zendesk1.spotify.com"
+      }
+    },
+    {
+      "name": "🇮🇩 IND - Indosat Edukasi 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://eudata.cosmote.gr/ HTTP/1.1[crlf]Host: eudata.cosmote.gr/[crlf]X-Online-Host: eudata.cosmote.gr/[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "blog.webex.com"
+      }
+    },
+    {
+      "name": "🇮🇩 IND - Indosat Edukasi 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://eudata.cosmote.gr/ HTTP/1.1[crlf]Host: eudata.cosmote.gr/[crlf]X-Online-Host: eudata.cosmote.gr/[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "staging.games.axis.co.id"
+      }
+    },
+    {
+      "name": "🇮🇩 IND - Indosat Edukasi 5#",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "support.udemy.com"
+      }
+    },
+    {
+      "name": "🇮🇩 IND - Telkomsel GameMax",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "classic.scores.solutions:2082"
+      }
+    },
+    {
+      "name": "🇮🇩 IND - Telkomsel Opok 4",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "172.67.175.171:80"
+      }
+    },
+    {
+      "name": "🇮🇩 IND - XL YouTube 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://eudata.cosmote.gr/ HTTP/1.1[crlf]Host: eudata.cosmote.gr/[crlf]X-Online-Host: eudata.cosmote.gr/[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.22.4.240"
+      }
+    },
+    {
+      "name": "🇮🇳  INDIA - Airtel Unlimited 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "script.crazyegg.com:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇮🇳  INDIA - Jio Unlimited (2) 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "170.114.52.2",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ads.phonepe.com:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇮🇳  INDIA - Jio Unlimited (3) 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET [Host] [protocol[crlf][crlf]",
+        "custom_host": "109.123.247.137",
+        "custom_sni": "support.phonepe.com:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇮🇳  INDIA - Jio Unlimited (4) 2023 🆕 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "tnc.phonepe.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇮🇳  INDIA-Jio Unlimited 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "170.114.52.2",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "script.crazyegg.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇮🇳  INDIA-Vi Unlimited 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "script.crazyegg.com:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇮🇳 IND - JIO 4G/5G FREE 1 (V2RAY)",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://www.asiacell.com/personal/my-account/connect-mifi HTTP/1.1[crlf]Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]X-Online-Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]Connection: keep-alive[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "secure-acs2ui-bk2-indmum-mumrdc.wibmo.com"
+      }
+    },
+    {
+      "name": "🇮🇳 IND - JIO 4G/5G Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "wibmo.com:80"
+      }
+    },
+    {
+      "name": "🇮🇳 IND - JIO 4G/5G Free (V2RAY)",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "secure-acs2ui-bk2-indmum-mumrdc.wibmo.com"
+      }
+    },
+    {
+      "name": "🇮🇳 IND - VI Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.unpkg.com"
+      }
+    },
+    {
+      "name": "🇮🇳 IND - VI Free 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "admin.myvi.in:80"
+      }
+    },
+    {
+      "name": "🇮🇶 IQ - Asiacell 500MB Free",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://www.asiacell.com/personal/my-account/connect-mifi HTTP/1.1[crlf]Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]X-Online-Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]Connection: keep-alive[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "pdfdrive.com"
+      }
+    },
+    {
+      "name": "🇮🇶 IRQ - Zain Social Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "api.zaincash.iq"
+      }
+    },
+    {
+      "name": "🇰🇪 KEN - Safaricom Free 5",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "did.ecitizen.go.ke:80"
+      }
+    },
+    {
+      "name": "🇱🇷 LIB - MTN 50MB Daily 2023",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "orange.ci",
+        "custom_sni": "104.21.24.197",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇱🇾 Libya - Libyana Free",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://gpay.libyana.ly/ HTTP/1.1[crlf]Host: gpay.libyana.ly/[crlf]User-Agent: Yes[crlf]Connection: close[crlf]Proxy-Connection: Keep-Alive[crlf][crlf][crlf][netData][crlf][crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.opensignal.com:80"
+      }
+    },
+    {
+      "name": "🇲🇦 MOR - INWI FREE (V2RAY)",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "test.twimg.com"
+      }
+    },
+    {
+      "name": "🇲🇦 MOR - INWI Free 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://www.asiacell.com/personal/my-account/connect-mifi HTTP/1.1[crlf]Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]X-Online-Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]Connection: keep-alive[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "help.twitter.com:80"
+      }
+    },
+    {
+      "name": "🇲🇦 MOR - Orange - INWI FREE 1",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "162.159.134.86"
+      }
+    },
+    {
+      "name": "🇲🇦 MOR - Orange - INWI FREE 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "162.159.129.86:80"
+      }
+    },
+    {
+      "name": "🇲🇽 MEX - MI Mobil Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "mimovil.com.mx"
+      }
+    },
+    {
+      "name": "🇲🇽 Mexico - Movistar Free 5",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.20.45.23"
+      }
+    },
+    {
+      "name": "🇲🇽 Mexico - RediCoppel Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "portal-dev.brandvno.com"
+      }
+    },
+    {
+      "name": "🇲🇽 Mexico - RediCoppel Freeze Megabytes",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "analytics.twitter.com"
+      }
+    },
+    {
+      "name": "🇲🇽 Mexico - Telcel Free 12",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "firebaseinstallations.googleapis.com"
+      }
+    },
+    {
+      "name": "🇲🇽 Mexico - Virgin Free 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://ncdc.gov.ng HTTP/1.1[crlf]Host: http://ncdc.gov.ng[crlf]Connection: keep-alive[crlf]User-Agent: Dalvik/2.1.0 (Linux; U; Android 11; TECNO PR651E Build/RP1A.201005.001)[crlf]X-Online-Host: ncdc.gov.ng[crlf]X-Forward-Host: ncdc.gov.ng[crlf][crlf]",
+        "custom_host": "172.67.72.14",
+        "custom_sni": "prodapi.vmmx2.com:44",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇪 NGR - MOOV 50MB Daily",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "194.233.74.108:80",
+        "proxy_port": "194.233.74.108:80",
+        "custom_payload": "HTTP/1.0[crlf]Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf]Connection: keep-alive[crlf]X-Online-Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "apps.ortelmobile.de"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - 9mobile 150MB Daily",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ncdc.gov.ng",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - 9mobile 150MB Daily  ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.who.int",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - 9mobile 150MB Daily 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.17.113.188",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - 9mobile Unlimited",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.17.113.188",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - 9mobile Unlimited 2024 🔥",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "102.221.184.4",
+        "primary_host": "spoon.momslaps.xyz",
+        "primary_nameserver": "ns.starkdns.com",
+        "custom_resolver": "8.8.4.4"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Airtel 100MB Daily  💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET [Host] [protocol[crlf][crlf]",
+        "custom_host": "109.123.247.137",
+        "custom_sni": "188.114.97.5:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Airtel 100MB/Day",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "194.233.74.108:80",
+        "proxy_port": "194.233.74.108:80",
+        "custom_payload": "HTTP/1.0[crlf]Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf]Connection: keep-alive[crlf]X-Online-Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "app.yoma.africa:80"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Airtel 48MB Daily ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "passnownow.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Airtel 49MB Daily ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "162.159.153.5",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Airtel 500MB Daily",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.26.9.2",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Airtel 50MB Daily ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.who.int",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Airtel 50MB Daily 2023 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.26.9.2",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Airtel OperaMini Bundle ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "162.159.153.5",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Glo OperaMini Bundle ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "162.159.153.5",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Glo Unlimited",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "",
+        "proxy_port": "",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.18.11.193",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Glo Unlimited 2024 🔥",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "102.221.184.4",
+        "primary_host": "spoon.momslaps.xyz",
+        "primary_nameserver": "ns.starkdns.com",
+        "custom_resolver": "8.8.4.4"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Glo Unlimited [WTF] - DNS 1",
+      "config": {
+        "connection_mode": 4,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "8080",
+        "proxy_port": "8080",
+        "custom_payload": "",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.22.71.205",
+        "primary_host": "spoon.momslaps.xyz",
+        "primary_nameserver": "ns.starkdns.com",
+        "custom_resolver": "10.159.83.26"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Glo Unlimited [WTF] - DNS 2",
+      "config": {
+        "connection_mode": 4,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "8080",
+        "proxy_port": "8080",
+        "custom_payload": "",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.22.71.205",
+        "primary_host": "spoon.momslaps.xyz",
+        "primary_nameserver": "ns.starkdns.com",
+        "custom_resolver": "10.159.83.25"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Glo VOD",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "myglotv.com:2082"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN 100MB Daily",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ncdc.gov.ng",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN 200MB Daily 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "mtn1app.mtn.com",
+        "custom_sni": "winners.wowlotto.ng:2082",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN 49MB Daily ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "162.159.153.5",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN 50MB Daily ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ncdc.gov.ng:2082",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN E-learn 500MB ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "api.sololearn.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN Education Bundle (2023)*344#  🆕 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.sololearn.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN MPulse 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "api.sololearn.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN MPulse 2023 🆕 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.sololearn.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN Pulse ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ncdc.gov.ng",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN TikTok Bundle 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://ncdc.gov.ng HTTP/1.1[crlf]Host: http://ncdc.gov.ng[crlf]Connection: keep-alive[crlf]User-Agent: Dalvik/2.1.0 (Linux; U; Android 11; TECNO PR651E Build/RP1A.201005.001)[crlf]X-Online-Host: ncdc.gov.ng[crlf]X-Forward-Host: ncdc.gov.ng[crlf][crlf]",
+        "custom_host": "172.67.72.14",
+        "custom_sni": "trending.tiktok.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN TikTok Bundle 2025 🔥",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ncdc.gov.ng"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN UNLIMITED 2022 🆕 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "104.26.14.41",
+        "custom_sni": "winners.wowlotto.ng:2082",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - MTN Unlimited 2024 🔥",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "",
+        "proxy_port": "",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "102.221.184.4",
+        "primary_host": "spoon.momslaps.xyz",
+        "primary_nameserver": "ns.starkdns.com",
+        "custom_resolver": "8.8.4.4"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Ntel Unlimited",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://104.18.225.5[crlf]Connection: keep-alive[crlf]X-Online-Host: 104.18.225.5[crlf]X-Forward-Host: 104.18.225.5[crlf][crlf]`",
+        "custom_host": "www.ntel.com.ng",
+        "custom_sni": "172.67.156.211",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG - Swift Unlimited 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.paystack.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG -Airtel Unlimited ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.18.10.193",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG -Airtel Unlimited 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "mtn1app.mtn.com",
+        "custom_sni": "104.17.113.188",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG -Ntel Unlimited 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://104.18.225.5[crlf]Connection: keep-alive[crlf]X-Online-Host: 104.18.225.5[crlf]X-Forward-Host: 104.18.225.5[crlf][crlf]`",
+        "custom_host": "www.ntel.com.ng",
+        "custom_sni": "104.20.40.130:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG -Smile Unlimited ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "mtn1app.mtn.com",
+        "custom_sni": "104.20.40.130:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇳🇬 NG -Smile Unlimited 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "",
+        "custom_sni": "104.20.40.130:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇪 PER - Enter Free 6",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "entelsin.ectunnelvpn.me:80"
+      }
+    },
+    {
+      "name": "🇵🇰 PAK - Telenor Free 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://eudata.cosmote.gr/ HTTP/1.1[crlf]Host: eudata.cosmote.gr/[crlf]X-Online-Host: eudata.cosmote.gr/[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "188.114.96.7"
+      }
+    },
+    {
+      "name": "🇵🇰 PAK - UFONE FREE NEW",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "",
+        "proxy_port": "",
+        "custom_payload": "HTTP/1.0[crlf]Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf]Connection: keep-alive[crlf]X-Online-Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "172.67.150.230"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - ALL NET Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "skims.com"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Facebook Pkg Zong",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET wss://Facebook.com/ HTTP/1.1[crlf]Host: sg3.sshws.me[crlf]Upgrade: websocket[crlf][crlf",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.snapchat.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Jazz Ufone Free (V2ray)",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "172.67.71.160"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Jazz Unlimited (2022)",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "",
+        "proxy_port": "",
+        "custom_payload": "TRACE http://www.whatsapp.com/ HTTP/1.1[crlf]Host: www.whatsapp.com[crlf][crlf]CONNECT www.whatsapp.com@[host_port] [protocol][crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.22.71.205",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Jazz Unlimited 2 (2022)",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "TRACE http://www.malikdanial.com/ HTTP/1.1[crlf]Host: www.malikdanial.com[crlf][crlf]CONNECT www.malikdanial.com@[host_port] [protocol][crlf][crlf]",
+        "custom_host": "",
+        "custom_sni": "www.snapchat.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Jazz Unlimited 2 (2023)",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "TRACE http://www.whatsapp.com/ HTTP/1.1[crlf]Host: www.whatsapp.com[crlf][crlf]CONNECT www.whatsapp.com@[host_port] [protocol][crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "who.int:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Jazz Unlimited 3 (2023) 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "104.26.14.41",
+        "custom_sni": "who.int:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Telenor 50Mb (2022)",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host:http://filter.ncnd.jazz.com.pk/nc[crlf]Upgrade: websocket[crlf][crlf]",
+        "custom_host": "mosafir.pk",
+        "custom_sni": "172.67.215.133",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Telenor Free 4",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "dgrin.com"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Telenor Free 4",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.18.1.55:80"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Telenore Unlimited 2 (2023) 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "104.26.14.41",
+        "custom_sni": "162.159.128.79:80",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Ufone Unlimited (2022)",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: ufonepk.filter.ncnd.mobi/nc[crlf]Upgrade: websocket[crlf][crlf]",
+        "custom_host": "",
+        "custom_sni": "172.66.40.137",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Ufone Unlimited 2 (2022)",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET  https://ufonepk.filter.ncnd.mobi/nc HTTP/1.1[crlf]\nHost:ufonepk.filter.ncnd.mobi/nc[crlf]\n[crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.snapchat.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Ufone Unlimited 3 Fb Pkg (2022)",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "",
+        "custom_host": "",
+        "custom_sni": "free.facebook.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Ufone Unlimited 4 (2022) ",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1 \nHost: ufonepk.filter.ncnd.mobi/nc \nUpgrade: websocket \n \n\n╰┈HOST------> ufonepk.filter.ncnd.mobi/nc\n╰┈IP-----> 78.129.229.63\n╰┈CREDITOS---> MR KING\n=====================\n💎 @D_ecryptor Files Vpn 💎",
+        "custom_host": "www.ufonepk.filter.ncnd.mobi/nc",
+        "custom_sni": "",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - WhatsApp Pkg Zong ",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://cdn.whatsapp.com HTTP/1.1[crlf]\nHost: cdn.whatsapp.com[crlf]\nX-Online-Host: cdn.whatsapp.com[crlf]\nX-Forward-Host: cdn.whatsapp.com[crlf]\nConnection: keep-alive[crlf]\n[crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.snapchat.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - WhatsApp Pkg Zong 2 (2022)",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://cdn.whatsapp.com HTTP/1.1[crlf]\nHost: cdn.whatsapp.com[crlf]\nX-Online-Host: cdn.whatsapp.com[crlf]\nX-Forward-Host: cdn.whatsapp.com[crlf]\nConnection: keep-alive[crlf]\n[crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.snapchat.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇵🇰 Pak - Zong Unlimited",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "8080",
+        "proxy_port": "8080",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "172.67.156.211",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇷🇼 RWA - MTN Free 1",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "185.162.228.6:80"
+      }
+    },
+    {
+      "name": "🇷🇼 RWA - MTN Free 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "i.ayo.ba:80"
+      }
+    },
+    {
+      "name": "🇸🇩 - Sudan | Zain + Social + TikTok 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "",
+        "proxy_port": "",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.waze.com:8080",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇸🇻 SAV - Tigo Free 6",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "pse.todo1"
+      }
+    },
+    {
+      "name": "🇹🇭 Thailand - TrueMoveH Free 2\n",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": " GET / HTTP/1.1[crlf]Host: sslwireless.com[crlf]Upgrade: Websocket[crlf]Connection: Keep-Alive[crlf]User-Agent: [ua][crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.opensignal.com:80"
+      }
+    },
+    {
+      "name": "🇹🇷 TUK - TurkCell Free 3",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] [protocol][crlf]Host: swf.tvoip.turkcell.com.tr[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "fplayer.mayya.et"
+      }
+    },
+    {
+      "name": "🇹🇿 TZ - Airtel Unlimited 2022 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.airtelkenya.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇹🇿 TZ - Halotel Unlimited",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "162.159.129.86",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇹🇿 TZ - TTCL Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://eudata.cosmote.gr/ HTTP/1.1[crlf]Host: eudata.cosmote.gr/[crlf]X-Online-Host: eudata.cosmote.gr/[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "braze-images.com"
+      }
+    },
+    {
+      "name": "🇹🇿 TZ - Vodacom Unlimited",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://www.premierbet.co.tz HTTP/1.1[crlf]Host: http://www.premierbet.co.tz[crlf]Connection: keep-alive[crlf]User-Agent: Dalvik/2.1.0 (Linux; U; Android 6.0.1; SM-G935F Build/MMB29K)[crlf]X-Online-Host: www.premierbet.co.tz[crlf][crlf]",
+        "custom_host": "www.premierbet.co.tz",
+        "custom_sni": "www.premierbet.co.tz",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇹🇿 Tanzania - Vodacom Free 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "172.66.0.96:80"
+      }
+    },
+    {
+      "name": "🇺🇬 UG - MTN Unlimited 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.unicef.org[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "details.yotvchannels.com"
+      }
+    },
+    {
+      "name": "🇺🇬 UGA - Airtel 250MB 2022 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.fmod.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇺🇬 UGA - Airtel 500MB 2023 🆕 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "188.114.97.3",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇺🇬 UGA - Airtel Unlimited 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "170.114.52.2",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "170.114.52.2",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇺🇬 UGA - Airtel Unlimited 2023 🆕 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.adge.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇺🇬 UGA - Airtel Unlimited(2) 2022",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.adge.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇺🇬 UGA - Airtel Unlimited(3) 2022",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "170.114.52.2",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.airtelkenya.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇺🇬 UGA - MTN Free 2024",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "mobilemoney.mtn.ug"
+      }
+    },
+    {
+      "name": "🇺🇬 UGA - MTN Tiktok Bundle 2022 ",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://ncdc.gov.ng HTTP/1.1[crlf]Host: http://ncdc.gov.ng[crlf]Connection: keep-alive[crlf]User-Agent: Dalvik/2.1.0 (Linux; U; Android 11; TECNO PR651E Build/RP1A.201005.001)[crlf]X-Online-Host: ncdc.gov.ng[crlf]X-Forward-Host: ncdc.gov.ng[crlf][crlf]",
+        "custom_host": "172.67.72.14",
+        "custom_sni": "trending.tiktok.com:2082",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇺🇬 UGA - MTN Unlimited 2022 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.ababet.ug",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦  ZA - Twitter Bundle",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "twitter.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - 1 GB Daily 2025 🆕",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "grandvalleyfibre.com:80"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - Cell C Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "172.67.21.175",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - Cell C Unlimited 2022 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "direct.capitecbank.co.za",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - Facebook Bundle",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "facebook.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - Google Play Bundle",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "play.google.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN (300MB) Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "mtn-play.site.byorbit.com"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN 100MB Daily",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "cpcalender.petsneedyou.org.uk",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN 1GB",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "",
+        "custom_host": "104.19.152.111",
+        "custom_sni": "104.19.152.111",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN 1GB 2023 🆕 💯",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "Dothebouncy.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN 2GB Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "",
+        "proxy_port": "",
+        "custom_payload": "HTTP/1.0[crlf]Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf]Connection: keep-alive[crlf]X-Online-Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "autoglassplano.net"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN 500 MB 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "gn.total.com"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN 500MB Daily",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.26.3.46",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN 500MB Free 1",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.definingmomentsihc.com"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN 500MB Free 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "gardensshoppingcentre.co.za"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN Free (v2ray) 🚀",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "ib.africanbank.co.za"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN Free 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "194.233.74.108:80",
+        "proxy_port": "194.233.74.108:80",
+        "custom_payload": "HTTP/1.0[crlf]Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf]Connection: keep-alive[crlf]X-Online-Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "f45training.at"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN MusicTime Bundle",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "google.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - MTN MusicTime Bundle 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.simfy.co.za",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - Pinterest Bundle",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/1.0[crlf]Host: http://\"GET http:\\/\\/176.57.188.157 HTTP\\/1.1[crlf]Host: [rotate=ayoba.me;mymtn.com.ng;mobucks.mtnbusiness.com.ng;datareset-mtnonline.zerod.com.ng][crlf][crlf]\" [crlf]Connection: keep-alive[crlf][crlf]`",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "za.pinterest.com",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - Telkom 1GB Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "regent.ac.za"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - Telkom Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.28.16.10",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - Telkom Free",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "",
+        "proxy_port": "",
+        "custom_payload": "HTTP/1.0[crlf]Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf]Connection: keep-alive[crlf]X-Online-Host: https://airtelafrica.onelink.me/cGyr/C.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "196.25.211.127"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - Telkom free 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.worksheetcloud.com"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA - Vodacom Free 3",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "[trixogo.tri.co.id@netData]\\\\r\\\\r\\nGET http://trixogo.tri.co.id HTTP/1.1\\\\r\\nHost: trixogo.tri.co.id\\\\r\\nConnection: keep-alive\\\\r\\nProxy-Connection: keep-alive\\\\r\\\\r\\n[netData]\\\\r\\\\r",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "davinplumbingservices.com:80"
+      }
+    },
+    {
+      "name": "🇿🇦 ZA|MTN 500MB Free 4",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "443",
+        "proxy_port": "443",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "marvelpg777.com"
+      }
+    },
+    {
+      "name": "🇿🇼 ZIM - Econet Free 3",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: corporate.latamairlines.com [crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "fplayer.mayya.et"
+      }
+    },
+    {
+      "name": "🇿🇼 ZIM - NetOne Free 3",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "HTTP/8.1 200[lf]Host: gabe.ns.cloudflare.com[lf];Host: www.blogger.com[lf]Host:srv194-139-240-87.vk.com[lf]Connection: Keep-Alive[crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "fplayer.mayya.et"
+      }
+    },
+    {
+      "name": "🇿🇼 ZIM - NetOne Free 4",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.zim.gov.zw[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "fplayer.mayya.et"
+      }
+    },
+    {
+      "name": "🇿🇼 ZIM - NetOne Free 5",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": false,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.unicef.org[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "fplayer.mayya.et"
+      }
+    },
+    {
+      "name": "🇿🇼 ZWE - Econet Free 2",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "443",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET http://eudata.cosmote.gr/ HTTP/1.1[crlf]Host: eudata.cosmote.gr/[crlf]X-Online-Host: eudata.cosmote.gr/[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.18.189.228:80"
+      }
+    },
+    {
+      "name": "🇿🇼 ZWE - NETONE Free 1",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "POST http://www.asiacell.com/personal/my-account/connect-mifi HTTP/1.1[crlf]Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]X-Online-Host: www.asiacell.com/personal/my-account/connect-mifi[crlf]Connection: keep-alive[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.netone.co.zw"
+      }
+    },
+    {
+      "name": "🇿🇼 ZWE - NETONE Free 2",
+      "config": {
+        "connection_mode": 1,
+        "server_port": "80",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "0",
+        "proxy_port": "0",
+        "custom_payload": "GET / HTTP/1.1[crlf]Host: www.simfy.co.zw[crlf",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "www.netone.co.zw"
+      }
+    },
+    {
+      "name": "🇿🇼 zimbabwe - NetOne 2022",
+      "config": {
+        "connection_mode": 3,
+        "server_port": "8080",
+        "use_proxy": false,
+        "use_v2ray_mod": true,
+        "proxy_host": "8080",
+        "proxy_port": "8080",
+        "custom_payload": "CONNECT [host_port] HTTP/1.0[crlf]Host: www.snapchat.com[crlf][crlf]",
+        "custom_host": "www.snapchat.com",
+        "custom_sni": "104.21.64.178",
+        "primary_host": "spoon.momslaps.xyz"
+      }
+    }
+  ]
+}

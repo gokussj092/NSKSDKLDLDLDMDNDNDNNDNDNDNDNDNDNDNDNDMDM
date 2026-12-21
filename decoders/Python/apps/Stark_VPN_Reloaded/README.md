@@ -20,9 +20,14 @@ Package `istark.vpn.starkreloaded`. CAT 164, same undeployed tanda.
 - Live catalog: PARTIAL honest, not obtained. The Auto Server logic
   is inside the DexProtector native VMP (LibStarkVPN dispatch,
   encrypted assets.dat; no endpoint strings in dex/resources, only
-  FCM/analytics). No Play Integrity/AppCheck evidence. The owner
-  sends the catalog/app-data ZIP from the phone for the channel;
-  no bypass. FILE_ONLY supplied entry, requests [], no card.
-- Counts over base 212/348/135/151: apps 212, formats 348,
-  supplied 136, text 151. CATALOG_VERSION stays 164 (same tanda).
+  FCM/analytics). No Play Integrity/AppCheck evidence; no bypass.
+- Static supplied card (same CAT 164 tanda, owner order): serves only
+  the extracted phone copy in `stark-vpn-reloaded-catalog.json`
+  (tweaks v25.0, 210 entries / 207 configs, 1980 leaf fields, 0
+  sealed, extracted 2026-12-21), exactly as extracted plus the
+  minimal honest-partial status; card labelled "(Parcial)". It is
+  not a live download and never refreshes by itself: a new copy is
+  installed manually. requests [], no download API, no ad IDs.
+- Counts: apps 215->216 (new card), formats 349, supplied 139
+  (already counted), text 152. CATALOG_VERSION stays 164.
 - No tokens/env needed.

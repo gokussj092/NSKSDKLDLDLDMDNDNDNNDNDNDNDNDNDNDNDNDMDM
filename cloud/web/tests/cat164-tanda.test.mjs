@@ -71,13 +71,13 @@ function grpcNetwork(t,payload){
  return calls;
 }
 
-test("CAT 164 counts: 215 apps, 139 supplied, 152 text, version 164",t=>{
+test("CAT 164 counts: 216 apps, 139 supplied, 152 text, version 164",t=>{
  environment(t);
  assert.equal(CATALOG_VERSION,164);
- assert.equal(SERVER_VPN_METHODS.length,215);
+ assert.equal(SERVER_VPN_METHODS.length,216); // +Stark static supplied card
  assert.equal(SUPPLIED_INTEGRATIONS.length,139);
  assert.equal(publicTextFormats().length,152);
- // No catalog() here: it converts all 215 vendor icons and sharp is
+ // No catalog() here: it converts all 216 vendor icons and sharp is
  // not installed in catalog-integrity CI (CAT 161 lesson). Roster,
  // supplied inventory, text formats and the five new icons pin counts.
  for(const id of ["vpn-lurzavic","trymos","the-king-vpn",
@@ -93,9 +93,16 @@ test("CAT 164 counts: 215 apps, 139 supplied, 152 text, version 164",t=>{
  }
  // TRY MOS is a plain card like conecta-http, never a supplied entry.
  assert(!SUPPLIED_INTEGRATIONS.some(x=>x.id==="trymos"));
- // Stark VPN Reloaded is supplied FILE_ONLY: no card, no catalog item.
- assert(SUPPLIED_INTEGRATIONS.some(x=>x.id==="stark-vpn-reloaded"&&x.catalogState==="FILE_ONLY"));
- assert(!SERVER_VPN_METHODS.some(x=>x.id==="stark-vpn-reloaded"));
+ // Stark VPN Reloaded: static supplied card (extracted copy only,
+ // partial-honest), provider enabled without env/token.
+ const stark=SUPPLIED_INTEGRATIONS.find(x=>x.id==="stark-vpn-reloaded");
+ assert(stark&&stark.catalogState==="SUPPLIED_STATIC"&&stark.staticCatalog===true);
+ assert.deepEqual(stark.requests,[]);
+ assert(SERVER_VPN_METHODS.some(x=>x.id==="stark-vpn-reloaded"));
+ assert.equal(SUPPLIED_CATALOG_ITEMS.find(x=>x.id==="stark-vpn-reloaded")?.remote,"stark-vpn-reloaded");
+ assert(providerIds().includes("stark-vpn-reloaded"));
+ assert.equal(providerEnabled("stark-vpn-reloaded"),true);
+ assert.equal(iconFor("stark-vpn-reloaded").mimeType,"image/png");
  for(const id of ["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn","stm-tunnel","angelonet","silkroad-vpn","boost","solid-tunnel-vpn","exotic-tunnel-plus"]){
   const item=SUPPLIED_CATALOG_ITEMS.find(x=>x.id===id);
   assert(item,id);

@@ -9,7 +9,8 @@ import {kaysConfigured,kaysCatalogRequest} from "./kays-protocol.mjs";
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
-// CAT 164: +stark-vpn-reloaded (FILE_ONLY .stk, live VMP-sealed partial-honest, no card);
+// CAT 164: +stark-vpn-reloaded (.stk; same tanda static supplied
+// card: extracted phone copy only, live VMP-sealed, partial-honest);
 // +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn
 // (existingBroker dedicated downloaders, like catnet-vpn);
 // same tanda +stm-tunnel (supplied, live 302 partial-honest) and
@@ -23,16 +24,25 @@ if(document.schemaVersion!==1||document.apps.length!==139||
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS
- .filter(x=>x.requests.length||x.existingBroker||Object.hasOwn(PENDING_CATALOGS,x.id))
- .map(x=>Object.freeze({id:x.id,name:x.name,icon:x.icon,remote:x.requests.length||x.existingBroker?x.id:null})));
-export const suppliedProviderIds=()=>SUPPLIED_INTEGRATIONS.filter(x=>x.requests.length).map(x=>x.id);
+ .filter(x=>x.requests.length||x.existingBroker||x.staticCatalog||Object.hasOwn(PENDING_CATALOGS,x.id))
+ .map(x=>Object.freeze({id:x.id,name:x.name,icon:x.icon,remote:x.requests.length||x.existingBroker||x.staticCatalog?x.id:null})));
+export const suppliedProviderIds=()=>SUPPLIED_INTEGRATIONS.filter(x=>x.requests.length||x.staticCatalog).map(x=>x.id);
+// Static supplied catalogs (CAT 164 Stark): no download request exists.
+// The broker hands the worker this fixed marker only; the worker reads
+// the extracted copy bundled with the app decoder. Nothing is fetched,
+// no env/token configures it, and it never refreshes by itself: a new
+// copy is installed manually with a new catalog delivery.
+export const suppliedStaticCatalog=id=>byId.get(id)?.staticCatalog===true;
+export const suppliedStaticMarker=id=>Buffer.from(JSON.stringify(
+ {kind:"spdecode-supplied-static-v1",providerId:id}));
 function credential(id,request,env){
  const value=env[(request.secretHeader??request.secretQuery).env];
  if(value!==undefined&&value!=="")return value;
  return id==="dtunnel-mod"?DEFAULT_DTUNNEL_REQUEST_ID:undefined;
 }
 export function suppliedProviderConfigured(id,env=process.env){
- const item=byId.get(id);if(!item?.requests.length)return false;
+ const item=byId.get(id);if(item?.staticCatalog)return true;
+ if(!item?.requests.length)return false;
  // Kays VPN (CAT 161): four env values, checked in kays-protocol.mjs.
  if(item.requests.some(r=>r.kaysRpc))return kaysConfigured(env);
  return item.requests.every(r=>{

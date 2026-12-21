@@ -6,7 +6,11 @@
   fields kept. Real .stk exported by 8.4-rc still missing.
 - Text: no scheme/prefix; not registered.
 - Cloud: no reference route; not connected.
-- Live: not obtained (VMP-sealed endpoint), 0 servers claimed,
-  partial honest. Phone ZIP pending.
-- Counts: apps 212, formats 348, supplied 135->136, text 151.
-  CATALOG_VERSION stays 164. Not deployed.
+- Live: not obtained (VMP-sealed endpoint), partial honest.
+- Static supplied card (same CAT 164 tanda, owner order): extracted
+  phone copy only (tweaks v25.0, 210 entries/207 configs, 1980 leaf
+  fields, 0 sealed, extracted 2026-12-21), served exactly as
+  extracted plus minimal honest-partial status, card "(Parcial)".
+  Not a live download; manual copy updates only.
+- Counts: apps 215->216, formats 349, supplied 139 (already
+  counted), text 152. CATALOG_VERSION stays 164. Not deployed.

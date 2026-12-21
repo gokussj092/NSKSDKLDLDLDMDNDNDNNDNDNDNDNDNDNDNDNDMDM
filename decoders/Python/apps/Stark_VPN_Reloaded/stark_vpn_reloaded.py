@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""Stark VPN Reloaded 8.4-rc/code 54 (istark.vpn.starkreloaded) .stk decoder (CAT 164).
+"""Stark VPN Reloaded 8.4-rc/code 54 (istark.vpn.starkreloaded) (CAT 164).
 
-File route only in this delivery: .stk was already registered as
+Catalog: static supplied card. stark-vpn-reloaded-catalog.json beside
+this script is the extracted copy of the phone catalog (tweaks
+v25.0, 207 configs, 1980 leaf fields, 0 sealed, extracted
+2026-12-21), served exactly as extracted plus the minimal
+decryptionStatus honest-partial mark: it is a copy, not a live
+download, and only changes when a new copy is installed manually.
+File route: .stk was already registered as
 "Stark VPN" (legacy decoders/JavaScript/stk.js); this Python decoder is
 the supplied FILE_ROUTES override with the same method and full-field
 output (unknown fields and creator_note are kept, nothing truncated).
@@ -17,14 +23,15 @@ No registrable text scheme (manifest declares no custom scheme), no
 cloud reference route found, and no live catalog route: the Auto
 Server logic lives inside the DexProtector native VMP
 (LibStarkVPN dispatch, encrypted assets.dat, no endpoint strings in
-dex/resources), so the live catalog is partial-honest pending the
-catalog/data ZIP from the owner's phone. No Play Integrity/AppCheck
+dex/resources). The static supplied copy above is the alternative
+while the real live route is sought. No Play Integrity/AppCheck
 evidence in the APK. No tokens.
 """
 import base64
 import json
 import struct
 import sys
+from pathlib import Path
 
 _PASSWORD = 'Bgw34Nmk'.encode()
 _DELTA = (-0x658C6C4C) & 0xFFFFFFFF
@@ -116,6 +123,24 @@ def decode(raw):
 
 
 decode_file = decode
+
+
+def decode_catalog():
+    """Return the extracted catalog copy exactly as extracted.
+
+    The only addition is the minimal honest-partial status: this is
+    a fixed copy (catalog v25.0, extracted 2026-12-21), not a live
+    download, so it is never presented as complete/live.
+    """
+    path = Path(__file__).with_name("stark-vpn-reloaded-catalog.json")
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["decryptionStatus"] = {
+        "complete": False,
+        "unresolvedFields": 0,
+        "reason": "Copia extraída del catálogo (v25.0, 2026-12-21); "
+                  "no es descarga en vivo.",
+    }
+    return document
 
 
 def leaf_stats(value):

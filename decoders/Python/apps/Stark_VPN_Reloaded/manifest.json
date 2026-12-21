@@ -14,18 +14,18 @@
   "textPrefixes": [],
   "realSampleVerified": false,
   "catalog": {
-    "entrypoint": null,
-    "status": "FILE_ONLY",
-    "liveStatus": "partial_honest_vmp_sealed",
+    "entrypoint": "stark_vpn_reloaded.py",
+    "status": "SUPPLIED_STATIC",
+    "liveStatus": "partial_honest_static_copy",
     "liveVerified": false,
-    "servers": 0,
-    "networks": 0,
-    "fieldsOpened": 0,
-    "fieldsTotal": 0,
+    "servers": 207,
+    "networks": 207,
+    "fieldsOpened": 1980,
+    "fieldsTotal": 1980,
     "sealed": 0,
-    "validatedOn": "2026-12-20",
-    "method": "No live request recovered: Auto Server logic is inside the DexProtector native VMP (LibStarkVPN.i dispatch, encrypted assets/assets.dat 439160 bytes; no endpoint URL strings in any dex or resources.arsc, Firebase limited to FCM/analytics). No Play Integrity/AppCheck strings. Live catalog not obtained and not invented; owner sends catalog/app-data ZIP from the phone for the channel.",
-    "notes": "NEW supplied identity, FILE_ONLY without card: counts apps 212, formats 348 (.stk already registered), supplied 135->136, text 151 over base 6674a67c. CATALOG_VERSION stays 164 (same tanda, not deployed). No tokens."
+    "validatedOn": "2026-12-21",
+    "method": "Static supplied card: extracted phone copy only (tweaks v25.0, 210 entries/207 configs, 1980 leaf fields, 0 sealed, extracted 2026-12-21) in stark-vpn-reloaded-catalog.json, served exactly as extracted plus minimal honest-partial decryptionStatus; card labelled (Parcial). No live download (Auto Server logic inside DexProtector native VMP, no endpoint strings), no refresh: manual copy updates only.",
+    "notes": "Counts apps 215->216, formats 349, supplied 139 (already counted), text 152. CATALOG_VERSION stays 164 (same tanda, not deployed). No tokens."
   },
   "files": {
     "entrypoint": "stark_vpn_reloaded.py",

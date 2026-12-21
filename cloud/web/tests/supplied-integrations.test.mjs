@@ -66,6 +66,11 @@ test("all supplied catalog methods reach pinned fixed sources and operator contr
   if(!item.remote){assert(!providerIds().includes(item.id));continue;}
   assert(providerIds().includes(item.id));
   if(item.id==="catnet-vpn")continue; // Dedicated preflight protocol has its own regressions.
+  if(item.id==="stark-vpn-reloaded"){ // Static supplied: marker only, zero network.
+   const beforeStatic=calls.length;
+   const marker=JSON.parse((await downloadVpnCatalog(item.id)).toString());
+   assert.deepEqual(marker,{kind:"spdecode-supplied-static-v1",providerId:"stark-vpn-reloaded"});
+   assert.equal(calls.length,beforeStatic);continue;}
   // CAT 164 existingBroker gRPC/REST downloaders have their own
   // mocked-transport regressions (cat164-tanda.test.mjs); the
   // https/http mocks here cannot serve http2 gRPC.

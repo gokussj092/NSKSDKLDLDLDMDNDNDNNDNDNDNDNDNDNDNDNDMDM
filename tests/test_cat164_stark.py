@@ -35,17 +35,35 @@ class StarkCat164Tests(unittest.TestCase):
         with self.assertRaises(Exception):
             stark.decode(b"not-a-stk-file")
 
-    def test_supplied_file_only_no_card_routes(self):
+    def test_supplied_static_card_routes(self):
         doc = json.loads((ROOT / "cloud/web/content/supplied-integrations.json").read_text())
-        self.assertEqual(len(doc["apps"]), 138)
+        self.assertEqual(len(doc["apps"]), 139)
         item = next(a for a in doc["apps"] if a["id"] == "stark-vpn-reloaded")
-        self.assertEqual(item["catalogState"], "FILE_ONLY")
+        self.assertEqual(item["catalogState"], "SUPPLIED_STATIC")
+        self.assertIs(item["staticCatalog"], True)
         self.assertEqual(item["requests"], [])
         self.assertEqual(item["extensions"], ["stk"])
         self.assertEqual(item["textPrefixes"], [])
         formats = json.loads((ROOT / "cloud/web/content/file-formats.json").read_text())
-        self.assertEqual(len(formats["formats"]), 348)
+        self.assertEqual(len(formats["formats"]), 349)
         self.assertTrue(any(f["suffix"] == "stk" for f in formats["formats"]))
+
+    def test_static_catalog_is_extracted_copy_partial_honest(self):
+        document = stark.decode_catalog()
+        extracted = json.loads(
+            (ROOT / "decoders/Python/apps/Stark_VPN_Reloaded"
+             / "stark-vpn-reloaded-catalog.json").read_text())
+        status = document.pop("decryptionStatus")
+        self.assertEqual(document, extracted)  # exact copy, nothing added
+        self.assertIs(status["complete"], False)
+        self.assertEqual(status["unresolvedFields"], 0)
+        self.assertIn("no es descarga en vivo", status["reason"])
+        self.assertEqual(document["catalog_version"], "25.0")
+        self.assertEqual(document["entries_total"], 210)
+        self.assertEqual(document["entries_with_config"], 207)
+        leaves = sum(stark.leaf_stats(e["config"])[0]
+                     for e in document["entries"] if "config" in e)
+        self.assertEqual(leaves, 1980)
 
 
 if __name__ == "__main__":

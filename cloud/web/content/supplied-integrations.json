@@ -3518,7 +3518,8 @@
    "requests": [],
    "sourceIcon": "Stark_VPN_Reloaded.png",
    "icon": "stark-vpn-reloaded.png",
-   "catalogState": "FILE_ONLY"
+   "catalogState": "SUPPLIED_STATIC",
+   "staticCatalog": true
   },
   {
    "id": "solid-tunnel-vpn",

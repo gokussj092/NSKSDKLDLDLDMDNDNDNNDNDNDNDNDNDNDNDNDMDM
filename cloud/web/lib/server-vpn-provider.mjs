@@ -18,7 +18,7 @@ import http2 from "node:http2";
 import {ALFAISAL_SOURCE,ALFAISAL_METADATA,alfaisalConfigured,alfaisalRequest} from "./alfaisal-protocol.mjs";
 import {HALCON_SOURCE,halconConfigured,halconRequest} from "./halcon-protocol.mjs";
 import {publicIpv4} from "./c35-provider.mjs";
-import {suppliedProviderIds,suppliedProviderConfigured,suppliedRequests,packSuppliedCatalog} from "./supplied-integrations.mjs";
+import {suppliedProviderIds,suppliedProviderConfigured,suppliedRequests,packSuppliedCatalog,suppliedStaticCatalog,suppliedStaticMarker} from "./supplied-integrations.mjs";
 import {SPEICERS_MANIFEST_URL,SPEICERS_AGENT,SPEICERS_MANIFEST_MAX,SPEICERS_FILE_MAX,speicersParseManifest,speicersVerifyFile,speicersPackBundle} from "./speicers-protocol.mjs";
 import {KAYS_CATALOG_URL,KAYS_BOOT_URL,KAYS_PAYLOAD_URL,kaysCatalogRequest,kaysBootRequest,kaysPayloadRequest,kaysDecryptPayload,kaysParseCatalog,kaysParseBoot,kaysPackBundle} from "./kays-protocol.mjs";
 import {OPENTUNNEL_GENERATE_URL,buildGenerateBody,inventOpentunnelCredentials,
@@ -1346,6 +1346,8 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
   if(SUPPLIED_IDS.has(id)&&id!=="catnet-vpn"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
+    // Static supplied (Stark): extracted copy only, no network fetch.
+    if(suppliedStaticCatalog(id))return suppliedStaticMarker(id);
     return downloadSupplied(id);
   }
   const provider=PROVIDERS[id];

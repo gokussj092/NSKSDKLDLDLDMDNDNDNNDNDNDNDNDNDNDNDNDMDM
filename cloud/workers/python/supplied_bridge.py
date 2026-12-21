@@ -390,6 +390,15 @@ def decode_one(item, raw):
 
 def catalog(provider, payload):
     item = BY_ID[provider]
+    if item.get("staticCatalog"):
+        # Static supplied (CAT 164 Stark): the broker sends only the
+        # fixed marker; the catalog is the extracted copy bundled with
+        # the decoder. No network, no refresh: manual copy updates only.
+        marker = json.loads(payload)
+        if marker != {"kind": "spdecode-supplied-static-v1",
+                      "providerId": provider}:
+            raise IntegrationError("INVALID_INPUT")
+        return document(load(item).decode_catalog())
     if not item["requests"]:
         # FILE_ONLY / text-only supplied entries (e.g. sn-vpn,
         # vex-tunnel) have no catalog to decode: fail with the
