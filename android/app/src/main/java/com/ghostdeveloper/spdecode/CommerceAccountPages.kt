@@ -553,10 +553,10 @@ internal fun CommerceSecurityPage(language:String,user:CommerceIdentity?,
             CommerceSecurityText.get(language,"Change password")
         else CommerceSecurityText.get(language,"Add password"),
         CommerceSecurityText.get(language,"Email sign-in"),
-        Icons.Outlined.Lock,onPassword)
+        Icons.Outlined.Lock,onClick=onPassword)
     CommerceDeviceAccountSettings(language)
     SectionButton(CommerceProfileText.get(language,"Edit profile"),
-        tr("Manage account"),Icons.Outlined.Edit,onEdit)
+        tr("Manage account"),Icons.Outlined.Edit,onClick=onEdit)
     OutlinedButton(onClick=onSignOut,modifier=Modifier.fillMaxWidth()){
         Icon(Icons.Outlined.Logout,null)
         Spacer(Modifier.width(9.dp))
