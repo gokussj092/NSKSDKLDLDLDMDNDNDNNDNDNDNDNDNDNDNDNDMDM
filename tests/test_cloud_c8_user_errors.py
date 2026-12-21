@@ -92,9 +92,8 @@ class CloudUserErrorsContracts(unittest.TestCase):
         self.assertEqual(declared,{
             "android.permission.USE_BIOMETRIC",
             "android.permission.INTERNET",
-            # AD_ID: declared so Play does not zero the advertising ID
-            # (ads monetization); matches the Play Console declaration.
-            "com.google.android.gms.permission.AD_ID",
+            # No AD_ID in the legacy/main manifest: ads ship only in the
+            # Cloud build, whose manifest declares it explicitly below.
         })
         # The Cloud build replaces src/main with src/cloud manifest, so
         # AD_ID must be explicit there too or Play warns it is missing

@@ -467,7 +467,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         self.assertIn("CommerceAdFreePage(",pages)
         self.assertIn("CommerceSession.beginCheckout()",checkout)
         self.assertIn("adsSuppressed()",unity)
-        self.assertIn("validServerEntitlement(",cpp)
+        self.assertIn("valid_entitlement_jni(",cpp)  # opaque dynamic JNI name "c"
         self.assertIn("adsExpiry",profile)
         self.assertIn("val shouldHideAds:Boolean get()=adFreeActive",profile)
         self.assertIn("onReloadCatalog",checkout)
