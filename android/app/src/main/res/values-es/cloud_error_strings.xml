@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">No se pudo conectar con el servicio. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="cloud_failure_tls">No se pudo establecer una conexión segura. Comprueba la red y la hora del dispositivo.</string>
     <string name="cloud_failure_timeout">Se agotó el tiempo de espera. Inténtalo de nuevo con una conexión estable.</string>
-    <string name="cloud_failure_integrity">No se pudo verificar la aplicación. Actualízala o utiliza un acceso QA autorizado.</string>
-    <string name="cloud_failure_qa_code">Falta el acceso QA. Abre SP-DECODE QA e introduce un nuevo código temporal.</string>
+    <string name="cloud_failure_integrity">No se pudo verificar la aplicación.</string>
     <string name="cloud_failure_session">La sesión caducó o no pudo validarse. Vuelve a intentarlo.</string>
     <string name="cloud_failure_forbidden">Acceso denegado. Comprueba tu autorización e inténtalo de nuevo.</string>
-    <string name="cloud_failure_qa">El acceso QA no es válido, está desactivado o caducó. Solicita otro código privado.</string>
     <string name="cloud_failure_consent">Acepta los términos y el aviso de privacidad vigentes para utilizar el descifrado Cloud.</string>
     <string name="cloud_failure_rate">Demasiadas solicitudes. Espera un momento antes de reintentar.</string>
     <string name="cloud_failure_ad_required">Espera un momento antes de seguir descifrando gratis, o activa sin anuncios.</string>

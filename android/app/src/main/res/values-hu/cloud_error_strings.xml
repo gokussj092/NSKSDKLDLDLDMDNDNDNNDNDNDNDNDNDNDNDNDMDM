@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Nem érhető el a szolgáltatás. Ellenőrizze a kapcsolatot, és próbálja újra.</string>
     <string name="cloud_failure_tls">Nem sikerült biztonságos kapcsolatot létesíteni. Ellenőrizze a hálózatot és az eszköz óráját.</string>
     <string name="cloud_failure_timeout">A kérés túl sokáig tartott. Próbálja újra, amikor stabil a kapcsolat.</string>
-    <string name="cloud_failure_integrity">Az alkalmazás ellenőrzése nem fejeződött be. Frissítse az alkalmazást, vagy használja a hivatalos QA-hozzáférést.</string>
-    <string name="cloud_failure_qa_code">Hiányzik a QA-hozzáférés. Nyissa meg az SP-DECODE QA-t, és adjon meg egy új ideiglenes kódot.</string>
+    <string name="cloud_failure_integrity">Az alkalmazás ellenőrzése nem fejeződött be.</string>
     <string name="cloud_failure_session">A munkamenet lejárt, vagy nem ellenőrizhető. Próbálja újra.</string>
     <string name="cloud_failure_forbidden">Hozzáférés megtagadva. Ellenőrizze a jogosultságot, és próbálja újra.</string>
-    <string name="cloud_failure_qa">A QA-hozzáférés érvénytelen, letiltott vagy lejárt. Kérjen új privát kódot.</string>
     <string name="cloud_failure_consent">Fogadja el az aktuális feltételeket és adatvédelmi tájékoztatót a Cloud-dekódolás használatához.</string>
     <string name="cloud_failure_rate">Túl sok kérés. Várjon egy kicsit az újrapróbálkozás előtt.</string>
     <string name="cloud_failure_large">A fájl vagy az eredmény meghaladja a megengedett méretet.</string>

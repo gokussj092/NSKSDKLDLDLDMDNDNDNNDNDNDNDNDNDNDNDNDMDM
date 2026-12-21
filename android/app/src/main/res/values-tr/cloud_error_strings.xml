@@ -5,11 +5,9 @@
     <string name="cloud_failure_network">Hizmete ulaşılamıyor. Bağlantınızı kontrol edin.</string>
     <string name="cloud_failure_tls">Güvenli bağlantı kurulamadı. Ağı ve cihaz saatini kontrol edin.</string>
     <string name="cloud_failure_timeout">İstek çok uzun sürdü. Bağlantı kararlıyken tekrar deneyin.</string>
-    <string name="cloud_failure_integrity">Uygulama doğrulanamadı. Güncelleyin veya yetkili QA erişimini kullanın.</string>
-    <string name="cloud_failure_qa_code">QA erişimi yok. SP-DECODE QA\'yı açın ve yeni geçici kod girin.</string>
+    <string name="cloud_failure_integrity">Uygulama doğrulanamadı.</string>
     <string name="cloud_failure_session">Oturum süresi doldu veya doğrulanamadı. Tekrar deneyin.</string>
     <string name="cloud_failure_forbidden">Erişim reddedildi. Yetkinizi kontrol edip tekrar deneyin.</string>
-    <string name="cloud_failure_qa">QA erişimi geçersiz, kapalı veya süresi dolmuş. Yeni özel kod isteyin.</string>
     <string name="cloud_failure_consent">Cloud çözümleme için güncel koşulları ve gizlilik bildirimini kabul edin.</string>
     <string name="cloud_failure_rate">Çok fazla istek. Yeniden denemeden önce bekleyin.</string>
     <string name="cloud_failure_large">Dosya veya sonuç izin verilen boyutu aşıyor.</string>

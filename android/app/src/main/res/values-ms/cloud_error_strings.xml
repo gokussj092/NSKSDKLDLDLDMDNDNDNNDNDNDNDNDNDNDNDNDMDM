@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Tidak dapat menghubungi perkhidmatan. Semak sambungan anda dan cuba lagi.</string>
     <string name="cloud_failure_tls">Sambungan selamat gagal. Semak rangkaian dan jam peranti.</string>
     <string name="cloud_failure_timeout">Waktu permintaan habis. Cuba lagi dengan sambungan stabil.</string>
-    <string name="cloud_failure_integrity">Pengesahan aplikasi gagal. Kemas kini aplikasi atau gunakan akses QA rasmi.</string>
-    <string name="cloud_failure_qa_code">Akses QA belum tersedia. Buka SP-DECODE QA dan masukkan kod baru.</string>
+    <string name="cloud_failure_integrity">Pengesahan aplikasi gagal.</string>
     <string name="cloud_failure_session">Sesi tamat tempoh atau gagal disahkan. Cuba lagi.</string>
     <string name="cloud_failure_forbidden">Akses ditolak. Semak kebenaran anda.</string>
-    <string name="cloud_failure_qa">Akses QA tidak sah, tidak aktif, atau tamat tempoh.</string>
     <string name="cloud_failure_consent">Setujui terma dan pemberitahuan privasi terkini.</string>
     <string name="cloud_failure_rate">Terlalu banyak permintaan. Tunggu sebelum mencuba lagi.</string>
     <string name="cloud_failure_large">Fail atau hasil melebihi had saiz.</string>

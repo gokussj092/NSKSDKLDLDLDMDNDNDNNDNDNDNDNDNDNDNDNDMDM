@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Hindi maabot ang serbisyo. Suriin ang iyong koneksyon at subukan ulit.</string>
     <string name="cloud_failure_tls">Hindi makapagtatag ng ligtas na koneksyon. Suriin ang iyong network at ang orasan ng device.</string>
     <string name="cloud_failure_timeout">Masyadong matagal ang request. Subukan ulit kapag stable na ang koneksyon.</string>
-    <string name="cloud_failure_integrity">Hindi makumpleto ang pag-verify ng application. I-update ang app o gamitin ang awtorisadong QA access.</string>
-    <string name="cloud_failure_qa_code">Kulang ang QA access. Buksan ang SP-DECODE QA at maglagay ng bagong pansamantalang code.</string>
+    <string name="cloud_failure_integrity">Hindi makumpleto ang pag-verify ng application.</string>
     <string name="cloud_failure_session">Nag-expire ang iyong session o hindi ito ma-verify. Pakisubukan ulit.</string>
     <string name="cloud_failure_forbidden">Tinanggihan ang access. Suriin ang iyong awtorisasyon at subukan ulit.</string>
-    <string name="cloud_failure_qa">Hindi wasto, naka-disable o nag-expire ang QA access. Humingi ng bagong pribadong code.</string>
     <string name="cloud_failure_consent">Tanggapin ang kasalukuyang mga tuntunin at paunawa sa privacy para magamit ang Cloud decoding.</string>
     <string name="cloud_failure_rate">Masyadong maraming request. Maghintay muna bago subukan ulit.</string>
     <string name="cloud_failure_large">Lumampas sa pinahihintulutang laki ang file o resulta.</string>

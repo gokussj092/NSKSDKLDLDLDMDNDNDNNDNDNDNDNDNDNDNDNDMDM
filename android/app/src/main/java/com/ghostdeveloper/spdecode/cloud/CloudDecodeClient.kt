@@ -152,8 +152,6 @@ internal class CloudDecodeClient(context: Context) {
             throw IOException("CLOUD_INVALID_NONCE")
         // Play tokens are optional only when authenticated server policy permits it.
         // Hardware attestation remains mandatory when Play is observed or disabled.
-        if (playRequired && BuildConfig.SPDECODE_QA_BUILD)
-            throw IOException("CLOUD_INTEGRITY_UNAVAILABLE")
         val certificates = if (challenge.optBoolean("keyAttestationRequired", false)) {
             withContext(Dispatchers.IO) { CloudRequestProof.attest(
                 challenge.getString("attestationChallenge"), challenge.getString("hardwareLevel")) }
@@ -161,7 +159,7 @@ internal class CloudDecodeClient(context: Context) {
         val verdict = if (playRequired) try {
             withTimeout(30_000L) {requestIntegrityToken(CloudRequestProof.integrityNonce(nonce, challengeId))}
         }catch(_:TimeoutCancellationException){throw IOException("CLOUD_INTEGRITY_UNAVAILABLE")}
-        else if (challenge.optBoolean("integrityRequested",false) && !BuildConfig.SPDECODE_QA_BUILD) {
+        else if (challenge.optBoolean("integrityRequested",false)) {
             try { withTimeout(8_000L) { requestIntegrityToken(CloudRequestProof.integrityNonce(nonce,challengeId)) } }
             catch(error:CancellationException) { coroutineContext.ensureActive(); "" }
             catch(_:Exception) { "" }
@@ -833,27 +831,6 @@ internal class CloudDecodeClient(context: Context) {
 
     /** Voluntary feedback uses the existing V2 HPKE, PoP and action Integrity path.
      * No imported VPN files, decoded JSON, device logs or private keys are sent. */
-    /**
-     * F7 APK QA: protected first-pass static analysis WITHOUT user accounts,
-     * billing or credits. Full V2 native HPKE, PoP, attestation and rate limits
-     * remain mandatory. Upload chunks are individually authenticated; start and
-     * finalize additionally receive Action Integrity when the VPS requires it.
-     */
-    suspend fun apkQaRequest(operation:Int,payload:JSONObject,
-                             attachment:ByteArray?=null):JSONObject {
-        if (operation !in setOf(CloudOperation.APK_QA_START,CloudOperation.APK_QA_CHUNK,
-                CloudOperation.APK_QA_FINISH,CloudOperation.APK_QA_RESULT))
-            throw IOException("APK_QA_OPERATION_DENIED")
-        requireLegalConsent()
-        return withContext(Dispatchers.IO) {
-            val bearer=session()
-            extract(if(operation==CloudOperation.APK_QA_START ||
-                       operation==CloudOperation.APK_QA_FINISH)
-                protectedPost(operation,payload,bearer,attachment)
-            else CloudNativeTransport.post(operation,payload,bearer,attachment=attachment))
-        }
-    }
-
     suspend fun appAnalysisRequest(operation:Int,payload:JSONObject,
                              attachment:ByteArray?=null):JSONObject {
         if (operation !in setOf(CloudOperation.APP_ANALYSIS_PREFLIGHT,

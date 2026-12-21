@@ -5,11 +5,9 @@
     <string name="cloud_failure_network">Servizio irraggiungibile. Controlla la connessione.</string>
     <string name="cloud_failure_tls">Impossibile stabilire una connessione sicura. Controlla rete e orologio.</string>
     <string name="cloud_failure_timeout">Richiesta scaduta. Riprova con una connessione stabile.</string>
-    <string name="cloud_failure_integrity">Verifica dell\'app non riuscita. Aggiorna o usa l\'accesso QA autorizzato.</string>
-    <string name="cloud_failure_qa_code">Accesso QA mancante. Apri SP-DECODE QA e inserisci un nuovo codice temporaneo.</string>
+    <string name="cloud_failure_integrity">Verifica dell\'app non riuscita.</string>
     <string name="cloud_failure_session">Sessione scaduta o non verificata. Riprova.</string>
     <string name="cloud_failure_forbidden">Accesso negato. Controlla le autorizzazioni.</string>
-    <string name="cloud_failure_qa">Accesso QA non valido, disattivato o scaduto. Richiedi un nuovo codice privato.</string>
     <string name="cloud_failure_consent">Accetta termini e informativa privacy per usare Cloud.</string>
     <string name="cloud_failure_rate">Troppe richieste. Attendi prima di riprovare.</string>
     <string name="cloud_failure_large">File o risultato troppo grande.</string>

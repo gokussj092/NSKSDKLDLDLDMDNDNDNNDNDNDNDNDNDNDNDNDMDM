@@ -36,7 +36,7 @@ internal interface OnlineAds {
     fun initialize(activity:Activity)
     fun onSavedResult(activity:Activity,operationId:String,saved:Boolean,
         directive:AdsDirective?=null)
-    /** Restore a QA ad attempt when the app regains focus after file picking. */
+    /** Restore a deferred ad attempt when the app regains focus after file picking. */
     fun onWindowFocusChanged(activity:Activity,hasFocus:Boolean) {}
     /** Anchored embedded banner above the bottom navigation; empty when
      * consent/premium/no-fill does not permit showing it. */

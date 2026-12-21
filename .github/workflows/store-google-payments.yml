@@ -71,7 +71,6 @@ jobs:
     timeout-minutes: 30
     env:
       SPDECODE_CLOUD_API_BASE_URL: https://api.spdecode.xyz
-      SPDECODE_CLOUD_QA_BUILD: 'false'
       # Synthetic public CI values, no ad initialization, no traffic or impressions.
       SPDECODE_ADMOB_APP_ID: 'ca-app-pub-1234567890123456~1234567890'
       SPDECODE_ADMOB_BANNER_ID: 'ca-app-pub-1234567890123456/1234567890'

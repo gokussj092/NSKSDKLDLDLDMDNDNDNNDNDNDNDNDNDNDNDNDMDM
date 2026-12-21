@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Xizmatga ulanib boʻlmadi. Ulanishingizni tekshiring va qayta urining.</string>
     <string name="cloud_failure_tls">Xavfsiz ulanish oʻrnatib boʻlmadi. Tarmoq va qurilma soatini tekshiring.</string>
     <string name="cloud_failure_timeout">Soʻrov juda uzoq davom etdi. Ulanish barqaror boʻlganda qayta urining.</string>
-    <string name="cloud_failure_integrity">Ilova tekshiruvini yakunlab boʻlmadi. Ilovani yangilang yoki ruxsat etilgan QA kirishidan foydalaning.</string>
-    <string name="cloud_failure_qa_code">QA kirishi mavjud emas. SP-DECODE QA ni oching va yangi vaqtinchalik kod kiriting.</string>
+    <string name="cloud_failure_integrity">Ilova tekshiruvini yakunlab boʻlmadi.</string>
     <string name="cloud_failure_session">Seansingiz muddati tugadi yoki tekshirib boʻlmadi. Qayta urining.</string>
     <string name="cloud_failure_forbidden">Kirish rad etildi. Ruxsatingizni tekshiring va qayta urining.</string>
-    <string name="cloud_failure_qa">QA kirishi notoʻgʻri, oʻchirilgan yoki muddati tugagan. Yangi shaxsiy kod soʻrang.</string>
     <string name="cloud_failure_consent">Cloud dekodlashdan foydalanish uchun joriy shartlar va maxfiylik bildirishnomasini qabul qiling.</string>
     <string name="cloud_failure_rate">Soʻrovlar juda koʻp. Qayta urinishdan oldin kuting.</string>
     <string name="cloud_failure_large">Fayl yoki natija ruxsat etilgan hajmdan oshib ketdi.</string>

@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Impossible de joindre le service. Vérifiez votre connexion.</string>
     <string name="cloud_failure_tls">La connexion sécurisée a échoué. Vérifiez le réseau et la date du téléphone.</string>
     <string name="cloud_failure_timeout">Le délai a été dépassé. Réessayez avec une connexion stable.</string>
-    <string name="cloud_failure_integrity">La vérification de l’application a échoué. Utilisez une version à jour ou un accès QA autorisé.</string>
-    <string name="cloud_failure_qa_code">Accès QA manquant. Ouvrez SP-DECODE QA et saisissez un nouveau code.</string>
+    <string name="cloud_failure_integrity">La vérification de l’application a échoué.</string>
     <string name="cloud_failure_session">Session expirée ou non vérifiée. Réessayez.</string>
     <string name="cloud_failure_forbidden">Accès refusé. Vérifiez votre autorisation.</string>
-    <string name="cloud_failure_qa">Accès QA invalide, désactivé ou expiré.</string>
     <string name="cloud_failure_consent">Acceptez les conditions et la politique de confidentialité en vigueur.</string>
     <string name="cloud_failure_rate">Trop de requêtes. Patientez avant de réessayer.</string>
     <string name="cloud_failure_large">Le fichier ou le résultat dépasse la taille autorisée.</string>

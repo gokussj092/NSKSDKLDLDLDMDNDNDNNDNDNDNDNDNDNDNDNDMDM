@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Ba a iya isa ga sabis ɗin ba. Ka duba haɗinka ka sake gwadawa.</string>
     <string name="cloud_failure_tls">Ba a iya kafa amintaccen haɗi ba. Ka duba hanyar sadarwarka da agogon na\'ura.</string>
     <string name="cloud_failure_timeout">Buƙatar ta ɗauki lokaci mai yawa. Ka sake gwadawa lokacin da haɗin ya daidaita.</string>
-    <string name="cloud_failure_integrity">Ba a iya kammala tabbatar da app ɗin ba. Ka sabunta app ɗin ko ka yi amfani da izinin QA da aka ba da izini.</string>
-    <string name="cloud_failure_qa_code">Izin QA ya ɓace. Ka buɗe SP-DECODE QA ka shigar da sabon lambar wucin gadi.</string>
+    <string name="cloud_failure_integrity">Ba a iya kammala tabbatar da app ɗin ba.</string>
     <string name="cloud_failure_session">Zamanka ya ƙare ko ba a iya tabbatar da shi ba. Don Allah ka sake gwadawa.</string>
     <string name="cloud_failure_forbidden">An hana shiga. Ka duba izinin ka ka sake gwadawa.</string>
-    <string name="cloud_failure_qa">Izin QA ba shi da inganci, an kashe shi ko ya ƙare. Ka nemi sabon lambar sirri.</string>
     <string name="cloud_failure_consent">Ka karɓi sharuɗɗan yanzu da sanarwar sirri domin amfani da warwarewa ta Cloud.</string>
     <string name="cloud_failure_rate">Buƙatu sun yi yawa. Don Allah ka jira kafin ka sake gwadawa.</string>
     <string name="cloud_failure_large">Fayil ko sakamako ya wuce girman da aka yarda.</string>

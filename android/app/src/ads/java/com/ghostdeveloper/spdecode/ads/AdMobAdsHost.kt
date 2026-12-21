@@ -5,7 +5,6 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import android.view.ViewGroup
-import android.widget.Toast
 import com.ghostdeveloper.spdecode.BuildConfig
 import com.ghostdeveloper.spdecode.OnlineAds
 import com.ghostdeveloper.spdecode.AdsDirective
@@ -117,7 +116,6 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
     private var loading=false
     private var retryAfterElapsed=0L
     private var lastLoadRequestedElapsed=Long.MIN_VALUE
-    private val qaEveryFile=BuildConfig.SPDECODE_ADS_EVERY_FILE_QA
     private var lastAdErrorCode:Int?=null
     private val entitlementRevalidating=AtomicBoolean(false)
     private data class DeferredAdAttempt(
@@ -129,21 +127,20 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
     private var deferredAttempt:DeferredAdAttempt?=null
     private var deferredActivity:WeakReference<Activity>?=null
 
-    /** QA only: let the file picker/overlays release focus before showing. */
+    /** Let the file picker/overlays release focus before showing. */
     private fun deferAd(activity:Activity,operationId:String,success:Boolean,reason:String,
         token:String?=null){
         deferredAttempt?.token?.takeIf{it!=token}?.let{report(it,"skipped","not_ready")}
         deferredAttempt=DeferredAdAttempt(operationId,success,SystemClock.elapsedRealtime(),token)
         deferredActivity=WeakReference(activity)
         Log.i(LOG_TAG,"ad_deferred_$reason")
-        showQaFeedback(activity,if(reason=="window_focus") "esperando foco" else "cargando anuncio")
     }
     private fun clearDeferred(){
         deferredAttempt=null
         deferredActivity=null
     }
     override fun onWindowFocusChanged(activity:Activity,hasFocus:Boolean){
-        if((!qaEveryFile&&deferredAttempt?.token==null)||!hasFocus||stopped)return
+        if(deferredAttempt?.token==null||!hasFocus||stopped)return
         // A short posting delay lets Android finish the picker-to-Activity transition.
         activity.window.decorView.postDelayed({flushDeferred(activity)},150L)
     }
@@ -152,7 +149,7 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
         if(attempt.token!=null&&CommerceSession.shouldHideAds){
             report(attempt.token,"skipped","premium_local");clearDeferred();return}
         if(attempt.token==null&&adsSuppressed()){clearDeferred();return}
-        if(!qaEveryFile&&attempt.token==null)return
+        if(attempt.token==null)return
         if(deferredActivity?.get()!==activity)return
         if(stopped||activity.isFinishing||activity.isDestroyed||
             SystemClock.elapsedRealtime()-attempt.createdElapsed>DEFERRED_AD_TTL_MS){
@@ -168,15 +165,11 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
             Log.i(LOG_TAG,"ad_deferred_not_permitted")
             report(attempt.token,"skipped","consent")
             clearDeferred()
-            showQaFeedback(activity,"AdMob o UMP no disponible")
             return
         }
         requestLoadWhenReady()
         if(ad==null){
             Log.i(LOG_TAG,"ad_deferred_waiting_for_load")
-            if(!loading&&lastAdErrorCode!=null)
-                showQaFeedback(activity,"sin anuncio, error ${lastAdErrorCode}")
-            else showQaFeedback(activity,"cargando anuncio")
             return
         }
         clearDeferred()
@@ -184,10 +177,6 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
         showOrContinue(activity,attempt.operationId,attempt.success,partial=false,
             killSwitchEnabled=consentInformation.canRequestAds(),onContinue={},
             serverToken=attempt.token)
-    }
-    private fun showQaFeedback(activity:Activity,detail:String){
-        if(!qaEveryFile||activity.isFinishing||activity.isDestroyed)return
-        if(BuildConfig.DEBUG) Toast.makeText(activity.applicationContext,"Anuncios QA: $detail",Toast.LENGTH_SHORT).show()
     }
     private companion object {
         const val LOG_TAG="SPDECODE_ADS"
@@ -253,9 +242,6 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
                             override fun onAdImpression(){}
                         }
                         ad=loadedAd
-                        deferredActivity?.get()?.let { active ->
-                            active.window.decorView.post {flushDeferred(active)}
-                        }
                     }
                     override fun onAdFailedToLoad(error:LoadAdError){
                         loading=false
@@ -264,9 +250,6 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
                             report(token,"skipped","load_failed");clearDeferred()}
                         retryAfterElapsed=SystemClock.elapsedRealtime()+LOAD_RETRY_MS
                         Log.w(LOG_TAG,"ad_load_failed_code_${error.code}_retry_later")
-                        deferredActivity?.get()?.let { active ->
-                            showQaFeedback(active,"sin anuncio, error ${error.code}")
-                        }
                     }
                 })
         }catch(_:RuntimeException){
@@ -639,8 +622,7 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
         // If consent/init failed earlier (e.g. no network at startup), retry
         // initialization on a real decode instead of staying dark all session.
         if(!enabled&&!consentRequested)initialize(activity)
-        // QA is triggered by a successful file decode even if history persistence failed.
-        showOrContinue(activity,operationId,success=(saved||qaEveryFile),partial=false,
+        showOrContinue(activity,operationId,success=saved,partial=false,
             killSwitchEnabled=consentInformation.canRequestAds(),onContinue={})
     }
     /** Caller persists a complete result first. Skips/failures continue immediately. */
@@ -652,26 +634,12 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
         if(serverToken==null&&adsSuppressed()){clearDeferred();continuation();return}
         // A failed initial auction must not disable all future ads in this session.
         requestLoadWhenReady()
-        if(qaEveryFile&&success&&!partial&&killSwitchEnabled&&
-            !activity.isFinishing&&!activity.isDestroyed&&
-            operationId.matches(Regex("[A-Za-z0-9_-]{8,80}"))){
-            if(!activity.hasWindowFocus()){
-                deferAd(activity,operationId,success,"window_focus",serverToken)
-                continuation()
-                return
-            }
-            if(enabled&&ad==null){
-                deferAd(activity,operationId,success,"ad_loading",serverToken)
-                continuation()
-                return
-            }
-        }
         val now=System.currentTimeMillis();val day=now/86400000
         val count=if(preferences.getLong("day",-1)==day)preferences.getInt("count",0)else 0
         // Server-required ads bypass local pacing/cap: the server applied
         // its own pacing and cap before issuing the token.
-        val blockedByPacing=serverToken==null&&!qaEveryFile&&now-preferences.getLong("last",0)<MIN_INTERVAL_MS
-        val blockedByDailyCap=serverToken==null&&!qaEveryFile&&count>=MAX_DAILY_ADS
+        val blockedByPacing=serverToken==null&&now-preferences.getLong("last",0)<MIN_INTERVAL_MS
+        val blockedByDailyCap=serverToken==null&&count>=MAX_DAILY_ADS
         if(!enabled||!killSwitchEnabled||!success||partial||pending!=null||
             activity.isFinishing||activity.isDestroyed||!activity.hasWindowFocus()||
             !operationId.matches(Regex("[A-Za-z0-9_-]{8,80}"))||!consumed.add(operationId)||
@@ -685,20 +653,6 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
                 ad==null->"skip_not_loaded"
                 else->"skip_other"
             })
-            val feedback=when{
-                !killSwitchEnabled->"UMP no permite anuncios"
-                !enabled->"AdMob no inicializado"
-                !success||partial->"resultado no valido"
-                pending!=null->"otro anuncio activo"
-                !activity.hasWindowFocus()->"pantalla sin foco"
-                blockedByDailyCap->"limite diario alcanzado"
-                blockedByPacing->"esperando intervalo"
-                ad==null&&lastAdErrorCode!=null->"sin anuncio, error ${lastAdErrorCode}"
-                ad==null&&loading->"cargando anuncio"
-                ad==null->"anuncio no disponible"
-                else->"presentacion omitida"
-            }
-            showQaFeedback(activity,feedback)
             if(serverToken!=null)report(serverToken,"skipped",when{
                 !killSwitchEnabled->"consent"
                 ad==null->"not_ready"
@@ -714,7 +668,6 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
             ad?.show(activity)
         }catch(_:Exception){
             Log.w(LOG_TAG,"ad_show_exception")
-            showQaFeedback(activity,"error al mostrar anuncio")
             report(pendingToken,"failed","display_failed");pendingToken=null
             ad=null
             finish()

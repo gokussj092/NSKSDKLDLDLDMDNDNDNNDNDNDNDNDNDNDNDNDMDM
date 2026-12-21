@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
  * the server never requires consent for app analysis. The LEGAL consent
  * below is different: it is the app-wide terms acceptance
  * (CloudLegalConsent), which the V2 transport path requires on every call
- * (same pre-check as ApkQaWorker). A withdrawn legal consent pauses work
+ * A withdrawn legal consent pauses work
  * as a failure instead of retrying forever.
  */
 internal class AppAnalysisWorker(context: Context, params: WorkerParameters) :

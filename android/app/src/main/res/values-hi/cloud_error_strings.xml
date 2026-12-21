@@ -5,11 +5,9 @@
     <string name="cloud_failure_network">सेवा तक नहीं पहुँचा जा सकता। कनेक्शन जाँचें।</string>
     <string name="cloud_failure_tls">सुरक्षित कनेक्शन नहीं बना। नेटवर्क और डिवाइस घड़ी जाँचें।</string>
     <string name="cloud_failure_timeout">अनुरोध में बहुत समय लगा। कनेक्शन स्थिर होने पर दोबारा प्रयास करें।</string>
-    <string name="cloud_failure_integrity">ऐप सत्यापन विफल। अपडेट करें या अधिकृत QA पहुँच लें।</string>
-    <string name="cloud_failure_qa_code">QA पहुँच नहीं है। SP-DECODE QA खोलें और नया अस्थायी कोड दर्ज करें।</string>
+    <string name="cloud_failure_integrity">ऐप सत्यापन विफल।</string>
     <string name="cloud_failure_session">सत्र समाप्त या सत्यापित नहीं हुआ। फिर प्रयास करें।</string>
     <string name="cloud_failure_forbidden">पहुँच अस्वीकृत। अनुमति जाँचकर फिर प्रयास करें।</string>
-    <string name="cloud_failure_qa">QA पहुँच अमान्य, बंद या समाप्त है। नया निजी कोड माँगें।</string>
     <string name="cloud_failure_consent">क्लाउड डिकोडिंग के लिए नियम और गोपनीयता सूचना स्वीकार करें।</string>
     <string name="cloud_failure_rate">बहुत अधिक अनुरोध। फिर प्रयास करने से पहले प्रतीक्षा करें।</string>
     <string name="cloud_failure_large">फ़ाइल या परिणाम अनुमत आकार से बड़ा है।</string>

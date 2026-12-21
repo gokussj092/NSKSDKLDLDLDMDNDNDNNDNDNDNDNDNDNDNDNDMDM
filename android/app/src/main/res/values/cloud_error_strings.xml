@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Cannot reach the service. Check your connection and try again.</string>
     <string name="cloud_failure_tls">Could not establish a secure connection. Check your network and device clock.</string>
     <string name="cloud_failure_timeout">The request took too long. Try again when the connection is stable.</string>
-    <string name="cloud_failure_integrity">Application verification could not be completed. Update the app or use the authorized QA access.</string>
-    <string name="cloud_failure_qa_code">QA access is missing. Open SP-DECODE QA and enter a new temporary code.</string>
+    <string name="cloud_failure_integrity">Application verification could not be completed.</string>
     <string name="cloud_failure_session">Your session expired or could not be verified. Please retry.</string>
     <string name="cloud_failure_forbidden">Access denied. Check your authorization and try again.</string>
-    <string name="cloud_failure_qa">QA access is invalid, disabled or expired. Request a new private code.</string>
     <string name="cloud_failure_consent">Accept the current terms and privacy notice to use Cloud decoding.</string>
     <string name="cloud_failure_rate">Too many requests. Please wait before retrying.</string>
     <string name="cloud_failure_ad_required">Please wait a moment before decoding more for free, or activate ad-free.</string>

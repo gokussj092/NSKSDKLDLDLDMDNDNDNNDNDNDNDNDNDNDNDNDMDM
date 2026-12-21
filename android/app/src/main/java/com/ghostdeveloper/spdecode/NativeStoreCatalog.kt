@@ -34,7 +34,7 @@ internal data class NativeStoreCatalog(
     // shown with its server price and a Buy button even while the sale is
     // disabled. The app never invents a plan, a price or visibility, and a
     // plan the server does not deliver is not shown as purchasable.
-    // Sandbox is for private QA, never a customer-facing purchase.
+    // Sandbox is never a customer-facing purchase.
     val serverSalesOpen:Boolean get()=live&&authEnabled
     // Play builds keep public sale off until Pedro orders otherwise; the
     // button then stays visible (when the server delivers the plan) but grey.

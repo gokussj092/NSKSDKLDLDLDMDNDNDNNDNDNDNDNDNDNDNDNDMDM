@@ -30,7 +30,6 @@ jobs:
     env:
       SPDECODE_CLOUD_API_BASE_URL: https://api.spdecode.xyz
       SPDECODE_CLOUD_RELEASE: "true"
-      SPDECODE_CLOUD_QA_BUILD: "false"
       SPDECODE_ADMOB_APP_ID: "ca-app-pub-6771239583897519~8354694124"
       SPDECODE_ADMOB_BANNER_ID: ${{ vars.SPDECODE_ADMOB_BANNER_ID || secrets.SPDECODE_ADMOB_BANNER_ID }}
       SPDECODE_ADMOB_INTERSTITIAL_ID: ${{ vars.SPDECODE_ADMOB_INTERSTITIAL_ID || secrets.SPDECODE_ADMOB_INTERSTITIAL_ID }}
@@ -106,7 +105,7 @@ jobs:
           SPDECODE_RELEASE_KEY_ALIAS: ${{ secrets.SPDECODE_SIGNING_KEY_ALIAS }}
           SPDECODE_RELEASE_KEY_PASSWORD: ${{ secrets.SPDECODE_SIGNING_KEY_PASSWORD }}
         run: |
-          gradle --no-daemon --max-workers=2 -PspdecodeAdMobAds=true -PspdecodePlayAab=true -PspdecodePlayUpdates=true -PspdecodeAdsEveryFileQa=false :app:testReleaseUnitTest :app:bundleRelease
+          gradle --no-daemon --max-workers=2 -PspdecodeAdMobAds=true -PspdecodePlayAab=true -PspdecodePlayUpdates=true :app:testReleaseUnitTest :app:bundleRelease
       - name: Verify AAB signature, locales, native updater inclusion, R8 and native alignment
         run: |
           set -euo pipefail

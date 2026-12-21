@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">تعذر الاتصال بالخدمة. تحقق من اتصالك.</string>
     <string name="cloud_failure_tls">فشل الاتصال الآمن. تحقق من الشبكة ووقت الجهاز.</string>
     <string name="cloud_failure_timeout">انتهت مهلة الطلب. حاول مجددًا باتصال مستقر.</string>
-    <string name="cloud_failure_integrity">تعذر التحقق من التطبيق. حدّثه أو استخدم وصول QA المصرح به.</string>
-    <string name="cloud_failure_qa_code">رمز QA غير موجود. افتح SP-DECODE QA وأدخل رمزًا جديدًا.</string>
+    <string name="cloud_failure_integrity">تعذر التحقق من التطبيق.</string>
     <string name="cloud_failure_session">انتهت الجلسة أو تعذر التحقق منها. أعد المحاولة.</string>
     <string name="cloud_failure_forbidden">تم رفض الوصول. تحقق من صلاحياتك.</string>
-    <string name="cloud_failure_qa">وصول QA غير صالح أو معطّل أو منتهي الصلاحية.</string>
     <string name="cloud_failure_consent">وافق على الشروط وإشعار الخصوصية الحاليين.</string>
     <string name="cloud_failure_rate">طلبات كثيرة جدًا. انتظر قبل إعادة المحاولة.</string>
     <string name="cloud_failure_large">الملف أو النتيجة أكبر من الحد المسموح.</string>

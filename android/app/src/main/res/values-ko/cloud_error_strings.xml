@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">서비스에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
     <string name="cloud_failure_tls">보안 연결을 설정할 수 없습니다. 네트워크와 기기 시계를 확인하세요.</string>
     <string name="cloud_failure_timeout">요청 시간이 너무 오래 걸렸습니다. 연결이 안정적일 때 다시 시도하세요.</string>
-    <string name="cloud_failure_integrity">앱 확인을 완료할 수 없습니다. 앱을 업데이트하거나 승인된 QA 액세스를 사용하세요.</string>
-    <string name="cloud_failure_qa_code">QA 액세스가 없습니다. SP-DECODE QA를 열고 새 임시 코드를 입력하세요.</string>
+    <string name="cloud_failure_integrity">앱 확인을 완료할 수 없습니다.</string>
     <string name="cloud_failure_session">세션이 만료되었거나 확인할 수 없습니다. 다시 시도하세요.</string>
     <string name="cloud_failure_forbidden">액세스가 거부되었습니다. 권한을 확인하고 다시 시도하세요.</string>
-    <string name="cloud_failure_qa">QA 액세스가 잘못되었거나 비활성화되었거나 만료되었습니다. 새 비공개 코드를 요청하세요.</string>
     <string name="cloud_failure_consent">Cloud 디코딩을 사용하려면 현재 약관 및 개인정보 고지에 동의하세요.</string>
     <string name="cloud_failure_rate">요청이 너무 많습니다. 다시 시도하기 전에 잠시 기다리세요.</string>
     <string name="cloud_failure_large">파일 또는 결과가 허용된 크기를 초과합니다.</string>

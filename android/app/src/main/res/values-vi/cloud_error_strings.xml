@@ -5,11 +5,9 @@
     <string name="cloud_failure_network">Không thể kết nối dịch vụ. Hãy kiểm tra mạng.</string>
     <string name="cloud_failure_tls">Không thể thiết lập kết nối an toàn. Kiểm tra mạng và đồng hồ thiết bị.</string>
     <string name="cloud_failure_timeout">Yêu cầu quá lâu. Hãy thử lại khi mạng ổn định.</string>
-    <string name="cloud_failure_integrity">Không thể xác minh ứng dụng. Hãy cập nhật hoặc dùng quyền QA được phép.</string>
-    <string name="cloud_failure_qa_code">Thiếu quyền QA. Mở SP-DECODE QA và nhập mã tạm mới.</string>
+    <string name="cloud_failure_integrity">Không thể xác minh ứng dụng.</string>
     <string name="cloud_failure_session">Phiên đã hết hạn hoặc không được xác minh. Thử lại.</string>
     <string name="cloud_failure_forbidden">Truy cập bị từ chối. Kiểm tra quyền rồi thử lại.</string>
-    <string name="cloud_failure_qa">Quyền QA không hợp lệ, bị tắt hoặc hết hạn. Yêu cầu mã riêng mới.</string>
     <string name="cloud_failure_consent">Chấp nhận điều khoản và thông báo riêng tư để dùng Cloud.</string>
     <string name="cloud_failure_rate">Quá nhiều yêu cầu. Vui lòng đợi rồi thử lại.</string>
     <string name="cloud_failure_large">Tệp hoặc kết quả vượt quá dung lượng cho phép.</string>

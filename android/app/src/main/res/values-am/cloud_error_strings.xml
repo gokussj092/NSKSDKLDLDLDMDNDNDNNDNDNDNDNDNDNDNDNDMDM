@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">አገልግሎቱን ማግኘት አልተቻለም። ግንኙነትዎን ይፈትሹ እና እንደገና ይሞክሩ።</string>
     <string name="cloud_failure_tls">ደህንነቱ የተጠበቀ ግንኙነት መፍጠር አልተቻለም። አውታረ መረብዎን እና የመሣሪያ ሰዓትዎን ይፈትሹ።</string>
     <string name="cloud_failure_timeout">ጥያቄው ረጅም ጊዜ ወስዷል። ግንኙነቱ ሲረጋጋ እንደገና ይሞክሩ።</string>
-    <string name="cloud_failure_integrity">የመተግበሪያ ማረጋገጫ ሊጠናቀቅ አልቻለም። መተግበሪያውን ያዘምኑ ወይም የተፈቀደውን የQA መዳረሻ ይጠቀሙ።</string>
-    <string name="cloud_failure_qa_code">የQA መዳረሻ ጠፍቷል። SP-DECODE QA ን ይክፈቱ እና አዲስ ጊዜያዊ ኮድ ያስገቡ።</string>
+    <string name="cloud_failure_integrity">የመተግበሪያ ማረጋገጫ ሊጠናቀቅ አልቻለም።</string>
     <string name="cloud_failure_session">ክፍለ ጊዜዎ ጊዜው አልፎበታል ወይም ሊረጋገጥ አልቻለም። እባክዎ እንደገና ይሞክሩ።</string>
     <string name="cloud_failure_forbidden">መዳረሻ ተከልክሏል። ፈቃድዎን ይፈትሹ እና እንደገና ይሞክሩ።</string>
-    <string name="cloud_failure_qa">የQA መዳረሻ ልክ ያልሆነ፣ የተሰናከለ ወይም ጊዜው ያለፈበት ነው። አዲስ የግል ኮድ ይጠይቁ።</string>
     <string name="cloud_failure_consent">Cloud ዲኮዲንግን ለመጠቀም የአሁኑን ውሎች እና የግላዊነት ማስታወቂያ ይቀበሉ።</string>
     <string name="cloud_failure_rate">በጣም ብዙ ጥያቄዎች። እባክዎ እንደገና ከመሞከርዎ በፊት ይጠብቁ።</string>
     <string name="cloud_failure_large">ፋይሉ ወይም ውጤቱ የተፈቀደውን መጠን አልፏል።</string>

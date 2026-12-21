@@ -1,14 +1,13 @@
 package com.ghostdeveloper.spdecode.cloud
 
 import android.content.Context
-import com.ghostdeveloper.spdecode.BuildConfig
 import com.ghostdeveloper.spdecode.R
 import java.io.IOException
 
 /**
  * Friendly, localized classification of Cloud failures.
  * Never include URLs, routes, request bodies, provider secrets, exception
- * messages or stack traces in user-visible text. Codes are shown only in QA.
+ * messages or stack traces in user-visible text.
  */
 internal object CloudUserErrors {
     private fun resource(cause:Throwable,format:String?):Int {
@@ -26,7 +25,6 @@ internal object CloudUserErrors {
                 "AUTH_FAILED" -> R.string.cloud_failure_credentials
                 "INVALID_CREDENTIALS" -> R.string.cloud_failure_credentials
                 "LEGAL_CONSENT_REQUIRED","USER_CONSENT_REQUIRED" -> R.string.cloud_failure_consent
-                "QA_DISABLED","QA_ACCESS_DENIED" -> R.string.cloud_failure_qa
                 "INTEGRITY_REJECTED","PLAY_POLICY_REJECTED","ATTESTATION_REJECTED" -> R.string.cloud_failure_integrity
                 "INTEGRITY_UNAVAILABLE" -> R.string.cloud_failure_unavailable
                 "UNAUTHORIZED","EXPIRED_CHALLENGE" -> R.string.cloud_failure_session
@@ -69,7 +67,6 @@ internal object CloudUserErrors {
             }
         }
         if(cause is IOException) return when(cause.message) {
-            "CLOUD_QA_CODE_REQUIRED" -> R.string.cloud_failure_qa_code
             "CLOUD_INTEGRITY_UNAVAILABLE" -> R.string.cloud_failure_integrity
             "CLOUD_INVALID_NONCE","CLOUD_INVALID_SESSION" -> R.string.cloud_failure_session
             "CLOUD_NATIVE_REQUEST_REJECTED","CLOUD_INVALID_INPUT","CLOUD_INVALID_FORMAT",
@@ -138,30 +135,17 @@ internal object CloudUserErrors {
         }
         val text=context.getString(id)
         // Expected credential/compatibility notices contain exactly the
-        // localized guidance, even in QA builds (no error/report UI).
+        // localized guidance (no error/report UI).
         if(isInformational(cause,format,passwordSubmitted,hwidSubmitted))return text
         // During release operation, a bounded enum + HTTP status is essential
         // to distinguish malformed HPKE/admission from invalid provider data.
         // It contains no reference, auth token, URL, key material, or config.
-        if(!BuildConfig.SPDECODE_QA_BUILD) {
-            val safe=(cause as? CloudDecodeClient.Failure)
-            if(safe!=null && safe.code in setOf(
-                    "INVALID_REQUEST","INVALID_INPUT","INVALID_BASE64","INVALID_REFERENCE",
-                    "ENCRYPTED_TRANSPORT_REQUIRED","RATE_LIMITED") &&
-                safe.httpStatus in 400..599)
-                return "$text\n${safe.code} / HTTP ${safe.httpStatus}"
-            return text
-        }
-        // QA diagnostics contain only bounded, local enum-like values.
-        val code=when(cause) {
-            is CloudDecodeClient.Failure -> cause.code
-            is IOException -> cause.message.orEmpty()
-            else -> ""
-        }
-        val safe=code.takeIf { it.matches(Regex("[A-Z][A-Z0-9_]{2,63}")) }
-            ?: "CLIENT_ERROR"
-        val status=(cause as? CloudDecodeClient.Failure)?.httpStatus
-        val detail=if(status!=null && status in 100..599) "$safe / HTTP $status" else safe
-        return "$text\nQA: $detail"
+        val safe=(cause as? CloudDecodeClient.Failure)
+        if(safe!=null && safe.code in setOf(
+                "INVALID_REQUEST","INVALID_INPUT","INVALID_BASE64","INVALID_REFERENCE",
+                "ENCRYPTED_TRANSPORT_REQUIRED","RATE_LIMITED") &&
+            safe.httpStatus in 400..599)
+            return "$text\n${safe.code} / HTTP ${safe.httpStatus}"
+        return text
     }
 }

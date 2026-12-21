@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">سروس تک نہیں پہنچ سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="cloud_failure_tls">محفوظ کنکشن قائم نہیں ہو سکا۔ اپنا نیٹ ورک اور ڈیوائس کی گھڑی چیک کریں۔</string>
     <string name="cloud_failure_timeout">درخواست میں بہت زیادہ وقت لگا۔ کنکشن مستحکم ہونے پر دوبارہ کوشش کریں۔</string>
-    <string name="cloud_failure_integrity">ایپ کی تصدیق مکمل نہیں ہو سکی۔ ایپ اپ ڈیٹ کریں یا مجاز QA رسائی استعمال کریں۔</string>
-    <string name="cloud_failure_qa_code">QA رسائی موجود نہیں۔ SP-DECODE QA کھولیں اور نیا عارضی کوڈ درج کریں۔</string>
+    <string name="cloud_failure_integrity">ایپ کی تصدیق مکمل نہیں ہو سکی۔</string>
     <string name="cloud_failure_session">آپ کا سیشن ختم ہو گیا یا اس کی تصدیق نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔</string>
     <string name="cloud_failure_forbidden">رسائی مسترد کر دی گئی۔ اپنی اجازت چیک کریں اور دوبارہ کوشش کریں۔</string>
-    <string name="cloud_failure_qa">QA رسائی غلط، غیر فعال یا ختم شدہ ہے۔ نیا نجی کوڈ طلب کریں۔</string>
     <string name="cloud_failure_consent">کلاؤڈ ڈی کوڈنگ استعمال کرنے کے لیے موجودہ شرائط اور پرائیویسی نوٹس قبول کریں۔</string>
     <string name="cloud_failure_rate">بہت زیادہ درخواستیں۔ دوبارہ کوشش سے پہلے انتظار کریں۔</string>
     <string name="cloud_failure_large">فائل یا نتیجہ اجازت شدہ سائز سے زیادہ ہے۔</string>

@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Nie można połączyć się z usługą. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="cloud_failure_tls">Nie można nawiązać bezpiecznego połączenia. Sprawdź sieć i zegar urządzenia.</string>
     <string name="cloud_failure_timeout">Żądanie trwało zbyt długo. Spróbuj ponownie, gdy połączenie będzie stabilne.</string>
-    <string name="cloud_failure_integrity">Nie można ukończyć weryfikacji aplikacji. Zaktualizuj aplikację lub użyj autoryzowanego dostępu QA.</string>
-    <string name="cloud_failure_qa_code">Brak dostępu QA. Otwórz SP-DECODE QA i wprowadź nowy kod tymczasowy.</string>
+    <string name="cloud_failure_integrity">Nie można ukończyć weryfikacji aplikacji.</string>
     <string name="cloud_failure_session">Twoja sesja wygasła lub nie można jej zweryfikować. Spróbuj ponownie.</string>
     <string name="cloud_failure_forbidden">Odmowa dostępu. Sprawdź swoje uprawnienia i spróbuj ponownie.</string>
-    <string name="cloud_failure_qa">Dostęp QA jest nieprawidłowy, wyłączony lub wygasł. Poproś o nowy prywatny kod.</string>
     <string name="cloud_failure_consent">Zaakceptuj aktualne warunki i informację o prywatności, aby korzystać z dekodowania Cloud.</string>
     <string name="cloud_failure_rate">Za dużo żądań. Odczekaj chwilę przed ponowną próbą.</string>
     <string name="cloud_failure_large">Plik lub wynik przekracza dozwolony rozmiar.</string>

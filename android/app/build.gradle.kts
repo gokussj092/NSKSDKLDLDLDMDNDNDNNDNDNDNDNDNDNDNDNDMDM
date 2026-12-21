@@ -128,22 +128,15 @@ require(admobInterstitialId.isEmpty() || admobInterstitialId.matches(Regex("ca-a
 }
 require(!enableAdMobAds || (enableCloud && !nativeOffline)) { "AdMob Ads is Online-only" }
 require(!nativeOffline || !enableCloud) { "Offline must not configure a Cloud origin" }
-val enableQaBuild=providers.environmentVariable("SPDECODE_CLOUD_QA_BUILD").orNull=="true"
-val adsEveryFileQa=providers.gradleProperty("spdecodeAdsEveryFileQa").orNull=="true"
-require(!adsEveryFileQa || (enableAdMobAds && enableCloud && !nativeOffline && !enableQaBuild)) {
-    "Every-file ads QA requires Online AdMob Ads with APK analyzer disabled"
-}
 // Play In-App Updates is an AAB-only compile-time feature, not a runtime switch.
-// Ordinary signed APKs (Telegram), legacy/QA builds and ownership proofs omit it.
+// Ordinary signed APKs (Telegram), legacy builds and ownership proofs omit it.
 val enablePlayAab=providers.gradleProperty("spdecodePlayAab").orNull=="true"
-// AAB remains a Play distribution when the optional updater is isolated for Android 17 QA.
+// AAB remains a Play distribution when the optional updater is isolated for Android 17 checks.
 val enablePlayUpdates=enablePlayAab && providers.gradleProperty("spdecodePlayUpdates").orNull!="false"
 require(!nativeOffline || !enablePlayAab) { "Standalone Offline APK must not include Play AAB updates" }
-require(!nativeOffline || !enableQaBuild) { "Offline cannot enable Cloud QA" }
-require(!enablePlayAab || (enableCloud && !enableQaBuild)) {
-    "Play update AAB requires a non-QA Cloud build"
+require(!enablePlayAab || enableCloud) {
+    "Play update AAB requires a Cloud build"
 }
-require(!enableQaBuild || enableCloud) { "QA mode requires Cloud API" }
 if(enableCloud) {
     val parsed=URI(cloudOrigin)
     require(parsed.scheme=="https" &&
@@ -180,7 +173,6 @@ gradle.taskGraph.whenReady {
     }
     if(distributesRelease) {
         require(enableCloud || nativeOffline) { "Release distribution requires Cloud or standalone native Offline" }
-        require(!enableQaBuild) { "Release distribution must not enable the legacy QA launcher" }
     }
 }
 // C5 Cloud build compiles a STRICT allowlisted copy of client-only sources.
@@ -188,27 +180,26 @@ gradle.taskGraph.whenReady {
 // are not a Kotlin/Java input and cannot be recovered from a Cloud APK.
 val cloudSourceRoot = layout.buildDirectory.dir("generated/c5-client/java")
 val cloudAssetRoot = layout.buildDirectory.dir("generated/c5-client/assets")
-// Preserve the nine frozen C0 UI files. QA builds patch only a generated
-// copy of Settings; release builds never compile this generated variant.
-val qaSettingsRelativePath = "com/ghostdeveloper/spdecode/FunctionalSettingsPanel.kt"
-val qaSettingsSource = layout.projectDirectory.file("src/main/java/$qaSettingsRelativePath")
-val qaSettingsRoot = layout.buildDirectory.dir("generated/c5-qa-settings/java")
-val prepareQaSettingsSource = tasks.register("prepareQaSettingsSource") {
-    inputs.file(qaSettingsSource)
-    outputs.dir(qaSettingsRoot)
+// Preserve the nine frozen C0 UI files. Cloud builds patch only a generated
+// copy of Settings.
+val settingsRelativePath = "com/ghostdeveloper/spdecode/FunctionalSettingsPanel.kt"
+val settingsSource = layout.projectDirectory.file("src/main/java/$settingsRelativePath")
+val settingsRoot = layout.buildDirectory.dir("generated/c5-settings/java")
+val prepareSettingsSource = tasks.register("prepareSettingsSource") {
+    inputs.file(settingsSource)
+    outputs.dir(settingsRoot)
     doLast {
-        val original = qaSettingsSource.asFile.readText(Charsets.UTF_8)
+        val original = settingsSource.asFile.readText(Charsets.UTF_8)
         val anchor = "        // Settings additions injected here by the Android Gradle task."
         require(original.indexOf(anchor) >= 0 &&
             original.indexOf(anchor) == original.lastIndexOf(anchor)) {
-            "QA Settings injection anchor absent or ambiguous; do not ship a build"
+            "Settings injection anchor absent or ambiguous; do not ship a build"
         }
         val source = original.replace(anchor,
-            (if(enableQaBuild) "        com.ghostdeveloper.spdecode.cloud.CloudQaSettingsCard()\n" else "") +
             "        com.ghostdeveloper.spdecode.cloud.DonationSettingsCard()\n" +
             "        com.ghostdeveloper.spdecode.cloud.NpvsIdentitySettings()\n" +
             "        com.ghostdeveloper.spdecode.cloud.PrivateScreenSettings()\n" + anchor)
-        val output = qaSettingsRoot.get().file(qaSettingsRelativePath).asFile
+        val output = settingsRoot.get().file(settingsRelativePath).asFile
         output.parentFile.mkdirs()
         output.writeText(source, Charsets.UTF_8)
     }
@@ -428,9 +419,6 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
             section=section.replace(
                 "if(BuildConfig.SPDECODE_ADS_ENABLED)\n                    onlineAds?.onSavedResult(",
                 "if(BuildConfig.SPDECODE_ADS_ENABLED && !previewDeferred)\n                    onlineAds?.onSavedResult(")
-            section=section.replace(
-                "if(BuildConfig.SPDECODE_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)\n                    onlineAds?.onSavedResult(",
-                "if(BuildConfig.SPDECODE_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA && !previewDeferred)\n                    onlineAds?.onSavedResult(")
             activity=activity.substring(0,from)+section+activity.substring(to)
         }
         updateResultBlock("    private fun decodeText(userText:String,password:ByteArray?=null) {",
@@ -451,7 +439,6 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
         val batchEnd=activity.indexOf("    private fun clearHistory()",batchStart)
         require(batchEnd>batchStart)
         var batch=activity.substring(batchStart,batchEnd)
-        // QA-only failures report sanitized status codes locally to the tester.
         // Never display user payloads, full filenames, credentials or exceptions.
         // The base Activity already re-reads the verified local encrypted
         // formats before each import. Keep the Cloud-only opt-in refresh
@@ -499,7 +486,6 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
                                  "password" in supported.credentialFields)) &&""")
         batch=replaceOnce(batch,"                var failedProtectedHc=false",
             "                var failedProtectedHc=false\n" +
-                "                val qaFailures=mutableListOf<String>()\n" +
                 "                val cloudFailureMessages=mutableListOf<String>()")
         // MainActivity already passes (uri,cause) to the import callback.
         require(batch.contains("                    onFailure={uri,cause->")) {
@@ -507,26 +493,7 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
         }
         batch=replaceOnce(batch,
             "                        if(ImportFilenameNormalizer.forDetection(prepared?.filename?:filename)\n                            .endsWith(\".npvs\",ignoreCase=true) &&",
-            """                        if(BuildConfig.SPDECODE_QA_BUILD) {
-                            val ext=filename.substringAfterLast('.', "file").lowercase()
-                                .filter { it.isLetterOrDigit() }.take(12).ifBlank { "file" }
-                            val code=when(cause) {
-                                is CloudDecodeClient.Failure ->
-                                    cause.code + " (HTTP " + cause.httpStatus + ")"
-                                is java.io.IOException -> {
-                                    // Only fixed, locally generated codes, never
-                                    // exception strings or sensitive file metadata.
-                                    val label=cause.message.orEmpty()
-                                    if(label.matches(Regex("CLOUD_[A-Z_]{3,65}"))) label
-                                    else "CLIENT_IO_FAILURE"
-                                }
-                                is DecodeFailure -> "CLIENT_FORMAT_REJECTED"
-                                is IllegalArgumentException -> "CLIENT_INVALID_ARGUMENT"
-                                else -> "CLIENT_ERROR"
-                            }
-                            qaFailures.add(ext + ": " + code)
-                        }
-                        // Unsupported formats are expected compatibility
+            """                        // Unsupported formats are expected compatibility
                         // outcomes, not additional generic errors.
                         if(!(cause is DecodeFailure && cause.stringId==R.string.unsupported) &&
                             (cause as? CloudDecodeClient.Failure)?.code!="UNSUPPORTED_FORMAT") {
@@ -536,21 +503,15 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
                         }
                         if(ImportFilenameNormalizer.forDetection(prepared?.filename?:filename)
                             .endsWith(".npvs",ignoreCase=true) &&""")
-        batch=replaceOnce(batch,"                    message=when {",
-            """                    val qaDetails=if(BuildConfig.SPDECODE_QA_BUILD && qaFailures.isNotEmpty())
-                        "\nQA: " + qaFailures.take(12).joinToString(" | ") else ""
-                    message=when {""")
-        // Restrict these summary changes to the batch section only.
-        batch=batch.replace("+summary", "+summary+qaDetails")
-        batch=replaceOnce(batch,"                        else->summary",
-            "                        else->summary+qaDetails")
         batch=replaceOnce(batch,
-            "                        else->summary+qaDetails\n                    }\n                    tab=0",
-            """                        else->summary+qaDetails
+            "                        else->summary
+                    }
+                    tab=0",
+            """                        else->summary
                     }
                     if(!messageIsCredentialNotice && cloudFailureMessages.isNotEmpty()) {
-                        message=message + "\n\n" +
-                            cloudFailureMessages.distinct().take(3).joinToString("\n")
+                        message=message + "\\n\\n" +
+                            cloudFailureMessages.distinct().take(3).joinToString("\\n")
                     }
                     tab=0""")
         batch=replaceOnce(batch,"                    result=processed",
@@ -559,7 +520,7 @@ val prepareCloudHistoryUiSource = tasks.register("prepareCloudHistoryUiSource") 
             "historyPreferences.setSelectedId(if(previewDeferred) null else processed.id)")
         batch=replaceOnce(batch,
             "                    tab=0\n                    if(BuildConfig.SPDECODE_ADS_ENABLED)\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved,cloudClient.consumeAdsDirective())\n                        PlayRatingPrompt.onDecodeSuccess(this@MainActivity)\n                }\n                if(generation==importGeneration",
-            "                    tab=if(previewDeferred)1 else 0\n                    if(BuildConfig.SPDECODE_ADS_ENABLED && (!previewDeferred || BuildConfig.SPDECODE_ADS_EVERY_FILE_QA))\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved,cloudClient.consumeAdsDirective())\n                        PlayRatingPrompt.onDecodeSuccess(this@MainActivity)\n                }\n                if(generation==importGeneration")
+            "                    tab=if(previewDeferred)1 else 0\n                    if(BuildConfig.SPDECODE_ADS_ENABLED && !previewDeferred)\n                        onlineAds?.onSavedResult(this@MainActivity,processed.id,saved,cloudClient.consumeAdsDirective())\n                        PlayRatingPrompt.onDecodeSuccess(this@MainActivity)\n                }\n                if(generation==importGeneration")
         activity=activity.substring(0,batchStart)+batch+activity.substring(batchEnd)
 
         // Compatible export changes only the generated Cloud menu; C0 source
@@ -727,12 +688,7 @@ val prepareCloudOnlySources = tasks.register<Sync>("prepareCloudOnlySources") {
         exclude("com/ghostdeveloper/spdecode/SpDecodeApp.kt")
         exclude("com/ghostdeveloper/spdecode/MainActivity.kt")
         exclude("com/ghostdeveloper/spdecode/FunctionalSettingsPanel.kt")
-        if(!enableQaBuild) {
-            exclude("com/ghostdeveloper/spdecode/cloud/CloudApkQaClient.kt")
-            exclude("com/ghostdeveloper/spdecode/cloud/ApkQaWorker.kt")
-        }
     }
-    if(!enableQaBuild) from("src/comingSoon/java")
     // This catalog is public display metadata, not a decryption engine.
     from("src/main/java/com/ghostdeveloper/spdecode/parity/AndroidDecoderCatalog.kt") {
         into("com/ghostdeveloper/spdecode/parity")
@@ -742,8 +698,8 @@ val prepareCloudOnlySources = tasks.register<Sync>("prepareCloudOnlySources") {
     if (enablePlayUpdates) from("src/playUpdate/java")
     dependsOn(prepareCloudHistoryUiSource)
     from(cloudHistoryUiRoot)
-    dependsOn(prepareQaSettingsSource)
-    from(qaSettingsRoot)
+    dependsOn(prepareSettingsSource)
+    from(settingsRoot)
     into(cloudSourceRoot)
 }
 val prepareCloudAssets = tasks.register<Sync>("prepareCloudAssets") {
@@ -814,11 +770,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A public API origin is not a secret; all server secrets stay in the VPS.
         buildConfigField("boolean", "SPDECODE_CLOUD_ENABLED", enableCloud.toString())
-        buildConfigField("boolean", "SPDECODE_QA_BUILD", enableQaBuild.toString())
         buildConfigField("boolean", "SPDECODE_PLAY_UPDATES", enablePlayUpdates.toString())
-        buildConfigField("boolean", "SPDECODE_APK_QA_ENABLED", (enableCloud && enableQaBuild).toString())
         buildConfigField("boolean", "SPDECODE_ADS_ENABLED", enableAdMobAds.toString())
-        buildConfigField("boolean", "SPDECODE_ADS_EVERY_FILE_QA", adsEveryFileQa.toString())
         buildConfigField("String", "SPDECODE_ADMOB_BANNER_ID", "\""+(if(enableAdMobAds)admobBannerId else "")+"\"")
         buildConfigField("String", "SPDECODE_ADMOB_INTERSTITIAL_ID", "\""+(if(enableAdMobAds)admobInterstitialId else "")+"\"")
         // Public trust anchors; never package any recipient private key.
@@ -834,7 +787,6 @@ android {
         val noticeKeys=listOf("APP_ID","API_KEY","PROJECT_ID","SENDER_ID").map {
             providers.gradleProperty("noticeFirebase$it").orNull.orEmpty().isNotEmpty() }
         require(noticeKeys.all {it} || noticeKeys.none {it}) { "Firebase notice config must be complete" }
-        manifestPlaceholders["spdecodeQaEnabled"] = enableQaBuild.toString()
         manifestPlaceholders["spdecodeAdMobAppId"] = if(enableAdMobAds) admobAppId else ""
         externalNativeBuild {
             cmake {

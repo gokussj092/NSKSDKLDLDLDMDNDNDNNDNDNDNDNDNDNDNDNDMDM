@@ -44,7 +44,6 @@ jobs:
     timeout-minutes: 55
     env:
       SPDECODE_CLOUD_RELEASE: 'true'
-      SPDECODE_CLOUD_QA_BUILD: 'false'
       SPDECODE_CLOUD_API_BASE_URL: https://api.spdecode.xyz
     steps:
       - uses: actions/checkout@v4

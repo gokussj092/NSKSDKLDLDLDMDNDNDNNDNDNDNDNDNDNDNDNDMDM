@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">មិនអាចទៅដល់សេវាកម្មបានទេ។ ពិនិត្យការតភ្ជាប់របស់អ្នក ហើយព្យាយាមម្តងទៀត។</string>
     <string name="cloud_failure_tls">មិនអាចបង្កើតការតភ្ជាប់សុវត្ថិភាពបានទេ។ ពិនិត្យមើលបណ្តាញ និងនាឡិកាឧបករណ៍របស់អ្នក។</string>
     <string name="cloud_failure_timeout">សំណើនេះបានចំណាយពេលយូរពេក។ ព្យាយាមម្តងទៀតនៅពេលដែលការតភ្ជាប់មានស្ថេរភាព។</string>
-    <string name="cloud_failure_integrity">ការផ្ទៀងផ្ទាត់កម្មវិធីមិនអាចបញ្ចប់បានទេ។ ធ្វើបច្ចុប្បន្នភាពកម្មវិធី ឬប្រើការចូលប្រើ QA ដែលមានការអនុញ្ញាត។</string>
-    <string name="cloud_failure_qa_code">ការចូលប្រើ QA បាត់។ បើក SP-DECODE QA ហើយបញ្ចូលលេខកូដបណ្តោះអាសន្នថ្មី។</string>
+    <string name="cloud_failure_integrity">ការផ្ទៀងផ្ទាត់កម្មវិធីមិនអាចបញ្ចប់បានទេ។</string>
     <string name="cloud_failure_session">វគ្គរបស់អ្នកផុតកំណត់ ឬមិនអាចផ្ទៀងផ្ទាត់បានទេ។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="cloud_failure_forbidden">ការចូលប្រើត្រូវបានបដិសេធ។ ពិនិត្យការអនុញ្ញាតរបស់អ្នក ហើយព្យាយាមម្តងទៀត។</string>
-    <string name="cloud_failure_qa">ការចូលប្រើ QA គឺមិនត្រឹមត្រូវ បិទ ឬផុតកំណត់។ ស្នើសុំលេខកូដឯកជនថ្មី។</string>
     <string name="cloud_failure_consent">ទទួលយកលក្ខខណ្ឌបច្ចុប្បន្ន និងការជូនដំណឹងអំពីឯកជនភាព ដើម្បីប្រើការឌិកូដតាម Cloud។</string>
     <string name="cloud_failure_rate">សំណើច្រើនពេក។ សូមរង់ចាំមុនពេលព្យាយាមម្តងទៀត។</string>
     <string name="cloud_failure_large">ឯកសារ ឬលទ្ធផលលើសពីទំហំដែលអនុញ្ញាត។</string>

@@ -77,7 +77,6 @@ jobs:
         env:
           SPDECODE_CLOUD_API_BASE_URL: https://api.spdecode.xyz
           SPDECODE_CLOUD_RELEASE: "true"
-          SPDECODE_CLOUD_QA_BUILD: "false"
           SPDECODE_ADI_VERIFICATION_BUILD: "false"
           SPDECODE_RELEASE_STORE_PASSWORD: ${{ secrets.SPDECODE_SIGNING_STORE_PASSWORD }}
           SPDECODE_RELEASE_KEY_ALIAS: ${{ secrets.SPDECODE_SIGNING_KEY_ALIAS }}

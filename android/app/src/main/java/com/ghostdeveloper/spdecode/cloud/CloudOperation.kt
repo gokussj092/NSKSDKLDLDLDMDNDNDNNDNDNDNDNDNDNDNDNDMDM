@@ -20,10 +20,6 @@ internal object CloudOperation {
     const val NOTIFICATIONS = 17
     const val CATALOG_MANIFEST = 19
     const val CATALOG_CHUNK = 20
-    const val APK_QA_START = 21
-    const val APK_QA_CHUNK = 22
-    const val APK_QA_FINISH = 23
-    const val APK_QA_RESULT = 24
     const val APP_ANALYSIS_PREFLIGHT = 25
     const val APP_ANALYSIS_START = 26
     const val APP_ANALYSIS_CHUNK = 27

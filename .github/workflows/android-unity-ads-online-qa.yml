@@ -120,8 +120,6 @@ on:
       - cloud/web/public/app-ads.txt
       - tests/test_android_support_chat_design.py
       - android/app/src/main/java/com/ghostdeveloper/spdecode/CommerceDeleteAccountPage.kt
-      - android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/CloudApkQaClient.kt
-      - android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/ApkQaWorker.kt
       - cloud/web/scripts/commerce-migrate.mjs
       - cloud/web/app/admin/admin-gifts.jsx
       - cloud/web/app/admin/gifts/page.jsx
@@ -198,7 +196,6 @@ jobs:
     env:
       SPDECODE_CLOUD_API_BASE_URL: https://api.spdecode.xyz
       SPDECODE_CLOUD_RELEASE: "true"
-      SPDECODE_CLOUD_QA_BUILD: "false"
       # Public mobile ads identifiers, not credentials. Used only by this QA build.
       SPDECODE_ADMOB_APP_ID: "ca-app-pub-6771239583897519~8354694124"
       SPDECODE_ADMOB_BANNER_ID: ${{ vars.SPDECODE_ADMOB_BANNER_ID || secrets.SPDECODE_ADMOB_BANNER_ID }}
@@ -365,7 +362,7 @@ jobs:
           SPDECODE_RELEASE_STORE_PASSWORD: ${{ secrets.SPDECODE_SIGNING_STORE_PASSWORD }}
           SPDECODE_RELEASE_KEY_ALIAS: ${{ secrets.SPDECODE_SIGNING_KEY_ALIAS }}
           SPDECODE_RELEASE_KEY_PASSWORD: ${{ secrets.SPDECODE_SIGNING_KEY_PASSWORD }}
-        run: gradle --no-daemon --max-workers=2 -PspdecodeAdMobAds=true -PspdecodeAdsEveryFileQa=false :app:testReleaseUnitTest :app:assembleRelease
+        run: gradle --no-daemon --max-workers=2 -PspdecodeAdMobAds=true :app:testReleaseUnitTest :app:assembleRelease
       - name: Validate signed external APK only (no AAB)
         run: |
           set -euo pipefail

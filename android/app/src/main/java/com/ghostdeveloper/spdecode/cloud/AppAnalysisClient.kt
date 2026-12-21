@@ -33,9 +33,9 @@ import kotlin.coroutines.coroutineContext
 /**
  * SP-DECODE Arnes: paid APK analysis over the V2 transport
  * (CloudDecodeClient.appAnalysisRequest, ops 25-30, HPKE-encrypted like
- * APK-QA). One credit-backed job at a time.
+ * the former internal analyzer). One credit-backed job at a time.
  *
- * Transport is the same shape as APK-QA: the accountToken (fresh
+ * Transport is the same shape as the former internal analyzer: the accountToken (fresh
  * NativeCommerceAuth session token) travels inside the HPKE-encrypted
  * request body, never in WorkManager and never as a plaintext Bearer.
  * The server — never the client — decides price, balance and whether the
@@ -157,7 +157,7 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
     private fun JSONObject.text(key: String): String? =
         if (isNull(key)) null else HarnessPresentation.text(optString(key))
 
-    // Mirror of CloudApkQaClient.qaPost: a fresh accountToken on every
+    // Mirror of the internal analyzer post: a fresh accountToken on every
     // attempt, bound into a copy of the payload, inside the V2
     // HPKE-encrypted request. CloudDecodeClient.Failure is converted to
     // this client's Failure preserving code and status: the UI and the
@@ -425,7 +425,7 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
                     val piece = block.copyOf(count)
                     try {
                         // The chunk bytes travel as the V2 binary tail (like
-                        // APK-QA op 22): the server synthesizes dataBase64
+                        // the former internal analyzer op 22): the server synthesizes dataBase64
                         // from them. A 2 MB chunk as Base64 inside the JSON
                         // metadata would exceed the native 1 MB metadata cap.
                         val payload = JSONObject()

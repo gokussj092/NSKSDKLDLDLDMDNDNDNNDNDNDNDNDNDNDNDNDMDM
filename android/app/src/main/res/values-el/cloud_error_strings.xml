@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Δεν είναι δυνατή η πρόσβαση στην υπηρεσία. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="cloud_failure_tls">Δεν ήταν δυνατή η δημιουργία ασφαλούς σύνδεσης. Ελέγξτε το δίκτυο και το ρολόι της συσκευής σας.</string>
     <string name="cloud_failure_timeout">Το αίτημα πήρε πολύ χρόνο. Δοκιμάστε ξανά όταν η σύνδεση είναι σταθερή.</string>
-    <string name="cloud_failure_integrity">Δεν ήταν δυνατή η ολοκλήρωση της επαλήθευσης της εφαρμογής. Ενημερώστε την εφαρμογή ή χρησιμοποιήστε την εξουσιοδοτημένη πρόσβαση QA.</string>
-    <string name="cloud_failure_qa_code">Λείπει η πρόσβαση QA. Ανοίξτε το SP-DECODE QA και εισαγάγετε έναν νέο προσωρινό κωδικό.</string>
+    <string name="cloud_failure_integrity">Δεν ήταν δυνατή η ολοκλήρωση της επαλήθευσης της εφαρμογής.</string>
     <string name="cloud_failure_session">Η συνεδρία σας έληξε ή δεν ήταν δυνατή η επαλήθευσή της. Δοκιμάστε ξανά.</string>
     <string name="cloud_failure_forbidden">Η πρόσβαση απαγορεύτηκε. Ελέγξτε την εξουσιοδότησή σας και δοκιμάστε ξανά.</string>
-    <string name="cloud_failure_qa">Η πρόσβαση QA δεν είναι έγκυρη, είναι απενεργοποιημένη ή έχει λήξει. Ζητήστε έναν νέο ιδιωτικό κωδικό.</string>
     <string name="cloud_failure_consent">Αποδεχθείτε τους τρέχοντες όρους και τη σημείωση απορρήτου για να χρησιμοποιήσετε την αποκωδικοποίηση Cloud.</string>
     <string name="cloud_failure_rate">Πάρα πολλά αιτήματα. Περιμένετε πριν δοκιμάσετε ξανά.</string>
     <string name="cloud_failure_large">Το αρχείο ή το αποτέλεσμα υπερβαίνει το επιτρεπόμενο μέγεθος.</string>

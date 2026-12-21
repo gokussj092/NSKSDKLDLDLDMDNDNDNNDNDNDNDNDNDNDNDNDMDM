@@ -27,8 +27,6 @@ import androidx.compose.runtime.setValue
 import com.ghostdeveloper.spdecode.cloud.CloudNewsNotice
 import com.ghostdeveloper.spdecode.cloud.CloudWhatsNewRepository
 import com.ghostdeveloper.spdecode.cloud.CloudDecodeClient
-import com.ghostdeveloper.spdecode.cloud.CloudApkQaClient
-import com.ghostdeveloper.spdecode.cloud.ApkQaWorker
 import com.ghostdeveloper.spdecode.cloud.AppAnalysisClient
 import com.ghostdeveloper.spdecode.cloud.AppAnalysisWorker
 import com.ghostdeveloper.spdecode.cloud.CloudDiagnosticsPrivacy
@@ -89,7 +87,6 @@ class MainActivity : ComponentActivity() {
         if(BuildConfig.SPDECODE_CLOUD_ENABLED && BuildConfig.SPDECODE_ADS_ENABLED)
             OnlineAdsFactory.create(this) else null
     }
-    private val apkQaClient by lazy { CloudApkQaClient(this,cloudClient) }
     private val appAnalysisClient by lazy { AppAnalysisClient(this, cloudClient) }
     private var appAnalysisObserver:Job?=null
     private var appAnalysisRunning by mutableStateOf(false)
@@ -99,15 +96,6 @@ class MainActivity : ComponentActivity() {
     private var appAnalysisPreflightLoading by mutableStateOf(false)
     private var appAnalysisHistory by mutableStateOf<List<AppAnalysisClient.JobView>>(emptyList())
     private var appAnalysisError by mutableStateOf<String?>(null)
-    private var apkQaObserver:Job?=null
-    private var apkQaRunning by mutableStateOf(false)
-    private var apkQaPhase by mutableStateOf("")
-    private var apkQaFilename by mutableStateOf("")
-    private var apkQaReceived by mutableStateOf(0L)
-    private var apkQaTotal by mutableStateOf(0L)
-    private var apkQaReport by mutableStateOf<String?>(null)
-    private var apkQaEvents by mutableStateOf<List<CloudApkQaClient.ActivityEvent>>(emptyList())
-    private var apkQaError by mutableStateOf<String?>(null)
     private val serverVpnCatalog by lazy { ServerVpnCatalogRepository(this,cloudClient) }
     private val cloudNewsRepository by lazy { CloudWhatsNewRepository(this,cloudClient) }
     private var serverVpnApps by mutableStateOf<List<ServerVpnApp>>(emptyList())
@@ -473,97 +461,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private val apkQaPicker=registerForActivityResult(ActivityResultContracts.OpenDocument()){uri->
-        if(uri!=null)startApkQa(uri)
-    }
-
-    private fun observeApkQa() {
-        if(apkQaObserver?.isActive==true || !BuildConfig.SPDECODE_APK_QA_ENABLED)return
-        apkQaObserver=scope.launch {
-            while(true) {
-                try {
-                    val latest=withContext(Dispatchers.IO){apkQaClient.snapshot()}
-                    if(latest!=null) {
-                        apkQaRunning=latest.active
-                        apkQaPhase=latest.phase
-                        apkQaFilename=latest.filename
-                        apkQaReceived=latest.receivedBytes
-                        apkQaTotal=latest.totalBytes
-                        // The indexed native viewer formats logical lines on demand.
-                        // Re-serializing a multi-megabyte report every 1.2 seconds
-                        // duplicates memory and can invalidate historic results.
-                        if(apkQaReport!==latest.report && apkQaReport!=latest.report)
-                            apkQaReport=latest.report
-                        apkQaEvents=latest.events
-                        apkQaError=latest.error
-                    }else apkQaRunning=false
-                }catch(_:IOException){
-                    // Never unlock a potentially active remote job when the
-                    // AndroidKeyStore ciphertext is damaged or unavailable.
-                    apkQaRunning=true
-                    apkQaError="APK_QA_LOCAL_STATE_UNAVAILABLE"
-                }
-                delay(1200L)
-            }
-        }
-    }
-
-    private fun reconnectApkQa() {
-        if(!BuildConfig.SPDECODE_APK_QA_ENABLED)return
-        try {
-            if(apkQaClient.hasActiveJob()){
-                ApkQaWorker.enqueue(this,replace=true)
-                observeApkQa()
-            }
-        }catch(_:Exception){
-            apkQaRunning=true
-            apkQaError="APK_QA_LOCAL_STATE_UNAVAILABLE"
-        }
-    }
-
-    private fun startApkQa(uri:Uri) {
-        if(!BuildConfig.SPDECODE_APK_QA_ENABLED)return
-        if(apkQaRunning)return
-        if(!BuildConfig.SPDECODE_CLOUD_ENABLED){
-            apkQaError="APK_QA_CLOUD_REQUIRED";return
-        }
-        if(!CloudLegalConsent.accepted(this)){
-            apkQaError="LEGAL_CONSENT_REQUIRED";showCloudLegal=true;return
-        }
-        try {
-            // Persist job metadata before network I/O; WorkManager never stores
-            // the upload capability, URI or analysis report in its plaintext Data.
-            apkQaClient.queue(uri)
-            apkQaRunning=true
-            apkQaPhase="QUEUED"
-            apkQaFilename=runCatching { apkQaClient.snapshot()?.filename.orEmpty() }
-                .getOrDefault("")
-            apkQaReceived=0L
-            apkQaTotal=0L
-            apkQaReport=null
-            apkQaEvents=emptyList()
-            apkQaError=null
-            ApkQaWorker.enqueue(this)
-            observeApkQa()
-        }catch(error:IOException){
-            apkQaError=error.message?.takeIf{it.matches(Regex("[A-Z_]{3,80}"))}
-                ?: "APK_QA_UNAVAILABLE"
-            try {apkQaRunning=apkQaClient.hasActiveJob()}
-            catch(_:Exception){apkQaRunning=true}
-        }catch(_:Exception){
-            apkQaError="APK_QA_UNAVAILABLE"
-            try {apkQaRunning=apkQaClient.hasActiveJob()}
-            catch(_:Exception){apkQaRunning=true}
-        }
-    }
-
     private val picker=registerForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         if(uri!=null)prepareSingleImport(uri)
     }
 
-    // -- SP-DECODE Arnes (paid app analysis): same observer pattern as QA,
-    // but the screen replaces the "Próximamente" placeholder, not the QA
-    // screen, and it only runs in non-QA builds. --
+    // -- SP-DECODE Arnes (paid app analysis). --
     private val appAnalysisPicker=registerForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         if(uri!=null)startAppAnalysis(uri)
     }
@@ -863,17 +765,6 @@ class MainActivity : ComponentActivity() {
                 },
                 onImport={picker.launch(arrayOf("*/*"))},
                 onImportMultiple={multiPicker.launch(arrayOf("*/*"))},
-                apkQaRunning=apkQaRunning,
-                apkQaPhase=apkQaPhase,
-                apkQaFilename=apkQaFilename,
-                apkQaReceived=apkQaReceived,
-                apkQaTotal=apkQaTotal,
-                apkQaReport=apkQaReport,
-                apkQaEvents=apkQaEvents,
-                apkQaError=apkQaError,
-                onApkQaPick={apkQaPicker.launch(arrayOf("application/vnd.android.package-archive","application/octet-stream","*/*"))},
-                onApkQaCancel={},
-                onApkQaRetry={reconnectApkQa()},
                 appAnalysisPreflight=appAnalysisPreflight,
                 appAnalysisPreflightLoading=appAnalysisPreflightLoading,
                 appAnalysisJob=appAnalysisJob,
@@ -1009,13 +900,7 @@ class MainActivity : ComponentActivity() {
                             onlineAds?.stop()
                             cloudClient.clearSession()
                             WorkManager.getInstance(this@MainActivity)
-                                .cancelUniqueWork("spdecode-apk-qa-single-upload")
-                            // Consent withdrawal pauses background work but
-                            // does not fake a terminal result or release server lock.
-                            apkQaRunning=try{apkQaClient.hasActiveJob()}
-                                catch(_:Exception){true}
-                            apkQaError="LEGAL_CONSENT_REQUIRED"
-                            apkQaReport=null
+                                .cancelUniqueWork("spdecode-app-analysis-single")
                             serverVpnRefresh?.cancel()
                             job?.cancel()
                             serverVpnApps=emptyList()
@@ -1156,8 +1041,7 @@ class MainActivity : ComponentActivity() {
             }
             }
         }
-        if(BuildConfig.SPDECODE_APK_QA_ENABLED)observeApkQa()
-        if(BuildConfig.SPDECODE_CLOUD_ENABLED && !BuildConfig.SPDECODE_APK_QA_ENABLED)
+        if(BuildConfig.SPDECODE_CLOUD_ENABLED)
             observeAppAnalysis()
         if(savedInstanceState==null && !showCloudLegal)handleExternalIntent(intent)
     }
@@ -1185,15 +1069,7 @@ class MainActivity : ComponentActivity() {
                 onlineAds?.initialize(this@MainActivity)
         }else if(BuildConfig.SPDECODE_ADS_ENABLED && !showCloudLegal)
             onlineAds?.initialize(this)
-        if(BuildConfig.SPDECODE_APK_QA_ENABLED && !showCloudLegal){
-            observeApkQa()
-            try {if(apkQaClient.hasActiveJob())ApkQaWorker.enqueue(this)}
-            catch(_:Exception){
-                apkQaRunning=true
-                apkQaError="APK_QA_LOCAL_STATE_UNAVAILABLE"
-            }
-        }
-        if(BuildConfig.SPDECODE_CLOUD_ENABLED && !BuildConfig.SPDECODE_APK_QA_ENABLED && !showCloudLegal){
+        if(BuildConfig.SPDECODE_CLOUD_ENABLED && !showCloudLegal){
             observeAppAnalysis()
             reconnectAppAnalysis()
             refreshAppAnalysis()
@@ -1324,7 +1200,7 @@ class MainActivity : ComponentActivity() {
             }catch(e:CancellationException){throw e}
             catch(error:Exception) {
                 // Cloud credential inspection can fail before any decoder runs.
-                // Never disguise a missing QA code or network failure as a bad HC file.
+                // Never disguise a network failure as a bad HC file.
                 if(BuildConfig.SPDECODE_CLOUD_ENABLED) {
                     if(generation==credentialPrepareGeneration)
                         message=com.ghostdeveloper.spdecode.cloud.CloudUserErrors.message(
@@ -1471,7 +1347,7 @@ class MainActivity : ComponentActivity() {
                 catch(e:CancellationException){throw e}
                 catch(_:Exception){toast(R.string.history_storage_error)}
                 tab=0
-                if(BuildConfig.SPDECODE_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)
+                if(BuildConfig.SPDECODE_ADS_ENABLED)
                     onlineAds?.onSavedResult(this@MainActivity,record.id,stored,cloudClient.consumeAdsDirective())
                     PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}
@@ -1573,7 +1449,7 @@ class MainActivity : ComponentActivity() {
                 catch(e:CancellationException){throw e}
                 catch(_:Exception){toast(R.string.history_storage_error)}
                 tab=0
-                if(BuildConfig.SPDECODE_ADS_ENABLED && !BuildConfig.SPDECODE_ADS_EVERY_FILE_QA)
+                if(BuildConfig.SPDECODE_ADS_ENABLED)
                     onlineAds?.onSavedResult(this@MainActivity,record.id,stored,cloudClient.consumeAdsDirective())
                     PlayRatingPrompt.onDecodeSuccess(this@MainActivity)
             }catch(e:CancellationException){throw e}

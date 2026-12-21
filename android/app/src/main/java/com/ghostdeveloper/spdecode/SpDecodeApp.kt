@@ -135,17 +135,6 @@ internal fun SpDecodeApp(
     onCatalogUpdates:(Boolean)->Unit={},
     usageAnalyticsEnabled:Boolean=false,
     onUsageAnalytics:(Boolean)->Unit={},
-    apkQaRunning:Boolean=false,
-    apkQaPhase:String="",
-    apkQaFilename:String="",
-    apkQaReceived:Long=0L,
-    apkQaTotal:Long=0L,
-    apkQaReport:String?=null,
-    apkQaEvents:List<com.ghostdeveloper.spdecode.cloud.CloudApkQaClient.ActivityEvent> = emptyList(),
-    apkQaError:String?=null,
-    onApkQaPick:()->Unit={},
-    onApkQaCancel:()->Unit={},
-    onApkQaRetry:()->Unit={},
     appAnalysisPreflight:com.ghostdeveloper.spdecode.cloud.AppAnalysisClient.Preflight?=null,
     appAnalysisPreflightLoading:Boolean=false,
     appAnalysisJob:com.ghostdeveloper.spdecode.cloud.AppAnalysisClient.JobView?=null,
@@ -189,12 +178,7 @@ internal fun SpDecodeApp(
                         onDecodeCloud=onDecodeCloud,
                         highlightGuide=if(!whatsNew && !busy)guideStep else null)
                     1->HistoryScreen(session,onSelect,onDeleteSelected,onClear,onImportMultiple,onFavorite)
-                    2->if(BuildConfig.SPDECODE_APK_QA_ENABLED)
-                            ApkQaAnalysisScreen(apkQaRunning,apkQaPhase,apkQaReceived,
-                                apkQaTotal,apkQaReport,apkQaError,onApkQaPick,onApkQaCancel,
-                                events=apkQaEvents,sourceFilename=apkQaFilename,
-                                onRetry=onApkQaRetry)
-                        else AppAnalysisScreen(
+                    2->AppAnalysisScreen(
                             preflight=appAnalysisPreflight,
                             preflightLoading=appAnalysisPreflightLoading,
                             job=appAnalysisJob,running=appAnalysisRunning,

@@ -5,11 +5,9 @@
     <string name="cloud_failure_network">サービスに接続できません。通信状態を確認してください。</string>
     <string name="cloud_failure_tls">安全な接続を確立できません。ネットワークと端末の時刻を確認してください。</string>
     <string name="cloud_failure_timeout">処理がタイムアウトしました。通信が安定してから再試行してください。</string>
-    <string name="cloud_failure_integrity">アプリを検証できません。更新するか許可された QA アクセスを使用してください。</string>
-    <string name="cloud_failure_qa_code">QA アクセスがありません。SP-DECODE QA を開いて新しい一時コードを入力してください。</string>
+    <string name="cloud_failure_integrity">アプリを検証できません。</string>
     <string name="cloud_failure_session">セッションの期限切れ、または検証できません。再試行してください。</string>
     <string name="cloud_failure_forbidden">アクセスが拒否されました。権限を確認してください。</string>
-    <string name="cloud_failure_qa">QA アクセスが無効か期限切れです。新しい専用コードを要求してください。</string>
     <string name="cloud_failure_consent">Cloud デコードには最新の利用規約とプライバシー通知への同意が必要です。</string>
     <string name="cloud_failure_rate">リクエストが多すぎます。しばらく待って再試行してください。</string>
     <string name="cloud_failure_large">ファイルまたは結果がサイズ上限を超えています。</string>

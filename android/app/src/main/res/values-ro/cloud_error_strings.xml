@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Serviciul nu poate fi accesat. Verifică conexiunea și încearcă din nou.</string>
     <string name="cloud_failure_tls">Nu s-a putut stabili o conexiune securizată. Verifică rețeaua și ceasul dispozitivului.</string>
     <string name="cloud_failure_timeout">Solicitarea a durat prea mult. Încearcă din nou când conexiunea este stabilă.</string>
-    <string name="cloud_failure_integrity">Verificarea aplicației nu a putut fi finalizată. Actualizează aplicația sau folosește accesul QA autorizat.</string>
-    <string name="cloud_failure_qa_code">Accesul QA lipsește. Deschide SP-DECODE QA și introdu un nou cod temporar.</string>
+    <string name="cloud_failure_integrity">Verificarea aplicației nu a putut fi finalizată.</string>
     <string name="cloud_failure_session">Sesiunea ta a expirat sau nu a putut fi verificată. Te rugăm să reîncerci.</string>
     <string name="cloud_failure_forbidden">Acces refuzat. Verifică autorizarea și încearcă din nou.</string>
-    <string name="cloud_failure_qa">Accesul QA este invalid, dezactivat sau expirat. Solicită un nou cod privat.</string>
     <string name="cloud_failure_consent">Acceptă termenii actuali și nota de confidențialitate pentru a folosi decodarea Cloud.</string>
     <string name="cloud_failure_rate">Prea multe solicitări. Așteaptă înainte de a reîncerca.</string>
     <string name="cloud_failure_large">Fișierul sau rezultatul depășește dimensiunea permisă.</string>

@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Službu nelze kontaktovat. Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="cloud_failure_tls">Nepodařilo se navázat zabezpečené připojení. Zkontrolujte síť a hodiny zařízení.</string>
     <string name="cloud_failure_timeout">Požadavek trval příliš dlouho. Zkuste to znovu, až bude připojení stabilní.</string>
-    <string name="cloud_failure_integrity">Ověření aplikace se nepodařilo dokončit. Aktualizujte aplikaci nebo použijte autorizovaný přístup QA.</string>
-    <string name="cloud_failure_qa_code">Přístup QA chybí. Otevřete SP-DECODE QA a zadejte nový dočasný kód.</string>
+    <string name="cloud_failure_integrity">Ověření aplikace se nepodařilo dokončit.</string>
     <string name="cloud_failure_session">Vaše relace vypršela nebo ji nebylo možné ověřit. Zkuste to prosím znovu.</string>
     <string name="cloud_failure_forbidden">Přístup odepřen. Zkontrolujte své oprávnění a zkuste to znovu.</string>
-    <string name="cloud_failure_qa">Přístup QA je neplatný, zakázaný nebo vypršel. Požádejte o nový soukromý kód.</string>
     <string name="cloud_failure_consent">Pro používání dekódování Cloud přijměte aktuální podmínky a oznámení o ochraně osobních údajů.</string>
     <string name="cloud_failure_rate">Příliš mnoho požadavků. Před dalším pokusem chvíli počkejte.</string>
     <string name="cloud_failure_large">Soubor nebo výsledek překračuje povolenou velikost.</string>

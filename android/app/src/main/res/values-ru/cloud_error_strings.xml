@@ -4,11 +4,9 @@
     <string name="cloud_failure_network">Не удалось связаться с сервисом. Проверьте сеть.</string>
     <string name="cloud_failure_tls">Ошибка защищённого соединения. Проверьте сеть и время устройства.</string>
     <string name="cloud_failure_timeout">Время ожидания истекло. Повторите попытку.</string>
-    <string name="cloud_failure_integrity">Не удалось проверить приложение. Обновите его или используйте разрешённый QA-доступ.</string>
-    <string name="cloud_failure_qa_code">Нет доступа QA. Откройте SP-DECODE QA и введите новый код.</string>
+    <string name="cloud_failure_integrity">Не удалось проверить приложение.</string>
     <string name="cloud_failure_session">Срок сеанса истёк или проверка не удалась. Повторите попытку.</string>
     <string name="cloud_failure_forbidden">Доступ запрещён. Проверьте разрешения.</string>
-    <string name="cloud_failure_qa">QA-доступ неверен, отключён или истёк.</string>
     <string name="cloud_failure_consent">Примите действующие условия и уведомление о конфиденциальности.</string>
     <string name="cloud_failure_rate">Слишком много запросов. Подождите.</string>
     <string name="cloud_failure_large">Файл или результат превышает допустимый размер.</string>
