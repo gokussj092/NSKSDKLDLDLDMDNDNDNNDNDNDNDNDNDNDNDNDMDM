@@ -101,7 +101,7 @@ test('client shows SP-DECODE Arnes with its icon and the exact token notice',()=
 
 test('150 MB cap is set in both the QA service and the QA client',()=>{
  assert(read('../../cloud/apk_analysis/qa_service.py').includes('MAX_APK = 150 * 1000 * 1000'));
- assert(read('../../android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/CloudApkQaClient.kt')
-  .includes('MAX_BYTES=150L*1000L*1000L'));
+ assert(read('../../android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/AppAnalysisClient.kt')
+  .includes('MAX_BYTES = 150L * 1000L * 1000L'));
  assert(read('lib/app-analysis.mjs').includes('MAX_APK_BYTES=150*1000*1000'));
 });

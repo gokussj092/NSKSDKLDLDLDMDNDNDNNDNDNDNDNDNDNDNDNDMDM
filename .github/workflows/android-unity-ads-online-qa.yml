@@ -169,6 +169,7 @@ on:
       - cloud/web/lib/bound-auth.mjs
       - cloud/web/lib/v2-routes.mjs
       - cloud/web/tests/app-analysis-transfer.test.mjs
+      - cloud/web/tests/app-analysis-contract.test.mjs
       - android/app/src/main/res/**/harness_strings.xml
       - android/app/src/main/java/com/ghostdeveloper/spdecode/cloud/HarnessPresentation.kt
       - android/app/src/test/java/com/ghostdeveloper/spdecode/cloud/HarnessPresentationTest.kt
