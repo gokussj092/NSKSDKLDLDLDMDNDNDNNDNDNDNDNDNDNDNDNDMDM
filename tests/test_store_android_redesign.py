@@ -36,7 +36,7 @@ class StoreAndroidRedesignTest(unittest.TestCase):
     def test_visibility_and_enablement_are_server_owned(self):
         catalog = read("NativeStoreCatalog.kt")
         self.assertIn("val serverSalesOpen", catalog)
-        self.assertIn("serverSalesOpen&&!BuildConfig.SPDECODE_PLAY_UPDATES", catalog)
+        self.assertIn("live&&authEnabled&&!BuildConfig.SPDECODE_PLAY_UPDATES", catalog)
         self.assertIn("fun saleEnabled(", catalog)
         # Priced plans are not filtered out by availability/providers at parse.
         self.assertNotIn('optBoolean("available",false)&&methods.isNotEmpty()', catalog)

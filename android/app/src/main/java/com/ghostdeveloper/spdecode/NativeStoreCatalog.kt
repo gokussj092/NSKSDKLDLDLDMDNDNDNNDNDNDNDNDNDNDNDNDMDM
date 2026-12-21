@@ -38,7 +38,7 @@ internal data class NativeStoreCatalog(
     val serverSalesOpen:Boolean get()=live&&authEnabled
     // Play builds keep public sale off until Pedro orders otherwise; the
     // button then stays visible (when the server delivers the plan) but grey.
-    val publicSalesOpen:Boolean get()=serverSalesOpen&&!BuildConfig.SPDECODE_PLAY_UPDATES
+    val publicSalesOpen:Boolean get()=live&&authEnabled&&!BuildConfig.SPDECODE_PLAY_UPDATES
     fun saleEnabled(available:Boolean,providers:List<String>,prices:Map<String,Int>,
         version:Int,buildAllows:Boolean=!BuildConfig.SPDECODE_PLAY_UPDATES):Boolean =
         serverSalesOpen&&buildAllows&&available&&version>0&&

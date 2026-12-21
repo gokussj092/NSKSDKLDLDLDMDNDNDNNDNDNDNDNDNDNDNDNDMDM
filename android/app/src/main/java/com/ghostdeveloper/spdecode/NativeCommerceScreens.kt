@@ -460,8 +460,7 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                                         accountSnapshot=auth.account()
                                     }},apiOffer=selectedOffer,apiVersion=catalog?.apiVersion?:0,
                                     allowedIp=serverIp.trim(),publicSalesOpen=publicSalesOpen,
-                                    buyAllowed=serverIp.isBlank()||
-                                        CommercialServerIp.isPublicLiteral(serverIp))
+                                    buyAllowed=serverIp.isBlank()||CommercialServerIp.isPublicLiteral(serverIp))
                             }
                         }
                     }

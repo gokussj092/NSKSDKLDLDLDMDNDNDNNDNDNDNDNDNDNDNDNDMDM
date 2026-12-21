@@ -9,17 +9,27 @@ def read(path):
 
 
 class AndroidUnityReleaseContract(unittest.TestCase):
-    def test_store_shows_only_live_purchases_and_simple_disabled_label(self):
+    def test_store_visibility_is_server_owned_and_play_sale_stays_off(self):
         base="android/app/src/main/java/com/ghostdeveloper/spdecode/"
         model=read(base+"NativeStoreCatalog.kt")
         ui=read(base+"NativeCommerceScreens.kt")
         checkout=read(base+"CommerceAdFreePurchase.kt")
         self.assertIn("live&&authEnabled&&!BuildConfig.SPDECODE_PLAY_UPDATES",model)
+        self.assertIn("fun saleEnabled(",model)
+        # Priced plans delivered by the server stay visible while disabled;
+        # purchasable* only decides whether Buy is white or grey.
+        self.assertIn("val creditPacks=catalog?.creditPacks.orEmpty()",ui)
+        self.assertIn("val apiOffers=catalog?.apiPlans.orEmpty()",ui)
+        self.assertIn("val adFreeOffer=catalog?.adFree",ui)
+        self.assertIn("purchasableCreditPacks",ui)
         self.assertIn("purchasableApiPlans",ui)
-        self.assertIn("adFreeForSale",ui)
-        self.assertIn("Desactivado por el momento",checkout)
-        self.assertIn("if(!saleEnabled)",checkout)
-        self.assertIn("Text(StorefrontLabels.buy(language))",checkout)
+        self.assertIn("adFreeSaleEnabled",ui)
+        self.assertIn("R.string.store_temporarily_disabled",checkout)
+        self.assertIn("Desactivado por el momento",
+            read("android/app/src/main/res/values-es/commerce.xml"))
+        self.assertIn("StoreBuyButton(enabled=false",checkout)
+        self.assertIn("Icons.Outlined.Storefront",checkout)
+        self.assertIn("R.string.store_buy",checkout)
         self.assertNotIn('page="cart"',ui)
 
     def test_catalog_mode_is_exclusive_and_full_download_skips_probe(self):
@@ -200,7 +210,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         for locale in ("pt","fr","de","it","ru","tr","ar","fa","hi","ja","id","vi"):
             self.assertIn('"' + locale + '" to """',langs)
         self.assertIn("internal val keys=listOf(",i18n)
-        self.assertIn('val availableApiOffers=if(publicSalesOpen)',native)
+        self.assertIn('val apiOffers=catalog?.apiPlans.orEmpty()',native)
         self.assertIn('apiOffer=selectedOffer',native)
         self.assertIn('quoteProduct(product,term,provider,currency,country,region,allowedIp)',read("android/app/src/main/java/com/ghostdeveloper/spdecode/CommerceAdFreePurchase.kt"))
 
@@ -521,12 +531,14 @@ class AndroidUnityReleaseContract(unittest.TestCase):
         store=read("android/app/src/main/java/com/ghostdeveloper/spdecode/NativeCommerceScreens.kt")
         chat=read("android/app/src/main/java/com/ghostdeveloper/spdecode/CommerceSupportPage.kt")
         self.assertIn('Text("ADS"',logo)
-        self.assertIn("Color(0xFFFF4545)",logo)
+        self.assertIn("Color(0xFFB71C1C)",logo)
+        self.assertIn("Color(0xFFFFFFFF)",logo)
+        self.assertIn("Alignment.Center",logo)
         self.assertNotIn("Icons.Outlined.Campaign",logo)
         self.assertIn("Icons.Outlined.Block",logo)
-        self.assertIn("AdFreeSymbol(modifier=Modifier.size(65.dp))",checkout)
-        self.assertIn("AdFreeSymbol(modifier=Modifier.size(65.dp))",account)
-        self.assertIn("AdFreeSymbol(modifier=Modifier.size(29.dp))",store)
+        self.assertIn("AdFreeSymbol(modifier=Modifier.size(72.dp))",checkout)
+        self.assertIn("AdFreeSymbol(modifier=Modifier.size(72.dp))",account)
+        self.assertIn("AdFreeSymbol(modifier=Modifier.size(42.dp))",store)
         self.assertIn("BasicTextField(",chat)
         self.assertIn("itemsIndexed(displayItems",chat)
         self.assertIn("ChatDayDivider(",chat)
