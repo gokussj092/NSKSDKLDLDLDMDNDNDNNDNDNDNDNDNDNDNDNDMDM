@@ -48,7 +48,7 @@ import kotlin.coroutines.coroutineContext
  * filesDir/app-analysis/ so the user can re-export it without the server
  * link. WorkManager (AppAnalysisWorker) drives executeQueued(); the
  * Activity only observes the local snapshot. The result download uses the
- * signed link the server returns (JobView.downloadUrl); ORIGIN is kept
+ * signed link the server returns (JobView.downloadUrl).
  * only for that download and its Bearer fallback.
  */
 internal class AppAnalysisClient(context: Context, private val cloud: CloudDecodeClient = CloudDecodeClient(context)) {
@@ -92,7 +92,6 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         private const val MAX_CHUNK = 2 * 1024 * 1024
         private const val MAX_RESULT_BYTES = 32 * 1024 * 1024
         private const val WORK_BUDGET_MS = 6L * 60L * 1000L
-        private const val ORIGIN = "https://spdecode.xyz"
         private const val KEY_ALIAS = "spdecode_app_analysis_v1"
         private const val PREFS = "spdecode-app-analysis"
         // Cached preflight (balance/price/creditsPerAnalysis) is only a
@@ -482,8 +481,8 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
                 it.isNotBlank() && (it.startsWith("https://") || it.startsWith("/"))
             }
             val url = when {
-                signed == null -> URL(ORIGIN + "/api/v2/app-analysis/" + job.jobId + "/download")
-                signed.startsWith("/") -> URL(ORIGIN + signed)
+                signed == null -> URL(com.ghostdeveloper.spdecode.NativeProfileRules.r(20,0,job.jobId)[0])
+                signed.startsWith("/") -> URL(com.ghostdeveloper.spdecode.NativeProfileRules.r(22,0,signed)[0])
                 else -> URL(signed)
             }
             val connection = url.openConnection() as HttpURLConnection
@@ -493,7 +492,8 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
                 connection.readTimeout = 60000
                 connection.setRequestProperty("Accept", "application/zip")
                 if (signed == null)
-                    connection.setRequestProperty("Authorization", "Bearer " + token())
+                    val q=com.ghostdeveloper.spdecode.NativeProfileRules.r(20,0,job.jobId)
+                    connection.setRequestProperty(q[6], q[7] + token())
                 if (connection.responseCode !in 200..299) return@withContext false
                 val digest = MessageDigest.getInstance("SHA-256")
                 val buffer = ByteArray(256 * 1024)

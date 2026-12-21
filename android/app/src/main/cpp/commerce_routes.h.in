@@ -1,0 +1,54 @@
+#pragma once
+// Per-build XOR-encoded commercial routes/headers. Reversible obfuscation,
+// not secret encryption: no credential is compiled into the app. Kotlin only
+// passes opaque operation codes, so host/paths/headers stay out of the DEX.
+#include <string>
+namespace commerce {
+template <size_t N> std::string dec(const volatile unsigned char (&bytes)[N]) {
+    std::string out; out.reserve(N-1);
+    for(size_t i=0;i<N-1;++i)
+        out.push_back(static_cast<char>(bytes[i] ^ ((@SPDECODE_STRING_KEY@ + i*31) & 255)));
+    return out;
+}
+inline std::string origin(){const volatile unsigned char b[]={@C_ORIGIN@};return dec(b);}
+inline std::string route(int op){
+    switch(op){
+    case 1:{const volatile unsigned char b[]={@C_R1@};return dec(b);}
+    case 2:{const volatile unsigned char b[]={@C_R2@};return dec(b);}
+    case 3:{const volatile unsigned char b[]={@C_R3@};return dec(b);}
+    case 4:{const volatile unsigned char b[]={@C_R4@};return dec(b);}
+    case 5:{const volatile unsigned char b[]={@C_R5@};return dec(b);}
+    case 6:{const volatile unsigned char b[]={@C_R6@};return dec(b);}
+    case 7:{const volatile unsigned char b[]={@C_R7@};return dec(b);}
+    case 8:{const volatile unsigned char b[]={@C_R8@};return dec(b);}
+    case 9:{const volatile unsigned char b[]={@C_R9@};return dec(b);}
+    case 10:{const volatile unsigned char b[]={@C_R10@};return dec(b);}
+    case 11:{const volatile unsigned char b[]={@C_R11@};return dec(b);}
+    case 12:{const volatile unsigned char b[]={@C_R12@};return dec(b);}
+    case 13:{const volatile unsigned char b[]={@C_R13@};return dec(b);}
+    case 14:{const volatile unsigned char b[]={@C_R14@};return dec(b);}
+    case 15:{const volatile unsigned char b[]={@C_R15@};return dec(b);}
+    case 16:{const volatile unsigned char b[]={@C_R16@};return dec(b);}
+    case 17:{const volatile unsigned char b[]={@C_R17@};return dec(b);}
+    case 18:{const volatile unsigned char b[]={@C_R18@};return dec(b);}
+    case 19:{const volatile unsigned char b[]={@C_R19@};return dec(b);}
+    default:return {};
+    }
+}
+inline std::string analysisPrefix(){const volatile unsigned char b[]={@C_ANALYSIS_PRE@};return dec(b);}
+inline std::string analysisSuffix(){const volatile unsigned char b[]={@C_ANALYSIS_SUF@};return dec(b);}
+inline std::string apiPrefix(){const volatile unsigned char b[]={@C_API_PREFIX@};return dec(b);}
+inline std::string hAccept(){const volatile unsigned char b[]={@C_H_ACCEPT@};return dec(b);}
+inline std::string hCache(){const volatile unsigned char b[]={@C_H_CACHE@};return dec(b);}
+inline std::string hAuth(){const volatile unsigned char b[]={@C_H_AUTH@};return dec(b);}
+inline std::string hBearer(){const volatile unsigned char b[]={@C_H_BEARER@};return dec(b);}
+inline std::string hOrigin(){const volatile unsigned char b[]={@C_H_ORIGIN@};return dec(b);}
+inline std::string hContentType(){const volatile unsigned char b[]={@C_H_CT@};return dec(b);}
+inline std::string vJson(){const volatile unsigned char b[]={@C_V_JSON@};return dec(b);}
+inline std::string vNoStore(){const volatile unsigned char b[]={@C_V_NOSTORE@};return dec(b);}
+inline std::string hSupportAvatars(){const volatile unsigned char b[]={@C_H_SUP_AV@};return dec(b);}
+inline std::string vShared(){const volatile unsigned char b[]={@C_V_SHARED@};return dec(b);}
+inline std::string hMobileAuth(){const volatile unsigned char b[]={@C_H_MOB_AUTH@};return dec(b);}
+inline std::string vAndroid(){const volatile unsigned char b[]={@C_V_ANDROID@};return dec(b);}
+inline std::string hSetAuthToken(){const volatile unsigned char b[]={@C_H_SET_TOKEN@};return dec(b);}
+}

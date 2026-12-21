@@ -58,7 +58,6 @@ internal class NativeCommerceAuth(private val context:Context) {
         }
         throw AuthFailure("ACTIVITY_REQUIRED")
     }
-    private val origin="https://spdecode.xyz"
     private val prefs=context.getSharedPreferences("spdecode-native-commerce-session",Context.MODE_PRIVATE)
     private val keyAlias="spdecode_commerce_session_v1"
     private fun encrypt(value:String):String {
@@ -125,47 +124,34 @@ internal class NativeCommerceAuth(private val context:Context) {
         if(!prefs.edit().putString("session",encrypt(token)).commit())
             throw IllegalStateException("SESSION_NOT_PERSISTED")
     }
-    private suspend fun http(path:String,method:String="GET",body:JSONObject?=null,
+    private suspend fun http(op:Int,method:String="GET",body:JSONObject?=null,
         authenticated:Boolean=false):Pair<JSONObject,String?> = withContext(Dispatchers.IO){
-        require(path.startsWith("/api/") && !path.contains("..") && !path.contains("://"))
-        val url=URL(origin+path)
-        val connection=url.openConnection() as HttpURLConnection
+        val m=when(method){"GET"->0;"POST"->1;"PATCH"->2;else->throw IllegalArgumentException("METHOD")}
+        val q=NativeProfileRules.r(op,m,"")
+        require(q.size>=16){"ROUTE"}
+        val connection=URL(q[0]).openConnection() as HttpURLConnection
         try{
             connection.instanceFollowRedirects=false
             connection.connectTimeout=8000
-            // Subir una captura (JPEG en base64) en redes lentas necesita más
-            // margen que una petición JSON pequeña.
-            connection.readTimeout=if(path=="/api/support" && method=="POST")30_000 else 8000
+            connection.readTimeout=q[13].toInt()
             connection.requestMethod=method
-            connection.setRequestProperty("Accept","application/json")
-            connection.setRequestProperty("Cache-Control","no-store")
-            if(path=="/api/support" && method=="GET")
-                connection.setRequestProperty("X-SPDECODE-Support-Avatars","shared-v1")
+            connection.setRequestProperty(q[2],q[3])
+            connection.setRequestProperty(q[4],q[5])
+            if(q[11].isNotEmpty())connection.setRequestProperty(q[11],q[12])
             if(authenticated){
                 val token=sessionToken()?:throw IllegalStateException("SIGN_IN_REQUIRED")
-                connection.setRequestProperty("Authorization","Bearer "+token)
+                connection.setRequestProperty(q[6],q[7]+token)
             }
             if(method!="GET"){
                 connection.doOutput=true
-                connection.setRequestProperty("Origin",origin)
-                connection.setRequestProperty("Content-Type","application/json")
-                if(path=="/api/auth/sign-in/social")
-                    connection.setRequestProperty("X-SPDECODE-Mobile-Auth","android-v1")
+                connection.setRequestProperty(q[8],q[1])
+                connection.setRequestProperty(q[9],q[10])
                 val bytes=(body?:JSONObject()).toString().toByteArray(Charsets.UTF_8)
-                // /api/support admite una captura JPEG de ~1,5 MB en base64
-                // (~2,0 M caracteres) más el texto; el resto sigue en 16 KB.
-                require(bytes.size<=when{
-                    path=="/api/support" && method=="POST"->2_300_000
-                    path=="/api/account/profile"->119_000
-                    else->16*1024
-                })
+                require(bytes.size<=q[14].toInt())
                 connection.outputStream.use{it.write(bytes)}
             }
             val status=connection.responseCode
             if(status !in 200..299){
-                // Parse bounded, non-sensitive API error codes. Never expose tokens
-                // or arbitrary server response bodies in the user interface.
-                // SUPPORT_SUSPENDED also carries suspendedUntil (ISO deadline).
                 val errorObject=runCatching{
                     connection.errorStream?.use{stream->
                         val buffer=ByteArray(4096)
@@ -189,10 +175,10 @@ internal class NativeCommerceAuth(private val context:Context) {
                 }
                 throw AuthFailure(error,suspendedUntil)
             }
-            if(!connection.contentType.orEmpty().startsWith("application/json"))
+            if(!connection.contentType.orEmpty().startsWith(q[10]))
                 throw IllegalStateException("INVALID_RESPONSE")
             val output=ByteArrayOutputStream()
-            val responseLimit=if(path=="/api/support" && method=="GET")4*1024*1024 else 256*1024
+            val responseLimit=q[15].toInt()
             connection.inputStream.use{input->
                 val buffer=ByteArray(4096)
                 while(true){
@@ -203,12 +189,12 @@ internal class NativeCommerceAuth(private val context:Context) {
                 }
             }
             Pair(JSONObject(output.toString(Charsets.UTF_8.name())),
-                connection.getHeaderField("set-auth-token"))
+                connection.getHeaderField(q[17]))
         } finally {connection.disconnect()}
     }
     suspend fun signInWithGoogle(acceptedPolicies:Boolean):JSONObject {
         if(!acceptedPolicies)throw IllegalStateException("CONSENT_REQUIRED")
-        val config=try { http("/api/auth/native-config").first }
+        val config=try { http(1).first }
             catch(e:AuthFailure){throw AuthFailure(
                 if(e.code=="MOBILE_AUTH_ENDPOINT_MISSING")"NATIVE_AUTH_NOT_DEPLOYED"
                 else e.code)}
@@ -251,7 +237,7 @@ internal class NativeCommerceAuth(private val context:Context) {
             JSONObject().put("token",idToken))
             .put("acceptedTerms","2026-11-10")
             .put("acceptedPrivacy","2026-11-10")
-        val response=http("/api/auth/sign-in/social","POST",body)
+        val response=http(2,"POST",body)
         if(response.first.optBoolean("redirect",false))
             throw AuthFailure("GOOGLE_NATIVE_TOKEN_FLOW_UNSUPPORTED")
         val session=response.second?.takeIf{it.isNotBlank()}
@@ -265,7 +251,7 @@ internal class NativeCommerceAuth(private val context:Context) {
     }
     suspend fun account():JSONObject?{
         if(sessionToken()==null){CommerceSession.clear();return null}
-        val response=try{http("/api/account",authenticated=true).first}
+        val response=try{http(3,authenticated=true).first}
             catch(e:AuthFailure){
                 if(e.code=="SIGN_IN_REQUIRED")wipeSession()
                 return null
@@ -282,7 +268,7 @@ internal class NativeCommerceAuth(private val context:Context) {
         val streak=response.optJSONObject("streak")
         if(streak?.has("timeZoneLocked")==true && !streak.optBoolean("timeZoneLocked")){
             // Only an IANA zone is proposed. Dates, progress and credits are never sent.
-            runCatching { http("/api/account/streak","POST",JSONObject()
+            runCatching { http(4,"POST",JSONObject()
                 .put("timeZone",java.time.ZoneId.systemDefault().id),true).first }
                 .getOrNull()?.optJSONObject("streak")?.let{response.put("streak",it)}
         }
@@ -312,14 +298,14 @@ internal class NativeCommerceAuth(private val context:Context) {
             throw AuthFailure("INVALID_AVATAR")
         val body=JSONObject().put("name",normalizedName).put("username",normalizedHandle)
         if(replaceAvatar)body.put("avatarData",avatarData ?: JSONObject.NULL)
-        http("/api/account/profile","PATCH",body,true)
+        http(5,"PATCH",body,true)
         return account()?:throw AuthFailure("ACCOUNT_SESSION_UNAVAILABLE")
     }
     suspend fun redeemGift(code:String):JSONObject {
         val normalized=code.trim()
         if(!Regex("SPG-[A-Za-z0-9_-]{22}").matches(normalized))
             throw AuthFailure("GIFT_INVALID")
-        val result=http("/api/store/redeem","POST",JSONObject().put("code",normalized),true).first
+        val result=http(6,"POST",JSONObject().put("code",normalized),true).first
         account()
         return result
     }
@@ -328,13 +314,13 @@ internal class NativeCommerceAuth(private val context:Context) {
             throw AuthFailure("INVALID_PASSWORD")
         val body=JSONObject().put("newPassword",newPassword)
         if(current!=null)body.put("currentPassword",current)
-        return http("/api/account/password","PATCH",body,true).first
+        return http(7,"PATCH",body,true).first
     }
     suspend fun signInWithEmail(email:String,password:String):JSONObject{
         val identity=email.trim().lowercase(java.util.Locale.ROOT)
         if(identity.length !in 3..254||!identity.contains("@")||password.isEmpty()||
             password.length>128)throw AuthFailure("INVALID_CREDENTIALS")
-        val response=http("/api/auth/sign-in/email","POST",
+        val response=http(8,"POST",
             JSONObject().put("email",identity).put("password",password)
                 .put("rememberMe",true))
         val session=response.second?.takeIf{it.isNotBlank()}
@@ -350,26 +336,26 @@ internal class NativeCommerceAuth(private val context:Context) {
         return snapshot
     }
     suspend fun notificationInbox():JSONObject =
-        http("/api/account/notifications",authenticated=true).first
+        http(9,authenticated=true).first
     suspend fun markNotification(id:String):JSONObject =
-        http("/api/account/notifications","POST",
+        http(9,"POST",
             JSONObject().put("action","read").put("id",id),true).first
     suspend fun markAllNotifications():JSONObject =
-        http("/api/account/notifications","POST",
+        http(9,"POST",
             JSONObject().put("action","read-all"),true).first
     suspend fun accountActivity():JSONObject =
-        http("/api/account/activity",authenticated=true).first
+        http(10,authenticated=true).first
     suspend fun registerPushToken(token:String):JSONObject {
         if(!token.matches(Regex("[A-Za-z0-9:_-]{32,512}")))
             throw AuthFailure("INVALID_PUSH_TOKEN")
-        return http("/api/account/notifications","POST",
+        return http(9,"POST",
             JSONObject().put("action","register").put("token",token),true).first
     }
     suspend fun unregisterPushToken(token:String):JSONObject =
-        http("/api/account/notifications","POST",
+        http(9,"POST",
             JSONObject().put("action","unregister").put("token",token),true).first
     suspend fun supportInbox():JSONObject {
-        val inbox=http("/api/support",authenticated=true).first
+        val inbox=http(11,authenticated=true).first
         if(inbox.optString("avatarFormat")=="shared-v1"){
             val avatars=inbox.optJSONObject("avatars")
             fun resolve(agent:JSONObject?){
@@ -389,37 +375,35 @@ internal class NativeCommerceAuth(private val context:Context) {
         return inbox
     }
     suspend fun markSupportThreadRead(threadId:String):JSONObject =
-        http("/api/support","POST",
+        http(11,"POST",
             JSONObject().put("action","read").put("threadId",threadId),true).first
     suspend fun openSupportThread(subject:String,category:String,message:String,
         attachment:SupportImageAttachment?=null):JSONObject =
-        http("/api/support","POST",
+        http(11,"POST",
             supportThreadPayload(subject,category,message,attachment),true).first
     suspend fun sendSupportMessage(threadId:String,message:String,
         attachment:SupportImageAttachment?=null):JSONObject =
-        http("/api/support","POST",
+        http(11,"POST",
             supportSendPayload(threadId,message,attachment),true).first
     /**
      * Descarga los bytes de una captura de soporte con la misma sesión.
      * [url] es la URL relativa autenticada que devuelve el listado
      * (attachment.url); nunca se sigue a otro origen ni se manda el token
-     * fuera de spdecode.xyz: una URL absoluta o con ".." se rechaza.
+     * fuera del origen propio: una URL absoluta o con ".." se rechaza.
      */
     suspend fun downloadSupportAttachment(url:String):ByteArray = withContext(Dispatchers.IO){
-        require(url.length in 1..512 && url.startsWith("/api/") &&
-            !url.contains("..") && !url.contains("://") &&
-            !url.contains('\\') && url.none{it.isWhitespace() || it.isISOControl()})
-            { "INVALID_ATTACHMENT_URL" }
-        val connection=URL(origin+url).openConnection() as HttpURLConnection
+        val q=try{NativeProfileRules.r(21,0,url)}catch(_:Exception){
+            throw IllegalArgumentException("INVALID_ATTACHMENT_URL")}
+        val connection=URL(q[0]).openConnection() as HttpURLConnection
         try{
             connection.instanceFollowRedirects=false
             connection.connectTimeout=8000
             connection.readTimeout=30_000
             connection.requestMethod="GET"
-            connection.setRequestProperty("Accept","image/*")
-            connection.setRequestProperty("Cache-Control","no-store")
+            connection.setRequestProperty(q[2],"image/*")
+            connection.setRequestProperty(q[4],q[5])
             val token=sessionToken()?:throw IllegalStateException("SIGN_IN_REQUIRED")
-            connection.setRequestProperty("Authorization","Bearer "+token)
+            connection.setRequestProperty(q[6],q[7]+token)
             val status=connection.responseCode
             if(status !in 200..299){
                 val errorObject=runCatching{
@@ -457,14 +441,14 @@ internal class NativeCommerceAuth(private val context:Context) {
         } finally {connection.disconnect()}
     }
     suspend fun registerDeviceKey(device:NativeDeviceAccountGuard.DeviceKey,signature:String):JSONObject =
-        http("/api/account/device-key","POST",JSONObject().put("keyId",device.keyId)
+        http(12,"POST",JSONObject().put("keyId",device.keyId)
             .put("publicKey",device.publicKey).put("signature",signature),true).first
     suspend fun deletionChallenge(device:NativeDeviceAccountGuard.DeviceKey):JSONObject =
-        http("/api/account/delete-challenge","POST",
+        http(13,"POST",
             JSONObject().put("keyId",device.keyId),true).first
     suspend fun deleteWithDevice(device:NativeDeviceAccountGuard.DeviceKey,
         challenge:JSONObject,signature:String):JSONObject{
-        val result=http("/api/account/delete","POST",JSONObject().put("method","device")
+        val result=http(14,"POST",JSONObject().put("method","device")
             .put("keyId",device.keyId)
             .put("challengeId",challenge.getString("challengeId"))
             .put("challenge",challenge.getString("challenge"))
@@ -474,13 +458,13 @@ internal class NativeCommerceAuth(private val context:Context) {
     }
     suspend fun deleteWithGoogle(expectedId:String):JSONObject{
         reauthenticateWithGoogle(expectedId)
-        val result=http("/api/account/delete","POST",JSONObject().put("method","google"),true).first
+        val result=http(14,"POST",JSONObject().put("method","google"),true).first
         wipeSession()
         return result
     }
     suspend fun deleteWithPassword(password:String):JSONObject{
         if(password.isEmpty()||password.length>128)throw AuthFailure("INVALID_PASSWORD")
-        val result=http("/api/account/delete","POST",JSONObject().put("method","password")
+        val result=http(14,"POST",JSONObject().put("method","password")
             .put("password",password),true).first
         wipeSession()
         return result
@@ -492,7 +476,7 @@ internal class NativeCommerceAuth(private val context:Context) {
         val data=JSONObject().put("product","ads-free").put("provider",provider)
             .put("currency","USD").put("country",country).put("region","")
             .put("term","base")
-        return http("/api/store/quote","POST",data,true).first
+        return http(15,"POST",data,true).first
     }
     suspend fun checkoutAdFree(provider:String,country:String,version:Int):String {
         if(version<1 || provider !in setOf("stripe","paypal") ||
@@ -503,7 +487,7 @@ internal class NativeCommerceAuth(private val context:Context) {
             .put("term","base").put("version",version)
             .put("idempotencyKey",java.util.UUID.randomUUID().toString())
             .put("acceptedTerms","2026-11-10")
-        val response=http("/api/store/checkout","POST",body,true).first
+        val response=http(16,"POST",body,true).first
         val checkout=response.optString("url")
         val url=runCatching{URL(checkout)}.getOrNull()
         val host=if(provider=="stripe")setOf("checkout.stripe.com") else
@@ -526,14 +510,14 @@ internal class NativeCommerceAuth(private val context:Context) {
             .put("currency",currency).put("country",country).put("region",region).put("allowedIp",allowedIp)
     }
     suspend fun quoteProduct(product:String,term:String,provider:String,currency:String,country:String,region:String,allowedIp:String):JSONObject =
-        http("/api/store/quote","POST",purchaseInput(product,term,provider,currency,country,region,allowedIp),true).first
+        http(15,"POST",purchaseInput(product,term,provider,currency,country,region,allowedIp),true).first
 
     suspend fun checkoutProduct(product:String,term:String,provider:String,currency:String,country:String,region:String,
         allowedIp:String,version:Int,idempotencyKey:String):String {
         if(version<1||!Regex("[0-9a-f-]{36}").matches(idempotencyKey))throw AuthFailure("INVALID_CHECKOUT")
         val data=purchaseInput(product,term,provider,currency,country,region,allowedIp)
             .put("version",version).put("idempotencyKey",idempotencyKey).put("acceptedTerms","2026-11-10")
-        val response=http("/api/store/checkout","POST",data,true).first
+        val response=http(16,"POST",data,true).first
         val urlString=response.optString("url")
         val url=runCatching{URL(urlString)}.getOrNull()
         val hosts=when(provider){
@@ -548,7 +532,7 @@ internal class NativeCommerceAuth(private val context:Context) {
 
     suspend fun editApiIp(entitlementId:String,ip:String):JSONObject {
         if(!CommercialServerIp.isPublicLiteral(ip))throw IllegalArgumentException("INVALID_PUBLIC_IP")
-        return http("/api/account/api-ip","PATCH",
+        return http(17,"PATCH",
             JSONObject().put("id",entitlementId).put("allowedIp",ip),true).first
     }
     suspend fun signOut(){
@@ -556,14 +540,14 @@ internal class NativeCommerceAuth(private val context:Context) {
             if(sessionToken()!=null){
                 // Revoke only this device's private FCM token before session deletion.
                 runCatching{com.ghostdeveloper.spdecode.cloud.CloudNoticePush.revokeAccount(context)}
-                http("/api/auth/sign-out","POST",JSONObject(),true)
+                http(18,"POST",JSONObject(),true)
             }
         }finally{wipeSession()}
     }
 }
 
 /** Captura ya comprimida en el cliente (JPEG) lista para el contrato
- * POST /api/support: attachment {mimeType,dataBase64}. */
+ * Support attachment {mimeType,dataBase64}. */
 internal data class SupportImageAttachment(val mimeType:String,val dataBase64:String){
     init{
         require(mimeType=="image/jpeg"){"INVALID_ATTACHMENT"}

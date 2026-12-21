@@ -58,18 +58,18 @@ internal data class NativeStoreCatalog(
         apiPlans.filter{apiSaleEnabled(it)}
     val adFreeForSale:StoreAdFreeOffer? get()=adFree?.takeIf{adFreeSaleEnabled(it)}
     companion object {
-        private const val URL_CATALOG="https://spdecode.xyz/api/store/catalog"
         suspend fun load():NativeStoreCatalog?=withContext(Dispatchers.IO) {
             var connection:HttpURLConnection?=null
             try {
-                connection=URL(URL_CATALOG).openConnection() as HttpURLConnection
+                val q=NativeProfileRules.r(19,0,"")
+                connection=URL(q[0]).openConnection() as HttpURLConnection
                 connection.instanceFollowRedirects=false
                 connection.connectTimeout=8000
                 connection.readTimeout=8000
-                connection.setRequestProperty("Accept","application/json")
-                connection.setRequestProperty("Cache-Control","no-cache")
+                connection.setRequestProperty(q[2],q[3])
+                connection.setRequestProperty(q[4],"no-cache")
                 if(connection.responseCode!=200)return@withContext null
-                if(!connection.contentType.orEmpty().lowercase().startsWith("application/json"))
+                if(!connection.contentType.orEmpty().lowercase().startsWith(q[10]))
                     return@withContext null
                 val payload=connection.inputStream.use{stream->
                     // A tiny bounded catalog; never parse unbounded remote JSON.
