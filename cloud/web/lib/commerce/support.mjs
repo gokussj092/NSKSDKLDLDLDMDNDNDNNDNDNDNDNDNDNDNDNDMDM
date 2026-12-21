@@ -249,7 +249,11 @@ export async function ensureSupportAttachmentsTable(client){
   // simultaneous CREATE TABLE IF NOT EXISTS cannot race on pg_class.
   await client.query(`SELECT pg_advisory_xact_lock(
     hashtext('spdecode_support_attachments_019'))`);
-  await client.query(SUPPORT_ATTACHMENTS_DDL);
+  // One statement per query: extended-protocol drivers (and PGlite in
+  // tests) reject multi-statement strings with 42601.
+  for(const statement of SUPPORT_ATTACHMENTS_DDL.split(';')){
+    if(statement.trim())await client.query(statement);
+  }
 }
 export async function insertAttachment(client,threadId,messageId,image,env,viewer='user'){
   if(!image)return null;
