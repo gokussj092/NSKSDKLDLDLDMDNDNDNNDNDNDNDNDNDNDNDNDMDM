@@ -252,6 +252,15 @@ jobjectArray createHardwareAttestation(JNIEnv* env,jstring challengeArg,jstring 
         for(const auto& alias:p.aliases()){
             if(shouldPurgeKeystoreAlias(alias,activeAlias,now))p.erase(alias);
         }
+        // At the limit, evict the oldest inactive aliases (never the
+        // active one, keeping the 2 newest inactive for in-flight
+        // bearers) instead of failing hard: rejected enrollments create
+        // an alias per retry and would otherwise deadlock enrollment
+        // until the age-based purge above catches up.
+        for(const auto& alias:keystoreAliasesToPurgeForEnrollmentLimit(
+                p.aliases(),activeAlias,8,2)){
+            ignoreCleanup(p,alias);
+        }
         if(p.aliases().size()>=8)
             throw std::runtime_error("CLOUD_KEY_ENROLLMENT_LIMIT");
         const std::string alias=std::string(kPrefix)+std::to_string(now)+"."+

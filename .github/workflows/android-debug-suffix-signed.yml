@@ -13,6 +13,9 @@ on:
     branches: [ci/unity-ads-online-qa]
     paths:
       - .github/workflows/android-debug-suffix-signed.yml
+      - android/app/src/main/cpp/spdecode_keystore.cpp
+      - android/app/src/main/cpp/spdecode_keystore_policy.cpp
+      - android/app/src/main/cpp/spdecode_keystore_policy.h
 permissions:
   contents: read
 concurrency:
