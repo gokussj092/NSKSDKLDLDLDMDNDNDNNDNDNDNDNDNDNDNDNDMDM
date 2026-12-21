@@ -38,6 +38,7 @@ on:
       - cloud/web/lib/halcon-protocol.mjs
       - cloud/web/lib/kays-protocol.mjs
       - cloud/web/tests/kays-vpn.test.mjs
+      - cloud/web/tests/cat164-tanda.test.mjs
       - cloud/web/tests/izph-vpn-pro.test.mjs
       - cloud/web/tests/speigo-vpn.test.mjs
       - cloud/web/lib/speicers-protocol.mjs
@@ -75,4 +76,4 @@ jobs:
           node-version: "22"
       - name: Validate shipped formats order (regression guard for CAT 117-124 outage)
         working-directory: cloud/web
-        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs tests/compose-env-contract.test.mjs tests/dark-text-partial.test.mjs tests/catalog-download-diagnostics.test.mjs tests/kays-vpn.test.mjs tests/speicers-pro-vpn.test.mjs
+        run: node --test tests/file-formats-order.test.mjs tests/text-format-android-contract.test.mjs tests/compose-env-contract.test.mjs tests/dark-text-partial.test.mjs tests/catalog-download-diagnostics.test.mjs tests/kays-vpn.test.mjs tests/cat164-tanda.test.mjs tests/speicers-pro-vpn.test.mjs

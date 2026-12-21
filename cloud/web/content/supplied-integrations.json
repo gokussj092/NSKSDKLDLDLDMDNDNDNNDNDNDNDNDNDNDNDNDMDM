@@ -3349,6 +3349,77 @@
       "sourceIcon": "Kays_VPN.png",
       "icon": "kays-vpn.png",
       "catalogState": "CONNECTED"
+    },
+    {
+      "id": "vpn-lurzavic",
+      "appDir": "VPN_LURZAVIC",
+      "name": "VPN LURZAVIC",
+      "package": "app.lurzavic",
+      "versionCode": 1935,
+      "versionName": "5.0.0",
+      "catalogModule": "server_catalog_decoder.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": null,
+      "requests": [],
+      "sourceIcon": "VPN_LURZAVIC.png",
+      "icon": "vpn-lurzavic.png",
+      "catalogState": "CONNECTED",
+      "existingBroker": true
+    },
+    {
+      "id": "the-king-vpn",
+      "appDir": "THE_KING_VPN",
+      "name": "THE KING VPN",
+      "package": "app.thekingvpn",
+      "versionCode": 100,
+      "versionName": "5.0.0",
+      "catalogModule": "server_catalog_decoder.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": null,
+      "requests": [],
+      "sourceIcon": "THE_KING_VPN.png",
+      "icon": "the-king-vpn.png",
+      "catalogState": "CONNECTED",
+      "existingBroker": true
+    },
+    {
+      "id": "ssh-t-project",
+      "appDir": "SSH_T_PROJECT",
+      "name": "SSH T PROJECT",
+      "package": "app.sshtproject.lite",
+      "versionCode": 6018,
+      "versionName": "1.1.5",
+      "catalogModule": "server_catalog_decoder.py",
+      "extensions": [],
+      "textPrefixes": [
+        "vt://",
+        "vtunnel://"
+      ],
+      "fileModule": "SSH_T_PROJECT_archivos.py",
+      "requests": [],
+      "sourceIcon": "SSH_T_PROJECT.png",
+      "icon": "ssh-t-project.png",
+      "catalogState": "CONNECTED",
+      "existingBroker": true
+    },
+    {
+      "id": "zr-conecta-vpn",
+      "appDir": "ZR_CONECTA_VPN",
+      "name": "ZR CONECTA VPN",
+      "package": "app.zrconectavpn",
+      "versionCode": 456,
+      "versionName": "1.1.6",
+      "catalogModule": "server_catalog_decoder.py",
+      "extensions": [],
+      "textPrefixes": [],
+      "fileModule": null,
+      "requests": [],
+      "sourceIcon": "ZR_CONECTA_VPN.png",
+      "icon": "zr-conecta-vpn.png",
+      "catalogState": "CONNECTED",
+      "existingBroker": true
     }
   ]
 }

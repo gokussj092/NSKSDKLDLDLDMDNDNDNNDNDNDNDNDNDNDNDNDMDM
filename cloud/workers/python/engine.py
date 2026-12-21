@@ -600,6 +600,18 @@ def _child_env(private_dir: str) -> dict[str, str]:
     }
 
 
+def _vtunnel_child_env(private_dir: str) -> dict[str, str]:
+    # CAT 164: the SSH T PROJECT offline-share text key reaches only
+    # vt://vtunnel:// decoder children (ZR CONECTA key is app-embedded
+    # and tried second). Absent value stays absent; plain-JSON and ZR
+    # blobs still open, SSH blobs fail closed.
+    env = _child_env(private_dir)
+    value = os.environ.get("SPDECODE_SSHTPROJECT_TEXT_KEY_B64", "")
+    if value:
+        env["SPDECODE_SSHTPROJECT_TEXT_KEY_B64"] = value
+    return env
+
+
 def _kays_child_env(private_dir: str) -> dict[str, str]:
     # CAT 161 Kays VPN: local/boot secrets reach only Kays decoder
     # children (file/text/catalog), never other engines. Values come
@@ -1170,7 +1182,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
 def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
     """One fixed provider codec, child-isolated; broker performs all network I/O."""
     from cloud.workers.python.supplied_bridge import BY_ID as supplied_providers
-    if provider_id not in ("thailand-vpn", "kham-vpn", "opentunnel-ssh", "md-proxy-vpn", "xxpicore-tunnel", "catnet-vpn", "litron-vpn", "litron-pro-vpn", "speigo-vpn-configs", "speigo-vpn-ssh", "genis-vpn", "speicers-turbo-vpn", "http-conexion", "namo-vpn", "fnf-tunnel-bd", "alsaher-vip", "halcon-r-net", "ha-tunnel-plus", "ultra-tunnel", "zig-tunnel", "enaa-tunnel", "alfaisal-tunnel-plus", "izph-vpn-pro", "vip-snipher-pro", "netcol-vpn", "wolf-custom-vpn", "jyfast-vpn-ultra", "tunneldoom-vpn", "mtm-tunnel-lite", "mnr-tunnel-plus", "bd-net-vpn", "aura-net-vpn", "apna-vpn", "any-vpn", "speicers-pro-vpn", "tx-tunnel", "mm-tunnel", "creeb-vpn", "abowaged-vpn", "7net-vpn", "xhypher-tunnel-pro", "ut-loop-pro-vpn", "turbomx-vpn", "superflash-vpn", "rmp-tunnel-pro", "rmp-tunnel-lite", "rjc-tunnel-pro", "proneet-vpn", "onspace-vpn", "mx-tunnel-pro", "megatunnel", "http-internet-infinito", "24clan-green", "hx-tunnel", "mkk-hyper", "my-tunnel-proxy", "robust-tunnel", "royal-tunnel", "trv-tunnel", "4u-tunnel-lite", "ac-tunnel-vpn", "austroplus-vpn", "http-fenixvpn", "http-jireh", "http-socketclay", "http-wakko", "v2ray-tunnel-plus", "eut-vpn", "focus-vpn-cloud", "freedom-vpn", "tunelguard-vpn", "tunneltweak", "ksh-vpn", "dtunnel-mod", "gcp-vpn", "netflux-vpn", "maya-tun-pro", "pm-tunnel-lite", "am-tunnel-lite", "winzap-vpn", "bshield-net", "ways-tunnel", "msy-vpn", "alsaherfree", "pulse-tunnel", "irfan-vpn", "katiba-vpn", "dtunnel-vpn", "conecta-http", "stlray-vpn", "thaivpn-connect", "exoticfast-vpn", "asl-tunnel", "sentinel-tunnel", "v2ray-injector", "dgm-tunnel", "custom", "tss-tunnel", "creeb-tunnel", "teamhz-plus", "gtk-vpn"):
+    if provider_id not in ("thailand-vpn", "kham-vpn", "opentunnel-ssh", "md-proxy-vpn", "xxpicore-tunnel", "catnet-vpn", "litron-vpn", "litron-pro-vpn", "speigo-vpn-configs", "speigo-vpn-ssh", "genis-vpn", "speicers-turbo-vpn", "http-conexion", "namo-vpn", "fnf-tunnel-bd", "alsaher-vip", "halcon-r-net", "ha-tunnel-plus", "ultra-tunnel", "zig-tunnel", "enaa-tunnel", "alfaisal-tunnel-plus", "izph-vpn-pro", "vip-snipher-pro", "netcol-vpn", "wolf-custom-vpn", "jyfast-vpn-ultra", "tunneldoom-vpn", "mtm-tunnel-lite", "mnr-tunnel-plus", "bd-net-vpn", "aura-net-vpn", "apna-vpn", "any-vpn", "speicers-pro-vpn", "tx-tunnel", "mm-tunnel", "creeb-vpn", "abowaged-vpn", "7net-vpn", "xhypher-tunnel-pro", "ut-loop-pro-vpn", "turbomx-vpn", "superflash-vpn", "rmp-tunnel-pro", "rmp-tunnel-lite", "rjc-tunnel-pro", "proneet-vpn", "onspace-vpn", "mx-tunnel-pro", "megatunnel", "http-internet-infinito", "24clan-green", "hx-tunnel", "mkk-hyper", "my-tunnel-proxy", "robust-tunnel", "royal-tunnel", "trv-tunnel", "4u-tunnel-lite", "ac-tunnel-vpn", "austroplus-vpn", "http-fenixvpn", "http-jireh", "http-socketclay", "http-wakko", "v2ray-tunnel-plus", "eut-vpn", "focus-vpn-cloud", "freedom-vpn", "tunelguard-vpn", "tunneltweak", "ksh-vpn", "dtunnel-mod", "gcp-vpn", "netflux-vpn", "maya-tun-pro", "pm-tunnel-lite", "am-tunnel-lite", "winzap-vpn", "bshield-net", "ways-tunnel", "msy-vpn", "alsaherfree", "pulse-tunnel", "irfan-vpn", "katiba-vpn", "dtunnel-vpn", "conecta-http", "trymos", "stlray-vpn", "thaivpn-connect", "exoticfast-vpn", "asl-tunnel", "sentinel-tunnel", "v2ray-injector", "dgm-tunnel", "custom", "tss-tunnel", "creeb-tunnel", "teamhz-plus", "gtk-vpn"):
         if provider_id not in supplied_providers:
             raise DecodeFailure("UNSUPPORTED_FORMAT")
     if not isinstance(contents, bytes) or not contents:
@@ -1306,7 +1318,9 @@ def decode_text(text: str, *, timeout: int = TIMEOUT_SECONDS, credentials: dict 
                 proc = subprocess.Popen(
                     [sys.executable, str(bridge), str(input_path)],
                     cwd=ROOT,
-                    env=_kays_child_env(folder) if text.strip().lower().startswith("kvpn1:") else _child_env(folder),
+                    env=_kays_child_env(folder) if text.strip().lower().startswith("kvpn1:") else
+                    _vtunnel_child_env(folder) if text.strip().lower().startswith(("vt://", "vtunnel://")) else
+                    _child_env(folder),
                     stdin=subprocess.PIPE,
                     stdout=output,
                     stderr=subprocess.DEVNULL,

@@ -1,0 +1,11 @@
+{
+  "package": "app.thekingvpn",
+  "versionName": "5.0.0",
+  "versionCode": 100,
+  "catalogLiveVerified": true,
+  "catalogComplete": true,
+  "sealed": 0,
+  "realSampleVerified": false,
+  "apkSha256": "5177886dacc848281bfa3b8a614b3f80bfdea03c6686f944b98fcac6ff86335a",
+  "notes": "catalog v111, 12 profiles (all SSH_DIRECT), 4 categories, 420 leaf fields, 0 sealed (auth null = user-supplied)."
+}

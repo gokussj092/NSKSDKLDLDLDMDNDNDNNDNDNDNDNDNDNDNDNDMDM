@@ -1,0 +1,208 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import dns from "node:dns/promises";
+import https from "node:https";
+import http2 from "node:http2";
+import {EventEmitter} from "node:events";
+import {downloadVpnCatalog,providerIds,providerEnabled}
+ from "../lib/server-vpn-provider.mjs";
+import {catalog,CATALOG_VERSION,SERVER_VPN_METHODS,iconFor}
+ from "../lib/server-vpn-catalog.mjs";
+import {SUPPLIED_INTEGRATIONS,SUPPLIED_CATALOG_ITEMS}
+ from "../lib/supplied-integrations.mjs";
+import {publicTextFormats} from "../lib/text-format-catalog.mjs";
+
+// CAT 164 tanda (2026-12-20, Pedro order): VPN LURZAVIC 5.0.0/1935,
+// TRY MOS 5.0.0/3 (card like conecta-http, not supplied), THE KING VPN
+// 5.0.0/100 (DTunnel gRPC getConfigsV2, complete live, 0 sealed) and
+// SSH T PROJECT 1.1.5/6018 + ZR CONECTA VPN 1.1.6/456 (VTunnel,
+// complete live, shared vt://vtunnel:// text registered once).
+const UUID="11111111-2222-3333-4444-555555555555";
+const ENV={
+ CLOUD_SERVER_VPN_ENABLED:"true",
+ SPDECODE_VPN_LURZAVIC_REQUEST_ID:UUID,
+ SPDECODE_TRYMOS_REQUEST_ID:UUID,
+ SPDECODE_THEKINGVPN_REQUEST_ID:UUID,
+ SPDECODE_SSHTPROJECT_CLIENT_ID:"synthetic-ssh-client-id",
+ SPDECODE_ZR_CONECTA_VPN_APP_ID:"synthetic-zr-app-id",
+};
+function environment(t,extra=ENV){
+ for(const [key,value] of Object.entries(extra)){
+  const old=process.env[key];process.env[key]=value;
+  t.after(()=>{if(old===undefined)delete process.env[key];
+   else process.env[key]=old;});
+ }
+}
+function grpcFrame(message){
+ const header=Buffer.alloc(5);
+ header.writeUInt32BE(message.length,1);
+ return Buffer.concat([header,message]);
+}
+function grpcNetwork(t,payload){
+ const calls=[];
+ t.mock.method(dns,"lookup",async()=>[{address:"93.184.216.34",family:4}]);
+ t.mock.method(http2,"connect",(authority,options)=>{
+  calls.push({authority});
+  const client=new EventEmitter();
+  client.destroy=()=>{};
+  client.request=headers=>{
+   const stream=new EventEmitter();
+   stream.close=()=>{};
+   stream.end=frame=>{
+    calls.push({headers,frame});
+    queueMicrotask(()=>{
+     stream.emit("response",{":status":200});
+     stream.emit("data",grpcFrame(payload));
+     stream.emit("trailers",{"grpc-status":"0"});
+     stream.emit("end");
+    });
+   };
+   return stream;
+  };
+  options.lookup(new URL(authority).hostname,{},(error,address)=>{
+   calls.push({lookup:address});
+  });
+  return client;
+ });
+ return calls;
+}
+
+test("CAT 164 counts: 208 apps, 132 supplied, 150 text, version 164",t=>{
+ environment(t);
+ assert.equal(CATALOG_VERSION,164);
+ assert.equal(SERVER_VPN_METHODS.length,208);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,132);
+ assert.equal(publicTextFormats().length,150);
+ const snapshot=catalog();
+ assert.equal(snapshot.apps.length,208);
+ assert.equal(snapshot.formatCount,347);
+ assert.equal(snapshot.textCount,150);
+ for(const id of ["vpn-lurzavic","trymos","the-king-vpn",
+                  "ssh-t-project","zr-conecta-vpn"]){
+  const card=snapshot.apps.find(x=>x.id===id);
+  assert(card,id);
+  assert.equal(card.decodeEnabled,true,id);
+  assert.equal(iconFor(id).mimeType,"image/png",id);
+  assert(providerIds().includes(id),id);
+  assert.equal(providerEnabled(id),true,id);
+ }
+ // TRY MOS is a plain card like conecta-http, never a supplied entry.
+ assert(!SUPPLIED_INTEGRATIONS.some(x=>x.id==="trymos"));
+ for(const id of ["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn"]){
+  const item=SUPPLIED_CATALOG_ITEMS.find(x=>x.id===id);
+  assert(item,id);
+  assert.equal(item.remote,id);
+ }
+ // Shared VTunnel text registered exactly once, dt:// stays Dark Tunnel.
+ const prefixes=publicTextFormats().map(x=>x.prefix);
+ assert.equal(prefixes.filter(p=>p==="vt://").length,1);
+ assert.equal(prefixes.filter(p=>p==="vtunnel://").length,1);
+ assert.equal(prefixes.filter(p=>p==="dt://").length,1);
+ assert(!JSON.stringify(snapshot).includes(UUID));
+ assert(!JSON.stringify(snapshot).includes("synthetic-ssh-client-id"));
+ assert(!JSON.stringify(snapshot).includes("synthetic-zr-app-id"));
+});
+
+test("CAT 164 DTunnel white-labels download over mocked gRPC, fail closed without secret",async t=>{
+ environment(t);
+ for(const id of ["vpn-lurzavic","trymos","the-king-vpn"]){
+  const data=Buffer.from("SYNTHETIC-DATA-"+id);
+  const message=Buffer.concat([Buffer.from([0x0a,data.length]),data]);
+  const calls=grpcNetwork(t,message);
+  assert.deepEqual(await downloadVpnCatalog(id),data,id);
+  const request=calls.find(c=>c.headers);
+  assert.equal(calls[0].authority,"https://grpc.dtunnel.com.br");
+  assert.equal(request.headers[":path"],
+   "/com.app.config.ConfigService/getConfigsV2");
+  assert.equal(request.headers["client-version"],"5.0.0");
+  assert(request.frame.includes(Buffer.from(UUID,"utf8")));
+  t.mock.restoreAll();
+ }
+ // Missing / non-UUID secret never triggers a download.
+ for(const [id,env] of [["vpn-lurzavic","SPDECODE_VPN_LURZAVIC_REQUEST_ID"],
+                        ["trymos","SPDECODE_TRYMOS_REQUEST_ID"],
+                        ["the-king-vpn","SPDECODE_THEKINGVPN_REQUEST_ID"]]){
+  delete process.env[env];
+  await assert.rejects(()=>downloadVpnCatalog(id),
+   {code:"REMOTE_NOT_CONFIGURED"},id);
+  process.env[env]="not-a-uuid";
+  await assert.rejects(()=>downloadVpnCatalog(id),
+   {code:"REMOTE_NOT_CONFIGURED"},id);
+  process.env[env]=UUID;
+ }
+});
+
+test("ZR CONECTA VPN downloads the protobuf bundle over mocked gRPC",async t=>{
+ environment(t);
+ const payload=Buffer.from([0x0a,0x02,0x08,0x01]); // synthetic proto
+ const calls=grpcNetwork(t,payload);
+ assert.deepEqual(await downloadVpnCatalog("zr-conecta-vpn"),payload);
+ assert.equal(calls[0].authority,"https://grpc-vtunnel.sshtproject.com");
+ const request=calls.find(c=>c.headers);
+ assert.equal(request.headers[":path"],
+  "/com.app.config.ConfigService/GetConfigBundle");
+ assert.equal(request.headers["x-app-id"],"synthetic-zr-app-id");
+ assert.equal(request.headers["x-vtunnel-reply"],"native-grpc");
+ assert(request.headers["x-device-id"]);
+ assert.equal(Buffer.from(request.headers["x-vtunnel-nonce-bin"],"base64").length,32);
+ assert.equal(request.frame.length,5); // empty request message
+ delete process.env.SPDECODE_ZR_CONECTA_VPN_APP_ID;
+ await assert.rejects(()=>downloadVpnCatalog("zr-conecta-vpn"),
+  {code:"REMOTE_NOT_CONFIGURED"});
+});
+
+test("SSH T PROJECT follows only the fixed origin-to-panel redirect",async t=>{
+ environment(t);
+ t.mock.method(dns,"lookup",async()=>[{address:"93.184.216.34",family:4}]);
+ const calls=[];
+ t.mock.method(https,"request",(url,options,callback)=>{
+  calls.push({url,options});
+  const req=new EventEmitter();req.destroy=()=>{};
+  req.end=()=>{
+   queueMicrotask(()=>{
+    const res=new EventEmitter();res.resume=()=>{};
+    if(url.hostname==="grpc-vtunnel.sshtproject.com"){
+     res.statusCode=301;
+     res.headers={location:
+      "https://painel-vtunnel.sshtproject.com/api/v1/config/bundle"};
+     callback(res);
+    }else{
+     res.statusCode=200;res.headers={};
+     callback(res);
+     res.emit("data",Buffer.from('{"configs":[]}'));
+     res.emit("end");
+    }
+   });
+  };
+  return req;
+ });
+ const data=await downloadVpnCatalog("ssh-t-project");
+ assert.equal(data.toString(),'{"configs":[]}');
+ assert.equal(calls.length,2);
+ assert.equal(calls[0].options.headers["X-App-Id"],
+  "synthetic-ssh-client-id");
+ assert.equal(calls[1].url.hostname,"painel-vtunnel.sshtproject.com");
+ assert.equal(calls[1].options.headers["X-App-Id"],
+  "synthetic-ssh-client-id");
+ assert(calls.every(c=>c.options.lookup));
+ delete process.env.SPDECODE_SSHTPROJECT_CLIENT_ID;
+ await assert.rejects(()=>downloadVpnCatalog("ssh-t-project"),
+  {code:"REMOTE_NOT_CONFIGURED"});
+});
+
+test("SSH T PROJECT refuses any other redirect target",async t=>{
+ environment(t);
+ t.mock.method(dns,"lookup",async()=>[{address:"93.184.216.34",family:4}]);
+ t.mock.method(https,"request",(url,options,callback)=>{
+  const req=new EventEmitter();req.destroy=()=>{};
+  req.end=()=>queueMicrotask(()=>{
+   const res=new EventEmitter();res.resume=()=>{};
+   res.statusCode=301;
+   res.headers={location:"https://attacker.invalid/api/v1/config/bundle"};
+   callback(res);
+  });
+  return req;
+ });
+ await assert.rejects(()=>downloadVpnCatalog("ssh-t-project"),
+  {code:"REMOTE_NETWORK_DENIED"});
+});

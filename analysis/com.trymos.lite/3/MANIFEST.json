@@ -1,0 +1,10 @@
+{
+  "package": "com.trymos.lite",
+  "versionName": "5.0.0",
+  "versionCode": 3,
+  "catalogLiveVerified": true,
+  "catalogComplete": true,
+  "sealed": 0,
+  "realSampleVerified": false,
+  "notes": "catalog v1341, 9 profiles, 4 categories, 312 leaf fields (303 after stripping url_check_user), 0 sealed, auth empty."
+}

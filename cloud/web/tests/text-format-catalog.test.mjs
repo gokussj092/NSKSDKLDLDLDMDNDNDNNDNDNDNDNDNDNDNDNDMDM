@@ -51,7 +51,10 @@ for(const prefix of ["nm-dns://","nm-vless://","nm-vmess://","nm-trojan://","nm-
  // the shipped Android validator regex).
  assert(published.formats.some(x=>x.suffix==="kvpn"&&x.name==="Kays VPN 0.1.67"));
  assert(formats.some(x=>x.prefix==="kvpn1:"&&x.suffix==="kvpn"&&x.kind==="text"));
- assert.equal(formats.length,148);
+ // CAT 164: shared VTunnel vt://vtunnel:// text (registered once).
+ for(const prefix of ["vt://","vtunnel://"])
+  assert(formats.some(x=>x.prefix===prefix&&x.suffix==="vt"&&x.kind==="text"));
+ assert.equal(formats.length,150);
  assert(published.formats.some(x=>x.suffix==="sshtun"&&x.name==="SSH Tunnel 4.7"));
  assert(published.formats.some(x=>x.suffix==="vdns"&&x.name==="V2Ray DNS 2.3.0"));
  // Shipped APKs (<=1.1.40) reject the whole catalog if this array holds

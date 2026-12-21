@@ -1,0 +1,11 @@
+{
+  "package": "app.lurzavic",
+  "versionName": "5.0.0",
+  "versionCode": 1935,
+  "catalogLiveVerified": true,
+  "catalogComplete": true,
+  "sealed": 0,
+  "realSampleVerified": false,
+  "apkSha256": "d26cca35afc1761d881a6aa3e516b68f94290b63a61ab75c3a6715578cfd2eb3",
+  "notes": "catalog v1649, 5 profiles, 4 categories, 175 leaf fields, 0 sealed (auth null = user-supplied credentials)."
+}

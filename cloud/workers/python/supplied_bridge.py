@@ -508,6 +508,14 @@ def file_decode(provider, raw, credentials=None):
     item = BY_ID[provider]
     module = load(item, "fileModule")
     app = item["appDir"]
+    if app == "SSH_T_PROJECT":
+        # CAT 164: shared VTunnel vt://vtunnel:// text route (also ZR
+        # CONECTA VPN, whose key is tried second); decode_text returns
+        # the stripped document dict.
+        try:
+            return document(module.decode_text(raw.decode("utf-8-sig")))
+        except Exception as exc:
+            raise IntegrationError("DECODE_FAILED") from exc
     if app in {"Binke_Volt", "OSP_Tunnel", "Zam_VIP_NET"}:
         return document(module.decode_text(raw.decode("utf-8-sig")))
     if app == "Hum_Tunnel_Plus":

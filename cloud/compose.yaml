@@ -159,6 +159,15 @@ services:
       SPDECODE_KAYS_APP_KEY: ${SPDECODE_KAYS_APP_KEY:-}
       SPDECODE_KAYS_PAYLOAD_SECRET: ${SPDECODE_KAYS_PAYLOAD_SECRET:-}
       SPDECODE_KAYS_DEVICE_ID: ${SPDECODE_KAYS_DEVICE_ID:-}
+      # CAT 164 tanda secrets (backend-only, values only from the
+      # protected VPS env / private ZIP; install before deploying).
+      SPDECODE_VPN_LURZAVIC_REQUEST_ID: ${SPDECODE_VPN_LURZAVIC_REQUEST_ID:-}
+      SPDECODE_TRYMOS_REQUEST_ID: ${SPDECODE_TRYMOS_REQUEST_ID:-}
+      SPDECODE_THEKINGVPN_REQUEST_ID: ${SPDECODE_THEKINGVPN_REQUEST_ID:-}
+      SPDECODE_SSHTPROJECT_CLIENT_ID: ${SPDECODE_SSHTPROJECT_CLIENT_ID:-}
+      SPDECODE_SSHTPROJECT_BUNDLE_KEY_B64: ${SPDECODE_SSHTPROJECT_BUNDLE_KEY_B64:-}
+      SPDECODE_SSHTPROJECT_TEXT_KEY_B64: ${SPDECODE_SSHTPROJECT_TEXT_KEY_B64:-}
+      SPDECODE_ZR_CONECTA_VPN_APP_ID: ${SPDECODE_ZR_CONECTA_VPN_APP_ID:-}
       # Must increase on every roster, icon or provider-availability change.
       CLOUD_SERVER_VPN_CATALOG_VERSION: ${CLOUD_SERVER_VPN_CATALOG_VERSION:-11}
       # Optional versioned release notes. Validated server-side, no APK update required.
@@ -367,6 +376,10 @@ services:
       # epoch keys JSON; rotate boot keys when the epoch rotates).
       SPDECODE_KAYS_LOCAL_SECRET: ${SPDECODE_KAYS_LOCAL_SECRET:-}
       SPDECODE_KAYS_BOOT_KEYS: ${SPDECODE_KAYS_BOOT_KEYS:-}
+      # CAT 164: SSH T PROJECT vt:// text/bundle keys for the offline
+      # worker (engine forwards the text key only to vt children).
+      SPDECODE_SSHTPROJECT_TEXT_KEY_B64: ${SPDECODE_SSHTPROJECT_TEXT_KEY_B64:-}
+      SPDECODE_SSHTPROJECT_BUNDLE_KEY_B64: ${SPDECODE_SSHTPROJECT_BUNDLE_KEY_B64:-}
     # No host port/account credentials/shared volumes. Halcon's content key
     # and Kays file/text secrets are forwarded only to their allowlisted
     # decoder children, never other decoders.

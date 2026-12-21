@@ -1,0 +1,36 @@
+{
+  "id": "trymos",
+  "name": "TRY MOS",
+  "package": "com.trymos.lite",
+  "versionName": "5.0.0",
+  "versionCode": 3,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "server_catalog_decoder.py",
+  "fileDecoder": null,
+  "extensions": [],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "status": "VERIFIED_LIVE",
+    "liveVerified": true,
+    "validatedOn": "2026-12-20",
+    "method": "gRPC TLS grpc.dtunnel.com.br:443, com.app.config.ConfigService/getConfigsV2, request {user_id}, metadata client-version 5.0.0; response data is AES-256-GCM envelope (key inline) -> JSON profile list; user_id only from SPDECODE_TRYMOS_REQUEST_ID server env (private ZIP, never git/chat); result strips url_check_user",
+    "notes": "catalog v1341, 9 profiles, 4 categories, 312 leaf fields (303 after stripping url_check_user), 0 sealed, auth empty. Card like conecta-http (not a supplied entry). No registrable file route; dt:// and dtunnel:// import already belong to Dark Tunnel (never duplicated), real import sample still missing. No cloud reference. No Play Integrity/AppCheck/PairIP/Keystore."
+  },
+  "files": {
+    "entrypoint": null,
+    "extensions": [],
+    "textPrefixes": [],
+    "supported": false,
+    "realFileSampleVerified": false,
+    "method": "no registrable file/text route (see catalog notes)"
+  },
+  "icon": {
+    "file": "TRY_MOS.png"
+  },
+  "dependencies": [
+    "pycryptodome (decode only; broker uses Node built-in http2)"
+  ]
+}

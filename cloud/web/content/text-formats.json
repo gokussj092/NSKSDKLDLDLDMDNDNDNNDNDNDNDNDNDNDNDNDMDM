@@ -888,6 +888,18 @@
       "name": "Kays VPN 0.1.67",
       "suffix": "kvpn",
       "kind": "text"
+    },
+    {
+      "prefix": "vt://",
+      "name": "SSH T PROJECT",
+      "suffix": "vt",
+      "kind": "text"
+    },
+    {
+      "prefix": "vtunnel://",
+      "name": "SSH T PROJECT",
+      "suffix": "vt",
+      "kind": "text"
     }
   ]
 }

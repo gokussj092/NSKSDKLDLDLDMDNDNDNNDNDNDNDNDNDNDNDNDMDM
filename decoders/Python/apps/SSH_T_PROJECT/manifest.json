@@ -1,0 +1,42 @@
+{
+  "id": "ssh-t-project",
+  "name": "SSH T PROJECT",
+  "package": "app.sshtproject.lite",
+  "versionName": "1.1.5",
+  "versionCode": 6018,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "server_catalog_decoder.py",
+  "fileDecoder": "SSH_T_PROJECT_archivos.py",
+  "extensions": [],
+  "textPrefixes": [
+    "vt://",
+    "vtunnel://"
+  ],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "status": "VERIFIED_LIVE",
+    "liveVerified": true,
+    "validatedOn": "2026-12-20",
+    "method": "REST GET https://grpc-vtunnel.sshtproject.com/api/v1/config/bundle (301 to painel-vtunnel.sshtproject.com) with X-App-Id from the SPDECODE_SSHTPROJECT_CLIENT_ID server env; plain JSON {configs,categories,endpoints,hash,timestamp}.",
+    "notes": "80 configs, 22 categories, 10 endpoints, 5908 leaf fields, 0 sealed (username/password/uuid empty by design: the user supplies the SSH account). No registrable file extension (the embedded config_bundle.bin is the bundled catalog, not a user format). No cloud reference. No Play Integrity. Real vt:// sample still missing (synthetic 160/161/162 + plain JSON verified)."
+  },
+  "files": {
+    "entrypoint": "SSH_T_PROJECT_archivos.py",
+    "extensions": [],
+    "textPrefixes": [
+      "vt://",
+      "vtunnel://"
+    ],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "vt:// and vtunnel:// offline-share text (shared VTunnel route, both app keys tried); no file extension"
+  },
+  "icon": {
+    "file": "SSH_T_PROJECT.png"
+  },
+  "dependencies": [
+    "pycryptodome (text/bundle decode only)"
+  ]
+}

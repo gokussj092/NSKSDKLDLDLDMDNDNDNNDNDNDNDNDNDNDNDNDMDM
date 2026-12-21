@@ -1,0 +1,11 @@
+{
+  "package": "app.zrconectavpn",
+  "versionName": "1.1.6",
+  "versionCode": 456,
+  "catalogLiveVerified": true,
+  "catalogComplete": true,
+  "sealed": 0,
+  "realSampleVerified": false,
+  "apkSha256": "43e543f152a9048ec3418a9efa3ebff873337188f9d62352af6336bb47d4910b",
+  "notes": "1 config, 1 category, 0 endpoints, 54 leaf fields, 0 sealed (username/password empty by design: template config)."
+}

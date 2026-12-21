@@ -11,7 +11,7 @@ import {THAILAND_FIREBASE_OPTIONS,thailandResolver} from "./thailand-firebase.mj
  * only temporary socket errors may retry on a vetted IP (NUR C3.5 policy).
  */
 import dns from "node:dns/promises";
-import {createECDH,createDecipheriv,createHmac,randomBytes} from "node:crypto";
+import {createECDH,createDecipheriv,createHmac,randomBytes,randomUUID} from "node:crypto";
 import https from "node:https";
 import http from "node:http";
 import http2 from "node:http2";
@@ -215,6 +215,20 @@ const PROVIDERS = Object.freeze({
   // Same gRPC service as dtunnel-vpn; dedicated downloader owns transport,
   // secret only from SPDECODE_CONECTA_HTTP_REQUEST_ID server env.
   "conecta-http": {url:"https://grpc.dtunnel.com.br",agent:"Conecta HTTP/5.0.0"},
+  // CAT 164 (2026-12-20): three DTunnel-framework white-labels on the
+  // same gRPC service; dedicated downloader owns transport, secrets
+  // only from their SPDECODE_*_REQUEST_ID server envs. TRY MOS is a
+  // plain card like conecta-http; LURZAVIC/KING are supplied entries
+  // with existingBroker (catnet precedent), so they register here too.
+  "vpn-lurzavic": {url:"https://grpc.dtunnel.com.br",agent:"VPN LURZAVIC/5.0.0"},
+  "trymos": {url:"https://grpc.dtunnel.com.br",agent:"TRY MOS/5.0.0"},
+  "the-king-vpn": {url:"https://grpc.dtunnel.com.br",agent:"THE KING VPN/5.0.0"},
+  // CAT 164 VTunnel pair: SSH T PROJECT live catalog is the REST
+  // bundle (X-App-Id secret header, one fixed 301 to the panel host);
+  // ZR CONECTA VPN is gRPC GetConfigBundle (x-app-id secret header).
+  // Dedicated downloaders below own both transports.
+  "ssh-t-project": {url:"https://grpc-vtunnel.sshtproject.com/api/v1/config/bundle",agent:"okhttp/4.12.0"},
+  "zr-conecta-vpn": {url:"https://grpc-vtunnel.sshtproject.com",agent:"ZR CONECTA VPN/1.1.6"},
   // Live catalog validated 2026-11-27 (config rev 150086 / 15.86,
   // 76 servers, 38 payloads, 6 certs; ECDSA signatures valid).
   // Plain GET, Dalvik UA — exactly like the app. Three paired
@@ -975,6 +989,149 @@ async function downloadDtunnelVpn(envName="SPDECODE_DTUNNEL_VPN_REQUEST_ID",clie
   fail("REMOTE_PROVIDER_UNAVAILABLE");
 }
 
+// CAT 164 VTunnel pair (2026-12-20). SSH T PROJECT 1.1.5/code 6018:
+// REST GET bundle with X-App-Id = SPDECODE_SSHTPROJECT_CLIENT_ID (server
+// secret, private ZIP). The origin answers one fixed 301 to the panel
+// host; only that exact redirect (same path, painel-vtunnel host) is
+// followed, with the secret header re-sent only there. The text/bundle
+// keys (SPDECODE_SSHTPROJECT_TEXT_KEY_B64 / _BUNDLE_KEY_B64) never reach
+// the broker: the text key goes to the decoder-worker env only.
+const SSHTPROJECT_BUNDLE_URL="https://grpc-vtunnel.sshtproject.com/api/v1/config/bundle";
+const SSHTPROJECT_PANEL_URL="https://painel-vtunnel.sshtproject.com/api/v1/config/bundle";
+async function downloadSshTProject(provider){
+  const clientId=process.env.SPDECODE_SSHTPROJECT_CLIENT_ID;
+  if(typeof clientId!=="string"||!/^[\x21-\x7e]{1,512}$/.test(clientId))
+    fail("REMOTE_NOT_CONFIGURED");
+  const deadline=Date.now()+DEADLINE_MS;
+  let target=SSHTPROJECT_BUNDLE_URL;
+  for(let hop=0;hop<2;hop++){
+    const remaining=deadline-Date.now();
+    if(remaining<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+    const addresses=await vettedIpv4(new URL(target).hostname);
+    let answer=null,lastError=null;
+    for(const ip of addresses.length===1?[addresses[0],addresses[0]]:addresses){
+      const budget=deadline-Date.now();
+      if(budget<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+      try{
+        answer=await pinnedRequest(target,ip,provider.agent,
+          Math.min(CONNECT_MS,budget),{"X-App-Id":clientId});
+        break;
+      }catch(error){
+        lastError=error;
+        if(error instanceof VpnProviderError){if(!error.retryable)throw error;}
+        else if(!RETRY_CODES.has(error?.code))fail("REMOTE_PROVIDER_UNAVAILABLE");
+      }
+    }
+    if(!answer)throw lastError instanceof VpnProviderError?lastError:
+      new VpnProviderError("REMOTE_PROVIDER_UNAVAILABLE");
+    if(answer.redirect!==undefined){
+      // Only the one fixed origin->panel redirect, never a vendor URL.
+      if(hop===0&&target===SSHTPROJECT_BUNDLE_URL&&
+         answer.redirect===SSHTPROJECT_PANEL_URL){target=SSHTPROJECT_PANEL_URL;continue;}
+      fail("REMOTE_NETWORK_DENIED");
+    }
+    if(!Buffer.isBuffer(answer.data)||!answer.data.length||answer.data.length>MAX_BYTES||
+       answer.data.subarray(0,256).toString("utf8").trimStart().startsWith("<"))
+      fail("REMOTE_RESPONSE_INVALID");
+    return answer.data;
+  }
+  fail("REMOTE_NETWORK_DENIED");
+}
+
+// ZR CONECTA VPN 1.1.6/code 456: gRPC GetConfigBundle (empty request)
+// on the VTunnel authority, x-app-id = SPDECODE_ZR_CONECTA_VPN_APP_ID
+// (server secret, private ZIP). Response is the plain protobuf
+// ConfigBundleResponse; the offline worker parses it. Same pinned
+// http2 transport as downloadDtunnelVpn.
+const VTUNNEL_GRPC_AUTHORITY="grpc-vtunnel.sshtproject.com";
+const VTUNNEL_GRPC_PATH="/com.app.config.ConfigService/GetConfigBundle";
+async function downloadZrConectaVpn(){
+  const appId=process.env.SPDECODE_ZR_CONECTA_VPN_APP_ID;
+  if(typeof appId!=="string"||!/^[\x21-\x7e]{1,512}$/.test(appId))
+    fail("REMOTE_NOT_CONFIGURED");
+  const deadline=Date.now()+DEADLINE_MS;
+  const addresses=await vettedIpv4(VTUNNEL_GRPC_AUTHORITY);
+  const attempts=addresses.length===1?[addresses[0],addresses[0]]:addresses;
+  for(const ip of attempts){
+    const remaining=deadline-Date.now();
+    if(remaining<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+    const client=http2.connect(`https://${VTUNNEL_GRPC_AUTHORITY}`,{
+      lookup:(host,options,callback)=>{
+        if(host!==VTUNNEL_GRPC_AUTHORITY)return callback(Object.assign(new Error("hostname"),{code:"EHOSTUNREACH"}));
+        if(options?.all)return callback(null,[{address:ip,family:4}]);
+        return callback(null,ip,4);
+      },
+    });
+    try{
+      const data=await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>{
+          client.destroy();
+          reject(new VpnProviderError("REMOTE_PROVIDER_UNAVAILABLE",{retryable:true}));
+        },remaining);
+        timer.unref?.();
+        let status=0,grpcStatus=null,settled=false;
+        const chunks=[];
+        let bytes=0;
+        const done=(error,value)=>{
+          if(settled)return;settled=true;
+          clearTimeout(timer);
+          if(error)reject(error);else resolve(value);
+        };
+        client.on("error",error=>done(error));
+        const req=client.request({
+          ":method":"POST",
+          ":path":VTUNNEL_GRPC_PATH,
+          "content-type":"application/grpc",
+          "te":"trailers",
+          "user-agent":"grpc-java-okhttp/1.68.0",
+          "x-device-id":randomUUID(),
+          "x-app-id":appId,
+          "x-vtunnel-reply":"native-grpc",
+          "x-vtunnel-nonce-bin":randomBytes(32).toString("base64"),
+        });
+        req.on("response",headers=>{
+          status=headers[":status"]||0;
+          if(headers["grpc-status"]!==undefined)grpcStatus=headers["grpc-status"];
+        });
+        req.on("trailers",headers=>{grpcStatus=headers["grpc-status"];});
+        req.on("data",part=>{
+          bytes+=part.length;
+          if(bytes>MAX_BYTES){req.close();done(new VpnProviderError("REMOTE_TOO_LARGE"));return;}
+          chunks.push(part);
+        });
+        req.on("end",()=>{
+          if(status!==200)return done(new VpnProviderError("REMOTE_PROVIDER_UNAVAILABLE",{retryable:[429,500,502,503,504].includes(status)}));
+          if(grpcStatus!==null&&grpcStatus!=="0")return done(new VpnProviderError("REMOTE_PROVIDER_UNAVAILABLE",{retryable:false}));
+          const frames=Buffer.concat(chunks);
+          let offset=0,payload=null;
+          while(offset+5<=frames.length){
+            const compressed=frames[offset];
+            const length=frames.readUInt32BE(offset+1);
+            if(offset+5+length>frames.length||compressed!==0)
+              return done(new VpnProviderError("REMOTE_RESPONSE_INVALID"));
+            if(payload===null)payload=frames.subarray(offset+5,offset+5+length);
+            offset+=5+length;
+          }
+          if(offset!==frames.length||payload===null||!payload.length)
+            return done(new VpnProviderError("REMOTE_RESPONSE_INVALID"));
+          done(null,payload);
+        });
+        req.on("error",error=>done(error));
+        const header=Buffer.alloc(5); // empty request message
+        req.end(header);
+      });
+      return data;
+    }catch(error){
+      if(error instanceof VpnProviderError){if(!error.retryable)throw error;continue;}
+      if(!RETRY_CODES.has(error?.code))fail("REMOTE_PROVIDER_UNAVAILABLE");
+      continue;
+    }finally{
+      client.destroy();
+    }
+  }
+  fail("REMOTE_PROVIDER_UNAVAILABLE");
+}
+
 // OpenTunnel variant B (Pedro, 2026-11-19): the app sends the user's own
 // device_id in the op 12 request; the broker invents that device's pair
 // (spdecode-... / spdecode-...), registers it with ONE POST generate for
@@ -1105,6 +1262,27 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
   if(id==="conecta-http"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     return downloadDtunnelVpn("SPDECODE_CONECTA_HTTP_REQUEST_ID","5.0.0");
+  }
+  // CAT 164 DTunnel white-labels: same gRPC transport, per-app secret env.
+  if(id==="vpn-lurzavic"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadDtunnelVpn("SPDECODE_VPN_LURZAVIC_REQUEST_ID","5.0.0");
+  }
+  if(id==="trymos"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadDtunnelVpn("SPDECODE_TRYMOS_REQUEST_ID","5.0.0");
+  }
+  if(id==="the-king-vpn"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadDtunnelVpn("SPDECODE_THEKINGVPN_REQUEST_ID","5.0.0");
+  }
+  if(id==="ssh-t-project"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadSshTProject(provider);
+  }
+  if(id==="zr-conecta-vpn"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadZrConectaVpn();
   }
   if(id==="catnet-vpn"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");

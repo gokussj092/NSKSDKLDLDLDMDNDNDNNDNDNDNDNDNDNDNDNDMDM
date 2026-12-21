@@ -1,0 +1,37 @@
+{
+  "id": "the-king-vpn",
+  "name": "THE KING VPN",
+  "package": "app.thekingvpn",
+  "versionName": "5.0.0",
+  "versionCode": 100,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "server_catalog_decoder.py",
+  "fileDecoder": null,
+  "extensions": [],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "status": "VERIFIED_LIVE",
+    "liveVerified": true,
+    "validatedOn": "2026-12-20",
+    "method": "gRPC TLS grpc.dtunnel.com.br:443, com.app.config.ConfigService/getConfigsV2, request {user_id}, metadata client-version 5.0.0; response data is AES-256-GCM envelope (key inline) -> JSON profile list; user_id only from SPDECODE_THEKINGVPN_REQUEST_ID server env (private ZIP, never git/chat); result strips url_check_user",
+    "notes": "catalog v111, 12 profiles (all SSH_DIRECT), 4 categories, 420 leaf fields, 0 sealed (auth null = user-supplied). No registrable file extension; dt:// and dtunnel:// import (ConfigImportEnvelope) already belong to Dark Tunnel (never duplicated), real import sample still missing. No cloud reference. No Play Integrity/session/Keystore."
+  },
+  "files": {
+    "entrypoint": null,
+    "extensions": [],
+    "textPrefixes": [],
+    "supported": false,
+    "realFileSampleVerified": false,
+    "method": "no registrable file/text route (see catalog notes)"
+  },
+  "icon": {
+    "file": "THE_KING_VPN.png"
+  },
+  "dependencies": [
+    "pycryptodome (decode only; broker uses Node built-in http2)"
+  ],
+  "sourceApkSha256": "5177886dacc848281bfa3b8a614b3f80bfdea03c6686f944b98fcac6ff86335a"
+}

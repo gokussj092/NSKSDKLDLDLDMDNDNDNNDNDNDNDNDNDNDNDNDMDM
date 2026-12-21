@@ -1,0 +1,37 @@
+{
+  "id": "zr-conecta-vpn",
+  "name": "ZR CONECTA VPN",
+  "package": "app.zrconectavpn",
+  "versionName": "1.1.6",
+  "versionCode": 456,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "server_catalog_decoder.py",
+  "fileDecoder": null,
+  "extensions": [],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "status": "VERIFIED_LIVE",
+    "liveVerified": true,
+    "validatedOn": "2026-12-20",
+    "method": "gRPC com.app.config.ConfigService/GetConfigBundle on grpc-vtunnel.sshtproject.com:443, empty request, x-app-id from the SPDECODE_ZR_CONECTA_VPN_APP_ID server env; plain protobuf ConfigBundleResponse.",
+    "notes": "1 config, 1 category, 0 endpoints, 54 leaf fields, 0 sealed (username/password empty by design: template config). No registrable file extension and no cloud reference. The vt://vtunnel:// text route is shared with SSH T PROJECT and registered once there (this app's key is the second key tried). PairIP present but the live catalog answers without Play Integrity. Real vt:// sample still missing."
+  },
+  "files": {
+    "entrypoint": null,
+    "extensions": [],
+    "textPrefixes": [],
+    "supported": false,
+    "realFileSampleVerified": false,
+    "method": "vt:// and vtunnel:// offline-share text (shared VTunnel route, both app keys tried); no file extension"
+  },
+  "icon": {
+    "file": "ZR_CONECTA_VPN.png"
+  },
+  "dependencies": [
+    "pycryptodome (text/bundle decode only)"
+  ],
+  "sourceApkSha256": "43e543f152a9048ec3418a9efa3ebff873337188f9d62352af6336bb47d4910b"
+}

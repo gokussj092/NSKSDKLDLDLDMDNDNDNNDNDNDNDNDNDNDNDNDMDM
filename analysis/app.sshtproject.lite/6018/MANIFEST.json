@@ -1,0 +1,10 @@
+{
+  "package": "app.sshtproject.lite",
+  "versionName": "1.1.5",
+  "versionCode": 6018,
+  "catalogLiveVerified": true,
+  "catalogComplete": true,
+  "sealed": 0,
+  "realSampleVerified": false,
+  "notes": "80 configs, 22 categories, 10 endpoints, 5908 leaf fields, 0 sealed (username/password/uuid empty by design: the user supplies the SSH account)."
+}

@@ -113,6 +113,14 @@ PROVIDERS = {
     "creeb-tunnel": "decoders.Python.apps.Creeb_Tunnel.server_catalog_decoder",
     "teamhz-plus": "decoders.Python.apps.TeamHz_Plus.server_catalog_decoder",
     "gtk-vpn": "decoders.Python.apps.GTK_VPN.server_catalog_decoder",
+    # CAT 164: DTunnel white-labels + VTunnel pair (broker downloaders
+    # in server-vpn-provider.mjs; supplied existingBroker entries for
+    # all but trymos, which is a plain card like conecta-http).
+    "vpn-lurzavic": "decoders.Python.apps.VPN_LURZAVIC.server_catalog_decoder",
+    "trymos": "decoders.Python.apps.TRY_MOS.server_catalog_decoder",
+    "the-king-vpn": "decoders.Python.apps.THE_KING_VPN.server_catalog_decoder",
+    "ssh-t-project": "decoders.Python.apps.SSH_T_PROJECT.server_catalog_decoder",
+    "zr-conecta-vpn": "decoders.Python.apps.ZR_CONECTA_VPN.server_catalog_decoder",
 }
 
 def decode(provider_id: str, payload: bytes) -> str:
@@ -120,7 +128,10 @@ def decode(provider_id: str, payload: bytes) -> str:
     # eut-vpn is supplied ONLY for its file route (new-format .eut); its
     # catalog decoder stays on the C8 bridge below (server_catalog_decoder
     # exposes run(), not decode()), so it must not be diverted here.
-    if provider_id in BY_ID and provider_id not in {"catnet-vpn", "litron-vpn", "hx-tunnel", "eut-vpn"}:
+    if provider_id in BY_ID and provider_id not in {"catnet-vpn", "litron-vpn", "hx-tunnel", "eut-vpn",
+            # CAT 164 existingBroker entries: catalog decoders expose
+            # run(), not the supplied decode() contract.
+            "vpn-lurzavic", "the-king-vpn", "ssh-t-project", "zr-conecta-vpn"}:
         return json.dumps(decode_supplied(provider_id, payload), ensure_ascii=False, indent=2)
     module_name = PROVIDERS.get(provider_id)
     if module_name is None:

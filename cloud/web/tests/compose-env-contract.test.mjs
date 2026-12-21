@@ -70,6 +70,17 @@ test("Kays file/text secrets are passed through in compose decoder-worker",()=>{
  }
 });
 
+test("SSH T PROJECT text/bundle keys are passed through in compose decoder-worker",()=>{
+ // CAT 164: the offline worker needs the VTunnel text key for the
+ // shared vt://vtunnel:// route; missing passthrough would fail
+ // every SSH T PROJECT share blob in production.
+ const worker=serviceEnvironmentBlock("decoder-worker");
+ for(const name of ["SPDECODE_SSHTPROJECT_TEXT_KEY_B64","SPDECODE_SSHTPROJECT_BUNDLE_KEY_B64"]){
+  assert.ok(new RegExp(`^\\s+${name}: \\$\\{${name}:-\\}\\s*$`,"m").test(worker),
+   `${name} missing from cloud/compose.yaml decoder-worker environment`);
+ }
+});
+
 test("Every catalog provider env name is passed through in compose web",()=>{
  const required=requiredEnvNames();
  assert.ok(required.length>=10,`expected provider env names, got ${required}`);

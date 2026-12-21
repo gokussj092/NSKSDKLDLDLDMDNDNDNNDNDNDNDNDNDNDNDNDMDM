@@ -61,9 +61,9 @@ test("Kays config requires all four env values in app shape",t=>{
  environment(t);
  assert.equal(suppliedProviderConfigured("kays-vpn"),true);
  assert.equal(providerEnabled("kays-vpn"),true);
- assert.equal(SERVER_VPN_METHODS.length,203);
+ assert.equal(SERVER_VPN_METHODS.length,208); // CAT 164: +5 apps
  assert.equal(SERVER_VPN_METHODS.some(x=>x.id==="kays-vpn"),true);
- assert.equal(CATALOG_VERSION,163);
+ assert.equal(CATALOG_VERSION,164);
  assert.equal(iconFor("kays-vpn").mimeType,"image/png");
  const request=suppliedRequests("kays-vpn")[0];
  assert.equal(request.url,KAYS_CATALOG_URL);

@@ -7,7 +7,7 @@ import {providerEnabled} from "./server-vpn-provider.mjs";
 import {SUPPLIED_CATALOG_ITEMS,suppliedProviderConfigured} from "./supplied-integrations.mjs";
 import {catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 
-export const CATALOG_VERSION = 163; // CAT 163 (2026-12-20): honest partials delivered labelled "(Parcial)" instead of blocked/mislabelled complete (Pedro order): shared strict partial validator for live/file/text/cloud, partial live catalogs cached, partial:true card metadata below; OneSSH 3.1.31/code131 OSX2 honest partial offline included, counts unchanged apps 203, formats 347, supplied 128, text 148. CAT 162: GTK VPN card visible but DISABLED (remote:null, Play Integrity sealed credentials, no bypass).
+export const CATALOG_VERSION = 164; // CAT 164 (2026-12-20): five new complete live apps (Pedro order): VPN LURZAVIC 5.0.0/1935, TRY MOS 5.0.0/3 (card like conecta-http, not supplied), THE KING VPN 5.0.0/100 (DTunnel gRPC getConfigsV2), SSH T PROJECT 1.1.5/6018 + ZR CONECTA VPN 1.1.6/456 (VTunnel; shared vt://vtunnel:// text registered once), counts apps 203->208, formats 347, supplied 128->132, text 148->150. CAT 163 (2026-12-20): honest partials delivered labelled "(Parcial)" instead of blocked/mislabelled complete (Pedro order): shared strict partial validator for live/file/text/cloud, partial live catalogs cached, partial:true card metadata below; OneSSH 3.1.31/code131 OSX2 honest partial offline included, counts unchanged apps 203, formats 347, supplied 128, text 148. CAT 162: GTK VPN card visible but DISABLED (remote:null, Play Integrity sealed credentials, no bypass).
 
 /** Cards whose live catalog is deterministically partial today, so
  * the app labels them "(Parcial)" before decoding. Conditional
@@ -119,6 +119,9 @@ const BASE_ITEMS = [
   // Live catalog validated 2026-11-25 (Version 436, 16 profiles; gRPC + server secret).
   {id:"dtunnel-vpn", name:"DTunnel VPN", icon:"dtunnel-vpn.png", remote:"dtunnel-vpn"},
   {id:"conecta-http", name:"Conecta HTTP", icon:"conecta-http.png", remote:"conecta-http"},
+  // CAT 164: TRY MOS 5.0.0/code 3, DTunnel gRPC like conecta-http
+  // (catalog v1341, 9 profiles, 0 sealed); card only, not supplied.
+  {id:"trymos", name:"TRY MOS", icon:"trymos.png", remote:"trymos"},
   // Live catalog validated 2026-11-27 (config rev 150086 / 15.86,
   // 76 servers, 38 payloads; 3 paired sources config/modes/policy).
   {id:"stlray-vpn", name:"STLRAY", icon:"stlray-vpn.png", remote:"stlray-vpn"},
