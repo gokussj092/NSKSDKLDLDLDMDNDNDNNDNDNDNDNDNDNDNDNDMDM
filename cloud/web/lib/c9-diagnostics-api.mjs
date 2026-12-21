@@ -88,8 +88,16 @@ export async function diagnosticRequest(request,{storeProvider=store}={}){
        kind:payload.kind,variant:payload.variant,code:payload.code,source:"user",
        appVersion:payload.appVersion,versionCode:payload.versionCode,sdk:payload.sdk});
    // C16: app-reported failures join the same cause grouping/state/
-   // alert queue as worker failures (route archivo/texto/nube/vivo).
-   try{await recordProblemOutcome(redis,{app:payload.app,
+   // alert queue as worker failures (route archivo/texto/nube/vivo),
+   // except decode failures the worker already recorded: those codes
+   // come from the server, while client-only failures carry a local
+   // prefix (CLOUD_/CATALOG_/OPERATION_/VALIDATION_/OUT_OF_/SAVE_/
+   // EXPORT_/HISTORY_/FILE_/TEXT_/IMPORT_/UNSUPPORTED_FORMAT$/INVALID_CLOUD_/
+   // DECODE_ERROR/APP_ERROR) or a non-decode kind. The detailed
+   // aggregate above always records the app report either way.
+   const clientOnly=/^(CLOUD_|CATALOG_|OPERATION_|VALIDATION_|OUT_OF_|SAVE_|EXPORT_|HISTORY_|FILE_|TEXT_|IMPORT_|UNSUPPORTED_FORMAT$|INVALID_CLOUD_|DECODE_ERROR$|APP_ERROR$)/
+     .test(payload.code)||["export","other","report"].includes(payload.kind);
+   if(clientOnly)try{await recordProblemOutcome(redis,{app:payload.app,
      format:payload.app,route:payload.kind==="file"?"file":
       payload.kind==="text"?"text":payload.kind==="cloud"?"cloud":
       ["server-vpn","catalog","download"].includes(payload.kind)?"live":"other",

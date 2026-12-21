@@ -42,6 +42,7 @@ import com.ghostdeveloper.spdecode.cloud.CloudLegalConsent
 import com.ghostdeveloper.spdecode.cloud.CloudLegalConsentDialog
 import com.ghostdeveloper.spdecode.cloud.CatalogTransferWorker
 import com.ghostdeveloper.spdecode.cloud.CatalogDownloadDiagnostics
+import com.ghostdeveloper.spdecode.cloud.ErrorDiagnostics
 import com.ghostdeveloper.spdecode.cloud.ServerVpnApp
 import com.ghostdeveloper.spdecode.cloud.ServerVpnCatalogRepository
 import com.ghostdeveloper.spdecode.parity.AndroidDecoderCatalog
@@ -83,6 +84,16 @@ class MainActivity : ComponentActivity() {
     private var releaseIntegrityBlocked=false
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private val cloudClient by lazy { CloudDecodeClient(this) }
+
+    /** Internal detailed error report; user message stays simple. */
+    private fun reportLocalError(section:String,appSlug:String?,kind:String,
+                                 variant:String?,error:Throwable,fallback:String) {
+        if(!BuildConfig.SPDECODE_CLOUD_ENABLED)return
+        scope.launch {
+            ErrorDiagnostics.recordAndFlush(this@MainActivity,cloudClient,
+                section,appSlug,kind,variant,error,fallback)
+        }
+    }
     private val onlineAds by lazy {
         if(BuildConfig.SPDECODE_CLOUD_ENABLED && BuildConfig.SPDECODE_ADS_ENABLED)
             OnlineAdsFactory.create(this) else null
@@ -603,8 +614,9 @@ class MainActivity : ComponentActivity() {
                 }
                 toast(R.string.saved)
              }catch(error:CancellationException){throw error}
-              catch(_:Exception){
+              catch(error:Exception){
             SafeDecodeDiagnostics.record(SafeDecodeDiagnostics.Event.EXPORT_FAILURE)
+            reportLocalError("other",null,"export",large?.first?.extension,error,"EXPORT_ERROR")
             toast(R.string.write_error)
         }
         }
@@ -701,6 +713,9 @@ class MainActivity : ComponentActivity() {
         window.navigationBarColor=android.graphics.Color.BLACK
         window.decorView.systemUiVisibility=0
 
+        if(BuildConfig.SPDECODE_CLOUD_ENABLED)scope.launch {
+            ErrorDiagnostics.flush(this@MainActivity,cloudClient)
+        }
         historyLoad = scope.async {
             try {
                 val preferences = historyPreferences.values.first()
@@ -720,8 +735,9 @@ class MainActivity : ComponentActivity() {
                 val existingIds=recent.map{it.id}.toSet()
                 saved.filterNot{it.id in existingIds}.forEach{recent.add(it)}
             }catch(_:CancellationException){throw CancellationException()}
-            catch(_:Exception){
+            catch(error:Exception){
                 SafeDecodeDiagnostics.record(SafeDecodeDiagnostics.Event.HISTORY_READ_FAILURE)
+                reportLocalError("other",null,"other","history-read",error,"HISTORY_READ_ERROR")
                 toast(R.string.history_storage_error)
             }
         }
@@ -1296,6 +1312,8 @@ class MainActivity : ComponentActivity() {
             CloudTextFormats.identify(userText,textRoutes) else null)
             ?:TextProtocolDecoder.identify(userText)
         if(candidate==null) {
+            reportLocalError("text",null,"text",null,
+                java.io.IOException("UNSUPPORTED_FORMAT"),"UNSUPPORTED_FORMAT")
             noticeTitle=R.string.unsupported_text_title
             message=getString(R.string.unsupported_text_detail)
             cloudClient.clearLastDiagnostic()
@@ -1336,8 +1354,9 @@ class MainActivity : ComponentActivity() {
                     withContext(Dispatchers.IO){historyStore.save(record)}
                     true
                 }catch(e:CancellationException){throw e}
-                catch(_:Exception){
+                catch(error:Exception){
                     SafeDecodeDiagnostics.record(SafeDecodeDiagnostics.Event.HISTORY_WRITE_FAILURE)
+                    reportLocalError("other",null,"other","history-write",error,"HISTORY_WRITE_ERROR")
                     false
                 }
                 result=record
@@ -1405,6 +1424,8 @@ class MainActivity : ComponentActivity() {
         val target=com.ghostdeveloper.spdecode.cloud.CloudOnlineReference.resolve(
             reference,provider,textRoutes)
         if(target==null) {
+            reportLocalError("cloud",provider,"cloud",provider,
+                java.io.IOException("INVALID_CLOUD_REFERENCE"),"INVALID_CLOUD_REFERENCE")
             message=getString(R.string.cloud_global_invalid)
             return
         }
@@ -1438,8 +1459,9 @@ class MainActivity : ComponentActivity() {
                     withContext(Dispatchers.IO){historyStore.save(record)}
                     true
                 }catch(e:CancellationException){throw e}
-                catch(_:Exception){
+                catch(error:Exception){
                     SafeDecodeDiagnostics.record(SafeDecodeDiagnostics.Event.HISTORY_WRITE_FAILURE)
+                    reportLocalError("other",null,"other","history-write",error,"HISTORY_WRITE_ERROR")
                     false
                 }
                 result=record
@@ -1527,8 +1549,9 @@ class MainActivity : ComponentActivity() {
                     withContext(Dispatchers.IO){historyStore.save(record)}
                     true
                 }catch(e:CancellationException){throw e}
-                catch(_:Exception) {
+                catch(error:Exception) {
                     SafeDecodeDiagnostics.record(SafeDecodeDiagnostics.Event.HISTORY_WRITE_FAILURE)
+                    reportLocalError("server-vpn","nur-tunnel","other","history-write",error,"HISTORY_WRITE_ERROR")
                     false
                 }
                 result=record
@@ -1618,7 +1641,10 @@ class MainActivity : ComponentActivity() {
                     withContext(Dispatchers.IO){historyStore.save(record)}
                     true
                 }catch(error:CancellationException){throw error}
-                 catch(_:Exception){false}
+                 catch(error:Exception){
+                    reportLocalError("server-vpn",id,"other","history-write",error,"HISTORY_WRITE_ERROR")
+                    false
+                 }
                 result=record
                 recent.add(0,if(saved)record.historySummary() else record)
                 if(!saved)toast(R.string.history_storage_error)
@@ -1872,8 +1898,9 @@ class MainActivity : ComponentActivity() {
                         withContext(Dispatchers.IO){historyStore.save(processed)}
                         true
                     }catch(e:CancellationException){throw e}
-                    catch(_:Exception){
+                    catch(error:Exception){
                         SafeDecodeDiagnostics.record(SafeDecodeDiagnostics.Event.HISTORY_WRITE_FAILURE)
+                        reportLocalError("other",null,"other","history-write",error,"HISTORY_WRITE_ERROR")
                         false
                     }
                     result=processed
@@ -1924,8 +1951,9 @@ class MainActivity : ComponentActivity() {
                     tab=0
                 }
             }catch(e:CancellationException){throw e}
-            catch(_:Exception){if(generation==importGeneration){
+            catch(error:Exception){if(generation==importGeneration){
                 SafeDecodeDiagnostics.record(SafeDecodeDiagnostics.Event.FILE_IMPORT_FAILURE)
+                reportLocalError("files",null,"file",null,error,"FILE_READ_ERROR")
                 message=getString(R.string.read_error);tab=0
             }}
             finally {

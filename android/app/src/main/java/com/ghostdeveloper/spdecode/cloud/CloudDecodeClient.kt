@@ -231,7 +231,61 @@ internal class CloudDecodeClient(context: Context) {
         } finally { prepared.discard() }
     }
 
+    /**
+     * Detailed error reporting gate (Pedro, 2026-12-21): every failed
+     * file/text/cloud/server-vpn decode queues one sanitized report
+     * (section/app/route/variant/exact code) for the server panel. The
+     * user message is unchanged. Expected credential responses and
+     * integrity/consent rejections are never reported; a modified build
+     * cannot send anything because ErrorDiagnostics drops the queue when
+     * the signer is untrusted and sending rides the attested session.
+     * Queue-only here: the session may be what just failed, so the queue
+     * is flushed after the next successful decode or app start.
+     */
     private suspend fun decode(operation: Int, payload: JSONObject, attachment:ByteArray?=null,
+                               onPhase:suspend (TransferPhase)->Unit = {}): Decoded {
+        try {
+            val decoded=decodeInternal(operation,payload,attachment,onPhase)
+            ErrorDiagnostics.flush(app,this)
+            return decoded
+        } catch(error:CancellationException) {
+            throw error
+        } catch(error:Exception) {
+            reportDecodeFailure(operation,payload,error)
+            throw error
+        } catch(error:OutOfMemoryError) {
+            reportDecodeFailure(operation,payload,error)
+            throw error
+        }
+    }
+
+    private fun reportDecodeFailure(operation:Int,payload:JSONObject,error:Throwable) {
+        val failure=error as? Failure
+        if(failure!=null && (CloudCredentialPolicy.expectedCredentialResponse(failure.code) ||
+            failure.code=="INTEGRITY_REJECTED" ||
+            failure.code=="LEGAL_CONSENT_REQUIRED")) return
+        val (section,kind,appSlug,variant)=when(operation){
+            CloudOperation.FILE->listOf("files","file",
+                payload.optString("format","unknown"),payload.optString("format","unknown"))
+            CloudOperation.TEXT->{
+                val scheme=payload.optString("text").substringBefore("://","")
+                    .lowercase().takeIf{it.matches(Regex("[a-z0-9][a-z0-9._-]{0,31}"))}
+                    ?: "text"
+                listOf("text","text","unknown",scheme)
+            }
+            CloudOperation.IMPORT_CLOUD->listOf("cloud","cloud",
+                payload.optString("provider","unknown"),payload.optString("provider","unknown"))
+            CloudOperation.IMPORT_HTTP_CUSTOM->listOf("cloud","cloud","http-custom","hc")
+            CloudOperation.IMPORT_CATALOG->listOf("server-vpn","server-vpn","nur-tunnel","catalog")
+            CloudOperation.DECODE_SERVER->listOf("server-vpn","server-vpn",
+                payload.optString("id","unknown"),"live")
+            else->listOf("other","decode","unknown","unknown")
+        }
+        ErrorDiagnostics.record(app,section,appSlug,kind,variant,
+            ErrorDiagnostics.codeFor(error,"DECODE_ERROR"))
+    }
+
+    private suspend fun decodeInternal(operation: Int, payload: JSONObject, attachment:ByteArray?=null,
                                onPhase:suspend (TransferPhase)->Unit = {}): Decoded {
         require(BuildConfig.SPDECODE_CLOUD_ENABLED) { "CLOUD_DISABLED" }
         withContext(Dispatchers.IO) { requireLegalConsent() }
@@ -887,6 +941,20 @@ internal class CloudDecodeClient(context: Context) {
     suspend fun reportCatalogDownloadError(report:JSONObject) {
         requireLegalConsent()
         require(report.optString("type")=="catalog-download")
+        withContext(Dispatchers.IO){
+            extract(CloudNativeTransport.post(CloudOperation.TELEMETRY,report,session()))
+        }
+    }
+
+    /**
+     * Detailed sanitized error report (see ErrorDiagnostics). Rides the
+     * same authenticated, attested session as every diagnostic; a
+     * modified or re-signed build is rejected by requireLegalConsent and
+     * by the server session check, so no report data leaves the device.
+     */
+    suspend fun reportError(report:JSONObject) {
+        requireLegalConsent()
+        require(report.optString("type")=="error")
         withContext(Dispatchers.IO){
             extract(CloudNativeTransport.post(CloudOperation.TELEMETRY,report,session()))
         }
