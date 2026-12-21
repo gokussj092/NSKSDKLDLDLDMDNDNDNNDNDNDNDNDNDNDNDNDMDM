@@ -1,0 +1,14 @@
+{
+  "package": "com.aistudio.ayazvpn.k7m2xp",
+  "versionName": "1.0.1026",
+  "versionCode": 1026,
+  "appName": "Ayaz Private VPN",
+  "catalogState": "FILE_ONLY",
+  "extensions": ["ayaz", "bagrani"],
+  "textPrefixes": [],
+  "requests": [],
+  "realSampleVerified": true,
+  "realSampleFields": 35,
+  "realSampleSealed": 0,
+  "validatedOn": "2026-12-21"
+}

@@ -68,3 +68,11 @@ archivos son sintéticas, basadas en el exportador estático. No se anuncia pari
 con una importación Android real ni catálogo remoto funcional. GET/POST del
 actualizador devolvieron HTML; falta una respuesta oficial válida. Sin suite
 global, despliegue, recompilación de APK o publicación C11.
+
+## CAT 164 same tanda (2026-12-21)
+
+- Live v3.6 verified complete: 7/280, 2154/2154 leaves, 0 sealed
+  (bypassActive, empty integrity token).
+- Bundled data.creeb v1.0.0: 1/1, 24/24 leaves, 0 sealed.
+- Synthetic .crev and cloud-content round-trips complete.
+- Missing: real exported .crev and a real Firestore cloud ID.

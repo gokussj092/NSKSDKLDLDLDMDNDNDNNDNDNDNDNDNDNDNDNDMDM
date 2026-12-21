@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline CREEB VPN 50.0 catalog reader. Remote download is unvalidated."""
+"""Offline CREEB VPN 50.6 catalog reader. Remote download is unvalidated."""
 from __future__ import annotations
 import argparse
 from pathlib import Path

@@ -71,11 +71,11 @@ function grpcNetwork(t,payload){
  return calls;
 }
 
-test("CAT 164 counts: 216 apps, 139 supplied, 152 text, version 164",t=>{
+test("CAT 164 counts: 216 apps, 141 supplied, 152 text, version 164",t=>{
  environment(t);
  assert.equal(CATALOG_VERSION,164);
  assert.equal(SERVER_VPN_METHODS.length,216); // +Stark static supplied card
- assert.equal(SUPPLIED_INTEGRATIONS.length,139);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,141); // +creeb-vpn supplied CONNECTED (card already counted) +ayaz-private-vpn FILE_ONLY
  assert.equal(publicTextFormats().length,152);
  // No catalog() here: it converts all 216 vendor icons and sharp is
  // not installed in catalog-integrity CI (CAT 161 lesson). Roster,
@@ -117,6 +117,31 @@ test("CAT 164 counts: 216 apps, 139 supplied, 152 text, version 164",t=>{
  assert.equal(prefixes.filter(p=>p==="hexsecure://").length,1);
  assert.equal(prefixes.filter(p=>p==="exotictunnelplus://").length,1);
  assert(!JSON.stringify(SERVER_VPN_METHODS).includes(UUID));
+ // CAT 164 same tanda: CREEB VPN 50.6/56 supplied CONNECTED (card
+ // already counted remote:null, now enabled; live v3.6 complete
+ // while bypassActive) + Ayaz Private VPN FILE_ONLY (no card) +
+ // LinkLayer 3.12.3/96 supplied update + ANY exact repeat.
+ const creeb=SUPPLIED_INTEGRATIONS.find(x=>x.id==="creeb-vpn");
+ assert(creeb&&creeb.versionCode===56&&creeb.catalogState==="CONNECTED");
+ assert.equal(SUPPLIED_CATALOG_ITEMS.find(x=>x.id==="creeb-vpn")?.remote,"creeb-vpn");
+ assert(providerIds().includes("creeb-vpn"));
+ assert.equal(providerEnabled("creeb-vpn"),true);
+ assert.equal(iconFor("creeb-vpn").mimeType,"image/png");
+ const creebReq=suppliedRequests("creeb-vpn")[0];
+ assert.equal(creebReq.url,"https://app.creebnet.com/api/app-update-manifest");
+ assert.equal(creebReq.method,"POST");
+ const creebBody=JSON.parse(creebReq.body.toString());
+ assert.equal(creebBody.integrityToken,"");
+ assert.equal(creebBody.packageName,"com.creebtunnel.vpn");
+ assert(creebBody.nonce&&creebBody.diagnostics.eventId);
+ const ayaz=SUPPLIED_INTEGRATIONS.find(x=>x.id==="ayaz-private-vpn");
+ assert(ayaz&&ayaz.catalogState==="FILE_ONLY");
+ assert.deepEqual(ayaz.requests,[]);
+ assert.deepEqual(ayaz.extensions,["ayaz","bagrani"]);
+ assert(!SERVER_VPN_METHODS.some(x=>x.id==="ayaz-private-vpn"));
+ const link=SUPPLIED_INTEGRATIONS.find(x=>x.id==="linklayer");
+ assert(link&&link.versionCode===96&&link.versionName==="3.12.3");
+ assert(SERVER_VPN_METHODS.some(x=>x.id==="any-vpn"));
 });
 
 test("CAT 164 DTunnel white-labels download over mocked gRPC, fail closed without secret",async t=>{

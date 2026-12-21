@@ -21,11 +21,19 @@
     "embeddedServers": 12,
     "embeddedNetworks": 46,
     "remote": "fixed-official-get",
-    "remoteVerifiedVersion": "7.3",
-    "remoteVerifiedServers": 13,
-    "remoteVerifiedNetworks": 89,
+    "remoteVerifiedVersion": "7.19",
+    "remoteVerifiedServers": 14,
+    "remoteVerifiedNetworks": 95,
     "publicVisible": true,
-    "cardDecodeEnabled": true
+    "cardDecodeEnabled": true,
+    "embeddedLeaves": 1230,
+    "embeddedDecryptedFields": 263,
+    "embeddedSealed": 0,
+    "remoteVerifiedLeaves": 2315,
+    "remoteVerifiedDecryptedFields": 435,
+    "remoteVerifiedSealed": 0,
+    "remoteVerifiedOn": "2026-12-21",
+    "remoteNote": "Catalog envelope obtained complete on 2026-12-21; later requests from the analysis IP returned Imunify360 403 / HTML bot challenge, so production should rely on cache/retry and re-verify from the VPS before deploy. No UA change staged on flaky evidence."
   },
   "icon": {
     "originalResource": "res/drawable/ic_launcher.png",
@@ -36,5 +44,6 @@
   "cloudUserProfileSharingIdentified": false,
   "realFileSampleVerified": false,
   "androidRuntimeTested": false,
-  "deployment": "not-requested"
+  "deployment": "not-requested",
+  "cat164Maintenance": "exact repeat of registered build (same package/versionName/versionCode/icon); live v7.19 14/95 2315 leaves 0 sealed; .dtk synthetic complete, real sample missing; no text/cloud/token"
 }

@@ -42,3 +42,17 @@ La CLI copiada fuera del checkout se probó también con la descarga real. No se
 ejecutó en Termux/Android: usa Python y PyCryptodome sin APIs de escritorio o
 privilegios. Pendientes: .dtk real e interfaz de exportación/importación Android.
 CBC no aporta MAC; los tests de corrupción no son una prueba de autenticidad.
+
+## CAT 164 same tanda revalidation (2026-12-21, not deployed)
+
+- Exact repeat of the registered build: com.markvpnpro.pinas,
+  versionName 16kb-page-size, versionCode 40, icon identical.
+- Embedded c_11.conf v1.1: 12 servers/46 networks, 1230 leaves,
+  263 decrypted fields, 0 sealed.
+- Live catalog v7.19: 14 servers/95 networks, 2315 leaves,
+  435 decrypted fields, 0 sealed. The endpoint later challenged
+  the analysis IP (403 Imunify360 / HTML); re-verify from the VPS
+  and rely on cache/retry before deploy.
+- File .dtk: synthetic complete; a real exported .dtk is still
+  missing. No proprietary text scheme, no cloud profile sharing,
+  no token/env. Decoder interface unchanged in this tanda.

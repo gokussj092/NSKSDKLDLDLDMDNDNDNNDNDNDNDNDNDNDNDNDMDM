@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LinkLayer VPN - decodificador de archivos de configuracion .lnk (VER6).
 
-App: LinkLayer VPN, com.newtoolsworks.linklayer, version 3.11.2 (versionCode 93),
+App: LinkLayer VPN, com.newtoolsworks.linklayer, version 3.12.3 (versionCode 96); VER6 verificado en 3.11.2/93 y capa PROTECTED en 3.12.3/96,
 minSdk 21. Version de Google Play (actualizada 31 ago 2026).
 
 Formato: archivo .lnk que empieza por "VER6" (la app lo importa con
@@ -221,8 +221,29 @@ def _read_value(reader: _Reader, types: dict, type_id: int):
     return result
 
 
+def _validate_generic(types: dict, root_id: int) -> None:
+    # 3.12.3 adds fields (e.g. V2RayXray) to NativeConfig; gob is
+    # self-describing, so accept any bounded struct graph of
+    # bool(1)/int(2)/string(6)/nested-struct leaves instead of the
+    # exact 3.11.2 field list. Root must still be NativeConfig.
+    if root_id not in types or types[root_id][0] != "NativeConfig":
+        raise UnsupportedSchemaError("NativeConfig root type was not found.")
+    seen=set()
+    def visit(tid, depth):
+        if depth>8 or tid in seen or tid not in types:
+            raise UnsupportedSchemaError("Invalid NativeConfig type graph.")
+        seen.add(tid)
+        for _name, fid in types[tid][1]:
+            if fid in (1,2,6):
+                continue
+            visit(fid, depth+1)
+    visit(root_id,0)
+    if seen != set(types):
+        raise UnsupportedSchemaError("Unexpected Go gob type definitions.")
+
+
 def decode_gob(data: bytes) -> dict:
-    """Decode only the bounded NativeConfig schema verified in LinkLayer 3.11.2."""
+    """Decode the bounded, self-describing NativeConfig gob (3.11.2+)."""
     if len(data) > MAX_INPUT_SIZE:
         raise InvalidConfigurationError("Go gob data exceeds size limit.")
     stream = _Reader(data)
@@ -238,7 +259,7 @@ def decode_gob(data: bytes) -> dict:
                 raise InvalidConfigurationError("Invalid Go gob type id or count.")
             types[-type_id] = _read_type(message, -type_id)
         else:
-            _validate_schema(types, type_id)
+            _validate_generic(types, type_id)
             result = _read_value(message, types, type_id)
         message.finish()
     if result is None:
@@ -303,10 +324,42 @@ def decrypt_gob(data: bytes) -> bytes:
     return cfb(AES, bytes(key), encrypted)
 
 
-def decode(data: bytes) -> dict:
-    """Return all 60 NativeConfig leaf fields, including omitted Go zero values."""
+class PasswordRequiredError(DecodeError):
+    """PROTECTED .lnk: user password required (or wrong). Sealed."""
+
+
+def unwrap_protected(data: bytes, password: str | None) -> bytes:
+    """PROTECTED + AES-256-CFB128(SHA256(password), IV) over VER6 container.
+
+    configuration.e tail / ImportConfigContentProtected in libgojni.so
+    (3.12.3/96): key=SHA256(password), kcp-go AES block crypt = CFB128
+    with the fixed IV above. The app checks the plaintext starts VER.
+    """
+    if not password:
+        raise PasswordRequiredError(
+            "PROTECTED .lnk sealed: user password required")
+    try:
+        from Crypto.Cipher import AES
+    except ImportError as exc:
+        raise DependencyError("Install dependency: python -m pip install pycryptodome") from exc
+    key = hashlib.sha256(password.encode()).digest()
+    plain = AES.new(key, AES.MODE_CFB, iv=IV, segment_size=128).decrypt(data[9:])
+    if plain[:3] != b"VER":
+        raise PasswordRequiredError(
+            "PROTECTED .lnk sealed: wrong password")
+    return plain
+
+
+def decode(data: bytes, password: str | None = None) -> dict:
+    """Return all NativeConfig leaf fields, including omitted Go zero values.
+
+    Accepts plain VER6 .lnk and password-protected PROTECTED .lnk
+    (password=... required for the latter; sealed without it).
+    """
     if len(data) > MAX_INPUT_SIZE + 1:
         raise InvalidConfigurationError("Configuration exceeds 8 MiB size limit.")
+    if data[:9] == b"PROTECTED":
+        data = unwrap_protected(data, password)
     return decode_gob(decrypt_gob(data))
 
 
@@ -320,6 +373,8 @@ def run(argv=None) -> int:
                         help="pruebas: round-trip sintetico VER6")
     parser.add_argument("-o", "--output", type=Path, default=None,
                         help="guarda el JSON descifrado")
+    parser.add_argument("--password", default=None,
+                        help="contrasena de usuario para .lnk PROTECTED")
     parser.add_argument("--summary", action="store_true",
                         help="imprime solo un resumen de campos no vacios")
     args = parser.parse_args(argv)
@@ -334,7 +389,7 @@ def run(argv=None) -> int:
             data = args.input.read_bytes()[:MAX_INPUT_SIZE + 1]
         else:
             parser.error("falta el archivo .lnk (o usa --stdin / --self-test)")
-        result = decode(data)
+        result = decode(data, password=args.password)
     except (DecodeError, OSError) as exc:
         print(f"LinkLayer_archivos: {exc}", file=sys.stderr)
         return 2

@@ -2,8 +2,8 @@
   "id": "linklayer",
   "name": "LinkLayer VPN",
   "package": "com.newtoolsworks.linklayer",
-  "versionName": "3.11.2",
-  "versionCode": 93,
+  "versionName": "3.12.3",
+  "versionCode": 96,
   "engine": "python",
   "entrypoint": "LinkLayer.py",
   "extensions": [
@@ -30,9 +30,10 @@
     "extensions": [
       "lnk"
     ],
-    "notes": "Archivos .lnk VER6 (Blowfish-CFB64 | AES-CFB128 | Salsa20 | CAST5-CFB64 | PBKDF2-SHA1 32 iters XOR 1500 B | AES-CFB128 -> gob NativeConfig). REQUIERE PyCryptodome (ver dependencies). Mismo metodo VER6 que el decoder legacy del repo decoders/Python/linklayer.py; salida identica en pruebas sinteticas. CONFLICTO DE REGISTRO: decoders.json ya registra \"lnk\" -> decoders/Python/linklayer.py (legacy); no duplicar sin decidir. Sin .sks, sin esquema URI propio."
+    "notes": "Archivos .lnk VER6 plano (completo) + .lnk PROTECTED con contrasena de usuario (AES-256-CFB128, clave SHA256(contrasena), IV fijo, sobre el contenedor VER6 completo; completo solo con la contrasena, sellado honesto sin ella: credentialFields [password]). Gob generico acotado: 3.12.3 anade campos a NativeConfig (p. ej. V2RayXray) y el gob autodescriptivo se acepta sin lista exacta. Muestra real 3.12.3 PROTECTED: todos los campos sellados sin la contrasena del usuario; falta esa contrasena o un export sin proteccion para confirmar campos 3.12.3 de extremo a extremo. La extension correcta es .lnk, no .link. Sin esquema de texto propio, sin nube propia. REQUIERE PyCryptodome."
   },
   "legacyRelation": "El repo ya cubria LinkLayer SOLO como formato de archivo (decoders/Python/linklayer.py, VER6, verificado contra exportado real de 3.11.2/93; expediente en docs/LINKLAYER_VER6_INVESTIGATION_HANDOFF.md). Esta carpeta apps/LinkLayer es NUEVA y aporta el catalogo en vivo + el decoder VER6 adaptado a ESTE APK (constantes IV/XOR_SALT verificadas en libgojni.so). No se toca el legacy.",
   "realSampleVerified": true,
-  "deployment": "pending"
+  "deployment": "pending",
+  "cat164SameTanda": "update 3.11.2/93 -> 3.12.3/96; live free.php unchanged v3.1- IPV6, 3 locations, 0 payloads, complete; counts unchanged for this app"
 }

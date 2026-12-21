@@ -259,6 +259,14 @@
    "credentialFields": []
   },
   {
+   "suffix": "bagrani",
+   "name": "Ayaz Private VPN 1.0.1026",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
    "suffix": "bshield",
    "name": "RENZ / BSHIELD",
    "kind": "file",
@@ -834,6 +842,14 @@
    "credentialFields": []
   },
   {
+   "suffix": "ayaz",
+   "name": "Ayaz Private VPN 1.0.1026",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
    "suffix": "cerv",
    "name": "CREV",
    "kind": "file",
@@ -883,7 +899,7 @@
   },
   {
    "suffix": "crev",
-   "name": "CREEB VPN 50.0",
+   "name": "CREEB VPN 50.6",
    "kind": "file",
    "offlineSupported": true,
    "cloudSupported": true,
@@ -1871,11 +1887,13 @@
   },
   {
    "suffix": "lnk",
-   "name": "LinkLayer VPN 3.11.2",
+   "name": "LinkLayer VPN 3.12.3",
    "kind": "file",
    "offlineSupported": true,
    "cloudSupported": true,
-   "credentialFields": []
+   "credentialFields": [
+    "password"
+   ]
   },
   {
    "suffix": "ltm",

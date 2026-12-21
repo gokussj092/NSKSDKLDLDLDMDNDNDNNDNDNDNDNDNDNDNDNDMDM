@@ -540,6 +540,21 @@ def file_decode(provider, raw, credentials=None):
     item = BY_ID[provider]
     module = load(item, "fileModule")
     app = item["appDir"]
+    if app == "LinkLayer":
+        # LinkLayer VPN 3.12.3 (CAT 164 same tanda): .lnk VER6 plain
+        # plus the PROTECTED user-password layer (AES-256-CFB128,
+        # key SHA256(password)); credentialFields ["password"] like
+        # SSH Tunnel .sshtun. Without the password the whole config
+        # stays sealed: PASSWORD_REQUIRED so the UI asks, never a
+        # fake empty partial; a wrong password is AUTH_FAILED.
+        password = (credentials or {}).get("password")
+        try:
+            return document(module.decode(raw, password=password))
+        except module.PasswordRequiredError as exc:
+            raise IntegrationError(
+                "AUTH_FAILED" if password else "PASSWORD_REQUIRED") from exc
+        except Exception as exc:
+            raise IntegrationError("DECODE_FAILED") from exc
     if app == "24clan_VPN_Lite":
         # .green profile (CAT 164 revalidation of 7.5/71): same
         # modified-XXTEA format as 24clan VPN Green; suffix green was

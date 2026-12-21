@@ -141,3 +141,17 @@ La única entrada es el archivo `.lnk`.
 3. `getCreds.php` / catálogo de pago: requiere credenciales de cuenta; no
    probado (el catálogo gratuito está completo).
 4. `dump1.php`: sin probar; no es el catálogo gratuito.
+
+## CAT 164 same tanda (3.12.3/code 96, 2026-12-21, not deployed)
+
+- Update, not a new app: counts unchanged for LinkLayer.
+- Real sample is .lnk (not .link) in PROTECTED form: user-password
+  layer AES-256-CFB128/SHA256(password) over the whole VER6
+  container. All fields sealed without the user password;
+  credentialFields ["password"] (SSH Tunnel precedent), sealed
+  honest PASSWORD_REQUIRED/AUTH_FAILED, never a fake partial.
+- Generic bounded gob accepts new 3.12.3 NativeConfig fields
+  (e.g. V2RayXray). Synthetic VER6 + PROTECTED round-trips pass.
+- Live free catalog unchanged: v3.1- IPV6, 3 locations (USA 1,
+  USA 2, Amsterdam 1), 0 payloads, complete. No text scheme,
+  no own cloud. Missing: sample password or unprotected export.

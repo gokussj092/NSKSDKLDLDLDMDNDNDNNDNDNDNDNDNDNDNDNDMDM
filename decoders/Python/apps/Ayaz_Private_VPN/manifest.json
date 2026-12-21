@@ -1,0 +1,37 @@
+{
+  "catalog": {
+    "liveVerified": false,
+    "method": "No live catalog: no catalog endpoint in the APK (only Telegram links and NTP hosts time.google.com/pool.ntp.org/time.cloudflare.com for expiry checks). Profiles are manual/imported and stored locally (SecureStorageRepo).",
+    "notes": "FILE_ONLY, no card. Pedro does not need to send a phone catalog: there is no server catalog to extract.",
+    "validatedOn": "2026-12-21"
+  },
+  "dependencies": [
+    "cryptography (AES-256-GCM)",
+    "Python >= 3.10"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "ayaz_private_vpn.py",
+  "extensions": [
+    "ayaz",
+    "bagrani"
+  ],
+  "files": {
+    "entrypoint": "ayaz_private_vpn.py",
+    "extensions": [
+      "ayaz",
+      "bagrani"
+    ],
+    "method": "AYAZ_CFG_V1\\x00 container: version u8, flags u8 (1 locked, 2 device lock, 4 expiry), expiresAtEpochMs i64 BE, headerLen i32 BE, clear header JSON (name/operatorTag/isLocked/hasDeviceLock/expiresAtEpochMs/creatorNote/createdAtEpochMs/salt Base64 16B), IV 12B, AES-256-GCM ciphertext+tag. Key PBKDF2-HMAC-SHA256(root secret + '::' + deviceId, salt, 65536, 32); export 1.0.1026 always derives with empty deviceId, AAD = exact header JSON. Device lock/expiry are client checks only, so locked/device-locked/expired files still open complete offline.",
+    "notes": "Export extension is user-selectable in the app: .ayaz, .bagrani or .vpn (same container). .vpn is generic and intentionally NOT registered. Real sample telecel_unlimited_1.ayaz verified complete: 1 profile, TROJAN_TCP_TLS, 35 payload leaf fields, 0 sealed (header 8 clear fields). Sample is locked, no device lock, expiry in the file already past at analysis time; decoder still returns the full profile (app would report Expired via NTP).",
+    "realFileSampleVerified": true,
+    "supported": true
+  },
+  "id": "ayaz-private-vpn",
+  "name": "Ayaz Private VPN",
+  "package": "com.aistudio.ayazvpn.k7m2xp",
+  "realSampleVerified": true,
+  "textPrefixes": [],
+  "versionCode": 1026,
+  "versionName": "1.0.1026"
+}

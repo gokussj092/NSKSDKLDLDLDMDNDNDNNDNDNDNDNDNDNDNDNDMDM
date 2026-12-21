@@ -9,6 +9,13 @@ import {kaysConfigured,kaysCatalogRequest} from "./kays-protocol.mjs";
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
+// CAT 164 same tanda: +creeb-vpn (50.6/56 supplied CONNECTED, live
+// v3.6 7/280 2154 leaves 0 sealed while server bypassActive; empty
+// integrity token, Play Integrity seals it if bypass is turned off;
+// .crev already registered, card already counted remote:null) and
+// +ayaz-private-vpn (1.0.1026 FILE_ONLY, .ayaz/.bagrani new);
+// LinkLayer supplied updated 3.11.2/93 -> 3.12.3/96 (.lnk PROTECTED
+// user-password layer). Supplied 139->141.
 // CAT 164: +stark-vpn-reloaded (.stk; same tanda static supplied
 // card: extracted phone copy only, live VMP-sealed, partial-honest);
 // +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn
@@ -19,8 +26,8 @@ const document=JSON.parse(readFileSync(source,"utf8"));
 // +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR);
 // same tanda +exotic-tunnel-plus (supplied CONNECTED, RENZ modo 0/1,
 // catalog token only via secretQuery env, never in git).
-if(document.schemaVersion!==1||document.apps.length!==139||
-   new Set(document.apps.map(x=>x.id)).size!==139)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==141||
+   new Set(document.apps.map(x=>x.id)).size!==141)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS
@@ -86,11 +93,24 @@ export function suppliedRequests(id,env=process.env){
     "x-sibo-sec":"2","x-sibo-ts":ts,"x-sibo-nonce":nonce,"x-sibo-cert":cert,
     "x-sibo-proof":createHmac("sha256",master)
      .update(`SIBOVPN_PROOF_V2|${r.method}|${path}|${device}|${ts}|${nonce}|${cert}`).digest("hex")});}
+  // CREEB VPN 50.6 (CAT 164 same tanda): the app POSTs a fresh nonce
+  // and diagnostics with its Play Integrity token; the server today
+  // answers with bypassActive:true and accepts the empty token
+  // (live v3.6, 7 servers/280 tweaks, 2154 leaves, 0 sealed). If the
+  // vendor turns bypass off, a valid Play Integrity token is required
+  // and this route fails closed instead of inventing one.
+  let body=r.body?Buffer.from(r.body):null;
+  if(r.creebManifest)body=Buffer.from(JSON.stringify({
+   integrityToken:"",
+   nonce:randomBytes(16).toString("base64"),
+   packageName:"com.creebtunnel.vpn",
+   diagnostics:{eventId:randomUUID(),appVersion:"50.6",appBuild:"56",
+    androidSdk:35,deviceModel:"Android",clientStage:"request_sent"}}));
   let url=r.url;
   if(r.secretQuery){const parsed=new URL(url);
    parsed.searchParams.set(r.secretQuery.param,credential(id,r,env));
    url=parsed.href;}
-  return {name:r.name,url,agent:r.agent,headers,method:r.method,body:r.body?Buffer.from(r.body):null};
+  return {name:r.name,url,agent:r.agent,headers,method:r.method,body};
  });
 }
 export function packSuppliedCatalog(id,sources){

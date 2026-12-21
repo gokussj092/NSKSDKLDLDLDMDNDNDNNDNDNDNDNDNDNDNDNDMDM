@@ -38,7 +38,7 @@ for(const prefix of ["nm-dns://","nm-vless://","nm-vmess://","nm-trojan://","nm-
  assert(formats.some(x=>x.prefix==="nad://" && x.suffix==="nad" && x.name==="NadiaVPN" && x.kind==="text"));
  for(const prefix of ["arjienx://","custom://","dnstt://","slipstream://"])
    assert(formats.some(x=>x.prefix===prefix && x.suffix==="cst" && x.name==="Custom 1.4" && x.kind==="text"));
- assert.equal(published.formats.length,349); // CAT 164: +stm, same tanda +exotictunnelplus (349 formats; CAT 161: +kvpn)
+ assert.equal(published.formats.length,351); // CAT 164 same tanda: +ayaz/+bagrani (351 formats; earlier +stm/+exotictunnelplus)
  assert(published.formats.some(x=>x.suffix==="luluv2ray"&&x.name==="LU LU V2RAY VPN 1.0.12"));
  assert(published.formats.some(x=>x.suffix==="sv"&&x.name==="SiboVPN 2.0.7"));
  assert(formats.some(x=>x.prefix==="luluv2raytweak://"&&x.kind==="text"));

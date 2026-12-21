@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CREEB VPN 50.0 .crev reader, including all inner server/tweak fields."""
+"""CREEB VPN 50.6 .crev reader, including all inner server/tweak fields."""
 from __future__ import annotations
 import argparse
 from pathlib import Path

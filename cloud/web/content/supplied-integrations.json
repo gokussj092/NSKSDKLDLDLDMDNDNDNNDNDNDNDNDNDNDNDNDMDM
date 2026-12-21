@@ -669,8 +669,8 @@
    "appDir": "LinkLayer",
    "name": "LinkLayer VPN",
    "package": "com.newtoolsworks.linklayer",
-   "versionCode": 93,
-   "versionName": "3.11.2",
+   "versionCode": 96,
+   "versionName": "3.12.3",
    "catalogModule": "LinkLayer.py",
    "extensions": [
     "lnk"
@@ -3580,6 +3580,55 @@
    "sourceIcon": "Exotic_Tunnel_Plus.png",
    "icon": "exotic-tunnel-plus.png",
    "catalogState": "CONNECTED"
+  },
+  {
+   "id": "creeb-vpn",
+   "appDir": "CREEB_VPN",
+   "name": "CREEB VPN",
+   "package": "com.creebtunnel.vpn",
+   "versionCode": 56,
+   "versionName": "50.6",
+   "catalogModule": "creeb_vpn.py",
+   "extensions": [
+    "crev"
+   ],
+   "textPrefixes": [],
+   "fileModule": "creeb_vpn.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://app.creebnet.com/api/app-update-manifest",
+     "agent": "CREEB-VPN-Android",
+     "method": "POST",
+     "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Accept": "text/plain, application/json, */*"
+     },
+     "creebManifest": true
+    }
+   ],
+   "sourceIcon": "icon.png",
+   "icon": "creeb-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "ayaz-private-vpn",
+   "appDir": "Ayaz_Private_VPN",
+   "name": "Ayaz Private VPN",
+   "package": "com.aistudio.ayazvpn.k7m2xp",
+   "versionCode": 1026,
+   "versionName": "1.0.1026",
+   "catalogModule": "ayaz_private_vpn.py",
+   "extensions": [
+    "ayaz",
+    "bagrani"
+   ],
+   "textPrefixes": [],
+   "fileModule": "ayaz_private_vpn.py",
+   "requests": [],
+   "sourceIcon": "Ayaz_Private_VPN.png",
+   "icon": "ayaz-private-vpn.png",
+   "catalogState": "FILE_ONLY"
   }
  ]
 }

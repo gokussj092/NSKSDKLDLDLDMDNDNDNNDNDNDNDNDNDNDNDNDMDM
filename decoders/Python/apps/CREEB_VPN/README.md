@@ -71,3 +71,20 @@ C8/bot enrutan `.crev` a esta receta. C0 sigue congelado y `.cer`/`.cerv`
 conservan su lector histórico. `.creeb` mantiene su lector CREEB INJECTOR.
 Sin despliegue, fusión, cambios de diseño Android ni anuncios C11.
 Ver `ANALYSIS.md`, `TESTING.md` y `scripts/apk_analysis/RESTORE.md`.
+
+## CAT 164 same tanda (50.6/code 56, 2026-12-21, not deployed)
+
+- Supplied CONNECTED: the card already existed (remote null) and is
+  now enabled; apps count does not change for this app.
+- Live POST app-update-manifest: v3.6, 7 servers/280 tweaks, 2154
+  leaves, 0 sealed, while the server keeps bypassActive and accepts
+  the empty integrity token. If bypass is turned off, Play
+  Integrity seals the live route (fail closed).
+- File .crev: synthetic complete (outer + inner fields); a real
+  exported .crev is still missing. No proprietary text scheme.
+- Cloud Firestore cloud_configs/CREEBVPN-XXXXXXXXXX: public REST
+  connectable, content plain JSON with inner encryption; no real
+  cloud ID yet, so no cloud route is registered.
+- Bundled assets/data.creeb v1.0.0: 1 server/1 tweak, 24 leaves,
+  0 sealed. Decoder: creeb_vpn.py (generic recursive scan, sealed
+  fields explicit in decryptionStatus).

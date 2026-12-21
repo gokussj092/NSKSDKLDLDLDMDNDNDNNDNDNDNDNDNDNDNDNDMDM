@@ -2,8 +2,8 @@
   "id": "creeb-vpn",
   "name": "CREEB VPN",
   "package": "com.creebtunnel.vpn",
-  "versionName": "50.0",
-  "versionCode": 50,
+  "versionName": "50.6",
+  "versionCode": 56,
   "engine": "python",
   "entrypoint": "file_decoder.py",
   "extensions": [
@@ -29,9 +29,16 @@
     "embeddedVersion": "1.0.0",
     "embeddedServers": 1,
     "embeddedTweaks": 1,
-    "remote": null,
-    "remoteStatus": "unvalidated_html_response",
-    "cardDecodeEnabled": false
+    "remote": "fixed-official-post",
+    "remoteStatus": "live_verified_bypass_active",
+    "cardDecodeEnabled": true,
+    "remoteVerifiedVersion": "3.6",
+    "remoteVerifiedServers": 7,
+    "remoteVerifiedTweaks": 280,
+    "remoteVerifiedLeaves": 2154,
+    "remoteVerifiedSealed": 0,
+    "remoteVerifiedOn": "2026-12-21",
+    "remoteNote": "POST app-update-manifest with empty integrity token accepted while server bypassActive:true; if bypass is turned off, a valid Play Integrity token is required and the live route seals (fail closed, no bypass invented)."
   },
   "icon": {
     "originalResource": "res/drawable/icons.xml",
@@ -65,5 +72,13 @@
     "remoteCatalogDownloaded": false,
     "pythonTestsPassed": 26,
     "currentCardEnabled": false
-  }
+  },
+  "cloud": {
+    "firestoreCollection": "cloud_configs",
+    "idPattern": "CREEBVPN-XXXXXXXXXX",
+    "connectable": true,
+    "registered": false,
+    "note": "Public Firestore REST verified (404 without doc, not 403); content is plain JSON with inner fields encrypted as in .crev. No real cloud ID supplied yet, so no cloud/text route is registered."
+  },
+  "cat164SameTanda": "supplied CONNECTED card enabled; .crev synthetic complete, real sample missing; no text scheme; counts apps 216 (card already counted), formats 351, supplied 141, text 152"
 }

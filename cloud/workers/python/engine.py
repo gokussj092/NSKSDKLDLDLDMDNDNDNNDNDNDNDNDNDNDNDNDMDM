@@ -182,7 +182,7 @@ _C8_FILE_ENGINES = {
     "dtk": ("decoders/Python/apps/ANY_VPN/file_decoder.py", "ANY VPN build 40"),
     "tx": ("decoders/Python/apps/Tx_Tunnel/file_decoder.py", "Tx Tunnel v2.17"),
     "mmt": ("decoders/Python/apps/MM_Tunnel/file_decoder.py", "MM Tunnel v1.10.30.2"),
-    "crev": ("decoders/Python/apps/CREEB_VPN/file_decoder.py", "CREEB VPN 50.0"),
+    "crev": ("decoders/Python/apps/CREEB_VPN/file_decoder.py", "CREEB VPN 50.6"),
     "creeb": ("decoders/Python/apps/CREEB_INJECTOR/file_decoder.py", "CREEB INJECTOR 38.0"),
     "awg": ("decoders/Python/apps/AboWaged_VPN/file_decoder.py", "AboWaged VPN 1.0"),
     "1ftnl": ("decoders/Python/apps/OneFTunnel/file_decoder.py", "1FTunnel 0.7.25"),
@@ -241,7 +241,7 @@ _C8_FILE_ENGINES = {
     "stm": ("decoders/Python/apps/STM_TUNNEL/stm_tunnel.py", "STM TUNNEL 5.0"),
     "t20": ("decoders/Python/apps/Marvs_SSH/Marvs_SSH_archivos.py", "Marvs SSH / T20-VPN 1.10.5.3"),
     "ost": ("decoders/Python/apps/Shield_Tunnel/Shield_Tunnel_archivos.py", "Shield Tunnel 1.11.27.1"),
-    "lnk": ("decoders/Python/apps/LinkLayer/LinkLayer_archivos.py", "LinkLayer VPN 3.11.2"),
+    "lnk": ("decoders/Python/apps/LinkLayer/LinkLayer_archivos.py", "LinkLayer VPN 3.12.3"),
     "xj": ("decoders/Python/apps/XJ_VPN/XJ_VPN_archivos.py", "XJ VPN 1.9.7"),
     "xui": ("decoders/Python/apps/XUI_Tunnel/XUI_Tunnel_archivos.py", "XUI Tunnel VPN 6.0"),
     "xu": ("decoders/Python/apps/XU_Tunnel/xutunnel_archivos.py", "XU Tunnel VPN 6.0"),
@@ -564,6 +564,13 @@ _C8_FILE_ENGINES = {
     # code offline; gh-/dp-/jsonblob cloud IDs not connected (no
     # real ID sample). Real .cld sample still missing.
     "cld": ("decoders/Python/apps/Cloud_Custom/Cloud_Custom_archivos.py", "Cloud Custom 2.0.0"),
+    # CAT 164 same tanda: Ayaz Private VPN 1.0.1026/1026 NEW supplied
+    # FILE_ONLY (formats 349->351 with .bagrani, supplied 139->141 with
+    # CREEB; apps 216, text 152). .ayaz/.bagrani same AYAZ_CFG_V1
+    # container, real sample 35 leaves 0 sealed; .vpn generic not
+    # registered. No text/cloud/live catalog, no token/env.
+    "bagrani": ("decoders/Python/apps/Ayaz_Private_VPN/ayaz_private_vpn.py", "Ayaz Private VPN 1.0.1026"),
+    "ayaz": ("decoders/Python/apps/Ayaz_Private_VPN/ayaz_private_vpn.py", "Ayaz Private VPN 1.0.1026"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
@@ -1033,7 +1040,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn", "lnk") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
