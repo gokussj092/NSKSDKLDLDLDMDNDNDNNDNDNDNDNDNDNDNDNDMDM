@@ -17,7 +17,7 @@ import { maintenanceEnabled } from "./c6-ops-store.mjs";
 import { jsonReply } from "./responses.mjs";
 import { routes,metadata,bodyLimit,rateClass,unmetered } from "./v2-routes.mjs";
 import { specificError } from "./error-codes.mjs";
-import { attestationChallenge,registeredKey,rememberKey,verifyHardware } from "./device-security.mjs";
+import { attestationChallenge,keyId,registeredKey,rememberKey,verifyHardware } from "./device-security.mjs";
 import { validBoundClaims,acceptBoundProof } from "./bound-auth.mjs";
 import { actionChallenge,verifyAction } from "./action-integrity.mjs";
 import { openHpkeRequest, unpackHpkeBody, sealHpkeReply, isHpkeEnabled, requiresHpke, HPKE_MAX_BYTES } from "./v2-hpke.mjs";
@@ -197,7 +197,9 @@ async function jsonTransportCore(request,options={}) {
       }
       const keyId=sha256(body.publicKey);
       if(!await throttle(redis,"spc2:key-admission:"+keyId,20,900))return fail("RATE_LIMITED",429);
-      if(await redis.set("spc2:bootstrap:"+keyId+":"+sha256(proofNonce),"1",{EX:90,NX:true})!=="OK") {
+      // Proof timestamps are not clock-checked anymore; remember the
+      // single-use bootstrap nonce well past the 120s challenge lifetime.
+      if(await redis.set("spc2:bootstrap:"+keyId+":"+sha256(proofNonce),"1",{EX:3600,NX:true})!=="OK") {
         recordAdmissionStage(1,"CHALLENGE_REPLAY");
         return fail("INVALID_REQUEST",400);
       }
@@ -206,7 +208,10 @@ async function jsonTransportCore(request,options={}) {
       // A beta session must have a hardware-verified app version and signing identity.
       // Previously registered strict-mode keys without version evidence re-enroll.
       const hardwareNeeded=cfg.requireHardware&&!registered;
-      const value={nonce,publicKey:body.publicKey,ip,created:Date.now(),hardwareNeeded,
+      // No IP binding (owner decision 2026-12-22): the challenge is bound to
+      // the device key, the single-use nonce and the server-clock expiry.
+      // Free-internet VPN / CGNAT address rotation must not reject it.
+      const value={nonce,publicKey:body.publicKey,created:Date.now(),hardwareNeeded,
         transportRevision:request.headers.get("x-spdecode-transport")==="2"?2:1,
         hpke:Boolean(options.hpkeWireBytes)};
       if(await redis.set("spc2:challenge:"+challengeId,JSON.stringify(value),{EX:120,NX:true})!=="OK")
@@ -253,7 +258,7 @@ async function jsonTransportCore(request,options={}) {
       if(!raw)return fail("EXPIRED_CHALLENGE",401);
       const challenge=JSON.parse(raw);
       const sessionKey=challenge.hardwareNeeded?body.publicKey:challenge.publicKey;
-      if(challenge.ip!==ip || Boolean(challenge.hpke)!==Boolean(options.hpkeWireBytes) ||
+      if(Boolean(challenge.hpke)!==Boolean(options.hpkeWireBytes) ||
          Date.now()-challenge.created>120000 || challenge.created>Date.now()+5000 ||
          !verifyProof(request,op,options.hpkeWireBytes||bytes,"",sessionKey))return fail("INTEGRITY_REJECTED",403);
       if(!challenge.hardwareNeeded&&(body.publicKey!==undefined||body.certificateChain!==undefined)) {
@@ -280,23 +285,45 @@ async function jsonTransportCore(request,options={}) {
        if(!cfg.playIntegrityRequired)await recordAdmission(redis,"SESSION","OBSERVED",
          cfg.playMode==="off"?"PLAY_DISABLED":verdict?(playValid?"PLAY_VALID":playReason):"PLAY_NOT_PROVIDED",playSignals(verdict));
       let hardware=await registeredKey(redis,sessionKey,cfg);
+      let hardwareFallback=false;
       if(challenge.hardwareNeeded) {
-        if(!await throttle(redis,"spsec:enroll-ip:"+ip,12,3600) ||
-           !await throttle(redis,"spsec:enroll-global",120,3600))return fail("RATE_LIMITED",429);
+        // Enrollment attempts stay rate-limited as abuse protection, but the
+        // ceilings are sized for shared carrier/VPN addresses and for
+        // exception users who re-enroll on every session.
+        if(!await throttle(redis,"spsec:enroll-ip:"+ip,60,3600) ||
+           !await throttle(redis,"spsec:enroll-global",600,3600))return fail("RATE_LIMITED",429);
         const result=await (options.verifyHardware||verifyHardware)(body.certificateChain,
           attestationChallenge(challenge.nonce,body.challengeId,challenge.publicKey),sessionKey,cfg);
-        if(result?.valid!==true || result.publicKey!==sessionKey || !["tee","strongbox"].includes(result.level) ||
-           (cfg.hardwareLevel==="strongbox"&&result.level!=="strongbox") ||
-           (!cfg.playIntegrityRequired&&(!Number.isSafeInteger(result.versionCode)||
-              result.versionCode<cfg.minimumVersionCode)) ||
-           !await rememberKey(redis,sessionKey,result.level,cfg,result.versionCode))
-           {await recordAdmission(redis,"SESSION","OBSERVED","HARDWARE_ATTESTATION");if(diag)diag.detail="HARDWARE_ATTESTATION";return fail("ATTESTATION_REJECTED",403);}
-        hardware=await registeredKey(redis,sessionKey,cfg);
+        const hardwareOk=result?.valid===true && result.publicKey===sessionKey &&
+           ["tee","strongbox"].includes(result.level) &&
+           !(cfg.hardwareLevel==="strongbox"&&result.level!=="strongbox") &&
+           !(!cfg.playIntegrityRequired&&(!Number.isSafeInteger(result.versionCode)||
+              result.versionCode<cfg.minimumVersionCode)) &&
+           await rememberKey(redis,sessionKey,result.level,cfg,result.versionCode);
+        if(hardwareOk) {
+          hardware=await registeredKey(redis,sessionKey,cfg);
+        } else if(playValid && !await redis.get("spsec:revoked:"+keyId(sessionKey))) {
+          // Owner exception (2026-12-22): root, modified ROM, unlocked
+          // bootloader or a revoked/suspended attestation certificate must
+          // not reject the session when this very request carries a Play
+          // Integrity token Google verified for this single-use challenge
+          // (genuine Play-recognized app, expected package/signer/version).
+          // The session is admitted as if hardware had passed, marked with
+          // signed fallback claims; a revoked key is never rescued.
+          hardwareFallback=true;
+          await recordAdmission(redis,"SESSION","OBSERVED","HARDWARE_PLAY_FALLBACK",playSignals(verdict));
+          if(diag)diag.detail="HARDWARE_PLAY_FALLBACK";
+        } else {
+          await recordAdmission(redis,"SESSION","OBSERVED","HARDWARE_ATTESTATION");
+          if(diag)diag.detail="HARDWARE_ATTESTATION";
+          return fail("ATTESTATION_REJECTED",403);
+        }
       }
-      if(cfg.requireHardware&&!hardware)return fail("INTEGRITY_REJECTED",403);
+      if(cfg.requireHardware&&!hardware&&!hardwareFallback)return fail("INTEGRITY_REJECTED",403);
       // In beta, the hardware verifier attests the package, version and signing cert;
       // neither a caller-provided version nor a self-declared signature is accepted.
-      if(!cfg.playIntegrityRequired && (!hardware || !Number.isSafeInteger(hardware.versionCode) ||
+      // The Play exception takes package/version/signer from Google's verdict.
+      if(!cfg.playIntegrityRequired && !hardwareFallback && (!hardware || !Number.isSafeInteger(hardware.versionCode) ||
          hardware.versionCode<cfg.minimumVersionCode))return fail("INTEGRITY_REJECTED",403);
       const app=verdict?.tokenPayloadExternal?.appIntegrity;
       const now=Math.floor(Date.now()/1000),jti=randomUUID();
@@ -304,10 +331,11 @@ async function jsonTransportCore(request,options={}) {
        const claims={iss:"spdecode-cloud",aud:audience,scope:"decode",iat:now,exp:now+sessionSeconds,jti,
          policyRevision:cfg.policyRevision,deviceRevision:cfg.deviceRevision,
         key:sessionKey,hardware:!!hardware,hpke:Boolean(options.hpkeWireBytes),
-        playIntegrityVerified:cfg.playIntegrityRequired,
-        versionCode:cfg.playIntegrityRequired?Number(app.versionCode):hardware.versionCode,
+        ...(hardwareFallback?{hardwareFallback:"play-integrity"}:{}),
+        playIntegrityVerified:cfg.playIntegrityRequired||playValid,
+        versionCode:(cfg.playIntegrityRequired||hardwareFallback)?Number(app.versionCode):hardware.versionCode,
         sdk:playSignals(verdict).sdk,
-        certificates:cfg.playIntegrityRequired?
+        certificates:(cfg.playIntegrityRequired||hardwareFallback)?
           app.certificateSha256Digest.map(x=>Buffer.from(x,"base64url").toString("hex")):
           cfg.certificateDigests.slice(),epoch:cfg.epoch};
        if(await redis.set("spc2:session:"+jti,"1",{EX:sessionSeconds,NX:true})!=="OK")return fail("SERVICE_UNAVAILABLE",503);

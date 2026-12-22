@@ -29,14 +29,20 @@ return count`, {keys:[key],arguments:[String(seconds)]});
   return count <= limit;
 }
 export async function reserveChallenge(redis, id, nonce, ip) {
-  const value = JSON.stringify({ nonce, ip, created: Date.now() });
+  // The challenge is not bound to the client IP (owner decision
+  // 2026-12-22): free-internet VPNs and carrier CGNAT rotate it between
+  // challenge and session. `ip` is accepted for call-site compatibility
+  // and is neither stored nor compared.
+  void ip;
+  const value = JSON.stringify({ nonce, created: Date.now() });
   return (await redis.set("spc3:challenge:" + id, value, { EX: 120, NX: true })) === "OK";
 }
 export async function consumeChallenge(redis, id, ip) {
   const raw = await redis.getDel("spc3:challenge:" + id);
   if (!raw) return null;
   const parsed = JSON.parse(raw);
-  if (parsed.ip !== ip || Date.now() - parsed.created > 120_000 || parsed.created > Date.now() + 5000) return null;
+  void ip; // See reserveChallenge: no IP binding, server-clock expiry only.
+  if (Date.now() - parsed.created > 120_000 || parsed.created > Date.now() + 5000) return null;
   return parsed;
 }
 export async function rememberSession(redis, jti, exp) {

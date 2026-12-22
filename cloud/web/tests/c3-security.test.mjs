@@ -146,11 +146,13 @@ const baseVerdict=(nonce,delta=0)=>({tokenPayloadExternal:{
   deviceIntegrity:{deviceRecognitionVerdict:["MEETS_DEVICE_INTEGRITY"]},
   accountDetails:{appLicensingVerdict:"LICENSED"},
 }});
-test("Play Integrity rejects wrong nonce, package, stale timestamp, forged app or missing license",()=>{
+test("Play Integrity rejects wrong nonce, package, forged app or missing license; clock age does not reject",()=>{
   const good=baseVerdict("good");
   assert.equal(checkIntegrityVerdict(good,{nonce:"good",packageName:cfg.packageName}),true);
   assert.equal(checkIntegrityVerdict(good,{nonce:"wrong",packageName:cfg.packageName}),false);
-  assert.equal(checkIntegrityVerdict(baseVerdict("good",-130000),{nonce:"good",packageName:cfg.packageName}),false);
+  // Wrong phone clock: token age is not an admission requirement; the
+  // single-use challenge nonce binds it.
+  assert.equal(checkIntegrityVerdict(baseVerdict("good",-86400000),{nonce:"good",packageName:cfg.packageName}),true);
   assert.equal(checkIntegrityVerdict(good,{nonce:"good",packageName:"com.other.app"}),false);
   assert.equal(checkIntegrityVerdict({...good,tokenPayloadExternal:{...good.tokenPayloadExternal,appIntegrity:{appRecognitionVerdict:"UNRECOGNIZED_VERSION"}}},{nonce:"good",packageName:cfg.packageName}),false);
   assert.equal(checkIntegrityVerdict(good,{nonce:"good",packageName:cfg.packageName,requireStrong:true}),false);

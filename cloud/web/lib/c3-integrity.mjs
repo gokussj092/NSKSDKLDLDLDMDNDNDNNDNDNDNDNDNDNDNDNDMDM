@@ -2,7 +2,6 @@ import { createPrivateKey, createSign } from "node:crypto";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const PLAY_API = "https://playintegrity.googleapis.com/v1/";
 const SCOPE = "https://www.googleapis.com/auth/playintegrity";
-const MAX_ATTESTATION_AGE = 120_000;
 const b64 = x => Buffer.from(JSON.stringify(x)).toString("base64url");
 
 /** OAuth service account JWT: never embed these credentials in Android/C++. */
@@ -36,10 +35,14 @@ export function integrityVerdictReason(verdict, { nonce, requestHash, packageNam
   const device = verdict?.tokenPayloadExternal?.deviceIntegrity;
   const account = verdict?.tokenPayloadExternal?.accountDetails;
   const recorded = Number(details?.timestampMillis);
+  // No clock-age requirement (owner decision 2026-12-22): freshness comes
+  // from the single-use server challenge nonce / action requestHash the
+  // token is bound to, not from comparing timestamps. `now` stays in the
+  // options for call-site compatibility.
+  void now;
   if ((requestHash !== undefined ? (typeof details?.requestHash!=="string" || details.requestHash!==requestHash) :
       (typeof details?.nonce !== "string" || details.nonce !== nonce)) ||
-      details.requestPackageName !== packageName || !Number.isFinite(recorded) ||
-      now - recorded > MAX_ATTESTATION_AGE || recorded > now + 5000) return "PLAY_REQUEST_BINDING";
+      details.requestPackageName !== packageName || !Number.isFinite(recorded) || recorded <= 0) return "PLAY_REQUEST_BINDING";
   if (app?.appRecognitionVerdict !== "PLAY_RECOGNIZED" || app.packageName !== packageName) return "PLAY_APP_RECOGNITION";
   if (certificateDigests) {
     const certificates = app.certificateSha256Digest;

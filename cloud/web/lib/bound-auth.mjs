@@ -6,6 +6,13 @@ import { routes, metadata, uploads, analysisJobs, decodeWork, unmetered, bodyLim
 import { verifyAction } from "./action-integrity.mjs";
 
 export async function validBoundClaims(redis, claims, cfg) {
+  // Sessions admitted through the Play Integrity exception (hardware
+  // attestation failed but Google verified a genuine Play token for this
+  // challenge) carry signed fallback claims. They are accepted here
+  // without a registered hardware key; the revocation check below still
+  // applies to them exactly like to hardware sessions.
+  const playFallback = claims?.hardwareFallback === "play-integrity" &&
+    claims?.playIntegrityVerified === true;
   return !!claims && !claims.channel && claims.epoch === cfg.epoch &&
     (claims.policyRevision??0)===(cfg.policyRevision??0)&&
     (claims.deviceRevision??0)===(cfg.deviceRevision??0)&&
@@ -14,12 +21,16 @@ export async function validBoundClaims(redis, claims, cfg) {
     claims.certificates.every(x=>cfg.certificateDigests.includes(x)) &&
     (claims.playIntegrityVerified!==false||cfg.playIntegrityRequired===false) &&
     typeof claims.key === "string" && !await redis.get("spsec:revoked:"+keyId(claims.key)) &&
-    (!cfg.requireHardware || (claims.hardware === true && !!await registeredKey(redis,claims.key,cfg))) &&
+    (!cfg.requireHardware || playFallback ||
+      (claims.hardware === true && !!await registeredKey(redis,claims.key,cfg))) &&
     await redis.get("spc2:session:"+claims.jti) === "1";
 }
 export async function acceptBoundProof(redis,request,op,bytes,bearer,claims,wireBytes=bytes) {
   const nonce=verifyProof(request,op,wireBytes,bearer,claims.key);
-  if (!nonce || await redis.set("spc2:proof:"+claims.jti+":"+sha256(nonce),"1",{EX:90,NX:true})!=="OK") return null;
+  // Proof timestamps are no longer clock-checked, so the single-use nonce
+  // must be remembered for the whole session lifetime, not just 90s.
+  const replaySeconds=Math.min(7200,Math.max(90,(claims.exp||0)-Math.floor(Date.now()/1000)+60));
+  if (!nonce || await redis.set("spc2:proof:"+claims.jti+":"+sha256(nonce),"1",{EX:replaySeconds,NX:true})!=="OK") return null;
   // Op 31 ads reports: unmetered. No throttle of any class and no work
   // budget is consumed; the report can therefore never be answered 429
   // for rate reasons. PoP replay protection above still applies.

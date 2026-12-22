@@ -61,9 +61,16 @@ test("advanced policy fails closed without verifier credentials or Play project;
   assert.equal(v2Settings({...env,CLOUD_KEY_ATTESTATION_LEVEL:"software"}).configured,false);
   assert.equal(v2Settings({...env,CLOUD_INTEGRITY_MAX_RECENT_ACTIVITY:"NaN"}).configured,false);
 });
-test("Google approval alone cannot enroll an unverified software key",async()=>{
-  const f=fixture();assert.equal((await enroll(f,{hardware:false})).status,403);
+test("Google approval admits a hardware-failed key via the Play exception without registering it as hardware",async()=>{
+  // Owner exception 2026-12-22: root/ROM/revoked-cert devices with a valid
+  // Play Integrity token are admitted; the key is NOT stored as a
+  // hardware-verified key.
+  const f=fixture(),res=await enroll(f,{hardware:false});
+  assert.equal(res.status,201);
   assert.equal(await f.redis.get("spsec:key:"+keyId(encode(f.key))),null);
+  const claims=JSON.parse(Buffer.from((await res.json()).accessToken.split(".")[0],"base64url").toString());
+  assert.equal(claims.hardware,false);
+  assert.equal(claims.hardwareFallback,"play-integrity");
 });
 test("hardware admission binds a newly attested key and supports immediate per-key revocation",async()=>{
   const f=fixture({CLOUD_ACTION_INTEGRITY_REQUIRED:"false"}),res=await enroll(f);assert.equal(res.status,201);
@@ -129,14 +136,16 @@ test("server signs only trusted time-bound device policies, never client-supplie
 test("renewing a session cannot reset a key budget or spend global capacity after key rejection",async()=>{
   const f=fixture({CLOUD_ACTION_INTEGRITY_REQUIRED:"false"});
   const token=(await(await enroll(f)).json()).accessToken;
-  for(let i=0;i<30;i++)assert.equal((await f.call(5,{text:"synthetic"},token)).status,200);
-  assert.equal(f.redis.counts.get("spsec:decode:v2:key-minute:"+keyId(encode(f.key))),30);
-  assert.equal(f.redis.counts.get("spsec:decode:v2:key-day:"+keyId(encode(f.key))),30);
+  // Per-session and per-key minute ceilings are both 90 after the
+  // 2026-12-21 capacity relaxation.
+  for(let i=0;i<90;i++)assert.equal((await f.call(5,{text:"synthetic"},token)).status,200);
+  assert.equal(f.redis.counts.get("spsec:decode:v2:key-minute:"+keyId(encode(f.key))),90);
+  assert.equal(f.redis.counts.get("spsec:decode:v2:key-day:"+keyId(encode(f.key))),90);
   const challenge=await(await f.call(1,{publicKey:encode(f.key)})).json();
   assert.equal(challenge.keyAttestationRequired,false);
   f.options.decodeIntegrity=async()=>verdict(integrityNonce(challenge.nonce,challenge.challengeId,encode(f.key)));
   const renewed=await f.call(2,{challengeId:challenge.challengeId,integrityToken:"T".repeat(100)});
   assert.equal(renewed.status,201);
   assert.equal((await f.call(5,{text:"synthetic"},(await renewed.json()).accessToken)).status,429);
-  assert.equal(f.redis.counts.get("spsec:work:global"),30);
+  assert.equal(f.redis.counts.get("spsec:work:global"),90);
 });

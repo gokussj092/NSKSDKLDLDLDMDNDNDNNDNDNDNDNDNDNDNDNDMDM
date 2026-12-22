@@ -37,7 +37,7 @@ test("closed by default, explicit VPS opt-in required; no Google credential need
  assert.equal((await setAdmissionPolicy(redis,true,secureEnv)).integrityRequired,true);
  assert.equal((await admissionPolicy(redis,secureEnv)).integrityRequired,true);
 });
-test("beta keeps nonce, IP binding, replay protection and five-minute signed sessions",async()=>{
+test("beta keeps nonce and replay protection, no IP binding, five-minute signed sessions",async()=>{
  const redis=new Redis(),cfg=settings(secureEnv);
  const policy=await setAdmissionPolicy(redis,false,secureEnv);
  const source=req("/api/v1/session/challenge",{});
@@ -51,8 +51,9 @@ test("beta keeps nonce, IP binding, replay protection and five-minute signed ses
  const token=await issueSession(redis,source,{challengeId:second.challengeId,integrityToken:"forged"},cfg,async()=>true,policy);
  assert.equal(token.error,"INVALID_REQUEST");
  const third=await createChallenge(redis,source);
- const wrongIp=req("/api/v1/session",{challengeId:third.challengeId},{"X-Real-IP":"198.51.100.8"});
- assert.equal((await issueSession(redis,wrongIp,{challengeId:third.challengeId},cfg,async()=>true,policy)).error,"EXPIRED_CHALLENGE");
+ // IP rotation (free-internet VPN / CGNAT) must not reject the session.
+ const rotatedIp=req("/api/v1/session",{challengeId:third.challengeId},{"X-Real-IP":"198.51.100.8"});
+ assert.ok((await issueSession(redis,rotatedIp,{challengeId:third.challengeId},cfg,async()=>true,policy)).accessToken);
  const strict=await setAdmissionPolicy(redis,true,secureEnv);
  const fourth=await createChallenge(redis,source);
  assert.equal((await issueSession(redis,source,{challengeId:fourth.challengeId},cfg,async()=>true,strict)).error,"INTEGRITY_REJECTED");
@@ -112,7 +113,7 @@ test("signed Play AAB and external beta APK are generated without changing appli
  assert.match(client,/CloudRequestProof\.integrityNonce/);
  assert.match(client,/val playRequired = challenge\.optBoolean\("integrityRequired", true\)/);
  assert.match(client,/val verdict = if \(playRequired\)/);
- assert.match(client,/if \(playRequired && BuildConfig\.SPDECODE_QA_BUILD\)/);
+ assert.match(client,/challenge\.optBoolean\("integrityRequested",false\)/);
 });
 
 

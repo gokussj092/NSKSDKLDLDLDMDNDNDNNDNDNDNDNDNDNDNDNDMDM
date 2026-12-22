@@ -91,13 +91,11 @@ test("V1 routes remain available; explicit retirement closes them without closin
   for(const path of ["/api/v1/health","/api/v1/ready","/api/admin/login","/api/v2/transport"])
     assert.equal(legacyApiRetired(path,{}),false);
 });
-test("attestation enforces package, signer, version, licensing, device, optional risk and freshness",()=>{
+test("attestation enforces package, signer, version, licensing, device and optional risk; clock age does not reject",()=>{
   const cfg={...v2Settings(env),nonce:"nonce"};
   assert(checkIntegrityVerdict(verdict("nonce"),cfg));
   for(const mutate of [
     v=>v.requestDetails.nonce="other",v=>v.requestDetails.requestPackageName="com.other",
-    v=>v.requestDetails.timestampMillis=String(Date.now()+6000),
-    v=>v.requestDetails.timestampMillis=String(Date.now()-121000),
     v=>v.appIntegrity.packageName="com.other",v=>v.appIntegrity.appRecognitionVerdict="UNRECOGNIZED_VERSION",
     v=>v.appIntegrity.certificateSha256Digest=[],v=>v.appIntegrity.certificateSha256Digest=["b".repeat(43)],
     v=>v.appIntegrity.versionCode="32",v=>delete v.appIntegrity.versionCode,v=>v.appIntegrity.versionCode="33junk",
@@ -110,6 +108,13 @@ test("attestation enforces package, signer, version, licensing, device, optional
   for(const field of ["requireAccessRisk","requirePlayProtect"]){
     const value=verdict("nonce");delete value.tokenPayloadExternal.environmentDetails;
     assert.equal(checkIntegrityVerdict(value,{...cfg,[field]:true}),false);
+  }
+  // A wrong phone clock must not reject: the single-use challenge nonce
+  // binds the token, so old/future Google timestamps still verify.
+  for(const delta of [-86400000,86400000]){
+    const aged=verdict("nonce");
+    aged.tokenPayloadExternal.requestDetails.timestampMillis=String(Date.now()+delta);
+    assert(checkIntegrityVerdict(aged,cfg));
   }
   const value=verdict("nonce");value.tokenPayloadExternal.environmentDetails.appAccessRiskVerdict.appsDetected=["UNKNOWN_CONTROLLING"];
   assert.equal(checkIntegrityVerdict(value,{...cfg,requireAccessRisk:true}),false);
@@ -161,17 +166,23 @@ test("V2 session metadata compatibility rejects unexpected fields and malicious 
   }
 });
 
-test("challenge binds key and IP; invalid attestation consumes it and replay fails",async()=>{
+test("challenge binds key and token but not IP; replay fails",async()=>{
   const f=fixture(),{challenge}=await authorize(f);
   assert.equal((await f.call(2,{challengeId:challenge.challengeId,integrityToken:"T".repeat(100)})).status,401);
-  for(const change of ["key","ip","token"]){
+  for(const change of ["key","token"]){
     const g=fixture(),c=await(await g.call(1,{publicKey:encoded(g.key)})).json();
     g.options.decodeIntegrity=async()=>verdict(change==="token"?c.nonce:integrityNonce(c.nonce,c.challengeId,encoded(g.key)));
-    const req=request(2,{challengeId:c.challengeId,integrityToken:"T".repeat(100)},change==="key"?pair():g.key,"",
-      change==="ip"?{"x-real-ip":"203.0.113.8"}:{});
+    const req=request(2,{challengeId:c.challengeId,integrityToken:"T".repeat(100)},change==="key"?pair():g.key);
     assert.equal((await transportRequest(req,g.options)).status,403);
     assert.equal((await g.call(2,{challengeId:c.challengeId,integrityToken:"T".repeat(100)})).status,401);
   }
+  // Free-internet VPN / CGNAT rotation: a different address on the session
+  // request than on the challenge must still be admitted.
+  const g=fixture(),c=await(await g.call(1,{publicKey:encoded(g.key)})).json();
+  g.options.decodeIntegrity=async()=>verdict(integrityNonce(c.nonce,c.challengeId,encoded(g.key)));
+  const rotated=request(2,{challengeId:c.challengeId,integrityToken:"T".repeat(100)},g.key,"",
+    {"x-real-ip":"203.0.113.8"});
+  assert.equal((await transportRequest(rotated,g.options)).status,201);
 });
 test("valid proof reaches handler; concurrent replay and changed operation fail",async()=>{
   const f=fixture(),{token}=await authorize(f);let calls=0;
@@ -183,7 +194,7 @@ test("valid proof reaches handler; concurrent replay and changed operation fail"
   const changed=request(5,{},f.key,token);changed.headers.set("x-sp-operation","6");
   assert.equal((await transportRequest(changed,f.options)).status,401);
 });
-test("stolen token without key, body/version tampering, stale proofs and invalid DER fail",async()=>{
+test("stolen token without key, body/version/timestamp tampering and invalid DER fail",async()=>{
   const f=fixture(),{token}=await authorize(f);f.options.dispatch=()=>{throw Error("unexpected handler");};
   assert.equal((await transportRequest(request(10,{},pair(),token),f.options)).status,401);
   for(const [name,value] of [["x-sp-timestamp",String(Math.floor(Date.now()/1000)-40)],
@@ -230,7 +241,9 @@ test("metadata and expensive operation rate budgets remain independent",async()=
   const f=fixture(),{token}=await authorize(f);f.options.dispatch=async()=>Response.json({ok:true});
   for(let i=0;i<11;i++)assert.equal((await f.call(11,{id:"x"},token)).status,200);
   for(let i=0;i<30;i++)assert.equal((await f.call(i%2?5:6,{},token)).status,200);
-  assert.equal((await f.call(12,{},token)).status,429);
+  // Catalog reads have their own generous ceiling and do not spend the
+  // decoder budget (2026-12-21 relaxation), so op 12 still succeeds.
+  assert.equal((await f.call(12,{},token)).status,200);
 });
 test("catalog reads, telemetry, upload frames and APK analysis do not exhaust decode budgets",async()=>{
   const f=fixture(),{token}=await authorize(f);
@@ -496,4 +509,70 @@ test('basic integrity, licensing and missing optional SDK can be configured inde
   assert.equal(checkIntegrityVerdict(v,{...cfg,requireSdk:true}),false);
   assert.equal(checkIntegrityVerdict(v,{...cfg,requireLicensed:true}),false);
   assert.equal(checkIntegrityVerdict(v,{...cfg,deviceIntegrity:'device'}),false);
+});
+
+test('wrong phone clock does not reject a correctly signed proof; replay still fails',async()=>{
+  const f=fixture();
+  const body=JSON.stringify({publicKey:encoded(f.key)});
+  // Signed one day in the past: signature is valid, only the clock is wrong.
+  const timestamp=String(Math.floor(Date.now()/1000)-86400);
+  const nonce=randomBytes(24).toString("base64url");
+  const proof=ecSign("sha256",Buffer.from(proofMessage(1,"1.1.22",timestamp,nonce,"",Buffer.from(body))),f.key.privateKey).toString("base64url");
+  const req=new Request("https://api.example.test/api/v2/transport",{method:"POST",headers:{
+    "content-type":"application/json","x-real-ip":"203.0.113.7","x-sp-operation":"1",
+    "x-spdecode-app-version":"1.1.22","x-sp-timestamp":timestamp,"x-sp-nonce":nonce,"x-sp-proof":proof},body});
+  assert.equal((await transportRequest(req.clone(),f.options)).status,201);
+  // The exact same signed request replayed is still rejected by nonce.
+  assert.equal((await transportRequest(req.clone(),f.options)).status,400);
+});
+
+test('hardware attestation failure is admitted with a valid Play token (root/ROM/revoked cert exception)',async()=>{
+  const {compatiblePlayDefaults}=await import('../lib/v2-play-policy.mjs');
+  const f=fixture({CLOUD_KEY_ATTESTATION_REQUIRED:'true',CLOUD_KEY_ATTESTATION_TOKEN:'k'.repeat(48)});
+  f.options.playPolicyLoader=async()=>({...compatiblePlayDefaults(),integrityRequired:false,integrityRequested:true});
+  // Hardware chain rejected (root / modified ROM / revoked certificate).
+  f.options.verifyHardware=async()=>null;
+  const c=await(await f.call(1,{publicKey:encoded(f.key)},'',{'x-spdecode-transport':'2'})).json();
+  assert.equal(c.keyAttestationRequired,true);
+  f.options.decodeIntegrity=async()=>{
+    const v=verdict(integrityNonce(c.nonce,c.challengeId,encoded(f.key)));
+    // Rooted/modified device: no device-integrity labels at all.
+    v.tokenPayloadExternal.deviceIntegrity.deviceRecognitionVerdict=[];
+    v.tokenPayloadExternal.accountDetails.appLicensingVerdict='UNLICENSED';
+    return v;
+  };
+  // Session arrives from a rotated VPN/CGNAT address as well.
+  const sessionReq=request(2,{challengeId:c.challengeId,integrityToken:'T'.repeat(100),
+    publicKey:encoded(f.key),certificateChain:['YQ==','Yg==']},f.key,'',{'x-real-ip':'198.51.100.9'});
+  const result=await transportRequest(sessionReq,f.options);
+  assert.equal(result.status,201,JSON.stringify(await result.clone().json()));
+  const session=await result.json();
+  const claims=JSON.parse(Buffer.from(session.accessToken.split('.')[0],'base64url').toString());
+  assert.equal(claims.hardware,false);
+  assert.equal(claims.hardwareFallback,'play-integrity');
+  assert.equal(claims.playIntegrityVerified,true);
+  assert.equal(claims.versionCode,33); // from Google's verdict
+  assert.deepEqual(claims.certificates,[certificate]);
+  // The fallback session stays valid on later operations.
+  f.options.dispatch=async()=>Response.json({ok:true});
+  assert.equal((await f.call(14,{knownVersion:1},session.accessToken)).status,200);
+});
+
+test('hardware failure without a valid Play token still rejects; revoked key is never rescued',async()=>{
+  const {compatiblePlayDefaults}=await import('../lib/v2-play-policy.mjs');
+  for(const mode of ['no-token','forged-token','revoked']){
+    const f=fixture({CLOUD_KEY_ATTESTATION_REQUIRED:'true',CLOUD_KEY_ATTESTATION_TOKEN:'k'.repeat(48)});
+    f.options.playPolicyLoader=async()=>({...compatiblePlayDefaults(),integrityRequired:false,integrityRequested:true});
+    f.options.verifyHardware=async()=>null;
+    if(mode==='revoked')
+      f.redis.values.set('spsec:revoked:'+createHash('sha256').update(encoded(f.key)).digest('hex'),'1');
+    const c=await(await f.call(1,{publicKey:encoded(f.key)})).json();
+    f.options.decodeIntegrity=async()=>mode==='forged-token'?null:
+      verdict(integrityNonce(c.nonce,c.challengeId,encoded(f.key)));
+    const result=await f.call(2,{challengeId:c.challengeId,
+      integrityToken:mode==='no-token'?'':'T'.repeat(100),
+      publicKey:encoded(f.key),certificateChain:['YQ==','Yg==']});
+    assert.equal(result.status,403,mode);
+    assert.equal((await result.json()).error.code,'ATTESTATION_REJECTED',mode);
+  }
 });

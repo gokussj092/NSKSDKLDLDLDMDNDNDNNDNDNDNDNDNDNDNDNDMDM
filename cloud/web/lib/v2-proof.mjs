@@ -17,9 +17,16 @@ export function proofMessage(operation,version,timestamp,nonce,bearer,bytes) {
   return ["SPDECODE-POP-V2","POST",String(operation),version,timestamp,nonce,sha256(bearer),sha256(bytes)].join("\n");
 }
 export function verifyProof(request,operation,bytes,bearer,encodedKey,now=Date.now()) {
+  // The phone clock is NOT an admission requirement (owner decision
+  // 2026-12-22): many legitimate devices run with a wrong clock. The
+  // timestamp stays inside the signed message, and replay is stopped by
+  // the single-use proof nonce plus the server-side challenge/session
+  // expiry, both measured with the server clock only. `now` is kept for
+  // call-site compatibility and is intentionally unused.
+  void now;
   const timestamp=request.headers.get("x-sp-timestamp")||"",nonce=request.headers.get("x-sp-nonce")||"";
   const signature=request.headers.get("x-sp-proof")||"",version=request.headers.get("x-spdecode-app-version")||"";
-  if(!/^[1-9][0-9]{9,10}$/.test(timestamp) || Math.abs(now-Number(timestamp)*1000)>30000 ||
+  if(!/^[1-9][0-9]{9,10}$/.test(timestamp) ||
      !/^[A-Za-z0-9_-]{32}$/.test(nonce) || !/^[A-Za-z0-9_-]{90,100}$/.test(signature) ||
      !/^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$/.test(version))return null;
   const key=publicKey(encodedKey);if(!key)return null;
