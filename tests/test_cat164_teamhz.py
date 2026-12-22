@@ -26,7 +26,7 @@ class TeamHzCat164Tests(unittest.TestCase):
         formats = json.loads((ROOT / "cloud/web/content/file-formats.json").read_text())
         texts = json.loads((ROOT / "cloud/web/content/text-formats.json").read_text())
         self.assertEqual((len(supplied["apps"]), len(formats["formats"]),
-                          len(texts["formats"])), (148, 355, 154))  # CAT 165
+                          len(texts["formats"])), (149, 355, 155))  # CAT 165
         catalog = (ROOT / "cloud/web/lib/server-vpn-catalog.mjs").read_text()
         self.assertIn("CATALOG_VERSION = 167", catalog)
         self.assertIn('"teamhz-plus"', catalog)

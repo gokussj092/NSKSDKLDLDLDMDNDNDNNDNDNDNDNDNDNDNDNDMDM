@@ -21,6 +21,7 @@ import {publicIpv4} from "./c35-provider.mjs";
 import {suppliedProviderIds,suppliedProviderConfigured,suppliedRequests,packSuppliedCatalog,suppliedStaticCatalog,suppliedStaticMarker} from "./supplied-integrations.mjs";
 import {SPEICERS_MANIFEST_URL,SPEICERS_AGENT,SPEICERS_MANIFEST_MAX,SPEICERS_FILE_MAX,speicersParseManifest,speicersVerifyFile,speicersPackBundle} from "./speicers-protocol.mjs";
 import {KAYS_CATALOG_URL,KAYS_BOOT_URL,KAYS_PAYLOAD_URL,kaysCatalogRequest,kaysBootRequest,kaysPayloadRequest,kaysDecryptPayload,kaysParseCatalog,kaysParseBoot,kaysPackBundle} from "./kays-protocol.mjs";
+import {parseTechplugCode,techplugChallengeRequest,techplugProof,techplugRequest,techplugPackBundle} from "./techplug-protocol.mjs";
 import {OPENTUNNEL_GENERATE_URL,buildGenerateBody,inventOpentunnelCredentials,
   isValidOpentunnelDeviceId,markOpentunnelCredentialsMissing,
   mergeOpentunnelGenerateResult,packOpentunnelCatalog} from "./opentunnel-credentials.mjs";
@@ -1391,6 +1392,13 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
     if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
     return downloadKaysFull();
   }
+  if(id==="techplug-vpn"){
+    // CAT 167 same tanda: dedicated broker below (challenge +
+    // activate + profiles + connect per profile, lease released).
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
+    return downloadTechplug();
+  }
   if(SUPPLIED_IDS.has(id)&&id!=="catnet-vpn"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
@@ -1690,6 +1698,70 @@ async function kaysRpc(request,deadline){
   }
   if(last instanceof VpnProviderError)throw last;
   fail("REMOTE_PROVIDER_UNAVAILABLE");
+}
+// TECHPLUG VPN 1.0.3 (CAT 167 same tanda): one fixed-origin account
+// flow over the pinned transport. The operator code lives only in
+// env; the device key is derived deterministically from it, so the
+// account sees one registered device. Every lease is released.
+async function techplugRpc(request,deadline){
+  const url=new URL(request.url);
+  if(url.protocol!=="https:"||url.hostname!=="techplug-vpn-production.up.railway.app"||
+     url.port||url.username||url.password||url.hash||
+     !["/v1/challenge","/v1/activate","/v1/profiles","/v1/connect","/v1/xray/disconnect"].includes(url.pathname))
+    fail("REMOTE_NETWORK_DENIED");
+  const addresses=await vettedIpv4(url.hostname);
+  const remaining=deadline-Date.now();
+  if(remaining<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+  let answer;
+  try{
+    answer=await pinnedRequest(request.url,addresses[0],request.agent,
+      Math.min(CONNECT_MS,remaining),request.headers,
+      {method:request.method,body:request.body});
+  }catch(error){
+    if(error instanceof VpnProviderError)throw error;
+    fail("REMOTE_PROVIDER_UNAVAILABLE");
+  }
+  if(answer.redirect!==undefined)fail("REMOTE_NETWORK_DENIED");
+  if(!Buffer.isBuffer(answer.data)||!answer.data.length||
+     answer.data.length>MAX_BYTES)fail("REMOTE_RESPONSE_INVALID");
+  let doc;try{doc=JSON.parse(answer.data.toString("utf8"));}
+  catch{fail("REMOTE_RESPONSE_INVALID");}
+  if(!doc||typeof doc!=="object"||Array.isArray(doc))
+    fail("REMOTE_RESPONSE_INVALID");
+  return doc;
+}
+async function downloadTechplug(code=parseTechplugCode(process.env.SPDECODE_TECHPLUG_CODE)){
+  if(!code)fail("REMOTE_NOT_CONFIGURED");
+  const deadline=Date.now()+DEADLINE_MS;
+  const proof=async purpose=>techplugProof(code,purpose,
+    await techplugRpc(techplugChallengeRequest(code,purpose),deadline));
+  const activated=await techplugRpc(techplugRequest("/v1/activate",
+    {...await proof("activate"),code}),deadline);
+  if(typeof activated.token!=="string"||!activated.token||
+     !activated.account||typeof activated.account!=="object")
+    fail("REMOTE_RESPONSE_INVALID");
+  const token=activated.token;
+  const listed=await techplugRpc(
+    techplugRequest("/v1/profiles",null,token),deadline);
+  if(!Array.isArray(listed.profiles)||!listed.profiles.length||
+     listed.profiles.length>64)fail("REMOTE_RESPONSE_INVALID");
+  const connects=[];
+  for(const profile of listed.profiles){
+    if(!profile||typeof profile.id!=="string"||!profile.id)
+      fail("REMOTE_RESPONSE_INVALID");
+    const result=await techplugRpc(techplugRequest("/v1/connect",
+      {...await proof("connect"),profile_id:profile.id},token),deadline);
+    if(result.engine!=="xray"||!result.config||
+       typeof result.config!=="object"||Array.isArray(result.config))
+      fail("REMOTE_RESPONSE_INVALID");
+    connects.push({profile:result.profile||profile,config:result.config});
+    if(typeof result.lease==="string"&&result.lease){
+      try{await techplugRpc(techplugRequest("/v1/xray/disconnect",
+        {lease:result.lease},token),deadline);}catch{}
+    }
+  }
+  try{return techplugPackBundle(activated.account,listed.profiles,connects);}
+  catch(error){fail(error.message);}
 }
 async function downloadKaysFull(){
   // Catalog RPC is a read-only POST; kaysRpc retries transient

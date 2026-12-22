@@ -1,0 +1,41 @@
+{
+ "catalog": {
+  "liveVerified": true,
+  "method": "No public catalog and no file export: activation code (techplug:// cloud text) bound to an EC P-256 device key; challenge -> SHA256withECDSA sign -> POST /v1/activate -> Bearer token -> GET /v1/profiles -> POST /v1/connect per profile (complete Xray VLESS/Trojan config + lease, released via /v1/xray/disconnect) on the fixed HTTPS origin techplug-vpn-production.up.railway.app. The broker derives the device key deterministically from the code (protected server env only, never in git/bundle/logs) and packs {kind:'spdecode-techplug-v1',account,profiles,connects:[{profile,config}]} for decode_bundle/decode_catalog; code, token and lease never enter the bundle and are stripped again by the decoder.",
+  "notes": "Live 1.0.3/code 4 verified 2026-12-22 with the operator code: 1 assigned profile, 1 connect, complete Xray config (VLESS over WebSocket+TLS, allowInsecure false, TLS min 1.2), 105 leaves in the decoded document, 0 sealed. Device count stable across re-activations (same derived public key, one registered device). An expired/rejected code degrades to REMOTE_PROVIDER_UNAVAILABLE; the card is decodeEnabled only when the env code is configured.",
+  "validatedOn": "2026-12-22"
+ },
+ "dependencies": [
+  "Python >= 3.10 (stdlib only)"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "techplug_vpn.py",
+ "extensions": [
+  "tpp"
+ ],
+ "files": {
+  "entrypoint": "techplug_vpn.py",
+  "extensions": [
+   "tpp"
+  ],
+  "method": "The app exports no config file; profiles live server-side behind the activation code and are cached on-device only inside an AES-GCM encrypted vault. The .tpp suffix registered in file-formats.json is the cloud placeholder for techplug:// texts (offlineSupported false), not a real file container.",
+  "notes": "No real exported file sample exists to verify; synthetic bundle round-trip and the live probe bundle both decode complete with 0 sealed.",
+  "realFileSampleVerified": false,
+  "supported": false
+ },
+ "icon": {
+  "file": "TechPlug_VPN.png",
+  "sha256": "4d3581a1a8b4e6d19b9424ec28f2d234ec2c54585a2c5f6778124e81ba7ee943",
+  "source": "Rendered at 512x512 from the ic_launcher vector paths and original colors in the real 1.0.3 APK (res/drawable/ic_launcher.xml, 108x108 viewport: shield outline, plug body, prongs and cord; green #50F65D on dark navy #03121E). Same bytes at cloud/web/public/server-vpn-icons/techplug-vpn.png."
+ },
+ "id": "techplug-vpn",
+ "name": "TECHPLUG VPN",
+ "package": "za.co.techplug.vpn",
+ "realSampleVerified": true,
+ "textPrefixes": [
+  "techplug://"
+ ],
+ "versionCode": 4,
+ "versionName": "1.0.3"
+}

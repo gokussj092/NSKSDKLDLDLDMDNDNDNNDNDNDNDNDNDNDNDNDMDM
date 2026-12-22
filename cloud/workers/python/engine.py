@@ -589,6 +589,11 @@ _C8_FILE_ENGINES = {
     # fields, v1.7 12/152, 0 sealed; .kmv synthetic, real sample and
     # Firebase cloud key still missing.
     "kmv": ("decoders/Python/apps/Kumasi_VPN/kumasi_vpn.py", "Kumasi VPN 205.0.0"),
+    # CAT 167 same tanda: TECHPLUG VPN 1.0.3/4 NEW app CONNECTED,
+    # carrier .tpp shared with generic AES-GCM/PBKDF2 (formats 355, supplied 148->149, apps
+    # 223->224, text 154->155 techplug:// cloud). No file export:
+    # activation-code account, broker bundle opened offline.
+    "tpp": ("decoders/Python/apps/TechPlug_VPN/techplug_vpn.py", "TECHPLUG VPN 1.0.3"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:

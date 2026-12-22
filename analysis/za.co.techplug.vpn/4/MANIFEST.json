@@ -1,0 +1,62 @@
+{
+  "apk": {
+    "allowBackup": false,
+    "bytes": 62404513,
+    "debuggable": true,
+    "file": "TECHPLUG-VPN-1.0.3-debug.apk",
+    "sha256": "010c71e2cfbf8e0d2b4a89e2c5869f59533ad77c99584b5e05874dce0a8336b6",
+    "signed": true,
+    "usesCleartextTraffic": false
+  },
+  "app": "TECHPLUG VPN",
+  "compileSdk": 35,
+  "components": {
+    "activities": [
+      "za.co.topprivateplug.MainActivity"
+    ],
+    "exported": [
+      "za.co.topprivateplug.MainActivity"
+    ],
+    "providers": [
+      "za.co.topprivateplug.UpdateProvider"
+    ],
+    "receivers": [],
+    "services": [
+      "za.co.topprivateplug.TunnelService"
+    ]
+  },
+  "decoder": {
+    "bundleKind": "spdecode-techplug-v1",
+    "entrypoint": "decoders/Python/apps/TechPlug_VPN/techplug_vpn.py",
+    "functions": [
+      "decode_bundle",
+      "decode_catalog"
+    ]
+  },
+  "internalPackage": "za.co.topprivateplug",
+  "liveVerification": {
+    "complete": true,
+    "connects": 1,
+    "date": "2026-12-22",
+    "leaves": 105,
+    "profiles": 1,
+    "sealed": 0
+  },
+  "minSdk": 21,
+  "package": "za.co.techplug.vpn",
+  "permissions": [
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
+    "android.permission.REQUEST_INSTALL_PACKAGES"
+  ],
+  "securityForensic": {
+    "dangerousPermissions": [],
+    "trackersFound": [],
+    "verdict": "dudosa"
+  },
+  "targetSdk": 35,
+  "versionCode": 4,
+  "versionName": "1.0.3"
+}

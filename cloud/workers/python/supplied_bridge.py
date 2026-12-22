@@ -324,6 +324,12 @@ def decode_one(item, raw):
             doc["decryptionStatus"] = {"complete": False,
                                        "sealedFields": stats["sealed"]}
         return document(doc)
+    if app == "TechPlug_VPN":
+        # TECHPLUG VPN 1.0.3 (CAT 167 same tanda): broker bundle
+        # {account,profiles,connects} from the activation flow;
+        # decode_catalog validates and returns it complete, 0 sealed.
+        doc, _stats = module.decode_catalog(raw)
+        return document(doc)
     if app == "Omega_Tunnel":
         # Omega Tunnel 1.0 (CAT 167): omega_tunnel.py decode_catalog()
         # returns (doc, stats); catalog_output() drops the download
@@ -839,6 +845,14 @@ def file_decode(provider, raw, credentials=None):
         # de-obfuscates NOOB_ UUIDs. Verified against a real exported
         # .hana (35 fields, 0 sealed).
         return document(module.decode_hana(raw))
+    if app == "TechPlug_VPN":
+        # .tpp carrier: broker bundle from the techplug:// cloud
+        # activation flow (no vendor file export exists).
+        try:
+            doc, _stats = module.decode_bundle(raw)
+            return document(doc)
+        except Exception as exc:
+            raise IntegrationError("DECODE_FAILED") from exc
     if app == "Omega_Tunnel":
         # .opdr (manifest intent) / .arewrssdfsd (actual export suffix
         # of this build, also the seres:// cloud object): Base64(nonce

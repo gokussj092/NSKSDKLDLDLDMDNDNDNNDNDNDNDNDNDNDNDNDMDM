@@ -924,6 +924,12 @@
    "name": "Omega Tunnel / Good Tunnel VPN Cloud",
    "suffix": "opdr",
    "kind": "cloud"
+  },
+  {
+   "prefix": "techplug://",
+   "name": "TECHPLUG VPN Cloud",
+   "suffix": "tpp",
+   "kind": "cloud"
   }
  ]
 }

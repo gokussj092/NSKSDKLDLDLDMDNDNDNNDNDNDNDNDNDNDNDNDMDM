@@ -3802,6 +3802,37 @@
    "sourceIcon": "MavenX_Shield.png",
    "icon": "mavenx-shield.png",
    "catalogState": "CONNECTED"
+  },
+  {
+   "id": "techplug-vpn",
+   "appDir": "TechPlug_VPN",
+   "name": "TECHPLUG VPN",
+   "package": "za.co.techplug.vpn",
+   "versionCode": 4,
+   "versionName": "1.0.3",
+   "catalogModule": "techplug_vpn.py",
+   "extensions": [
+    "tpp"
+   ],
+   "textPrefixes": [
+    "techplug://"
+   ],
+   "fileModule": "techplug_vpn.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://techplug-vpn-production.up.railway.app/v1/profiles",
+     "agent": "TECHPLUGVPN/1.0.3",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/json"
+     },
+     "techplugActivation": true
+    }
+   ],
+   "sourceIcon": "TechPlug_VPN.png",
+   "icon": "techplug-vpn.png",
+   "catalogState": "CONNECTED"
   }
  ]
 }

@@ -6,10 +6,15 @@ import {DEFAULT_DTUNNEL_REQUEST_ID} from "./dtunnel-credentials.server.mjs";
 import {PENDING_CATALOGS} from "./catalog-provider-policy.mjs";
 import {kaysConfigured,kaysCatalogRequest} from "./kays-protocol.mjs";
 import {freeAcessConfigured,freeAcessCatalogRequest} from "./free-acess-protocol.mjs";
+import {techplugConfigured} from "./techplug-protocol.mjs";
 
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
+// CAT 167 same tanda (2026-12-22): +techplug-vpn 1.0.3/4 CONNECTED
+// (activation-code account, deterministic device key, live 1 profile
+// complete 0 sealed; operator code only in env, techplug:// cloud
+// for the user own code; no file export). Supplied 148->149.
 // CAT 167 (2026-12-22): +omega-tunnel 1.0/1 supplied CONNECTED
 // (GitHub raw DefUpdateURL, XXTEA body + CFB/CBC fields, live v2.1.1
 // 3 servers/16 tweaks, 235 fields opened/0 sealed; .opdr/.arewrssdfsd
@@ -55,8 +60,8 @@ const document=JSON.parse(readFileSync(source,"utf8"));
 // +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR);
 // same tanda +exotic-tunnel-plus (supplied CONNECTED, RENZ modo 0/1,
 // catalog token only via secretQuery env, never in git).
-if(document.schemaVersion!==1||document.apps.length!==148||
-   new Set(document.apps.map(x=>x.id)).size!==148)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==149||
+   new Set(document.apps.map(x=>x.id)).size!==149)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS
@@ -83,6 +88,8 @@ export function suppliedProviderConfigured(id,env=process.env){
  if(item.requests.some(r=>r.kaysRpc))return kaysConfigured(env);
  // Free Acess (CAT 166): panel origin + access key in env only.
  if(item.requests.some(r=>r.freeAcessSecureMain))return freeAcessConfigured(env);
+ // TECHPLUG VPN (CAT 167 same tanda): operator code in env only.
+ if(item.requests.some(r=>r.techplugActivation))return techplugConfigured(env);
  return item.requests.every(r=>{
   if(!r.secretHeader&&!r.secretQuery)return true;
   const value=credential(id,r,env);

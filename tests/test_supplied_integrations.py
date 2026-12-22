@@ -18,7 +18,7 @@ from cloud.workers.python.supplied_bridge import BY_ID, ITEMS, FILE_ROUTES, load
 
 class SuppliedIntegrationTests(unittest.TestCase):
     def test_inventory_has_all_owner_batches_and_loadable_offline_codecs(self):
-        self.assertEqual(len(ITEMS), 148) # CAT 165 +arthur-vpn/+jeph-bf-vpn (pin was stale 139 at CAT 164 head) # CAT 164 same tanda +exotic-tunnel-plus; CAT 164 same tanda: +boost/+solid-tunnel-vpn/+stark-vpn-reloaded FILE_ONLY # CAT 164: +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn +stm-tunnel/angelonet/silkroad-vpn # CAT 161: +kays-vpn # CAT 158: +lulu-v2ray-vpn/sibo-vpn (CAT 157: +v2ray-dns) # CAT 154: +zynet-vpn/rh-secure-vpn/rh-secure-lite # CAT 153: +hum-tunnel-plus # CAT 149: +ac-tunnel-pro/taj-tunnel-pro # CAT 148: +sl-tunnel/mk-tunnel-vpn/asly-tunnel-vpn # CAT 147: +tour-vpn/noypi-vpn
+        self.assertEqual(len(ITEMS), 149) # CAT 167 same tanda +techplug-vpn # CAT 165 +arthur-vpn/+jeph-bf-vpn (pin was stale 139 at CAT 164 head) # CAT 164 same tanda +exotic-tunnel-plus; CAT 164 same tanda: +boost/+solid-tunnel-vpn/+stark-vpn-reloaded FILE_ONLY # CAT 164: +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn +stm-tunnel/angelonet/silkroad-vpn # CAT 161: +kays-vpn # CAT 158: +lulu-v2ray-vpn/sibo-vpn (CAT 157: +v2ray-dns) # CAT 154: +zynet-vpn/rh-secure-vpn/rh-secure-lite # CAT 153: +hum-tunnel-plus # CAT 149: +ac-tunnel-pro/taj-tunnel-pro # CAT 148: +sl-tunnel/mk-tunnel-vpn/asly-tunnel-vpn # CAT 147: +tour-vpn/noypi-vpn
         for item in ITEMS:
             with self.subTest(provider=item["id"]):
                 role = "catalogModule" if item.get("catalogModule") else "fileModule"

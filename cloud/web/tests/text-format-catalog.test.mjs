@@ -54,7 +54,7 @@ for(const prefix of ["nm-dns://","nm-vless://","nm-vmess://","nm-trojan://","nm-
  // CAT 164: shared VTunnel vt://vtunnel:// text (registered once).
  for(const prefix of ["vt://","vtunnel://"])
   assert(formats.some(x=>x.prefix===prefix&&x.suffix==="vt"&&x.kind==="text"));
- assert.equal(formats.length,154); // CAT 167: +seres:// cloud // CAT 165: +jpt://; CAT 164: +stm://, same tanda +exotictunnelplus://
+ assert.equal(formats.length,155); // CAT 167: +seres:// cloud // CAT 165: +jpt://; CAT 164: +stm://, same tanda +exotictunnelplus://
  assert(published.formats.some(x=>x.suffix==="sshtun"&&x.name==="SSH Tunnel 4.7"));
  assert(published.formats.some(x=>x.suffix==="vdns"&&x.name==="V2Ray DNS 2.3.0"));
  // Shipped APKs (<=1.1.40) reject the whole catalog if this array holds

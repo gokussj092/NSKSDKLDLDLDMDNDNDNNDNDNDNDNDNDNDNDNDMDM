@@ -11,6 +11,7 @@ import {
   randomUUID, timingSafeEqual,
 } from "node:crypto";
 import { inflateSync, deflateSync } from "node:zlib";
+import {parseTechplugCode,techplugChallengeRequest,techplugProof,techplugRequest,techplugPackBundle} from "./techplug-protocol.mjs";
 
 export const EHI_ENDPOINT = "https://www.ehi.tools/httpinjector/import_config";
 export const NUR_ALLOWED_HOST = "strongteam.co";
@@ -20,6 +21,7 @@ export const HEXCUSTOM_ALLOWED_HOST = "firestore.googleapis.com";
 export const TUNNELTWEAK_ALLOWED_HOST = "tunneltweak.com";
 export const VEX_ALLOWED_HOST = "www.juanscript.codes";
 export const ONESSH_ALLOWED_HOST = "cloud.onessh.net";
+export const TECHPLUG_ALLOWED_HOST = "techplug-vpn-production.up.railway.app";
 const VEX_CLOUD_PATH = "/api/transport/load";
 const VEX_ACCESS_PASSWORD = "rdxiNA3WXwfRAjdm@092898yue"; // fixed app secret (vex_tunnel.py)
 const TUNNELTWEAK_CLOUD_PATH = "/api/cloudconfig/";
@@ -195,6 +197,64 @@ export async function importOmegaReference(value,options={}) {
     return data;
   }
   fail("REMOTE_CONFIG_UNAVAILABLE");
+}
+
+/** TECHPLUG VPN cloud (CAT 167 same tanda): techplug://TPP-<code>
+ * or the bare TPP-<code>. The broker runs the app account flow
+ * (challenge -> activate -> profiles -> connect per profile, lease
+ * released) with a device key derived deterministically from the
+ * code, so the account registers exactly one device. The bundle
+ * handed to the .tpp worker carries account/profiles/configs only. */
+export function parseTechplugReference(value) {
+  const code=parseTechplugCode(value);
+  if(!code)fail("INVALID_REFERENCE");
+  return code;
+}
+export function isTechplugReference(value) {
+  try{parseTechplugReference(value);return true;}catch{return false;}
+}
+export async function importTechplugReference(value,options={}) {
+  const code=parseTechplugReference(value);
+  const fetcher=options.download || downloadApproved;
+  const call=async request=>{
+    const raw=await fetcher({url:request.url,kind:"techplug",
+      method:request.method,body:request.body??undefined,headers:request.headers,
+      maxBytes:MAX_REMOTE_BYTES},options);
+    if(!Buffer.isBuffer(raw)||!raw.length||raw.length>MAX_REMOTE_BYTES)
+      fail("REMOTE_RESPONSE_INVALID");
+    let doc;try{doc=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(raw));}
+    catch{fail("REMOTE_RESPONSE_INVALID");}
+    if(!doc||typeof doc!=="object"||Array.isArray(doc))
+      fail("REMOTE_RESPONSE_INVALID");
+    return doc;
+  };
+  const proof=async purpose=>techplugProof(code,purpose,
+    await call(techplugChallengeRequest(code,purpose)));
+  const activated=await call(techplugRequest("/v1/activate",
+    {...await proof("activate"),code}));
+  if(typeof activated.token!=="string"||!activated.token||
+     !activated.account||typeof activated.account!=="object")
+    fail("REMOTE_RESPONSE_INVALID");
+  const listed=await call(techplugRequest("/v1/profiles",null,activated.token));
+  if(!Array.isArray(listed.profiles)||!listed.profiles.length||
+     listed.profiles.length>64)fail("REMOTE_RESPONSE_INVALID");
+  const connects=[];
+  for(const profile of listed.profiles){
+    if(!profile||typeof profile.id!=="string"||!profile.id)
+      fail("REMOTE_RESPONSE_INVALID");
+    const result=await call(techplugRequest("/v1/connect",
+      {...await proof("connect"),profile_id:profile.id},activated.token));
+    if(result.engine!=="xray"||!result.config||
+       typeof result.config!=="object"||Array.isArray(result.config))
+      fail("REMOTE_RESPONSE_INVALID");
+    connects.push({profile:result.profile||profile,config:result.config});
+    if(typeof result.lease==="string"&&result.lease){
+      try{await call(techplugRequest("/v1/xray/disconnect",
+        {lease:result.lease},activated.token));}catch{}
+    }
+  }
+  try{return techplugPackBundle(activated.account,listed.profiles,connects);}
+  catch(error){fail(error.message);}
 }
 
 /** Public .hc hosting references, not HTTP Injector's signed cloud protocol. */
@@ -467,6 +527,14 @@ export function approvedUrl(address, kind, env=process.env) {
     if(result!==address)fail("REMOTE_NETWORK_DENIED");
     return new URL(result);
   }
+  if(kind==="techplug") {
+    let parsed;try{parsed=new URL(address);}catch{fail("REMOTE_NETWORK_DENIED");}
+    if(parsed.protocol!=="https:"||parsed.hostname!==TECHPLUG_ALLOWED_HOST||
+       parsed.port||parsed.username||parsed.password||parsed.search||parsed.hash||
+       !["/v1/challenge","/v1/activate","/v1/profiles","/v1/connect","/v1/xray/disconnect"].includes(parsed.pathname)||
+       parsed.href!==address)fail("REMOTE_NETWORK_DENIED");
+    return parsed;
+  }
   const expectedHost = kind === "ehi" ? EHI_ALLOWED_HOST : kind === "nur" ? NUR_ALLOWED_HOST : kind === "mnr" || kind === "omega" ? MNR_ALLOWED_HOST : "";
   if (typeof address !== "string" || address.length > 2048 || !expectedHost)
     fail("REMOTE_NETWORK_DENIED");
@@ -507,7 +575,7 @@ export function publicIpv4(address) {
 export async function pinnedAddresses(host, resolver = dns.lookup) {
   // The only legal hosts come from approvedUrl; never accept raw user host.
   if (![EHI_ALLOWED_HOST, NUR_ALLOWED_HOST, MNR_ALLOWED_HOST, HEXCUSTOM_ALLOWED_HOST,
-    TUNNELTWEAK_ALLOWED_HOST, VEX_ALLOWED_HOST, ONESSH_ALLOWED_HOST, HC_HOST, HC_SHORT_HOST].includes(host)) fail("REMOTE_NETWORK_DENIED");
+    TUNNELTWEAK_ALLOWED_HOST, VEX_ALLOWED_HOST, ONESSH_ALLOWED_HOST, TECHPLUG_ALLOWED_HOST, HC_HOST, HC_SHORT_HOST].includes(host)) fail("REMOTE_NETWORK_DENIED");
   let answers;
   try { answers = await resolver(host, {all:true, family:4, verbatim:true}); }
   catch { fail("REMOTE_NETWORK_DENIED"); }

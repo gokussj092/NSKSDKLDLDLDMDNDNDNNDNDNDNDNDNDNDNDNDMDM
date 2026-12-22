@@ -20,7 +20,7 @@ class GoodTunnelTest(unittest.TestCase):
     def test_counts_and_entry(self):
         supplied = json.loads(
             (ROOT / "cloud/web/content/supplied-integrations.json").read_text())
-        self.assertEqual(len(supplied["apps"]), 148)
+        self.assertEqual(len(supplied["apps"]), 149)
         item = [a for a in supplied["apps"] if a["id"] == "good-tunnel-vpn"][0]
         self.assertEqual(item["package"], "com.good.tunnel")
         self.assertEqual(item["extensions"], ["arewrssdfsd", "opdr"])
@@ -33,7 +33,7 @@ class GoodTunnelTest(unittest.TestCase):
             formats, key=lambda x: (-len(x["suffix"]), x["suffix"])))
         text = json.loads(
             (ROOT / "cloud/web/content/text-formats.json").read_text())["formats"]
-        self.assertEqual(len(text), 154)
+        self.assertEqual(len(text), 155)
 
     def test_seed_catalog_complete_and_stripped(self):
         catalog = load("Good_Tunnel_VPN")
