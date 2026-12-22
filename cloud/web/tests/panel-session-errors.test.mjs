@@ -69,3 +69,23 @@ test('read-only error viewers do not see write controls',async()=>{
  assert.match(report,/view==="reports"&&canWriteErrors&&<section className="admin-card sp-admin-purge-panel"/);
  assert.match(report,/onReset=\{canWriteErrors\?resetErrors:null\}/);
 });
+
+test('support inbox does not shadow the i18n t() with the thread',async()=>{
+ const support=await read('app/admin/admin-support.jsx');
+ // Regression: visible.map(t=>...) made t('support.unread') call the thread
+ // object whenever a thread was unread/escalated/suspended, crashing the
+ // whole inbox right after a fresh login.
+ assert.match(support,/visible\.map\(thread=>\{/);
+ assert.doesNotMatch(support,/visible\.map\(t=>/);
+ assert.match(support,/\(thread\.unread\|\|0\)>0\?', '\+t\('support\.unread'/);
+});
+
+test('staff overview renders principal-only session payload',async()=>{
+ const dash=await read('app/admin/admin-dashboard.jsx');
+ assert.match(dash,/if\(data\?\.staff\)\{/);
+ assert.match(dash,/data\.principal\?\.capabilities/);
+ assert.doesNotMatch(dash,/data\.metrics\./);
+ assert.doesNotMatch(dash,/data\.services\./);
+ assert.match(dash,/if\(response\.status===401\)\{redirectToAdminLogin\(\);return;\}/);
+ assert.match(dash,/mustChangePassword\)\{redirectToStaffPassword\(\);return;\}/);
+});

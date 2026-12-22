@@ -5,6 +5,7 @@ import Link from "next/link";
 import AdminV2Diagnostics from "./admin-v2-diagnostics";
 import AdminV2Play from "./admin-v2-play";
 import AdminCompatibleExport from "./admin-compatible-export";
+import {redirectToAdminLogin,redirectToStaffPassword} from "./admin-session.jsx";
 const requestOptions=body=>({method:"POST",cache:"no-store",credentials:"same-origin",
  headers:{"Content-Type":"application/json","X-SPDecode-Admin-Action":"1"},body:JSON.stringify(body)});
 const serviceList=[
@@ -36,9 +37,11 @@ export default function AdminDashboard({mode="system"}){
  const refresh=useCallback(async()=>{
   try{
    const response=await fetch("/api/admin/session",{cache:"no-store",credentials:"same-origin"});
-   if(response.status===401){router.replace("/admin/login");return;}
+   if(response.status===401){redirectToAdminLogin();return;}
    if(!response.ok)throw Error("No se pudo consultar el estado administrativo.");
-   const json=await response.json();setData(json);setError("");
+   const json=await response.json();
+   if(json.principal?.mustChangePassword){redirectToStaffPassword();return;}
+   setData(json);setError("");
   }catch(err){setError(err.message||"No se pudo obtener el estado.");}
   finally{setLoading(false);}
  },[router]);
@@ -215,6 +218,33 @@ export default function AdminDashboard({mode="system"}){
   }catch(e){setError(e.message);}finally{setBusy(false);}
  }
  if(loading)return <div className="admin-card" role="status">Consultando el estado del servidor…</div>;
+ // Staff sessions get a principal-only /api/admin/session payload (no owner
+ // metrics/services/providerControls). Rendering the owner overview with it
+ // crashed on missing metrics; show the staff overview instead.
+ if(data?.staff){
+  const caps=data.principal?.capabilities||[];
+  const links=[["support.read","/admin/support","Mensajes de soporte","Conversaciones y respuestas"],
+   ["errors.read","/admin/diagnostics","Diagnóstico","Errores detallados por app y sección"],
+   ["errors.read","/admin/reports","Incidencias","Diagnósticos y errores por formato"],
+   ["errors.read","/admin/observability","Observabilidad","Problemas agrupados por causa"],
+   ["users.read","/admin/users","Usuarios registrados","Cuentas y actividad"],
+   ["staff.read","/admin/staff","Equipo y cargos","Personal y permisos"]]
+   .filter(([cap])=>caps.includes(cap));
+  return <section className="sp-admin-dashboard">
+   {error&&<div className="form-message error" role="alert">{error}</div>}
+   <div className="admin-card">
+    <h2>{data.principal?.name||"Equipo"}</h2>
+    <p className="muted">Sesión de personal · {data.principal?.role||"staff"}</p>
+    <div className="sp-admin-quick-links">
+     {links.map(([,href,title,note])=><Link key={href} href={href}><strong>{title}</strong><span>{note}</span></Link>)}
+    </div>
+   </div>
+   <div className="admin-actions">
+    <button className="button subtle" onClick={()=>refresh()} disabled={busy} type="button">Actualizar estado</button>
+    <button className="button subtle" onClick={logout} disabled={busy} type="button">Cerrar sesión</button>
+   </div>
+  </section>;
+ }
  const methodStatuses=data?.providerControls?.methodStatuses||[];
  const methodsById=Object.fromEntries(methodStatuses.map(m=>[m.id,m]));
  const disabledProviderIds=data?.providerControls?.disabledProviderIds||[];
@@ -233,15 +263,15 @@ export default function AdminDashboard({mode="system"}){
   {data&&<>
    {mode==="overview"?<>
     <div className="admin-metric-grid">
-     <article className="admin-card"><span className="muted">Correctos hoy · UTC</span><strong>{fmt.format(data.metrics.successfulDecodes)}</strong><small className="muted">Descifrados completados</small></article>
-     <article className="admin-card"><span className="muted">Fallidos hoy · UTC</span><strong>{fmt.format(data.metrics.failedDecodes)}</strong><small className="muted">Errores técnicos nuevos</small></article>
-     <article className="admin-card"><span className="muted">Servicios disponibles</span><strong>{[data.services.apiConfigured,data.services.redisConnected,data.services.workerReady].filter(Boolean).length}/3</strong><small className="muted">API, Redis y worker</small></article>
+     <article className="admin-card"><span className="muted">Correctos hoy · UTC</span><strong>{fmt.format(data.metrics?.successfulDecodes||0)}</strong><small className="muted">Descifrados completados</small></article>
+     <article className="admin-card"><span className="muted">Fallidos hoy · UTC</span><strong>{fmt.format(data.metrics?.failedDecodes||0)}</strong><small className="muted">Errores técnicos nuevos</small></article>
+     <article className="admin-card"><span className="muted">Servicios disponibles</span><strong>{[data.services?.apiConfigured,data.services?.redisConnected,data.services?.workerReady].filter(Boolean).length}/3</strong><small className="muted">API, Redis y worker</small></article>
      <article className="admin-card"><span className="muted">Estado general</span><strong className="sp-admin-status-text">{data.maintenance?"Mantenimiento":"Operativo"}</strong><small className="muted">Según control global</small></article>
     </div>
    <div className="admin-grid">
      <section className="admin-card">
       <h2>Estado de la infraestructura</h2>
-      {[["API configurada",data.services.apiConfigured],["Redis",data.services.redisConnected],["Worker",data.services.workerReady]].map(([name,ok])=><div className="admin-kv" key={name}><span>{name}</span><Health ok={ok}/></div>)}
+      {[["API configurada",data.services?.apiConfigured],["Redis",data.services?.redisConnected],["Worker",data.services?.workerReady]].map(([name,ok])=><div className="admin-kv" key={name}><span>{name}</span><Health ok={ok}/></div>)}
       <p className="muted">Disponibilidad técnica al momento de actualizar. No representa una prueba de cada proveedor.</p>
      </section>
      <section className="admin-card">
@@ -264,11 +294,11 @@ export default function AdminDashboard({mode="system"}){
     <section className="admin-card">
      <h2>Infraestructura</h2>
      {[
-      ["API configurada",data.services.apiConfigured],
-      ["Redis",data.services.redisConnected],
-      ["Worker privado",data.services.workerReady],
-      ["HTTP Injector Cloud",data.services.ehiImportConfigured],
-      ["Catálogo de Servidores VPN",data.services.nurCatalogImportConfigured]
+      ["API configurada",data.services?.apiConfigured],
+      ["Redis",data.services?.redisConnected],
+      ["Worker privado",data.services?.workerReady],
+      ["HTTP Injector Cloud",data.services?.ehiImportConfigured],
+      ["Catálogo de Servidores VPN",data.services?.nurCatalogImportConfigured]
      ].map(([title,ok])=><div className="admin-kv" key={title}><span>{title}</span><Health ok={ok}/></div>)}
     </section>
     <section className="admin-card">

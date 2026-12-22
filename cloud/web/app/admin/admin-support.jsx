@@ -333,24 +333,24 @@ export default function AdminSupport(){
      <div className="sp-chat-skeleton" aria-hidden="true"><i/><i/><i/></div></div>
    :loadError?<div className="sp-chat-loading" role="alert"><p>{loadError}</p>
      <button type="button" className="button" onClick={retryLoad}>{t('common.retry')}</button></div>
-   :visible.map(t=>{
-    const last=t.messages?.[t.messages.length-1];
-    const susp=isSuspended(t);
-    return <button type="button" className={'sp-chat-thread '+((t.unread||0)>0?'unread ':'')+(active===t.id?'selected':'')}
-     key={t.id} onClick={()=>openThread(t.id)}
-     aria-label={(t.name||t('support.account'))+', '+statusLabel(t.status)+((t.unread||0)>0?', '+t('support.unread',{n:t.unread}):'')+(susp?', '+t('support.suspended').toLowerCase():'')}>
-     <Initial name={t.name} src={t.avatar}/>
+   :visible.map(thread=>{
+    const last=thread.messages?.[thread.messages.length-1];
+    const susp=isSuspended(thread);
+    return <button type="button" className={'sp-chat-thread '+((thread.unread||0)>0?'unread ':'')+(active===thread.id?'selected':'')}
+     key={thread.id} onClick={()=>openThread(thread.id)}
+     aria-label={(thread.name||t('support.account'))+', '+statusLabel(thread.status)+((thread.unread||0)>0?', '+t('support.unread',{n:thread.unread}):'')+(susp?', '+t('support.suspended').toLowerCase():'')}>
+     <Initial name={thread.name} src={thread.avatar}/>
      <span className="sp-chat-thread-content">
-      <span className="sp-chat-thread-title"><strong>{t.name||t('support.account')}</strong>
-       {(t.unread||0)>0&&<span className="sp-chat-unread-badge" aria-hidden="true">{t.unread>99?'99+':t.unread}</span>}
-       <time>{fullDate(t.last_message_at,dateLocale)}</time></span>
-      <span className="sp-chat-thread-subtitle">{t.subject}</span>
-      <span className="sp-chat-preview">{last?lastAuthor(last)+(last.text||(last.attachment?t('support.imageAttached'):'')):categoryLabel(t.category)}</span>
-      <span className="sp-chat-ticket-footer"><span className={'sp-chat-status '+t.status}>{statusLabel(t.status)}</span>
-       <span className="sp-chat-chip">{categoryLabel(t.category)}</span>
-       <span className={'sp-chat-chip priority-'+(t.priority||'normal')}>{priorityLabel(t.priority||'normal')}</span>
-       {t.escalated_at&&<span className="sp-chat-chip">{t('support.escalated')}</span>}
-       {susp&&<span className="sp-chat-suspended" title={suspensionDetail(t.suspension)}>{suspensionLabel(t.suspension)}</span>}
+      <span className="sp-chat-thread-title"><strong>{thread.name||t('support.account')}</strong>
+       {(thread.unread||0)>0&&<span className="sp-chat-unread-badge" aria-hidden="true">{thread.unread>99?'99+':thread.unread}</span>}
+       <time>{fullDate(thread.last_message_at,dateLocale)}</time></span>
+      <span className="sp-chat-thread-subtitle">{thread.subject}</span>
+      <span className="sp-chat-preview">{last?lastAuthor(last)+(last.text||(last.attachment?t('support.imageAttached'):'')):categoryLabel(thread.category)}</span>
+      <span className="sp-chat-ticket-footer"><span className={'sp-chat-status '+thread.status}>{statusLabel(thread.status)}</span>
+       <span className="sp-chat-chip">{categoryLabel(thread.category)}</span>
+       <span className={'sp-chat-chip priority-'+(thread.priority||'normal')}>{priorityLabel(thread.priority||'normal')}</span>
+       {thread.escalated_at&&<span className="sp-chat-chip">{t('support.escalated')}</span>}
+       {susp&&<span className="sp-chat-suspended" title={suspensionDetail(thread.suspension)}>{suspensionLabel(thread.suspension)}</span>}
       </span>
      </span>
     </button>;
