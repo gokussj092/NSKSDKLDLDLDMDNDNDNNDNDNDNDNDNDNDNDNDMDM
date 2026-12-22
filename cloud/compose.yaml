@@ -176,6 +176,7 @@ services:
       # online access key only from protected VPS env/private ZIP).
       SPDECODE_FREE_ACESS_PANEL_URL: ${SPDECODE_FREE_ACESS_PANEL_URL:-}
       SPDECODE_FREE_ACESS_ACCESS_KEY: ${SPDECODE_FREE_ACESS_ACCESS_KEY:-}
+      SPDECODE_TECHPLUG_CODE: ${SPDECODE_TECHPLUG_CODE:-}
       # Must increase on every roster, icon or provider-availability change.
       CLOUD_SERVER_VPN_CATALOG_VERSION: ${CLOUD_SERVER_VPN_CATALOG_VERSION:-11}
       # Optional versioned release notes. Validated server-side, no APK update required.
