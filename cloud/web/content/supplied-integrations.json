@@ -3833,6 +3833,32 @@
    "sourceIcon": "TechPlug_VPN.png",
    "icon": "techplug-vpn.png",
    "catalogState": "CONNECTED"
+  },
+  {
+   "id": "lagos-vpn",
+   "appDir": "Lagos_VPN",
+   "name": "LAGOS VPN",
+   "package": "com.logos.vpn",
+   "versionCode": 4,
+   "versionName": "4.0",
+   "catalogModule": "lagos_vpn.py",
+   "extensions": [
+    "sup"
+   ],
+   "textPrefixes": [],
+   "fileModule": "lagos_vpn.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/uptechvpn/logosvpn/refs/heads/main/logosvpn",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Lagos_VPN.png",
+   "icon": "lagos-vpn.png",
+   "catalogState": "CONNECTED"
   }
  ]
 }

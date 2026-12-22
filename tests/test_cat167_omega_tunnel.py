@@ -7,7 +7,7 @@ ROOT=os.path.join(os.path.dirname(__file__),"..")
 class T(unittest.TestCase):
     def test_counts(self):
         supplied=json.load(open(os.path.join(ROOT,"cloud/web/content/supplied-integrations.json")))
-        self.assertEqual(len(supplied["apps"]),149)
+        self.assertEqual(len(supplied["apps"]),150)
         item=[a for a in supplied["apps"] if a["id"]=="omega-tunnel"]
         self.assertEqual(len(item),1);item=item[0]
         self.assertEqual(item["catalogState"],"CONNECTED")
@@ -24,7 +24,7 @@ class T(unittest.TestCase):
             self.assertEqual(len(entry),1)
             self.assertEqual(entry[0]["credentialFields"],["password"])  # shared with Good gate
         texts=json.load(open(os.path.join(ROOT,"cloud/web/content/text-formats.json")))["formats"]
-        self.assertEqual(len(texts),155)
+        self.assertEqual(len(texts),157)
         self.assertIn({"prefix":"seres://","name":"Omega Tunnel / Good Tunnel VPN Cloud","suffix":"opdr","kind":"cloud"},texts)
     def catalog_body(self):
         doc={"Version":om.encrypt_field_f("2.1.1"),"Message":om.encrypt_field_f("hola"),

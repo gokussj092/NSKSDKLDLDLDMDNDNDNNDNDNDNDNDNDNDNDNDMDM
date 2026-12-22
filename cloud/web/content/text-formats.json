@@ -930,6 +930,18 @@
    "name": "TECHPLUG VPN Cloud",
    "suffix": "tpp",
    "kind": "cloud"
+  },
+  {
+   "prefix": "sup://",
+   "name": "LAGOS VPN Cloud",
+   "suffix": "sup",
+   "kind": "cloud"
+  },
+  {
+   "prefix": "xfsd://",
+   "name": "Click Tunnel Cloud",
+   "suffix": "wsuiou",
+   "kind": "cloud"
   }
  ]
 }

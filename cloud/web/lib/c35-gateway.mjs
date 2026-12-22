@@ -24,6 +24,8 @@ import {
   isVexReference, parseVexReference, importVexReference,
   isOmegaReference, parseOmegaReference, importOmegaReference,
   isTechplugReference, parseTechplugReference, importTechplugReference,
+  isLagosReference, parseLagosReference, importLagosReference,
+  isClickReference, parseClickReference, importClickReference,
 } from "./c35-provider.mjs";
 const ownKeys=(value,expected)=> value && typeof value==="object" && !Array.isArray(value)
   && Object.keys(value).length===expected.length && expected.every(key=>Object.hasOwn(value,key));
@@ -80,24 +82,26 @@ export async function externalImportRequest(request,kind,opts={}) {
         :isMnrReference(body.reference)?"mnr"
         :isHttpCustomReference(body.reference)?"hc"
         :isOmegaReference(body.reference)?"omega"
+        :isLagosReference(body.reference)?"lagos"
+        :isClickReference(body.reference)?"click"
         :isTechplugReference(body.reference)?"techplug"
         :isTunneltweakReference(body.reference)?"tunneltweak"
         :(()=>{try{parseEhiReference(body.reference);return "ehi";}catch{return null;}})();
-      if(hasProvider && !["ehi","hc","hexcustom","mnr","tunneltweak","vex","omega","techplug"].includes(body.provider))
+      if(hasProvider && !["ehi","hc","hexcustom","mnr","tunneltweak","vex","omega","techplug","lagos","click"].includes(body.provider))
         return failure("INVALID_REQUEST",400);
       kind=detected||(hasProvider?body.provider:"ehi");
       delete body.provider;
       if(kind==="ehi"&&!ehiConfigured())return failure("REMOTE_NOT_CONFIGURED",503);
       if(kind==="hexcustom"&&!hexCustomConfigured())return failure("REMOTE_NOT_CONFIGURED",503);
-      if((kind==="tunneltweak"||kind==="vex"||kind==="omega"||kind==="techplug")&&process.env.CLOUD_SERVER_VPN_ENABLED!=="true")
+      if((kind==="tunneltweak"||kind==="vex"||kind==="omega"||kind==="techplug"||kind==="lagos"||kind==="click")&&process.env.CLOUD_SERVER_VPN_ENABLED!=="true")
         return failure("REMOTE_NOT_CONFIGURED",503);
       if(await serviceMaintenanceEnabled(redis,
-        kind==="hc"||kind==="hexcustom"||kind==="tunneltweak"||kind==="vex"||kind==="omega"||kind==="techplug"?"files":kind==="mnr"?"serverVpn":"httpInjector"))
+        kind==="hc"||kind==="hexcustom"||kind==="tunneltweak"||kind==="vex"||kind==="omega"||kind==="techplug"||kind==="lagos"||kind==="click"?"files":kind==="mnr"?"serverVpn":"httpInjector"))
         return failure("SERVICE_MAINTENANCE",503);
-      if(!await providerAllowed(kind==="hc"?"hc-cloud":kind==="hexcustom"?"hexcustom-cloud":kind==="mnr"?"mnr-tunnel-plus":kind==="tunneltweak"?"tunneltweak":kind==="vex"?"vex-cloud":kind==="omega"?"omega-tunnel":kind==="techplug"?"techplug-vpn":"ehi-cloud"))
+      if(!await providerAllowed(kind==="hc"?"hc-cloud":kind==="hexcustom"?"hexcustom-cloud":kind==="mnr"?"mnr-tunnel-plus":kind==="tunneltweak"?"tunneltweak":kind==="vex"?"vex-cloud":kind==="omega"?"omega-tunnel":kind==="techplug"?"techplug-vpn":kind==="lagos"?"lagos-vpn":kind==="click"?"click-tunnel":"ehi-cloud"))
         return failure("REMOTE_NOT_CONFIGURED",503);
     }
-    if(kind==="ehi" || kind==="mnr" || kind==="hc" || kind==="hexcustom" || kind==="tunneltweak" || kind==="vex" || kind==="omega" || kind==="techplug") {
+    if(kind==="ehi" || kind==="mnr" || kind==="hc" || kind==="hexcustom" || kind==="tunneltweak" || kind==="vex" || kind==="omega" || kind==="techplug" || kind==="lagos" || kind==="click") {
       const combined=(kind==="hc"||kind==="hexcustom")&&body?.decode===true;
       if(!ownKeys(body,combined?["reference","consent","decode"]:["reference","consent"])||body.consent!==true)
         return failure("USER_CONSENT_REQUIRED",400);
@@ -108,6 +112,8 @@ export async function externalImportRequest(request,kind,opts={}) {
       else if(kind==="vex")parseVexReference(body.reference);
       else if(kind==="omega")parseOmegaReference(body.reference);
       else if(kind==="techplug")parseTechplugReference(body.reference);
+      else if(kind==="lagos")parseLagosReference(body.reference);
+      else if(kind==="click")parseClickReference(body.reference);
       else parseEhiReference(body.reference);
     }else if(kind==="nur") {
       if(!ownKeys(body,["consent"])||body.consent!==true)
@@ -272,6 +278,29 @@ export async function externalImportRequest(request,kind,opts={}) {
         return await finish(result);
       }finally{bytes.fill(0);}
     }
+    if(kind==="lagos"||kind==="click"){
+      // LAGOS VPN sup:// / Click Tunnel xfsd:// cloud (CAT 167 same
+      // tanda): one fixed-bucket Firebase Storage download (metadata
+      // + token inside the broker), then the isolated .sup worker
+      // (shared suffix: Lagos first, Click on GCM failure) or the
+      // .wsuiou worker (same container as the exported file).
+      const format=kind==="lagos"?"sup":"wsuiou";
+      const bytes=Buffer.from(kind==="lagos"
+        ?await importLagosReference(body.reference,vendor)
+        :await importClickReference(body.reference,vendor));
+      try {
+        const result=await fetchWorker("file",{format,
+          dataBase64:bytes.toString("base64")},settings(),opts);
+        let errorCode="";
+        if(!result.ok){try{errorCode=(await result.clone().json()).error?.code||"";}catch{}}
+        try{await recordWorkerResult(redis,result.ok?"success":"failed",{
+          kind:"file",format,bytes:bytes.length,errorCode,
+          latencyMs:performance.now()-started,
+          appVersion:request.headers.get("x-spdecode-app-version"),
+        });}catch{}
+        return await finish(result);
+      }finally{bytes.fill(0);}
+    }
     if(kind==="mnr"){
       const bytes=await importMnrReference(body.reference,vendor);
       const result=await fetchWorker("file",{format:"stp",dataBase64:bytes.toString("base64")},settings(),opts);
@@ -299,7 +328,7 @@ export async function externalImportRequest(request,kind,opts={}) {
     // Count provider/download failures after authorization, without storing URLs.
     if(redis && lease){
       try{await recordWorkerResult(redis,"failed",{
-        kind:kind==="nur"?"catalog":["mnr","hc","hexcustom","tunneltweak","vex","omega","techplug"].includes(kind)?"file":"ehi",format:kind==="hc"?"hc":kind==="mnr"?"stp":kind==="hexcustom"?"hexcm":kind==="tunneltweak"?"tut":kind==="vex"?"vextunnel":kind==="omega"?"opdr":kind==="techplug"?"tpp":undefined,bytes:0,
+        kind:kind==="nur"?"catalog":["mnr","hc","hexcustom","tunneltweak","vex","omega","techplug","lagos","click"].includes(kind)?"file":"ehi",format:kind==="hc"?"hc":kind==="mnr"?"stp":kind==="hexcustom"?"hexcm":kind==="tunneltweak"?"tut":kind==="vex"?"vextunnel":kind==="omega"?"opdr":kind==="techplug"?"tpp":kind==="lagos"?"sup":kind==="click"?"wsuiou":undefined,bytes:0,
         errorCode:specificError(error).code,
         latencyMs:started===null?null:performance.now()-started,
         appVersion:request.headers.get("x-spdecode-app-version"),

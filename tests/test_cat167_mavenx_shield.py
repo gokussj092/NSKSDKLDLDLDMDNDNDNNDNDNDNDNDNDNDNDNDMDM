@@ -15,7 +15,7 @@ class T(unittest.TestCase):
         root = os.path.join(os.path.dirname(__file__), "..")
         supplied = json.load(open(os.path.join(
             root, "cloud/web/content/supplied-integrations.json")))
-        self.assertEqual(len(supplied["apps"]), 149)
+        self.assertEqual(len(supplied["apps"]), 150)
         entry = [a for a in supplied["apps"] if a["id"] == "mavenx-shield"]
         self.assertEqual(len(entry), 1)
         self.assertEqual(entry[0]["catalogState"], "CONNECTED")

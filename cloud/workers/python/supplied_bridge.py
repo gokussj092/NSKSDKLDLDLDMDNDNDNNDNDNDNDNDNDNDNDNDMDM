@@ -348,6 +348,18 @@ def decode_one(item, raw):
             return document(module.catalog_output(module.decode_catalog(raw)))
         except Exception as exc:
             raise IntegrationError("DECODE_FAILED") from exc
+    if app == "Lagos_VPN":
+        # LAGOS VPN 4.0 (CAT 167 same tanda): decode_catalog()
+        # returns (doc, stats); catalog_output() drops DefUpdateURL/
+        # updater/cardLink and ad IDs (live v2.2.2, 3 servers/17
+        # tweaks, 248 fields, 0 sealed).
+        doc, stats = module.decode_catalog(raw)
+        doc = module.catalog_output(doc)
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
     if app == "Click_Tunnel":
         # decode() devuelve el documento CON DefUpdateURL/updater;
         # solo main() las quita. Sin esta rama el resultado llevaria
@@ -853,6 +865,16 @@ def file_decode(provider, raw, credentials=None):
             return document(doc)
         except Exception as exc:
             raise IntegrationError("DECODE_FAILED") from exc
+    if app == "Lagos_VPN":
+        # .sup file / sup:// cloud object (CAT 167 same tanda):
+        # Base64(nonce + AES-256-GCM of "LAGOS VPN" + profile JSON).
+        # Synthetic exact; a real exported sample is still missing.
+        # Shared suffix with Click Tunnel: plain failure retries
+        # Click in main().
+        try:
+            return document(module.decode_file(raw))
+        except Exception as exc:
+            raise IntegrationError("DECODE_FAILED") from exc
     if app == "Omega_Tunnel":
         # .opdr (manifest intent) / .arewrssdfsd (actual export suffix
         # of this build, also the seres:// cloud object): Base64(nonce
@@ -1017,7 +1039,18 @@ def main():
             raise IntegrationError("INVALID_CREDENTIALS")
         credentials = json.loads(raw_credentials) if raw_credentials else {}
         raw = path.read_bytes()
-        if path.suffix[1:] in ("opdr", "arewrssdfsd"):
+        if path.suffix[1:] == "sup":
+            # Shared suffix (CAT 167 same tanda): LAGOS VPN and Click
+            # Tunnel export the same AES-256-GCM container shape with
+            # different keys/headers, so the GCM tag decides. Try
+            # Lagos first; on plain DECODE_FAILED only, try Click.
+            try:
+                result = file_decode("lagos-vpn", raw, credentials)
+            except IntegrationError as exc:
+                if exc.code != "DECODE_FAILED":
+                    raise
+                result = file_decode("click-tunnel", raw, credentials)
+        elif path.suffix[1:] in ("opdr", "arewrssdfsd"):
             # Shared suffix (CAT 167): Good Tunnel VPN and Omega Tunnel
             # export the same AES-256-GCM container shape with different
             # keys, so the GCM tag decides. Try Omega (no password gate)

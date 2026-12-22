@@ -11,6 +11,13 @@ import {techplugConfigured} from "./techplug-protocol.mjs";
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
+// CAT 167 same tanda (2026-12-22): +lagos-vpn 4.0/4 CONNECTED
+// (GitHub raw logosvpn, XXTEA + CFB/CBC fields, live v2.2.2 3/17,
+// 248 fields/0 sealed; .sup AES-256-GCM synthetic exact, real
+// sample missing, suffix shared with Click Tunnel; sup:// Firebase
+// Storage cloud via c35 broker). Click Tunnel 1.0/1 was already
+// supplied CONNECTED (not redone, not double-counted); this tanda
+// only connects its xfsd:// Firebase cloud. Supplied 149->150.
 // CAT 167 same tanda (2026-12-22): +techplug-vpn 1.0.3/4 CONNECTED
 // (activation-code account, deterministic device key, live 1 profile
 // complete 0 sealed; operator code only in env, techplug:// cloud
@@ -60,8 +67,8 @@ const document=JSON.parse(readFileSync(source,"utf8"));
 // +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR);
 // same tanda +exotic-tunnel-plus (supplied CONNECTED, RENZ modo 0/1,
 // catalog token only via secretQuery env, never in git).
-if(document.schemaVersion!==1||document.apps.length!==149||
-   new Set(document.apps.map(x=>x.id)).size!==149)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==150||
+   new Set(document.apps.map(x=>x.id)).size!==150)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS

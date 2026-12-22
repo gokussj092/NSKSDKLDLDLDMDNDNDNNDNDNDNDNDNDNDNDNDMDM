@@ -1,0 +1,28 @@
+{
+  "package": "com.logos.vpn",
+  "versionName": "4.0",
+  "versionCode": 4,
+  "apksSha256": "4490b3c470fe0ad5b8641e0f27ae3e4daac89863dc00f8d09611552be6b8094e",
+  "baseApkSha256": "3db9ee0fab770ade4e0e517fa663db82b9758045949fb2467dbc15405741933f",
+  "catalogLive": {
+    "version": "2.2.2",
+    "servers": 3,
+    "tweaks": 17,
+    "fields": 248,
+    "sealed": 0,
+    "empty": 7
+  },
+  "extensions": [
+    "sup"
+  ],
+  "textPrefixes": [],
+  "cloudPrefixes": [
+    "sup://"
+  ],
+  "realFileSampleVerified": false,
+  "cloudConnected": true,
+  "securityForensic": {
+    "verdict": "UNSAFE",
+    "date": "2026-12-22"
+  }
+}

@@ -12,9 +12,9 @@ import {parseOmegaReference,isOmegaReference,omegaReferenceUrl,importOmegaRefere
 // CAT 167 merged counts apps 223, formats 355, supplied 148, text 154.
 test("CAT 167 counts and omega-tunnel connected entry",()=>{
  assert.equal(CATALOG_VERSION,167);
- assert.equal(SERVER_VPN_METHODS.length,224);
- assert.equal(SUPPLIED_INTEGRATIONS.length,149);
- assert.equal(publicTextFormats().length,155);
+ assert.equal(SERVER_VPN_METHODS.length,225);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,150);
+ assert.equal(publicTextFormats().length,157);
  assert.equal(publicFormats().length,355);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="omega-tunnel");
  assert(item);assert.equal(item.catalogState,"CONNECTED");

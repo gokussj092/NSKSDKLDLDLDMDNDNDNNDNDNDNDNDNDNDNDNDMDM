@@ -16,9 +16,9 @@ import {parseTechplugReference,isTechplugReference}
 // techplug:// cloud for the user own TPP- code; no file export).
 test("CAT 167 counts and techplug-vpn connected entry",()=>{
  assert.equal(CATALOG_VERSION,167);
- assert.equal(SERVER_VPN_METHODS.length,224);
- assert.equal(SUPPLIED_INTEGRATIONS.length,149);
- assert.equal(publicTextFormats().length,155);
+ assert.equal(SERVER_VPN_METHODS.length,225);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,150);
+ assert.equal(publicTextFormats().length,157);
  assert.equal(publicFormats().length,355);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="techplug-vpn");
  assert(item);assert.equal(item.catalogState,"CONNECTED");

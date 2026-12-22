@@ -18,7 +18,7 @@ class TechPlugCat167Test(unittest.TestCase):
     def test_counts_and_registration(self):
         supplied = json.loads(
             (ROOT / "cloud/web/content/supplied-integrations.json").read_text())
-        self.assertEqual(len(supplied["apps"]), 149)
+        self.assertEqual(len(supplied["apps"]), 150)
         entry = [x for x in supplied["apps"] if x["id"] == "techplug-vpn"]
         self.assertEqual(len(entry), 1)
         self.assertEqual(entry[0]["package"], "za.co.techplug.vpn")
@@ -29,7 +29,7 @@ class TechPlugCat167Test(unittest.TestCase):
         self.assertEqual(len(formats["formats"]), 355)
         texts = json.loads(
             (ROOT / "cloud/web/content/text-formats.json").read_text())
-        self.assertEqual(len(texts["formats"]), 155)
+        self.assertEqual(len(texts["formats"]), 157)
 
     def test_bundle_decode_complete(self):
         module = load_decoder()

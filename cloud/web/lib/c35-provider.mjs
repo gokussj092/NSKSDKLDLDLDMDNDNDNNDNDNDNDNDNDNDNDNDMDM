@@ -32,6 +32,8 @@ export const HC_SHORT_HOST = "link.playsmarty.uk";
 export const MNR_BUCKET = "hamovpn.firebasestorage.app";
 export const OMEGA_BUCKET = "omega-eb25a.firebasestorage.app";
 export const GOOD_TUNNEL_BUCKET = "good-tunnel.firebasestorage.app";
+export const LAGOS_BUCKET = "logos-8236b.firebasestorage.app";
+export const CLICK_TUNNEL_BUCKET = "click-tunnel.firebasestorage.app";
 // seres:// is shared by Omega Tunnel and Good Tunnel VPN (CAT 167):
 // same scheme/object shape, different Firebase buckets. Registered
 // once; the broker tries Omega first, then Good on a 404.
@@ -197,6 +199,73 @@ export async function importOmegaReference(value,options={}) {
     return data;
   }
   fail("REMOTE_CONFIG_UNAVAILABLE");
+}
+
+/** LAGOS VPN / Click Tunnel cloud (CAT 167 same tanda):
+ * sup://<20 chars [0-9a-z]> is the Firebase Storage object
+ * sup:/<id>.asrewfsf in the LAGOS bucket and xfsd://<20> is
+ * xfsd:/<id>.wsuiou in the Click Tunnel bucket (export uploads the
+ * same AES-256-GCM container as the .sup/.wsuiou file; import uses
+ * getDownloadUrl, whose child() collapses the doubled slash).
+ * Public read rules verified 2026-12-22 on both buckets (missing
+ * object -> 404, not 403); resolution mirrors Omega/MNR: metadata
+ * first, then alt=media with the object's download token. The
+ * token never leaves the broker. Downloaded bytes go to the .sup
+ * worker (Lagos, shared suffix tries Click on GCM failure) or the
+ * .wsuiou worker (Click). Real cloud keys still missing. */
+function parseFirebaseKeyReference(value,scheme) {
+  if(typeof value!=="string" || value.length>64)fail("INVALID_REFERENCE");
+  const match=new RegExp("^"+scheme+":\\/\\/([0-9a-z]{20})$","i").exec(value.trim());
+  if(!match)fail("INVALID_REFERENCE");
+  return match[1].toLowerCase();
+}
+export function parseLagosReference(value) {
+  return parseFirebaseKeyReference(value,"sup");
+}
+export function isLagosReference(value) {
+  try{parseLagosReference(value);return true;}catch{return false;}
+}
+export function lagosReferenceUrl(value) {
+  return "https://"+MNR_ALLOWED_HOST+"/v0/b/"+LAGOS_BUCKET+"/o/"+
+    encodeURIComponent("sup:/"+parseLagosReference(value)+".asrewfsf");
+}
+export function parseClickReference(value) {
+  return parseFirebaseKeyReference(value,"xfsd");
+}
+export function isClickReference(value) {
+  try{parseClickReference(value);return true;}catch{return false;}
+}
+export function clickReferenceUrl(value) {
+  return "https://"+MNR_ALLOWED_HOST+"/v0/b/"+CLICK_TUNNEL_BUCKET+"/o/"+
+    encodeURIComponent("xfsd:/"+parseClickReference(value)+".wsuiou");
+}
+async function importFirebaseKeyReference({id,bucket,objectName,url,kind},options) {
+  const fetcher=options.download || downloadApproved;
+  let metadata;
+  try{
+    const raw=await fetcher({url,kind,maxBytes:256*1024},options);
+    if(!Buffer.isBuffer(raw)||!raw.length||raw.length>256*1024)fail("REMOTE_RESPONSE_INVALID");
+    metadata=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(raw));
+  }catch(error){
+    if(isExternalImportError(error))throw error;fail("REMOTE_RESPONSE_INVALID");}
+  if(!metadata || Array.isArray(metadata) || metadata.bucket!==bucket ||
+     metadata.name!==objectName || typeof metadata.downloadTokens!=="string")
+    fail("REMOTE_RESPONSE_INVALID");
+  const token=metadata.downloadTokens.split(",")[0];
+  if(!/^[A-Za-z0-9_-]{1,256}$/.test(token))fail("REMOTE_RESPONSE_INVALID");
+  const data=await fetcher({url:url+"?alt=media&token="+token,kind,maxBytes:MAX_REMOTE_BYTES},options);
+  if(!Buffer.isBuffer(data)||!data.length||data.length>MAX_REMOTE_BYTES)fail("REMOTE_RESPONSE_INVALID");
+  return data;
+}
+export async function importLagosReference(value,options={}) {
+  const id=parseLagosReference(value);
+  return importFirebaseKeyReference({id,bucket:LAGOS_BUCKET,
+    objectName:"sup:/"+id+".asrewfsf",url:lagosReferenceUrl(value),kind:"lagos"},options);
+}
+export async function importClickReference(value,options={}) {
+  const id=parseClickReference(value);
+  return importFirebaseKeyReference({id,bucket:CLICK_TUNNEL_BUCKET,
+    objectName:"xfsd:/"+id+".wsuiou",url:clickReferenceUrl(value),kind:"click"},options);
 }
 
 /** TECHPLUG VPN cloud (CAT 167 same tanda): techplug://TPP-<code>
@@ -535,17 +604,23 @@ export function approvedUrl(address, kind, env=process.env) {
        parsed.href!==address)fail("REMOTE_NETWORK_DENIED");
     return parsed;
   }
-  const expectedHost = kind === "ehi" ? EHI_ALLOWED_HOST : kind === "nur" ? NUR_ALLOWED_HOST : kind === "mnr" || kind === "omega" ? MNR_ALLOWED_HOST : "";
+  const expectedHost = kind === "ehi" ? EHI_ALLOWED_HOST : kind === "nur" ? NUR_ALLOWED_HOST : kind === "mnr" || kind === "omega" || kind === "lagos" || kind === "click" ? MNR_ALLOWED_HOST : "";
   if (typeof address !== "string" || address.length > 2048 || !expectedHost)
     fail("REMOTE_NETWORK_DENIED");
   let parsed;
   try { parsed = new URL(address); } catch { fail("REMOTE_NETWORK_DENIED"); }
   if (parsed.protocol !== "https:" || parsed.hostname !== expectedHost ||
-      parsed.port || parsed.username || parsed.password || (kind!=="mnr" && kind!=="omega" && parsed.search) || parsed.hash ||
+      parsed.port || parsed.username || parsed.password || (kind!=="mnr" && kind!=="omega" && kind!=="lagos" && kind!=="click" && parsed.search) || parsed.hash ||
       parsed.pathname.length > 256 || parsed.href !== address ||
       (kind === "ehi" && parsed.href !== EHI_ENDPOINT))
     fail("REMOTE_NETWORK_DENIED");
   if(kind==="omega" && (!/^\/v0\/b\/(omega-eb25a|good-tunnel)\.firebasestorage\.app\/o\/seres%3A%2F[0-9a-z]{20}\.arewrssdfsd$/.test(parsed.pathname) ||
+      (parsed.search!=="" && !/^\?alt=media&token=[A-Za-z0-9_-]{1,256}$/.test(parsed.search))))
+    fail("REMOTE_NETWORK_DENIED");
+  if(kind==="lagos" && (!/^\/v0\/b\/logos-8236b\.firebasestorage\.app\/o\/sup%3A%2F[0-9a-z]{20}\.asrewfsf$/.test(parsed.pathname) ||
+      (parsed.search!=="" && !/^\?alt=media&token=[A-Za-z0-9_-]{1,256}$/.test(parsed.search))))
+    fail("REMOTE_NETWORK_DENIED");
+  if(kind==="click" && (!/^\/v0\/b\/click-tunnel\.firebasestorage\.app\/o\/xfsd%3A%2F[0-9a-z]{20}\.wsuiou$/.test(parsed.pathname) ||
       (parsed.search!=="" && !/^\?alt=media&token=[A-Za-z0-9_-]{1,256}$/.test(parsed.search))))
     fail("REMOTE_NETWORK_DENIED");
   if(kind==="mnr" && (!/^\/v0\/b\/hamovpn\.firebasestorage\.app\/o\/mnrtunneludp%3A%2F[A-Za-z0-9]{10}\.sky$/.test(parsed.pathname) ||
@@ -686,7 +761,7 @@ export async function downloadApproved({url,kind,method="GET",body,headers={},ma
             }
             if(kind==="hexcustom" && status===403)
               return reject("REMOTE_FORBIDDEN");
-            if(["ehi","mnr","hc","hexcustom","tunneltweak","vex","onessh","omega"].includes(kind) && [404,410].includes(status))
+            if(["ehi","mnr","hc","hexcustom","tunneltweak","vex","onessh","omega","lagos","click"].includes(kind) && [404,410].includes(status))
               return reject("REMOTE_CONFIG_UNAVAILABLE");
             return reject("REMOTE_PROVIDER_UNAVAILABLE","HTTP_"+String(status));
           }

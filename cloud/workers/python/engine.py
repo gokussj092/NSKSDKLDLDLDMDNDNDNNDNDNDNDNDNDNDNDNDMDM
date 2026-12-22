@@ -255,7 +255,7 @@ _C8_FILE_ENGINES = {
     # C8 (2026-11-17 integration): new suffixes of the 8-app batch.
     # The supplied FILE_ROUTES override these in load_runtime_file_engines().
     "isc": ("decoders/Python/apps/STR_VIP_Proxy/STR_VIP_Proxy_archivos.py", "STR VIP Proxy 1.42.5"),
-    "sup": ("decoders/Python/apps/Click_Tunnel/Click_Tunnel_archivos.py", "Click Tunnel 1.0"),
+    "sup": ("decoders/Python/apps/Lagos_VPN/lagos_vpn.py", "LAGOS VPN / Click Tunnel"),  # CAT 167 same tanda: shared, see below
     "wsuiou": ("decoders/Python/apps/Click_Tunnel/Click_Tunnel_archivos.py", "Click Tunnel 1.0"),
     "fxt": ("decoders/Python/apps/Fx_Tunnel/Fx_Tunnel_archivos.py", "Fx Tunnel 4.8"),
     "pausa": ("decoders/Python/apps/M_Light/M_Light_archivos.py", "M Light 3.1.55"),
@@ -594,6 +594,16 @@ _C8_FILE_ENGINES = {
     # 223->224, text 154->155 techplug:// cloud). No file export:
     # activation-code account, broker bundle opened offline.
     "tpp": ("decoders/Python/apps/TechPlug_VPN/techplug_vpn.py", "TECHPLUG VPN 1.0.3"),
+    # CAT 167 same tanda: LAGOS VPN 4.0/4 NEW app CONNECTED sharing
+    # .sup with Click Tunnel (formats 355, supplied 149->150, apps
+    # 224->225, text 155->157 with sup:// + xfsd:// cloud). Same
+    # AES-256-GCM container shape, different key/header per app:
+    # supplied_bridge tries Lagos then Click on plain decode
+    # failure. The supplied FILE_ROUTES override this entry in
+    # load_runtime_file_engines(); it keeps the C0/C8 inventory test
+    # (file-formats vs _C8_FILE_ENGINES) consistent. Live v2.2.2
+    # 3/17, 248 fields, 0 sealed; Click live revalidated v5.2.2
+    # 7/21, 0 sealed (already counted, only xfsd:// cloud added).
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:
