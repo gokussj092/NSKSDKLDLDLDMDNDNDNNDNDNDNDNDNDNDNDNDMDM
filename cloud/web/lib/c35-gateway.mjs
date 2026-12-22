@@ -13,6 +13,7 @@ import {takePlayTesterFields} from "./commerce/play-testers.mjs";
 import { enabled, notEnabled, failure, boundedBody, fetchWorker } from "./c3-gateway.mjs";
 import { maintenanceEnabled, serviceMaintenanceEnabled, recordWorkerResult } from "./c6-ops-store.mjs";
 import { workBudget } from "./device-security.mjs";
+import { specificError } from "./error-codes.mjs";
 import {
   isExternalImportError, parseEhiReference, ehiConfigured, nurConfigured,
   importEhiReference, downloadNur,
@@ -130,6 +131,9 @@ export async function externalImportRequest(request,kind,opts={}) {
       };
       return await sharedCatalog(redis,await catalogCacheConfig(redis,"nur-tunnel",load));
     }
+    // Ops 7/8 already spent this budget in bound-auth/requireSession;
+    // workBudget is idempotent per request, so this never double-charges.
+    // Unmarked entry paths (direct legacy routes) are charged here, once.
     if(!await workBudget(redis,claims))return failure("RATE_LIMITED",429);
     const requestId=randomUUID();
     if(!await reserveSlot(redis,claims.jti,requestId)) return failure("RATE_LIMITED",429);
@@ -253,16 +257,16 @@ export async function externalImportRequest(request,kind,opts={}) {
     if(redis && lease){
       try{await recordWorkerResult(redis,"failed",{
         kind:kind==="nur"?"catalog":["mnr","hc","hexcustom","tunneltweak","vex"].includes(kind)?"file":"ehi",format:kind==="hc"?"hc":kind==="mnr"?"stp":kind==="hexcustom"?"hexcm":kind==="tunneltweak"?"tut":kind==="vex"?"vextunnel":undefined,bytes:0,
-        errorCode:typeof error?.code==="string"?error.code:"SERVICE_UNAVAILABLE",
+        errorCode:specificError(error).code,
         latencyMs:started===null?null:performance.now()-started,
         appVersion:request.headers.get("x-spdecode-app-version"),
       });}catch{}
     }
     if (isExternalImportError(error)) return failure(error.code,error.status);
-    if (error?.code==="ENGINE_UNAVAILABLE")return failure("ENGINE_UNAVAILABLE",503);
-    if (error?.code==="INVALID_REQUEST")return failure("INVALID_REQUEST",400);
-    if (error?.code==="INPUT_TOO_LARGE")return failure("INPUT_TOO_LARGE",413);
-    return failure("SERVICE_UNAVAILABLE",503);
+    // Ops 7/8 worker failures keep their specific code (e.g.
+    // INVALID_WORKER_RESULT/502, ENGINE_TIMEOUT/504), never a blanket 503.
+    const mapped=specificError(error);
+    return failure(mapped.code,mapped.status);
   }finally{
     if(redis&&lease)try{await releaseSlot(redis,claims.jti,lease);}catch{}
   }

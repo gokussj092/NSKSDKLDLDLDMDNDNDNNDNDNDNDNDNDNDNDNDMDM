@@ -15,6 +15,9 @@ import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -87,17 +90,94 @@ internal class CloudDecodeClient(context: Context) {
         val retryAfterMillis:Long=0L) :
         IOException("SP-DECODE CLOUD: $code")
 
-    fun clearSession() = CloudNativeTransport.clearCachedSession()
+    // Persistent cloud session: the bearer and its action-integrity
+    // configuration survive process death inside the same AndroidKeyStore
+    // AES-GCM vault as the catalog (noBackup, device-bound). It is only
+    // restored with expiry headroom, and consent withdrawal / HTTP 401
+    // delete it. A fresh challenge+attestation is still required whenever
+    // no reusable session exists.
+    private val sessionVault by lazy { ServerVpnSecureCache(app) }
+
+    fun clearSession() {
+        CloudNativeTransport.clearCachedSession()
+        runCatching { sessionVault.delete(SESSION_RECORD) }
+    }
+
+    private fun restorePersistedSession():String? {
+        val record=try {
+            sessionVault.read(SESSION_RECORD)?.toString(Charsets.UTF_8)?.let(::JSONObject)
+        }catch(_:Exception){null} ?: return null
+        val access=record.optString("accessToken")
+        val expiresAt=record.optLong("expiresAtMillis",0L)
+        val now=System.currentTimeMillis()
+        if(!access.matches(Regex("[A-Za-z0-9._-]{16,2048}")) ||
+            !CatalogSyncPolicy.sessionReusable(expiresAt,now)) {
+            runCatching { sessionVault.delete(SESSION_RECORD) }
+            return null
+        }
+        CloudNativeTransport.cacheSession(access,(expiresAt-now)/1000L,
+            record.optBoolean("actionIntegrityRequired",true))
+        CloudNativeTransport.configureRasp(record.optBoolean("raspEnforce",false))
+        CloudNativeTransport.configureAction(access,
+            record.optLong("cloudProjectNumber",0L),
+            record.optBoolean("actionIntegrityInline",false))
+        return access
+    }
+
+    private fun persistSession(reply:JSONObject,access:String,seconds:Long) {
+        runCatching {
+            val record=JSONObject()
+                .put("accessToken",access)
+                .put("expiresAtMillis",System.currentTimeMillis()+seconds*1000L)
+                .put("actionIntegrityRequired",
+                    reply.optBoolean("actionIntegrityRequired",true))
+                .put("raspEnforce",reply.optBoolean("raspEnforce",false))
+                .put("cloudProjectNumber",
+                    reply.optString("cloudProjectNumber").toLongOrNull()?:0L)
+                .put("actionIntegrityInline",
+                    reply.optString("actionIntegrityProtocol")=="inline-v2")
+            sessionVault.write(SESSION_RECORD,
+                record.toString().toByteArray(Charsets.UTF_8))
+        }
+    }
+
+    /**
+     * Idempotent catalog/sync read with exactly one 401 recovery: drop the
+     * rejected session (RAM + vault), re-attest once, retry once. Decode,
+     * support, ads and error-report operations never use this path, so a
+     * non-idempotent request is never replayed.
+     */
+    private suspend fun authenticatedRead(operation:Int,input:JSONObject):JSONObject =
+        try { extract(CloudNativeTransport.post(operation,input,session())) }
+        catch(error:Failure) {
+            if(error.httpStatus!=401)throw error
+            clearSession()
+            extract(CloudNativeTransport.post(operation,input,session()))
+        }
 
     companion object {
         const val MAX_INPUT = 8 * 1024 * 1024
+        private const val SESSION_RECORD="cloud-session-v1"
     }
 
     private fun extract(reply: CloudNativeTransport.Reply): JSONObject {
         // Native transport clears only the bearer that actually received HTTP 401.
         if (reply.status !in 200..299) {
+            // A reply without a code keeps a status-specific code, so
+            // diagnostics and the user text never collapse every
+            // failure into one generic "service unavailable".
             val code = reply.body.optJSONObject("error")?.optString("code")
-                ?.takeIf { it.matches(Regex("[A-Z_]{3,50}")) } ?: "SERVICE_UNAVAILABLE"
+                ?.takeIf { it.matches(Regex("[A-Z][A-Z0-9_]{2,49}")) }
+                ?: when(reply.status) {
+                    400->"INVALID_REQUEST"; 401->"UNAUTHORIZED"
+                    403->"FORBIDDEN"; 404->"NOT_FOUND"
+                    408->"REQUEST_TIMEOUT"; 409->"CONFLICT"
+                    413->"INPUT_TOO_LARGE"; 422->"INVALID_INPUT"
+                    429->"RATE_LIMITED"; 500->"INTERNAL_ERROR"
+                    502->"BAD_GATEWAY"; 503->"SERVICE_UNAVAILABLE"
+                    504->"GATEWAY_TIMEOUT"
+                    else->"HTTP_${reply.status}"
+                }
             val retryAfter=reply.body.optJSONObject("error")?.optLong("retryAfterMillis",0L)?.coerceIn(0L,3_600_000L)?:0L
             throw Failure(code, reply.status,retryAfterMillis=retryAfter)
         }
@@ -139,6 +219,7 @@ internal class CloudDecodeClient(context: Context) {
     private suspend fun session(): String = sessionMutex.withLock {
         CloudNativeTransport.cachedSession().takeIf { it.isNotBlank() }
             ?.let { return@withLock it }
+        restorePersistedSession()?.let { return@withLock it }
         // No fallback to local decryptors when attestation or networking fails.
         val challenge = withContext(Dispatchers.IO) {
             extract(CloudNativeTransport.post(CloudOperation.CHALLENGE,
@@ -183,6 +264,7 @@ internal class CloudDecodeClient(context: Context) {
             reply.optBoolean("actionIntegrityRequired",true))
         CloudNativeTransport.configureAction(access,reply.optString("cloudProjectNumber").toLongOrNull()?:0L,
             reply.optString("actionIntegrityProtocol")=="inline-v2")
+        persistSession(reply,access,seconds)
         access
     }
 
@@ -245,9 +327,33 @@ internal class CloudDecodeClient(context: Context) {
     private suspend fun decode(operation: Int, payload: JSONObject, attachment:ByteArray?=null,
                                onPhase:suspend (TransferPhase)->Unit = {}): Decoded {
         try {
-            val decoded=decodeInternal(operation,payload,attachment,onPhase)
-            ErrorDiagnostics.flush(app,this)
-            return decoded
+            // Transient 503s (service/engine/provider momentarily
+            // unavailable or busy) are retried a few times with short
+            // backoff instead of failing the user at once; every other
+            // failure surfaces immediately with its own message. Only
+            // the final failure is reported, once.
+            var retries=0
+            while(true) {
+                try {
+                    val decoded=decodeInternal(operation,payload,attachment,onPhase)
+                    // Error reports ride in the background: delivering
+                    // the result never waits on telemetry.
+                    CoroutineScope(SupervisorJob()+Dispatchers.IO).launch {
+                        ErrorDiagnostics.flush(app,this@CloudDecodeClient)
+                    }
+                    return decoded
+                }catch(failure:Failure) {
+                    if(!CloudDecodeRetryPolicy.shouldRetry(failure.code,
+                            failure.httpStatus,retries,failure.retryAfterMillis))
+                        throw failure
+                    val backoff=CloudDecodeRetryPolicy.backoffMillis(
+                        retries,failure.retryAfterMillis)
+                    retries++
+                    kotlinx.coroutines.delay(
+                        backoff+kotlin.random.Random.nextLong(250L))
+                    coroutineContext.ensureActive()
+                }
+            }
         } catch(error:CancellationException) {
             throw error
         } catch(error:Exception) {
@@ -348,16 +454,16 @@ internal class CloudDecodeClient(context: Context) {
     }
 
     /**
-     * Single gate for every decode result. A complete result must declare
-     * isPartial strictly false; an honest partial (isPartial strictly
-     * true) is accepted only under CloudPartialResultPolicy. Accepted
-     * partials are delivered exactly like complete results: no warning,
-     * dialog or result-screen notice (Pedro, 2026-12-20).
+     * Single gate for every decode result. A complete result carries
+     * isPartial strictly false or omits it (a missing flag is never
+     * assumed true); an honest partial (isPartial strictly true) is
+     * accepted only under CloudPartialResultPolicy. Accepted partials
+     * are delivered exactly like complete results: no warning, dialog
+     * or result-screen notice (Pedro, 2026-12-20).
      */
     private fun decodedResponse(operation:Int,payload:JSONObject,response:JSONObject):Decoded {
-        if (response.optString("status") != "success" ||
-            (response.opt("isPartial")!=false &&
-             !CloudPartialResultPolicy.allows(operation,payload,response)))
+        if (!CloudPartialResultPolicy.acceptsComplete(response) &&
+            !CloudPartialResultPolicy.allows(operation,payload,response))
             throw IOException("CLOUD_PARTIAL_RESULT_REJECTED")
         val text = response.opt("rawText") as? String
             ?:throw IOException("CLOUD_MISSING_RESULT")
@@ -754,16 +860,8 @@ internal class CloudDecodeClient(context: Context) {
         requireLegalConsent()
         require(knownVersion in 0..999999999)
         require(locale.matches(Regex("[A-Za-z-]{2,16}")))
-        extract(CloudNativeTransport.post(CloudOperation.WHATS_NEW,
-            JSONObject().put("knownVersion",knownVersion).put("locale",locale),session()))
-    }
-
-    /** Public presentation metadata only; never contains provider operations. */
-    suspend fun catalogChunksSupported():Boolean = withContext(Dispatchers.IO) {
-        requireLegalConsent()
-        extract(CloudNativeTransport.post(CloudOperation.WATCH,
-            JSONObject().put("knownVersion",0),session()))
-            .optString("catalogTransferProtocol")=="catalog-chunks-v1"
+        authenticatedRead(CloudOperation.WHATS_NEW,
+            JSONObject().put("knownVersion",knownVersion).put("locale",locale))
     }
 
     /** Retry only transient transport/capacity errors, never invalid input,
@@ -773,7 +871,7 @@ internal class CloudDecodeClient(context: Context) {
     private suspend fun catalogMetadataRequest(operation:Int,input:JSONObject):JSONObject {
         var retries=0
         while(true) {
-            try {return extract(CloudNativeTransport.post(operation,input,session()))}
+            try {return authenticatedRead(operation,input)}
             catch(error:Failure) {
                 if(retries>=3 || error.httpStatus !in setOf(429,500,502,503,504) ||
                     error.code !in setOf("RATE_LIMITED","SERVICE_UNAVAILABLE","ENGINE_UNAVAILABLE"))
@@ -811,7 +909,7 @@ internal class CloudDecodeClient(context: Context) {
             requireLegalConsent()
             val known=knownIconSha256.distinct()
             require(known.size<=500 && known.all { it.matches(Regex("[0-9a-f]{64}")) })
-            suspend fun fetch(hashes:List<String>):JSONObject =
+            suspend fun fetchOnce(hashes:List<String>):JSONObject =
                 CloudNativeTransport.withCatalogProgress(onTransfer) {
                     CatalogEnvelope().use { envelope ->
                         val input=JSONObject().put("knownVersion",knownVersion)
@@ -822,6 +920,13 @@ internal class CloudDecodeClient(context: Context) {
                             CloudOperation.CATALOG,input,session())),"catalog")
                     }
                 }
+            suspend fun fetch(hashes:List<String>):JSONObject =
+                try { fetchOnce(hashes) }
+                catch(error:Failure) {
+                    if(error.httpStatus!=401)throw error
+                    clearSession()
+                    fetchOnce(hashes)
+                }
             try { fetch(known) }
             catch(error:Failure) {
                 if(known.isEmpty() || error.httpStatus !in setOf(400,413))throw error
@@ -831,15 +936,15 @@ internal class CloudDecodeClient(context: Context) {
 
     suspend fun notifications():JSONObject = withContext(Dispatchers.IO) {
         requireLegalConsent()
-        extract(CloudNativeTransport.post(CloudOperation.NOTIFICATIONS,JSONObject(),session()))
+        authenticatedRead(CloudOperation.NOTIFICATIONS,JSONObject())
     }
 
     /** Only the VPS version number is returned; no provider URLs or decoded files. */
     suspend fun watchCatalogVersion(knownVersion:Int):Int = withContext(Dispatchers.IO) {
         requireLegalConsent()
         require(knownVersion in 0..999999999)
-        val reply=extract(CloudNativeTransport.post(CloudOperation.WATCH,
-            JSONObject().put("knownVersion",knownVersion),session()))
+        val reply=authenticatedRead(CloudOperation.WATCH,
+            JSONObject().put("knownVersion",knownVersion))
         val version=reply.optInt("catalogVersion",0)
         if(version !in 1..999999999)throw IOException("CLOUD_INVALID_CATALOG_VERSION")
         version
@@ -876,9 +981,15 @@ internal class CloudDecodeClient(context: Context) {
         require(id.matches(Regex("[a-z0-9-]{1,48}")))
         return withContext(Dispatchers.IO) {
             requireLegalConsent()
-            CatalogEnvelope().use { envelope ->
+            suspend fun fetchIcon():JSONObject = CatalogEnvelope().use { envelope ->
                 envelope.open(extract(CloudNativeTransport.post(CloudOperation.ICON,
                     JSONObject().put("id",id).put("catalogKey",envelope.publicKey),session())),"icon")
+            }
+            try { fetchIcon() }
+            catch(error:Failure) {
+                if(error.httpStatus!=401)throw error
+                clearSession()
+                fetchIcon()
             }
         }
     }
@@ -913,6 +1024,32 @@ internal class CloudDecodeClient(context: Context) {
         requireLegalConsent()
         val payload=JSONObject().put("token",token).put("event",event)
         if(reason!=null)payload.put("reason",reason)
+        NativeCommerceAuth(app).sessionToken()?.let{payload.put("accountToken",it)}
+        withContext(Dispatchers.IO){
+            extract(CloudNativeTransport.post(CloudOperation.ADS_REPORT,payload,session()))
+        }
+    }
+
+    /**
+     * Op 31, batched: one request carries every queued ad report in
+     * [entries] (events:[{token,event,reason?}]), so a backlog never
+     * becomes a burst of single reports that could rate-limit the
+     * user. Same idempotency and account-token rules as the single
+     * report; the outbox falls back to singles only if a server does
+     * not accept the batch shape yet.
+     */
+    suspend fun reportAdsEvents(entries:List<AdsReportOutbox.Entry>) {
+        require(entries.isNotEmpty() && entries.size<=AdsReportOutbox.MAX_BATCH)
+        val events=JSONArray()
+        for(entry in entries) {
+            require(entry.token.matches(Regex("[A-Za-z0-9_-]{32,128}")))
+            require(entry.event in setOf("displayed","closed","skipped","failed"))
+            val item=JSONObject().put("token",entry.token).put("event",entry.event)
+            if(entry.reason!=null)item.put("reason",entry.reason)
+            events.put(item)
+        }
+        requireLegalConsent()
+        val payload=JSONObject().put("events",events)
         NativeCommerceAuth(app).sessionToken()?.let{payload.put("accountToken",it)}
         withContext(Dispatchers.IO){
             extract(CloudNativeTransport.post(CloudOperation.ADS_REPORT,payload,session()))
@@ -957,6 +1094,24 @@ internal class CloudDecodeClient(context: Context) {
         require(report.optString("type")=="error")
         withContext(Dispatchers.IO){
             extract(CloudNativeTransport.post(CloudOperation.TELEMETRY,report,session()))
+        }
+    }
+
+    /**
+     * Batched detailed error reports: one telemetry request carries
+     * the whole queue (type "error-batch", reports:[...]) instead of
+     * one request per failure. Same sanitized fields and session as
+     * [reportError]; ErrorDiagnostics falls back to singles only if a
+     * server does not accept the batch shape yet.
+     */
+    suspend fun reportErrors(reports:JSONArray) {
+        requireLegalConsent()
+        require(reports.length() in 1..20)
+        for(i in 0 until reports.length())
+            require(reports.optJSONObject(i)?.optString("type")=="error")
+        val payload=JSONObject().put("type","error-batch").put("reports",reports)
+        withContext(Dispatchers.IO){
+            extract(CloudNativeTransport.post(CloudOperation.TELEMETRY,payload,session()))
         }
     }
 

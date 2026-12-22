@@ -4,6 +4,7 @@ import {providerOverview} from "./c12-provider-controls.mjs";
 import {catalog,iconFor} from "./server-vpn-catalog.mjs";
 import {exportPolicy,exportCatalog,projectedCatalogVersion} from "./compatible-export-policy.mjs";
 import {chunksEnabled,publishSnapshot,loadManifest,readChunk,hash} from "./catalog-snapshots.mjs";
+import {specificError} from "./error-codes.mjs";
 const reply=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
 const prepared=new Map();
 export async function currentSnapshot(request,preparedSummary=null){
@@ -50,6 +51,8 @@ export async function catalogChunkRequest(kind,request,{env=process.env,storePro
   // storage, provider lock, Redis) must surface as retryable 503, not as
   // INVALID_REQUEST: shipped APKs treat 400 as terminal and sit at
   // 0.00 MiB through worker retries instead of recovering.
-  const code=/^(?:CATALOG_[A-Z_]+|INVALID_REQUEST)$/.test(error.code||"")?error.code:"SERVICE_UNAVAILABLE";
-  return reply({error:{code}},code==="CATALOG_SNAPSHOT_EXPIRED"?410:code==="INVALID_REQUEST"?400:503);}
+  if(/^(?:CATALOG_[A-Z_]+|INVALID_REQUEST)$/.test(error.code||""))
+   return reply({error:{code:error.code}},error.code==="CATALOG_SNAPSHOT_EXPIRED"?410:error.code==="INVALID_REQUEST"?400:503);
+  const mapped=specificError(error);
+  return reply({error:{code:mapped.code}},mapped.status);}
 }

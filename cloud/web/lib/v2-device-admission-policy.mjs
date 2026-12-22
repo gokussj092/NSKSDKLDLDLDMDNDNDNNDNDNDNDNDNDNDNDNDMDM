@@ -2,6 +2,7 @@
 import {readFile,stat} from "node:fs/promises";
 import {join} from "node:path";
 import {withFileLock,atomicJson} from "./durable-json.mjs";
+import {cachedReadFile} from "./file-cache.mjs";
 export const PATCH_MONTHS=Object.freeze([12,18,24,36,48]);
 export const TEST_HOURS=Object.freeze([0,1,6,24,48]);
 export const MAX_TEST_MS=48*60*60*1000;
@@ -17,7 +18,7 @@ function validate(x){
  return x;
 }
 async function read(root){
- let raw;try{raw=await readFile(join(root,FILE),"utf8");}
+ let raw;try{raw=await cachedReadFile(join(root,FILE));}
  catch(e){if(e.code==="ENOENT")return null;throw Error("V2_DEVICE_POLICY_UNAVAILABLE");}
  if(Buffer.byteLength(raw)>1024)throw Error("V2_DEVICE_POLICY_INVALID");
  try{return validate(JSON.parse(raw));}catch{throw Error("V2_DEVICE_POLICY_INVALID");}

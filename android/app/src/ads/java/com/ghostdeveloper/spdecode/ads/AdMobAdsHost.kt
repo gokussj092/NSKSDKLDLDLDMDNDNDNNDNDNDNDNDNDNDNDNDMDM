@@ -65,13 +65,29 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
         reportOutbox.enqueue(token,event,reason)
         flushReports()
     }
+    /** Earliest next flush after a rate limit; reporting must never
+     * consume the user's request budget or delay decoding. */
+    @Volatile private var reportRetryNotBeforeElapsed=0L
     private fun flushReports(){
         if(!reportFlushing.compareAndSet(false,true))return
         CoroutineScope(Dispatchers.IO).launch{
             try{
+                // Coalesce the displayed+closed pair (and any backlog)
+                // into one batched request instead of one per event.
+                delay(REPORT_COALESCE_MS)
+                val wait=reportRetryNotBeforeElapsed-
+                    SystemClock.elapsedRealtime()
+                if(wait>0)return@launch
                 val client=CloudDecodeClient(appContext)
-                reportOutbox.flush{entry->
-                    client.reportAdsEvent(entry.token,entry.event,entry.reason)
+                val result=reportOutbox.flush(
+                    sendBatch={entries->client.reportAdsEvents(entries)},
+                    sendSingle={entry->
+                        client.reportAdsEvent(entry.token,entry.event,entry.reason)
+                    },
+                )
+                result.rateLimitedRetryAfterMillis?.let{retryAfter->
+                    reportRetryNotBeforeElapsed=
+                        SystemClock.elapsedRealtime()+retryAfter
                 }
             }catch(_:Exception){/* entries stay queued */}
             finally{reportFlushing.set(false)}
@@ -180,6 +196,7 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
     }
     private companion object {
         const val LOG_TAG="SPDECODE_ADS"
+        const val REPORT_COALESCE_MS=1_500L
         const val MAX_DAILY_ADS=12
         const val MIN_INTERVAL_MS=240_000L
         const val LOAD_RETRY_MS=45_000L

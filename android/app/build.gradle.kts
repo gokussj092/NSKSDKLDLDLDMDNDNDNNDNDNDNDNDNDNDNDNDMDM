@@ -843,10 +843,10 @@ android {
         if(debugSuffixBuild) applicationId = "com.ghostdeveloper.spdecode" + ".debug"
         minSdk = 24
         targetSdk = 36
-        versionCode = 66
-        versionName = "1.1.51"
+        versionCode = 67
+        versionName = "1.1.52"
         if(nativeOffline) versionName = listOf("1.1.27", "offline.alpha1").joinToString("-")
-        if(debugSuffixBuild) versionName = listOf("1.1.51", "debug").joinToString("-")
+        if(debugSuffixBuild) versionName = listOf("1.1.52", "debug").joinToString("-")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A public API origin is not a secret; all server secrets stay in the VPS.
         buildConfigField("boolean", "SPDECODE_CLOUD_ENABLED", enableCloud.toString())
@@ -854,7 +854,7 @@ android {
         // a -debug versionName for display, but native proof signing and the
         // server contract require strict x.y.z; production value is identical
         // to versionName, so Play behavior does not change.
-        buildConfigField("String", "SPDECODE_PROTOCOL_VERSION", "\"1.1.51\"")
+        buildConfigField("String", "SPDECODE_PROTOCOL_VERSION", "\"1.1.52\"")
         buildConfigField("boolean", "SPDECODE_PLAY_UPDATES", enablePlayUpdates.toString())
         buildConfigField("boolean", "SPDECODE_ADS_ENABLED", enableAdMobAds.toString())
         buildConfigField("String", "SPDECODE_ADMOB_BANNER_ID", "\""+(if(enableAdMobAds)admobBannerId else "")+"\"")

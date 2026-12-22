@@ -361,53 +361,60 @@ internal class ServerVpnCatalogRepository(
             if(!force && !urgent && available.isNotEmpty() && cachedFormats.isNotEmpty() && last>0 && now>=last &&
                 now-last<versionCheckMillis) return@withContext available
             try {
-                // Manual refresh still uses the version contract; metadata changes must bump version.
-                val knownVersion=if(!completeCache || cachedFormats.isEmpty() || !recipientMetadata)0 else previousVersion
-                // Differential legacy bundle: verifiedApps() only returns the
-                // previous catalog when every icon is present in the vault and
-                // hash-checked, so its icon hashes are safe to declare known;
-                // the server then sends only new/changed icons. Empty when
-                // there is no verified previous catalog (complete bundle).
-                val knownIconSha256=if(available.isEmpty())emptyList() else
-                    (previous?.optJSONArray("apps")?.let { apps ->
-                        (0 until apps.length()).mapNotNull {
-                            apps.optJSONObject(it)?.optString("iconSha256")
-                                ?.takeIf { hash -> hash.matches(Regex("[0-9a-f]{64}")) }
-                        }.distinct()
-                    }?:emptyList())
-                // Chunked resumable download is the default: the legacy
-                // single envelope carries every icon at once and stalls on
-                // slow networks. The stored preference only records an
-                // explicit user choice; legacy stays as fallback when the
-                // server has chunks disabled.
-                var chunked=useChunks ?: downloadPreferences.getBoolean("download-by-chunks",true)
-                var downloader=if(chunked)CatalogSnapshotDownload(client,vault) else null
+                // ONE differential op-10 request is the normal route:
+                // knownVersion=0 forces fresh availability/method metadata
+                // (an exact knownVersion match answers "unchanged" and the
+                // old copy's enabled/maintenance flags would keep serving),
+                // while knownIconSha256 declares every icon actually held
+                // hash-verified in the vault, so only missing icons travel.
+                val knownIconSha256=(previous?.optJSONArray("apps")?.let { apps ->
+                    (0 until apps.length()).mapNotNull { index ->
+                        val entry=apps.optJSONObject(index) ?: return@mapNotNull null
+                        val checksum=entry.optString("iconSha256")
+                            .takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+                            ?: return@mapNotNull null
+                        val id=entry.optString("id")
+                        val held=vault.read(iconCacheKey(checksum))
+                            ?: id.takeIf { it.matches(Regex("[a-z0-9-]{1,48}")) }
+                                ?.let { vault.read("icon-$it") }
+                        checksum.takeIf { held!=null && digest(held)==checksum }
+                    }.distinct().take(500)
+                }?:emptyList())
+                // Chunked snapshot (~one request per icon) is compatibility
+                // fallback only: explicit user choice, or op-10 failing with
+                // a route/server error. Auth/integrity failures fail closed
+                // on both routes and never fall back.
+                var chunked=CatalogSyncPolicy.useChunks(useChunks,
+                    downloadPreferences.getBoolean("download-by-chunks",false))
+                var downloader:CatalogSnapshotDownload?=null
+                suspend fun fetchChunked():JSONObject {
+                    val snapshot=CatalogSnapshotDownload(client,vault)
+                    downloader=snapshot
+                    return snapshot.download(previousVersion,onTransfer)
+                }
                 val remote=try {
-                    downloader?.download(knownVersion,onTransfer)
-                        ?:client.serverVpnCatalog(knownVersion,onTransfer,knownIconSha256)
+                    if(chunked)fetchChunked()
+                    else client.serverVpnCatalog(0,onTransfer,knownIconSha256)
                 }catch(error:CloudDecodeClient.Failure) {
-                    // Any chunk-route failure (unsupported, snapshot storage,
-                    // lease/version conflict, retryable server error) falls
-                    // back to the legacy envelope instead of leaving the
-                    // transfer dialog stuck at 0.00 MiB. Auth/integrity
-                    // failures still fail closed on both routes.
-                    val chunkRouteFailure=error.code.startsWith("CATALOG_") ||
-                        error.httpStatus in setOf(404,409,410,429,500,502,503,504)
-                    if(!chunked || !chunkRouteFailure)throw error
-                    chunked=false;downloader=null
-                    client.serverVpnCatalog(knownVersion,onTransfer,knownIconSha256)
+                    if(!CatalogSyncPolicy.routeFallbackEligible(error.code,error.httpStatus))
+                        throw error
+                    if(chunked) {
+                        chunked=false;downloader=null
+                        client.serverVpnCatalog(0,onTransfer,knownIconSha256)
+                    } else {
+                        chunked=true
+                        try { fetchChunked() }
+                        catch(cancelled:CancellationException) { throw cancelled }
+                        catch(_:Exception) { throw error }
+                    }
                 }
                 lastTransferResumable=chunked
                 currentCoroutineContext().ensureActive()
                 if(remote.optBoolean("unchanged",false)) {
-                    if(available.isEmpty() || remote.optInt("catalogVersion")!=knownVersion)
-                        throw IllegalStateException("Invalid catalog version response")
-                    previous!!.put("checkedAtMillis",now)
-                    vault.write("catalog",previous.toString().toByteArray(Charsets.UTF_8))
-                    rememberVersion(previous)
-                    cachedRecord=previous
-                    recordCached=true
-                    return@withContext available
+                    // Fresh availability was requested (knownVersion=0 /
+                    // snapshot manifest); "unchanged" would re-serve the
+                    // old copy, so it is never accepted as a refresh.
+                    throw IllegalStateException("Catalog availability not refreshed")
                 }
                 val remoteVersion=remote.optInt("catalogVersion",0)
                 if(remoteVersion<1 || remoteVersion<previousVersion)
@@ -518,7 +525,7 @@ internal class ServerVpnCatalogRepository(
                 recordCached=true
                 downloader?.committed()
                 onProgress?.invoke(100)
-                verifiedApps(fresh).ifEmpty { available }.also { apps ->
+                verifiedApps(fresh).ifEmpty { throw IllegalStateException("Fresh catalog failed verification") }.also { apps ->
                     newBadges.observeCatalog(apps.map { it.id }.toSet())
             newBadges.observeMethods(apps.associate { it.id to it.methodRevision })
                 }

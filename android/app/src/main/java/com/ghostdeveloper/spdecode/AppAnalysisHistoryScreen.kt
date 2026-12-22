@@ -99,7 +99,11 @@ internal fun AppAnalysisHistoryScreen(language: String, auth: NativeCommerceAuth
     val client = remember(context) { AppAnalysisClient(context) }
     val tr: (String, String) -> String =
         { es, en -> CommerceI18n.translate(language, es, en) }
-    var jobs by remember { mutableStateOf<List<AppAnalysisClient.JobView>>(emptyList()) }
+    // Cached history shows instantly; the network refresh is deduped in
+    // AppAnalysisClient, so entering this screen does not always re-fetch.
+    var jobs by remember {
+        mutableStateOf<List<AppAnalysisClient.JobView>>(client.cachedHistory())
+    }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     var expandedJobId by remember { mutableStateOf<String?>(null) }
@@ -125,16 +129,16 @@ internal fun AppAnalysisHistoryScreen(language: String, auth: NativeCommerceAuth
             }
         }
     }
-    fun reload() {
+    fun reload(forceRefresh: Boolean = false) {
         if (loading) return
         scope.launch {
             loading = true; error = false
             try {
-                jobs = client.refreshHistory()
+                jobs = client.refreshHistory(forceRefresh)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                error = true
+                if (jobs.isEmpty()) error = true
             } finally {
                 loading = false
             }
@@ -154,7 +158,7 @@ internal fun AppAnalysisHistoryScreen(language: String, auth: NativeCommerceAuth
                 Text(stringResource(R.string.app_analysis_arnes_name),
                     color = AH_MUTED, fontSize = 12.sp)
             }
-            IconButton(onClick = { reload() }, enabled = !loading) {
+            IconButton(onClick = { reload(forceRefresh = true) }, enabled = !loading) {
                 Icon(Icons.Outlined.Refresh, tr("Actualizar", "Refresh"), tint = AH_WHITE)
             }
         }

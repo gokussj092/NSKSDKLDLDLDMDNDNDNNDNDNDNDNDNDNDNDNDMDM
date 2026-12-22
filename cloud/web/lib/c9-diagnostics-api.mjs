@@ -18,7 +18,10 @@ export async function diagnosticRequest(request,{storeProvider=store}={}){
   const claims=await requireSession(redis,request,settings());
   if(!claims)return failure("UNAUTHORIZED",401);
   if(claims.rateLimited)return failure("RATE_LIMITED",429);
-  const payload=await boundedBody(request,1024);
+  // 32 KiB bounds the batched error queue (20 sanitized reports); every
+  // other type keeps its exact-key schema below, so the larger bound
+  // admits nothing new for legacy shapes.
+  const payload=await boundedBody(request,32768);
   if(!payload||typeof payload!=="object"||Array.isArray(payload))return failure("INVALID_REQUEST",400);
   if(payload.type==="activity"){
    if(Object.keys(payload).sort().join(",")!=="consent,installationId,type"||
@@ -67,26 +70,27 @@ export async function diagnosticRequest(request,{storeProvider=store}={}){
        privateDnsAdBlock:payload.privateDnsAdBlock});
    return send({status:"ok",reportId:id},201);
   }
-  if(payload.type==="error"){
-   // Future app builds report one detailed failure (section/app/kind/
-   // variant/code enums only, never file names, payloads or identities).
-   // Older builds never send this type; unknown values are rejected here
-   // instead of being stored, keeping the aggregate cardinality bounded.
+  // One detailed failure (section/app/kind/variant/code enums only, never
+  // file names, payloads or identities). Unknown values are rejected
+  // instead of being stored, keeping aggregate cardinality bounded.
+  const validDetailed=report=>{
    const slug=/^[a-z0-9][a-z0-9._-]{0,47}$/;
-   if(Object.keys(payload).sort().join(",")!=="app,appVersion,code,kind,sdk,section,type,variant,versionCode"||
-      !DETAILED_SECTIONS.includes(payload.section)||
-      !DETAILED_KINDS.includes(payload.kind)||
-      typeof payload.app!=="string"||!slug.test(payload.app)||
-      typeof payload.variant!=="string"||!slug.test(payload.variant)||
-      typeof payload.code!=="string"||!errorCode.test(payload.code)||
-      typeof payload.appVersion!=="string"||!versions.test(payload.appVersion)||
-      !Number.isSafeInteger(payload.versionCode)||payload.versionCode<1||
-      !Number.isSafeInteger(payload.sdk)||payload.sdk<19||payload.sdk>100)
-    return failure("INVALID_REQUEST",400);
-   if(!await throttle(redis,"spc9:error-report:"+claims.jti,30,86400))return failure("RATE_LIMITED",429);
-   const id=await recordDetailedFailure(redis,{section:payload.section,app:payload.app,
-       kind:payload.kind,variant:payload.variant,code:payload.code,source:"user",
-       appVersion:payload.appVersion,versionCode:payload.versionCode,sdk:payload.sdk});
+   return !!report&&typeof report==="object"&&!Array.isArray(report)&&
+    report.type==="error"&&
+    Object.keys(report).sort().join(",")==="app,appVersion,code,kind,sdk,section,type,variant,versionCode"&&
+    DETAILED_SECTIONS.includes(report.section)&&
+    DETAILED_KINDS.includes(report.kind)&&
+    typeof report.app==="string"&&slug.test(report.app)&&
+    typeof report.variant==="string"&&slug.test(report.variant)&&
+    typeof report.code==="string"&&errorCode.test(report.code)&&
+    typeof report.appVersion==="string"&&versions.test(report.appVersion)&&
+    Number.isSafeInteger(report.versionCode)&&report.versionCode>=1&&
+    Number.isSafeInteger(report.sdk)&&report.sdk>=19&&report.sdk<=100;
+  };
+  const recordDetailed=async report=>{
+   const id=await recordDetailedFailure(redis,{section:report.section,app:report.app,
+       kind:report.kind,variant:report.variant,code:report.code,source:"user",
+       appVersion:report.appVersion,versionCode:report.versionCode,sdk:report.sdk});
    // C16: app-reported failures join the same cause grouping/state/
    // alert queue as worker failures (route archivo/texto/nube/vivo),
    // except decode failures the worker already recorded: those codes
@@ -96,14 +100,36 @@ export async function diagnosticRequest(request,{storeProvider=store}={}){
    // DECODE_ERROR/APP_ERROR) or a non-decode kind. The detailed
    // aggregate above always records the app report either way.
    const clientOnly=/^(CLOUD_|CATALOG_|OPERATION_|VALIDATION_|OUT_OF_|SAVE_|EXPORT_|HISTORY_|FILE_|TEXT_|IMPORT_|UNSUPPORTED_FORMAT$|INVALID_CLOUD_|DECODE_ERROR$|APP_ERROR$)/
-     .test(payload.code)||["export","other","report"].includes(payload.kind);
-   if(clientOnly)try{await recordProblemOutcome(redis,{app:payload.app,
-     format:payload.app,route:payload.kind==="file"?"file":
-      payload.kind==="text"?"text":payload.kind==="cloud"?"cloud":
-      ["server-vpn","catalog","download"].includes(payload.kind)?"live":"other",
-     variant:payload.variant,outcome:"failed",errorCode:payload.code,
-     appVersion:payload.appVersion});}catch{}
+     .test(report.code)||["export","other","report"].includes(report.kind);
+   if(clientOnly)try{await recordProblemOutcome(redis,{app:report.app,
+     format:report.app,route:report.kind==="file"?"file":
+      report.kind==="text"?"text":report.kind==="cloud"?"cloud":
+      ["server-vpn","catalog","download"].includes(report.kind)?"live":"other",
+     variant:report.variant,outcome:"failed",errorCode:report.code,
+     appVersion:report.appVersion});}catch{}
+   return id;
+  };
+  if(payload.type==="error"){
+   if(!validDetailed(payload))return failure("INVALID_REQUEST",400);
+   if(!await throttle(redis,"spc9:error-report:"+claims.jti,30,86400))return failure("RATE_LIMITED",429);
+   const id=await recordDetailed(payload);
    return send({status:"ok",reportId:id},201);
+  }
+  if(payload.type==="error-batch"){
+   // Batched queue flush: one request carries up to 20 sanitized reports
+   // instead of one request per failure. Charged ONCE against the same
+   // daily error-report throttle as a single report, so a backlog can
+   // never rate-limit the user by itself. Any malformed entry rejects
+   // the batch shape (the client then falls back to singles and drops
+   // the poison entry there); nothing is recorded partially.
+   if(Object.keys(payload).sort().join(",")!=="reports,type"||
+      !Array.isArray(payload.reports)||payload.reports.length<1||
+      payload.reports.length>20||!payload.reports.every(validDetailed))
+    return failure("INVALID_REQUEST",400);
+   if(!await throttle(redis,"spc9:error-report:"+claims.jti,30,86400))return failure("RATE_LIMITED",429);
+   const reportIds=[];
+   for(const report of payload.reports)reportIds.push(await recordDetailed(report));
+   return send({status:"ok",accepted:reportIds.length,reportIds},201);
   }
   return failure("INVALID_REQUEST",400);
  }catch(error){

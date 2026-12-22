@@ -3,6 +3,7 @@ import {readFile,mkdir,open,rename,unlink,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {publicFormats,fileFormatUnlockedExports} from './file-format-catalog.mjs';
+import {cachedReadFile,invalidateFileCache} from './file-cache.mjs';
 
 export const EXPORT_HEADER='x-spdecode-compatible-export';
 export const HAT_EXPORT_HEADER='x-spdecode-compatible-export-hat';
@@ -86,7 +87,7 @@ function valid(p){
 export async function exportPolicy({root=ROOT,env=process.env}={}){
  let p;
  try{
-  const raw=await readFile(join(root,'compatible-export.json'),'utf8');
+  const raw=await cachedReadFile(join(root,'compatible-export.json'));
   if(Buffer.byteLength(raw)>1024)throw Error('EXPORT_POLICY_INVALID');
   p=JSON.parse(raw);if(!valid(p))throw Error('EXPORT_POLICY_INVALID');
  }catch(error){if(error?.code!=='ENOENT')throw error;p={...DEFAULT};}
@@ -118,7 +119,7 @@ export async function setExportPolicy(input,{root=ROOT,env=process.env}={}){
   const tmp=join(root,'.compatible-export-'+randomUUID());
   const file=await open(tmp,'wx',0o600);
   try{await file.writeFile(JSON.stringify(next)+'\n');await file.sync();}finally{await file.close();}
-  try{await rename(tmp,join(root,'compatible-export.json'));}
+  try{await rename(tmp,join(root,'compatible-export.json'));invalidateFileCache(join(root,'compatible-export.json'));}
   catch(error){await unlink(tmp).catch(()=>{});throw error;}
   return {...next,locked:false};
  }finally{await handle.close();await unlink(lock).catch(()=>{});}

@@ -97,11 +97,26 @@ export async function publishSnapshot(metadata,icons,{root=snapshotRoot(),now=Da
   return {snapshotId,manifestHash:snapshotId,manifestBase64:bytes.toString("base64"),core};
  }finally{release();if(locks.get(root)===current)locks.delete(root);}
 }
+// Manifests are immutable and content-addressed, and loadManifest runs on
+// every op19/op20 request. Cache the parsed core keyed by snapshot id,
+// validated by stat (ino/mtime/size) on each hit: a pruned/expired file
+// still fails exactly as before, identical bytes skip read+hash+parse.
+const manifestCache=new Map();
 export async function loadManifest(snapshotId,{root=snapshotRoot(),now=Date.now()}={}){
  if(!hex(snapshotId))invalid();
- let bytes;try{const info=await stat(join(root,"manifest-"+snapshotId));if(info.size>256*1024)invalid();bytes=await readFile(join(root,"manifest-"+snapshotId));}catch{invalid("CATALOG_SNAPSHOT_EXPIRED");}
+ const path=join(root,"manifest-"+snapshotId),key=root+"\0"+snapshotId;
+ let info;try{info=await stat(path);}catch{manifestCache.delete(key);invalid("CATALOG_SNAPSHOT_EXPIRED");}
+ if(info.size>256*1024)invalid();
+ const hit=manifestCache.get(key);
+ if(hit&&hit.ino===info.ino&&hit.mtimeMs===info.mtimeMs&&hit.size===info.size){
+  if(hit.core.validUntil<=now){manifestCache.delete(key);invalid("CATALOG_SNAPSHOT_EXPIRED");}
+  return {snapshotId,manifestHash:snapshotId,manifestBase64:hit.bytes.toString("base64"),core:hit.core};
+ }
+ let bytes;try{bytes=await readFile(path);}catch{invalid("CATALOG_SNAPSHOT_EXPIRED");}
  if(hash(bytes)!==snapshotId)invalid("CATALOG_OBJECT_HASH_MISMATCH");
  const core=JSON.parse(bytes);if(core.validUntil<=now)invalid("CATALOG_SNAPSHOT_EXPIRED");
+ if(manifestCache.size>=32)manifestCache.clear();
+ manifestCache.set(key,{ino:info.ino,mtimeMs:info.mtimeMs,size:info.size,bytes,core});
  return {snapshotId,manifestHash:snapshotId,manifestBase64:bytes.toString("base64"),core};
 }
 export async function readChunk(input,options={}){

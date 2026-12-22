@@ -26,6 +26,17 @@ class CloudPushInitializer:ContentProvider() {
     override fun onCreate():Boolean {
         val c=context?.applicationContext?:return false
         val jobScope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
+        // Registration dedupe: configure()/syncAccount()/onNewToken() can
+        // all fire for the same token+account in one process (and across
+        // resumes). Only a hash of token+account id is persisted, marked
+        // after a successful register, at most once per interval; token
+        // rotation or an account change registers immediately.
+        val pushPrefs=c.getSharedPreferences("spdecode-push-registration",
+            android.content.Context.MODE_PRIVATE)
+        fun registrationHash(token:String,accountId:String?):String =
+            java.security.MessageDigest.getInstance("SHA-256")
+                .digest("$token|${accountId.orEmpty()}".toByteArray(Charsets.UTF_8))
+                .joinToString(""){"%02x".format(it)}
         CloudNoticePush.syncAccount={ctx->
             if(CloudNotifications.enabled(ctx)&&CloudLegalConsent.accepted(ctx)&&
                 NativeCommerceAuth(ctx).sessionToken()!=null&&
@@ -33,12 +44,23 @@ class CloudPushInitializer:ContentProvider() {
                 FirebaseApp.getApps(ctx).isNotEmpty()){
                 FirebaseMessaging.getInstance().token.addOnSuccessListener{token->
                     jobScope.launch {
-                        runCatching{NativeCommerceAuth(ctx).registerPushToken(token)}
+                        val auth=NativeCommerceAuth(ctx)
+                        val hash=registrationHash(token,auth.cachedAccountId())
+                        val now=System.currentTimeMillis()
+                        if(!CatalogSyncPolicy.shouldRegisterPush(
+                                pushPrefs.getString("hash",null),
+                                pushPrefs.getLong("at",0L),hash,now))
+                            return@launch
+                        runCatching{auth.registerPushToken(token)}.onSuccess {
+                            pushPrefs.edit().putString("hash",hash)
+                                .putLong("at",now).apply()
+                        }
                     }
                 }
             }
         }
         CloudNoticePush.revokeAccount={ctx->
+            pushPrefs.edit().clear().apply()
             if(FirebaseApp.getApps(ctx).isNotEmpty()){
                 val token=withTimeoutOrNull(5000){
                     suspendCoroutine<String?>{continuation->
@@ -101,8 +123,9 @@ class CloudPushService:FirebaseMessagingService() {
     }
     override fun onNewToken(token:String) {
         if(CloudNotifications.enabled(this)&&CloudLegalConsent.accepted(this)){
+            // configure(true) already syncs the account registration;
+            // calling syncAccount again here duplicated the request.
             CloudNoticePush.configure(this,true)
-            CloudNoticePush.syncAccount(this)
         }
     }
 }

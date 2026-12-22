@@ -181,26 +181,47 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
     var emailPasswordStep by remember(start) { mutableStateOf(false) }
     var acceptedPolicies by rememberSaveable {mutableStateOf(false)}
     var accountSnapshot by remember {mutableStateOf<JSONObject?>(null)}
+    var accountSnapshotAtMs by remember {mutableLongStateOf(0L)}
+    // Any snapshot assignment (fetch or merged mutation response) counts as
+    // fresh, so page entries inside the window do not re-download the account.
+    LaunchedEffect(accountSnapshot){
+        if(accountSnapshot!=null)accountSnapshotAtMs=System.currentTimeMillis()
+    }
+    fun accountStale():Boolean=accountSnapshot==null ||
+        System.currentTimeMillis()-accountSnapshotAtMs>60_000
     var ipEdit by rememberSaveable{mutableStateOf("")}
     LaunchedEffect(page,CommerceSession.user?.id){
         if(page=="account"){
             while(isActive){
-                accountSnapshot=auth.account()
-                delay(30_000)
+                if(accountStale())accountSnapshot=auth.account()
+                delay(60_000)
             }
-        }else if(page in setOf("orders","api","security","ad-free","profile-edit","password","gift","delete-account","notifications","activity"))
-            accountSnapshot=auth.account()
+        }else if(page in setOf("orders","api","security","ad-free","profile-edit","password","gift","delete-account","notifications","activity")){
+            if(accountStale())accountSnapshot=auth.account()
+        }
     }
-    var catalog by remember {mutableStateOf<NativeStoreCatalog?>(null)}
-    var catalogLoaded by remember {mutableStateOf(false)}
-    // Read new offers whenever the user enters the store; prices are server-owned.
+    var catalog by remember {mutableStateOf(NativeStoreCatalog.cached())}
+    var catalogLoaded by remember {mutableStateOf(catalog!=null)}
+    // Store catalog is cached in memory (NativeStoreCatalog): re-entering
+    // shows it instantly and only re-downloads after the TTL. Prices stay
+    // server-owned and are re-quoted before any checkout.
     LaunchedEffect(page,detail){
         if(page=="store"||page=="ad-free"){
-            catalogLoaded=false
+            if(catalog==null)catalogLoaded=false
             catalog=NativeStoreCatalog.load()
             catalogLoaded=true
-            // Credit balance comes from the authenticated server snapshot.
-            if(CommerceSession.user!=null)accountSnapshot=auth.account()
+            // Credit balance comes from the authenticated server snapshot,
+            // refreshed only when missing/stale, not on every store entry.
+            if(CommerceSession.user!=null&&accountStale())
+                accountSnapshot=auth.account()
+        }
+    }
+    // "Refresh prices": force the store catalog only; the account snapshot
+    // is not re-downloaded for a price refresh.
+    fun reloadCatalog(){
+        scope.launch{
+            catalog=NativeStoreCatalog.load(forceRefresh=true)
+            catalogLoaded=true
         }
     }
     val disabledLabel=stringResource(R.string.store_temporarily_disabled)
@@ -368,12 +389,7 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                             if(selectedPack!=null){
                                 CommerceAdFreePurchase(language,null,auth,
                                     onSignIn={page="login"},onOpenCheckout=onCheckoutUrl,
-                                    onReloadCatalog={scope.launch{
-                                        catalogLoaded=false
-                                        catalog=NativeStoreCatalog.load()
-                                        catalogLoaded=true
-                                        accountSnapshot=auth.account()
-                                    }},creditOffer=selectedPack,
+                                    onReloadCatalog={reloadCatalog()},creditOffer=selectedPack,
                                     creditVersion=catalog?.creditsVersion?:0,
                                     publicSalesOpen=publicSalesOpen)
                             }
@@ -453,12 +469,7 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                             if(selectedOffer!=null){
                                 CommerceAdFreePurchase(language,null,auth,
                                     onSignIn={page="login"},onOpenCheckout=onCheckoutUrl,
-                                    onReloadCatalog={scope.launch{
-                                        catalogLoaded=false
-                                        catalog=NativeStoreCatalog.load()
-                                        catalogLoaded=true
-                                        accountSnapshot=auth.account()
-                                    }},apiOffer=selectedOffer,apiVersion=catalog?.apiVersion?:0,
+                                    onReloadCatalog={reloadCatalog()},apiOffer=selectedOffer,apiVersion=catalog?.apiVersion?:0,
                                     allowedIp=serverIp.trim(),publicSalesOpen=publicSalesOpen,
                                     buyAllowed=serverIp.isBlank()||CommercialServerIp.isPublicLiteral(serverIp))
                             }
@@ -468,14 +479,7 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                         CommerceAdFreePurchase(language,adFreeOffer,auth,
                             publicSalesOpen=publicSalesOpen,
                             onSignIn={page="login"},onOpenCheckout=onCheckoutUrl,
-                            onReloadCatalog={
-                                scope.launch{
-                                    catalogLoaded=false
-                                    catalog=NativeStoreCatalog.load()
-                                    catalogLoaded=true
-                                    accountSnapshot=auth.account()
-                                }
-                            })
+                            onReloadCatalog={reloadCatalog()})
                     }
                     else -> {
                         SlateCard{
@@ -592,9 +596,8 @@ internal fun NativeCommerceScreens(start:String,onExit:()->Unit,
                 "analysis-history" -> AppAnalysisHistoryScreen(language,auth,onSignIn={page="login"})
                 "api" -> CommerceApiPage(language,accountSnapshot,
                     onUpdateIp={id,ip->auth.editApiIp(id,ip)},
-                    onUpdated={
-                        scope.launch{accountSnapshot=auth.account()}
-                    })
+                    // editApiIp already returns the merged snapshot.
+                    onUpdated={accountSnapshot=it})
                 "security" -> CommerceSecurityPage(language,CommerceSession.user,
                     hasPassword=accountSnapshot?.optJSONObject("user")?.optBoolean("hasPassword")==true,
                     onEdit={page="profile-edit"},onPassword={page="password"},

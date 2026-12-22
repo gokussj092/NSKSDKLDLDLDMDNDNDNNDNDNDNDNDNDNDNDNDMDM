@@ -188,4 +188,71 @@ class CloudPartialResultPolicyTest {
         assertFalse(CloudPartialResultPolicy.allows(
             CloudOperation.DECODE_SERVER,serverPayload(),response(big)))
     }
+
+    @Test fun acceptsStarkStaticPartialWithCompleteData() {
+        // Extracted catalog copy: complete data, partial origin.
+        // Zero sealed fields, explicit reason, totals agreeing.
+        val entries=JSONArray()
+            .put(JSONObject().put("name","a").put("config",JSONObject()))
+            .put(JSONObject().put("name","b").put("config",JSONObject()))
+            .put(JSONObject().put("name","c"))
+        val document=JSONObject().put("catalog_version","25.0")
+            .put("entries_total",3).put("entries_with_config",2)
+            .put("entries",entries)
+            .put("decryptionStatus",JSONObject()
+                .put("complete",false).put("unresolvedFields",0)
+                .put("reason","Copia extraida; no es descarga en vivo."))
+        val stark=response(document).put("providerId","stark-vpn-reloaded")
+        assertTrue(CloudPartialResultPolicy.allows(
+            CloudOperation.DECODE_SERVER,
+            serverPayload("stark-vpn-reloaded"),stark))
+        // Zero sealed without the declared reason is not honest.
+        val noReason=JSONObject(stark.toString())
+        noReason.getJSONObject("structuredJson")
+            .getJSONObject("decryptionStatus").remove("reason")
+        noReason.put("rawText",
+            noReason.getJSONObject("structuredJson").toString())
+        assertFalse(CloudPartialResultPolicy.allows(
+            CloudOperation.DECODE_SERVER,
+            serverPayload("stark-vpn-reloaded"),noReason))
+        // The zero-sealed exception belongs to Stark only.
+        val other=response(document).put("providerId","mm-tunnel")
+        assertFalse(CloudPartialResultPolicy.allows(
+            CloudOperation.DECODE_SERVER,serverPayload(),other))
+        // A truncated copy (totals disagreeing) stays rejected.
+        val truncated=JSONObject(stark.toString())
+        truncated.getJSONObject("structuredJson").put("entries_total",210)
+        truncated.put("rawText",
+            truncated.getJSONObject("structuredJson").toString())
+        assertFalse(CloudPartialResultPolicy.allows(
+            CloudOperation.DECODE_SERVER,
+            serverPayload("stark-vpn-reloaded"),truncated))
+    }
+
+    @Test fun missingIsPartialIsNeverAssumedTrue() {
+        val complete=JSONObject().put("status","success")
+            .put("rawText","{}")
+        assertTrue(CloudPartialResultPolicy.acceptsComplete(complete))
+        assertTrue(CloudPartialResultPolicy.acceptsComplete(
+            JSONObject(complete.toString()).put("isPartial",false)))
+        // Partial evidence without the flag: inconsistent, rejected
+        // as complete and never relabelled as an assumed partial.
+        val warned=JSONObject(complete.toString())
+            .put("warnings",JSONArray().put("ENCRYPTED_FIELDS_PENDING"))
+        assertFalse(CloudPartialResultPolicy.acceptsComplete(warned))
+        assertFalse(CloudPartialResultPolicy.allows(
+            CloudOperation.DECODE_SERVER,serverPayload(),
+            response().apply { remove("isPartial") }))
+        val sealedDoc=JSONObject(complete.toString())
+            .put("structuredJson",document())
+        assertFalse(CloudPartialResultPolicy.acceptsComplete(sealedDoc))
+        // An explicit false is trusted as declared, document or not.
+        assertTrue(CloudPartialResultPolicy.acceptsComplete(
+            JSONObject(sealedDoc.toString()).put("isPartial",false)))
+        // A non-boolean flag is never a complete result.
+        assertFalse(CloudPartialResultPolicy.acceptsComplete(
+            JSONObject(complete.toString()).put("isPartial","false")))
+        assertFalse(CloudPartialResultPolicy.acceptsComplete(
+            JSONObject(complete.toString()).put("isPartial",true)))
+    }
 }

@@ -6,6 +6,7 @@ import {open,rename,unlink,stat} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
+import {invalidateFileCache} from './file-cache.mjs';
 export async function withFileLock(root,name,action) {
   if(!/^[a-z0-9-]+$/.test(name))throw Error('STORE_INVALID');
   if(!(await stat(root)).isDirectory())throw Error('STORE_UNAVAILABLE');
@@ -27,7 +28,7 @@ export async function atomicJson(root,name,value) {
     const handle=await open(temporary,'wx',0o600);
     try {await handle.writeFile(JSON.stringify(value)+'\n','utf8');await handle.sync();}
     finally {await handle.close();}
-    await rename(temporary,join(root,name));
+    await rename(temporary,join(root,name));invalidateFileCache(join(root,name));
     const directory=await open(root,'r');try {await directory.sync();}finally {await directory.close();}
   }finally {await unlink(temporary).catch(e=>{if(e.code!=='ENOENT')throw e;});}
 }

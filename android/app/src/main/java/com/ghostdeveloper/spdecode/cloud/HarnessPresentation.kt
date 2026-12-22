@@ -16,9 +16,12 @@ internal object HarnessPresentation {
             ?.replace(Regex("(?i)\\.apks?$"), "")?.takeIf { it.isNotBlank() }
             ?: text(packageName) ?: "APK"
 
-    // Normal transfers send the next encrypted frame immediately. The V2
-    // protocol still limits each frame to 2 MiB; both modes keep checkpoints.
-    fun pauseMillis(chunked: Boolean): Long = if (chunked) 4_500L else 0L
+    // Chunked transfers send the next encrypted frame immediately too: the
+    // former 4.5 s pause between chunks only slowed the upload (a 150 MB APK
+    // paid ~5 minutes of pure waiting). The V2 protocol still limits each
+    // frame to 2 MiB and both modes keep checkpoints; backpressure comes
+    // from the server ack of each chunk, not from an artificial delay.
+    fun pauseMillis(chunked: Boolean): Long = 0L
 
     fun stage(status: String?, phase: String?): String = when (status) {
         "COMPLETED", "COMPLETED_PARTIAL", "FAILED", "REJECTED", "EXPIRED" -> status

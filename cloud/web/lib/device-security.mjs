@@ -64,8 +64,18 @@ export async function rememberKey(redis, key, level, cfg, versionCode=null) {
   return await redis.set(keyRecordName(key),JSON.stringify(value),{EX:86400}) === "OK";
 }
 
-/** Per-key budgets survive new sessions. Global budgets also cover bearer-only V1. */
+/** Marker that this request already spent its work budget. Symbol.for so
+ * the mark survives Next.js bundle splitting and the transport's claims
+ * copy (spread copies symbol properties). */
+export const WORK_BUDGET_CHARGED=Symbol.for("spdecode.workBudgetCharged");
+const chargedRequests=new WeakSet();
+
+/** Per-key budgets survive new sessions. Global budgets also cover bearer-only V1.
+ * Idempotent per request: ops 7/8 are charged once in bound-auth /
+ * requireSession and the import gateway must not charge the same request
+ * a second time (that double-charged key-minute, key-day and global). */
 export async function workBudget(redis, claims) {
+  if(claims&&(claims[WORK_BUDGET_CHARGED]||chargedRequests.has(claims)))return true;
   if (claims.key) {
     const id=keyId(claims.key);
     // V2 namespace intentionally discards old mixed-operation counters, which
@@ -78,5 +88,7 @@ export async function workBudget(redis, claims) {
   // personal abuse (429). Preserve the budget; surface temporary capacity (503).
   if (!await throttle(redis,"spsec:work:global",1920,60))
     throw Object.assign(new Error("Global decoder budget exhausted"),{code:"ENGINE_UNAVAILABLE"});
+  if(claims&&typeof claims==="object")chargedRequests.add(claims);
+  try{claims[WORK_BUDGET_CHARGED]=true;}catch{/* frozen claims: WeakSet above still marks it */}
   return true;
 }

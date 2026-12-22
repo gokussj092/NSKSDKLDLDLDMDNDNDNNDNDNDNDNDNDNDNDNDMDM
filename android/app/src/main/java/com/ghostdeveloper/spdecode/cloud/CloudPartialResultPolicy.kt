@@ -13,14 +13,20 @@ import java.math.BigDecimal
  * accepted partial: catalog cards carry only the "(Partial)" label.
  *
  * Accepted shape, for every decode operation:
- * - status "success" and isPartial strictly boolean true (a complete
- *   result must carry isPartial strictly false; see CloudDecodeClient).
+ * - status "success" and isPartial strictly boolean true. A missing
+ *   isPartial is never assumed true: [acceptsComplete] treats it as a
+ *   complete result unless the document itself proves partial, in
+ *   which case the reply is inconsistent and rejected, not relabelled.
  * - Exactly one warning, from the allowlist below, appropriate to the
  *   operation/format/provider.
  * - structuredJson is a non-empty object and rawText is that same JSON
  *   document (deep-equal), within the result size limits.
  * - decryptionStatus, when present, declares complete=false and an
- *   unresolvedFields count greater than zero.
+ *   unresolvedFields count greater than zero. The one zero-sealed
+ *   exception is the Stark static catalog: its extracted copy is
+ *   complete data from a partial origin (not a live download), so it
+ *   declares unresolvedFields=0 with an explicit reason and is shown
+ *   only with the "(Parcial)" card label, like every partial.
  * - Operation consistency: provider/kind/format in the response match
  *   what was requested (file format, server-VPN provider, text kind,
  *   cloud-import provider).
@@ -56,12 +62,94 @@ internal object CloudPartialResultPolicy {
             val status=report.optJSONObject("decryptionStatus")?:return false
             if(status.opt("complete")!=false)return false
             val unresolved=status.opt("unresolvedFields")
-            if(unresolved !is Number || unresolved.toLong()<=0L ||
+            if(unresolved !is Number || unresolved.toLong()<0L ||
                 unresolved.toDouble()!=unresolved.toLong().toDouble())
+                return false
+            // Zero sealed fields is honest only for the Stark static
+            // copy (complete data, partial origin, reason declared).
+            // Every other provider must prove sealed fields remain.
+            if(unresolved.toLong()==0L &&
+                !allowsStarkStaticPartial(operation,payload,response,report,status))
                 return false
         }
         consistent(operation,payload,response,warning)
       }.getOrDefault(false)
+    }
+
+    /**
+     * Complete-result gate. isPartial strictly false, or absent: a
+     * missing flag is never read as true. But a reply whose warnings
+     * or document declare partial evidence without isPartial=true is
+     * inconsistent and stays rejected instead of being shown either
+     * as complete or as an assumed partial. A non-boolean flag is
+     * likewise rejected.
+     */
+    fun acceptsComplete(response:JSONObject):Boolean {
+      return runCatching {
+        if(response.optString("status")!="success")return false
+        val flag=response.opt("isPartial")
+        if(flag==false)return true
+        if(flag!=null)return false
+        // Flag absent from here on: only a document with no partial
+        // evidence at all may be read as complete.
+        if(response.has("warnings")) {
+            val warnings=response.optJSONArray("warnings")?:return false
+            if(warnings.length()!=0)return false
+        }
+        val report=response.optJSONObject("structuredJson")
+        if(report!=null) {
+            if(report.opt("complete")==false)return false
+            if(report.has("decryptionStatus")) {
+                val status=report.optJSONObject("decryptionStatus")
+                    ?:return false
+                if(status.opt("complete")==false)return false
+            }
+        }
+        true
+      }.getOrDefault(false)
+    }
+
+    /**
+     * Stark VPN Reloaded static card: the served document is the
+     * extracted catalog copy exactly as extracted (entries with their
+     * configs, zero sealed fields) plus a decryptionStatus declaring
+     * complete=false, unresolvedFields=0 and why the origin is
+     * partial (not a live download). Accept only that exact shape for
+     * that provider; the card keeps its "(Parcial)" label and no
+     * extra warning is shown.
+     */
+    private fun allowsStarkStaticPartial(operation:Int,payload:JSONObject,
+        response:JSONObject,report:JSONObject,status:JSONObject):Boolean {
+        if(operation!=CloudOperation.DECODE_SERVER ||
+            payload.optString("id")!="stark-vpn-reloaded" ||
+            response.optString("kind")!="vpn_catalog" ||
+            response.optString("providerId")!="stark-vpn-reloaded")
+            return false
+        val warnings=response.optJSONArray("warnings")?:return false
+        if(warnings.length()!=1 || warnings.opt(0)!=ENCRYPTED)return false
+        val reason=status.opt("reason") as? String ?:return false
+        if(reason.isBlank() || reason.length>512)return false
+        val entries=report.optJSONArray("entries")?:return false
+        if(entries.length()==0)return false
+        // Declared totals, when present, must agree with the copy:
+        // a truncated static document is not the extracted catalog.
+        val total=report.opt("entries_total")
+        if(total!=null && (total !is Number ||
+            total.toDouble()!=entries.length().toDouble()))return false
+        val withConfig=report.opt("entries_with_config")
+        if(withConfig!=null) {
+            if(withConfig !is Number || withConfig.toLong()<0L ||
+                withConfig.toLong()>entries.length().toLong() ||
+                withConfig.toDouble()!=withConfig.toLong().toDouble())
+                return false
+            var counted=0L
+            for(i in 0 until entries.length()) {
+                val entry=entries.optJSONObject(i)?:return false
+                if(entry.has("config"))counted++
+            }
+            if(counted!=withConfig.toLong())return false
+        }
+        return true
     }
 
     /** Provider/kind/format must match the operation that was requested. */

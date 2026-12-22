@@ -3,6 +3,7 @@
 import {readFile,stat} from "node:fs/promises";
 import {join} from "node:path";
 import {withFileLock,atomicJson} from "./durable-json.mjs";
+import {cachedReadFile} from "./file-cache.mjs";
 export const MAX_V2_BETA_MS=15*24*60*60*1000; // legacy API compatibility only
 export const PLAY_MODES=Object.freeze(["observe","enforce","off"]);
 export const DEVICE_LEVELS=Object.freeze(["observe","basic","device","strong"]);
@@ -24,7 +25,7 @@ function valid(p){
  return p;
 }
 async function read(root){
- let raw;try{raw=await readFile(join(root,FILE),"utf8");}
+ let raw;try{raw=await cachedReadFile(join(root,FILE));}
  catch(e){if(e.code==="ENOENT")return null;throw Error("V2_PLAY_POLICY_UNAVAILABLE");}
  if(Buffer.byteLength(raw)>4096)throw Error("V2_PLAY_POLICY_INVALID");
  let p;try{p=JSON.parse(raw);}catch{throw Error("V2_PLAY_POLICY_INVALID");}

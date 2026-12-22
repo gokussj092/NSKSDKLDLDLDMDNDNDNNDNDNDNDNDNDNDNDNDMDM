@@ -77,8 +77,23 @@ internal fun CommerceNotificationCenter(language:String,auth:NativeCommerceAuth,
                 }
                 IconButton(onClick={
                     scope.launch{
-                        try{auth.markAllNotifications();data=auth.notificationInbox()}
-                        catch(_:Exception){error=true}
+                        try{
+                            val result=auth.markAllNotifications()
+                            // Use the mutation response when it carries the
+                            // inbox; otherwise apply the known change locally.
+                            // No full inbox re-download after marking read.
+                            data=if(result.has("notices"))result else data?.let{current->
+                                val copy=org.json.JSONObject(current.toString())
+                                copy.put("unread",0)
+                                val notices=copy.optJSONArray("notices")
+                                val now=java.time.Instant.now().toString()
+                                for(i in 0 until (notices?.length()?:0)){
+                                    val item=notices?.optJSONObject(i)?:continue
+                                    if(item.isNull("read_at"))item.put("read_at",now)
+                                }
+                                copy
+                            }
+                        }catch(_:Exception){error=true}
                     }
                 },enabled=!loading && (data?.optInt("unread",0)?:0)>0){
                     Icon(Icons.Outlined.DoneAll,tr("Marcar todo leído","Mark all read"),
@@ -134,7 +149,15 @@ internal fun CommerceNotificationCenter(language:String,auth:NativeCommerceAuth,
                             RoundedCornerShape(18.dp))
                         .clickable {
                             scope.launch{
-                                if(unread)runCatching{auth.markNotification(item.optString("id"))}
+                                if(unread){
+                                    runCatching{auth.markNotification(item.optString("id"))}
+                                    data=data?.let{current->
+                                        val copy=org.json.JSONObject(current.toString())
+                                        copy.put("unread",
+                                            (copy.optInt("unread",0)-1).coerceAtLeast(0))
+                                        copy
+                                    }
+                                }
                                 onOpen(when(kind){"support"->"support";"purchase"->"orders";
                                     "security"->"security";else->"account"})
                             }

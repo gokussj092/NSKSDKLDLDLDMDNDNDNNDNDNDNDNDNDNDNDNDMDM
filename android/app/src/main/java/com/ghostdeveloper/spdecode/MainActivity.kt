@@ -176,7 +176,7 @@ class MainActivity : ComponentActivity() {
     private var messageIsCredentialNotice by mutableStateOf(false)
     private var usageOptIn by mutableStateOf(false)
     private var catalogUpdatesEnabled by mutableStateOf(false)
-    private var catalogDownloadChunks by mutableStateOf(true)
+    private var catalogDownloadChunks by mutableStateOf(false)
     private var catalogWatchJob:Job?=null
     private var entryProbeJob:Job?=null
     private var lastCatalogEntryProbeElapsed=0L
@@ -502,7 +502,7 @@ class MainActivity : ComponentActivity() {
                         appAnalysisPreflight=null
                         appAnalysisHistory=emptyList()
                     }
-                    if(!appAnalysisRunning && appAnalysisPreflight==null &&
+                    if(tab==2 && !appAnalysisRunning && appAnalysisPreflight==null &&
                         appAnalysisError==null && !appAnalysisPreflightLoading)
                         refreshAppAnalysisPreflight()
                 }catch(_:IOException){
@@ -516,12 +516,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun refreshAppAnalysisPreflight() {
+    private fun refreshAppAnalysisPreflight(force:Boolean=false) {
         if(appAnalysisPreflightLoading)return
         appAnalysisPreflightLoading=true
         scope.launch {
             try {
-                appAnalysisPreflight=withContext(Dispatchers.IO){appAnalysisClient.preflight()}
+                appAnalysisPreflight=withContext(Dispatchers.IO){appAnalysisClient.preflight(force)}
                 appAnalysisError=null
             }catch(error:AppAnalysisClient.Failure){
                 appAnalysisError=error.code
@@ -533,9 +533,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun refreshAppAnalysis() {
+    private fun refreshAppAnalysis(force:Boolean=false) {
         appAnalysisError=null
-        refreshAppAnalysisPreflight()
+        refreshAppAnalysisPreflight(force)
         scope.launch {
             try {appAnalysisHistory=withContext(Dispatchers.IO){appAnalysisClient.refreshHistory()}}
             catch(_:Exception){
@@ -697,7 +697,7 @@ class MainActivity : ComponentActivity() {
             settings.getLong("last_seen_whats_new_version",0L)<runningVersionCode
         showCloudLegal=BuildConfig.SPDECODE_CLOUD_ENABLED && !CloudLegalConsent.accepted(this)
         if (!showCloudLegal) requestNoticePermissionAfterConsent()
-        catalogDownloadChunks=getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,26,241,201,165),MODE_PRIVATE).getBoolean("download-by-chunks",true)
+        catalogDownloadChunks=getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,26,241,201,165),MODE_PRIVATE).getBoolean("download-by-chunks",false)
         catalogUpdatesEnabled=CloudCatalogUpdates.enabled(this)
         if(BuildConfig.SPDECODE_CLOUD_ENABLED) {
             WorkManager.getInstance(this).getWorkInfosForUniqueWorkLiveData(
@@ -789,7 +789,7 @@ class MainActivity : ComponentActivity() {
                 appAnalysisError=appAnalysisError,
                 appAnalysisHistory=appAnalysisHistory,
                 onAppAnalysisPick={appAnalysisPicker.launch(arrayOf("application/vnd.android.package-archive","application/octet-stream","*/*"))},
-                onAppAnalysisRefresh={refreshAppAnalysis()},
+                onAppAnalysisRefresh={refreshAppAnalysis(force=true)},
                 adsBanner={ if(BuildConfig.SPDECODE_ADS_ENABLED) onlineAds?.Banner() },
                 adsInlineBanner={ slot->
                     if(BuildConfig.SPDECODE_ADS_ENABLED) onlineAds?.InlineBanner(slot)
@@ -1088,7 +1088,7 @@ class MainActivity : ComponentActivity() {
         if(BuildConfig.SPDECODE_CLOUD_ENABLED && !showCloudLegal){
             observeAppAnalysis()
             reconnectAppAnalysis()
-            refreshAppAnalysis()
+            if(tab==2 || appAnalysisRunning)refreshAppAnalysis()
         }
         if(settings.getBoolean("private-screen",false))
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
@@ -1097,8 +1097,10 @@ class MainActivity : ComponentActivity() {
             refreshServerVpn()
             syncOptInUsage()
             CloudCatalogUpdates.ensureScheduled(this)
+            // No entry probe here: the visible watch long-poll already
+            // reports a newer catalog, so probing again on every resume
+            // duplicated the same authenticated request.
             startCatalogWatch()
-            probeUpdatesOnEntry()
             refreshCloudWhatsNew()
         }
     }

@@ -16,6 +16,13 @@
     <string name="cloud_failure_decode">El motor no pudo procesar esta versión del archivo. No significa necesariamente que esté dañado.</string>
     <string name="cloud_failure_maintenance">Este servicio está temporalmente en mantenimiento. Vuelve a intentarlo más tarde.</string>
     <string name="cloud_failure_unavailable">El servicio está temporalmente fuera de línea. Vuelve a intentarlo más tarde.</string>
+    <string name="cloud_failure_engine_unavailable">El motor de descifrado no está disponible momentáneamente. Tu archivo no fue rechazado; inténtalo de nuevo en un momento.</string>
+    <string name="cloud_failure_remote_not_configured">Esta opción todavía no está configurada en el servidor, así que no puede descifrarse por ahora.</string>
+    <string name="cloud_failure_remote_provider_unavailable">El proveedor de esta configuración no respondió. Inténtalo más tarde; tu archivo no fue rechazado.</string>
+    <string name="cloud_failure_service_busy">El servicio está atendiendo muchas solicitudes ahora mismo. Espera unos segundos e inténtalo de nuevo.</string>
+    <string name="cloud_failure_disabled">Este descifrador está temporalmente deshabilitado en el servidor. Inténtalo más tarde.</string>
+    <string name="cloud_failure_internal">El servidor tuvo un error interno. No es un problema de tu archivo; inténtalo más tarde.</string>
+    <string name="cloud_failure_bad_gateway">El servidor no pudo conectar con su servicio de descifrado. Inténtalo de nuevo en un momento.</string>
     <string name="cloud_failure_config_unavailable">Esta configuración Cloud ya no está disponible. Puede haber caducado, haberse eliminado o ser de un solo uso. No es un fallo del descifrador.</string>
     <string name="cloud_failure_remote">El proveedor remoto devolvió una respuesta inválida o que no pudo verificarse.</string>
     <string name="cloud_failure_credentials">Contraseña o HWID incorrectos. Comprueba los datos e inténtalo de nuevo.</string>

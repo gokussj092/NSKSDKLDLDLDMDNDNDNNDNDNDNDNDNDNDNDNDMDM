@@ -1,6 +1,8 @@
 import {requireAccount} from './auth.mjs';
 import {safe,reply,requireOrigin,jsonBody,fail} from './config.mjs';
 import {createSupportThread,sendSupportMessage,listUserSupport,listAdminSupport,
+  supportSummary,listUserSupportSince,syncUserSupport,supportUnread,
+  userSupportState,encodeSupportCursor,
   replyAdminSupport,assignSupportThread,escalateSupportThread,markSupportThreadRead,
   liftSupportSuspension,getSupportAttachment} from './support.mjs';
 import {supportAttachmentResponse,
@@ -35,15 +37,48 @@ export const supportUserRequest=request=>safe(async()=>{
   const id=attachmentId(request);
   if(id!==null)return supportAttachmentResponse(await getSupportAttachment(id,
    {kind:'user',id:session.user.id}));
-  return reply(await listUserSupport(session.user.id,{
-   sharedAvatars:request.headers.get('x-spdecode-support-avatars')==='shared-v1'}));
+  const params=new URL(request.url).searchParams;
+  const sharedAvatars=request.headers.get('x-spdecode-support-avatars')==='shared-v1';
+  // Differential polling (opt-in; no params keeps the historical full
+  // inbox): ?summary=1 is the lightweight unread counter, and
+  // ?threadId=<uuid>&after=<lastMessageId> returns only newer messages.
+  if([...params.keys()].length===1&&params.get('summary')==='1')
+   return reply(await supportSummary(session.user.id));
+  if([...params.keys()].sort().join(',')==='after,threadId')
+   return reply(await listUserSupportSince(session.user.id,
+    params.get('threadId'),params.get('after'),{sharedAvatars}));
+  if([...params.keys()].length)fail('INVALID_REQUEST');
+  return reply(await listUserSupport(session.user.id,{sharedAvatars}));
  }
  if(request.method!=='POST')fail('METHOD_NOT_ALLOWED',405);
  requireOrigin(request);
  const input=await supportBody(request);
- if(input.action==='read'&&Object.keys(input).every(x=>['action','threadId'].includes(x)))
-   return reply(await markSupportThreadRead(input.threadId,
-     {kind:'user',id:session.user.id}));
+ // Real-time differential sync + lightweight unread (Android op 11 POST).
+ // The GET ?summary=1 / ?threadId&after= differential routes above and
+ // the parameterless full inbox keep working unchanged for old clients.
+ if(input.action==='sync'&&Object.keys(input).every(x=>['action','cursor','waitMs'].includes(x))&&
+    (input.cursor===undefined||typeof input.cursor==='string')&&
+    (input.waitMs===undefined||Number.isSafeInteger(input.waitMs)))
+   return reply(await syncUserSupport(session.user.id,
+     {cursor:input.cursor??null,waitMs:input.waitMs??0},
+     {sharedAvatars:request.headers.get('x-spdecode-support-avatars')==='shared-v1'}));
+ if(input.action==='unread'&&Object.keys(input).every(x=>x==='action'))
+   return reply(await supportUnread(session.user.id));
+ if(input.action==='read'&&Object.keys(input).every(x=>['action','threadId'].includes(x))){
+   const result=await markSupportThreadRead(input.threadId,
+     {kind:'user',id:session.user.id});
+   // Expanded reply (best-effort): authoritative summary + cursor so
+   // the client merges instead of re-downloading the inbox.
+   try{
+     const state=await userSupportState(session.user.id);
+     const thread=state.threads.find(t=>t.id===input.threadId);
+     if(thread){const {lastMessageId,...summary}=thread;
+       return reply({...result,thread:summary,
+         cursor:encodeSupportCursor(state),unreadTotal:state.unreadTotal,
+         suspension:state.suspension});}
+   }catch{}
+   return reply(result);
+ }
  if(input.action==='new'&&Object.keys(input).every(x=>['action','subject','category','message','attachment'].includes(x)))
    return reply(await createSupportThread(session.user.id,{subject:input.subject,category:input.category,message:input.message,attachment:input.attachment}),201);
  if(input.action==='send'&&Object.keys(input).every(x=>['action','threadId','message','attachment'].includes(x)))

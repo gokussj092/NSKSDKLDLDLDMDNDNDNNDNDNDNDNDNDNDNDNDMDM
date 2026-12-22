@@ -6,7 +6,9 @@ import com.ghostdeveloper.spdecode.BuildConfig
 import com.ghostdeveloper.spdecode.Q3
 import com.ghostdeveloper.spdecode.ReleaseIntegrity
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import java.util.concurrent.atomic.AtomicBoolean
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -34,6 +36,9 @@ internal object ErrorDiagnostics {
     private val PREFS get() = Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,13,225,198,161,139,107,80,54,8,227,236)
     private const val QUEUE = "pending-error-reports"
     private const val MAX_QUEUED = 20
+    // One flush at a time: a background flush after a decode and an
+    // app-start flush must never send the same batch twice.
+    private val flushing = AtomicBoolean(false)
 
     // Mirror of the server allowlists (c9-diagnostics DETAILED_*). Values
     // outside them are normalized here so a report is never rejected for
@@ -199,11 +204,18 @@ internal object ErrorDiagnostics {
     )
 
     /**
-     * Send queued reports through the authenticated session. Anything the
-     * server never sees stays queued for the next session; an integrity
-     * or consent rejection drops the whole queue instead of retrying.
+     * Send the queued reports as ONE batched telemetry request
+     * through the authenticated session, so a backlog of failures
+     * never becomes a burst of requests against the user's budget.
+     * Only a batch-shape rejection falls back to single reports, and
+     * a rate limit stops the flush at once with the queue intact.
+     * Anything the server never sees stays queued for the next
+     * session; an integrity or consent rejection drops the whole
+     * queue instead of retrying. Best effort only: this never throws
+     * to, or blocks, the user.
      */
     suspend fun flush(context: Context, client: CloudDecodeClient) {
+        if (!flushing.compareAndSet(false, true)) return
         try {
             if (!trusted(context)) {
                 saveQueue(context, JSONArray())
@@ -211,29 +223,86 @@ internal object ErrorDiagnostics {
             }
             val queue = loadQueue(context)
             if (queue.length() == 0) return
+            try {
+                client.reportErrors(queue)
+                // Drop only what was sent; a failure recorded while
+                // the batch was in flight stays queued.
+                val sentKeys = (0 until queue.length()).map { i ->
+                    val item = queue.getJSONObject(i)
+                    listOf("section", "app", "kind", "variant", "code")
+                        .joinToString("|") { item.optString(it) }
+                }.toSet()
+                val current = loadQueue(context)
+                val remaining = JSONArray()
+                for (i in 0 until current.length()) {
+                    val item = current.getJSONObject(i)
+                    val key = listOf("section", "app", "kind", "variant", "code")
+                        .joinToString("|") { item.optString(it) }
+                    if (key !in sentKeys) remaining.put(item)
+                }
+                saveQueue(context, remaining)
+                return
+            } catch (error: CancellationException) {
+                throw error
+            } catch (failure: CloudDecodeClient.Failure) {
+                when {
+                    failure.code == "INTEGRITY_REJECTED" ||
+                        failure.code == "LEGAL_CONSENT_REQUIRED" -> {
+                        // Fail closed: never keep data a modified
+                        // build could exfiltrate.
+                        saveQueue(context, JSONArray())
+                        return
+                    }
+                    failure.code == "RATE_LIMITED" ||
+                        failure.httpStatus == 429 -> return
+                    failure.code !in setOf("INVALID_REQUEST", "INVALID_INPUT") ->
+                        return
+                    // Batch shape not accepted yet: fall through to
+                    // single reports below.
+                }
+            } catch (_: Exception) {
+                return
+            }
             val remaining = JSONArray()
             for (i in 0 until queue.length()) {
                 val item = queue.getJSONObject(i)
                 try {
                     client.reportError(item)
+                } catch (error: CancellationException) {
+                    // Keep this and every unsent report queued.
+                    for (j in i until queue.length())
+                        remaining.put(queue.getJSONObject(j))
+                    saveQueue(context, remaining)
+                    throw error
                 } catch (failure: CloudDecodeClient.Failure) {
-                    if (failure.code == "INTEGRITY_REJECTED" ||
-                        failure.code == "LEGAL_CONSENT_REQUIRED" ||
-                        failure.code == "INVALID_REQUEST") {
-                        // Fail closed: never retry a rejected report and
-                        // never keep data a modified build could exfiltrate.
-                        if (failure.code != "INVALID_REQUEST") {
+                    when {
+                        failure.code == "INTEGRITY_REJECTED" ||
+                            failure.code == "LEGAL_CONSENT_REQUIRED" -> {
                             saveQueue(context, JSONArray())
                             return
                         }
-                    } else {
-                        remaining.put(item)
+                        failure.code == "RATE_LIMITED" ||
+                            failure.httpStatus == 429 -> {
+                            for (j in i until queue.length())
+                                remaining.put(queue.getJSONObject(j))
+                            saveQueue(context, remaining)
+                            return
+                        }
+                        // A definitively rejected single report is
+                        // dropped; the rest still go out.
+                        failure.code == "INVALID_REQUEST" -> Unit
+                        else -> remaining.put(item)
                     }
                 } catch (_: Exception) {
                     remaining.put(item)
                 }
             }
             saveQueue(context, remaining)
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) { /* Best effort only. */ }
+        finally {
+            flushing.set(false)
+        }
     }
 }

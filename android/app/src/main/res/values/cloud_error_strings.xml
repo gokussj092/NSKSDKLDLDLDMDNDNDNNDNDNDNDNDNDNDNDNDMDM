@@ -16,6 +16,13 @@
     <string name="cloud_failure_decode">The decoder could not process this file version. The file is not necessarily damaged.</string>
     <string name="cloud_failure_maintenance">This service is temporarily under maintenance. Please try again later.</string>
     <string name="cloud_failure_unavailable">The service is temporarily unavailable. Try again later.</string>
+    <string name="cloud_failure_engine_unavailable">The decoding engine is momentarily unavailable. Your file was not rejected; try again in a moment.</string>
+    <string name="cloud_failure_remote_not_configured">This option is not configured on the server yet, so it cannot be decoded right now.</string>
+    <string name="cloud_failure_remote_provider_unavailable">The provider for this configuration did not respond. Try again later; your file was not rejected.</string>
+    <string name="cloud_failure_service_busy">The service is handling many requests right now. Wait a few seconds and try again.</string>
+    <string name="cloud_failure_disabled">This decoder is temporarily disabled on the server. Try again later.</string>
+    <string name="cloud_failure_internal">The server hit an internal error. It is not a problem with your file; try again later.</string>
+    <string name="cloud_failure_bad_gateway">The server could not reach its decoding service. Try again in a moment.</string>
     <string name="cloud_failure_config_unavailable">This Cloud configuration is no longer available. It may have expired, been deleted, or been valid for one use only. This is not a decoder failure.</string>
     <string name="cloud_failure_remote">The remote provider returned an invalid or unverifiable response.</string>
     <string name="cloud_failure_credentials">Incorrect password or HWID. Check the information and try again.</string>

@@ -51,11 +51,12 @@ internal fun AccountDrawer(busy:Boolean,onExternalLink:(String)->Unit,
             CloudNoticePush.syncAccount(context)
     }
     // Contador de no leídos de soporte para el badge del menú lateral.
-    // Se actualiza al abrir el menú y al entrar a la pantalla.
+    // Contador ligero (action=unread, con caché breve e invalidación al
+    // leer/enviar); nunca descarga la bandeja completa solo para el badge.
+    // Con servidor antiguo cae a la bandeja, una vez por apertura.
     suspend fun refreshSupportUnread(){
         if(auth.sessionToken()==null){supportUnread=0;return}
-        supportUnread=runCatching{auth.supportInbox().optInt("unreadTotal",0)}
-            .getOrDefault(0)
+        supportUnread=runCatching{auth.supportUnreadCount()}.getOrDefault(0)
     }
     LaunchedEffect(state.isOpen){
         if(state.isOpen)scope.launch{refreshSupportUnread()}

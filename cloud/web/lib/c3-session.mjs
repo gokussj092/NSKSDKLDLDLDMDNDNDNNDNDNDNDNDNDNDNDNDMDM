@@ -8,7 +8,7 @@ import {v2DevicePolicyStatus} from "./v2-device-admission-policy.mjs";
 import {v2PlayPolicyStatus} from "./v2-play-policy.mjs";
 import {v1ProtectionRequired,v1PolicyStatus} from "./v1-protection-policy.mjs";
 import { workBudget } from "./device-security.mjs";
-import { routes, metadata, uploads, analysisJobs } from "./v2-routes.mjs";
+import { routes, metadata, uploads, analysisJobs, unmetered } from "./v2-routes.mjs";
 import { checkIntegrityVerdict, verifyPlayToken } from "./c3-integrity.mjs";
 import { consumeChallenge, ipKey, rememberSession, reserveChallenge, sessionExists, throttle } from "./c3-store.mjs";
 const json = object => Buffer.from(JSON.stringify(object)).toString("base64url");
@@ -120,6 +120,9 @@ export async function requireSession(redis, request, cfg) {
   const op=Number(Object.keys(routes).find(k=>routes[k]===path));
   // Older signed V1 clients must not spend decoder capacity on status,
   // catalogs, feedback, telemetry or results polling either.
+  // Op 31 ads reports are unmetered on every entry path: no throttle,
+  // no work budget, never 429 for rate reasons.
+  if(unmetered.has(op))return claims;
   if(metadata.has(op))
     return await throttle(redis,"spc3:metadata:v2:"+claims.jti,1200,60)?
       claims:{rateLimited:true};

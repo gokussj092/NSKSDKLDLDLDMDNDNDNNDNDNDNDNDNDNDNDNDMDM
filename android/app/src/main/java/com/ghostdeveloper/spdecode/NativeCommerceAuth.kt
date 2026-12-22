@@ -41,6 +41,28 @@ internal class NativeCommerceAuth(private val context:Context) {
     internal class AuthFailure(val code:String,val suspendedUntil:String?=null)
         :IllegalStateException(code)
     companion object {
+        // Support differential protocol capability, learned once per process:
+        // null = unknown, false = old server without action=sync/unread, so
+        // the fallback never pays a failed probe on every drawer/screen open.
+        @Volatile internal var supportSyncSupported:Boolean?=null
+        @Volatile internal var supportUnreadSupported:Boolean?=null
+        @Volatile private var supportUnreadCache:Int=-1
+        @Volatile private var supportUnreadCacheAt:Long=0L
+        internal fun noteSupportUnread(total:Int){
+            supportUnreadCache=total.coerceAtLeast(0)
+            supportUnreadCacheAt=System.currentTimeMillis()
+        }
+        internal fun cachedSupportUnread(maxAgeMs:Long):Int? =
+            supportUnreadCache.takeIf{it>=0 &&
+                System.currentTimeMillis()-supportUnreadCacheAt in 0..maxAgeMs}
+        internal fun invalidateSupportUnread(){
+            supportUnreadCache=-1;supportUnreadCacheAt=0L
+        }
+        // Error codes an old server returns for an unknown support action.
+        internal fun supportActionUnsupported(code:String):Boolean = code in setOf(
+            "MOBILE_AUTH_BAD_REQUEST","MOBILE_AUTH_ENDPOINT_MISSING",
+            "SUPPORT_SYNC_UNSUPPORTED","SUPPORT_ACTION_UNSUPPORTED",
+            "UNKNOWN_ACTION","UNSUPPORTED_ACTION","ACTION_UNSUPPORTED")
         internal fun diagnostic(error:Throwable):String {
             val code=(error as? AuthFailure)?.code
                 ?: (error as? IllegalStateException)?.message.orEmpty()
@@ -115,6 +137,7 @@ internal class NativeCommerceAuth(private val context:Context) {
             runCatching{prefs.edit().putString("profile",encrypt(text)).apply()}
     }
     private fun wipeSession(){
+        invalidateSupportUnread()
         com.ghostdeveloper.spdecode.cloud.StreakReminders.clear(context)
         prefs.edit().remove("session").remove("profile").commit()
         CommerceSession.clear()
@@ -125,7 +148,7 @@ internal class NativeCommerceAuth(private val context:Context) {
             throw IllegalStateException("SESSION_NOT_PERSISTED")
     }
     private suspend fun http(op:Int,method:String="GET",body:JSONObject?=null,
-        authenticated:Boolean=false):Pair<JSONObject,String?> = withContext(Dispatchers.IO){
+        authenticated:Boolean=false,readTimeoutMs:Int?=null):Pair<JSONObject,String?> = withContext(Dispatchers.IO){
         val m=when(method){"GET"->0;"POST"->1;"PATCH"->2;else->throw IllegalArgumentException("METHOD")}
         val q=NativeProfileRules.r(op,m,"")
         require(q.size>=16){"ROUTE"}
@@ -133,7 +156,7 @@ internal class NativeCommerceAuth(private val context:Context) {
         try{
             connection.instanceFollowRedirects=false
             connection.connectTimeout=8000
-            connection.readTimeout=q[13].toInt()
+            connection.readTimeout=readTimeoutMs?:q[13].toInt()
             connection.requestMethod=method
             connection.setRequestProperty(q[2],q[3])
             connection.setRequestProperty(q[4],q[5])
@@ -298,15 +321,28 @@ internal class NativeCommerceAuth(private val context:Context) {
             throw AuthFailure("INVALID_AVATAR")
         val body=JSONObject().put("name",normalizedName).put("username",normalizedHandle)
         if(replaceAvatar)body.put("avatarData",avatarData ?: JSONObject.NULL)
-        http(5,"PATCH",body,true)
-        return account()?:throw AuthFailure("ACCOUNT_SESSION_UNAVAILABLE")
+        val result=http(5,"PATCH",body,true).first
+        // Use the mutation response merged over the last snapshot; only a
+        // cold cache with a non-snapshot response falls back to GET account.
+        val localUser=JSONObject().put("name",normalizedName)
+            .put("username",normalizedHandle)
+        if(replaceAvatar)localUser.put("avatar",avatarData ?: JSONObject.NULL)
+        val patch=JSONObject().put("user",localUser)
+        mergePatchFields(patch,result)
+        val merged=CommerceSession.applyAccountPatch(patch)
+            ?:return account()?:throw AuthFailure("ACCOUNT_SESSION_UNAVAILABLE")
+        cacheIdentity(merged)
+        return merged
     }
     suspend fun redeemGift(code:String):JSONObject {
         val normalized=code.trim()
         if(!Regex("SPG-[A-Za-z0-9_-]{22}").matches(normalized))
             throw AuthFailure("GIFT_INVALID")
         val result=http(6,"POST",JSONObject().put("code",normalized),true).first
-        account()
+        // No GET account after redeeming: merge credits/adsFree/entitlements
+        // from the response when the server sends them. Entering the account
+        // page still refreshes authoritatively.
+        CommerceSession.applyAccountPatch(result)?.let{cacheIdentity(it)}
         return result
     }
     suspend fun changeAccountPassword(current:String?,newPassword:String):JSONObject {
@@ -314,7 +350,24 @@ internal class NativeCommerceAuth(private val context:Context) {
             throw AuthFailure("INVALID_PASSWORD")
         val body=JSONObject().put("newPassword",newPassword)
         if(current!=null)body.put("currentPassword",current)
-        return http(7,"PATCH",body,true).first
+        val result=http(7,"PATCH",body,true).first
+        val patch=JSONObject().put("user",JSONObject().put("hasPassword",true))
+        mergePatchFields(patch,result)
+        return CommerceSession.applyAccountPatch(patch)
+            ?:account()?:throw AuthFailure("ACCOUNT_SESSION_UNAVAILABLE")
+    }
+    /** Copy account-shaped fields from a mutation response over a local patch. */
+    private fun mergePatchFields(patch:JSONObject,result:JSONObject){
+        val source=result.optJSONObject("account")?:result.optJSONObject("snapshot")?:result
+        for(key in listOf("user","credits","adsFree","streak")){
+            val incoming=source.optJSONObject(key)?:continue
+            val current=patch.optJSONObject(key)?:JSONObject()
+            val keys=incoming.keys()
+            while(keys.hasNext()){val field=keys.next();current.put(field,incoming.opt(field))}
+            patch.put(key,current)
+        }
+        for(key in listOf("orders","entitlements"))
+            source.optJSONArray(key)?.let{patch.put(key,it)}
     }
     suspend fun signInWithEmail(email:String,password:String):JSONObject{
         val identity=email.trim().lowercase(java.util.Locale.ROOT)
@@ -354,37 +407,113 @@ internal class NativeCommerceAuth(private val context:Context) {
     suspend fun unregisterPushToken(token:String):JSONObject =
         http(9,"POST",
             JSONObject().put("action","unregister").put("token",token),true).first
-    suspend fun supportInbox():JSONObject {
-        val inbox=http(11,authenticated=true).first
-        if(inbox.optString("avatarFormat")=="shared-v1"){
-            val avatars=inbox.optJSONObject("avatars")
-            fun resolve(agent:JSONObject?){
-                if(agent==null)return
-                val ref=agent.optString("avatarRef").takeIf{it.matches(Regex("[a-f0-9]{64}"))}
-                val avatar=ref?.let{avatars?.optString(it)}?.takeUnless{it.isBlank()||it=="null"}
-                agent.put("avatar",avatar?:JSONObject.NULL)
-            }
-            val threads=inbox.optJSONArray("threads")
-            for(i in 0 until (threads?.length()?:0)){
-                val thread=threads?.optJSONObject(i)?:continue
-                resolve(thread.optJSONObject("agent"))
-                val messages=thread.optJSONArray("messages")
-                for(n in 0 until (messages?.length()?:0))resolve(messages?.optJSONObject(n)?.optJSONObject("agent"))
-            }
+    /** Resolve shared-v1 agent avatars in any support payload shape:
+     * full inbox, differential delta, or a send/open/read response. */
+    private fun resolveSupportAvatars(payload:JSONObject):JSONObject{
+        if(payload.optString("avatarFormat")!="shared-v1")return payload
+        val avatars=payload.optJSONObject("avatars")
+        fun resolve(agent:JSONObject?){
+            if(agent==null)return
+            val ref=agent.optString("avatarRef").takeIf{it.matches(Regex("[a-f0-9]{64}"))}
+            val avatar=ref?.let{avatars?.optString(it)}?.takeUnless{it.isBlank()||it=="null"}
+            if(avatar!=null)agent.put("avatar",avatar)
+            else if(agent.optString("avatar").isBlank())agent.put("avatar",JSONObject.NULL)
         }
+        fun resolveThread(thread:JSONObject?){
+            if(thread==null)return
+            resolve(thread.optJSONObject("agent"))
+            val messages=thread.optJSONArray("messages")
+            for(n in 0 until (messages?.length()?:0))
+                resolve(messages?.optJSONObject(n)?.optJSONObject("agent"))
+        }
+        val threads=payload.optJSONArray("threads")
+        for(i in 0 until (threads?.length()?:0))resolveThread(threads?.optJSONObject(i))
+        resolveThread(payload.optJSONObject("thread"))
+        val messages=payload.optJSONArray("messages")
+        for(n in 0 until (messages?.length()?:0))
+            resolve(messages?.optJSONObject(n)?.optJSONObject("agent"))
+        resolve(payload.optJSONObject("message")?.optJSONObject("agent"))
+        return payload
+    }
+    /** Full inbox: initial load and old-server fallback only. The response
+     * carries the differential `cursor` the sync loop continues from. */
+    suspend fun supportInbox():JSONObject {
+        val inbox=resolveSupportAvatars(http(11,authenticated=true).first)
+        if(inbox.has("unreadTotal"))noteSupportUnread(inbox.optInt("unreadTotal",0))
         return inbox
     }
-    suspend fun markSupportThreadRead(threadId:String):JSONObject =
-        http(11,"POST",
-            JSONObject().put("action","read").put("threadId",threadId),true).first
+    /**
+     * Differential long-poll on the SAME support route (op 11, POST):
+     * {action:"sync",cursor,waitMs} -> only what changed since the cursor
+     * ({cursor,threads:[summaries],messages:[new],unreadTotal,suspension,...}),
+     * held by the server up to waitMs when nothing changed. Returns null when
+     * the server does not implement it (old server): the caller then falls
+     * back to spaced full-inbox refreshes and never probes again this process.
+     */
+    suspend fun supportSync(cursor:String?,waitMs:Int=25_000):JSONObject?{
+        if(supportSyncSupported==false)return null
+        val body=JSONObject().put("action","sync").put("waitMs",waitMs)
+        if(!cursor.isNullOrBlank())body.put("cursor",cursor)
+        val delta=try{
+            http(11,"POST",body,true,readTimeoutMs=waitMs+15_000).first
+        }catch(e:AuthFailure){
+            if(supportActionUnsupported(e.code)){supportSyncSupported=false;return null}
+            throw e
+        }
+        supportSyncSupported=true
+        val resolved=resolveSupportAvatars(delta)
+        if(resolved.has("unreadTotal"))noteSupportUnread(resolved.optInt("unreadTotal",0))
+        return resolved
+    }
+    /**
+     * Lightweight unread counter for the drawer badge:
+     * {action:"unread"} -> {unreadTotal,cursor?}. Cached briefly and
+     * invalidated by read/send/open, so opening the drawer repeatedly does
+     * not re-download the whole inbox. Old servers fall back to the full
+     * inbox once per open (capability remembered, no repeated probe).
+     */
+    suspend fun supportUnreadCount():Int{
+        if(sessionToken()==null)return 0
+        cachedSupportUnread(20_000)?.let{return it}
+        if(supportUnreadSupported!=false){
+            try{
+                val result=http(11,"POST",
+                    JSONObject().put("action","unread"),true).first
+                if(result.has("unreadTotal")||result.has("unread")){
+                    supportUnreadSupported=true
+                    val total=result.optInt("unreadTotal",result.optInt("unread",0))
+                    noteSupportUnread(total)
+                    return total
+                }
+                supportUnreadSupported=false
+            }catch(e:AuthFailure){
+                if(!supportActionUnsupported(e.code))throw e
+                supportUnreadSupported=false
+            }
+        }
+        return supportInbox().optInt("unreadTotal",0)
+    }
+    suspend fun markSupportThreadRead(threadId:String):JSONObject{
+        val result=resolveSupportAvatars(http(11,"POST",
+            JSONObject().put("action","read").put("threadId",threadId),true).first)
+        if(result.has("unreadTotal"))noteSupportUnread(result.optInt("unreadTotal",0))
+        else invalidateSupportUnread()
+        return result
+    }
     suspend fun openSupportThread(subject:String,category:String,message:String,
-        attachment:SupportImageAttachment?=null):JSONObject =
-        http(11,"POST",
-            supportThreadPayload(subject,category,message,attachment),true).first
+        attachment:SupportImageAttachment?=null):JSONObject{
+        val result=resolveSupportAvatars(http(11,"POST",
+            supportThreadPayload(subject,category,message,attachment),true).first)
+        invalidateSupportUnread()
+        return result
+    }
     suspend fun sendSupportMessage(threadId:String,message:String,
-        attachment:SupportImageAttachment?=null):JSONObject =
-        http(11,"POST",
-            supportSendPayload(threadId,message,attachment),true).first
+        attachment:SupportImageAttachment?=null):JSONObject{
+        val result=resolveSupportAvatars(http(11,"POST",
+            supportSendPayload(threadId,message,attachment),true).first)
+        if(result.has("unreadTotal"))noteSupportUnread(result.optInt("unreadTotal",0))
+        return result
+    }
     /**
      * Descarga los bytes de una captura de soporte con la misma sesión.
      * [url] es la URL relativa autenticada que devuelve el listado
@@ -532,8 +661,26 @@ internal class NativeCommerceAuth(private val context:Context) {
 
     suspend fun editApiIp(entitlementId:String,ip:String):JSONObject {
         if(!CommercialServerIp.isPublicLiteral(ip))throw IllegalArgumentException("INVALID_PUBLIC_IP")
-        return http(17,"PATCH",
+        val result=http(17,"PATCH",
             JSONObject().put("id",entitlementId).put("allowedIp",ip),true).first
+        // Merge the mutation response (and the IP just confirmed) into the
+        // cached snapshot instead of re-downloading the whole account.
+        val patch=JSONObject()
+        mergePatchFields(patch,result)
+        if(patch.optJSONArray("entitlements")==null){
+            val current=CommerceSession.snapshot?.optJSONArray("entitlements")
+            if(current!=null){
+                val copy=org.json.JSONArray(current.toString())
+                for(i in 0 until copy.length()){
+                    val item=copy.optJSONObject(i)?:continue
+                    if(item.optString("id")==entitlementId){
+                        item.put("allowed_ip",ip);item.put("allowedIp",ip)
+                    }
+                }
+                patch.put("entitlements",copy)
+            }
+        }
+        return CommerceSession.applyAccountPatch(patch)?:account()?:result
     }
     suspend fun signOut(){
         try{

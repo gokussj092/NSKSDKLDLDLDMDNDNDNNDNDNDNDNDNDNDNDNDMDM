@@ -62,6 +62,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import kotlin.math.max
@@ -618,6 +619,11 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
     val scope=rememberCoroutineScope()
     val category=if(report)"apk" else "technical"
     var inbox by remember{mutableStateOf<JSONObject?>(null)}
+    // Differential sync cursor from the last full inbox / delta. Null until
+    // the first full load; the long-poll loop continues from here.
+    var cursor by remember{mutableStateOf<String?>(null)}
+    var syncSupported by remember{
+        mutableStateOf<Boolean?>(NativeCommerceAuth.supportSyncSupported)}
     var loadError by remember{mutableStateOf(false)}
     var loadTick by remember{mutableStateOf(0)}
     var activeId by remember{mutableStateOf("")}
@@ -673,19 +679,29 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
     val countdown="%02d:%02d".format((remainingMs/60_000).coerceAtLeast(0),
         ((remainingMs/1_000)%60).coerceAtLeast(0))
 
-    suspend fun refreshInbox():JSONObject?{
-        val fresh=auth.supportInbox()
-        inbox=fresh
-        loadError=false
-        // El servidor es la autoridad del anti-spam: si el inbox trae el
+    fun noteCursor(json:JSONObject){
+        val next=json.optString("cursor").ifBlank{json.optString("nextCursor")}
+        if(next.isNotBlank()&&next!="null")cursor=next
+    }
+    fun applySuspensionField(json:JSONObject){
+        // El servidor es la autoridad del anti-spam: si el payload trae el
         // campo suspension, su valor manda; si no lo trae (servidor antiguo),
         // se conserva el estado local fijado por el 429 SUPPORT_SUSPENDED.
-        if(fresh.has("suspension")){
-            val suspension=fresh.optJSONObject("suspension")
+        if(json.has("suspension")){
+            val suspension=json.optJSONObject("suspension")
             val until=suspension?.optString("suspendedUntil")?.takeIf{it.isNotBlank()}
             suspensionUntilIso=until
             suspensionUntilMs=until?.let{parseIsoMs(it)}
         }
+    }
+    /** Full inbox download: initial load, manual retry and old-server
+     * fallback only. Real-time updates arrive via differential sync. */
+    suspend fun refreshInbox():JSONObject?{
+        val fresh=auth.supportInbox()
+        inbox=fresh
+        loadError=false
+        noteCursor(fresh)
+        applySuspensionField(fresh)
         return fresh
     }
     fun applySuspension(untilIso:String?){
@@ -695,16 +711,232 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
             ?: (System.currentTimeMillis()+3_600_000)
         if(until==null)suspensionUntilIso=
             Instant.ofEpochMilli(suspensionUntilMs!!).toString()
-        scope.launch{runCatching{refreshInbox()}}
+        // No full inbox reload: the sync delta carries the suspension state.
     }
-    LaunchedEffect(loadTick){
-        while(isActive){
-            if(auth.sessionToken()!=null){
-                runCatching{refreshInbox()}.onFailure{
-                    if(inbox==null)loadError=true
+    fun mergeMessages(thread:JSONObject,incoming:JSONArray):Boolean{
+        val existing=thread.optJSONArray("messages")?:JSONArray()
+        val rows=(0 until existing.length()).mapNotNull{existing.optJSONObject(it)}
+            .toMutableList()
+        var changed=false
+        for(n in 0 until incoming.length()){
+            val message=incoming.optJSONObject(n)?:continue
+            val id=message.optString("id")
+            val index=rows.indexOfFirst{it.optString("id")==id&&id.isNotBlank()}
+            if(index>=0){
+                if(rows[index].toString()!=message.toString()){
+                    rows[index]=message;changed=true
+                }
+                continue
+            }
+            // A server echo replaces the synthetic local copy inserted when
+            // an old server answered a send without the created message.
+            if(message.optString("sender")=="user"){
+                val synthetic=rows.indexOfFirst{
+                    it.optString("id").startsWith("local-") &&
+                    it.optString("text")==message.optString("text")}
+                if(synthetic>=0)rows.removeAt(synthetic)
+            }
+            rows+=message;changed=true
+            if(message.optString("sender")=="admin"){
+                val threadId=thread.optString("id")
+                if(threadId==activeId){
+                    // Viewing it: keep the badge clear and re-mark read on
+                    // the server (one light POST, no inbox download).
+                    locallyRead=locallyRead+threadId
+                    if(threadId in markedRead){
+                        markedRead=markedRead-threadId
+                        scope.launch{
+                            runCatching{auth.markSupportThreadRead(threadId)}
+                                .onSuccess{noteCursor(it)}
+                        }
+                        markedRead=markedRead+threadId
+                    }
+                }else{
+                    locallyRead=locallyRead-threadId
+                    markedRead=markedRead-threadId
                 }
             }
-            delay(12_000)
+        }
+        if(changed){
+            rows.sortBy{parseIsoMs(it.optString("at"))?:0L}
+            val merged=JSONArray()
+            rows.forEach{merged.put(it)}
+            thread.put("messages",merged)
+        }
+        return changed
+    }
+    /**
+     * Apply a differential delta (sync response or a send/open/read response
+     * carrying thread/message) over the current inbox. Only changed threads
+     * and new messages travel; the full bandeja is never re-downloaded.
+     * Returns true when visible state changed.
+     */
+    fun applyDelta(delta:JSONObject):Boolean{
+        noteCursor(delta)
+        applySuspensionField(delta)
+        if(delta.optBoolean("reset",false)||delta.optBoolean("full",false)){
+            if(delta.has("threads")){inbox=delta;loadError=false;return true}
+            return false
+        }
+        val current=inbox
+        if(current==null){
+            if(delta.has("threads")){inbox=delta;loadError=false;return true}
+            return false
+        }
+        val copy=JSONObject(current.toString())
+        val threads=copy.optJSONArray("threads")?:JSONArray().also{copy.put("threads",it)}
+        fun findThread(id:String):JSONObject?{
+            for(i in 0 until threads.length()){
+                val thread=threads.optJSONObject(i)?:continue
+                if(thread.optString("id")==id)return thread
+            }
+            return null
+        }
+        var changed=false
+        val summaries=mutableListOf<JSONObject>()
+        delta.optJSONArray("threads")?.let{array->
+            for(i in 0 until array.length())
+                array.optJSONObject(i)?.let{summaries+=it}
+        }
+        delta.optJSONObject("thread")?.let{summaries+=it}
+        val summaryIds=summaries.map{it.optString("id")}.toSet()
+        // New messages first, then authoritative thread summaries (unread,
+        // status, last_message_at, agentOnline) overlay them.
+        val incoming=mutableListOf<JSONObject>()
+        delta.optJSONArray("messages")?.let{array->
+            for(i in 0 until array.length())
+                array.optJSONObject(i)?.let{incoming+=it}
+        }
+        delta.optJSONObject("message")?.let{incoming+=it}
+        for(message in incoming){
+            val threadId=message.optString("threadId")
+                .ifBlank{message.optString("thread_id")}
+                .ifBlank{activeId}
+            if(threadId.isBlank())continue
+            var thread=findThread(threadId)
+            if(thread==null){
+                thread=JSONObject().put("id",threadId).put("status","open")
+                    .put("unread",0).put("messages",JSONArray())
+                threads.put(thread);changed=true
+            }
+            val single=JSONArray().put(message)
+            if(mergeMessages(thread,single)){
+                changed=true
+                val at=message.optString("at")
+                if(at.isNotBlank()&&(parseIsoMs(at)?:0L)>=
+                    (parseIsoMs(thread.optString("last_message_at"))?:0L))
+                    thread.put("last_message_at",at)
+                // Without a summary, count admin messages as unread locally;
+                // with one, the summary below is authoritative.
+                if(threadId !in summaryIds &&
+                    message.optString("sender")=="admin" && threadId!=activeId)
+                    thread.put("unread",thread.optInt("unread",0)+1)
+            }
+        }
+        for(summary in summaries){
+            val id=summary.optString("id")
+            if(id.isBlank())continue
+            var thread=findThread(id)
+            if(thread==null){
+                thread=JSONObject().put("messages",JSONArray())
+                threads.put(thread);changed=true
+            }
+            val keys=summary.keys()
+            while(keys.hasNext()){
+                val key=keys.next()
+                if(key=="messages")continue
+                var value=summary.opt(key)
+                // Never let a summary without a resolved avatar erase the
+                // agent avatar already on screen.
+                if(key=="agent"){
+                    val incoming=value as? JSONObject
+                    val existingAgent=thread.optJSONObject("agent")
+                    if(incoming!=null&&existingAgent!=null&&
+                        incoming.optString("avatar").isBlank()&&
+                        existingAgent.optString("avatar").isNotBlank()&&
+                        existingAgent.optString("avatar")!="null"){
+                        value=JSONObject(incoming.toString())
+                            .put("avatar",existingAgent.optString("avatar"))
+                    }
+                }
+                if(thread.opt(key)?.toString()!=value?.toString()){
+                    thread.put(key,value);changed=true
+                }
+            }
+            summary.optJSONArray("messages")?.let{
+                if(mergeMessages(thread,it))changed=true
+            }
+        }
+        delta.optJSONArray("deletedThreadIds")?.let{array->
+            val gone=(0 until array.length()).map{array.optString(it)}.toSet()
+            if(gone.isNotEmpty()){
+                val kept=JSONArray()
+                for(i in 0 until threads.length()){
+                    val thread=threads.optJSONObject(i)?:continue
+                    if(thread.optString("id") in gone)changed=true else kept.put(thread)
+                }
+                copy.put("threads",kept)
+            }
+        }
+        if(delta.has("unreadTotal")&&
+            copy.optInt("unreadTotal",-1)!=delta.optInt("unreadTotal",0)){
+            copy.put("unreadTotal",delta.optInt("unreadTotal",0));changed=true
+        }
+        if(changed)inbox=copy
+        return changed
+    }
+    /** True when a mutation response already carried the created
+     * thread/message, so no full GET is needed after sending. */
+    fun applyMutationResponse(result:JSONObject):Boolean{
+        if(result.has("message")||result.has("thread")||
+            result.has("threads")||result.has("messages")){
+            applyDelta(result);return true
+        }
+        noteCursor(result)
+        return false
+    }
+    // Real-time differential loop: one initial full load, then long-poll
+    // sync with cursor (server holds up to 25 s, returns only new data).
+    // Old server without sync: spaced full refresh (45 s), never 12 s.
+    LaunchedEffect(loadTick){
+        if(auth.sessionToken()==null)return@LaunchedEffect
+        var failures=0
+        while(isActive){
+            try{
+                if(inbox==null){
+                    refreshInbox();failures=0;continue
+                }
+                if(syncSupported==false){
+                    delay(45_000)
+                    refreshInbox();failures=0;continue
+                }
+                val startedAt=System.currentTimeMillis()
+                val delta=auth.supportSync(cursor,25_000)
+                if(delta==null){
+                    syncSupported=false;continue
+                }
+                syncSupported=true;failures=0
+                val changed=applyDelta(delta)
+                // Guard against a server that answers instantly with no
+                // changes instead of holding the long-poll.
+                if(!changed&&System.currentTimeMillis()-startedAt<2_000)
+                    delay(1_000)
+            }catch(e:CancellationException){throw e}
+            catch(e:NativeCommerceAuth.AuthFailure){
+                if(e.code in setOf("SUPPORT_CURSOR_INVALID","CURSOR_INVALID",
+                        "CURSOR_EXPIRED","SUPPORT_CURSOR_EXPIRED")){
+                    // Stale cursor: one full reload re-anchors the sync.
+                    runCatching{refreshInbox()}
+                }else{
+                    if(inbox==null)loadError=true
+                    failures++
+                    delay(minOf(30_000L,5_000L*failures))
+                }
+            }catch(_:Exception){
+                if(inbox==null)loadError=true
+                failures++
+                delay(minOf(30_000L,5_000L*failures))
+            }
         }
     }
 
@@ -748,7 +980,10 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
         if(id.isEmpty()||id in markedRead)return@LaunchedEffect
         markedRead=markedRead+id
         locallyRead=locallyRead+id
-        scope.launch{runCatching{auth.markSupportThreadRead(id)}}
+        scope.launch{
+            runCatching{auth.markSupportThreadRead(id)}
+                .onSuccess{applyMutationResponse(it)}
+        }
     }
 
     val displayItems: List<ChatItem> = remember(messages,pending,active,newChat){
@@ -814,12 +1049,15 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
                     }
                     val result=auth.openSupportThread(subject,category,trimmed,
                         image?.attachment)
-                    val id=result.getString("id")
+                    val id=result.optString("id")
+                        .ifBlank{result.optJSONObject("thread")?.optString("id").orEmpty()}
                     text=""
                     selectedImage=null
                     activeId=id
                     newChat=false
-                    refreshInbox()
+                    // New protocol returns the created thread/message: merge
+                    // it, no full GET. Old server (id only) falls back once.
+                    if(!applyMutationResponse(result))refreshInbox()
                 }catch(e:NativeCommerceAuth.AuthFailure){
                     if(e.code=="SUPPORT_SUSPENDED")applySuspension(e.suspendedUntil)
                     else error=(if(image!=null)attachmentError(e.code) else null)
@@ -841,10 +1079,22 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
             selectedImage=null
             scope.launch{
                 try{
-                    if(image==null)auth.sendSupportMessage(activeId,trimmed)
+                    val result=if(image==null)
+                        auth.sendSupportMessage(activeId,trimmed)
                     else auth.sendSupportMessage(activeId,trimmed,image.attachment)
+                    if(!applyMutationResponse(result)){
+                        // Old server answered without the created message:
+                        // text is confirmed locally (replaced by the server
+                        // echo on the next sync/refresh); an image needs its
+                        // server attachment URL, so only then reload once.
+                        if(image==null)applyDelta(JSONObject().put("messages",
+                            JSONArray().put(JSONObject()
+                                .put("id","local-$key").put("threadId",activeId)
+                                .put("sender","user").put("text",trimmed)
+                                .put("at",Instant.now().toString()))))
+                        else refreshInbox()
+                    }
                     pending=pending.filterNot{it.key==key}
-                    refreshInbox()
                 }catch(e:NativeCommerceAuth.AuthFailure){
                     if(e.code=="SUPPORT_SUSPENDED"){
                         pending=pending.filterNot{it.key==key}
@@ -876,11 +1126,18 @@ internal fun CommerceSupportPage(language:String,auth:NativeCommerceAuth,
         pending=pending.map{if(it.key==item.key)it.copy(failed=false) else it}
         scope.launch{
             try{
-                if(item.attachment==null)
+                val result=if(item.attachment==null)
                     auth.sendSupportMessage(activeId,item.text)
                 else auth.sendSupportMessage(activeId,item.text,item.attachment)
+                if(!applyMutationResponse(result)){
+                    if(item.attachment==null)applyDelta(JSONObject().put("messages",
+                        JSONArray().put(JSONObject()
+                            .put("id","local-${item.key}").put("threadId",activeId)
+                            .put("sender","user").put("text",item.text)
+                            .put("at",Instant.now().toString()))))
+                    else refreshInbox()
+                }
                 pending=pending.filterNot{it.key==item.key}
-                refreshInbox()
             }catch(e:NativeCommerceAuth.AuthFailure){
                 if(e.code=="SUPPORT_SUSPENDED"){
                     pending=pending.filterNot{it.key==item.key}

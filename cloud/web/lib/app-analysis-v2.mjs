@@ -40,6 +40,47 @@ async function readJSON(request,limit){
  return data;
 }
 
+// Status long-poll (op 29): when the client sends waitMs plus the state it
+// already shows (sinceStatus/sinceUpdatedAt/sinceProgressPercent), hold
+// the reply until the job actually changes (status/phase/progress/
+// updatedAt) or waitMs elapses, answering the usual JobView plus
+// {longPoll:true,unchanged}. Without waitMs this is exactly the legacy
+// immediate status read, so old APKs are untouched. The wait is capped
+// at 25 s and re-reads are plain indexed row reads; a terminal job
+// answers at once.
+const STATUS_WAIT_MAX_MS=25_000,STATUS_POLL_MS=1_500;
+const TERMINAL=new Set(['COMPLETED','COMPLETED_PARTIAL','FAILED','CANCELLED','EXPIRED']);
+const isoOf=value=>{
+ const time=value instanceof Date?value.getTime():Date.parse(value);
+ return Number.isFinite(time)?new Date(time).toISOString():null;
+};
+async function statusJob(accountId,payload,{db,env,deviceKeyHash}){
+ const job=await getJob(accountId,payload.jobId,{db,env,deviceKeyHash});
+ const waitMs=Number.isSafeInteger(payload.waitMs)
+  ?Math.min(STATUS_WAIT_MAX_MS,Math.max(0,payload.waitMs)):0;
+ if(!waitMs||TERMINAL.has(job.status))return job;
+ const since={
+  status:typeof payload.sinceStatus==='string'?payload.sinceStatus:job.status,
+  updatedAt:isoOf(payload.sinceUpdatedAt)??isoOf(job.updatedAt),
+  progressPercent:Number.isSafeInteger(payload.sinceProgressPercent)
+   ?payload.sinceProgressPercent:job.progressPercent,
+ };
+ const changed=view=>view.status!==since.status||
+  isoOf(view.updatedAt)!==since.updatedAt||
+  view.progressPercent!==since.progressPercent;
+ if(changed(job))return {...job,longPoll:true,unchanged:false};
+ const deadline=Date.now()+waitMs;
+ let view=job;
+ while(Date.now()<deadline){
+  await new Promise(resolve=>setTimeout(resolve,
+   Math.min(STATUS_POLL_MS,Math.max(1,deadline-Date.now()))));
+  view=await getJob(accountId,payload.jobId,{db,env,deviceKeyHash});
+  if(changed(view)||TERMINAL.has(view.status))
+   return {...view,longPoll:true,unchanged:false};
+ }
+ return {...view,longPoll:true,unchanged:true};
+}
+
 export async function appAnalysisRequest(request,operation,
  {env=process.env,authenticate=verifyApkAccount,db,root}={}){
  const action=METHODS[operation];
@@ -80,7 +121,7 @@ export async function appAnalysisRequest(request,operation,
    case 26:return jsonReply(await startJob(accountId,payload,{db,env,root}),201);
    case 27:return jsonReply(await appendChunk(accountId,payload,{db,env,root}),200);
    case 28:return jsonReply(await finishJob(accountId,payload,{db,env,root}),200);
-   case 29:return jsonReply(await getJob(accountId,payload.jobId,{db,env,deviceKeyHash:owner}),200);
+   case 29:return jsonReply(await statusJob(accountId,payload,{db,env,deviceKeyHash:owner}),200);
    case 30:return jsonReply(await listJobs(accountId,{db,env}),200);
    default:return reply('INVALID_REQUEST',400);
   }

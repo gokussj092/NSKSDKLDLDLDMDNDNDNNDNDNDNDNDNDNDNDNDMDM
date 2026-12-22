@@ -2,7 +2,7 @@ import { verifyProof, sha256 } from "./v2-proof.mjs";
 import { registeredKey, keyId, workBudget } from "./device-security.mjs";
 import { throttle, ipKey } from "./c3-store.mjs";
 import { limits } from "./c3-config.mjs";
-import { routes, metadata, uploads, analysisJobs, decodeWork, bodyLimit } from "./v2-routes.mjs";
+import { routes, metadata, uploads, analysisJobs, decodeWork, unmetered, bodyLimit } from "./v2-routes.mjs";
 import { verifyAction } from "./action-integrity.mjs";
 
 export async function validBoundClaims(redis, claims, cfg) {
@@ -20,6 +20,10 @@ export async function validBoundClaims(redis, claims, cfg) {
 export async function acceptBoundProof(redis,request,op,bytes,bearer,claims,wireBytes=bytes) {
   const nonce=verifyProof(request,op,wireBytes,bearer,claims.key);
   if (!nonce || await redis.set("spc2:proof:"+claims.jti+":"+sha256(nonce),"1",{EX:90,NX:true})!=="OK") return null;
+  // Op 31 ads reports: unmetered. No throttle of any class and no work
+  // budget is consumed; the report can therefore never be answered 429
+  // for rate reasons. PoP replay protection above still applies.
+  if (unmetered.has(op)) return claims;
   // Upload frames are never decoding work. Use the existing independent
   // upload quota, preserving per-key, per-session and global abuse controls.
   if (uploads.has(op)) {

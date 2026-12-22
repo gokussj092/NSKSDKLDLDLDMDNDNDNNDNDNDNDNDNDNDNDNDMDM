@@ -11,6 +11,7 @@ import {ehiConfigured,nurConfigured,hexCustomConfigured} from "./c35-provider.mj
 import {activeCatalogVersion,catalog,SERVER_VPN_METHODS} from "./server-vpn-catalog.mjs";
 import {SUPPLIED_CATALOG_ITEMS} from "./supplied-integrations.mjs";
 import {PENDING_CATALOGS,catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
+import {cachedReadFile,invalidateFileCache} from "./file-cache.mjs";
 
 const ROOT="/app/provider-control";
 const BROKER_IDS=new Set(["ehi-cloud","hc-cloud","hexcustom-cloud","vex-cloud","onessh-cloud","nur-tunnel",...providerIds()]);
@@ -147,7 +148,10 @@ const valid=s=>s && typeof s==="object" && !Array.isArray(s) &&
 export async function loadProviderState(root=ROOT){
   const STATE=join(root,"switches.json");
   let raw;
-  try{raw=await readFile(STATE,"utf8");}
+  // Stat-validated cache: switches are read on every catalog/decode
+  // request; identical bytes are served from memory, an operator toggle
+  // (atomic rename) is visible on the next request.
+  try{raw=await cachedReadFile(STATE);}
   catch(e){if(e?.code==="ENOENT")return empty();throw e;}
   if(raw.length>8192)throw Error("PROVIDER_STATE_INVALID");
   let state;
@@ -182,7 +186,7 @@ export async function synchronizeCatalogVersion(env=process.env,{root=ROOT}={}){
     const handle=await open(tmp,"wx",0o600);
     try{await handle.writeFile(JSON.stringify(updated)+"\n","utf8");await handle.sync();}
     finally{await handle.close();}
-    try{await rename(tmp,file);}
+    try{await rename(tmp,file);invalidateFileCache(file);}
     catch(error){await unlink(tmp).catch(()=>{});throw error;}
     return updated;
   },root);
@@ -277,7 +281,7 @@ export async function updateDisplayVersion(edition,env=process.env,{root=ROOT,pr
     if(prepare)await prepare(next);
     const temp=join(root,".switches-"+randomUUID());const file=await open(temp,"wx",0o600);
     try{await file.writeFile(JSON.stringify(next)+"\n");await file.sync();}finally{await file.close();}
-    try{await rename(temp,join(root,"switches.json"));}catch(e){await unlink(temp).catch(()=>{});throw e;}
+    try{await rename(temp,join(root,"switches.json"));invalidateFileCache(join(root,"switches.json"));}catch(e){await unlink(temp).catch(()=>{});throw e;}
     return providerOverview(env,{root});
   },root);
 }
@@ -304,7 +308,7 @@ export async function updateProvider(id,enable,env=process.env,{root=ROOT}={}){
     const file=await open(tmp,"wx",0o600);
     try{await file.writeFile(JSON.stringify(updated)+"\n","utf8");await file.sync();}
     finally{await file.close();}
-    try{await rename(tmp,STATE);}
+    try{await rename(tmp,STATE);invalidateFileCache(STATE);}
     catch(e){await unlink(tmp).catch(()=>{});throw e;}
     return {
       catalogVersion:version,
@@ -345,7 +349,7 @@ export async function updateMethodState(id,operation,maintenance,env=process.env
     const handle=await open(tmp,"wx",0o600);
     try{await handle.writeFile(JSON.stringify(next)+"\n","utf8");await handle.sync();}
     finally{await handle.close();}
-    try{await rename(tmp,target);}
+    try{await rename(tmp,target);invalidateFileCache(target);}
     catch(error){await unlink(tmp).catch(()=>{});throw error;}
     return {
       catalogVersion:version,

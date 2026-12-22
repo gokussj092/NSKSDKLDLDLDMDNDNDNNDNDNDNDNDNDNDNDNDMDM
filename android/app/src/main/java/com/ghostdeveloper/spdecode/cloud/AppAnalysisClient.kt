@@ -15,6 +15,8 @@ import com.ghostdeveloper.spdecode.CommerceSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -97,8 +99,28 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         private val KEY_ALIAS get() = Q3.d(41,9,252,210,181,154,112,86,13,16,224,223,145,140,98,74,38,16,251,206,181,186,114,18)
         private val PREFS get() = Q3.d(41,9,252,210,181,154,112,86,127,16,224,223,227,140,98,74,38,16,251,206,181)
         // Cached preflight (balance/price/creditsPerAnalysis) is only a
-        // display hint; the server re-decides at start. Never show it stale.
-        private const val PREFLIGHT_CACHE_TTL_MS = 5L * 60L * 1000L
+        // display hint; the server re-decides at start. The cache is real
+        // (preflight() serves it) but short, so credits availability is
+        // never an old copy.
+        private const val PREFLIGHT_CACHE_TTL_MS = CatalogSyncPolicy.PREFLIGHT_CACHE_TTL_MS
+        // Preflight/history dedupe, shared across client instances (the
+        // Activity observer, the analysis screen and the history screen each
+        // hold their own AppAnalysisClient): concurrent callers share one
+        // request (single-flight mutex) and repeat calls inside a short
+        // window reuse the result instead of re-hitting the server.
+        private const val DEDUPE_TTL_MS = 20_000L
+        private val preflightMutex = Mutex()
+        private val historyMutex = Mutex()
+        @Volatile private var preflightCache: Pair<String, Preflight>? = null
+        @Volatile private var preflightCacheAt: Long = 0L
+        @Volatile private var historyCache: Pair<String, List<JobView>>? = null
+        @Volatile private var historyCacheAt: Long = 0L
+        // Status long-poll capability: false once an old server rejects the
+        // waitMs fields, so later polls use spaced polling without probing.
+        @Volatile private var statusLongPollSupported: Boolean? = null
+        internal fun invalidatePreflightCache() {
+            preflightCache = null; preflightCacheAt = 0L
+        }
     }
 
     private val app = context.applicationContext
@@ -214,9 +236,43 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         },
     )
 
-    /** Server-authoritative preflight: credits + price. Never cached long. */
-    suspend fun preflight(): Preflight = withContext(Dispatchers.IO) {
-        val account = owner() ?: throw Failure("SIGN_IN_REQUIRED", 401)
+    private fun cachedPreflight(account: String): Preflight? {
+        val stored = prefs.getString("preflight", null)?.let {
+            runCatching { JSONObject(decrypt(it)) }.getOrNull()
+        }?.takeIf { it.text("owner") == account &&
+            CatalogSyncPolicy.preflightCacheFresh(
+                it.optLong("cachedAt", 0L), System.currentTimeMillis()) }
+        return stored?.let {
+            Preflight(it.optInt("creditsAvailable"), it.optInt("balance"),
+                it.optInt("held"), it.optInt("creditPriceCents"),
+                it.optString("currency").takeIf { s -> s.isNotBlank() } ?: "USD",
+                it.optInt("creditsPerAnalysis", 1), it.text("agentAvatar"))
+        }
+    }
+
+    /**
+     * Server-authoritative preflight: credits + price. Single-flight across
+     * callers/instances; served from the in-memory dedupe window, then the
+     * encrypted cache inside its short TTL (resume/tab-entry no longer
+     * refetch every time); [force] is the explicit user refresh. The server
+     * re-decides at start, so a seconds-old hint can never spend wrongly.
+     */
+    suspend fun preflight(force: Boolean = false): Preflight =
+        withContext(Dispatchers.IO) { preflightMutex.withLock {
+            val account = owner() ?: throw Failure("SIGN_IN_REQUIRED", 401)
+            if (!force) {
+                preflightCache?.takeIf { it.first == account &&
+                    System.currentTimeMillis() - preflightCacheAt in 0..DEDUPE_TTL_MS
+                }?.let { return@withLock it.second }
+                cachedPreflight(account)?.let { return@withLock it }
+            }
+            val fresh = fetchPreflight(account)
+            preflightCache = account to fresh
+            preflightCacheAt = System.currentTimeMillis()
+            fresh
+        } }
+
+    private suspend fun fetchPreflight(account: String): Preflight = withContext(Dispatchers.IO) {
         val raw = analysisPost(CloudOperation.APP_ANALYSIS_PREFLIGHT, JSONObject())
         if (owner() != account) throw Failure("SIGN_IN_REQUIRED", 401)
         val preflight = Preflight(
@@ -254,16 +310,7 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         val account = owner() ?: return null
         if (state.text("owner") != null && state.text("owner") != account) return null
         val job = state.optJSONObject("job")?.let { runCatching { jobViewOf(it) }.getOrNull() }
-        val stored = prefs.getString("preflight", null)?.let {
-            runCatching { JSONObject(decrypt(it)) }.getOrNull()
-        }?.takeIf { it.text("owner") == account &&
-            (System.currentTimeMillis()-it.optLong("cachedAt",0L)) in 0..PREFLIGHT_CACHE_TTL_MS }
-        val preflight = stored?.let {
-            Preflight(it.optInt("creditsAvailable"), it.optInt("balance"),
-                it.optInt("held"), it.optInt("creditPriceCents"),
-                it.optString("currency").takeIf { s -> s.isNotBlank() } ?: "USD",
-                it.optInt("creditsPerAnalysis", 1), it.text("agentAvatar"))
-        }
+        val preflight = cachedPreflight(account)
         return Snapshot(
             active = job?.active ?: (state.text("uri") != null && !state.optBoolean("terminal")), job = job,
             error = state.text("error"),
@@ -302,6 +349,7 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
     /** Called only after the user taps "Importar aplicación". */
     fun queue(uri: Uri) {
         if (hasActiveJob()) throw IOException("APP_ANALYSIS_ALREADY_ACTIVE")
+        invalidatePreflightCache()
         try {
             resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } catch (_: SecurityException) {
@@ -442,8 +490,9 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
                         next++
                         current = saveJob(current, job.copy(receivedBytes = sent))
                         writeState(current)
-                        val pause = HarnessPresentation.pauseMillis(current.optBoolean("chunked", selectedChunked()))
-                        if (sent < total && pause > 0L) delay(pause)
+                        // No artificial pause between chunks (the former
+                        // 4.5 s chunked delay): the next frame goes out as
+                        // soon as the server acked this one.
                     } finally {
                         piece.fill(0)
                     }
@@ -616,12 +665,15 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
     /** Server history ("Aplicaciones"): the account's own jobs. */
     private fun cacheJobs(jobs: List<JobView>) {
         val account = owner() ?: return
+        val distinct = jobs.distinctBy { it.jobId }.take(50)
         val array = JSONArray()
-        jobs.distinctBy { it.jobId }.take(50).forEach { job ->
+        distinct.forEach { job ->
             array.put(saveJob(JSONObject(), job).getJSONObject("job"))
         }
         prefs.edit().putString("history", encrypt(JSONObject()
             .put("owner", account).put("jobs", array).toString())).apply()
+        historyCache = account to distinct
+        historyCacheAt = System.currentTimeMillis()
     }
     fun cachedHistory(): List<JobView> {
         val account = owner() ?: return emptyList()
@@ -632,8 +684,24 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
             (0 until array.length()).mapNotNull { array.optJSONObject(it)?.let(::jobViewOf) }
         }.getOrDefault(emptyList())
     }
-    suspend fun refreshHistory(): List<JobView> = withContext(Dispatchers.IO) {
-        val account = owner() ?: throw Failure("SIGN_IN_REQUIRED", 401)
+    /** Deduped across callers/instances like preflight: the observer, the
+     * analysis screen and the history screen share one history request and
+     * reuse it briefly; manual refresh passes forceRefresh=true. */
+    suspend fun refreshHistory(forceRefresh: Boolean = false): List<JobView> =
+        withContext(Dispatchers.IO) { historyMutex.withLock {
+            val account = owner() ?: throw Failure("SIGN_IN_REQUIRED", 401)
+            if (!forceRefresh) {
+                historyCache?.takeIf { it.first == account &&
+                    System.currentTimeMillis() - historyCacheAt in 0..DEDUPE_TTL_MS
+                }?.let { return@withLock it.second }
+            }
+            val fresh = fetchHistory(account)
+            historyCache = account to fresh
+            historyCacheAt = System.currentTimeMillis()
+            fresh
+        } }
+
+    private suspend fun fetchHistory(account: String): List<JobView> = withContext(Dispatchers.IO) {
         val raw = analysisPost(CloudOperation.APP_ANALYSIS_HISTORY, JSONObject())
         if (owner() != account) throw Failure("SIGN_IN_REQUIRED", 401)
         val array = raw.optJSONArray("jobs") ?: JSONArray()
@@ -663,6 +731,51 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         val job = state.optJSONObject("job")?.let { runCatching { jobViewOf(it) }.getOrNull() }
         if (job != null) writeState(saveJob(state, job.copy(status = "FAILED", errorCode = safe), safe))
         else writeState(state.put("error", safe).put("terminal", true))
+    }
+
+    private fun statusPollDelayMs(status: String): Long = when (status) {
+        "QUEUED_FOR_ANALYSIS", "AWAITING_HUMAN" -> 45_000L
+        "ANALYZING" -> 25_000L
+        else -> 20_000L // UPLOADED / validating
+    }
+
+    /**
+     * Job status with long-poll while waiting on the server:
+     * {jobId,waitMs,sinceStatus,sinceUpdatedAt} is held by the server until
+     * the job changes or waitMs elapses, answering the JobView (optionally
+     * with unchanged=true). Never long-polls while UPLOADING (we are the
+     * uploader). An old server that rejects/ignores the extra fields falls
+     * back to spaced polling (statusPollDelayMs) in the caller.
+     * Returns the view plus how long the request actually took.
+     */
+    private suspend fun statusJob(job: JobView): Pair<JobView, Long> {
+        val waiting = job.status in setOf(
+            "UPLOADED", "QUEUED_FOR_ANALYSIS", "ANALYZING", "AWAITING_HUMAN")
+        val startedAt = SystemClock.elapsedRealtime()
+        if (!waiting || statusLongPollSupported == false) {
+            val view = jobViewOf(analysisPost(CloudOperation.APP_ANALYSIS_STATUS,
+                JSONObject().put("jobId", job.jobId)))
+            return view to (SystemClock.elapsedRealtime() - startedAt)
+        }
+        val payload = JSONObject().put("jobId", job.jobId)
+            .put("waitMs", 25_000).put("sinceStatus", job.status)
+        job.updatedAt?.let { payload.put("sinceUpdatedAt", it) }
+        job.progressPercent?.let { payload.put("sinceProgressPercent", it) }
+        val raw = try {
+            analysisPost(CloudOperation.APP_ANALYSIS_STATUS, payload)
+        } catch (error: Failure) {
+            if (error.code !in setOf("BAD_REQUEST", "INVALID_REQUEST",
+                    "VALIDATION_ERROR", "APP_ANALYSIS_BAD_REQUEST",
+                    "MOBILE_AUTH_BAD_REQUEST")) throw error
+            // Old server validates strictly: remember and go spaced/plain.
+            statusLongPollSupported = false
+            val view = jobViewOf(analysisPost(CloudOperation.APP_ANALYSIS_STATUS,
+                JSONObject().put("jobId", job.jobId)))
+            return view to (SystemClock.elapsedRealtime() - startedAt)
+        }
+        if (raw.has("unchanged") || raw.optBoolean("longPoll", false))
+            statusLongPollSupported = true
+        return jobViewOf(raw) to (SystemClock.elapsedRealtime() - startedAt)
     }
 
     /** Single durable unit: start (reserves the credit) -> upload -> finish
@@ -704,23 +817,41 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
                 "held", null, false, false, null, null, null, null, null, null)
             state = saveJob(state, job)
             writeState(state)
+            invalidatePreflightCache() // credit is now held
         }
+        var waitBeforeStatusMs = 0L
         while (SystemClock.elapsedRealtime() < deadline) {
             coroutineContext.ensureActive()
+            if (waitBeforeStatusMs > 0L) {
+                val remaining = deadline - SystemClock.elapsedRealtime()
+                if (remaining <= 0L) break
+                delay(minOf(waitBeforeStatusMs, remaining))
+                waitBeforeStatusMs = 0L
+            }
             val current = readState() ?: return@withContext
             val job = current.optJSONObject("job")?.let { jobViewOf(it) } ?: return@withContext
-            val received = jobViewOf(analysisPost(CloudOperation.APP_ANALYSIS_STATUS,
-                JSONObject().put("jobId", job.jobId)))
+            val (received, statusElapsedMs) = statusJob(job)
             val remote = received.copy(appName = received.appName ?: state.text("appName") ?: job.appName)
+            val changed = remote.status != job.status ||
+                remote.updatedAt != job.updatedAt ||
+                remote.progressPercent != job.progressPercent ||
+                remote.receivedBytes != job.receivedBytes ||
+                remote.phaseCode != job.phaseCode
             state = saveJob(current.put("owner", owner()), remote)
-            writeState(state)
-            cacheJobs(listOf(remote) + cachedHistory().filter { it.jobId != remote.jobId })
+            if (changed) {
+                writeState(state)
+                cacheJobs(listOf(remote) + cachedHistory().filter { it.jobId != remote.jobId })
+            }
             when (remote.status) {
                 "COMPLETED", "COMPLETED_PARTIAL" -> {
+                    invalidatePreflightCache()
                     saveLocalResult(remote)
                     return@withContext
                 }
-                "FAILED", "REJECTED", "EXPIRED" -> return@withContext
+                "FAILED", "REJECTED", "EXPIRED" -> {
+                    invalidatePreflightCache()
+                    return@withContext
+                }
                 "UPLOADING" -> {
                     state = sendRemaining(state)
                     val finished = jobViewOf(analysisPost(CloudOperation.APP_ANALYSIS_FINISH,
@@ -729,9 +860,23 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
                             .put("uploadToken", state.optString("uploadToken"))))
                     state = saveJob(readState() ?: state, finished)
                     writeState(state)
-                    if (finished.terminal) return@withContext
+                    cacheJobs(listOf(finished) +
+                        cachedHistory().filter { it.jobId != finished.jobId })
+                    if (finished.terminal) {
+                        invalidatePreflightCache()
+                        return@withContext
+                    }
+                    // Long-poll server: next status call itself waits.
+                    // Old server: space it out instead of asking at once.
+                    if (statusLongPollSupported == false)
+                        waitBeforeStatusMs = statusPollDelayMs(finished.status)
                 }
-                "UPLOADED", "QUEUED_FOR_ANALYSIS", "ANALYZING", "AWAITING_HUMAN" -> delay(12_000L)
+                "UPLOADED", "QUEUED_FOR_ANALYSIS", "ANALYZING", "AWAITING_HUMAN" ->
+                    // If the server held the long-poll, ask again right away;
+                    // if it answered instantly (old server), poll spaced
+                    // instead of the former fixed 12 s.
+                    waitBeforeStatusMs = if (statusElapsedMs >= 2_000L) 0L
+                        else statusPollDelayMs(remote.status)
                 else -> throw IOException("APP_ANALYSIS_INVALID_STATE")
             }
         }

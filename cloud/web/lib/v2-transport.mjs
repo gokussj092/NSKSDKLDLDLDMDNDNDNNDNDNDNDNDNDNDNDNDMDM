@@ -15,7 +15,8 @@ import { integrityNonce, publicKey, verifyProof, sha256 } from "./v2-proof.mjs";
 import { bindVerifiedRequest } from "./v2-bound-request.mjs";
 import { maintenanceEnabled } from "./c6-ops-store.mjs";
 import { jsonReply } from "./responses.mjs";
-import { routes,metadata,bodyLimit,rateClass } from "./v2-routes.mjs";
+import { routes,metadata,bodyLimit,rateClass,unmetered } from "./v2-routes.mjs";
+import { specificError } from "./error-codes.mjs";
 import { attestationChallenge,registeredKey,rememberKey,verifyHardware } from "./device-security.mjs";
 import { validBoundClaims,acceptBoundProof } from "./bound-auth.mjs";
 import { actionChallenge,verifyAction } from "./action-integrity.mjs";
@@ -156,7 +157,9 @@ async function jsonTransportCore(request,options={}) {
   if(diag){diag.op=op;diag.stage="admission";}
   try {
     const redis=await (options.storeProvider||store)();
-    if(await maintenanceEnabled(redis))return fail("SERVICE_UNAVAILABLE",503);
+    // Op 31 ads reports are unrestricted: even maintenance must not drop
+    // an impression report (auth/PoP/HPKE below still apply).
+    if(!unmetered.has(op)&&await maintenanceEnabled(redis))return fail("SERVICE_UNAVAILABLE",503);
     const ip=ipKey(request);
     // Carrier CGNAT shares public IPs across unrelated customers. Keep a high
     // edge safety ceiling in independent namespaces: catalog polling never
@@ -164,7 +167,8 @@ async function jsonTransportCore(request,options={}) {
     const traffic=rateClass(op);
     const ceiling=traffic==="metadata"?6000:traffic==="admission"?900:
       traffic==="upload"?1200:traffic==="analysis"?720:600;
-    if(!await throttle(redis,"spc2:edge:v3:"+traffic+":"+ip,ceiling,60))
+    // Op 31 ("ads") has no edge ceiling at all and consumes no counter.
+    if(traffic!=="ads"&&!await throttle(redis,"spc2:edge:v3:"+traffic+":"+ip,ceiling,60))
       return fail("RATE_LIMITED",429);
     let bearer="",claims;
     // Reject anonymous/expired callers before buffering their large payload.
@@ -355,10 +359,10 @@ async function jsonTransportCore(request,options={}) {
     if(diag)diag.stage="dispatch";
     return await (options.dispatch||dispatch)(op,internal);
   } catch(error) {
-    if(error?.code==="ENGINE_UNAVAILABLE")return fail("ENGINE_UNAVAILABLE",503);
-    if(error?.message==="INPUT_TOO_LARGE")return fail("INPUT_TOO_LARGE",413);
-    if(error?.message==="INVALID_REQUEST")return fail("INVALID_REQUEST",400);
-    return fail("SERVICE_UNAVAILABLE",503);
+    // Preserve specific server-owned codes (INVALID_WORKER_RESULT,
+    // ENGINE_TIMEOUT, ...) instead of collapsing into SERVICE_UNAVAILABLE.
+    const mapped=specificError(error);
+    return fail(mapped.code,mapped.status);
   }
 }
 
@@ -458,7 +462,7 @@ export async function transportRequest(request,options={}) {
     const traffic=rateClass(op);
     const ceiling=traffic==="metadata"?6000:traffic==="admission"?900:
       traffic==="upload"?1200:traffic==="analysis"?720:600;
-    if(!await throttle(redis,"spc2:hpke-edge:v3:"+traffic+":"+ipKey(request),ceiling,60)){
+    if(traffic!=="ads"&&!await throttle(redis,"spc2:hpke-edge:v3:"+traffic+":"+ipKey(request),ceiling,60)){
       await recordCatalogDownloadFailure(redis,{op,stage:"hpke-edge",status:429,code:"RATE_LIMITED"});
       return fail("RATE_LIMITED",429);
     }

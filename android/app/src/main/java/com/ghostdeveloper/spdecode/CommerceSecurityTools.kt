@@ -112,7 +112,9 @@ internal fun CommercePasswordPage(language:String,auth:NativeCommerceAuth,
                         submitting=true;error=null
                         try{
                             val current=user?:throw IllegalStateException("SIGN_IN_REQUIRED")
-                            try{
+                            // changeAccountPassword returns the merged account
+                            // snapshot; no extra GET account after saving.
+                            val updated=try{
                                 auth.changeAccountPassword(if(hasPassword)old else null,newer)
                             }catch(e:NativeCommerceAuth.AuthFailure){
                                 if(!hasPassword&&e.code=="REAUTHENTICATION_REQUIRED"){
@@ -121,7 +123,7 @@ internal fun CommercePasswordPage(language:String,auth:NativeCommerceAuth,
                                 }else throw e
                             }
                             old="";newer="";confirm=""
-                            onSaved(auth.account()?:throw IllegalStateException("SIGN_IN_REQUIRED"))
+                            onSaved(updated)
                         }catch(e:CancellationException){throw e}
                         catch(e:Exception){
                             error=when(NativeCommerceAuth.diagnostic(e)){

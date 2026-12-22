@@ -13,8 +13,19 @@ export const metadata=new Set([10,11,13,14,15,16,17,18,19,20,24,25,29,30,31]);
 export const uploads=new Set([22,27]);
 export const analysisJobs=new Set([21,23,26,28]);
 export const decodeWork=new Set([4,5,6,7,8,9,12]);
-export const rateClass=op=>metadata.has(op)?"metadata":uploads.has(op)?"upload":
+// Op 31 (ads impression report) is fully unmetered by owner decision: no
+// edge ceiling, no metadata/session throttle, no decoder work budget, and
+// it must never answer 429. Authentication, PoP replay protection, HPKE
+// and the 4 KiB body bound still apply — those are not rate limits.
+export const unmetered=new Set([31]);
+export const rateClass=op=>unmetered.has(op)?"ads":metadata.has(op)?"metadata":uploads.has(op)?"upload":
   analysisJobs.has(op)?"analysis":decodeWork.has(op)?"decode":"admission";
-// Operation 10 carries up to 500 known icon hashes for the differential
-// catalog bundle (~34 KiB of JSON); 40 KiB bounds it with the route cap.
-export const bodyLimit=op=>op===22||op===27?3*1024*1024:op===5?11*1024*1024:op===6?1024*1024:op===2?80000:op===18?16384:op===10?40960:4096;
+// Operation 10 carries up to 500 known icon hashes (~34 KiB) plus, for the
+// one-request differential catalog, up to 500 known app hashes (~43 KiB);
+// 96 KiB bounds both with the route cap. Legacy bodies are far smaller.
+// Op 31 also accepts a batched backlog {events:[...]} (Android sends up to
+// 32 reports per request; the handler caps the batch at 128), and op 15
+// accepts a batched error queue {type:"error-batch",reports:[...]} (up to
+// 20 sanitized reports). Both stay unmetered/once-charged as before; these
+// are only body-size bounds, never rate limits.
+export const bodyLimit=op=>op===22||op===27?3*1024*1024:op===5?11*1024*1024:op===6?1024*1024:op===2?80000:op===18?16384:op===10?98304:op===31?65536:op===15?32768:4096;

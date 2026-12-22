@@ -364,7 +364,17 @@ export async function recordAdsReport(claims,payload,options={}){
 }
 
 /** V2 op 31 handler. Bound claims only; the account token, when present,
- * lives inside the HPKE envelope like every other decode operation. */
+ * lives inside the HPKE envelope like every other decode operation.
+ * Two shapes, both unmetered (never 429 for rate reasons):
+ *  - legacy single report {token,event,reason?,accountToken?} (old APKs);
+ *  - batched backlog {events:[{token,event,reason?},...],accountToken?}
+ *    so a queued outbox drains in ONE request instead of a burst.
+ * Batch replies carry per-event results. A transient storage failure
+ * (503) fails the whole batch so the client keeps its queue and retries
+ * (reports are idempotent); definitive per-event rejections (unknown
+ * token, policy disabled, malformed event) are reported per event with
+ * HTTP 200 so one poison entry never blocks the rest of the queue. */
+export const ADS_REPORT_BATCH_MAX=128;
 export async function adsReportRequest(request,options={}){
  const claims=boundRequestClaims(request);
  if(!claims||claims.hpke!==true||claims.scope!=='decode'||
@@ -373,8 +383,30 @@ export async function adsReportRequest(request,options={}){
  let payload;
  try{payload=await request.clone().json();}
  catch{return jsonReply({error:{code:'INVALID_REQUEST'}},400);}
- if(!payload||typeof payload!=='object'||Array.isArray(payload)||
-    Object.keys(payload).some(key=>
+ if(!payload||typeof payload!=='object'||Array.isArray(payload))
+  return jsonReply({error:{code:'INVALID_REQUEST'}},400);
+ if(payload.events!==undefined){
+  if(Object.keys(payload).some(key=>!['events','accountToken'].includes(key))||
+     !Array.isArray(payload.events)||payload.events.length<1||
+     payload.events.length>ADS_REPORT_BATCH_MAX||
+     payload.events.some(item=>!item||typeof item!=='object'||
+      Array.isArray(item)||Object.keys(item).some(key=>
+       !['token','event','reason'].includes(key))))
+   return jsonReply({error:{code:'INVALID_REQUEST'}},400);
+  const results=[];
+  for(const item of payload.events){
+   const result=await recordAdsReport(claims,
+    {...item,accountToken:payload.accountToken},options);
+   if(!result.ok&&result.status>=503)
+    return jsonReply({error:{code:result.code}},result.status);
+   results.push(result.ok
+    ?{ok:true,state:result.state,duplicate:result.duplicate===true}
+    :{ok:false,code:result.code});
+  }
+  return jsonReply({status:'success',ads:{batch:true,
+   accepted:results.filter(r=>r.ok).length,results}},200);
+ }
+ if(Object.keys(payload).some(key=>
      !['token','event','reason','accountToken'].includes(key)))
   return jsonReply({error:{code:'INVALID_REQUEST'}},400);
  const result=await recordAdsReport(claims,payload,options);

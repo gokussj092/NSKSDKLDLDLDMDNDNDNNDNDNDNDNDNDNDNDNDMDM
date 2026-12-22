@@ -23,9 +23,9 @@ class HarnessPresentationTest {
         assertEquals("ANALYZING", HarnessPresentation.stage("ANALYZING", "ADVANCED_HEARTBEAT"))
         assertEquals("PREPARING", HarnessPresentation.stage(null, null))
     }
-    @Test fun normalTransferHasNoArtificialPause() {
+    @Test fun transfersHaveNoArtificialPause() {
         assertEquals(0L, HarnessPresentation.pauseMillis(false))
-        assertEquals(4500L, HarnessPresentation.pauseMillis(true))
+        assertEquals(0L, HarnessPresentation.pauseMillis(true))
         assertEquals("download-by-chunks", HarnessPresentation.TRANSFER_KEY)
         assertEquals("spdecode-catalog-sync", HarnessPresentation.TRANSFER_PREFS)
     }

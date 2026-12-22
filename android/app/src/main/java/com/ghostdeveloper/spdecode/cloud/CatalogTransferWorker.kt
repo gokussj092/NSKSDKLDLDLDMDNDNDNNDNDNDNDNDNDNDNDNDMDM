@@ -169,8 +169,11 @@ internal class CatalogTransferWorker(
         val previous = repository.currentVersion()
         if (automatic && version <= previous) return Result.success()
         if (automatic) CloudCatalogUpdates.recordAutomaticAttempt(app, version)
-        resumable = background || app.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,26,241,201,165), Context.MODE_PRIVATE)
-            .getBoolean("download-by-chunks", true)
+        // Chunked transfer only on explicit user choice; the normal route
+        // is the single differential op-10 request (repository falls back
+        // to chunks on route/server failure, and vice versa).
+        resumable = app.getSharedPreferences(Q3.d(41,9,252,210,181,154,112,86,127,18,241,219,175,129,99,76,103,26,241,201,165), Context.MODE_PRIVATE)
+            .getBoolean("download-by-chunks", false)
         if (Build.VERSION.SDK_INT >= 26) {
             notifications.createNotificationChannel(NotificationChannel(
                 CHANNEL, textContext.getString(R.string.catalog_background_channel), NotificationManager.IMPORTANCE_LOW))

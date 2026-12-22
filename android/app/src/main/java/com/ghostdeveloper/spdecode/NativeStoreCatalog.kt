@@ -1,6 +1,8 @@
 package com.ghostdeveloper.spdecode
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -58,7 +60,38 @@ internal data class NativeStoreCatalog(
         apiPlans.filter{apiSaleEnabled(it)}
     val adFreeForSale:StoreAdFreeOffer? get()=adFree?.takeIf{adFreeSaleEnabled(it)}
     companion object {
-        suspend fun load():NativeStoreCatalog?=withContext(Dispatchers.IO) {
+        // In-memory store cache: entering the store / ad-free page repeatedly
+        // must not re-download the catalog every time. Prices are display
+        // data only and are re-quoted server-side before checkout, so a few
+        // minutes of display staleness is safe; "refresh prices" forces it.
+        private const val CACHE_TTL_MS=5L*60L*1000L
+        @Volatile private var cachedCatalog:NativeStoreCatalog?=null
+        @Volatile private var cachedAtMs:Long=0L
+        private val loadMutex=Mutex()
+        /** Last catalog in memory (possibly stale), for instant display. */
+        fun cached():NativeStoreCatalog?=cachedCatalog
+        suspend fun load(forceRefresh:Boolean=false):NativeStoreCatalog?{
+            if(!forceRefresh){
+                cachedCatalog?.takeIf{
+                    System.currentTimeMillis()-cachedAtMs in 0..CACHE_TTL_MS
+                }?.let{return it}
+            }
+            // Single-flight: concurrent store entries share one download.
+            return loadMutex.withLock{
+                if(!forceRefresh){
+                    cachedCatalog?.takeIf{
+                        System.currentTimeMillis()-cachedAtMs in 0..CACHE_TTL_MS
+                    }?.let{return@withLock it}
+                }
+                val fresh=fetch(forceRefresh)
+                if(fresh!=null){
+                    cachedCatalog=fresh
+                    cachedAtMs=System.currentTimeMillis()
+                    fresh
+                }else cachedCatalog // stale display beats an empty store
+            }
+        }
+        private suspend fun fetch(forceRefresh:Boolean):NativeStoreCatalog?=withContext(Dispatchers.IO) {
             var connection:HttpURLConnection?=null
             try {
                 val q=NativeProfileRules.r(19,0,"")
@@ -67,7 +100,7 @@ internal data class NativeStoreCatalog(
                 connection.connectTimeout=8000
                 connection.readTimeout=8000
                 connection.setRequestProperty(q[2],q[3])
-                connection.setRequestProperty(q[4],"no-cache")
+                connection.setRequestProperty(q[4],if(forceRefresh)"no-cache" else q[5])
                 if(connection.responseCode!=200)return@withContext null
                 if(!connection.contentType.orEmpty().lowercase().startsWith(q[10]))
                     return@withContext null

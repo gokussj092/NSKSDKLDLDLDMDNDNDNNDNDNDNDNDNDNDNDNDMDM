@@ -54,7 +54,7 @@ function messageRow(row,env,viewer='user'){
       avatar:row.agent_avatar??null
     }}:{})};
 }
-async function supportMessageRows(db,threadId){
+async function supportMessageRows(db,threadId,{after=null,limit=150}={}){
   // Resolve the current photo by immutable author id. Keep the stored
   // name/role/avatar snapshots intact for audit and deleted staff accounts.
   const head=`SELECT m.id,m.thread_id,m.sender_kind,m.ciphertext,m.created_at,
@@ -63,22 +63,28 @@ async function supportMessageRows(db,threadId){
     CASE WHEN a.id IS NOT NULL THEN a.avatar ELSE m.agent_avatar END AS agent_avatar
     FROM spdecode_shop.support_messages m
     LEFT JOIN spdecode_shop.staff_accounts a ON a.id::text=m.agent_id`;
-  const order=`
-    WHERE m.thread_id=$1 ORDER BY m.created_at ASC,m.id ASC LIMIT 150`;
+  // Differential cursor: only rows strictly after (created_at,id) of the
+  // client's last seen message. Tuple comparison keeps same-timestamp
+  // messages from being skipped or repeated.
+  const order=after?`
+    WHERE m.thread_id=$1 AND (m.created_at,m.id)>($2::timestamptz,$3::uuid)
+    ORDER BY m.created_at ASC,m.id ASC LIMIT ${limit}`:`
+    WHERE m.thread_id=$1 ORDER BY m.created_at ASC,m.id ASC LIMIT ${limit}`;
+  const params=after?[threadId,after.created_at,after.id]:[threadId];
   try{
     return (await db.query(head+`
     att.id AS attachment_id,att.mime_type AS attachment_mime_type,
     att.byte_size AS attachment_byte_size,att.width AS attachment_width,
     att.height AS attachment_height,`+tail+`
     LEFT JOIN spdecode_shop.support_attachments att ON att.message_id=m.id`+
-    order,[threadId])).rows;
+    order,params)).rows;
   }catch(e){
     // Migration 019 not applied yet (the VPS updater deploys code without
     // running commerce migrations): degrade to the pre-019 text-only
     // listing instead of breaking both inboxes with 42P01. Any other
     // missing relation still fails on the retry and propagates.
     if(e?.code!=='42P01'||!/support_attachments/.test(e.message||''))throw e;
-    return (await db.query(head+tail+order,[threadId])).rows;
+    return (await db.query(head+tail+order,params)).rows;
   }
 }
 function shareSupportAvatars(inbox){
@@ -349,7 +355,12 @@ export async function createSupportThread(accountId,input,{db=database(),env=pro
   // notice store must never fail the thread creation itself, and the
   // deterministic id keeps follow-up messages from duplicating it.
   await publishNewSupportMessageNotice(result.id,{db,env}).catch(()=>{});
-  return result;
+  const delta=await mutationDelta(accountId,result.id,
+    (await supportMessageRows(db,result.id).catch(()=>[]))[0]?.id,{db,env});
+  if(delta.thread)delta.thread={...delta.thread,
+    messages:(await supportMessageRows(db,result.id).catch(()=>[]))
+      .map(row=>messageRow(row,env))};
+  return {...result,...delta};
 }
 export async function sendSupportMessage(accountId,threadId,input,{db=database(),env=process.env,noticeRoot}={}){
   secret(env);
@@ -374,15 +385,185 @@ export async function sendSupportMessage(accountId,threadId,input,{db=database()
   // Best-effort notice, same as thread creation: a failing notice store
   // must never discard a message the user already sent.
   await publishNewSupportMessageNotice(threadId,{db,env}).catch(()=>{});
-  return result;
+  return {...result,
+    ...await mutationDelta(accountId,threadId,result.id,{db,env})};
 }
+// --- Differential sync cursor (POST action:"sync"/"unread") ---
+// The cursor is opaque to the client: per thread it carries a short
+// fingerprint of everything the summary shows (status, subject,
+// category, last_message_at, unread, staffReadAt, agent name/role/
+// avatar, agentOnline) plus the last message id the client holds, and
+// the suspension state. Comparing fingerprints detects renames,
+// assignments, closes, read receipts and presence changes that never
+// bump last_message_at, without any server-side cursor storage or
+// migration. Only changed summaries and messages after the client's
+// last id travel in a delta; the full inbox stays the initial load.
+const isoOf=value=>value==null?null:new Date(value).toISOString();
+function threadFingerprint(summary){
+ const agent=summary.agent;
+ return createHash('sha256').update(JSON.stringify([
+  summary.status,summary.subject,summary.category,
+  isoOf(summary.last_message_at),summary.unread,summary.staffReadAt??null,
+  agent?.name??null,agent?.role??null,
+  agent?.avatar?createHash('sha256').update(agent.avatar).digest('hex'):null,
+  summary.agentOnline===true])).digest('hex').slice(0,16);
+}
+export function encodeSupportCursor(state){
+ return Buffer.from(JSON.stringify({v:1,
+  s:state.suspension?.suspendedUntil??null,
+  t:state.threads.map(t=>[t.id,threadFingerprint(t),t.lastMessageId??null])}),
+  'utf8').toString('base64url');
+}
+export function decodeSupportCursor(cursor){
+ if(typeof cursor!=='string'||cursor.length<8||cursor.length>16384)return null;
+ try{
+  const data=JSON.parse(Buffer.from(cursor,'base64url').toString('utf8'));
+  if(!data||data.v!==1||!Array.isArray(data.t)||data.t.length>50||
+     !(data.s===null||typeof data.s==='string'))return null;
+  const threads=new Map();
+  for(const entry of data.t){
+   if(!Array.isArray(entry)||entry.length!==3||!UUID.test(entry[0])||
+      !/^[0-9a-f]{16}$/.test(entry[1])||
+      !(entry[2]===null||UUID.test(entry[2])))return null;
+   threads.set(entry[0],{fingerprint:entry[1],lastMessageId:entry[2]});
+  }
+  return {suspensionUntil:data.s,threads};
+ }catch{return null;}
+}
+/** Summary state for sync/unread: no message bodies, no decryption. */
+export async function userSupportState(accountId,
+    {db=database(),env=process.env,redis=null}={}){
+ secret(env);
+ const rows=(await db.query(`SELECT t.id,t.subject,t.category,t.status,
+    t.last_message_at,t.assigned_staff_id,
+    a.display_name AS assigned_agent_name,a.role AS assigned_agent_role,
+    a.avatar AS assigned_agent_avatar,
+    last.id AS last_message_id,
+    (SELECT MAX(r.read_at) FROM spdecode_shop.support_thread_reads r
+      WHERE r.thread_id=t.id AND r.reader_kind='staff') AS staff_read_at,
+    (SELECT COUNT(*)::integer FROM spdecode_shop.support_messages m
+      LEFT JOIN spdecode_shop.support_thread_reads r
+        ON r.thread_id=t.id AND r.reader_kind='user' AND r.reader_id=$1
+      WHERE m.thread_id=t.id AND m.sender_kind='admin'
+        AND (r.read_at IS NULL OR m.created_at>r.read_at)) AS unread
+  FROM spdecode_shop.support_threads t
+  LEFT JOIN spdecode_shop.staff_accounts a ON a.id=t.assigned_staff_id
+  LEFT JOIN LATERAL (SELECT id FROM spdecode_shop.support_messages
+    WHERE thread_id=t.id ORDER BY created_at DESC,id DESC LIMIT 1) last ON true
+  WHERE t.account_id=$1 ORDER BY t.last_message_at DESC LIMIT 50`,
+  [accountId])).rows;
+ const presence=await staffPresenceOnline(redis,rows.map(r=>r.assigned_staff_id));
+ const suspension=suspensionView(await activeSuspension(db,accountId));
+ const threads=rows.map(row=>{
+  const {assigned_staff_id:assignedStaffId,assigned_agent_name:name,
+   assigned_agent_role:role,assigned_agent_avatar:avatar,
+   last_message_id:lastMessageId,staff_read_at:staffReadAt,...rest}=row;
+  return {...rest,agent:name?{name,role,avatar:avatar??null}:null,
+   agentOnline:presence.get(assignedStaffId)??false,
+   staffReadAt:staffReadAt?isoOf(staffReadAt):null,
+   lastMessageId:lastMessageId??null};
+ });
+ return {threads,suspension,
+  unreadTotal:threads.reduce((n,t)=>n+t.unread,0)};
+}
+const publicSummary=({lastMessageId,...summary})=>summary;
+/** Lightweight unread counter for the drawer badge (action:"unread"). */
+export async function supportUnread(accountId,options={}){
+ const state=await userSupportState(accountId,options);
+ return {unreadTotal:state.unreadTotal,cursor:encodeSupportCursor(state)};
+}
+async function deltaMessages(db,env,threadId,lastMessageId){
+ let after=null;
+ if(lastMessageId)after=(await db.query(
+  `SELECT id,created_at FROM spdecode_shop.support_messages
+   WHERE id=$1 AND thread_id=$2`,[lastMessageId,threadId])).rows[0]||null;
+ const rows=await supportMessageRows(db,threadId,
+  after?{after,limit:150}:{limit:150});
+ return rows.map(row=>({...messageRow(row,env),threadId}));
+}
+/**
+ * Real-time differential sync (POST action:"sync"): holds up to waitMs
+ * (max 25 s) until something changes for this account, then returns
+ * only changed thread summaries plus messages newer than the cursor.
+ * No cursor / invalid cursor -> {reset:true} with the full inbox, so
+ * the client resyncs in one request. The GET summary/thread
+ * differential routes keep working unchanged alongside this.
+ */
+export async function syncUserSupport(accountId,{cursor=null,waitMs=0}={},
+    {db=database(),env=process.env,redis=null,sharedAvatars=false,
+     sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+ secret(env);
+ const known=decodeSupportCursor(cursor);
+ if(!known){
+  const inbox=await listUserSupport(accountId,{db,env,redis,sharedAvatars});
+  return {reset:true,...inbox};
+ }
+ const wait=Number.isSafeInteger(waitMs)
+  ?Math.min(25_000,Math.max(0,waitMs)):0;
+ const deadline=Date.now()+wait;
+ let lastCloseCheck=0;
+ for(;;){
+  if(Date.now()-lastCloseCheck>=10_000){
+   await closeInactiveThreads(db);lastCloseCheck=Date.now();
+  }
+  const state=await userSupportState(accountId,{db,env,redis});
+  const changed=state.threads.filter(thread=>{
+   const prior=known.threads.get(thread.id);
+   return !prior||prior.fingerprint!==threadFingerprint(thread);
+  });
+  const deletedThreadIds=[...known.threads.keys()]
+   .filter(id=>!state.threads.some(t=>t.id===id));
+  const suspensionChanged=
+   (state.suspension?.suspendedUntil??null)!==known.suspensionUntil;
+  if(changed.length||deletedThreadIds.length||suspensionChanged||
+     Date.now()>=deadline){
+   const messages=[];
+   for(const thread of changed){
+    const prior=known.threads.get(thread.id);
+    if(prior&&prior.lastMessageId===thread.lastMessageId)continue;
+    messages.push(...await deltaMessages(db,env,thread.id,
+     prior?.lastMessageId??null));
+   }
+   const result={cursor:encodeSupportCursor(state),
+    threads:changed.map(publicSummary),messages,deletedThreadIds,
+    unreadTotal:state.unreadTotal,suspension:state.suspension};
+   if(!sharedAvatars)return result;
+   const shared=shareSupportAvatars({threads:result.threads.map(summary=>
+    ({...summary,messages:result.messages.filter(m=>m.threadId===summary.id)}))});
+   return {...result,threads:shared.threads.map(({messages:_m,...t})=>t),
+    messages:shared.threads.flatMap(t=>t.messages),
+    avatarFormat:'shared-v1',avatars:shared.avatars};
+  }
+  await sleep(Math.min(1_500,Math.max(1,deadline-Date.now())));
+ }
+}
+/** Best-effort mutation enrichment: the created message + authoritative
+ * thread summary + fresh cursor, so the client merges instead of
+ * re-downloading the inbox. Never fails the committed mutation. */
+async function mutationDelta(accountId,threadId,messageId,{db,env,redis=null}){
+ try{
+  const state=await userSupportState(accountId,{db,env,redis});
+  const thread=state.threads.find(t=>t.id===threadId);
+  if(!thread)return {};
+  const rows=await supportMessageRows(db,threadId);
+  const row=rows.find(r=>r.id===messageId);
+  return {thread:publicSummary(thread),
+   ...(row?{message:{...messageRow(row,env),threadId}}:{}),
+   cursor:encodeSupportCursor(state),unreadTotal:state.unreadTotal,
+   suspension:state.suspension};
+ }catch{return {};}
+}
+
 export async function listUserSupport(accountId,{db=database(),env=process.env,redis=null,sharedAvatars=false}={}){
   secret(env);
   await closeInactiveThreads(db);
   const threads=(await db.query(`SELECT t.id,t.subject,t.category,t.status,t.last_message_at,t.assigned_staff_id,
-    a.display_name AS assigned_agent_name,a.role AS assigned_agent_role,a.avatar AS assigned_agent_avatar
+    a.display_name AS assigned_agent_name,a.role AS assigned_agent_role,a.avatar AS assigned_agent_avatar,
+    last.id AS last_message_id
     FROM spdecode_shop.support_threads t
     LEFT JOIN spdecode_shop.staff_accounts a ON a.id=t.assigned_staff_id
+    LEFT JOIN LATERAL (SELECT id FROM spdecode_shop.support_messages
+      WHERE thread_id=t.id ORDER BY created_at DESC,id DESC LIMIT 1) last ON true
     WHERE t.account_id=$1 ORDER BY t.last_message_at DESC LIMIT 50`,[accountId])).rows;
   // Presencia real del agente asignado (best-effort: sin Redis = offline).
   const presence=await staffPresenceOnline(redis,threads.map(t=>t.assigned_staff_id));
@@ -403,13 +584,106 @@ export async function listUserSupport(accountId,{db=database(),env=process.env,r
     const staffReadAt=staffReads.get(thread.id)??null;
     // Only public presentation fields, never staff ids or login details.
     const {assigned_staff_id:assignedStaffId,assigned_agent_name:name,
-      assigned_agent_role:role,assigned_agent_avatar:avatar,...rest}=thread;
+      assigned_agent_role:role,assigned_agent_avatar:avatar,
+      last_message_id:lastMessageId,...rest}=thread;
     const agent=name?{name,role,avatar:avatar??null}:null;
-    return {...rest,agent,agentOnline:presence.get(assignedStaffId)??false,unread,staffReadAt,messages:rendered};
+    return {...rest,agent,agentOnline:presence.get(assignedStaffId)??false,unread,staffReadAt,
+      lastMessageId:lastMessageId??null,messages:rendered};
   }));
-  const inbox={threads:messages,unreadTotal:messages.reduce((n,t)=>n+t.unread,0),
-    suspension:suspensionView(suspension)};
+  const inbox={threads:messages.map(publicSummary),
+    unreadTotal:messages.reduce((n,t)=>n+t.unread,0),
+    suspension:suspensionView(suspension),
+    cursor:encodeSupportCursor({threads:messages,
+      suspension:suspensionView(suspension)})};
   return sharedAvatars?shareSupportAvatars(inbox):inbox;
+}
+
+/** Lightweight unread counter: no message bodies, no decryption.
+ * Poll this; fetch a thread differential only when lastMessageId moves. */
+export async function supportSummary(accountId,{db=database(),env=process.env,redis=null}={}){
+  secret(env);
+  await closeInactiveThreads(db);
+  const threads=(await db.query(`SELECT t.id,t.subject,t.category,t.status,t.last_message_at,t.assigned_staff_id,
+      a.display_name AS assigned_agent_name,a.role AS assigned_agent_role,
+      a.avatar AS assigned_agent_avatar,
+      (SELECT MAX(r.read_at) FROM spdecode_shop.support_thread_reads r
+        WHERE r.thread_id=t.id AND r.reader_kind='staff') AS staff_read_at,
+      last.id AS last_message_id,
+      (SELECT COUNT(*)::integer FROM spdecode_shop.support_messages m
+        LEFT JOIN spdecode_shop.support_thread_reads r
+          ON r.thread_id=t.id AND r.reader_kind='user' AND r.reader_id=$1
+        WHERE m.thread_id=t.id AND m.sender_kind='admin'
+          AND (r.read_at IS NULL OR m.created_at>r.read_at)) AS unread
+    FROM spdecode_shop.support_threads t
+    LEFT JOIN spdecode_shop.staff_accounts a ON a.id=t.assigned_staff_id
+    LEFT JOIN LATERAL (SELECT id FROM spdecode_shop.support_messages
+      WHERE thread_id=t.id ORDER BY created_at DESC,id DESC LIMIT 1) last ON true
+    WHERE t.account_id=$1 ORDER BY t.last_message_at DESC LIMIT 50`,[accountId])).rows;
+  const presence=await staffPresenceOnline(redis,threads.map(t=>t.assigned_staff_id));
+  const suspension=await activeSuspension(db,accountId);
+  const stateThreads=threads.map(row=>{
+    const {assigned_staff_id:assignedStaffId,assigned_agent_name:name,
+      assigned_agent_role:role,assigned_agent_avatar:avatar,
+      last_message_id:lastMessageId,staff_read_at:staffReadAt,...rest}=row;
+    return {...rest,agent:name?{name,role,avatar:avatar??null}:null,
+      agentOnline:presence.get(assignedStaffId)??false,
+      staffReadAt:staffReadAt?isoOf(staffReadAt):null,
+      lastMessageId:lastMessageId??null};
+  });
+  const list=stateThreads.map(({subject,category,agent,staffReadAt,...t})=>t);
+  return {summary:true,threads:list,
+    unreadTotal:list.reduce((n,t)=>n+t.unread,0),
+    suspension:suspensionView(suspension),
+    cursor:encodeSupportCursor({threads:stateThreads,
+      suspension:suspensionView(suspension)})};
+}
+
+/** Differential thread fetch: only messages after the client's cursor
+ * (its last message id). Unknown/foreign cursor -> reset:true with the
+ * full (<=150) thread so the client resyncs in one request. */
+export async function listUserSupportSince(accountId,threadId,afterId,
+    {db=database(),env=process.env,redis=null,sharedAvatars=false}={}){
+  secret(env);
+  if(!UUID.test(threadId)||!UUID.test(afterId))fail('INVALID_REQUEST');
+  await closeInactiveThreads(db);
+  const thread=(await db.query(`SELECT t.id,t.subject,t.category,t.status,t.last_message_at,t.assigned_staff_id,
+      a.display_name AS assigned_agent_name,a.role AS assigned_agent_role,a.avatar AS assigned_agent_avatar
+    FROM spdecode_shop.support_threads t
+    LEFT JOIN spdecode_shop.staff_accounts a ON a.id=t.assigned_staff_id
+    WHERE t.id=$1 AND t.account_id=$2`,[threadId,accountId])).rows[0];
+  if(!thread)fail('SUPPORT_NOT_FOUND',404);
+  const cursor=(await db.query(`SELECT id,created_at FROM spdecode_shop.support_messages
+    WHERE id=$1 AND thread_id=$2`,[afterId,threadId])).rows[0];
+  const rows=await supportMessageRows(db,threadId,
+    cursor?{after:cursor,limit:151}:{limit:150});
+  const hasMore=!!cursor&&rows.length>150;
+  const rendered=rows.slice(0,150).map(x=>messageRow(x,env));
+  const reads=await readTimes(db,'user',accountId);
+  const since=reads.get(threadId);
+  // Unread is counted in SQL over the whole thread, not just this page.
+  const unread=(await db.query(`SELECT COUNT(*)::integer AS n
+    FROM spdecode_shop.support_messages m
+    WHERE m.thread_id=$1 AND m.sender_kind='admin'
+      AND ($2::timestamptz IS NULL OR m.created_at>$2)`,
+    [threadId,since===undefined?null:new Date(since).toISOString()])).rows[0]?.n??0;
+  const summary=await supportSummary(accountId,{db,env,redis});
+  const staffReadAt=(await db.query(`SELECT MAX(read_at) AS staff_read_at
+    FROM spdecode_shop.support_thread_reads
+    WHERE reader_kind='staff' AND thread_id=$1`,[threadId])).rows[0]?.staff_read_at;
+  const presence=await staffPresenceOnline(redis,[thread.assigned_staff_id]);
+  const {assigned_staff_id:assignedStaffId,assigned_agent_name:name,
+    assigned_agent_role:role,assigned_agent_avatar:avatar,...rest}=thread;
+  const agent=name?{name,role,avatar:avatar??null}:null;
+  const result={differential:true,reset:!cursor,threadId,
+    thread:{...rest,agent,agentOnline:presence.get(assignedStaffId)??false,
+      unread,staffReadAt:staffReadAt?new Date(staffReadAt).toISOString():null},
+    messages:rendered,
+    nextCursor:rendered.length?rendered[rendered.length-1].id:afterId,
+    hasMore,unread,unreadTotal:summary.unreadTotal,
+    suspension:summary.suspension};
+  if(!sharedAvatars)return result;
+  const shared=shareSupportAvatars({threads:[{...result.thread,messages:result.messages}]});
+  return {...result,avatarFormat:'shared-v1',avatars:shared.avatars};
 }
 export async function listAdminSupport({db=database(),env=process.env,principal=null,redis=null}={}){
   secret(env);

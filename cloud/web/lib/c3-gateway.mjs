@@ -20,6 +20,7 @@ import {takeStreakAccountToken,withDecodeStreak} from "./commerce/decode-account
 import {prepareAds,checkAdsGate,withAdsDirective} from "./commerce/ads-policy.mjs";
 import {takePlayTesterFields} from "./commerce/play-testers.mjs";
 import {SUPPLIED_CATALOG_ITEMS} from "./supplied-integrations.mjs";
+import {specificError,isSpecificCode} from "./error-codes.mjs";
 const suppliedCatalogIds=new Set(SUPPLIED_CATALOG_ITEMS.map(x=>x.id));
 
 import {negotiatesExport,negotiatesHatExport,negotiatesDynamicExport,exportPolicy,exportAllowed,EXPORT_PROFILE} from "./compatible-export-policy.mjs";
@@ -66,6 +67,10 @@ const ERROR_MESSAGES = Object.freeze({
   REMOTE_INTEGRITY_FAILED:"Falló la integridad de la respuesta remota.",
   REMOTE_TOO_LARGE:"El contenido remoto excede el límite.",
   REMOTE_DECODER_FAILED:"No se pudo descifrar la configuración remota.",
+  INVALID_WORKER_RESULT:"El motor devolvió un resultado inválido para esta entrada.",
+  INVALID_WORKER_JSON:"El motor devolvió una respuesta ilegible.",
+  INVALID_WORKER_SHAPE:"El motor devolvió una respuesta con formato inválido.",
+  INVALID_CAPABILITIES:"El motor devolvió capacidades inválidas.",
 });
 export function failure(code,status=400,details=null) {
   const message = ERROR_MESSAGES[code] || ERROR_MESSAGES.SERVICE_UNAVAILABLE;
@@ -635,7 +640,7 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
     return jsonReply({...decoded,requestId:randomUUID()},200);
   }
   const code=decoded.error?.code;
-  const recognized=Object.hasOwn(ERROR_MESSAGES,code) && !["INTEGRITY_REJECTED","UNAUTHORIZED"].includes(code);
+  const recognized=(Object.hasOwn(ERROR_MESSAGES,code)||isSpecificCode(code)) && !["INTEGRITY_REJECTED","UNAUTHORIZED"].includes(code);
   const safeStatus = [400,401,403,413,422,429,503,504].includes(response.status) ? response.status : 503;
   return failure(recognized?code:"SERVICE_UNAVAILABLE",recognized?safeStatus:503);
 }
@@ -802,16 +807,15 @@ export async function decodeRequest(request,kind,options={}) {
       adsCtx);
   }catch(error){
     if(telemetry && !recorded && redis && lease){
-      try{await recordWorkerResult(redis,"failed",{...telemetry,errorCode:isExternalImportError(error)?error.code:"ENGINE_UNAVAILABLE",
+      try{await recordWorkerResult(redis,"failed",{...telemetry,errorCode:isExternalImportError(error)?error.code:specificError(error).code,
           latencyMs:started===null?null:performance.now()-started,
           appVersion:request.headers.get("x-spdecode-app-version")});}catch{}
     }
     if(isExternalImportError(error))return failure(error.code,error.status);
-    if(error?.code==="INPUT_TOO_LARGE")return failure("INPUT_TOO_LARGE",413);
-    if(error?.code==="INVALID_BASE64")return failure("INVALID_BASE64",400);
-    if(error?.code==="INVALID_CREDENTIALS")return failure("INVALID_CREDENTIALS",400);
-    if(error?.code==="INVALID_REQUEST")return failure("INVALID_REQUEST",400);
-    return failure("SERVICE_UNAVAILABLE",503);
+    // INVALID_WORKER_RESULT and friends keep their specific code/status;
+    // only truly unknown exceptions collapse to SERVICE_UNAVAILABLE.
+    const mapped=specificError(error);
+    return failure(mapped.code,mapped.status);
   }finally{if(redis&&lease){try{await releaseSlot(redis,claims.jti,lease);}catch{}}}
 }
 export async function challengeRequest(request,options={}) {
@@ -866,9 +870,8 @@ export async function npvsIdentityRequest(request,options={}) {
       throw Error("identity mismatch");
     return jsonReply({identity:key},201);
   }catch(error){
-    if(error?.code==="INVALID_REQUEST")return failure("INVALID_REQUEST",400);
-    if(error?.code==="INPUT_TOO_LARGE")return failure("INPUT_TOO_LARGE",413);
-    return failure("SERVICE_UNAVAILABLE",503);
+    const mapped=specificError(error);
+    return failure(mapped.code,mapped.status);
   }
   finally{if(redis&&lease&&claims){try{await releaseSlot(redis,claims.jti,lease);}catch{}}}
 }
@@ -883,9 +886,8 @@ export async function sessionRequest(request,options={}) {
     if(result.error)return failure(result.error,result.status);
     return jsonReply({apiVersion:"v1",...result},201);
   }catch(error){
-    if(error?.code==="INVALID_REQUEST")return failure("INVALID_REQUEST",400);
-    if(error?.code==="INPUT_TOO_LARGE")return failure("INPUT_TOO_LARGE",413);
-    return failure("SERVICE_UNAVAILABLE",503);
+    const mapped=specificError(error);
+    return failure(mapped.code,mapped.status);
   }
 }
 export async function qaSessionRequest(request,options={}) {
@@ -899,8 +901,8 @@ export async function qaSessionRequest(request,options={}) {
     if(result.error)return failure(result.error,result.status);
     return jsonReply({apiVersion:"v1",...result},201);
   }catch(error){
-    return failure(error?.code==="INVALID_REQUEST"?"INVALID_REQUEST":"SERVICE_UNAVAILABLE",
-      error?.code==="INVALID_REQUEST"?400:503);
+    const mapped=specificError(error);
+    return failure(mapped.code,mapped.status);
   }
 }
 export async function capabilitiesRequest(options={}) {
@@ -925,7 +927,7 @@ export async function capabilitiesRequest(options={}) {
       nurRemoteEnabled:nurConfigured(),
       note:"Rutas de ejecución disponibles; certificación de versiones reales pendiente.",
     });
-  }catch{return failure("SERVICE_UNAVAILABLE",503);}
+  }catch(error){const mapped=specificError(error);return failure(mapped.code,mapped.status);}
 }
 export async function readinessRequest(options={}) {
   if(!enabled())return jsonReply({apiVersion:"v1",status:"not_ready",reason:"CLOUD_SECURITY_GATE_DISABLED"},503);

@@ -2,6 +2,7 @@
 import {readFile,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {withFileLock,atomicJson} from './durable-json.mjs';
+import {cachedReadFile} from './file-cache.mjs';
 const ROOT=process.env.CLOUD_V2_POLICY_ROOT||'/app/provider-control';
 const FILE='v2-availability.json';
 const initial=()=>({version:1,enabled:true,revision:0});
@@ -15,7 +16,7 @@ function validate(v) {
 }
 async function read(root) {
  let raw;
- try{raw=await readFile(join(root,FILE),'utf8');}
+ try{raw=await cachedReadFile(join(root,FILE));}
  catch(e){if(e.code==='ENOENT')return null;throw Error('V2_POLICY_UNAVAILABLE');}
  if(Buffer.byteLength(raw)>1024)throw Error('V2_POLICY_INVALID');
  try{return validate(JSON.parse(raw));}catch{throw Error('V2_POLICY_INVALID');}

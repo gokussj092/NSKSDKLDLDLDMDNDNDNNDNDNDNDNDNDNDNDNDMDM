@@ -14,6 +14,7 @@ import {sharedCatalog} from "./server-vpn-result-cache.mjs";
 import {catalogCacheConfig} from "./server-vpn-cache-controls.mjs";
 import {safePartialSummary} from "./c16-problem-observability.mjs";
 import {workBudget} from "./device-security.mjs";
+import {specificError} from "./error-codes.mjs";
 
 export async function decodeServerVpn(request,opts={}){
   if(!enabled())return notEnabled();
@@ -83,28 +84,23 @@ export async function decodeServerVpn(request,opts={}){
   }catch(error){
     // Distinguish worker schema/output failures from transient network errors.
     // Persist only sanitized buckets and length; never log VPN payload bytes.
-    const workerErrors={
-      INVALID_WORKER_JSON:"REMOTE_DECODER_FAILED",
-      INVALID_WORKER_SHAPE:"REMOTE_DECODER_FAILED",
-      INVALID_WORKER_RESULT:"REMOTE_DECODER_FAILED",
-      OUTPUT_OVER_LIMIT:"OUTPUT_TOO_LARGE",
-    };
-    const code=error?.code||workerErrors[error?.message]||"SERVICE_UNAVAILABLE";
+    // Specific codes stay specific: INVALID_WORKER_RESULT is reported
+    // as itself (502), not collapsed into REMOTE_DECODER_FAILED or
+    // SERVICE_UNAVAILABLE. Unknown exceptions still map to the latter.
+    const mapped=specificError(error),code=mapped.code;
     if(redis&&lease)try{await recordWorkerResult(redis,"failed",{kind:"server-vpn",format:providerId,bytes:downloadedBytes,
       errorCode:code,latencyMs:started===null?null:performance.now()-started,
       route:"live",app:providerId,origin:providerId,
       appVersion:request.headers.get("x-spdecode-app-version")});}catch{}
-    if(code==="ENGINE_UNAVAILABLE")return failure(code,503);
-    if(code==="REMOTE_DECODER_FAILED")return failure(code,502);
-    if(code==="OUTPUT_TOO_LARGE")return failure(code,413);
+    if(code!=="SERVICE_UNAVAILABLE"&&!(error instanceof VpnProviderError))
+      return failure(code,mapped.status);
     if(error instanceof VpnProviderError){
       const statuses={REMOTE_NOT_CONFIGURED:503,UNSUPPORTED_FORMAT:422,
         REMOTE_NETWORK_DENIED:502,REMOTE_PROVIDER_UNAVAILABLE:502,
         REMOTE_RESPONSE_INVALID:422,REMOTE_TOO_LARGE:413};
       return failure(error.code,statuses[error.code]||503);
     }
-    return failure(error?.code==="INVALID_REQUEST"?"INVALID_REQUEST":"SERVICE_UNAVAILABLE",
-      error?.code==="INVALID_REQUEST"?400:503);
+    return failure(code,mapped.status);
   }finally{
     if(redis&&lease)try{await releaseSlot(redis,claims.jti,lease);}catch{}
   }

@@ -10,7 +10,8 @@ import java.io.IOException
  * messages or stack traces in user-visible text.
  */
 internal object CloudUserErrors {
-    private fun resource(cause:Throwable,format:String?):Int {
+    /** Distinct localized text per failure code; internal for tests. */
+    internal fun resourceId(cause:Throwable,format:String?):Int {
         if(cause is CloudDecodeClient.Failure) {
             return when(cause.code) {
                 "NPVS_PROTECTION_UNSUPPORTED" -> R.string.cloud_failure_npvs_unsupported
@@ -26,7 +27,7 @@ internal object CloudUserErrors {
                 "INVALID_CREDENTIALS" -> R.string.cloud_failure_credentials
                 "LEGAL_CONSENT_REQUIRED","USER_CONSENT_REQUIRED" -> R.string.cloud_failure_consent
                 "INTEGRITY_REJECTED","PLAY_POLICY_REJECTED","ATTESTATION_REJECTED" -> R.string.cloud_failure_integrity
-                "INTEGRITY_UNAVAILABLE" -> R.string.cloud_failure_unavailable
+                "INTEGRITY_UNAVAILABLE" -> R.string.cloud_failure_integrity
                 "UNAUTHORIZED","EXPIRED_CHALLENGE" -> R.string.cloud_failure_session
                 "RATE_LIMITED" -> R.string.cloud_failure_rate
                 "AD_REQUIRED" -> R.string.cloud_failure_ad_required
@@ -48,8 +49,26 @@ internal object CloudUserErrors {
                 "ENGINE_TIMEOUT" -> R.string.cloud_failure_timeout
                 "SERVICE_MAINTENANCE" -> R.string.cloud_failure_maintenance
                 "REMOTE_CONFIG_UNAVAILABLE" -> R.string.cloud_failure_config_unavailable
-                "ENGINE_UNAVAILABLE","REMOTE_NOT_CONFIGURED","REMOTE_PROVIDER_UNAVAILABLE" ->
-                    R.string.cloud_failure_unavailable
+                // Each unavailable state keeps its own text: the user
+                // must be able to tell a busy engine, an unconfigured
+                // option, a silent provider and a disabled decoder
+                // apart instead of one generic "service disabled".
+                "ENGINE_UNAVAILABLE" -> R.string.cloud_failure_engine_unavailable
+                "REMOTE_NOT_CONFIGURED" -> R.string.cloud_failure_remote_not_configured
+                "REMOTE_PROVIDER_UNAVAILABLE" -> R.string.cloud_failure_remote_provider_unavailable
+                "SERVICE_UNAVAILABLE" -> R.string.cloud_failure_unavailable
+                "SERVICE_BUSY","PROVIDER_BUSY","STORE_BUSY" ->
+                    R.string.cloud_failure_service_busy
+                "SERVICE_DISABLED","PROVIDER_DISABLED","FORMAT_DISABLED",
+                "DECODER_DISABLED" -> R.string.cloud_failure_disabled
+                "MAINTENANCE_LOCKED" -> R.string.cloud_failure_maintenance
+                "INTERNAL_ERROR" -> R.string.cloud_failure_internal
+                "BAD_GATEWAY" -> R.string.cloud_failure_bad_gateway
+                "GATEWAY_TIMEOUT","REQUEST_TIMEOUT" -> R.string.cloud_failure_timeout
+                "FORBIDDEN" -> R.string.cloud_failure_forbidden
+                "NOT_FOUND" -> R.string.cloud_failure_not_found
+                "CONFLICT" -> R.string.cloud_failure_conflict
+                "ENCRYPTED_TRANSPORT_REQUIRED" -> R.string.cloud_failure_tls
                 "REMOTE_INTEGRITY_FAILED","REMOTE_RESPONSE_INVALID","REMOTE_NETWORK_DENIED" ->
                     R.string.cloud_failure_remote
                 else -> when(cause.httpStatus) {
@@ -61,7 +80,9 @@ internal object CloudUserErrors {
                     409 -> R.string.cloud_failure_conflict
                     413 -> R.string.cloud_failure_large
                     429 -> R.string.cloud_failure_rate
-                    500,502,503 -> R.string.cloud_failure_unavailable
+                    500 -> R.string.cloud_failure_internal
+                    502 -> R.string.cloud_failure_bad_gateway
+                    503 -> R.string.cloud_failure_unavailable
                     else -> R.string.cloud_failure_general
                 }
             }
@@ -131,7 +152,7 @@ internal object CloudUserErrors {
         val id=when {
             incorrect -> R.string.cloud_failure_password_incorrect
             disconnected -> R.string.cloud_failure_offline
-            else -> resource(cause,format)
+            else -> resourceId(cause,format)
         }
         val text=context.getString(id)
         // Expected credential/compatibility notices contain exactly the
@@ -141,10 +162,11 @@ internal object CloudUserErrors {
         // to distinguish malformed HPKE/admission from invalid provider data.
         // It contains no reference, auth token, URL, key material, or config.
         val safe=(cause as? CloudDecodeClient.Failure)
-        if(safe!=null && safe.code in setOf(
+        if(safe!=null && safe.httpStatus in 400..599 &&
+            safe.code.matches(Regex("[A-Z][A-Z0-9_]{2,49}")) &&
+            (safe.httpStatus>=500 || safe.code in setOf(
                 "INVALID_REQUEST","INVALID_INPUT","INVALID_BASE64","INVALID_REFERENCE",
-                "ENCRYPTED_TRANSPORT_REQUIRED","RATE_LIMITED") &&
-            safe.httpStatus in 400..599)
+                "ENCRYPTED_TRANSPORT_REQUIRED","RATE_LIMITED")))
             return "$text\n${safe.code} / HTTP ${safe.httpStatus}"
         return text
     }

@@ -51,6 +51,12 @@ internal object CommerceSession {
     var checkoutPending by mutableStateOf(false)
         private set
     fun beginCheckout(){checkoutPending=true}
+    // Last full account snapshot confirmed by the server. Commerce mutations
+    // merge their own response into this copy instead of re-downloading the
+    // whole account (GET account) after every PATCH/POST. Plain memory only:
+    // never persisted, and cleared with the session.
+    var snapshot:JSONObject?=null
+        private set
     val adFreeActive:Boolean get() {
         val current=user?:return false
         return entitlementChecked && NativeProfileRules.validServerEntitlement(
@@ -61,6 +67,7 @@ internal object CommerceSession {
     val shouldHideAds:Boolean get()=adFreeActive
     fun update(snapshot:JSONObject) {
         val data=snapshot.optJSONObject("user")?:return
+        this.snapshot=runCatching{JSONObject(snapshot.toString())}.getOrNull()
         val raw=data.optString("avatar").takeUnless{it.isBlank()||it=="null"}
         user=CommerceIdentity(data.optString("id"),data.optString("name"),
             data.optString("username"),data.optString("email"),raw)
@@ -78,9 +85,46 @@ internal object CommerceSession {
         user=CommerceIdentity(id,data.optString("name"),data.optString("username"),
             data.optString("email"),data.optString("avatar").takeUnless{it.isBlank()||it=="null"})
         // A cached identity is never proof of active paid entitlements.
-        adsExpiry=0;entitlementChecked=false;checkoutPending=false
+        adsExpiry=0;entitlementChecked=false;checkoutPending=false;snapshot=null
     }
-    fun clear(){user=null;adsExpiry=0;entitlementChecked=false;checkoutPending=false}
+    fun clear(){user=null;adsExpiry=0;entitlementChecked=false;checkoutPending=false;snapshot=null}
+    /**
+     * Merge a commerce mutation response (and/or the locally known change)
+     * into the last server snapshot and return the merged snapshot, so the
+     * caller can refresh the UI with zero extra requests. Returns null when
+     * there is no snapshot to merge into and the patch is not a full account
+     * snapshot itself; only then may the caller fall back to GET account.
+     * Nested "account"/"snapshot" objects and top-level user/credits/adsFree/
+     * streak/orders/entitlements fields are honoured; user/credits/adsFree
+     * merge field-by-field so partial responses never erase known data.
+     */
+    fun applyAccountPatch(patch:JSONObject?):JSONObject?{
+        if(patch==null)return snapshot
+        val nested=patch.optJSONObject("account")?:patch.optJSONObject("snapshot")
+        val source=nested?:patch
+        val base=snapshot?.let{runCatching{JSONObject(it.toString())}.getOrNull()}
+            // Cold cache: only a full-shaped snapshot may stand alone; a
+            // partial patch must not masquerade as the whole account.
+            ?:if(source.optJSONObject("user")!=null &&
+                (source.has("credits")||source.has("adsFree")||
+                 source.has("orders")||source.has("entitlements")))
+                JSONObject() else return null
+        for(key in listOf("user","credits","adsFree","streak")){
+            val incoming=source.optJSONObject(key)?:continue
+            val current=base.optJSONObject(key)?:JSONObject()
+            val keys=incoming.keys()
+            while(keys.hasNext()){val field=keys.next();current.put(field,incoming.opt(field))}
+            base.put(key,current)
+        }
+        for(key in listOf("orders","entitlements")){
+            val incoming=source.optJSONArray(key)?:continue
+            base.put(key,incoming)
+        }
+        if(source.has("authEnabled"))base.put("authEnabled",source.optBoolean("authEnabled",true))
+        if(base.optJSONObject("user")==null)return null
+        update(base)
+        return base
+    }
 }
 internal object CommerceProfileText {
     private val labels=listOf("Edit profile","Your profile","Display name","Unique username",
