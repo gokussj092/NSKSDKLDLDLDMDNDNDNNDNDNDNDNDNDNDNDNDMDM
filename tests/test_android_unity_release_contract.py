@@ -35,7 +35,7 @@ class AndroidUnityReleaseContract(unittest.TestCase):
     def test_catalog_mode_is_exclusive_and_full_download_skips_probe(self):
         prefix="android/app/src/main/java/com/ghostdeveloper/spdecode/"
         repository=read(prefix+"cloud/ServerVpnCatalogRepository.kt")
-        self.assertIn('getBoolean("download-by-chunks",true)',repository)
+        self.assertIn('getBoolean("download-by-chunks",false)',repository)
         self.assertNotIn("client.catalogChunksSupported()",repository)
         self.assertIn("client.serverVpnCatalog(knownVersion,onTransfer,knownIconSha256)",repository)
         self.assertIn("RadioButton(selected=catalogDownloadChunks==value",read(prefix+"FunctionalSettingsPanel.kt"))

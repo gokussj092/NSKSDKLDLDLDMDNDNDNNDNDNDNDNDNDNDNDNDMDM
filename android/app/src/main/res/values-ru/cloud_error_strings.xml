@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Этот файл NPVS использует пока неподдерживаемый метод ключа получателя. Поддержка скоро появится.</string>
     <string name="cloud_failure_npvs_unsupported">Эта версия NPVS или метод защиты пока не поддерживается. Поддержка скоро появится.</string>
     <string name="cloud_failure_ad_required">Подождите немного, прежде чем продолжать бесплатное декодирование, или активируйте режим без рекламы.</string>
+    <string name="cloud_failure_service_busy">Служба сейчас обрабатывает много запросов. Подождите несколько секунд и попробуйте снова.</string>
+    <string name="cloud_failure_disabled">Этот декодер временно отключён на сервере. Попробуйте позже.</string>
 </resources>

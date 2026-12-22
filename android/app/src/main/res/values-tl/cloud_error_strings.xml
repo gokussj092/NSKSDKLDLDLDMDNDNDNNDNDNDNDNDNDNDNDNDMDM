@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Gumagamit ang NPVS file na ito ng recipient key method na hindi pa suportado. Malapit na itong suportahan.</string>
     <string name="cloud_failure_npvs_unsupported">Hindi pa suportado ang bersyon o protection method ng NPVS na ito. Malapit na itong suportahan.</string>
     <string name="cloud_failure_ad_required">Mangyaring maghintay sandali bago mag-decode pa nang libre, o i-activate ang walang ads.</string>
+    <string name="cloud_failure_service_busy">Maraming kahilingan ang hinahawakan ng serbisyo ngayon. Maghintay ng ilang segundo at subukang muli.</string>
+    <string name="cloud_failure_disabled">Pansamantalang naka-disable ang decoder na ito sa server. Subukang muli mamaya.</string>
 </resources>

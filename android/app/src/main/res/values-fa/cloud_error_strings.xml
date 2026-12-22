@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">این فایل NPVS از روش کلید گیرنده استفاده می‌کند که هنوز پشتیبانی نمی‌شود. به‌زودی اضافه می‌شود.</string>
     <string name="cloud_failure_npvs_unsupported">این نسخه یا روش حفاظت NPVS هنوز پشتیبانی نمی‌شود. به‌زودی اضافه خواهد شد.</string>
     <string name="cloud_failure_ad_required">لطفاً پیش از ادامه رمزگشایی رایگان کمی صبر کنید یا حالت بدون تبلیغات را فعال کنید.</string>
+    <string name="cloud_failure_service_busy">سرویس در حال حاضر درخواست‌های زیادی را پردازش می‌کند. چند ثانیه صبر کنید و دوباره تلاش کنید.</string>
+    <string name="cloud_failure_disabled">این رمزگشا موقتاً روی سرور غیرفعال است. بعداً دوباره تلاش کنید.</string>
 </resources>

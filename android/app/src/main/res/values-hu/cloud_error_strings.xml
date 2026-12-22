@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Ez az NPVS-fájl olyan címzettkulcsos módszert használ, amely még nem támogatott. A támogatás hamarosan érkezik.</string>
     <string name="cloud_failure_npvs_unsupported">Ez az NPVS-verzió vagy védelmi módszer még nem támogatott. A támogatás hamarosan érkezik.</string>
     <string name="cloud_failure_ad_required">Kérjük, várjon egy kicsit, mielőtt ingyen tovább dekódolna, vagy aktiválja a hirdetésmentes módot.</string>
+    <string name="cloud_failure_service_busy">A szolgáltatás jelenleg sok kérést kezel. Várj néhány másodpercet, majd próbáld újra.</string>
+    <string name="cloud_failure_disabled">Ez a dekódoló ideiglenesen le van tiltva a szerveren. Próbáld újra később.</string>
 </resources>

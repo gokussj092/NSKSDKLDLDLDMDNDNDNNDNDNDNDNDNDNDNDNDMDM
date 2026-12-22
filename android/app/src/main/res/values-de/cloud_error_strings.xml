@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Diese NPVS-Datei verwendet eine noch nicht unterstützte Empfängerschlüssel-Methode. Unterstützung folgt.</string>
     <string name="cloud_failure_npvs_unsupported">Diese NPVS-Version oder Schutzmethode wird noch nicht unterstützt. Unterstützung folgt.</string>
     <string name="cloud_failure_ad_required">Bitte warten Sie einen Moment, bevor Sie kostenlos weiter entschlüsseln, oder aktivieren Sie die werbefreie Version.</string>
+    <string name="cloud_failure_service_busy">Der Dienst bearbeitet gerade viele Anfragen. Warte ein paar Sekunden und versuche es erneut.</string>
+    <string name="cloud_failure_disabled">Dieser Decoder ist auf dem Server vorübergehend deaktiviert. Versuche es später erneut.</string>
 </resources>

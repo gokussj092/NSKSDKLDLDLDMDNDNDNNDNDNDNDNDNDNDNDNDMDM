@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">ဤ NPVS ဖိုင်သည် မထောက်ပံ့သေးသော လက်ခံသူသော့ နည်းလမ်းကို အသုံးပြုသည်။ မကြာမီ ထောက်ပံ့ပါမည်။</string>
     <string name="cloud_failure_npvs_unsupported">ဤ NPVS ဗားရှင်း သို့မဟုတ် ကာကွယ်မှု နည်းလမ်းကို မထောက်ပံ့သေးပါ။ မကြာမီ ထောက်ပံ့ပါမည်။</string>
     <string name="cloud_failure_ad_required">အခမဲ့ ဆက်လက် ဒီကုဒ်လုပ်ရန် ခဏစောင့်ပါ၊ သို့မဟုတ် ကြော်ငြာမဲ့ကို ဖွင့်ပါ။</string>
+    <string name="cloud_failure_service_busy">ဝန်ဆောင်မှုသည် ယခုအခါ တောင်းဆိုမှုများစွာကို ကိုင်တွယ်နေသည်။ စက္ကန့်အနည်းငယ် စောင့်ပြီး ထပ်မံကြိုးစားပါ။</string>
+    <string name="cloud_failure_disabled">ဤ decoder ကို ဆာဗာတွင် ယာယီပိတ်ထားသည်။ နောက်မှ ထပ်မံကြိုးစားပါ။</string>
 </resources>

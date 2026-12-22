@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Wannan fayil ɗin NPVS yana amfani da hanyar maɓallin mai karɓa wacce ba a tallafa mata ba tukuna. Tallafi yana zuwa nan ba da daɗewa ba.</string>
     <string name="cloud_failure_npvs_unsupported">Ba a tallafa wa wannan sigar NPVS ko hanyar kariya ba tukuna. Tallafi yana zuwa nan ba da daɗewa ba.</string>
     <string name="cloud_failure_ad_required">Da fatan za a jira na ɗan lokaci kafin ci gaba da buɗe sirri kyauta, ko kunna yanayin babu tallace-tallace.</string>
+    <string name="cloud_failure_service_busy">Sabis ɗin na sarrafa buƙatu da yawa a yanzu. Jira ƴan daƙiƙa kaɗan sannan ka sake gwadawa.</string>
+    <string name="cloud_failure_disabled">An kashe wannan mai fassarawa na ɗan lokaci a kan sabar. Sake gwadawa daga baya.</string>
 </resources>

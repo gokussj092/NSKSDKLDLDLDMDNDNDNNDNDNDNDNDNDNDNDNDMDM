@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">File NPVS ini menggunakan metode kunci penerima yang belum didukung. Segera hadir.</string>
     <string name="cloud_failure_npvs_unsupported">Versi atau metode perlindungan NPVS ini belum didukung. Segera hadir.</string>
     <string name="cloud_failure_ad_required">Harap tunggu sebentar sebelum mendekode lebih lanjut secara gratis, atau aktifkan bebas iklan.</string>
+    <string name="cloud_failure_service_busy">Layanan sedang menangani banyak permintaan saat ini. Tunggu beberapa detik dan coba lagi.</string>
+    <string name="cloud_failure_disabled">Dekoder ini dinonaktifkan sementara di server. Coba lagi nanti.</string>
 </resources>

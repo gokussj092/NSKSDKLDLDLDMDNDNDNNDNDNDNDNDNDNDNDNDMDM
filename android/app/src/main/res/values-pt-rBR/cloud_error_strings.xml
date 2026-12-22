@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Este arquivo NPVS usa um método de chave do destinatário ainda não compatível. Em breve.</string>
     <string name="cloud_failure_npvs_unsupported">Esta versão ou método de proteção NPVS ainda não é compatível. Em breve.</string>
     <string name="cloud_failure_ad_required">Aguarde um momento antes de continuar decodificando grátis ou ative o modo sem anúncios.</string>
+    <string name="cloud_failure_service_busy">O serviço está atendendo muitas solicitações agora. Aguarde alguns segundos e tente novamente.</string>
+    <string name="cloud_failure_disabled">Este decodificador está temporariamente desativado no servidor. Tente novamente mais tarde.</string>
 </resources>

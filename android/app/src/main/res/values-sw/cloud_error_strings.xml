@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Faili hii ya NPVS hutumia mbinu ya ufunguo wa mpokeaji ambayo haijaungwa mkono bado. Usaidizi unakuja hivi karibuni.</string>
     <string name="cloud_failure_npvs_unsupported">Toleo hili la NPVS au mbinu ya ulinzi haijaungwa mkono bado. Usaidizi unakuja hivi karibuni.</string>
     <string name="cloud_failure_ad_required">Tafadhali subiri kidogo kabla ya kuendelea kusimbua bure, au washa hali isiyo na matangazo.</string>
+    <string name="cloud_failure_service_busy">Huduma inashughulikia maombi mengi kwa sasa. Subiri sekunde chache kisha ujaribu tena.</string>
+    <string name="cloud_failure_disabled">Kisimbaji hiki kimezimwa kwa muda kwenye seva. Jaribu tena baadaye.</string>
 </resources>

@@ -34,4 +34,6 @@
     <string name="cloud_failure_recipient">このNPVSファイルの受信者鍵方式は現在未対応です。今後対応予定です。</string>
     <string name="cloud_failure_npvs_unsupported">このNPVSのバージョンまたは保護方式は現在未対応です。今後対応予定です。</string>
     <string name="cloud_failure_ad_required">無料でさらにデコードする前に少しお待ちいただくか、広告なしを有効にしてください。</string>
+    <string name="cloud_failure_service_busy">現在サービスに多くのリクエストが集中しています。数秒待ってからもう一度お試しください。</string>
+    <string name="cloud_failure_disabled">このデコーダーはサーバーで一時的に無効になっています。後でもう一度お試しください。</string>
 </resources>

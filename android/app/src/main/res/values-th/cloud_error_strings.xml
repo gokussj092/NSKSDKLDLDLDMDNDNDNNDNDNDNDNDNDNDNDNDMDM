@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">ไฟล์ NPVS นี้ใช้วิธีการคีย์ผู้รับที่ยังไม่รองรับ การรองรับจะมาในเร็วๆ นี้</string>
     <string name="cloud_failure_npvs_unsupported">เวอร์ชัน NPVS หรือวิธีการป้องกันนี้ยังไม่รองรับ การรองรับจะมาในเร็วๆ นี้</string>
     <string name="cloud_failure_ad_required">โปรดรอสักครู่ก่อนถอดรหัสฟรีต่อ หรือเปิดใช้งานแบบไม่มีโฆษณา</string>
+    <string name="cloud_failure_service_busy">บริการกำลังจัดการคำขอจำนวนมากในขณะนี้ โปรดรอสองสามวินาทีแล้วลองอีกครั้ง</string>
+    <string name="cloud_failure_disabled">ตัวถอดรหัสนี้ถูกปิดใช้งานชั่วคราวบนเซิร์ฟเวอร์ โปรดลองอีกครั้งภายหลัง</string>
 </resources>

@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Ushbu NPVS faylida hali qoʻllab-quvvatlanmaydigan qabul qiluvchi kalit usuli ishlatilgan. Qoʻllab-quvvatlash tez orada qoʻshiladi.</string>
     <string name="cloud_failure_npvs_unsupported">Ushbu NPVS versiyasi yoki himoya usuli hali qoʻllab-quvvatlanmaydi. Qoʻllab-quvvatlash tez orada qoʻshiladi.</string>
     <string name="cloud_failure_ad_required">Bepul dekodlashni davom ettirishdan oldin biroz kuting yoki reklamasiz rejimni yoqing.</string>
+    <string name="cloud_failure_service_busy">Xizmat hozir ko‘p so‘rovlarni qayta ishlamoqda. Bir necha soniya kuting va qayta urinib ko‘ring.</string>
+    <string name="cloud_failure_disabled">Bu dekoder serverda vaqtincha o‘chirilgan. Keyinroq qayta urinib ko‘ring.</string>
 </resources>

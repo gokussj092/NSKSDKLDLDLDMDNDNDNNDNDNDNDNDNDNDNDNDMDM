@@ -34,4 +34,6 @@
     <string name="cloud_failure_recipient">यह NPVS फ़ाइल प्राप्तकर्ता की ऐसी कुंजी विधि उपयोग करती है जो अभी समर्थित नहीं है। जल्द उपलब्ध होगी।</string>
     <string name="cloud_failure_npvs_unsupported">यह NPVS संस्करण या सुरक्षा विधि अभी समर्थित नहीं है। जल्द उपलब्ध होगी।</string>
     <string name="cloud_failure_ad_required">कृपया मुफ़्त में आगे डिकोड करने से पहले कुछ देर प्रतीक्षा करें, या विज्ञापन-मुक्त सक्रिय करें।</string>
+    <string name="cloud_failure_service_busy">सेवा अभी कई अनुरोध संभाल रही है। कुछ सेकंड प्रतीक्षा करें और फिर प्रयास करें।</string>
+    <string name="cloud_failure_disabled">यह डिकोडर सर्वर पर अस्थायी रूप से अक्षम है। बाद में फिर प्रयास करें।</string>
 </resources>

@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">يستخدم ملف NPVS هذا طريقة مفتاح مستلم غير مدعومة حاليًا. ستتوفر قريبًا.</string>
     <string name="cloud_failure_npvs_unsupported">إصدار NPVS هذا أو طريقة الحماية هذه غير مدعومة بعد. ستتوفر قريبًا.</string>
     <string name="cloud_failure_ad_required">يرجى الانتظار لحظة قبل فك المزيد مجانًا، أو تفعيل الوضع بدون إعلانات.</string>
+    <string name="cloud_failure_service_busy">الخدمة تتعامل مع طلبات كثيرة الآن. انتظر بضع ثوانٍ وحاول مرة أخرى.</string>
+    <string name="cloud_failure_disabled">هذا المفكك معطّل مؤقتًا على الخادم. حاول مرة أخرى لاحقًا.</string>
 </resources>

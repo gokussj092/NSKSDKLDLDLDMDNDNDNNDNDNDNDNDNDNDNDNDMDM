@@ -34,4 +34,6 @@
     <string name="cloud_failure_recipient">Tệp NPVS này dùng phương thức khóa người nhận chưa được hỗ trợ. Sắp ra mắt.</string>
     <string name="cloud_failure_npvs_unsupported">Phiên bản hoặc phương thức bảo vệ NPVS này chưa được hỗ trợ. Sắp ra mắt.</string>
     <string name="cloud_failure_ad_required">Vui lòng đợi một lát trước khi giải mã thêm miễn phí, hoặc kích hoạt chế độ không quảng cáo.</string>
+    <string name="cloud_failure_service_busy">Dịch vụ đang xử lý nhiều yêu cầu lúc này. Hãy đợi vài giây rồi thử lại.</string>
+    <string name="cloud_failure_disabled">Bộ giải mã này tạm thời bị tắt trên máy chủ. Hãy thử lại sau.</string>
 </resources>

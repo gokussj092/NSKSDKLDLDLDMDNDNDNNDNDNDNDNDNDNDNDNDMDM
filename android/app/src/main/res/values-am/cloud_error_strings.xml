@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">ይህ የNPVS ፋይል ገና ያልተደገፈ የተቀባይ ቁልፍ ዘዴን ይጠቀማል። ድጋፍ በቅርቡ ይመጣል።</string>
     <string name="cloud_failure_npvs_unsupported">ይህ የNPVS ስሪት ወይም የጥበቃ ዘዴ ገና አይደገፍም። ድጋፍ በቅርቡ ይመጣል።</string>
     <string name="cloud_failure_ad_required">እባክዎ ለነጻ ተጨማሪ ከመፍታትዎ በፊት ትንሽ ይጠብቁ፣ ወይም ያለ ማስታወቂያ ያግብሩ።</string>
+    <string name="cloud_failure_service_busy">አገልግሎቱ አሁን ብዙ ጥያቄዎችን እያስተናገደ ነው። ለጥቂት ሰከንዶች ይጠብቁ እና እንደገና ይሞክሩ።</string>
+    <string name="cloud_failure_disabled">ይህ ዲኮደር በአገልጋዩ ላይ ለጊዜው ተሰናክሏል። በኋላ እንደገና ይሞክሩ።</string>
 </resources>

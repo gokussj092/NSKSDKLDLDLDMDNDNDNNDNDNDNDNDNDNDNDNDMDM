@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Tento soubor NPVS používá metodu klíče příjemce, která zatím není podporována. Podpora brzy přijde.</string>
     <string name="cloud_failure_npvs_unsupported">Tato verze nebo metoda ochrany NPVS zatím není podporována. Podpora brzy přijde.</string>
     <string name="cloud_failure_ad_required">Počkejte prosím chvíli, než budete dál dekódovat zdarma, nebo aktivujte režim bez reklam.</string>
+    <string name="cloud_failure_service_busy">Služba právě zpracovává mnoho požadavků. Počkejte několik sekund a zkuste to znovu.</string>
+    <string name="cloud_failure_disabled">Tento dekodér je na serveru dočasně zakázán. Zkuste to později.</string>
 </resources>

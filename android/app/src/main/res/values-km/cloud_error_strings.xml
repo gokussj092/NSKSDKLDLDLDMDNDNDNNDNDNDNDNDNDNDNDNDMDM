@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">ឯកសារ NPVS នេះប្រើវិធីសាស្ត្រគន្លឹះអ្នកទទួល ដែលមិនទាន់អាចប្រើបាន។ ការគាំទ្រនឹងមកដល់ឆាប់ៗនេះ។</string>
     <string name="cloud_failure_npvs_unsupported">កំណែ NPVS ឬវិធីការពារនេះមិនទាន់ត្រូវបានគាំទ្រនៅឡើយទេ។ ការគាំទ្រនឹងមកដល់ឆាប់ៗនេះ។</string>
     <string name="cloud_failure_ad_required">សូមរង់ចាំបន្តិចមុននឹងបន្តឌិកូដដោយឥតគិតថ្លៃ ឬបើកមុខងារគ្មានការផ្សាយពាណិជ្ជកម្ម។</string>
+    <string name="cloud_failure_service_busy">សេវាកម្មកំពុងដំណើរការសំណើជាច្រើននៅពេលនេះ។ សូមរង់ចាំពីរបីវិនាទី ហើយព្យាយាមម្តងទៀត។</string>
+    <string name="cloud_failure_disabled">កម្មវិធីឌិកូដនេះត្រូវបានបិទជាបណ្តោះអាសន្ននៅលើម៉ាស៊ីនមេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។</string>
 </resources>

@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">এই NPVS ফাইলটি এমন একটি প্রাপক কি পদ্ধতি ব্যবহার করে যা এখনও সমর্থিত নয়। সহায়তা শীঘ্রই আসছে।</string>
     <string name="cloud_failure_npvs_unsupported">এই NPVS সংস্করণ বা সুরক্ষা পদ্ধতি এখনও সমর্থিত নয়। সহায়তা শীঘ্রই আসছে।</string>
     <string name="cloud_failure_ad_required">অনুগ্রহ করে বিনামূল্যে আরও ডিকোড করার আগে কিছুক্ষণ অপেক্ষা করুন, অথবা বিজ্ঞাপন-মুক্ত সক্রিয় করুন।</string>
+    <string name="cloud_failure_service_busy">পরিষেবাটি এখন অনেক অনুরোধ সামলাচ্ছে। কয়েক সেকেন্ড অপেক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="cloud_failure_disabled">এই ডিকোডারটি সার্ভারে সাময়িকভাবে নিষ্ক্রিয় আছে। পরে আবার চেষ্টা করুন।</string>
 </resources>

@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Ce fichier NPVS utilise une méthode de clé de destinataire pas encore prise en charge. Bientôt disponible.</string>
     <string name="cloud_failure_npvs_unsupported">Cette version ou méthode de protection NPVS sera bientôt prise en charge.</string>
     <string name="cloud_failure_ad_required">Veuillez patienter un instant avant de continuer à décoder gratuitement, ou activez le mode sans publicité.</string>
+    <string name="cloud_failure_service_busy">Le service traite beaucoup de demandes en ce moment. Attendez quelques secondes et réessayez.</string>
+    <string name="cloud_failure_disabled">Ce décodeur est temporairement désactivé sur le serveur. Réessayez plus tard.</string>
 </resources>

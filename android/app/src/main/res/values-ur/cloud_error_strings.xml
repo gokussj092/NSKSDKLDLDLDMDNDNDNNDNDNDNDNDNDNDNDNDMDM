@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">یہ NPVS فائل وصول کنندہ کے کی کا طریقہ استعمال کرتی ہے جو ابھی سپورٹ نہیں ہوتا۔ سپورٹ جلد آ رہی ہے۔</string>
     <string name="cloud_failure_npvs_unsupported">یہ NPVS ورژن یا تحفظ کا طریقہ ابھی سپورٹ نہیں ہوتا۔ سپورٹ جلد آ رہی ہے۔</string>
     <string name="cloud_failure_ad_required">براہ کرم مفت میں مزید ڈی کوڈ کرنے سے پہلے تھوڑا انتظار کریں، یا اشتہارات کے بغیر فعال کریں۔</string>
+    <string name="cloud_failure_service_busy">سروس اس وقت بہت سی درخواستیں سنبھال رہی ہے۔ چند سیکنڈ انتظار کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="cloud_failure_disabled">یہ ڈیکوڈر سرور پر عارضی طور پر غیر فعال ہے۔ بعد میں دوبارہ کوشش کریں۔</string>
 </resources>

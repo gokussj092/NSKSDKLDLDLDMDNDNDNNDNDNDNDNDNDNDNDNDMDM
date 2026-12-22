@@ -34,4 +34,6 @@
     <string name="cloud_failure_recipient">Bu NPVS dosyası henüz desteklenmeyen bir alıcı anahtarı yöntemi kullanıyor. Yakında desteklenecek.</string>
     <string name="cloud_failure_npvs_unsupported">Bu NPVS sürümü veya koruma yöntemi henüz desteklenmiyor. Yakında desteklenecek.</string>
     <string name="cloud_failure_ad_required">Ücretsiz olarak daha fazla kod çözmeden önce lütfen biraz bekleyin veya reklamsız modu etkinleştirin.</string>
+    <string name="cloud_failure_service_busy">Hizmet şu anda çok sayıda isteği işliyor. Birkaç saniye bekleyip tekrar deneyin.</string>
+    <string name="cloud_failure_disabled">Bu çözücü sunucuda geçici olarak devre dışı. Daha sonra tekrar deneyin.</string>
 </resources>

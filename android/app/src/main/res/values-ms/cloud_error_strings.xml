@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">Fail NPVS ini menggunakan kaedah kunci penerima yang belum disokong. Segera hadir.</string>
     <string name="cloud_failure_npvs_unsupported">Versi atau kaedah perlindungan NPVS ini belum disokong. Segera hadir.</string>
     <string name="cloud_failure_ad_required">Sila tunggu sebentar sebelum menyahkod lagi secara percuma, atau aktifkan bebas iklan.</string>
+    <string name="cloud_failure_service_busy">Perkhidmatan sedang mengendalikan banyak permintaan sekarang. Tunggu beberapa saat dan cuba lagi.</string>
+    <string name="cloud_failure_disabled">Penyahkod ini dilumpuhkan sementara pada pelayan. Cuba lagi nanti.</string>
 </resources>

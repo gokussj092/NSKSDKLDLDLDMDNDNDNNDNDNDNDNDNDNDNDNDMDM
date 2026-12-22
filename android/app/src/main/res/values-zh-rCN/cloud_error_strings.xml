@@ -33,4 +33,6 @@
     <string name="cloud_failure_recipient">此 NPVS 文件使用的接收方密钥方法暂不受支持。支持即将推出。</string>
     <string name="cloud_failure_npvs_unsupported">此 NPVS 版本或保护方法暂不受支持。支持即将推出。</string>
     <string name="cloud_failure_ad_required">请稍等片刻再继续免费解码，或启用无广告模式。</string>
+    <string name="cloud_failure_service_busy">服务目前正在处理大量请求。请稍等几秒后重试。</string>
+    <string name="cloud_failure_disabled">此解码器已在服务器上暂时禁用。请稍后重试。</string>
 </resources>
