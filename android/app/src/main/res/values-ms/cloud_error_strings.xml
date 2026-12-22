@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Penyahkod gagal memproses varian fail ini. Fail belum tentu rosak.</string>
     <string name="cloud_failure_maintenance">Perkhidmatan ini sedang dalam penyelenggaraan sementara. Sila cuba lagi nanti.</string>
     <string name="cloud_failure_unavailable">Perkhidmatan sementara tidak tersedia. Cuba lagi nanti.</string>
+    <string name="cloud_failure_engine_unavailable">Enjin penyahkodan tidak tersedia buat sementara waktu. Fail anda tidak ditolak; cuba lagi sebentar lagi.</string>
+    <string name="cloud_failure_remote_not_configured">Pilihan ini belum dikonfigurasikan pada pelayan, jadi ia tidak boleh dinyahkod buat masa ini.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Penyedia konfigurasi ini tidak memberikan respons. Cuba lagi kemudian; fail anda tidak ditolak.</string>
     <string name="cloud_failure_config_unavailable">Konfigurasi Cloud ini sudah tidak tersedia. Mungkin telah tamat tempoh, dipadam, atau hanya boleh digunakan sekali. Ini bukan kegagalan penyahkod.</string>
     <string name="cloud_failure_remote">Pembekal jarak jauh memberikan respons tidak sah.</string>
     <string name="cloud_failure_credentials">Kata laluan atau HWID salah. Semak semula.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Sila tunggu sebentar sebelum menyahkod lagi secara percuma, atau aktifkan bebas iklan.</string>
     <string name="cloud_failure_service_busy">Perkhidmatan sedang mengendalikan banyak permintaan sekarang. Tunggu beberapa saat dan cuba lagi.</string>
     <string name="cloud_failure_disabled">Penyahkod ini dilumpuhkan sementara pada pelayan. Cuba lagi nanti.</string>
+    <string name="cloud_failure_internal">Pelayan mengalami ralat dalaman. Ini bukan masalah pada fail anda; cuba lagi kemudian.</string>
+    <string name="cloud_failure_bad_gateway">Pelayan tidak dapat mencapai perkhidmatan penyahkodannya. Cuba lagi sebentar lagi.</string>
 </resources>

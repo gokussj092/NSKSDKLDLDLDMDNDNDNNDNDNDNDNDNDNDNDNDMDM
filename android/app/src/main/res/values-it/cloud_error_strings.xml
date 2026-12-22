@@ -16,6 +16,9 @@
     <string name="cloud_failure_decode">Il decoder non supporta questa versione. Il file non è necessariamente danneggiato.</string>
     <string name="cloud_failure_maintenance">Servizio in manutenzione. Riprova più tardi.</string>
     <string name="cloud_failure_unavailable">Servizio temporaneamente non disponibile. Riprova più tardi.</string>
+    <string name="cloud_failure_engine_unavailable">Il motore di decodifica è momentaneamente non disponibile. Il tuo file non è stato rifiutato; riprova tra un momento.</string>
+    <string name="cloud_failure_remote_not_configured">Questa opzione non è ancora configurata sul server, quindi non può essere decodificata al momento.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Il fornitore di questa configurazione non ha risposto. Riprova più tardi; il tuo file non è stato rifiutato.</string>
     <string name="cloud_failure_config_unavailable">Configurazione Cloud non più disponibile. Potrebbe essere scaduta, rimossa o monouso. Non è un errore del decoder.</string>
     <string name="cloud_failure_remote">Il provider remoto ha restituito una risposta non valida o non verificabile.</string>
     <string name="cloud_failure_credentials">Password o HWID errati. Controlla e riprova.</string>
@@ -36,4 +39,6 @@
     <string name="cloud_failure_ad_required">Attendi un momento prima di continuare a decodificare gratis, oppure attiva la modalità senza pubblicità.</string>
     <string name="cloud_failure_service_busy">Il servizio sta gestendo molte richieste in questo momento. Attendi qualche secondo e riprova.</string>
     <string name="cloud_failure_disabled">Questo decoder è temporaneamente disabilitato sul server. Riprova più tardi.</string>
+    <string name="cloud_failure_internal">Il server ha riscontrato un errore interno. Non è un problema del tuo file; riprova più tardi.</string>
+    <string name="cloud_failure_bad_gateway">Il server non è riuscito a raggiungere il suo servizio di decodifica. Riprova tra un momento.</string>
 </resources>

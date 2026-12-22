@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">O decodificador não conseguiu processar esta versão do arquivo.</string>
     <string name="cloud_failure_maintenance">Este serviço está temporariamente em manutenção. Tente novamente mais tarde.</string>
     <string name="cloud_failure_unavailable">Serviço temporariamente indisponível. Tente mais tarde.</string>
+    <string name="cloud_failure_engine_unavailable">O mecanismo de decodificação está momentaneamente indisponível. Seu arquivo não foi rejeitado; tente novamente em instantes.</string>
+    <string name="cloud_failure_remote_not_configured">Esta opção ainda não está configurada no servidor, por isso não pode ser decodificada agora.</string>
+    <string name="cloud_failure_remote_provider_unavailable">O provedor desta configuração não respondeu. Tente novamente mais tarde; seu arquivo não foi rejeitado.</string>
     <string name="cloud_failure_config_unavailable">Esta configuração Cloud não está mais disponível. Ela pode ter expirado, sido excluída ou permitido apenas um uso. Isso não é uma falha do decodificador.</string>
     <string name="cloud_failure_remote">O provedor remoto retornou uma resposta inválida.</string>
     <string name="cloud_failure_credentials">Senha ou HWID incorretos. Verifique os dados.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Aguarde um momento antes de continuar decodificando grátis ou ative o modo sem anúncios.</string>
     <string name="cloud_failure_service_busy">O serviço está atendendo muitas solicitações agora. Aguarde alguns segundos e tente novamente.</string>
     <string name="cloud_failure_disabled">Este decodificador está temporariamente desativado no servidor. Tente novamente mais tarde.</string>
+    <string name="cloud_failure_internal">O servidor encontrou um erro interno. Não é um problema do seu arquivo; tente novamente mais tarde.</string>
+    <string name="cloud_failure_bad_gateway">O servidor não conseguiu acessar seu serviço de decodificação. Tente novamente em instantes.</string>
 </resources>

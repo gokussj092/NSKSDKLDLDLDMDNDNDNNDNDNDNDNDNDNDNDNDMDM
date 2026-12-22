@@ -16,6 +16,9 @@
     <string name="cloud_failure_decode">このファイルのバージョンはデコードできません。破損しているとは限りません。</string>
     <string name="cloud_failure_maintenance">メンテナンス中です。後で再試行してください。</string>
     <string name="cloud_failure_unavailable">サービスを一時的に利用できません。後で再試行してください。</string>
+    <string name="cloud_failure_engine_unavailable">デコードエンジンが一時的に利用できません。ファイルが拒否されたわけではありません。しばらくしてからもう一度お試しください。</string>
+    <string name="cloud_failure_remote_not_configured">このオプションはサーバーでまだ設定されていないため、現在デコードできません。</string>
+    <string name="cloud_failure_remote_provider_unavailable">この構成のプロバイダーが応答しませんでした。後でもう一度お試しください。ファイルが拒否されたわけではありません。</string>
     <string name="cloud_failure_config_unavailable">Cloud 設定は利用できなくなりました。期限切れ、削除済み、または一度限りの利用だった可能性があります。デコーダーの不具合ではありません。</string>
     <string name="cloud_failure_remote">リモート提供元から無効または検証不能な応答が返されました。</string>
     <string name="cloud_failure_credentials">パスワードまたは HWID が正しくありません。確認してください。</string>
@@ -36,4 +39,6 @@
     <string name="cloud_failure_ad_required">無料でさらにデコードする前に少しお待ちいただくか、広告なしを有効にしてください。</string>
     <string name="cloud_failure_service_busy">現在サービスに多くのリクエストが集中しています。数秒待ってからもう一度お試しください。</string>
     <string name="cloud_failure_disabled">このデコーダーはサーバーで一時的に無効になっています。後でもう一度お試しください。</string>
+    <string name="cloud_failure_internal">サーバーで内部エラーが発生しました。ファイルの問題ではありません。後でもう一度お試しください。</string>
+    <string name="cloud_failure_bad_gateway">サーバーがデコードサービスに接続できませんでした。しばらくしてからもう一度お試しください。</string>
 </resources>

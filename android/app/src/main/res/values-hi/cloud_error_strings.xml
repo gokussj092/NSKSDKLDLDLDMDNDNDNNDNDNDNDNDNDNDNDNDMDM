@@ -16,6 +16,9 @@
     <string name="cloud_failure_decode">डिकोडर इस फ़ाइल संस्करण को नहीं पढ़ सका। फ़ाइल ज़रूरी नहीं कि खराब हो।</string>
     <string name="cloud_failure_maintenance">सेवा रखरखाव में है। बाद में प्रयास करें।</string>
     <string name="cloud_failure_unavailable">सेवा अस्थायी रूप से अनुपलब्ध है। बाद में प्रयास करें।</string>
+    <string name="cloud_failure_engine_unavailable">डिकोडिंग इंजन इस समय उपलब्ध नहीं है। आपकी फ़ाइल अस्वीकार नहीं की गई; थोड़ी देर में फिर प्रयास करें।</string>
+    <string name="cloud_failure_remote_not_configured">यह विकल्प अभी सर्वर पर कॉन्फ़िगर नहीं है, इसलिए इसे अभी डिकोड नहीं किया जा सकता।</string>
+    <string name="cloud_failure_remote_provider_unavailable">इस कॉन्फ़िगरेशन के प्रदाता ने जवाब नहीं दिया। बाद में फिर प्रयास करें; आपकी फ़ाइल अस्वीकार नहीं की गई।</string>
     <string name="cloud_failure_config_unavailable">Cloud कॉन्फ़िगरेशन अब उपलब्ध नहीं है। समाप्त, हटाया गया या एक बार के उपयोग का हो सकता है। यह डिकोडर त्रुटि नहीं है।</string>
     <string name="cloud_failure_remote">दूरस्थ प्रदाता ने अमान्य या अप्रमाणित जवाब दिया।</string>
     <string name="cloud_failure_credentials">गलत पासवर्ड या HWID। जाँचकर फिर प्रयास करें।</string>
@@ -36,4 +39,6 @@
     <string name="cloud_failure_ad_required">कृपया मुफ़्त में आगे डिकोड करने से पहले कुछ देर प्रतीक्षा करें, या विज्ञापन-मुक्त सक्रिय करें।</string>
     <string name="cloud_failure_service_busy">सेवा अभी कई अनुरोध संभाल रही है। कुछ सेकंड प्रतीक्षा करें और फिर प्रयास करें।</string>
     <string name="cloud_failure_disabled">यह डिकोडर सर्वर पर अस्थायी रूप से अक्षम है। बाद में फिर प्रयास करें।</string>
+    <string name="cloud_failure_internal">सर्वर में एक आंतरिक त्रुटि हुई। यह आपकी फ़ाइल की समस्या नहीं है; बाद में फिर प्रयास करें।</string>
+    <string name="cloud_failure_bad_gateway">सर्वर अपनी डिकोडिंग सेवा तक नहीं पहुँच सका। थोड़ी देर में फिर प्रयास करें।</string>
 </resources>

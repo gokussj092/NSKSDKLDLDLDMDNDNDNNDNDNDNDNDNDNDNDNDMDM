@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Le décodeur ne prend pas en charge cette variante du fichier.</string>
     <string name="cloud_failure_maintenance">Ce service est temporairement en maintenance. Veuillez réessayer plus tard.</string>
     <string name="cloud_failure_unavailable">Service temporairement indisponible. Réessayez plus tard.</string>
+    <string name="cloud_failure_engine_unavailable">Le moteur de décodage est momentanément indisponible. Votre fichier n’a pas été rejeté ; réessayez dans un instant.</string>
+    <string name="cloud_failure_remote_not_configured">Cette option n’est pas encore configurée sur le serveur, elle ne peut donc pas être décodée pour le moment.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Le fournisseur de cette configuration n’a pas répondu. Réessayez plus tard ; votre fichier n’a pas été rejeté.</string>
     <string name="cloud_failure_config_unavailable">Cette configuration Cloud n’est plus disponible. Elle a peut-être expiré, été supprimée ou été limitée à une seule utilisation. Il ne s’agit pas d’une erreur du décodeur.</string>
     <string name="cloud_failure_remote">Le fournisseur distant a renvoyé une réponse invalide.</string>
     <string name="cloud_failure_credentials">Mot de passe ou HWID incorrect. Vérifiez les informations.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Veuillez patienter un instant avant de continuer à décoder gratuitement, ou activez le mode sans publicité.</string>
     <string name="cloud_failure_service_busy">Le service traite beaucoup de demandes en ce moment. Attendez quelques secondes et réessayez.</string>
     <string name="cloud_failure_disabled">Ce décodeur est temporairement désactivé sur le serveur. Réessayez plus tard.</string>
+    <string name="cloud_failure_internal">Le serveur a rencontré une erreur interne. Ce n’est pas un problème avec votre fichier ; réessayez plus tard.</string>
+    <string name="cloud_failure_bad_gateway">Le serveur n’a pas pu joindre son service de décodage. Réessayez dans un instant.</string>
 </resources>

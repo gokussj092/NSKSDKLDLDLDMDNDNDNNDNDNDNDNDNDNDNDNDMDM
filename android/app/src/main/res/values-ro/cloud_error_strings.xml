@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Decodorul nu a putut procesa această versiune de fișier. Fișierul nu este neapărat deteriorat.</string>
     <string name="cloud_failure_maintenance">Acest serviciu este temporar în mentenanță. Te rugăm să încerci din nou mai târziu.</string>
     <string name="cloud_failure_unavailable">Serviciul este temporar indisponibil. Încearcă din nou mai târziu.</string>
+    <string name="cloud_failure_engine_unavailable">Motorul de decodare este momentan indisponibil. Fișierul tău nu a fost respins; încearcă din nou peste un moment.</string>
+    <string name="cloud_failure_remote_not_configured">Această opțiune nu este încă configurată pe server, așa că nu poate fi decodată acum.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Furnizorul acestei configurații nu a răspuns. Încearcă din nou mai târziu; fișierul tău nu a fost respins.</string>
     <string name="cloud_failure_config_unavailable">Această configurație Cloud nu mai este disponibilă. Este posibil să fi expirat, să fi fost ștearsă sau să fi fost valabilă pentru o singură utilizare. Aceasta nu este o eroare a decodorului.</string>
     <string name="cloud_failure_remote">Furnizorul extern a returnat un răspuns invalid sau neverificabil.</string>
     <string name="cloud_failure_credentials">Parolă sau HWID incorecte. Verifică informațiile și încearcă din nou.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Așteaptă un moment înainte de a continua decodarea gratuită sau activează modul fără reclame.</string>
     <string name="cloud_failure_service_busy">Serviciul procesează multe solicitări în acest moment. Așteaptă câteva secunde și încearcă din nou.</string>
     <string name="cloud_failure_disabled">Acest decodor este dezactivat temporar pe server. Încearcă din nou mai târziu.</string>
+    <string name="cloud_failure_internal">Serverul a întâmpinat o eroare internă. Nu este o problemă cu fișierul tău; încearcă din nou mai târziu.</string>
+    <string name="cloud_failure_bad_gateway">Serverul nu a putut contacta serviciul său de decodare. Încearcă din nou peste un moment.</string>
 </resources>

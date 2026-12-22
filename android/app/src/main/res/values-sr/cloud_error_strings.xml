@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Декодер није могао да обради ову верзију датотеке. Датотека није нужно оштећена.</string>
     <string name="cloud_failure_maintenance">Ова услуга је привремено на одржавању. Покушајте поново касније.</string>
     <string name="cloud_failure_unavailable">Услуга је привремено недоступна. Покушајте поново касније.</string>
+    <string name="cloud_failure_engine_unavailable">Мотор за декодирање је тренутно недоступан. Ваша датотека није одбијена; покушајте поново за тренутак.</string>
+    <string name="cloud_failure_remote_not_configured">Ова опција још није подешена на серверу, па тренутно не може да се декодира.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Провајдер ове конфигурације није одговорио. Покушајте поново касније; ваша датотека није одбијена.</string>
     <string name="cloud_failure_config_unavailable">Ова Cloud конфигурација више није доступна. Можда је истекла, избрисана или је важила само за једнократну употребу. Ово није грешка декодера.</string>
     <string name="cloud_failure_remote">Удаљени провајдер је вратио неважећи или непроверљив одговор.</string>
     <string name="cloud_failure_credentials">Нетачна лозинка или HWID. Проверите податке и покушајте поново.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Сачекајте тренутак пре него што наставите бесплатно декодирање или активирајте режим без реклама.</string>
     <string name="cloud_failure_service_busy">Услуга тренутно обрађује много захтева. Сачекајте неколико секунди и покушајте поново.</string>
     <string name="cloud_failure_disabled">Овај декодер је привремено онемогућен на серверу. Покушајте поново касније.</string>
+    <string name="cloud_failure_internal">Сервер је наишао на интерну грешку. Проблем није у вашој датотеци; покушајте поново касније.</string>
+    <string name="cloud_failure_bad_gateway">Сервер није могао да досегне своју услугу декодирања. Покушајте поново за тренутак.</string>
 </resources>

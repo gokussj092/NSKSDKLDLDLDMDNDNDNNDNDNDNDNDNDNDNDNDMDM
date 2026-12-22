@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">ตัวถอดรหัสไม่สามารถประมวลผลไฟล์เวอร์ชันนี้ได้ ไฟล์อาจไม่ได้เสียหาย</string>
     <string name="cloud_failure_maintenance">บริการนี้อยู่ระหว่างการบำรุงรักษาชั่วคราว โปรดลองอีกครั้งภายหลัง</string>
     <string name="cloud_failure_unavailable">บริการไม่พร้อมใช้งานชั่วคราว โปรดลองอีกครั้งภายหลัง</string>
+    <string name="cloud_failure_engine_unavailable">เอนจินถอดรหัสไม่พร้อมใช้งานชั่วคราว ไฟล์ของคุณไม่ได้ถูกปฏิเสธ โปรดลองอีกครั้งในอีกสักครู่</string>
+    <string name="cloud_failure_remote_not_configured">ตัวเลือกนี้ยังไม่ได้ตั้งค่าบนเซิร์ฟเวอร์ จึงไม่สามารถถอดรหัสได้ในขณะนี้</string>
+    <string name="cloud_failure_remote_provider_unavailable">ผู้ให้บริการของการกำหนดค่านี้ไม่ตอบสนอง โปรดลองอีกครั้งภายหลัง ไฟล์ของคุณไม่ได้ถูกปฏิเสธ</string>
     <string name="cloud_failure_config_unavailable">การตั้งค่า Cloud นี้ไม่พร้อมใช้งานอีกต่อไป อาจหมดอายุ ถูกลบ หรือใช้ได้เพียงครั้งเดียว นี่ไม่ใช่ความล้มเหลวของตัวถอดรหัส</string>
     <string name="cloud_failure_remote">ผู้ให้บริการระยะไกลส่งคำตอบที่ไม่ถูกต้องหรือไม่สามารถยืนยันได้</string>
     <string name="cloud_failure_credentials">รหัสผ่านหรือ HWID ไม่ถูกต้อง ตรวจสอบข้อมูลแล้วลองอีกครั้ง</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">โปรดรอสักครู่ก่อนถอดรหัสฟรีต่อ หรือเปิดใช้งานแบบไม่มีโฆษณา</string>
     <string name="cloud_failure_service_busy">บริการกำลังจัดการคำขอจำนวนมากในขณะนี้ โปรดรอสองสามวินาทีแล้วลองอีกครั้ง</string>
     <string name="cloud_failure_disabled">ตัวถอดรหัสนี้ถูกปิดใช้งานชั่วคราวบนเซิร์ฟเวอร์ โปรดลองอีกครั้งภายหลัง</string>
+    <string name="cloud_failure_internal">เซิร์ฟเวอร์เกิดข้อผิดพลาดภายใน ไม่ใช่ปัญหาของไฟล์ของคุณ โปรดลองอีกครั้งภายหลัง</string>
+    <string name="cloud_failure_bad_gateway">เซิร์ฟเวอร์ไม่สามารถเชื่อมต่อกับบริการถอดรหัสของตนได้ โปรดลองอีกครั้งในอีกสักครู่</string>
 </resources>

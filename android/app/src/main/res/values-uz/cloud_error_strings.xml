@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Dekoder ushbu fayl versiyasini qayta ishlay olmadi. Fayl albatta shikastlangan degani emas.</string>
     <string name="cloud_failure_maintenance">Ushbu xizmat vaqtincha texnik xizmat koʻrsatilmoqda. Keyinroq qayta urining.</string>
     <string name="cloud_failure_unavailable">Xizmat vaqtincha mavjud emas. Keyinroq qayta urining.</string>
+    <string name="cloud_failure_engine_unavailable">Dekodlash mexanizmi hozircha mavjud emas. Faylingiz rad etilmadi; birozdan keyin qayta urinib ko‘ring.</string>
+    <string name="cloud_failure_remote_not_configured">Bu variant serverda hali sozlanmagan, shuning uchun hozir uni dekodlab bo‘lmaydi.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Ushbu konfiguratsiya provayderi javob bermadi. Keyinroq qayta urinib ko‘ring; faylingiz rad etilmadi.</string>
     <string name="cloud_failure_config_unavailable">Ushbu Cloud konfiguratsiyasi endi mavjud emas. Muddati tugagan, oʻchirilgan yoki faqat bir marta foydalanish uchun boʻlgan boʻlishi mumkin. Bu dekoder xatosi emas.</string>
     <string name="cloud_failure_remote">Masofaviy provayder notoʻgʻri yoki tekshirib boʻlmaydigan javob qaytardi.</string>
     <string name="cloud_failure_credentials">Parol yoki HWID notoʻgʻri. Maʻlumotlarni tekshiring va qayta urining.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Bepul dekodlashni davom ettirishdan oldin biroz kuting yoki reklamasiz rejimni yoqing.</string>
     <string name="cloud_failure_service_busy">Xizmat hozir ko‘p so‘rovlarni qayta ishlamoqda. Bir necha soniya kuting va qayta urinib ko‘ring.</string>
     <string name="cloud_failure_disabled">Bu dekoder serverda vaqtincha o‘chirilgan. Keyinroq qayta urinib ko‘ring.</string>
+    <string name="cloud_failure_internal">Serverda ichki xatolik yuz berdi. Bu faylingiz bilan bog‘liq muammo emas; keyinroq qayta urinib ko‘ring.</string>
+    <string name="cloud_failure_bad_gateway">Server o‘zining dekodlash xizmatiga ulana olmadi. Birozdan keyin qayta urinib ko‘ring.</string>
 </resources>

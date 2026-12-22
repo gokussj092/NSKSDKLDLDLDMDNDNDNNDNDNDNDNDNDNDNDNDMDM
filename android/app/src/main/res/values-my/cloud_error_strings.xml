@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">ကုဒ်ဖြည်စက်က ဤဖိုင်ဗားရှင်းကို လုပ်ဆောင်၍ မရပါ။ ဖိုင် ပျက်စီးနေသည်ဟု မဆိုလိုပါ။</string>
     <string name="cloud_failure_maintenance">ဤဝန်ဆောင်မှုကို ယာယီ ပြုပြင်နေပါသည်။ နောက်မှ ထပ်ကြိုးစားပါ။</string>
     <string name="cloud_failure_unavailable">ဝန်ဆောင်မှုကို ယာယီ ရရှိနိုင်ခြင်း မရှိပါ။ နောက်မှ ထပ်ကြိုးစားပါ။</string>
+    <string name="cloud_failure_engine_unavailable">ဒီကုဒ်ဖြေစက်သည် ခဏတာ အသုံးမပြုနိုင်ပါ။ သင့်ဖိုင်ကို ပယ်ချထားခြင်း မဟုတ်ပါ။ ခဏအကြာတွင် ထပ်ကြိုးစားပါ။</string>
+    <string name="cloud_failure_remote_not_configured">ဤရွေးချယ်မှုကို ဆာဗာတွင် မသတ်မှတ်ရသေးသောကြောင့် ယခုအချိန်တွင် ဒီကုဒ်ဖြေ၍ မရပါ။</string>
+    <string name="cloud_failure_remote_provider_unavailable">ဤဖွဲ့စည်းမှု၏ ဝန်ဆောင်မှုပေးသူက တုံ့ပြန်ခြင်း မရှိပါ။ နောက်မှ ထပ်ကြိုးစားပါ။ သင့်ဖိုင်ကို ပယ်ချထားခြင်း မဟုတ်ပါ။</string>
     <string name="cloud_failure_config_unavailable">ဤ Cloud ဖွဲ့စည်းမှုကို ဆက်လက် ရရှိနိုင်တော့မည် မဟုတ်ပါ။ သက်တမ်းကုန်သွားခြင်း၊ ဖျက်လိုက်ခြင်း သို့မဟုတ် တစ်ကြိမ်သာ အသုံးပြုနိုင်ခြင်း ဖြစ်နိုင်ပါသည်။ ဤအရာသည် ကုဒ်ဖြည်စက်၏ ချို့ယွင်းချက် မဟုတ်ပါ။</string>
     <string name="cloud_failure_remote">အဝေးမှ ဝန်ဆောင်ပေးသူက မမှန်ကန်သော သို့မဟုတ် အတည်ပြုမရသော အကြောင်းပြန်မှုကို ပြန်ပေးခဲ့ပါသည်။</string>
     <string name="cloud_failure_credentials">စကားဝှက် သို့မဟုတ် HWID မှားနေပါသည်။ အချက်အလက်ကို စစ်ဆေး၍ ထပ်ကြိုးစားပါ။</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">အခမဲ့ ဆက်လက် ဒီကုဒ်လုပ်ရန် ခဏစောင့်ပါ၊ သို့မဟုတ် ကြော်ငြာမဲ့ကို ဖွင့်ပါ။</string>
     <string name="cloud_failure_service_busy">ဝန်ဆောင်မှုသည် ယခုအခါ တောင်းဆိုမှုများစွာကို ကိုင်တွယ်နေသည်။ စက္ကန့်အနည်းငယ် စောင့်ပြီး ထပ်မံကြိုးစားပါ။</string>
     <string name="cloud_failure_disabled">ဤ decoder ကို ဆာဗာတွင် ယာယီပိတ်ထားသည်။ နောက်မှ ထပ်မံကြိုးစားပါ။</string>
+    <string name="cloud_failure_internal">ဆာဗာတွင် အတွင်းပိုင်းအမှား ဖြစ်ပေါ်ခဲ့သည်။ သင့်ဖိုင်၏ ပြဿနာ မဟုတ်ပါ။ နောက်မှ ထပ်ကြိုးစားပါ။</string>
+    <string name="cloud_failure_bad_gateway">ဆာဗာသည် ၎င်း၏ ဒီကုဒ်ဖြေဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ ခဏအကြာတွင် ထပ်ကြိုးစားပါ။</string>
 </resources>

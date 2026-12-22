@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Dieser Dateityp konnte nicht entschlüsselt werden. Die Datei muss nicht beschädigt sein.</string>
     <string name="cloud_failure_maintenance">Dieser Dienst wird vorübergehend gewartet. Bitte versuche es später erneut.</string>
     <string name="cloud_failure_unavailable">Dienst derzeit nicht verfügbar. Versuche es später.</string>
+    <string name="cloud_failure_engine_unavailable">Die Entschlüsselungs-Engine ist vorübergehend nicht verfügbar. Ihre Datei wurde nicht abgelehnt; versuchen Sie es gleich noch einmal.</string>
+    <string name="cloud_failure_remote_not_configured">Diese Option ist auf dem Server noch nicht eingerichtet und kann daher derzeit nicht entschlüsselt werden.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Der Anbieter dieser Konfiguration hat nicht geantwortet. Versuchen Sie es später erneut; Ihre Datei wurde nicht abgelehnt.</string>
     <string name="cloud_failure_config_unavailable">Diese Cloud-Konfiguration ist nicht mehr verfügbar. Sie ist möglicherweise abgelaufen, wurde gelöscht oder war nur einmal verwendbar. Dies ist kein Fehler des Decoders.</string>
     <string name="cloud_failure_remote">Der externe Anbieter lieferte eine ungültige Antwort.</string>
     <string name="cloud_failure_credentials">Passwort oder HWID falsch. Prüfe die Angaben.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Bitte warten Sie einen Moment, bevor Sie kostenlos weiter entschlüsseln, oder aktivieren Sie die werbefreie Version.</string>
     <string name="cloud_failure_service_busy">Der Dienst bearbeitet gerade viele Anfragen. Warte ein paar Sekunden und versuche es erneut.</string>
     <string name="cloud_failure_disabled">Dieser Decoder ist auf dem Server vorübergehend deaktiviert. Versuche es später erneut.</string>
+    <string name="cloud_failure_internal">Auf dem Server ist ein interner Fehler aufgetreten. Es liegt nicht an Ihrer Datei; versuchen Sie es später erneut.</string>
+    <string name="cloud_failure_bad_gateway">Der Server konnte seinen Entschlüsselungsdienst nicht erreichen. Versuchen Sie es gleich noch einmal.</string>
 </resources>

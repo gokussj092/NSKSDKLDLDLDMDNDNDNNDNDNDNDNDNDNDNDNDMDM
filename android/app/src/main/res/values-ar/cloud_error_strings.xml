@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">تعذر معالجة إصدار هذا الملف، وليس بالضرورة أن يكون تالفًا.</string>
     <string name="cloud_failure_maintenance">هذه الخدمة تحت الصيانة مؤقتًا. يرجى المحاولة لاحقًا.</string>
     <string name="cloud_failure_unavailable">الخدمة غير متاحة مؤقتًا. حاول لاحقًا.</string>
+    <string name="cloud_failure_engine_unavailable">محرك فك التشفير غير متاح مؤقتًا. لم يتم رفض ملفك؛ حاول مرة أخرى بعد قليل.</string>
+    <string name="cloud_failure_remote_not_configured">هذا الخيار غير مُهيأ على الخادم بعد، لذلك لا يمكن فك تشفيره الآن.</string>
+    <string name="cloud_failure_remote_provider_unavailable">لم يستجب موفر هذا الإعداد. حاول مرة أخرى لاحقًا؛ لم يتم رفض ملفك.</string>
     <string name="cloud_failure_config_unavailable">لم يعد إعداد Cloud هذا متاحًا. ربما انتهت صلاحيته أو حُذف أو كان مخصصًا للاستخدام مرة واحدة. هذا ليس عطلًا في أداة فك التشفير.</string>
     <string name="cloud_failure_remote">أعاد المزود البعيد استجابة غير صالحة.</string>
     <string name="cloud_failure_credentials">كلمة المرور أو HWID غير صحيح. تحقق من البيانات.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">يرجى الانتظار لحظة قبل فك المزيد مجانًا، أو تفعيل الوضع بدون إعلانات.</string>
     <string name="cloud_failure_service_busy">الخدمة تتعامل مع طلبات كثيرة الآن. انتظر بضع ثوانٍ وحاول مرة أخرى.</string>
     <string name="cloud_failure_disabled">هذا المفكك معطّل مؤقتًا على الخادم. حاول مرة أخرى لاحقًا.</string>
+    <string name="cloud_failure_internal">واجه الخادم خطأً داخليًا. المشكلة ليست في ملفك؛ حاول مرة أخرى لاحقًا.</string>
+    <string name="cloud_failure_bad_gateway">تعذر على الخادم الوصول إلى خدمة فك التشفير الخاصة به. حاول مرة أخرى بعد قليل.</string>
 </resources>

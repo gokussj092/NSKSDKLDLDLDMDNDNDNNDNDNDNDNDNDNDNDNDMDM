@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">A dekódoló nem tudta feldolgozni ezt a fájlverziót. A fájl nem feltétlenül sérült.</string>
     <string name="cloud_failure_maintenance">Ez a szolgáltatás átmenetileg karbantartás alatt áll. Próbálja újra később.</string>
     <string name="cloud_failure_unavailable">A szolgáltatás átmenetileg nem érhető el. Próbálja újra később.</string>
+    <string name="cloud_failure_engine_unavailable">A dekódoló motor jelenleg nem érhető el. A fájlod nem lett elutasítva; próbáld újra egy pillanat múlva.</string>
+    <string name="cloud_failure_remote_not_configured">Ez a lehetőség még nincs beállítva a szerveren, ezért jelenleg nem dekódolható.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Ennek a konfigurációnak a szolgáltatója nem válaszolt. Próbáld újra később; a fájlod nem lett elutasítva.</string>
     <string name="cloud_failure_config_unavailable">Ez a Cloud-konfiguráció már nem érhető el. Lehet, hogy lejárt, törölték, vagy csak egyszeri használatra volt érvényes. Ez nem dekódolási hiba.</string>
     <string name="cloud_failure_remote">A távoli szolgáltató érvénytelen vagy ellenőrizhetetlen választ adott.</string>
     <string name="cloud_failure_credentials">Helytelen jelszó vagy HWID. Ellenőrizze az adatokat, és próbálja újra.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Kérjük, várjon egy kicsit, mielőtt ingyen tovább dekódolna, vagy aktiválja a hirdetésmentes módot.</string>
     <string name="cloud_failure_service_busy">A szolgáltatás jelenleg sok kérést kezel. Várj néhány másodpercet, majd próbáld újra.</string>
     <string name="cloud_failure_disabled">Ez a dekódoló ideiglenesen le van tiltva a szerveren. Próbáld újra később.</string>
+    <string name="cloud_failure_internal">A szerver belső hibába ütközött. Nem a fájloddal van probléma; próbáld újra később.</string>
+    <string name="cloud_failure_bad_gateway">A szerver nem tudta elérni a dekódoló szolgáltatását. Próbáld újra egy pillanat múlva.</string>
 </resources>

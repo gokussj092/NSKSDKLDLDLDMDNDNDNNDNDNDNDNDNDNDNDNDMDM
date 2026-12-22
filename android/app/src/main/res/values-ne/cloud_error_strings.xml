@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">डिकोडरले यो फाइल संस्करण प्रशोधन गर्न सकेन। फाइल बिग्रिएको नै हुनुपर्छ भन्ने छैन।</string>
     <string name="cloud_failure_maintenance">यो सेवा अस्थायी रूपमा मर्मतसम्भारमा छ। कृपया पछि पुनः प्रयास गर्नुहोस्।</string>
     <string name="cloud_failure_unavailable">सेवा अस्थायी रूपमा अनुपलब्ध छ। पछि पुनः प्रयास गर्नुहोस्।</string>
+    <string name="cloud_failure_engine_unavailable">डिकोडिङ इन्जिन क्षणिक रूपमा उपलब्ध छैन। तपाईंको फाइल अस्वीकार गरिएको होइन; केही बेरमा फेरि प्रयास गर्नुहोस्।</string>
+    <string name="cloud_failure_remote_not_configured">यो विकल्प सर्भरमा अझै कन्फिगर गरिएको छैन, त्यसैले अहिले यसलाई डिकोड गर्न सकिँदैन।</string>
+    <string name="cloud_failure_remote_provider_unavailable">यो कन्फिगरेसनको प्रदायकले जवाफ दिएन। पछि फेरि प्रयास गर्नुहोस्; तपाईंको फाइल अस्वीकार गरिएको होइन।</string>
     <string name="cloud_failure_config_unavailable">यो Cloud कन्फिगरेसन अब उपलब्ध छैन। यो समाप्त भएको, मेटिएको वा एक पटक मात्र प्रयोगका लागि मान्य भएको हुन सक्छ। यो डिकोडरको विफलता होइन।</string>
     <string name="cloud_failure_remote">टाढाको प्रदायकले अमान्य वा प्रमाणित गर्न नसकिने प्रतिक्रिया फर्कायो।</string>
     <string name="cloud_failure_credentials">गलत पासवर्ड वा HWID। जानकारी जाँच गर्नुहोस् र पुनः प्रयास गर्नुहोस्।</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">कृपया निःशुल्क थप डिकोड गर्नुअघि केही बेर पर्खनुहोस्, वा विज्ञापन-मुक्त सक्रिय गर्नुहोस्।</string>
     <string name="cloud_failure_service_busy">सेवाले अहिले धेरै अनुरोधहरू सम्हालिरहेको छ। केही सेकेन्ड पर्खनुहोस् र फेरि प्रयास गर्नुहोस्।</string>
     <string name="cloud_failure_disabled">यो डिकोडर सर्भरमा अस्थायी रूपमा असक्षम छ। पछि फेरि प्रयास गर्नुहोस्।</string>
+    <string name="cloud_failure_internal">सर्भरमा आन्तरिक त्रुटि भयो। यो तपाईंको फाइलको समस्या होइन; पछि फेरि प्रयास गर्नुहोस्।</string>
+    <string name="cloud_failure_bad_gateway">सर्भरले आफ्नो डिकोडिङ सेवामा सम्पर्क गर्न सकेन। केही बेरमा फेरि प्रयास गर्नुहोस्।</string>
 </resources>

@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Kisimbuaji hakingeweza kuchakata toleo hili la faili. Faili si lazima iwe imeharibika.</string>
     <string name="cloud_failure_maintenance">Huduma hii iko katika matengenezo kwa muda. Tafadhali jaribu tena baadaye.</string>
     <string name="cloud_failure_unavailable">Huduma haipatikani kwa muda. Jaribu tena baadaye.</string>
+    <string name="cloud_failure_engine_unavailable">Injini ya kusimbua haipatikani kwa muda mfupi. Faili lako halikukataliwa; jaribu tena baada ya muda mfupi.</string>
+    <string name="cloud_failure_remote_not_configured">Chaguo hili halijasanidiwa kwenye seva bado, kwa hiyo haliwezi kusimbuliwa kwa sasa.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Mtoa huduma wa usanidi huu hakujibu. Jaribu tena baadaye; faili lako halikukataliwa.</string>
     <string name="cloud_failure_config_unavailable">Usanidi huu wa Cloud haupatikani tena. Huenda umeisha, umefutwa, au ulikuwa halali kwa matumizi moja tu. Hii si hitilafu ya kisimbuaji.</string>
     <string name="cloud_failure_remote">Mtoa huduma wa mbali alirudisha jibu batili au lisiloweza kuthibitishwa.</string>
     <string name="cloud_failure_credentials">Nywila au HWID si sahihi. Angalia taarifa na ujaribu tena.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Tafadhali subiri kidogo kabla ya kuendelea kusimbua bure, au washa hali isiyo na matangazo.</string>
     <string name="cloud_failure_service_busy">Huduma inashughulikia maombi mengi kwa sasa. Subiri sekunde chache kisha ujaribu tena.</string>
     <string name="cloud_failure_disabled">Kisimbaji hiki kimezimwa kwa muda kwenye seva. Jaribu tena baadaye.</string>
+    <string name="cloud_failure_internal">Seva imekutana na hitilafu ya ndani. Si tatizo la faili lako; jaribu tena baadaye.</string>
+    <string name="cloud_failure_bad_gateway">Seva haikuweza kufikia huduma yake ya kusimbua. Jaribu tena baada ya muda mfupi.</string>
 </resources>

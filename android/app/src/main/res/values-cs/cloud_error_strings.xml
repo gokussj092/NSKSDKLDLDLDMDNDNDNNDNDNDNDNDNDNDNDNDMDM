@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Dekodér nemohl zpracovat tuto verzi souboru. Soubor nemusí být nutně poškozený.</string>
     <string name="cloud_failure_maintenance">Tato služba je dočasně v údržbě. Zkuste to prosím později.</string>
     <string name="cloud_failure_unavailable">Služba je dočasně nedostupná. Zkuste to později.</string>
+    <string name="cloud_failure_engine_unavailable">Dekódovací modul je momentálně nedostupný. Váš soubor nebyl odmítnut; zkuste to za chvíli znovu.</string>
+    <string name="cloud_failure_remote_not_configured">Tato možnost zatím není na serveru nakonfigurovaná, takže ji právě teď nelze dekódovat.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Poskytovatel této konfigurace neodpověděl. Zkuste to později znovu; váš soubor nebyl odmítnut.</string>
     <string name="cloud_failure_config_unavailable">Tato konfigurace Cloudu již není k dispozici. Mohla vypršet, být smazána nebo platit pouze pro jedno použití. Nejedná se o selhání dekodéru.</string>
     <string name="cloud_failure_remote">Vzdálený poskytovatel vrátil neplatnou nebo neověřitelnou odpověď.</string>
     <string name="cloud_failure_credentials">Nesprávné heslo nebo HWID. Zkontrolujte údaje a zkuste to znovu.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Počkejte prosím chvíli, než budete dál dekódovat zdarma, nebo aktivujte režim bez reklam.</string>
     <string name="cloud_failure_service_busy">Služba právě zpracovává mnoho požadavků. Počkejte několik sekund a zkuste to znovu.</string>
     <string name="cloud_failure_disabled">Tento dekodér je na serveru dočasně zakázán. Zkuste to později.</string>
+    <string name="cloud_failure_internal">Na serveru došlo k interní chybě. Není to problém vašeho souboru; zkuste to později znovu.</string>
+    <string name="cloud_failure_bad_gateway">Server se nemohl spojit se svou dekódovací službou. Zkuste to za chvíli znovu.</string>
 </resources>

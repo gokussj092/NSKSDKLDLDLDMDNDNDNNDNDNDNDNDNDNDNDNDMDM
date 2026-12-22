@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">ዲኮደሩ ይህን የፋይል ስሪት ማካሄድ አልቻለም። ፋይሉ የግድ የተበላሸ ነው ማለት አይደለም።</string>
     <string name="cloud_failure_maintenance">ይህ አገልግሎት ለጊዜው በጥገና ላይ ነው። እባክዎ ቆይተው እንደገና ይሞክሩ።</string>
     <string name="cloud_failure_unavailable">አገልግሎቱ ለጊዜው አይገኝም። ቆይተው እንደገና ይሞክሩ።</string>
+    <string name="cloud_failure_engine_unavailable">የዲኮዲንግ ሞተሩ ለአፍታ አይገኝም። ፋይልዎ አልተከለከለም፤ ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ።</string>
+    <string name="cloud_failure_remote_not_configured">ይህ አማራጭ ገና በሰርቨሩ ላይ አልተዋቀረም፣ ስለዚህ አሁን ሊዲኮድ አይችልም።</string>
+    <string name="cloud_failure_remote_provider_unavailable">የዚህ ውቅረት አቅራቢ ምላሽ አልሰጠም። በኋላ እንደገና ይሞክሩ፤ ፋይልዎ አልተከለከለም።</string>
     <string name="cloud_failure_config_unavailable">ይህ የCloud ውቅር ከአሁን በኋላ አይገኝም። ጊዜው ያለፈበት፣ የተሰረዘ ወይም ለአንድ ጊዜ ብቻ የሚሰራ ሊሆን ይችላል። ይህ የዲኮደር ስህተት አይደለም።</string>
     <string name="cloud_failure_remote">የርቀት አቅራቢው ልክ ያልሆነ ወይም ሊረጋገጥ የማይችል ምላሽ መልሷል።</string>
     <string name="cloud_failure_credentials">ትክክል ያልሆነ የይለፍ ቃል ወይም HWID። መረጃውን ይፈትሹ እና እንደገና ይሞክሩ።</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">እባክዎ ለነጻ ተጨማሪ ከመፍታትዎ በፊት ትንሽ ይጠብቁ፣ ወይም ያለ ማስታወቂያ ያግብሩ።</string>
     <string name="cloud_failure_service_busy">አገልግሎቱ አሁን ብዙ ጥያቄዎችን እያስተናገደ ነው። ለጥቂት ሰከንዶች ይጠብቁ እና እንደገና ይሞክሩ።</string>
     <string name="cloud_failure_disabled">ይህ ዲኮደር በአገልጋዩ ላይ ለጊዜው ተሰናክሏል። በኋላ እንደገና ይሞክሩ።</string>
+    <string name="cloud_failure_internal">ሰርቨሩ የውስጥ ስህተት አጋጥሞታል። የፋይልዎ ችግር አይደለም፤ በኋላ እንደገና ይሞክሩ።</string>
+    <string name="cloud_failure_bad_gateway">ሰርቨሩ የዲኮዲንግ አገልግሎቱን ማግኘት አልቻለም። ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ።</string>
 </resources>

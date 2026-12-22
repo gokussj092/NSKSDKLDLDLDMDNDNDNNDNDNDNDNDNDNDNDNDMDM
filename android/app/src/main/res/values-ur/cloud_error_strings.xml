@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">ڈی کوڈر اس فائل ورژن کو پروسیس نہیں کر سکا۔ فائل کا خراب ہونا ضروری نہیں۔</string>
     <string name="cloud_failure_maintenance">یہ سروس عارضی طور پر دیکھ بھال کے تحت ہے۔ براہ کرم بعد میں دوبارہ کوشش کریں۔</string>
     <string name="cloud_failure_unavailable">سروس عارضی طور پر دستیاب نہیں۔ بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="cloud_failure_engine_unavailable">ڈی کوڈنگ انجن اس وقت دستیاب نہیں ہے۔ آپ کی فائل مسترد نہیں کی گئی؛ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
+    <string name="cloud_failure_remote_not_configured">یہ آپشن ابھی سرور پر ترتیب نہیں دیا گیا، اس لیے اسے ابھی ڈی کوڈ نہیں کیا جا سکتا۔</string>
+    <string name="cloud_failure_remote_provider_unavailable">اس کنفیگریشن کے فراہم کنندہ نے جواب نہیں دیا۔ بعد میں دوبارہ کوشش کریں؛ آپ کی فائل مسترد نہیں کی گئی۔</string>
     <string name="cloud_failure_config_unavailable">یہ کلاؤڈ کنفیگریشن اب دستیاب نہیں ہے۔ یہ ختم ہو گئی ہو، حذف کر دی گئی ہو، یا صرف ایک بار کے استعمال کے لیے درست ہو۔ یہ ڈی کوڈر کی خرابی نہیں ہے۔</string>
     <string name="cloud_failure_remote">ریموٹ فراہم کنندہ نے غلط یا غیر قابل تصدیق جواب دیا۔</string>
     <string name="cloud_failure_credentials">غلط پاس ورڈ یا HWID۔ معلومات چیک کریں اور دوبارہ کوشش کریں۔</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">براہ کرم مفت میں مزید ڈی کوڈ کرنے سے پہلے تھوڑا انتظار کریں، یا اشتہارات کے بغیر فعال کریں۔</string>
     <string name="cloud_failure_service_busy">سروس اس وقت بہت سی درخواستیں سنبھال رہی ہے۔ چند سیکنڈ انتظار کریں اور دوبارہ کوشش کریں۔</string>
     <string name="cloud_failure_disabled">یہ ڈیکوڈر سرور پر عارضی طور پر غیر فعال ہے۔ بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="cloud_failure_internal">سرور میں اندرونی خرابی پیش آئی۔ یہ آپ کی فائل کا مسئلہ نہیں ہے؛ بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="cloud_failure_bad_gateway">سرور اپنی ڈی کوڈنگ سروس تک نہیں پہنچ سکا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
 </resources>

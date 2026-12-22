@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Dekoder nie mógł przetworzyć tej wersji pliku. Plik niekoniecznie jest uszkodzony.</string>
     <string name="cloud_failure_maintenance">Ta usługa jest tymczasowo niedostępna z powodu konserwacji. Spróbuj ponownie później.</string>
     <string name="cloud_failure_unavailable">Usługa jest tymczasowo niedostępna. Spróbuj ponownie później.</string>
+    <string name="cloud_failure_engine_unavailable">Silnik dekodowania jest chwilowo niedostępny. Twój plik nie został odrzucony; spróbuj ponownie za chwilę.</string>
+    <string name="cloud_failure_remote_not_configured">Ta opcja nie jest jeszcze skonfigurowana na serwerze, więc nie można jej teraz zdekodować.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Dostawca tej konfiguracji nie odpowiedział. Spróbuj ponownie później; twój plik nie został odrzucony.</string>
     <string name="cloud_failure_config_unavailable">Ta konfiguracja Cloud nie jest już dostępna. Mogła wygasnąć, zostać usunięta lub być ważna tylko do jednorazowego użytku. Nie jest to błąd dekodera.</string>
     <string name="cloud_failure_remote">Zdalny dostawca zwrócił nieprawidłową lub niemożliwą do zweryfikowania odpowiedź.</string>
     <string name="cloud_failure_credentials">Nieprawidłowe hasło lub HWID. Sprawdź informacje i spróbuj ponownie.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Poczekaj chwilę, zanim będziesz dalej dekodować za darmo, albo aktywuj tryb bez reklam.</string>
     <string name="cloud_failure_service_busy">Usługa obsługuje teraz wiele żądań. Poczekaj kilka sekund i spróbuj ponownie.</string>
     <string name="cloud_failure_disabled">Ten dekoder jest tymczasowo wyłączony na serwerze. Spróbuj ponownie później.</string>
+    <string name="cloud_failure_internal">Na serwerze wystąpił błąd wewnętrzny. To nie problem z twoim plikiem; spróbuj ponownie później.</string>
+    <string name="cloud_failure_bad_gateway">Serwer nie mógł połączyć się ze swoją usługą dekodowania. Spróbuj ponownie za chwilę.</string>
 </resources>

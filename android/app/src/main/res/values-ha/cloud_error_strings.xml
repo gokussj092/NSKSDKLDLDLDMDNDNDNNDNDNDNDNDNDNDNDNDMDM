@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Mai warwarewa ba ta iya sarrafa wannan sigar fayil ba. Fayil ɗin ba lallai ya lalace ba.</string>
     <string name="cloud_failure_maintenance">Wannan sabis ɗin yana cikin gyara na ɗan lokaci. Don Allah ka sake gwadawa daga baya.</string>
     <string name="cloud_failure_unavailable">Sabis ɗin ba ya samuwa na ɗan lokaci. Ka sake gwadawa daga baya.</string>
+    <string name="cloud_failure_engine_unavailable">Injin warwarewa ba ya samuwa a yanzu. Ba a ƙi fayil ɗinka ba; sake gwadawa nan da ɗan lokaci.</string>
+    <string name="cloud_failure_remote_not_configured">Ba a saita wannan zaɓi a kan sabar ba tukuna, don haka ba za a iya warware shi a yanzu ba.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Mai samar da wannan tsari bai amsa ba. Sake gwadawa daga baya; ba a ƙi fayil ɗinka ba.</string>
     <string name="cloud_failure_config_unavailable">Wannan tsarin Cloud ba ya samuwa kuma. Wataƙila ya ƙare, an goge shi, ko yana aiki ne don amfani ɗaya kawai. Wannan ba kuskuren mai warwarewa ba ne.</string>
     <string name="cloud_failure_remote">Mai bada sabis na nesa ya dawo da amsa marar inganci ko wacce ba a iya tabbatarwa.</string>
     <string name="cloud_failure_credentials">Kalmar sirri ko HWID ba daidai ba ne. Ka duba bayanin ka sake gwadawa.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Da fatan za a jira na ɗan lokaci kafin ci gaba da buɗe sirri kyauta, ko kunna yanayin babu tallace-tallace.</string>
     <string name="cloud_failure_service_busy">Sabis ɗin na sarrafa buƙatu da yawa a yanzu. Jira ƴan daƙiƙa kaɗan sannan ka sake gwadawa.</string>
     <string name="cloud_failure_disabled">An kashe wannan mai fassarawa na ɗan lokaci a kan sabar. Sake gwadawa daga baya.</string>
+    <string name="cloud_failure_internal">Sabar ta gamu da kuskuren ciki. Ba matsalar fayil ɗinka ba ce; sake gwadawa daga baya.</string>
+    <string name="cloud_failure_bad_gateway">Sabar ba ta iya isa ga sabis ɗin warwarewarta ba. Sake gwadawa nan da ɗan lokaci.</string>
 </resources>

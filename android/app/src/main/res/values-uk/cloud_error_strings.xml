@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Декодеру не вдалося обробити цю версію файлу. Файл необов’язково пошкоджено.</string>
     <string name="cloud_failure_maintenance">Ця служба тимчасово на технічному обслуговуванні. Спробуйте ще раз пізніше.</string>
     <string name="cloud_failure_unavailable">Служба тимчасово недоступна. Спробуйте ще раз пізніше.</string>
+    <string name="cloud_failure_engine_unavailable">Механізм декодування тимчасово недоступний. Ваш файл не було відхилено; спробуйте ще раз за хвилину.</string>
+    <string name="cloud_failure_remote_not_configured">Ця опція ще не налаштована на сервері, тому зараз її не можна декодувати.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Провайдер цієї конфігурації не відповів. Спробуйте пізніше; ваш файл не було відхилено.</string>
     <string name="cloud_failure_config_unavailable">Ця хмарна конфігурація більше недоступна. Можливо, термін її дії минув, її видалено або вона була дійсна лише для одного використання. Це не помилка декодера.</string>
     <string name="cloud_failure_remote">Віддалений постачальник повернув недійсну відповідь або відповідь, яку не вдалося перевірити.</string>
     <string name="cloud_failure_credentials">Неправильний пароль або HWID. Перевірте дані та спробуйте ще раз.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Зачекайте трохи, перш ніж продовжувати безкоштовне декодування, або активуйте режим без реклами.</string>
     <string name="cloud_failure_service_busy">Служба зараз обробляє багато запитів. Зачекайте кілька секунд і спробуйте ще раз.</string>
     <string name="cloud_failure_disabled">Цей декодер тимчасово вимкнено на сервері. Спробуйте пізніше.</string>
+    <string name="cloud_failure_internal">На сервері сталася внутрішня помилка. Проблема не у вашому файлі; спробуйте пізніше.</string>
+    <string name="cloud_failure_bad_gateway">Сервер не зміг зв’язатися зі своєю службою декодування. Спробуйте ще раз за хвилину.</string>
 </resources>

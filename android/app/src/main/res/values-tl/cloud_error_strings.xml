@@ -15,6 +15,9 @@
     <string name="cloud_failure_decode">Hindi maproseso ng decoder ang bersyon ng file na ito. Hindi nangangahulugang sira ang file.</string>
     <string name="cloud_failure_maintenance">Pansamantalang naka-maintenance ang serbisyong ito. Pakisubukan ulit mamaya.</string>
     <string name="cloud_failure_unavailable">Pansamantalang hindi available ang serbisyo. Subukan ulit mamaya.</string>
+    <string name="cloud_failure_engine_unavailable">Pansamantalang hindi available ang decoding engine. Hindi tinanggihan ang file mo; subukan ulit maya-maya.</string>
+    <string name="cloud_failure_remote_not_configured">Hindi pa naka-configure ang opsyong ito sa server, kaya hindi ito ma-decode ngayon.</string>
+    <string name="cloud_failure_remote_provider_unavailable">Hindi sumagot ang provider ng configuration na ito. Subukan ulit mamaya; hindi tinanggihan ang file mo.</string>
     <string name="cloud_failure_config_unavailable">Hindi na available ang Cloud configuration na ito. Maaaring nag-expire na ito, nabura, o para sa isang beses na paggamit lang. Hindi ito pagkabigo ng decoder.</string>
     <string name="cloud_failure_remote">Nagbalik ng hindi wasto o hindi ma-verify na tugon ang remote provider.</string>
     <string name="cloud_failure_credentials">Maling password o HWID. Suriin ang impormasyon at subukan ulit.</string>
@@ -35,4 +38,6 @@
     <string name="cloud_failure_ad_required">Mangyaring maghintay sandali bago mag-decode pa nang libre, o i-activate ang walang ads.</string>
     <string name="cloud_failure_service_busy">Maraming kahilingan ang hinahawakan ng serbisyo ngayon. Maghintay ng ilang segundo at subukang muli.</string>
     <string name="cloud_failure_disabled">Pansamantalang naka-disable ang decoder na ito sa server. Subukang muli mamaya.</string>
+    <string name="cloud_failure_internal">Nagkaroon ng internal error ang server. Hindi ito problema ng file mo; subukan ulit mamaya.</string>
+    <string name="cloud_failure_bad_gateway">Hindi maabot ng server ang decoding service nito. Subukan ulit maya-maya.</string>
 </resources>
