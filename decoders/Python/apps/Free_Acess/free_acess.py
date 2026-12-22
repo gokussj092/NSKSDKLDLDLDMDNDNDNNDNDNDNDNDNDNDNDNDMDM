@@ -26,9 +26,27 @@ File route (.skvoid/.sksrv, already registered generic suffixes):
   is still missing to pin the exact pair and inner layer; the inner
   payload is handled as generic-AES text, XML, JSON or plain text.
 
-No text scheme. Online configs need the user's own online key against
-the official panel (secure-main); there is no public live catalog, so
-no catalog card is forced (FILE_ONLY supplied entry).
+No text scheme, no cloud route.
+
+Live catalog (CAT 166 same tanda, supplied CONNECTED): the broker
+GETs {panel}/api/mobile/config/secure-main?key=<online access key>
+&device_key=<device_key1>&v=2 with UA SocksRevive/secure-online-native
+and X-Secure-Online: 2. Panel origin and access key live only in
+server env (SPDECODE_FREE_ACESS_PANEL_URL /
+SPDECODE_FREE_ACESS_ACCESS_KEY, private token ZIP), never in git.
+  device_key1 = SHA256 hex("VOIDPRO_ONLINE_DEVICE_KEY_1_V2|"
+    + package + "|" + synthetic android id + "|" + cert SHA256 hex)
+  AES key = SHA256 bytes("VOIDPRO_REMOTE_MAIN_JSON_AES_V2|"
+    + device_key1); reply JSON {ok, v:2, alg:AES-256-GCM, iv, data,
+    tag} (Base64). Plaintext groups[].profiles[] carry a clear
+    cachedSettingsJson per profile (verified live 2026-12-21:
+    4 groups, 14 profiles, 448 settings fields, 282 non-empty,
+    0 sealed). An invalid/revoked key answers HTTP 404 {ok:false}:
+    the broker degrades honestly (REMOTE_PROVIDER_UNAVAILABLE, no
+    invented/empty catalog) and the file route stays available.
+    Layout HTML / logo / marketplace theme fields are presentation,
+    not config data, and are dropped from the result; a non-empty
+    cachedConfigBase64 (device-bound blob) would count sealed.
 
 Usage: python3 free_acess.py <file.skvoid> [-o out.json]
 Requires: cryptography (AES-GCM) for the legacy/inner generic layer.
@@ -252,14 +270,149 @@ def decode(raw):
     return doc
 
 
+# Fixed synthetic android id for the server's own device_key (never
+# any user's phone id); must match free-acess-protocol.mjs.
+_SYNTHETIC_ANDROID_ID = "0123456789abcdef"
+
+
+def device_key():
+    """VOIDPRO V2 device_key1 for the synthetic server identity."""
+    material = ("VOIDPRO_ONLINE_DEVICE_KEY_1_V2|" + _PACKAGE + "|"
+                + _SYNTHETIC_ANDROID_ID + "|" + _CERT_SHA256)
+    return hashlib.sha256(material.encode()).hexdigest()
+
+
+def _open_secure_main(payload):
+    """Decrypt one secure-main envelope to its plaintext document."""
+    if isinstance(payload, (bytes, bytearray)):
+        payload = bytes(payload).decode("utf-8-sig")
+    if isinstance(payload, str):
+        try:
+            envelope = json.loads(payload)
+        except ValueError:
+            raise FreeAcessDecodeError("secure-main reply is not JSON")
+    else:
+        envelope = payload
+    if not isinstance(envelope, dict) or envelope.get("ok") is not True \
+            or envelope.get("v") != 2 \
+            or envelope.get("alg") != "AES-256-GCM":
+        # Invalid/revoked key ({ok:false}, HTTP 404 upstream) or a
+        # changed protocol: fail honestly, never an empty catalog.
+        raise FreeAcessDecodeError("secure-main envelope rejected")
+    try:
+        iv = base64.b64decode(envelope["iv"], validate=True)
+        data = base64.b64decode(envelope["data"], validate=True)
+        tag = base64.b64decode(envelope["tag"], validate=True)
+    except (KeyError, TypeError, ValueError, binascii.Error):
+        raise FreeAcessDecodeError("secure-main envelope malformed")
+    if len(iv) != 12 or len(tag) != 16 or not data:
+        raise FreeAcessDecodeError("secure-main envelope malformed")
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        from cryptography.exceptions import InvalidTag
+    except ImportError:
+        raise FreeAcessDecodeError("cryptography unavailable")
+    key = hashlib.sha256(
+        ("VOIDPRO_REMOTE_MAIN_JSON_AES_V2|" + device_key()).encode()
+    ).digest()
+    try:
+        plain = AESGCM(key).decrypt(iv, data + tag, None)
+    except InvalidTag:
+        raise FreeAcessDecodeError("secure-main authentication failed")
+    try:
+        doc = json.loads(plain.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        raise FreeAcessDecodeError("secure-main plaintext is not JSON")
+    if not isinstance(doc, dict) or not isinstance(doc.get("groups"), list):
+        raise FreeAcessDecodeError("secure-main plaintext has no groups")
+    return doc
+
+
+def _settings_leaves(obj):
+    if isinstance(obj, dict):
+        pairs = [_settings_leaves(v) for v in obj.values()]
+    elif isinstance(obj, list):
+        pairs = [_settings_leaves(v) for v in obj]
+    else:
+        return 1, 1 if obj else 0
+    return (sum(p[0] for p in pairs) or 1, sum(p[1] for p in pairs))
+
+
+# Presentation-only profile fields dropped from the result JSON
+# (layout HTML is not config data; download/ad surface stays out).
+_PROFILE_DROP = ("customLayoutHtml", "hasCustomLayout")
+_DOC_KEEP = ("title", "secureVersion", "selectedGroupId",
+             "selectedProfileId", "serverTime")
+
+
 def decode_catalog(payload=None):
-    """No public live catalog: online configs need the user's own key."""
-    return ({"application": "Free Acess", "servers": [],
-             "decryptionStatus": {
-                 "complete": False, "sealedFields": 1,
-                 "locations": ["onlineCatalog"],
-                 "reason": "online key required; no public catalog"}},
-            {"servers": 0, "leaves": 0, "sealed": 1})
+    """Decode the live secure-main catalog envelope (broker payload).
+
+    Returns (document, stats) like the other supplied catalogs.
+    cachedSettingsJson is parsed per profile; every settings field
+    ships in clear. A non-empty cachedConfigBase64 device-bound blob
+    or an unparseable cachedSettingsJson counts sealed (honest
+    partial), never silently dropped or presented complete.
+    """
+    if payload is None:
+        raise FreeAcessDecodeError("secure-main payload required")
+    plain = _open_secure_main(payload)
+    groups, profiles, leaves, nonempty = [], 0, 0, 0
+    sealed, locations = 0, []
+    for gi, group in enumerate(plain["groups"]):
+        if not isinstance(group, dict) \
+                or not isinstance(group.get("profiles"), list):
+            raise FreeAcessDecodeError("secure-main group malformed")
+        out_profiles = []
+        for pi, profile in enumerate(group["profiles"]):
+            if not isinstance(profile, dict):
+                raise FreeAcessDecodeError("secure-main profile malformed")
+            profiles += 1
+            entry = {k: v for k, v in profile.items()
+                     if k not in _PROFILE_DROP
+                     and k not in ("cachedSettingsJson",
+                                   "cachedConfigBase64")}
+            raw_settings = profile.get("cachedSettingsJson")
+            settings = None
+            if isinstance(raw_settings, str) and raw_settings.strip():
+                try:
+                    settings = json.loads(raw_settings)
+                except ValueError:
+                    settings = None
+            elif isinstance(raw_settings, dict):
+                settings = raw_settings
+            if isinstance(settings, dict):
+                entry["settings"] = settings
+                count, filled = _settings_leaves(settings)
+                leaves += count
+                nonempty += filled
+            elif raw_settings:
+                entry["cachedSettingsJson"] = raw_settings
+                sealed += 1
+                locations.append(
+                    f"groups[{gi}].profiles[{pi}].cachedSettingsJson")
+            blob = profile.get("cachedConfigBase64")
+            if blob:
+                entry["cachedConfigBase64"] = blob
+                sealed += 1
+                locations.append(
+                    f"groups[{gi}].profiles[{pi}].cachedConfigBase64")
+            out_profiles.append(entry)
+        groups.append({k: v for k, v in group.items() if k != "profiles"}
+                      | {"profiles": out_profiles})
+    doc = {"application": "Free Acess"}
+    for key in _DOC_KEEP:
+        if key in plain:
+            doc[key] = plain[key]
+    doc["groups"] = groups
+    doc["decryptionStatus"] = {
+        "complete": sealed == 0,
+        "sealedFields": sealed,
+        "locations": locations,
+    }
+    stats = {"servers": profiles, "groups": len(groups),
+             "leaves": leaves, "nonempty": nonempty, "sealed": sealed}
+    return doc, stats
 
 
 def main(argv=None):

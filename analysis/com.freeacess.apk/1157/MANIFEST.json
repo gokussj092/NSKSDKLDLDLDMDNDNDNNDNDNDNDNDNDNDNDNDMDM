@@ -3,16 +3,26 @@
   "versionName": "1.0",
   "versionCode": 1157,
   "appName": "Free Acess",
-  "catalogState": "FILE_ONLY",
+  "catalogState": "CONNECTED",
   "extensions": [
     "skvoid",
     "sksrv"
   ],
   "textPrefixes": [],
-  "requests": [],
+  "requests": [
+    {
+      "name": "servers",
+      "freeAcessSecureMain": true,
+      "agent": "SocksRevive/secure-online-native",
+      "method": "GET"
+    }
+  ],
   "realSampleVerified": false,
-  "catalogServers": 0,
-  "catalogLeaves": 0,
-  "catalogSealed": 1,
-  "validatedOn": "2026-12-21"
+  "catalogServers": 14,
+  "catalogLeaves": 448,
+  "catalogSealed": 0,
+  "validatedOn": "2026-12-21",
+  "catalogGroups": 4,
+  "catalogNonempty": 282,
+  "liveVerified": true
 }

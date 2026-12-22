@@ -3682,10 +3682,22 @@
    ],
    "textPrefixes": [],
    "fileModule": "free_acess.py",
-   "requests": [],
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://free-acess-panel.invalid/api/mobile/config/secure-main",
+     "agent": "SocksRevive/secure-online-native",
+     "method": "GET",
+     "headers": {
+      "Accept": "application/json",
+      "X-Secure-Online": "2"
+     },
+     "freeAcessSecureMain": true
+    }
+   ],
    "sourceIcon": "Free_Acess.png",
    "icon": "free-acess.png",
-   "catalogState": "FILE_ONLY"
+   "catalogState": "CONNECTED"
   }
  ]
 }

@@ -1,1 +1,1 @@
-Synthetic SRV3 and legacy generic vectors are covered by tests/test_cat166_free_acess.py. Real exported sample and online key still missing.
+Synthetic SRV3, legacy generic and secure-main envelope vectors are covered by tests/test_cat166_free_acess.py; JS request/env/404 contract by cloud/web/tests/cat166-free-acess.test.mjs. Live: install SPDECODE_FREE_ACESS_PANEL_URL + SPDECODE_FREE_ACESS_ACCESS_KEY from the private token ZIP into the server env (never git/chat), then open the Free Acess card. Real exported file sample still missing.

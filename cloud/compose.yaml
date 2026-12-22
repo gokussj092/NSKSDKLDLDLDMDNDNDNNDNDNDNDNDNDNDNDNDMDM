@@ -172,6 +172,10 @@ services:
       SPDECODE_SILKROAD_VPN_REQUEST_ID: ${SPDECODE_SILKROAD_VPN_REQUEST_ID:-}
       SPDECODE_BOOST_ANDROID_ID: ${SPDECODE_BOOST_ANDROID_ID:-}
       SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN: ${SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN:-}
+      # CAT 166 Free Acess secure-main (backend-only; panel origin +
+      # online access key only from protected VPS env/private ZIP).
+      SPDECODE_FREE_ACESS_PANEL_URL: ${SPDECODE_FREE_ACESS_PANEL_URL:-}
+      SPDECODE_FREE_ACESS_ACCESS_KEY: ${SPDECODE_FREE_ACESS_ACCESS_KEY:-}
       # Must increase on every roster, icon or provider-availability change.
       CLOUD_SERVER_VPN_CATALOG_VERSION: ${CLOUD_SERVER_VPN_CATALOG_VERSION:-11}
       # Optional versioned release notes. Validated server-side, no APK update required.

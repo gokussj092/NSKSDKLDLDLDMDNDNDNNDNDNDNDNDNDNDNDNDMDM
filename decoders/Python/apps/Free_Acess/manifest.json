@@ -1,8 +1,8 @@
 {
   "catalog": {
-    "liveVerified": false,
-    "method": "No public live catalog: online configs require the user's own online key against the official panel secure-main endpoint; invalid-key response verified, no servers/fields/sealed count available without a key. FILE_ONLY, no card forced.",
-    "notes": "Pedro must send a real exported file and/or valid online key or phone catalog to verify live/cloud.",
+    "liveVerified": true,
+    "method": "Supplied CONNECTED secure-main AES-256-GCM envelope (VOIDPRO V2 device_key, synthetic android id); panel origin + online access key only in server env SPDECODE_FREE_ACESS_PANEL_URL/SPDECODE_FREE_ACESS_ACCESS_KEY, never git. Verified live 2026-12-21: 4 groups, 14 profiles, 448 settings fields, 282 non-empty, 0 sealed. Invalid key HTTP 404 degrades REMOTE_PROVIDER_UNAVAILABLE.",
+    "notes": "Real exported .skvoid/.sksrv sample still missing for SRV3 identity pair; live catalog complete.",
     "validatedOn": "2026-12-21"
   },
   "dependencies": [

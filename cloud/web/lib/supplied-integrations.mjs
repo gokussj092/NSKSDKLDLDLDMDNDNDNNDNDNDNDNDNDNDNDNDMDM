@@ -5,14 +5,22 @@ import {randomBytes,randomUUID,createHmac,createHash} from "node:crypto";
 import {DEFAULT_DTUNNEL_REQUEST_ID} from "./dtunnel-credentials.server.mjs";
 import {PENDING_CATALOGS} from "./catalog-provider-policy.mjs";
 import {kaysConfigured,kaysCatalogRequest} from "./kays-protocol.mjs";
+import {freeAcessConfigured,freeAcessCatalogRequest} from "./free-acess-protocol.mjs";
 
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
-// CAT 166 (2026-12-21): +free-acess 1.0/1157 FILE_ONLY (.skvoid/.sksrv
-// already registered; SRV3 wrapper reversed, honest partial until a real
-// exported sample pins the identity pair; online key required, no live
-// catalog/card). Supplied 143->144.
+// CAT 166 same tanda (2026-12-21): free-acess 1.0/1157 FILE_ONLY ->
+// CONNECTED live card (secure-main AES-256-GCM envelope, 4 groups/
+// 14 profiles, 448 settings fields/282 non-empty/0 sealed verified
+// live with the operator online key; panel origin + access key only
+// in server env via free-acess-protocol.mjs, never in git; invalid
+// key HTTP 404 degrades to REMOTE_PROVIDER_UNAVAILABLE, file route
+// stays). Apps 218->219, supplied stays 144, CATALOG_VERSION stays
+// 166. CAT 166 (2026-12-21): +free-acess 1.0/1157 FILE_ONLY
+// (.skvoid/.sksrv already registered; SRV3 wrapper reversed, honest
+// partial until a real exported sample pins the identity pair).
+// Supplied 143->144.
 // CAT 165 (2026-12-21): +arthur-vpn 1.15.1/38 (existingBroker free
 // networks GET /v1/free + POST /v1/free/connect, complete, 0 sealed;
 // coded route needs the user's own activation code) and +jeph-bf-vpn
@@ -61,6 +69,8 @@ export function suppliedProviderConfigured(id,env=process.env){
  if(!item?.requests.length)return false;
  // Kays VPN (CAT 161): four env values, checked in kays-protocol.mjs.
  if(item.requests.some(r=>r.kaysRpc))return kaysConfigured(env);
+ // Free Acess (CAT 166): panel origin + access key in env only.
+ if(item.requests.some(r=>r.freeAcessSecureMain))return freeAcessConfigured(env);
  return item.requests.every(r=>{
   if(!r.secretHeader&&!r.secretQuery)return true;
   const value=credential(id,r,env);
@@ -77,6 +87,10 @@ export function suppliedRequests(id,env=process.env){
   // Kays VPN (CAT 161): catalog RPC body/headers carry env secrets;
   // the broker then runs boot + payload2 per entry (kays-protocol).
   if(r.kaysRpc)return kaysCatalogRequest(env);
+  // Free Acess (CAT 166): secure-main URL carries the env access
+  // key + derived device_key; built in free-acess-protocol.mjs so
+  // neither the panel origin nor the key ever reaches git/catalog.
+  if(r.freeAcessSecureMain)return freeAcessCatalogRequest(env);
   const headers={...r.headers};
   if(r.secretHeader)headers[r.secretHeader.header]=(r.secretHeader.prefix??"")+credential(id,r,env);
   if(r.sessionHeaders)Object.assign(headers,{"X-App-Device":randomUUID().replaceAll("-",""),

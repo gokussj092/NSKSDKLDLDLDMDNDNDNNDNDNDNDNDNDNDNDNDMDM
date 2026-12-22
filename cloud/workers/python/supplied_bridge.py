@@ -183,6 +183,19 @@ def decode_one(item, raw):
             doc["decryptionStatus"] = {"complete": False,
                                        "sealedFields": stats["sealed"]}
         return document(doc)
+    if app == "Free_Acess":
+        # CAT 166 same tanda: live secure-main AES-256-GCM envelope
+        # (panel origin + online access key only in web env, never
+        # in git/bundle); decode_catalog opens it with the synthetic
+        # device_key and parses cachedSettingsJson per profile
+        # (live 4 groups/14 profiles, 448 fields, 0 sealed). An
+        # invalid key already degraded upstream as HTTP 404.
+        doc, stats = module.decode_catalog(raw)
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
     if app == "Solid_Tunnel_VPN":
         # CAT 164: Solid Tunnel VPN v1.0.8.8 live catalog (Version
         # 5.54, 40/900, 20294 leaves, 4862 envelopes, 0 sealed);

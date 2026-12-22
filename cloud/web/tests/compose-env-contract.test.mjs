@@ -32,7 +32,8 @@ function requiredEnvNames(){
                    "../lib/supplied-integrations.mjs",
                    "../lib/alfaisal-protocol.mjs",
                    "../lib/halcon-protocol.mjs",
-                   "../lib/kays-protocol.mjs"]){
+                   "../lib/kays-protocol.mjs",
+                   "../lib/free-acess-protocol.mjs"]){
   for(const match of read(rel).matchAll(/\bSPDECODE_[A-Z0-9_]+\b/g)){
    names.add(match[0]);
   }
