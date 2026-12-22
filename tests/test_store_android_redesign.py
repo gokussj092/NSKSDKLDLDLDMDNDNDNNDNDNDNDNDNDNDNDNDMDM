@@ -18,8 +18,8 @@ def read(name):
 class StoreAndroidRedesignTest(unittest.TestCase):
     def test_version_bump(self):
         gradle = (ROOT / "android/app/build.gradle.kts").read_text(encoding="utf-8")
-        self.assertIn("versionCode = 65", gradle)
-        self.assertIn('versionName = "1.1.50"', gradle)
+        self.assertIn("versionCode = 66", gradle)
+        self.assertIn('versionName = "1.1.51"', gradle)
 
     def test_buy_button_storefront_white_enabled_grey_disabled(self):
         purchase = read("CommerceAdFreePurchase.kt")
