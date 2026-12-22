@@ -54,18 +54,26 @@ export async function recordWorkerResult(redis,outcome,meta=null) {
   const classification=classifyWorkerOutcome(outcome,meta||{});
   if(classification==="ignored")return;
   outcome=classification;
-  const day=new Date().toISOString().slice(0,10);
-  const key="spc6:metrics:"+day+":"+outcome;
-  const pipeline=redis.multi();
-  pipeline.incr(key);
-  pipeline.expire(key,8*86400);
-  await pipeline.exec();
+  // Internal catalog refresh is not user traffic: dead providers retried by
+  // the scheduler must not inflate the user error rate. Refresh outcomes go
+  // to their own counters (usageReport.internalRefresh) plus provider
+  // health telemetry below, so provider visibility is preserved.
+  const internal=meta?.source==="internal-refresh";
+  if(!internal){
+    const day=new Date().toISOString().slice(0,10);
+    const key="spc6:metrics:"+day+":"+outcome;
+    const pipeline=redis.multi();
+    pipeline.incr(key);
+    pipeline.expire(key,8*86400);
+    await pipeline.exec();
+  }
   // Keep legacy totals unchanged. New telemetry begins from deployment;
   // nothing is backfilled or inferred from historical file contents.
   if(meta){
-    await recordAnonymousUsage(redis,outcome,meta);
+    if(internal)await recordInternalRefreshUsage(redis,outcome,meta);
+    else await recordAnonymousUsage(redis,outcome,meta);
     // Best-effort diagnostics: a Redis failure must never change decode outcomes.
-    try{await recordAutomaticIncident(redis,outcome,meta);}catch{}
+    if(!internal)try{await recordAutomaticIncident(redis,outcome,meta);}catch{}
     try{
       const service=meta.kind==="ehi"?"httpInjector":
         ["catalog","server-vpn"].includes(meta.kind)?"serverVpn":"files";
@@ -220,6 +228,21 @@ export async function recordAnonymousUsage(redis,outcome,{kind,format,bytes=0,er
   p.expire(key,REPORT_TTL);
   await p.exec();
 }
+/** Internal-refresh counters, disjoint from every user counter above. */
+export async function recordInternalRefreshUsage(redis,outcome,{kind,format,errorCode=""}={}) {
+  if(!["success","failed","warning"].includes(outcome))return;
+  const extension=safeFormat(kind,format,errorCode);
+  const code=outcome!=="success"?safeErrorCode(errorCode):null;
+  const p=redis.multi();
+  const key=REPORT_PREFIX+dayUTC();
+  p.hIncrBy(key,"internalRefresh:attempts",1);
+  p.hIncrBy(key,"internalRefresh:"+outcome,1);
+  p.hIncrBy(key,"internalRefresh:format:"+extension+":attempts",1);
+  p.hIncrBy(key,"internalRefresh:format:"+extension+":"+outcome,1);
+  if(code)p.hIncrBy(key,"internalRefresh:error:"+code,1);
+  p.expire(key,REPORT_TTL);
+  await p.exec();
+}
 export async function usageReport(redis,days=7) {
   if(![1,7].includes(days))throw Error("INVALID_REPORT_WINDOW");
   const dates=Array.from({length:days},(_,i)=>dayUTC(days-1-i));
@@ -230,6 +253,8 @@ export async function usageReport(redis,days=7) {
   const hourlyHashes=new Map(dates.map((date,i)=>[date,hashes[i]||{}]));
   extraDates.forEach((date,i)=>hourlyHashes.set(date,extraHashes[i]||{}));
   const formats=new Map(),errors=new Map(),byFormatError=new Map(),warnings=new Map();
+  const internalProviders=new Map(),internalErrors=new Map();
+  const internal={attempts:0,success:0,failed:0,warnings:0};
   const baselines=await errorBaselines(redis);
   const services=Object.fromEntries(SERVICE_IDS.map(id=>[id,{service:id,successfulDecodes:0,failedDecodes:0,attempts:0}]));
   const rawServiceAttempts=Object.fromEntries(SERVICE_IDS.map(id=>[id,0]));
@@ -278,6 +303,18 @@ export async function usageReport(redis,days=7) {
       }
       const warningMatch=/^warning:([A-Z_]+)$/.exec(field);
       if(warningMatch)warnings.set(warningMatch[1],(warnings.get(warningMatch[1])||0)+count);
+      const internalMatch=/^internalRefresh:(attempts|success|failed|warning)$/.exec(field);
+      if(internalMatch)internal[internalMatch[1]==="warning"?"warnings":internalMatch[1]]+=count;
+      const internalFormatMatch=/^internalRefresh:format:([^:]+):(attempts|success|failed|warning)$/.exec(field);
+      if(internalFormatMatch){
+        const item=internalProviders.get(internalFormatMatch[1])||
+          {extension:internalFormatMatch[1],attempts:0,success:0,failed:0,warnings:0};
+        item[internalFormatMatch[2]==="warning"?"warnings":internalFormatMatch[2]]+=count;
+        internalProviders.set(internalFormatMatch[1],item);
+      }
+      const internalErrorMatch=/^internalRefresh:error:([A-Z_]+)$/.exec(field);
+      if(internalErrorMatch)internalErrors.set(internalErrorMatch[1],
+        (internalErrors.get(internalErrorMatch[1])||0)+count);
       const formatErrorMatch=/^formatError:([^:]+):([A-Z_]+)$/.exec(field);
       if(formatErrorMatch){
         const label=formatErrorMatch[1],code=formatErrorMatch[2],key=label+":"+code;
@@ -344,6 +381,12 @@ export async function usageReport(redis,days=7) {
     warningCodes:[...warnings].map(([code,count])=>({code,count})).sort((a,b)=>b.count-a.count),
     comparisons,incidents:incidents.filter(x=>x.count>0),resets:Object.entries(baselines).filter(([label])=>label!=="@all").map(([extension,v])=>({extension,at:v.at})),
     serviceBreakdown:breakdownServices,serviceErrors:errorServices,hourlyLast48:hourly,
+    // Scheduler refresh only; never part of the user totals above.
+    internalRefresh:{...internal,
+      providers:[...internalProviders.values()]
+        .sort((a,b)=>b.attempts-a.attempts||a.extension.localeCompare(b.extension)).slice(0,100),
+      errors:[...internalErrors].map(([code,count])=>({code,count}))
+        .sort((a,b)=>b.count-a.count||a.code.localeCompare(b.code))},
     retentionDays:8,hourlyFailuresAreHistorical:true,historyAvailableFrom:"first_deployment_of_telemetry",
     includes:"worker_results_only",privacy:"anonymous_aggregate_counters"};
 }

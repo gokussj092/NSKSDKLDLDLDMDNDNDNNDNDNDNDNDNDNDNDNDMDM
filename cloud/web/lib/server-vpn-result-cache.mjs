@@ -13,6 +13,16 @@ export const MAX_MKK_ENTRY=32*1024*1024;
 const entryLimit=id=>id==="mkk-hyper"?MAX_MKK_ENTRY:MAX_ENTRY;
 export const MAX_DISK=256*1024*1024;
 const LEASE_MS=420_000,RETRY_SECONDS=300;
+// Dead-provider exponential backoff: 5m -> 15m -> 30m -> 60m -> 120m cap,
+// +/-20% jitter so providers do not retry in lockstep. The streak lives in
+// its own key (survives the backoff window) and resets on any accepted
+// result, so a recovered provider returns to the normal refresh cadence.
+export const RETRY_SCHEDULE_SECONDS=Object.freeze([300,900,1800,3600,7200]);
+export function retryDelaySeconds(streak,random=Math.random){
+ const base=RETRY_SCHEDULE_SECONDS[Math.min(Math.max(1,streak)-1,RETRY_SCHEDULE_SECONDS.length-1)];
+ const jitter=0.8+0.4*Math.min(1,Math.max(0,random()));
+ return Math.round(base*jitter);
+}
 const PREFIX="spc8:catalog-cache:v1:";
 const GLOBAL=PREFIX+"refresh";
 const WRITE=PREFIX+"write";
@@ -27,6 +37,16 @@ const expiryError=()=>Object.assign(Error("SERVICE_UNAVAILABLE"),{code:"SERVICE_
 const demandKey=id=>PREFIX+"demand:"+id;
 const lockKey=id=>PREFIX+"lock:"+id;
 const backoffKey=id=>PREFIX+"retry:"+id;
+const streakKey=id=>PREFIX+"retry-streak:"+id;
+async function armBackoff(redis,id,random){
+ const streak=await redis.incr(streakKey(id));
+ await redis.expire(streakKey(id),7*86400);
+ await redis.set(backoffKey(id),String(streak),{EX:retryDelaySeconds(streak,random)});
+ return streak;
+}
+async function resetBackoff(redis,id){
+ await redis.del(streakKey(id));await redis.del(backoffKey(id));
+}
 const pathFor=(root,id)=>join(root,"catalog-"+id+".json");
 const SCHEMA=2;
 const complete=(id,value)=>value?.status==="success"&&value.isPartial===false&&typeof value.rawText==="string"&&value.rawText.length>0&&!contradictsComplete(value,id,true);
@@ -150,13 +170,15 @@ export async function sharedCatalog(redis,config){
   if(!await ctx.isCurrent())throw expiryError();
   if(response.ok){
    const result=await response.clone().json().catch(()=>null);
-   if(accepted(ctx.id,result))await writeEntry(redis,ctx,result,token).catch(()=>false);
-   else await redis.set(backoffKey(ctx.id),"1",{EX:RETRY_SECONDS});
+   if(accepted(ctx.id,result)){
+    await resetBackoff(redis,ctx.id).catch(()=>{});
+    await writeEntry(redis,ctx,result,token).catch(()=>false);
+   }else await armBackoff(redis,ctx.id,config.random).catch(()=>{});
   }else if(response.status!==429){
-   await redis.set(backoffKey(ctx.id),"1",{EX:RETRY_SECONDS});
+   await armBackoff(redis,ctx.id,config.random).catch(()=>{});
   }
   return response;
- }catch(error){if(!["RATE_LIMITED","ENGINE_UNAVAILABLE"].includes(error?.code))await redis.set(backoffKey(ctx.id),"1",{EX:RETRY_SECONDS}).catch(()=>{});throw error;}
+ }catch(error){if(!["RATE_LIMITED","ENGINE_UNAVAILABLE"].includes(error?.code))await armBackoff(redis,ctx.id,config.random).catch(()=>{});throw error;}
  finally{await release(redis,lockKey(ctx.id),token);}
 }
 /** One background refresh at a time across processes; no cold-start bulk warming. */
@@ -187,11 +209,18 @@ export async function renewDemandedCatalog(redis,configs){
      // Never degrade an unexpired complete snapshot to a partial
      // one; a partial snapshot upgrades to complete on renewal.
      const downgrade=current(old,ctx.now)&&old.result.isPartial===false&&result?.isPartial===true;
-     if(downgrade||!accepted(ctx.id,result)||!await writeEntry(redis,ctx,result,token))
-      await redis.set(backoffKey(ctx.id),"1",{EX:RETRY_SECONDS});
+     if(downgrade||!accepted(ctx.id,result))
+      await armBackoff(redis,ctx.id,config.random).catch(()=>{});
+     else{
+      await resetBackoff(redis,ctx.id).catch(()=>{});
+      // Provider is alive; a local publish failure only needs the short
+      // retry, never an escalating dead-provider streak.
+      if(!await writeEntry(redis,ctx,result,token))
+       await redis.set(backoffKey(ctx.id),"0",{EX:RETRY_SECONDS});
+     }
     }
     return true;
-   }catch(error){if(!["RATE_LIMITED","ENGINE_UNAVAILABLE"].includes(error?.code))await redis.set(backoffKey(ctx.id),"1",{EX:RETRY_SECONDS}).catch(()=>{});return true;}
+   }catch(error){if(!["RATE_LIMITED","ENGINE_UNAVAILABLE"].includes(error?.code))await armBackoff(redis,ctx.id,config.random).catch(()=>{});return true;}
    finally{await release(redis,lockKey(ctx.id),token);}
   }
   return false;

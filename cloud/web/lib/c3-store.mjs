@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { settings } from "./c3-config.mjs";
+import { settings, limits } from "./c3-config.mjs";
 let promise;
 export async function store() {
   if (!/^rediss?:\/\//.test(settings().redisUrl||"")) throw Error("C3_NOT_CONFIGURED");
@@ -45,7 +45,7 @@ export async function rememberSession(redis, jti, exp) {
 export async function sessionExists(redis, jti) {
   return (await redis.get("spc3:session:" + jti)) === "1";
 }
-/* Redis Lua ensures that at most 2 C3 worker requests per session run at
+/* Redis Lua ensures that at most limits.maxActivePerSession worker requests per session run at
  * the same time, including if multiple Next.js instances are serving traffic.
  * Every lease has a TTL so a crash cannot hold the slot indefinitely.
  */
@@ -66,7 +66,7 @@ return 1
 export async function reserveSlot(redis, jti, requestId) {
   const result = await redis.eval(reserveScript, {
     keys: ["spc3:active:" + jti, "spsec:active:global"],
-    arguments: [requestId, "2", String(Date.now() - 300000), String(Date.now()), "300", "48"],
+    arguments: [requestId, String(limits.maxActivePerSession), String(Date.now() - 300000), String(Date.now()), "300", "48"],
   });
   if (result === -1) throw Object.assign(new Error("Global worker capacity exhausted"), {code:"ENGINE_UNAVAILABLE"});
   return result === 1;

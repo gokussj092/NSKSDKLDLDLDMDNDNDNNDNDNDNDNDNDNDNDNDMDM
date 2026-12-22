@@ -267,7 +267,7 @@ export default function AdminReport({view="analytics"}){
     <article className="admin-card"><span className="muted">{t("report.warnings")}</span><strong>{number.format(report.warnings||0)}</strong></article>
     <article className="admin-card"><span className="muted">{t("report.inputProcessed")}</span><strong>{size(report.inputBytes,number)}</strong></article>
    </div>}
-   <p className="muted">Retención de {report.retentionDays} días. Los informes contienen métricas agregadas, no archivos ni credenciales. La tasa de éxito operativo se calcula con correctos y errores actualmente contabilizados, sin penalizar advertencias. Reiniciar por formato solo mueve la línea base; la purga real elimina los fallos retenidos. Los bytes procesados históricos y las mediciones de latencia se conservan.</p>
+   <p className="muted">Las cifras principales son solo de usuarios. El refresco interno de catálogos se muestra aparte y no entra en la tasa de error de usuario. Retención de {report.retentionDays} días. Los informes contienen métricas agregadas, no archivos ni credenciales. La tasa de éxito operativo se calcula con correctos y errores actualmente contabilizados, sin penalizar advertencias. Reiniciar por formato solo mueve la línea base; la purga real elimina los fallos retenidos. Los bytes procesados históricos y las mediciones de latencia se conservan.</p>
    {(report.resets||[]).length>0&&<p className="muted">Reinicios activos por formato: {report.resets.length}. Los errores anteriores al último reinicio quedan excluidos de los indicadores actuales hasta vencer la retención.</p>}
    {view!=="reports"?<>
     <DailyLine days={report.daily||[]}/>
@@ -282,6 +282,16 @@ export default function AdminReport({view="analytics"}){
        <th scope="row">{name}</th><td>{number.format(item.successfulDecodes)}</td><td>{number.format(item.failedDecodes)}</td>
        <td><Rate success={item.successfulDecodes} failed={item.failedDecodes} attempts={item.attempts}/></td>
       </tr>;})}</tbody>
+     </table></div>
+    </section>
+    <section className="admin-card admin-report-card"><h2>{locale==="en"?"Internal catalog refresh (not users)":"Refresco interno de catálogos (no usuarios)"}</h2>
+     <p className="muted">{locale==="en"?"Scheduler retries of providers, with exponential backoff for dead ones. Excluded from user totals and error rate; shown so provider health stays visible.":"Reintentos del programador sobre proveedores, con espera exponencial para los caídos. Excluido de totales y tasa de error de usuario; se muestra para mantener visible la salud de cada proveedor."}</p>
+     <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{t("report.formatProvider")}</th><th>{t("report.uses")}</th><th>{t("report.correct")}</th><th>{t("report.failed")}</th><th>{t("report.warnings")}</th></tr></thead>
+      <tbody>{(report.internalRefresh?.providers||[]).map(row=><tr key={row.extension}>
+       <th scope="row">{row.extension}</th><td>{number.format(row.attempts)}</td>
+       <td>{number.format(row.success)}</td><td>{number.format(row.failed)}</td><td>{number.format(row.warnings)}</td>
+      </tr>)}
+      {!(report.internalRefresh?.providers||[]).length&&<tr><td colSpan={5}>{locale==="en"?"No internal refresh recorded in this period.":"Sin refresco interno registrado en este periodo."}</td></tr>}</tbody>
      </table></div>
     </section>
     {view==="analytics"&&<>

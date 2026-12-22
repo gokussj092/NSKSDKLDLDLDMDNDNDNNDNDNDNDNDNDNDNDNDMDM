@@ -34,9 +34,9 @@ export function verifySignature(token, key, now = Math.floor(Date.now()/1000), a
 }
 export async function createChallenge(redis, request) {
   const ip = ipKey(request);
-  const permitted = await throttle(redis, "spc3:challenge-limit:"+ip, 15, 900);
+  const permitted = await throttle(redis, "spc3:challenge-limit:"+ip, 30, 900);
   if (!permitted) return { error:"RATE_LIMITED", status:429 };
-  if (!await throttle(redis,"spsec:challenge:global",300,60)) return {error:"RATE_LIMITED",status:429};
+  if (!await throttle(redis,"spsec:challenge:global",600,60)) return {error:"RATE_LIMITED",status:429};
   const challengeId = randomUUID();
   const nonce = randomBytes(32).toString("base64url");
   if (!await reserveChallenge(redis, challengeId, nonce, ip)) return { error:"SERVICE_UNAVAILABLE", status:503 };
@@ -44,7 +44,7 @@ export async function createChallenge(redis, request) {
 }
 export async function issueSession(redis, request, body, cfg, verifier = verifyPlayToken, policy = {integrityRequired:true}) {
   const ip = ipKey(request);
-  const limited = await throttle(redis,"spc3:admission-limit:"+ip,20,900);
+  const limited = await throttle(redis,"spc3:admission-limit:"+ip,40,900);
   if (!limited) return { error:"RATE_LIMITED", status:429 };
   if (!body || typeof body !== "object" || Array.isArray(body) ||
       typeof body.challengeId !== "string" || !/^[0-9a-f-]{36}$/.test(body.challengeId) ||
@@ -124,7 +124,7 @@ export async function requireSession(redis, request, cfg) {
     return await throttle(redis,"spc3:metadata:v2:"+claims.jti,1200,60)?
       claims:{rateLimited:true};
   if(uploads.has(op))
-    return await throttle(redis,"spc3:upload:v2:"+claims.jti,96,60)?
+    return await throttle(redis,"spc3:upload:v2:"+claims.jti,192,60)?
       claims:{rateLimited:true};
   if(analysisJobs.has(op))
     return await throttle(redis,"spc3:analysis:v2:"+claims.jti,40,60)?
@@ -132,7 +132,7 @@ export async function requireSession(redis, request, cfg) {
   // Catalog routes (9/12): cached serving spends no decoder quota and has
   // no simultaneous-job limit; cache-miss work is charged in the gateway.
   if(op===9||op===12)
-    return await throttle(redis,"spc3:catalog:v2:"+claims.jti,600,60)?
+    return await throttle(redis,"spc3:catalog:v2:"+claims.jti,1200,60)?
       claims:{rateLimited:true};
   const ip = ipKey(request);
   const sessionRate = await throttle(redis,"spc3:decode:v2:"+claims.jti,limits.requestsPerSessionMinute,60);

@@ -71,12 +71,12 @@ export async function workBudget(redis, claims) {
     // V2 namespace intentionally discards old mixed-operation counters, which
     // wrongly charged APK uploads, status checks and feedback as decoding.
     // Bound throughput remains finite without a restrictive 300/day lockout.
-    if (!await throttle(redis,"spsec:decode:v2:key-minute:"+id,30,60) ||
-        !await throttle(redis,"spsec:decode:v2:key-day:"+id,2000,86400)) return false;
+    if (!await throttle(redis,"spsec:decode:v2:key-minute:"+id,90,60) ||
+        !await throttle(redis,"spsec:decode:v2:key-day:"+id,6000,86400)) return false;
   }
   // A global budget shared by unrelated devices must never be reported as
   // personal abuse (429). Preserve the budget; surface temporary capacity (503).
-  if (!await throttle(redis,"spsec:work:global",960,60))
+  if (!await throttle(redis,"spsec:work:global",1920,60))
     throw Object.assign(new Error("Global decoder budget exhausted"),{code:"ENGINE_UNAVAILABLE"});
   return true;
 }

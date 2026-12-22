@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {mkdtemp,readFile,writeFile,rm,utimes,readdir,stat,chmod} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {sharedCatalog,renewDemandedCatalog,TTL_MS,REFRESH_AHEAD_MS,cacheable} from "../lib/server-vpn-result-cache.mjs";
+import {sharedCatalog,renewDemandedCatalog,TTL_MS,REFRESH_AHEAD_MS,cacheable,retryDelaySeconds,RETRY_SCHEDULE_SECONDS} from "../lib/server-vpn-result-cache.mjs";
 
 class RedisFixture {
  constructor(){this.data=new Map();this.active=0;}
@@ -15,6 +15,10 @@ class RedisFixture {
   this.data.set(k,{value,until:Date.now()+(PX??(EX??86400)*1000)});return "OK";
  }
  async eval(script,{keys,arguments:args}){if(await this.get(keys[0])!==args[0])return 0;this.data.delete(keys[0]);return 1;}
+ async incr(k){const n=(Number(await this.get(k))||0)+1;this.data.set(k,{value:String(n),until:Date.now()+86400000});return n;}
+ async expire(k,seconds){const v=this.data.get(k);if(v)v.until=Date.now()+seconds*1000;return v?1:0;}
+ async del(k){return this.data.delete(k)?1:0;}
+ ttl(k){const v=this.data.get(k);return v?Math.round((v.until-Date.now())/1000):-2;}
  async zCard(){return this.active;}
  async zRemRangeByScore(){return 0;}
 }
@@ -226,4 +230,26 @@ test("complete claim with sealed-field evidence is never cached",async t=>{
  cfg.load=async()=>{const data=await partialResult("bee-vpn").json();
   data.isPartial=false;data.warnings=[];return Response.json(data);};
  await sharedCatalog(r,cfg);assert.deepEqual(await readdir(cfg.root),[]);
+});
+
+test("dead-provider backoff escalates 5/15/30/60/120m with jitter and resets on success",async t=>{
+ assert.deepEqual([...RETRY_SCHEDULE_SECONDS],[300,900,1800,3600,7200]);
+ assert.equal(retryDelaySeconds(1,()=>0.5),300);
+ assert.equal(retryDelaySeconds(2,()=>0.5),900);
+ assert.equal(retryDelaySeconds(99,()=>0.5),7200);
+ assert.ok(retryDelaySeconds(3,()=>0)>=1440&&retryDelaySeconds(3,()=>1)<=2160);
+ const {r,cfg}=await fixture(t);
+ const fail={...cfg,random:()=>0.5,
+  load:async()=>Response.json({error:{code:"REMOTE_PROVIDER_UNAVAILABLE"}},{status:502})};
+ const retry="spc8:catalog-cache:v1:retry:sample-vpn";
+ const streak="spc8:catalog-cache:v1:retry-streak:sample-vpn";
+ await sharedCatalog(r,fail);
+ assert.equal(await r.get(retry),"1");assert.ok(Math.abs(r.ttl(retry)-300)<=2);
+ // Simulate the backoff window expiring; the streak must survive it.
+ await r.del(retry);
+ await sharedCatalog(r,fail);
+ assert.equal(await r.get(retry),"2");assert.ok(Math.abs(r.ttl(retry)-900)<=2);
+ await r.del(retry);
+ await sharedCatalog(r,{...cfg,random:()=>0.5});
+ assert.equal(await r.get(streak),null);assert.equal(await r.get(retry),null);
 });

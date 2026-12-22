@@ -8,7 +8,7 @@ import {workBudget} from "../lib/device-security.mjs";
 const slotRedis = result => ({
   eval: async (_script,{keys,arguments:args}) => {
     assert.deepEqual(keys[1],"spsec:active:global");
-    assert.equal(args[1],"2");
+    assert.equal(args[1],"4");
     assert.equal(args[5],"48");
     return result;
   },
@@ -32,7 +32,7 @@ test("global work budget exhaustion is a transient service-capacity error",async
   const seen=[];
   const redis={eval:async (_script,{keys})=>{
     seen.push(keys[0]);
-    return keys[0]==="spsec:work:global"?961:1;
+    return keys[0]==="spsec:work:global"?1921:1;
   }};
   await assert.rejects(workBudget(redis,{key:null}),{code:"ENGINE_UNAVAILABLE"});
   assert.deepEqual(seen,["spsec:work:global"]);

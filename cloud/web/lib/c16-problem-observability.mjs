@@ -141,6 +141,7 @@ export function sanitizeOutcomeMeta(meta={}){
   latencyMs:Number.isFinite(meta.latencyMs)&&meta.latencyMs>=0
    ?Math.min(300000,Math.round(meta.latencyMs)):null,
   origin:slug(meta.origin||meta.app||meta.format),
+  source:meta.source==="internal-refresh"?"internal-refresh":"user",
   sealedFields:sanitizeSealedFields(partial?.sealedFields),
   sealedCount:Number.isSafeInteger(partial?.sealedCount)
    ?Math.min(Math.max(partial.sealedCount,0),100000):null};
@@ -227,10 +228,15 @@ export async function recordProblemOutcome(redis,meta,{now=Date.now()}={}){
  const day=dayOf(now),at=new Date(now).toISOString();
  const counterField=[safe.app,safe.route,safe.version,safe.outcome].join("|");
  const tx=redis.multi();
- tx.hIncrBy("spc16:counters:"+day,counterField,1);
- tx.expire("spc16:counters:"+day,DAY_TTL);
- tx.hIncrBy("spc16:totals",counterField,1);
- if(safe.outcome==="partial"){
+ // Internal refresh keeps live-origin health + problem registry below, but
+ // never enters user success/failure/partial rates.
+ const internal=safe.source==="internal-refresh";
+ if(!internal){
+  tx.hIncrBy("spc16:counters:"+day,counterField,1);
+  tx.expire("spc16:counters:"+day,DAY_TTL);
+  tx.hIncrBy("spc16:totals",counterField,1);
+ }
+ if(!internal&&safe.outcome==="partial"){
   const prefix=safe.app+"|"+safe.route+"|";
   tx.hIncrBy("spc16:partials:"+day,prefix+"__partials",1);
   if(safe.sealedCount!==null)

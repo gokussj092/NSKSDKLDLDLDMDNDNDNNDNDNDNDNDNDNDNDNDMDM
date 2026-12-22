@@ -38,7 +38,7 @@ export function latencySummary(stats){
  return {count,meanMs:count?Math.round(sum/count):null,p95UpperBoundMs:quantile(histogram,.95),
   granularity:"histogram_upper_bound_ms"};
 }
-export async function recordOpsTelemetry(redis,{format,service,outcome,errorCode="",latencyMs=null,
+export async function recordOpsTelemetry(redis,{format,service,outcome,errorCode="",latencyMs=null,source,
   appVersion:clientVersion,formatVersion:formatVersionRaw}={}){
  if(!/^[a-z0-9ɴ][a-z0-9ɴ._-]{0,52}$/.test(format||"") ||
     !["files","httpInjector","serverVpn"].includes(service) ||
@@ -57,6 +57,9 @@ export async function recordOpsTelemetry(redis,{format,service,outcome,errorCode
   }
   if(outcome!=="success")p.hIncrBy(key,prefix+"category:"+category(code),1);
  }
+ const origin=source==="internal-refresh"?"internal-refresh":"user";
+ p.hIncrBy(key,"source:"+origin+":events",1);
+ p.hIncrBy(key,"source:"+origin+":"+outcome,1);
  p.hIncrBy(key,"clientVersion:"+appVersion(clientVersion),1);
  p.hIncrBy(key,"exporterVersion:"+format+":"+exporterVersion(formatVersionRaw),1);
  p.expire(key,TTL);
@@ -87,6 +90,8 @@ export async function readOpsReport(redis,days=7){
  const dates=Array.from({length:days},(_,i)=>day(days-1-i));
  const pages=await Promise.all(dates.map(x=>redis.hGetAll(PREFIX+x)));
  const groups=new Map(),versions=new Map(),exporters=new Map();
+ const sources={user:{events:0,success:0,failed:0,warnings:0},
+  "internal-refresh":{events:0,success:0,failed:0,warnings:0}};
  for(const page of pages){
   for(const [field,value] of Object.entries(page||{})){
    const amount=n(value);
@@ -95,6 +100,8 @@ export async function readOpsReport(redis,days=7){
    if(vm){versions.set(vm[1],(versions.get(vm[1])||0)+amount);continue;}
    const ev=/^exporterVersion:([^:]+):([^:]+)$/.exec(field);
    if(ev){const k=ev[1]+"|"+ev[2];exporters.set(k,(exporters.get(k)||0)+amount);continue;}
+   const src=/^source:(user|internal-refresh):(events|success|failed|warning)$/.exec(field);
+   if(src){const row=sources[src[1]];row[src[2]==="warning"?"warnings":src[2]]+=amount;continue;}
    const hit=/^(format|service):([^:]+):(.*)$/.exec(field);
    if(!hit)continue;
    const id=hit[1]+":"+hit[2],stats=groups.get(id)||{};
@@ -121,7 +128,7 @@ export async function readOpsReport(redis,days=7){
  for(const raw of latest){
   try{const v=JSON.parse(raw);if(["reset_errors","purge_errors","clear_alerts","pause_alerts","resume_alerts"].includes(v.action)&&typeof v.at==="string")actions.push(v);}catch{}
  }
- return {performance,alerts,versions:[...versions].map(([version,count])=>({version,count}))
+ return {performance,alerts,sources,versions:[...versions].map(([version,count])=>({version,count}))
    .sort((a,b)=>b.count-a.count).slice(0,30),
   formatVersions:[...exporters].map(([k,count])=>{const [format,version]=k.split("|");return {format,version,count};})
    .sort((a,b)=>b.count-a.count).slice(0,80),

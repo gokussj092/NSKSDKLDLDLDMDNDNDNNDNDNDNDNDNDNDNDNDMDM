@@ -1,6 +1,7 @@
 import { verifyProof, sha256 } from "./v2-proof.mjs";
 import { registeredKey, keyId, workBudget } from "./device-security.mjs";
 import { throttle, ipKey } from "./c3-store.mjs";
+import { limits } from "./c3-config.mjs";
 import { routes, metadata, uploads, analysisJobs, decodeWork, bodyLimit } from "./v2-routes.mjs";
 import { verifyAction } from "./action-integrity.mjs";
 
@@ -23,12 +24,12 @@ export async function acceptBoundProof(redis,request,op,bytes,bearer,claims,wire
   // upload quota, preserving per-key, per-session and global abuse controls.
   if (uploads.has(op)) {
     const id=keyId(claims.key),ip=ipKey(request);
-    const allowed=await throttle(redis,"spc2:upload:session:"+claims.jti,96,60) &&
-      await throttle(redis,"spc2:upload:key-minute:"+id,96,60) &&
-      await throttle(redis,"spc2:upload:key-day:"+id,3600,86400) &&
-      await throttle(redis,"spc2:upload:ip:"+ip,128,60);
+    const allowed=await throttle(redis,"spc2:upload:session:"+claims.jti,192,60) &&
+      await throttle(redis,"spc2:upload:key-minute:"+id,192,60) &&
+      await throttle(redis,"spc2:upload:key-day:"+id,7200,86400) &&
+      await throttle(redis,"spc2:upload:ip:"+ip,256,60);
     if(!allowed)return {rateLimited:true};
-    if(!await throttle(redis,"spc2:upload:global",256,60))
+    if(!await throttle(redis,"spc2:upload:global",512,60))
       throw Object.assign(new Error("Global upload capacity exhausted"),{code:"ENGINE_UNAVAILABLE"});
     return claims;
   }
@@ -44,7 +45,7 @@ export async function acceptBoundProof(redis,request,op,bytes,bearer,claims,wire
   // A finished APK analysis must not stop subsequent file decodes.
   if (analysisJobs.has(op)) {
     const id=keyId(claims.key);
-    if(!await throttle(redis,"spc2:analysis:v2:"+claims.jti,10,60) ||
+    if(!await throttle(redis,"spc2:analysis:v2:"+claims.jti,20,60) ||
        !await throttle(redis,"spc2:analysis:v2:key-day:"+id,1000,86400))
       return {rateLimited:true};
     return claims;
@@ -55,12 +56,12 @@ export async function acceptBoundProof(redis,request,op,bytes,bearer,claims,wire
   // lease owner spends work budget, charged inside the gateway load().
   // A generous per-session ceiling remains purely as abuse protection.
   if(op===9||op===12){
-    if(!await throttle(redis,"spc2:catalog:v2:"+claims.jti,600,60))
+    if(!await throttle(redis,"spc2:catalog:v2:"+claims.jti,1200,60))
       return {rateLimited:true};
     return claims;
   }
   // Only actual decoder/remote-import operations spend decoding quota.
-  if(!await throttle(redis,"spc2:decode:v2:"+claims.jti,30,60) ||
+  if(!await throttle(redis,"spc2:decode:v2:"+claims.jti,limits.requestsPerSessionMinute,60) ||
      !await workBudget(redis,claims))
     return {rateLimited:true};
   return claims;

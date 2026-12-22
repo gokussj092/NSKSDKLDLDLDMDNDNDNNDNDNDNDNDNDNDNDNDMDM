@@ -26,11 +26,11 @@ async function runProvider(redis,id){
     if(!result.ok)code=data.error?.code||"";
     else if(data.isPartial===true){code="PARTIAL_SOURCE_FAILURE";outcome="warning";}
   }catch{}}
-  await recordWorkerResult(redis,outcome,{kind,
+  await recordWorkerResult(redis,outcome,{kind,source:"internal-refresh",
    format:id,bytes,errorCode:code,latencyMs:performance.now()-start}).catch(()=>{});
   return result;
  }catch(error){
-  await recordWorkerResult(redis,"failed",{kind,format:id,bytes,errorCode:error?.code||"SERVICE_UNAVAILABLE",
+  await recordWorkerResult(redis,"failed",{kind,source:"internal-refresh",format:id,bytes,errorCode:error?.code||"SERVICE_UNAVAILABLE",
     latencyMs:performance.now()-start}).catch(()=>{});
   throw error;
  }finally{await releaseSlot(redis,schedulerId,lease).catch(()=>{});}

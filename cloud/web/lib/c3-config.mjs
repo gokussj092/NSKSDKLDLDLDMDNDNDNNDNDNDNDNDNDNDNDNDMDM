@@ -43,8 +43,11 @@ export const limits = Object.freeze({
   maxJsonBodyBytes: 11 * 1024 * 1024,
   challengeTtlSeconds: 120,
   sessionTtlSeconds: 300,
-  requestsPerSessionMinute: 30,
-  requestsPerIpWindow: 120,
-  maxActivePerSession: 2,
+  // Relaxed 2026-12-21: hardware attestation + Play Integrity already stop
+  // bots, and 30/min + 2 simultaneous produced false positives for users
+  // downloading several JSON configs in a row. Ceilings stay finite.
+  requestsPerSessionMinute: 90,
+  requestsPerIpWindow: 360,
+  maxActivePerSession: 4,
 });
 
