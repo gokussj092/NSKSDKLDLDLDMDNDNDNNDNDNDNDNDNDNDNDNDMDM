@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
+import {redirectToAdminLogin} from "./admin-session.jsx";
 const fmt=new Intl.NumberFormat("es-MX");
 const percent=n=>n===null||n===undefined?"Sin datos":n.toFixed(1)+" %";
 const ms=n=>n===null||n===undefined?"Sin muestras":fmt.format(n)+" ms";
@@ -23,7 +24,7 @@ export default function AdminObservability({mode="analytics"}){
   try{
    const response=await fetch("/api/admin/observability?days="+days,
     {credentials:"same-origin",cache:"no-store",signal});
-   if(response.status===401){router.replace("/admin/login");return;}
+   if(response.status===401){redirectToAdminLogin();return;}
    if(!response.ok)throw Error("No se pudo consultar el estado operativo.");
    const json=await response.json();
    if(json.status!=="ok")throw Error("Respuesta de observabilidad inválida.");
@@ -49,7 +50,7 @@ export default function AdminObservability({mode="analytics"}){
     headers:{"Content-Type":"application/json","X-SPDecode-Admin-Action":"1"},
     body:JSON.stringify({confirmation:"VACIAR_ALERTAS"}),
    });
-   if(response.status===401){router.replace("/admin/login");return;}
+   if(response.status===401){redirectToAdminLogin();return;}
    const result=await response.json();
    if(!response.ok||result.status!=="ok")throw Error("No se pudieron limpiar las alertas.");
    setActionNote("Se eliminaron "+fmt.format(result.cleared.removedAlerts)+" alertas registradas.");
@@ -67,7 +68,7 @@ export default function AdminObservability({mode="analytics"}){
     headers:{"Content-Type":"application/json","X-SPDecode-Admin-Action":"1"},
     body:JSON.stringify({paused}),
    });
-   if(response.status===401){router.replace("/admin/login");return;}
+   if(response.status===401){redirectToAdminLogin();return;}
    const result=await response.json();
    if(!response.ok||result.status!=="ok")throw Error("No se pudo modificar la pausa.");
    setActionNote(paused?"Alertas silenciadas durante un máximo de 60 minutos.":"Alertas automáticas reactivadas.");
@@ -101,10 +102,10 @@ export default function AdminObservability({mode="analytics"}){
        {ops.alertsPausedUntil&&<small className="muted">Reactivación automática: {time(ops.alertsPausedUntil)}</small>}
        <small className="muted">{alerts.length} alertas retenidas · los errores se siguen contabilizando</small>
       </div>
-      <div className="sp-admin-toolbar-actions">
+      {data?.canWriteErrors&&<div className="sp-admin-toolbar-actions">
        <button type="button" className="button subtle" disabled={actionBusy||loading} onClick={()=>setPause(!ops.alertsPausedUntil)}>{ops.alertsPausedUntil?"Reactivar alertas":"Silenciar 60 minutos"}</button>
        <button type="button" className="button subtle" onClick={clearAlerts} disabled={actionBusy||loading||!alerts.length}>{actionBusy?"Limpiando…":"Vaciar alertas"}</button>
-      </div>
+      </div>}
      </div>
      {alerts.length?<div className="sp-admin-alert-list">
       {alerts.slice(0,12).map((a,i)=><div className="sp-admin-alert-row" key={a.at+":"+a.format+":"+i}>

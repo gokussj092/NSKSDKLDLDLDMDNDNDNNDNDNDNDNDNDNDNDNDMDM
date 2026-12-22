@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useState} from "react";
 import {useRouter} from "next/navigation";
 import {useAdminI18n} from "./admin-i18n.jsx";
+import {redirectToAdminLogin} from "./admin-session.jsx";
 const labels={files:"Archivos / texto",httpInjector:"HTTP Injector Cloud",serverVpn:"Server VPN"};
 const labelsEn={files:"Files / text",httpInjector:"HTTP Injector Cloud",serverVpn:"Server VPN"};
 const operations={"catalog-challenge":"Challenge (descarga)","catalog-session":"Sesión (descarga)","catalog-legacy":"Catálogo legacy","catalog-manifest":"Manifiesto","catalog-chunk":"Fragmento","catalog-watch":"Vigilancia de versión","catalog-client":"Reporte de la app (descarga)"};
@@ -33,7 +34,7 @@ export default function AdminDiagnostics({showIncidents=true}){
    try{
     const response=await fetch("/api/admin/incidents?"+filterQuery,
       {credentials:"same-origin",cache:"no-store",signal:controller.signal});
-    if(response.status===401){router.replace("/admin/login");return;}
+    if(response.status===401){redirectToAdminLogin();return;}
     if(!response.ok)throw Error(t("diag.loadError"));
     const payload=await response.json();
     if(payload.status!=="ok")throw Error(t("diag.invalidData"));
@@ -72,7 +73,7 @@ export default function AdminDiagnostics({showIncidents=true}){
     credentials:"same-origin",cache:"no-store",
     headers:{"Content-Type":"application/json","X-SPDecode-Admin-Action":"1"},
     body:JSON.stringify(body)});
-   if(response.status===401){router.replace("/admin/login");return;}
+   if(response.status===401){redirectToAdminLogin();return;}
    const payload=await response.json().catch(()=>null);
    if(!response.ok||payload?.status!=="ok")throw Error(t("diag.obsActionError"));
    setActionNote(t("diag.obsActionOk"));setReload(value=>value+1);
@@ -297,7 +298,7 @@ export default function AdminDiagnostics({showIncidents=true}){
      </tr>)}
      {!(obs.samples||[]).length&&<tr><td colSpan={8}>{t("diag.noSample")}</td></tr>}
     </tbody></table></div>
-    <h3>{t("diag.obsManage")}</h3>
+    {data?.canWriteErrors&&<><h3>{t("diag.obsManage")}</h3>
     <div className="sp-admin-diag-filters sp-obs-forms">
      <label>{t("diag.obsProblem")}
       <select value={manage.problemId} onChange={e=>setManage(m=>({...m,problemId:e.target.value}))}>
@@ -336,7 +337,7 @@ export default function AdminDiagnostics({showIncidents=true}){
       onClick={()=>obsAction({action:"deployment",version:deploy.version,
        commit:deploy.commit||undefined,note:deploy.note||undefined})}>
       {t("diag.obsMarkDeploy")}</button>
-    </div>
+    </div></>}
    </section>}
    {showIncidents&&<section className="admin-card admin-report-card">
     <h2>{t("diag.catalogAggregate")}</h2>

@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {useAdminI18n} from "./admin-i18n.jsx";
 import {useRouter} from "next/navigation";
+import {redirectToAdminLogin} from "./admin-session.jsx";
 const useNumber=()=>{const {numberLocale}=useAdminI18n();
  return useMemo(()=>new Intl.NumberFormat(numberLocale),[numberLocale]);};
 const size=(n,number)=>n<1024?number.format(n)+" B":n<1024**2?(n/1024).toFixed(1)+" KiB":(n/1024**2).toFixed(2)+" MiB";
@@ -163,7 +164,7 @@ function downloadAggregateCsv(rows,days,locale="es"){
 export default function AdminReport({view="analytics"}){
  const {locale,t,dateLocale}=useAdminI18n();const number=useNumber();
  const errorNames=locale==="en"?ErrorNamesEn:ErrorNames;
- const [days,setDays]=useState(7),[report,setReport]=useState(null);
+ const [days,setDays]=useState(7),[report,setReport]=useState(null),[canWriteErrors,setCanWriteErrors]=useState(false);
  const [loading,setLoading]=useState(true),[error,setError]=useState(""),[resetBusy,setResetBusy]=useState(false),[resetNote,setResetNote]=useState("");
  const [search,setSearch]=useState(""),[category,setCategory]=useState("all"),[sortBy,setSortBy]=useState("attempts");
  const router=useRouter();
@@ -171,11 +172,11 @@ export default function AdminReport({view="analytics"}){
   setLoading(true);
   try{
    const response=await fetch("/api/admin/reports?days="+days,{cache:"no-store",credentials:"same-origin",signal});
-   if(response.status===401){router.replace("/admin/login");return;}
+   if(response.status===401){redirectToAdminLogin();return;}
    if(!response.ok)throw Error("No se pudo consultar el informe ("+response.status+").");
    const json=await response.json();
    if(json.status!=="ok"||!json.report)throw Error("Respuesta inválida del servidor.");
-   setReport(json.report);setError("");
+   setReport(json.report);setCanWriteErrors(json.canWriteErrors===true);setError("");
   }catch(err){if(err.name!=="AbortError")setError(err.message||"No se pudo cargar.");}
   finally{if(!signal?.aborted)setLoading(false);}
  },[days,router]);
@@ -191,7 +192,7 @@ export default function AdminReport({view="analytics"}){
     headers:{"Content-Type":"application/json","X-SPDecode-Admin-Action":"1"},
     body:JSON.stringify(extension===null?{scope:"all"}:{scope:"format",format:extension}),
    });
-   if(response.status===401){router.replace("/admin/login");return;}
+   if(response.status===401){redirectToAdminLogin();return;}
    const json=await response.json();
    if(!response.ok||json.status!=="ok")throw Error("No se pudo reiniciar: "+(json.error?.code||response.status));
    setResetNote("Reinicio aplicado en UTC "+new Date(json.reset.at).toLocaleString(dateLocale,{timeZone:"UTC"})+
@@ -212,7 +213,7 @@ export default function AdminReport({view="analytics"}){
     headers:{"Content-Type":"application/json","X-SPDecode-Admin-Action":"1"},
     body:JSON.stringify({scope:"all",confirmation:"PURGAR_ERRORES"}),
    });
-   if(response.status===401){router.replace("/admin/login");return;}
+   if(response.status===401){redirectToAdminLogin();return;}
    const data=await response.json();
    if(!response.ok||data.status!=="ok")throw Error("No se completó la purga ("+(data.error?.code||response.status)+").");
    setResetNote("Purga real aplicada: "+number.format(data.purge.removedFailures)+
@@ -242,11 +243,11 @@ export default function AdminReport({view="analytics"}){
     <button type="button" aria-pressed={days===1} onClick={()=>setDays(1)}>{t("report.todayUtc")}</button>
     <button type="button" aria-pressed={days===7} onClick={()=>setDays(7)}>{t("report.last7")}</button>
    </div>
-   <div className="sp-admin-toolbar-actions">{view==="reports"&&<button type="button" className="button subtle" disabled={loading||resetBusy} onClick={()=>resetErrors()}>{t("report.resetIndicator")}</button>}
+   <div className="sp-admin-toolbar-actions">{view==="reports"&&canWriteErrors&&<button type="button" className="button subtle" disabled={loading||resetBusy} onClick={()=>resetErrors()}>{t("report.resetIndicator")}</button>}
     {view==="analytics"&&<button type="button" className="button subtle" disabled={!report||loading||!filteredFormats.length} onClick={()=>downloadAggregateCsv(filteredFormats,days,locale)}>{t("report.exportCsv")}</button>}
     <button type="button" className="button subtle" onClick={()=>refresh()} disabled={loading||resetBusy}>{t("report.refresh")}</button></div>
   </div>
-  {view==="reports"&&<section className="admin-card sp-admin-purge-panel" aria-label="Limpieza real de errores">
+  {view==="reports"&&canWriteErrors&&<section className="admin-card sp-admin-purge-panel" aria-label="Limpieza real de errores">
    <div><h2>{t("report.errorsAdmin")}</h2>
     <p className="muted">El reinicio por formato solo ajusta los indicadores. La purga real elimina de Redis los fallos retenidos de todos los servicios, sus incidentes y alertas, sin borrar aciertos, advertencias, instalaciones estimadas ni las configuraciones del servidor. Los nuevos errores aparecerán inmediatamente.</p>
     <small className="muted">Alcance: registros operativos de hasta 8 días. No elimina registros externos del sistema operativo, Nginx ni Docker.</small>
@@ -300,7 +301,7 @@ export default function AdminReport({view="analytics"}){
      </section>
      <CategoryTable name={locale==="en"?"Filtered breakdown by extension and provider":"Desglose filtrado por extensión y proveedor"} rows={filteredFormats} onReset={null} busy={resetBusy}/>
     </>}
-   </>:<Incidents report={report} onReset={resetErrors} busy={resetBusy}/>}
+   </>:<Incidents report={report} onReset={canWriteErrors?resetErrors:null} busy={resetBusy}/>}
   </>}
  </section>;
 }

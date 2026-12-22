@@ -3,6 +3,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {useAdminI18n} from './admin-i18n.jsx';
+import {redirectToAdminLogin,redirectToStaffPassword} from './admin-session.jsx';
 // Labels come from admin-i18n (support.category.* / support.status.* /
 // support.priority.*); these sets only guard unknown server values.
 const CATEGORIES=new Set(['technical','apk','payments','account','other']);
@@ -145,10 +146,10 @@ export default function AdminSupport(){
    const [r,a]=await Promise.all([
     fetch('/api/admin/support',{credentials:'same-origin',cache:'no-store'}),
     fetch('/api/admin/access',{credentials:'same-origin',cache:'no-store'})]);
-   if(r.status===401||a.status===401){router.replace('/admin/login');return;}
+   if(r.status===401||a.status===401){redirectToAdminLogin();return;}
    if(!r.ok||!a.ok)throw Error('No se pudieron cargar las conversaciones.');
    const auth=(await a.json()).principal;
-   if(auth.mustChangePassword){router.replace('/admin/staff-password');return;}
+   if(auth.mustChangePassword){redirectToStaffPassword();return;}
    const payload=await r.json();
    setAccess(auth);setThreads(payload.threads||[]);setUnreadTotal(payload.unreadTotal||0);
    setLoadError('');setRefreshError(false);

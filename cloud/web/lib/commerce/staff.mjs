@@ -17,9 +17,9 @@ const COOKIE='spdecode_staff_session',PREFIX='spdecode:staff:session:';
 const TTL=90*24*3600;
 export const STAFF_ROLES=Object.freeze(['admin','support','moderator','billing']);
 export const STAFF_CAPABILITIES=Object.freeze({
- owner:['staff.read','staff.write','users.read','support.read','support.write','support.assign','audit.read','billing.read'],
- admin:['staff.read','users.read','support.read','support.write','support.assign','audit.read','billing.read'],
- support:['support.read','support.write'],
+ owner:['staff.read','staff.write','users.read','support.read','support.write','support.assign','audit.read','billing.read','errors.read'],
+ admin:['staff.read','users.read','support.read','support.write','support.assign','audit.read','billing.read','errors.read'],
+ support:['support.read','support.write','errors.read'],
  moderator:['users.read','support.read','support.write','support.assign'],
  billing:['users.read','billing.read']
 });
@@ -97,6 +97,20 @@ export async function requirePanel(request,permission,opts={}){
  if(!principal)fail('UNAUTHORIZED',401);
  if(permission&&!can(principal,permission))fail('FORBIDDEN',403);
  return principal;
+}
+// Read-only error sections (diagnostics/incidents/observability/reports):
+// owner, admin and support may look; destructive error actions stay
+// owner-only in their own routes. Returns {principal} or {status} so API
+// routes can answer 401 (no/expired session) vs 403 (signed in, no grant).
+export async function errorsReadAccess(request,{redis,config=adminSettings()}={}){
+ const source=redis||await opsStore();
+ const owner=await authenticateAdmin(source,request,config);
+ if(owner)return {principal:{role:'owner',owner:true,capabilities:privileges('owner')}};
+ if(!process.env.SPDECODE_DATABASE_URL)return {status:401};
+ const principal=await panelPrincipal(request,{redis:source,config});
+ if(!principal)return {status:401};
+ if(!can(principal,'errors.read'))return {status:403};
+ return {principal};
 }
 export async function loginStaff(redis,username,password,{db=database(),config=adminSettings()}={}){
  if(!config.enabled)fail('ADMIN_DISABLED',503);

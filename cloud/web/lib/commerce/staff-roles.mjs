@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {database,transaction} from './db.mjs';
 import {fail} from './config.mjs';
 export const CUSTOM_PERMISSION_KEYS=Object.freeze([
- 'users.read','support.read','support.write','support.assign','billing.read'
+ 'users.read','support.read','support.write','support.assign','billing.read','errors.read'
 ]);
 const CODES=/^x_[a-z][a-z0-9_]{1,12}$/;
 function valid(input){
@@ -10,7 +10,7 @@ function valid(input){
   Object.keys(input).some(k=>!['action','code','name','permissions','enabled'].includes(k))||
   !['create','update'].includes(input.action)||!CODES.test(input.code||'')||
   typeof input.name!=='string'||input.name.trim().length<3||input.name.trim().length>72||
-  !Array.isArray(input.permissions)||input.permissions.length>5||
+  !Array.isArray(input.permissions)||input.permissions.length>6||
   new Set(input.permissions).size!==input.permissions.length||
   input.permissions.some(p=>!CUSTOM_PERMISSION_KEYS.includes(p))||
   input.enabled!==undefined&&typeof input.enabled!=='boolean')fail('INVALID_ROLE',400);

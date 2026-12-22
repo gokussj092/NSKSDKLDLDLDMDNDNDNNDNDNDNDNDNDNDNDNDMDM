@@ -3,7 +3,7 @@ import { adminSettings, adminLogin, authenticateAdmin, validMutation,
 import { opsStore, maintenanceEnabled, setMaintenance, aggregateMetrics, usageReport,
   SERVICE_IDS,serviceMaintenanceStates,setServiceMaintenance,resetErrorBaselines } from "./c6-ops-store.mjs";
 import {throttle} from "./c3-store.mjs";
-import {loginStaff,staffCookie,clearStaffCookie,logoutStaff,panelPrincipal} from "./commerce/staff.mjs";
+import {loginStaff,staffCookie,clearStaffCookie,logoutStaff,panelPrincipal,errorsReadAccess} from "./commerce/staff.mjs";
 import { settings } from "./c3-config.mjs";
 import {admissionPolicy,setAdmissionPolicy} from "./c11-play-admission.mjs";
 import {v1ProtectionStatus,v1PolicyStatus,changeV1Policy,changeV1Retirement} from "./v1-protection-policy.mjs";
@@ -350,13 +350,15 @@ export async function reportRequest(request,options={}) {
   if(!adminSettings().enabled)return error("ADMIN_DISABLED",503);
   try {
     const redis=await (options.storeProvider||opsStore)();
-    if(!await authenticateAdmin(redis,request))return error("UNAUTHORIZED",401);
+    const access=await errorsReadAccess(request,{redis});
+    if(!access.principal)return error(access.status===403?"FORBIDDEN":"UNAUTHORIZED",access.status);
     const url=new URL(request.url);
     const keys=[...url.searchParams.keys()];
     if(keys.some(k=>k!=="days") || keys.length>1)return error("INVALID_REQUEST",400);
     const days=url.searchParams.get("days")||"7";
     if(!["1","7"].includes(days))return error("INVALID_REQUEST",400);
-    return api({report:await usageReport(redis,Number(days))},200,
+    return api({report:await usageReport(redis,Number(days)),
+      canWriteErrors:access.principal.owner===true},200,
       {"Cache-Control":"private, no-store, max-age=0"});
   }catch{return error("SERVICE_UNAVAILABLE",503);}
 }
@@ -470,7 +472,8 @@ export async function observabilityRequest(request,options={}){
  if(!adminSettings().enabled)return error("ADMIN_DISABLED",503);
  try{
   const redis=await (options.storeProvider||opsStore)();
-  if(!await authenticateAdmin(redis,request))return error("UNAUTHORIZED",401);
+  const access=await errorsReadAccess(request,{redis});
+  if(!access.principal)return error(access.status===403?"FORBIDDEN":"UNAUTHORIZED",access.status);
   const url=new URL(request.url),keys=[...url.searchParams.keys()];
   if(keys.length>1||keys.some(k=>k!=="days"))return error("INVALID_REQUEST",400);
   const days=url.searchParams.get("days")||"7";
@@ -480,7 +483,7 @@ export async function observabilityRequest(request,options={}){
    readOpsReport(redis,Number(days)),
    hostHealth(redis,{fetchImpl:options.fetchImpl||fetch}),
   ]);
-  return api({report,observability,health},200,{"Cache-Control":"private, no-store"});
+  return api({report,observability,health,canWriteErrors:access.principal.owner===true},200,{"Cache-Control":"private, no-store"});
  }catch{return error("SERVICE_UNAVAILABLE",503);}
 }
 

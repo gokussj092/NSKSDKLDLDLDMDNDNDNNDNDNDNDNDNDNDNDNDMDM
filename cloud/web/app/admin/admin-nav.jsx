@@ -3,6 +3,7 @@ import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useEffect,useState} from "react";
 import {AdminLocaleProvider,AdminLocaleSelector,useAdminI18n,navGroupLabel,navLinkLabel} from "./admin-i18n.jsx";
+import {redirectToAdminLogin,redirectToStaffPassword} from "./admin-session.jsx";
 export const groups=[
  {label:"General",links:[["Resumen","/admin","dashboard"],["Analítica","/admin/analytics","chart"],["Incidencias","/admin/reports","list"],["Solicitudes","/admin/requests","message"],["Diagnóstico","/admin/diagnostics","search"]]},
  {label:"Infraestructura",links:[["Estado del servidor","/admin/system","server"],["Mantenimiento","/admin/maintenance","power"],["Limpieza de caché","/admin/cleanup","refresh"],["API V1 y retiro","/admin/api-v1","clock"],["API V2","/admin/api-v2","shield"],["Google Play","/admin/play","phone"]]},
@@ -38,6 +39,10 @@ function AdminNavInner({children,onPrincipal}){
  const pathname=usePathname(),[expanded,setExpanded]=useState(false),
   [principal,setPrincipal]=useState(null),[unread,setUnread]=useState(0);
  const permissionForPath={
+  '/admin':'errors.read','/admin/analytics':'errors.read',
+  '/admin/reports':'errors.read','/admin/diagnostics':'errors.read',
+  '/admin/observability':'errors.read','/admin/alerts':'errors.read',
+  '/admin/performance':'errors.read',
   '/admin/support':'support.read','/admin/app-analysis':'support.read',
   '/admin/notifications':'support.read',
   '/admin/users':'users.read',
@@ -53,7 +58,19 @@ function AdminNavInner({children,onPrincipal}){
   let active=true;
   if(pathname==='/admin/login'){setPrincipal(null);return;}
   fetch('/api/admin/access',{credentials:'same-origin',cache:'no-store'})
-   .then(r=>r.ok?r.json():null).then(x=>{if(active){setPrincipal(x?.principal||null);onPrincipal?.(x?.principal?.id||null);}})
+   .then(async r=>{
+     // Expired/invalidated session: leave at once for the login page
+     // instead of rendering the shell with no principal and letting every
+     // section poll a dead session.
+     if(r.status===401){redirectToAdminLogin();return null;}
+     return r.ok?r.json():null;
+   }).then(x=>{
+     if(!active||!x)return;
+     if(x.principal?.mustChangePassword&&pathname!=='/admin/staff-password'){
+       redirectToStaffPassword();return;
+     }
+     setPrincipal(x.principal||null);onPrincipal?.(x.principal?.id||null);
+   })
    .catch(()=>{if(active){setPrincipal(null);onPrincipal?.(null);}});
   return()=>{active=false};
  },[pathname]);
@@ -63,7 +80,7 @@ function AdminNavInner({children,onPrincipal}){
   if(!(principal.role==='owner'||principal.capabilities?.includes('support.read')))return;
   let active=true;
   const fetchUnread=()=>fetch('/api/admin/support',{credentials:'same-origin',cache:'no-store'})
-   .then(r=>r.ok?r.json():null)
+   .then(r=>{if(r.status===401)redirectToAdminLogin();return r.ok?r.json():null;})
    .then(x=>{if(active&&typeof x?.unreadTotal==='number')setUnread(x.unreadTotal);})
    .catch(()=>{});
   fetchUnread();

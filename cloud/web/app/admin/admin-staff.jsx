@@ -8,7 +8,8 @@ const PERMISSION_NAMES={
  'support.read':'Ver conversaciones',
  'support.write':'Responder soporte',
  'support.assign':'Asignar conversaciones',
- 'billing.read':'Consultar compras'
+ 'billing.read':'Consultar compras',
+ 'errors.read':'Ver errores y diagnóstico'
 };
 function CustomRoleRow({row,busy,onSave}){
  const [name,setName]=useState(row.name),[enabled,setEnabled]=useState(row.enabled),
@@ -203,7 +204,7 @@ export default function StaffAdmin(){
     <label>Nombre visible<input required minLength={3} maxLength={72} value={roleDraft.name}
      onChange={e=>setRoleDraft(x=>({...x,name:e.target.value}))}/></label>
     <fieldset><legend>Permisos</legend>
-     {['users.read','support.read','support.write','support.assign','billing.read'].map(p=>
+     {['users.read','support.read','support.write','support.assign','billing.read','errors.read'].map(p=>
       <label key={p}><input type="checkbox" checked={roleDraft.permissions.includes(p)}
        onChange={e=>setRoleDraft(x=>({...x,permissions:e.target.checked?
         [...x.permissions,p]:x.permissions.filter(v=>v!==p)}))}/>{p}</label>)}

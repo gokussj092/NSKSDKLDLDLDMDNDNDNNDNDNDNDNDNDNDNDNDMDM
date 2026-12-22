@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 export default function AdminLogin(){
   const [username,setUsername]=useState("");
@@ -7,6 +7,10 @@ export default function AdminLogin(){
   const [loading,setLoading]=useState(false);
   const [message,setMessage]=useState("");
   const router=useRouter();
+  useEffect(()=>{
+    if(new URLSearchParams(window.location.search).get("expired")==="1")
+      setMessage("Tu sesión expiró. Vuelve a iniciar sesión.");
+  },[]);
   async function submit(event){
     event.preventDefault();if(loading)return;
     setLoading(true);setMessage("");

@@ -1,4 +1,5 @@
 import {adminSettings,authenticateAdmin,validMutation} from "./c6-admin-auth.mjs";
+import {errorsReadAccess} from "./commerce/staff.mjs";
 import {opsStore,errorBaselines} from "./c6-ops-store.mjs";
 import {readIncidents,installationStats,catalogDownloadStats,
  readDetailedFailures,DETAILED_SECTIONS,DETAILED_KINDS} from "./c9-diagnostics.mjs";
@@ -26,7 +27,9 @@ export async function adminDiagnosticsRequest(request,{storeProvider=opsStore}={
  if(!adminSettings().enabled)return Response.json({status:"error",error:{code:"ADMIN_DISABLED"}},{status:503});
  try{
   const redis=await storeProvider();
-  if(!await authenticateAdmin(redis,request))return Response.json({status:"error",error:{code:"UNAUTHORIZED"}},{status:401});
+  const access=await errorsReadAccess(request,{redis});
+  if(!access.principal)return Response.json({status:"error",
+   error:{code:access.status===403?"FORBIDDEN":"UNAUTHORIZED"}},{status:access.status});
   const url=new URL(request.url);
   const allowed=new Set(["days","section","app","kind","variant","code"]);
   const keys=[...url.searchParams.keys()];
@@ -44,7 +47,7 @@ export async function adminDiagnosticsRequest(request,{storeProvider=opsStore}={
   // sealed fields by usage, live origin health, alert queue (Tijuana
   // window, queued only), masked support links, top-10 impact.
   const observability=await readProblemObservability(redis,days);
-  return Response.json({status:"ok",incidents,installations,catalogDownloads,detailedErrors,observability,retentionDays:8},{headers:{"Cache-Control":"private, no-store"}});
+  return Response.json({status:"ok",incidents,installations,catalogDownloads,detailedErrors,observability,retentionDays:8,canWriteErrors:access.principal.owner===true},{headers:{"Cache-Control":"private, no-store"}});
  }catch{return Response.json({status:"error",error:{code:"SERVICE_UNAVAILABLE"}},{status:503});}
 }
 
