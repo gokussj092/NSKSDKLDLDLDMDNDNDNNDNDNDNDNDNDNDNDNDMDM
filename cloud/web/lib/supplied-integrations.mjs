@@ -9,6 +9,10 @@ import {kaysConfigured,kaysCatalogRequest} from "./kays-protocol.mjs";
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
+// CAT 166 (2026-12-21): +free-acess 1.0/1157 FILE_ONLY (.skvoid/.sksrv
+// already registered; SRV3 wrapper reversed, honest partial until a real
+// exported sample pins the identity pair; online key required, no live
+// catalog/card). Supplied 143->144.
 // CAT 165 (2026-12-21): +arthur-vpn 1.15.1/38 (existingBroker free
 // networks GET /v1/free + POST /v1/free/connect, complete, 0 sealed;
 // coded route needs the user's own activation code) and +jeph-bf-vpn
@@ -31,8 +35,8 @@ const document=JSON.parse(readFileSync(source,"utf8"));
 // +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR);
 // same tanda +exotic-tunnel-plus (supplied CONNECTED, RENZ modo 0/1,
 // catalog token only via secretQuery env, never in git).
-if(document.schemaVersion!==1||document.apps.length!==143||
-   new Set(document.apps.map(x=>x.id)).size!==143)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==144||
+   new Set(document.apps.map(x=>x.id)).size!==144)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS

@@ -71,11 +71,11 @@ function grpcNetwork(t,payload){
  return calls;
 }
 
-test("CAT 165 counts: 218 apps, 143 supplied, 153 text, version 165",t=>{
+test("CAT 166 counts: 218 apps, 144 supplied, 153 text, version 166",t=>{
  environment(t);
- assert.equal(CATALOG_VERSION,165);
+ assert.equal(CATALOG_VERSION,166);
  assert.equal(SERVER_VPN_METHODS.length,218); // CAT 165 +arthur-vpn/+jeph-bf-vpn // +Stark static supplied card
- assert.equal(SUPPLIED_INTEGRATIONS.length,143); // CAT 165 +arthur-vpn/+jeph-bf-vpn // +creeb-vpn supplied CONNECTED (card already counted) +ayaz-private-vpn FILE_ONLY
+ assert.equal(SUPPLIED_INTEGRATIONS.length,144); // CAT 165 +arthur-vpn/+jeph-bf-vpn // +creeb-vpn supplied CONNECTED (card already counted) +ayaz-private-vpn FILE_ONLY
  assert.equal(publicTextFormats().length,153); // CAT 165 +jpt://
  // No catalog() here: it converts all 216 vendor icons and sharp is
  // not installed in catalog-integrity CI (CAT 161 lesson). Roster,

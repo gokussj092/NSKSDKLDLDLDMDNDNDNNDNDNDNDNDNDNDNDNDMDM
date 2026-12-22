@@ -1,0 +1,37 @@
+{
+  "catalog": {
+    "liveVerified": false,
+    "method": "No public live catalog: online configs require the user's own online key against the official panel secure-main endpoint; invalid-key response verified, no servers/fields/sealed count available without a key. FILE_ONLY, no card forced.",
+    "notes": "Pedro must send a real exported file and/or valid online key or phone catalog to verify live/cloud.",
+    "validatedOn": "2026-12-21"
+  },
+  "dependencies": [
+    "Python >= 3.10",
+    "cryptography (AES-GCM generic layer)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "free_acess.py",
+  "extensions": [
+    "skvoid",
+    "sksrv"
+  ],
+  "files": {
+    "entrypoint": "free_acess.py",
+    "extensions": [
+      "skvoid",
+      "sksrv"
+    ],
+    "method": "Legacy generic AES-GCM/PBKDF2 text (already registered .skvoid/.sksrv) complete; SRV3 binary wrapper reversed and emulator-oracle verified (HMAC-SHA256 keystream/MAC), candidate app-bound identity pairs authenticated by MAC, inner generic/XML/JSON handled. Identity pair and inner layer unverified without a real sample, so unauthenticated SRV3 files report honest partial sealed, never complete.",
+    "notes": "Real exported sample missing; exact extension inferred from SocksRevive VOID family, not confirmed.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "id": "free-acess",
+  "name": "Free Acess",
+  "package": "com.freeacess.apk",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "versionCode": 1157,
+  "versionName": "1.0"
+}

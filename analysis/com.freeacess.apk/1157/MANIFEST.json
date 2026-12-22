@@ -1,0 +1,18 @@
+{
+  "package": "com.freeacess.apk",
+  "versionName": "1.0",
+  "versionCode": 1157,
+  "appName": "Free Acess",
+  "catalogState": "FILE_ONLY",
+  "extensions": [
+    "skvoid",
+    "sksrv"
+  ],
+  "textPrefixes": [],
+  "requests": [],
+  "realSampleVerified": false,
+  "catalogServers": 0,
+  "catalogLeaves": 0,
+  "catalogSealed": 1,
+  "validatedOn": "2026-12-21"
+}

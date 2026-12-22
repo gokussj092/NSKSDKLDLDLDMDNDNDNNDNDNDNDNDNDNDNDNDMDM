@@ -3667,6 +3667,25 @@
    "icon": "jeph-bf-vpn.png",
    "catalogState": "SUPPLIED_STATIC",
    "staticCatalog": true
+  },
+  {
+   "id": "free-acess",
+   "appDir": "Free_Acess",
+   "name": "Free Acess",
+   "package": "com.freeacess.apk",
+   "versionCode": 1157,
+   "versionName": "1.0",
+   "catalogModule": "free_acess.py",
+   "extensions": [
+    "skvoid",
+    "sksrv"
+   ],
+   "textPrefixes": [],
+   "fileModule": "free_acess.py",
+   "requests": [],
+   "sourceIcon": "Free_Acess.png",
+   "icon": "free-acess.png",
+   "catalogState": "FILE_ONLY"
   }
  ]
 }

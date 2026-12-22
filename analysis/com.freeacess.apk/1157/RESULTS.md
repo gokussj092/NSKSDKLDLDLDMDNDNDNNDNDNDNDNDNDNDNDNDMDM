@@ -1,0 +1,1 @@
+FILE_ONLY supplied integration. Legacy generic complete synthetic; SRV3 synthetic complete with candidate pair, tampered/unknown-pair SRV3 honest partial sealed. Live/cloud unverified without online key. Apps 218, formats 352, supplied 144, text 153, CAT 166.
