@@ -3,15 +3,16 @@
 """
 Exotic Tunnel Plus 1.8/code 18 — decodificador de catalogo SP-DECODE.
 App nueva (dev.rlb.bestsoft.exotictunnel), familia RENZ, distinta de
-ExoticFast VIP. Catalogo vivo: GET https://tigervipfastvpn.xyz/api/app
+ExoticFast VIP. Catalogo vivo: GET https://exoticfastvip.xyz/api/app
 con el token en el parametro json; el token NO vive en git: lo aporta
 el broker desde el env SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN
 (secretQuery en supplied-integrations.json). Sin token, fail-closed.
-Verificado 2026-12-20 con dos cuerpos preservados identicos de
-11.480 B: Version 17.7, 7 Servers, 8 Networks, 93/93 sobres
-internos abiertos, 0 sellados. Bundled (raw): Version 1.0, 1/1.
-Re-fetch fresco desde el entorno de analisis fallo (empty reply);
-la verificacion de produccion queda tras instalar el token.
+Corregido 2026-12-21: el literal tigervipfastvpn.xyz del DEX es un
+senuelo muerto (solo se lee su host y se descarta); la descarga real
+va en yp.onPostExecute con la URL ofuscada exoticfastvip.xyz/api/app
+y un token distinto, sin fallback. Fetch fresco verificado
+2026-12-21: 11.480 B, Version 17.7, 7 Servers, 8 Networks, 253
+hojas, 0 sellados, completo. Bundled (raw): Version 1.0, 1/1.
 
 Esquema (libovpn3.so arm64, RenzUtils.decrypt; material contiguo en
 .rodata 0x202d70/0x202d90/0x202db0, mismo material del perfil
@@ -43,7 +44,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-CATALOG_BASE_URL = "https://tigervipfastvpn.xyz/api/app"
+CATALOG_BASE_URL = "https://exoticfastvip.xyz/api/app"
 CATALOG_TOKEN_ENV = "SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN"
 USER_AGENT = "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)"
 SEED = bytes.fromhex("d76440582c3d26d9f27ea3956a63e07a10390e9cdc755b7ab8d59be8d7035e89")

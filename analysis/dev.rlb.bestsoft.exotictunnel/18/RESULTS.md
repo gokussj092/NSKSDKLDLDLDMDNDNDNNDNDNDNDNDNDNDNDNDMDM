@@ -1,9 +1,12 @@
 # Results (2026-12-20)
 
 - Live preserved: Version 17.7, 7 servers, 8 networks, 253 leaves,
-  93/93 envelopes opened, 0 sealed, complete. Fresh re-fetch in
-  analysis environment failed empty reply; production verification
-  pending token install.
+  93/93 envelopes opened, 0 sealed, complete.
+- Correction 2026-12-21: integrated host tigervipfastvpn.xyz was a
+  dead decoy literal; real download is exoticfastvip.xyz/api/app
+  (obfuscated URL in yp.onPostExecute) with a different token, no
+  fallback. Fresh fetch 2026-12-21: 11480 B, Version 17.7,
+  7 servers, 8 networks, 253 leaves, 0 sealed, complete.
 - Bundled: Version 1.0, 1 server, 1 network.
 - File .js/.rj: synthetic verified; real sample missing. .js generic
   unregistered, .rj fallback, .exotictunnelplus carrier.

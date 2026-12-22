@@ -1,7 +1,7 @@
 {
  "catalog": {
   "entrypoint": "Exotic_Tunnel_Plus.py",
-  "url": "https://tigervipfastvpn.xyz/api/app",
+  "url": "https://exoticfastvip.xyz/api/app",
   "tokenEnv": "SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN",
   "tokenNote": "Token solo en env del broker (secretQuery) y ZIP privado; nunca en git/chat. Sin token, fail-closed.",
   "liveVersion": "17.7",

@@ -297,7 +297,7 @@ test("BOOST guest request shape over mocked https",async t=>{
 test("Exotic Tunnel Plus token travels only via secretQuery env",async t=>{
  environment(t);
  const [request]=suppliedRequests("exotic-tunnel-plus");
- assert.equal(new URL(request.url).hostname,"tigervipfastvpn.xyz");
+ assert.equal(new URL(request.url).hostname,"exoticfastvip.xyz");
  assert.equal(new URL(request.url).searchParams.get("json"),"synthetic-exotic-token");
  assert(!JSON.stringify(SUPPLIED_INTEGRATIONS).includes("synthetic-exotic-token"));
  delete process.env.SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN;

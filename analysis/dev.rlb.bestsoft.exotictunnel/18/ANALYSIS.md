@@ -5,11 +5,17 @@ Package `dev.rlb.bestsoft.exotictunnel`, base.apk SHA-256 `fd53752273147c2281f01
 RENZ nativo), es, xhdpi. Identidad NUEVA en remoto 2342d6c5 (sin
 tarjeta/supplied/texto; distinta de exoticfast-vpn ya integrada).
 
-Catalogo vivo GET `tigervipfastvpn.xyz/api/app` con token en query
+Catalogo vivo GET `exoticfastvip.xyz/api/app` con token en query
 (solo env `SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN`, secretQuery;
-nunca en git/chat). Dos cuerpos preservados identicos 11.480 B
-(2026-12-20): Version 17.7, 7 servers, 8 networks, 93/93 sobres
-abiertos, 0 sellados. Bundled Version 1.0, 1/1. Re-fetch fresco
-desde el entorno de analisis: empty reply; verificar en produccion
-tras instalar token. Auth de cuenta en otro host: no es cloud de
-configs, no conectada. Sin Play Integrity en el catalogo preservado.
+nunca en git/chat). Correccion 2026-12-21: el literal
+`tigervipfastvpn.xyz/api/app` integrado en CAT 164 es un senuelo
+muerto del DEX (en onResume solo se lee su host y se descarta; en
+produccion no resuelve DNS). La descarga real esta en
+`yp.onPostExecute` tras el chequeo anti-tamper: URL ofuscada
+`exoticfastvip.xyz/api/app` con un token distinto, sin fallback.
+El kill-switch remoto (pastebin) no rota el host. Fetch fresco
+2026-12-21: 11.480 B, Version 17.7, 7 servers, 8 networks, 253
+hojas, 0 sellados, completo (mismo cuerpo que los dos preservados
+de 2026-12-20, 93/93 sobres abiertos). Bundled Version 1.0, 1/1.
+Auth de cuenta en el mismo host (`/api/<segmento>/auth`): no es
+cloud de configs, no conectada. Sin Play Integrity en el catalogo.

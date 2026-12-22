@@ -38,6 +38,11 @@ class ExoticTunnelPlusTests(unittest.TestCase):
         self.assertEqual(decode_file("exotictunnelplus", raw)["structuredJson"], sample)
         # .rj shared with ExoticFast: plain failure there retries Exotic.
         self.assertEqual(decode_file("rj", raw)["structuredJson"], sample)
+    def test_catalog_host_is_real_not_decoy(self):
+        # 2026-12-21: tigervipfastvpn.xyz literal is a dead decoy; the
+        # real obfuscated download URL is exoticfastvip.xyz/api/app.
+        self.assertEqual(etp.CATALOG_BASE_URL,
+                         "https://exoticfastvip.xyz/api/app")
     def test_self_tests(self):
         self.assertTrue(etp.self_test())
         self.assertTrue(archivos.self_test())
