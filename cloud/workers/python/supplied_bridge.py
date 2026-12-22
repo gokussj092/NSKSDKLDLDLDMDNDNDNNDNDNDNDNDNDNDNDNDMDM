@@ -312,6 +312,26 @@ def decode_one(item, raw):
         # the result JSON carries only decrypted catalog data.
         doc, _stats = module.decode_catalog(raw)
         return document(module.catalog_output(doc))
+    if app == "MavenX_Shield":
+        # CAT 167: live KDE invent snippet body is Base64
+        # AES-256-CBC (outer) with per-server AES-256-CBC fields;
+        # decode_catalog opens both layers (live Version 1.0.99,
+        # 124 servers, 1181 leaves, 0 sealed). A field that does
+        # not open stays explicit via decryptionStatus (partial).
+        doc, stats = module.decode_catalog(raw)
+        if stats["sealed"] and isinstance(doc, dict):
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
+    if app == "Omega_Tunnel":
+        # Omega Tunnel 1.0 (CAT 167): omega_tunnel.py decode_catalog()
+        # returns (doc, stats); catalog_output() drops the download
+        # APIs (DefUpdateURL/updater/cardLink) and ad IDs, so the
+        # result JSON carries only decrypted catalog data (live v2.1.1,
+        # 3 servers/16 tweaks, 0 sealed).
+        doc, _stats = module.decode_catalog(raw)
+        return document(module.catalog_output(doc))
     if app == "Looktow_VPN":
         # Looktow VPN 1.0.9 (CAT 114): broker POSTs the app params to
         # update.php; decode_catalog() opens the AES-256-CBC config
@@ -819,6 +839,31 @@ def file_decode(provider, raw, credentials=None):
         # de-obfuscates NOOB_ UUIDs. Verified against a real exported
         # .hana (35 fields, 0 sealed).
         return document(module.decode_hana(raw))
+    if app == "Omega_Tunnel":
+        # .opdr (manifest intent) / .arewrssdfsd (actual export suffix
+        # of this build, also the seres:// cloud object): Base64(nonce
+        # + AES-256-GCM of "Omega Tunnel" + profile JSON); decode_omega
+        # also opens the inner GCM fields. Synthetic exact; a real
+        # exported sample is still missing. Shared suffix with Good
+        # Tunnel VPN: plain failure retries Good in main().
+        try:
+            return document(module.decode_omega(raw))
+        except Exception as exc:
+            raise IntegrationError("DECODE_FAILED") from exc
+    if app == "Good_Tunnel_VPN":
+        # .arewrssdfsd (export) / .opdr (import intent), shared with
+        # Omega Tunnel: Base64(nonce + AES-256-GCM of "Good Tunnel VPN"
+        # + profile JSON) with inner GCM fields and a real password
+        # gate (isPassON/MyPass inside the envelope). Synthetic exact;
+        # a real exported sample is still missing.
+        password=(credentials or {}).get("password") or None
+        try:
+            return document(module.decode(raw, password=password))
+        except Exception as exc:
+            code=getattr(exc,"code",None)
+            if code in ("PASSWORD_REQUIRED","AUTH_FAILED"):
+                raise IntegrationError(code) from exc
+            raise IntegrationError("DECODE_FAILED") from exc
     if app == "Vex_Tunnel":
         # Vex Tunnel 0.0.24 (CAT 114): vextunnel:// text (variants
         # 2/3 fixed secret, 4 share password) and the .vextunnel
@@ -958,7 +1003,19 @@ def main():
             raise IntegrationError("INVALID_CREDENTIALS")
         credentials = json.loads(raw_credentials) if raw_credentials else {}
         raw = path.read_bytes()
-        if path.suffix[1:] == "hs":
+        if path.suffix[1:] in ("opdr", "arewrssdfsd"):
+            # Shared suffix (CAT 167): Good Tunnel VPN and Omega Tunnel
+            # export the same AES-256-GCM container shape with different
+            # keys, so the GCM tag decides. Try Omega (no password gate)
+            # first; on plain DECODE_FAILED only, try Good, whose
+            # PASSWORD_REQUIRED/AUTH_FAILED propagate so the UI can ask.
+            try:
+                result = file_decode("omega-tunnel", raw, credentials)
+            except IntegrationError as exc:
+                if exc.code != "DECODE_FAILED":
+                    raise
+                result = file_decode("good-tunnel-vpn", raw, credentials)
+        elif path.suffix[1:] == "hs":
             # Shared suffix: JK by content (40-byte Tink header + segment
             # geometry), RH by default (links, plain JSON, sab-blob, bare
             # XXTEA are all RH). On a plain DECODE_FAILED only, try the

@@ -1,0 +1,22 @@
+{
+  "package": "com.kumasi.kumasivpn",
+  "versionName": "205.0.0",
+  "versionCode": 205,
+  "apksSha256": "2b9d0c133c6b529a26acfd66edd33abcef27c8646a7b00c00228bd96a2c9dc54",
+  "baseApkSha256": "d0aafb243ab91d10391e57d5a00c211d56f449f38eb9053e7f21584f2a77f7ec",
+  "catalogLive": {
+    "version": "1.7",
+    "servers": 12,
+    "tweaks": 152,
+    "leaves": 1513,
+    "nonempty": 975,
+    "xorOpened": 775,
+    "sealed": 0
+  },
+  "extensions": [
+    "kmv"
+  ],
+  "textPrefixes": [],
+  "realFileSampleVerified": false,
+  "cloudConnected": false
+}

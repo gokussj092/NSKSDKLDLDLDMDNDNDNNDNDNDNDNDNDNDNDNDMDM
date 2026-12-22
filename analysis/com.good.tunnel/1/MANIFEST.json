@@ -1,0 +1,18 @@
+{
+  "baseApkSha256": "10da505f74b6daccd940230ab5f15e6633a4eec86b715642da0ea7f0636643e9",
+  "cloudReference": "seres:// Firebase Storage object id, not connected",
+  "deployment": "pending",
+  "iconSha256": "ed43f08940a2da546a41492f8fb5e20ef75b5404360412bc498448d465e6990a",
+  "inputApksSha256": "8ead598acfb9323ac70021480f8fbc149d6450612f283940fc53d53a592ec72c",
+  "liveCatalogSha256": "aa83ae523fc995c84cb61f5e779e6b7908d5221f7fded381195a1029028d7e36",
+  "liveFieldsOpen": 400,
+  "liveFieldsSealed": 0,
+  "liveServers": 8,
+  "liveTweaks": 25,
+  "liveVersion": "5.1.4",
+  "package": "com.good.tunnel",
+  "realFileSampleVerified": false,
+  "seedSha256": "e21642522d557449b9d245994e1effa054bb1346e165345601aa2c24ac7ca5ad",
+  "versionCode": 1,
+  "versionName": "1.0"
+}

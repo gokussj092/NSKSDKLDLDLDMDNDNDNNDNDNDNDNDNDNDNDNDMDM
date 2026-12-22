@@ -1,0 +1,34 @@
+{
+  "catalog": {
+    "liveVerified": true,
+    "method": "GET url_updater (GitHub raw km.js, no auth/headers) -> Base64 -> XXTEA variant g92, key TekidGen.v1ByTekidoerDevs truncated to 16 bytes, nonstandard delta; JSON Servers/Tweaks; generic recursive UTF-16 XOR scan po1 [30482,14551,22566,~] opens all fields; url_updater and ad ids stripped.",
+    "notes": "Live v1.7 verified 2026-12-22: 12 servers, 152 tweaks, 1513 leaves, 975 non-empty strings, 775 XOR-opened, 0 sealed. Seed v1.0: 1/1, 30 leaves, 0 sealed. No Play Integrity gate on catalog; phone catalog not needed.",
+    "validatedOn": "2026-12-22"
+  },
+  "dependencies": [
+    "Python >= 3.10 (stdlib only)"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "kumasi_vpn.py",
+  "extensions": [
+    "kmv"
+  ],
+  "files": {
+    "entrypoint": "kumasi_vpn.py",
+    "extensions": [
+      "kmv"
+    ],
+    "method": ".kmv = Base64(JSON {KUMASI_CONFIG:{...}} with each byte -18). Inner Payload/WSPayload/SNIHost/BUGHost/DNSHost/V2rayBug/V2RAYLink/UDPIP/UDPPorts/UDPObfs/UDPAuth/ProxySet double-Base64; Server nested JSON with po1 XOR fields. Expiry/DeviceID/root/install/password are client checks; MyPass stored in clear, no credential required.",
+    "notes": "Real .kmv sample missing; synthetic round-trip verified. QR carries same payload text without prefix, so no text prefix registered. Cloud export uploads same bytes to Firebase Storage as <27-char key>.kmv; not connected without a real Config Key to verify download.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "id": "kumasi-vpn",
+  "name": "Kumasi VPN",
+  "package": "com.kumasi.kumasivpn",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "versionCode": 205,
+  "versionName": "205.0.0"
+}

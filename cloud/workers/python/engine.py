@@ -571,6 +571,24 @@ _C8_FILE_ENGINES = {
     # registered. No text/cloud/live catalog, no token/env.
     "bagrani": ("decoders/Python/apps/Ayaz_Private_VPN/ayaz_private_vpn.py", "Ayaz Private VPN 1.0.1026"),
     "ayaz": ("decoders/Python/apps/Ayaz_Private_VPN/ayaz_private_vpn.py", "Ayaz Private VPN 1.0.1026"),
+    # CAT 167 (2026-12-22): Good Tunnel VPN 1.0/1 + Omega Tunnel 1.0/1
+    # NEW apps CONNECTED sharing .opdr (manifest import intent) and
+    # .arewrssdfsd (actual export suffix; seres:// cloud object too).
+    # Same AES-256-GCM container shape, different key/plaintext prefix
+    # per app: supplied_bridge tries Omega then Good on plain decode
+    # failure (Good password gate errors propagate). The supplied
+    # FILE_ROUTES override these entries in load_runtime_file_engines();
+    # they keep the C0/C8 inventory test (file-formats vs
+    # _C8_FILE_ENGINES) consistent. Live: Good 5.1.4 8/25 400/400 and
+    # Omega v2.1.1 3/16, both 0 sealed.
+    "opdr": ("decoders/Python/apps/Omega_Tunnel/omega_tunnel.py", "Good Tunnel VPN / Omega Tunnel 1.0"),
+    "arewrssdfsd": ("decoders/Python/apps/Omega_Tunnel/omega_tunnel.py", "Good Tunnel VPN / Omega Tunnel 1.0"),
+    # CAT 167 (2026-12-22): Kumasi VPN 205.0.0/205 NEW app CONNECTED,
+    # suffix .kmv (formats 352->355 with opdr/arewrssdfsd, supplied
+    # 144->148, apps 219->223). Live GitHub raw km.js XXTEA + XOR
+    # fields, v1.7 12/152, 0 sealed; .kmv synthetic, real sample and
+    # Firebase cloud key still missing.
+    "kmv": ("decoders/Python/apps/Kumasi_VPN/kumasi_vpn.py", "Kumasi VPN 205.0.0"),
 }
 
 def load_runtime_file_engines() -> dict[str, dict[str, str]]:

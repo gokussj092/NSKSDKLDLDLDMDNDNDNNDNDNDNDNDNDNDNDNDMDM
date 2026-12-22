@@ -1,0 +1,25 @@
+{
+  "package": "com.mavenx.eaxeg",
+  "versionName": "2.0.17",
+  "versionCode": 47,
+  "appName": "MavenX Shield",
+  "catalogState": "CONNECTED",
+  "extensions": [],
+  "textPrefixes": [],
+  "requests": [
+    {
+      "name": "servers",
+      "url": "https://invent.kde.org/-/snippets/3542/raw/master/shield",
+      "method": "GET"
+    }
+  ],
+  "realSampleVerified": false,
+  "catalogVersion": "1.0.99",
+  "catalogServers": 124,
+  "catalogLeaves": 1181,
+  "catalogSealed": 0,
+  "embeddedVersion": "1.0.65",
+  "embeddedServers": 114,
+  "validatedOn": "2026-12-22",
+  "liveVerified": true
+}

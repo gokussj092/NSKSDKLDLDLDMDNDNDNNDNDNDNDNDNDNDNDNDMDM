@@ -3698,6 +3698,110 @@
    "sourceIcon": "Free_Acess.png",
    "icon": "free-acess.png",
    "catalogState": "CONNECTED"
+  },
+  {
+   "id": "good-tunnel-vpn",
+   "appDir": "Good_Tunnel_VPN",
+   "name": "Good Tunnel VPN",
+   "package": "com.good.tunnel",
+   "versionCode": 1,
+   "versionName": "1.0",
+   "catalogModule": "Good_Tunnel_VPN.py",
+   "extensions": [
+    "arewrssdfsd",
+    "opdr"
+   ],
+   "textPrefixes": [],
+   "fileModule": "Good_Tunnel_VPN_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/uptechvpn/Good-tunnel-/refs/heads/main/Good%20tunnel",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Good_Tunnel_VPN.png",
+   "icon": "good-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "omega-tunnel",
+   "appDir": "Omega_Tunnel",
+   "name": "Omega Tunnel",
+   "package": "com.omega.tunnel",
+   "versionCode": 1,
+   "versionName": "1.0",
+   "catalogModule": "omega_tunnel.py",
+   "extensions": [
+    "opdr",
+    "arewrssdfsd"
+   ],
+   "textPrefixes": [],
+   "fileModule": "omega_tunnel.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/uptechvpn/Omega-Tunnel/refs/heads/main/Omega%20Tunnel",
+     "agent": "Dalvik/2.1.0",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Omega_Tunnel.png",
+   "icon": "omega-tunnel.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "kumasi-vpn",
+   "appDir": "Kumasi_VPN",
+   "name": "Kumasi VPN",
+   "package": "com.kumasi.kumasivpn",
+   "versionCode": 205,
+   "versionName": "205.0.0",
+   "catalogModule": "kumasi_vpn.py",
+   "extensions": [
+    "kmv"
+   ],
+   "textPrefixes": [],
+   "fileModule": "kumasi_vpn.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/Tellion/mach3.2/refs/heads/main/km.js",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Kumasi_VPN.png",
+   "icon": "kumasi-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "mavenx-shield",
+   "appDir": "MavenX_Shield",
+   "name": "MavenX Shield",
+   "package": "com.mavenx.eaxeg",
+   "versionCode": 47,
+   "versionName": "2.0.17",
+   "catalogModule": "mavenx_shield.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "mavenx_shield.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://invent.kde.org/-/snippets/3542/raw/master/shield",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "MavenX_Shield.png",
+   "icon": "mavenx-shield.png",
+   "catalogState": "CONNECTED"
   }
  ]
 }

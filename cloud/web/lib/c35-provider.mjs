@@ -28,6 +28,11 @@ export const HEXCUSTOM_PROJECT = "hexcustom-d3bc9";
 export const HC_HOST = "cloudvpn.mrfrankofc.com";
 export const HC_SHORT_HOST = "link.playsmarty.uk";
 export const MNR_BUCKET = "hamovpn.firebasestorage.app";
+export const OMEGA_BUCKET = "omega-eb25a.firebasestorage.app";
+export const GOOD_TUNNEL_BUCKET = "good-tunnel.firebasestorage.app";
+// seres:// is shared by Omega Tunnel and Good Tunnel VPN (CAT 167):
+// same scheme/object shape, different Firebase buckets. Registered
+// once; the broker tries Omega first, then Good on a 404.
 const EHI_BUILD = "244";
 const MAX_REMOTE_BYTES = 8 * 1024 * 1024;
 const MAX_NUR_BYTES = 16 * 1024 * 1024; // matches NUR_TUNNEL_SERVERS.py MAX_INPUT
@@ -136,6 +141,60 @@ export async function importMnrReference(value,options={}) {
   const data=await fetcher({url:url+"?alt=media&token="+token,kind:"mnr",maxBytes:MAX_REMOTE_BYTES},options);
   if(!Buffer.isBuffer(data)||!data.length||data.length>MAX_REMOTE_BYTES)fail("REMOTE_RESPONSE_INVALID");
   return data;
+}
+
+/** Omega/Good Tunnel cloud (CAT 167): seres://<20 chars [0-9a-z]> is
+ * the Firebase Storage object seres://<id>.arewrssdfsd in the app
+ * bucket (export uploads the same AES-256-GCM container as the .opdr
+ * file; import uses getDownloadUrl). Both apps share the scheme with
+ * different buckets (Omega first, Good Tunnel on 404); the downloaded
+ * bytes go to the shared .opdr worker, whose GCM tag picks the app.
+ * Public read rules verified 2026-12-22 on both buckets (missing
+ * object -> 404, not 403); resolution mirrors MNR: metadata first,
+ * then alt=media with the object's download token. The token never
+ * leaves the broker. */
+export function parseOmegaReference(value) {
+  if(typeof value!=="string" || value.length>64)fail("INVALID_REFERENCE");
+  const match=/^seres:\/\/([0-9a-z]{20})$/i.exec(value.trim());
+  if(!match)fail("INVALID_REFERENCE");
+  return match[1].toLowerCase();
+}
+export function isOmegaReference(value) {
+  try{parseOmegaReference(value);return true;}catch{return false;}
+}
+export function omegaReferenceUrl(value,bucket=OMEGA_BUCKET) {
+  // Firebase StorageReference.child() collapses the doubled slash in ://.
+  if(![OMEGA_BUCKET,GOOD_TUNNEL_BUCKET].includes(bucket))fail("INVALID_REFERENCE");
+  return "https://"+MNR_ALLOWED_HOST+"/v0/b/"+bucket+"/o/"+
+    encodeURIComponent("seres:/"+parseOmegaReference(value)+".arewrssdfsd");
+}
+export async function importOmegaReference(value,options={}) {
+  const id=parseOmegaReference(value);
+  const fetcher=options.download || downloadApproved;
+  const buckets=[OMEGA_BUCKET,GOOD_TUNNEL_BUCKET];
+  for(let index=0;index<buckets.length;index++){
+    const bucket=buckets[index],url=omegaReferenceUrl(value,bucket);
+    let metadata;
+    try{
+      const raw=await fetcher({url,kind:"omega",maxBytes:256*1024},options);
+      if(!Buffer.isBuffer(raw)||!raw.length||raw.length>256*1024)fail("REMOTE_RESPONSE_INVALID");
+      metadata=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(raw));
+    }catch(error){
+      // Missing in this bucket: the same seres:// id may belong to the
+      // other app. Only a plain not-found falls through.
+      if(isExternalImportError(error) && error.code==="REMOTE_CONFIG_UNAVAILABLE" &&
+         index<buckets.length-1)continue;
+      if(isExternalImportError(error))throw error;fail("REMOTE_RESPONSE_INVALID");}
+    if(!metadata || Array.isArray(metadata) || metadata.bucket!==bucket ||
+       metadata.name!=="seres:/"+id+".arewrssdfsd" || typeof metadata.downloadTokens!=="string")
+      fail("REMOTE_RESPONSE_INVALID");
+    const token=metadata.downloadTokens.split(",")[0];
+    if(!/^[A-Za-z0-9_-]{1,256}$/.test(token))fail("REMOTE_RESPONSE_INVALID");
+    const data=await fetcher({url:url+"?alt=media&token="+token,kind:"omega",maxBytes:MAX_REMOTE_BYTES},options);
+    if(!Buffer.isBuffer(data)||!data.length||data.length>MAX_REMOTE_BYTES)fail("REMOTE_RESPONSE_INVALID");
+    return data;
+  }
+  fail("REMOTE_CONFIG_UNAVAILABLE");
 }
 
 /** Public .hc hosting references, not HTTP Injector's signed cloud protocol. */
@@ -408,15 +467,18 @@ export function approvedUrl(address, kind, env=process.env) {
     if(result!==address)fail("REMOTE_NETWORK_DENIED");
     return new URL(result);
   }
-  const expectedHost = kind === "ehi" ? EHI_ALLOWED_HOST : kind === "nur" ? NUR_ALLOWED_HOST : kind === "mnr" ? MNR_ALLOWED_HOST : "";
+  const expectedHost = kind === "ehi" ? EHI_ALLOWED_HOST : kind === "nur" ? NUR_ALLOWED_HOST : kind === "mnr" || kind === "omega" ? MNR_ALLOWED_HOST : "";
   if (typeof address !== "string" || address.length > 2048 || !expectedHost)
     fail("REMOTE_NETWORK_DENIED");
   let parsed;
   try { parsed = new URL(address); } catch { fail("REMOTE_NETWORK_DENIED"); }
   if (parsed.protocol !== "https:" || parsed.hostname !== expectedHost ||
-      parsed.port || parsed.username || parsed.password || (kind!=="mnr" && parsed.search) || parsed.hash ||
+      parsed.port || parsed.username || parsed.password || (kind!=="mnr" && kind!=="omega" && parsed.search) || parsed.hash ||
       parsed.pathname.length > 256 || parsed.href !== address ||
       (kind === "ehi" && parsed.href !== EHI_ENDPOINT))
+    fail("REMOTE_NETWORK_DENIED");
+  if(kind==="omega" && (!/^\/v0\/b\/(omega-eb25a|good-tunnel)\.firebasestorage\.app\/o\/seres%3A%2F[0-9a-z]{20}\.arewrssdfsd$/.test(parsed.pathname) ||
+      (parsed.search!=="" && !/^\?alt=media&token=[A-Za-z0-9_-]{1,256}$/.test(parsed.search))))
     fail("REMOTE_NETWORK_DENIED");
   if(kind==="mnr" && (!/^\/v0\/b\/hamovpn\.firebasestorage\.app\/o\/mnrtunneludp%3A%2F[A-Za-z0-9]{10}\.sky$/.test(parsed.pathname) ||
       (parsed.search!=="" && !/^\?alt=media&token=[A-Za-z0-9_-]{1,256}$/.test(parsed.search))))fail("REMOTE_NETWORK_DENIED");
@@ -556,7 +618,7 @@ export async function downloadApproved({url,kind,method="GET",body,headers={},ma
             }
             if(kind==="hexcustom" && status===403)
               return reject("REMOTE_FORBIDDEN");
-            if(["ehi","mnr","hc","hexcustom","tunneltweak","vex","onessh"].includes(kind) && [404,410].includes(status))
+            if(["ehi","mnr","hc","hexcustom","tunneltweak","vex","onessh","omega"].includes(kind) && [404,410].includes(status))
               return reject("REMOTE_CONFIG_UNAVAILABLE");
             return reject("REMOTE_PROVIDER_UNAVAILABLE","HTTP_"+String(status));
           }

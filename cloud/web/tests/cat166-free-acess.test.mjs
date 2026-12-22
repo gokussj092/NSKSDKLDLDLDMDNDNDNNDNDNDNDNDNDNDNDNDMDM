@@ -19,11 +19,11 @@ const ENV={SPDECODE_FREE_ACESS_PANEL_URL:"https://panel.example.invalid",
 // CAT 166 same tanda (2026-12-21): Free Acess 1.0/1157 FILE_ONLY ->
 // CONNECTED live card; counts apps 219, supplied 144, CAT stays 166.
 test("CAT 166 counts and free-acess connected entry",()=>{
- assert.equal(CATALOG_VERSION,166);
- assert.equal(SERVER_VPN_METHODS.length,219);
- assert.equal(SUPPLIED_INTEGRATIONS.length,144);
- assert.equal(publicTextFormats().length,153);
- assert.equal(publicFormats().length,352);
+ assert.equal(CATALOG_VERSION,167); // CAT 167 +omega-tunnel
+ assert.equal(SERVER_VPN_METHODS.length,223);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,148);
+ assert.equal(publicTextFormats().length,154);
+ assert.equal(publicFormats().length,355);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="free-acess");
  assert(item);assert.equal(item.catalogState,"CONNECTED");
  assert.deepEqual(item.extensions,["skvoid","sksrv"]);

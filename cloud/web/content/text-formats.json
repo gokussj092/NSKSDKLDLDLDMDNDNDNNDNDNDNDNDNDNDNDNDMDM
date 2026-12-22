@@ -918,6 +918,12 @@
    "name": "Exotic Tunnel Plus 1.8",
    "suffix": "exotictunnelplus",
    "kind": "text"
+  },
+  {
+   "prefix": "seres://",
+   "name": "Omega Tunnel / Good Tunnel VPN Cloud",
+   "suffix": "opdr",
+   "kind": "cloud"
   }
  ]
 }

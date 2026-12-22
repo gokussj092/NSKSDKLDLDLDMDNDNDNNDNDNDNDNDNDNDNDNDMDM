@@ -1,0 +1,35 @@
+{
+  "package": "com.omega.tunnel",
+  "versionName": "1.0",
+  "versionCode": 1,
+  "appName": "Omega Tunnel",
+  "catalogState": "CONNECTED",
+  "extensions": [
+    "opdr",
+    "arewrssdfsd"
+  ],
+  "textPrefixes": [],
+  "cloudPrefixes": [
+    "seres://"
+  ],
+  "requests": [
+    {
+      "name": "servers",
+      "url": "https://raw.githubusercontent.com/uptechvpn/Omega-Tunnel/refs/heads/main/Omega%20Tunnel",
+      "agent": "Dalvik/2.1.0",
+      "method": "GET"
+    }
+  ],
+  "realSampleVerified": false,
+  "catalogVersion": "2.1.1",
+  "catalogServers": 3,
+  "catalogTweaks": 16,
+  "catalogLeaves": 410,
+  "catalogNonempty": 251,
+  "catalogFieldsOpened": 235,
+  "catalogSealed": 0,
+  "liveVerified": true,
+  "validatedOn": "2026-12-22",
+  "apksSha256": "7b3d8e072061dde5ec125db64863496978b7628e8c48dd0eebb574d66876b185",
+  "baseApkSha256": "d73c9a22164ddc7af4d19b19a64dda80d3293cf1767c7f0a1cdaac8ae669bf27"
+}

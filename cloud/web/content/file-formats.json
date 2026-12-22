@@ -47,6 +47,16 @@
    "credentialFields": []
   },
   {
+   "suffix": "arewrssdfsd",
+   "name": "Good Tunnel VPN / Omega Tunnel 1.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
    "suffix": "cranetunnel",
    "name": "RENZ / CRANETUNNEL",
    "kind": "file",
@@ -1122,6 +1132,16 @@
    "credentialFields": []
   },
   {
+   "suffix": "opdr",
+   "name": "Good Tunnel VPN / Omega Tunnel 1.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
+  },
+  {
    "suffix": "rezl",
    "name": "Rez Tunnel Lite",
    "kind": "file",
@@ -1874,6 +1894,14 @@
    "name": "JVI Tunnel",
    "kind": "file",
    "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "kmv",
+   "name": "Kumasi VPN 205.0.0",
+   "kind": "file",
+   "offlineSupported": false,
    "cloudSupported": true,
    "credentialFields": []
   },

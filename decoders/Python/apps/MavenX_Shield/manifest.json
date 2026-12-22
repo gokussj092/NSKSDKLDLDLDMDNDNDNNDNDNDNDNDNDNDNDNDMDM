@@ -1,0 +1,28 @@
+{
+  "catalog": {
+    "liveVerified": true,
+    "method": "GET https://invent.kde.org/-/snippets/3542/raw/master/shield (public KDE invent snippet, no auth/headers). Body = Base64(AES-256-CBC/PKCS7, key SHA-256(border004869AND), IV zero) of JSON {Version,IsTimer,ReleaseNotes,Servers[]}; per-server ServerHost/Username/Password/Payload/SNI/ProxyIP/ChaveKey/NameServer/DNS are Base64(AES-256-CBC/PKCS7, key SHA-256(8 spaces), IV zero). decode_catalog() opens outer + every field.",
+    "notes": "Live Version 1.0.99: 124 servers, 1181 leaves, 567 encrypted fields, 0 sealed (2026-12-22). Embedded assets/config/config.json Version 1.0.65: 114 servers, 1073 leaves, 0 sealed. TunnelType 0/1 proxy+payload, 2 SSL/SNI, 3 SSL/SNI+payload, 4 DNS, 5 UDP, 6 V2Ray Json (no live/embedded example). No token/env needed.",
+    "validatedOn": "2026-12-22"
+  },
+  "dependencies": ["Python >= 3.10 (stdlib only; uses cryptography AES when available, pure-Python fallback)"],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "mavenx_shield.py",
+  "extensions": [],
+  "files": {
+    "entrypoint": "mavenx_shield.py",
+    "extensions": [],
+    "method": "Imported file = same encrypted catalog text as live/embedded (MainActivity requestCode 550 writes it to filesDir/Config.json); the app registers no own extension or scheme, so no suffix is claimed. decode() opens it complete.",
+    "notes": "No real imported-file sample; embedded and live bodies are the exact same format and both open complete, 0 sealed. No text scheme, no cloud code download.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "id": "mavenx-shield",
+  "name": "MavenX Shield",
+  "package": "com.mavenx.eaxeg",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "versionCode": 47,
+  "versionName": "2.0.17"
+}

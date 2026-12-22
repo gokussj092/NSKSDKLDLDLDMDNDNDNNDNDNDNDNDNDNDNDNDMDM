@@ -1,0 +1,53 @@
+{
+  "catalog": {
+    "assetFieldEnvelopes": 29,
+    "assetFieldsOpen": 29,
+    "assetFieldsSealed": 0,
+    "assetNetworks": 1,
+    "assetServers": 1,
+    "assetVersion": "1.0.1",
+    "entrypoint": "Good_Tunnel_VPN.py",
+    "liveFieldEnvelopes": 400,
+    "liveFieldsOpen": 400,
+    "liveFieldsSealed": 0,
+    "liveNetworks": 25,
+    "liveServers": 8,
+    "liveVerified": true,
+    "liveVersion": "5.1.4",
+    "method": "App: plain GET (no app headers, no body, no token) to the decrypted DefUpdateURL raw.githubusercontent.com/uptechvpn/Good-tunnel-/refs/heads/main/Good%20tunnel. Verified 2026-12-22 twice: HTTP 200, 37664 B, identical SHA-256 aa83ae523fc995c84cb61f5e779e6b7908d5221f7fded381195a1029028d7e36. Outer Base64(XXTEA-custom(JSON)): delta 0x9A7393B4, key = first 16 bytes of UTF-8(33 x U+3164), LE words, trailing length word. Inner fields: E = Base64(AES-256-CFB128, key SHA-256 of 83-char space/apostrophe/dot literal, fixed IV) for top level + Servers; F = Base64(AES-256-CBC/PKCS7, key hex(MD5 of 63-char space/dot literal) ASCII, fixed IV) for Tweaks. Generic recursive scan tries F (padding) then E (UTF-8 printable) on every Base64-shaped string, no whitelist. Live Version 5.1.4, 8 servers, 25 tweaks, 400/400 envelopes open, 0 sealed. Seed res/raw/noobdev.js Version 1.0.1, 1/1, 29/29.",
+    "notes": "New app in CAT 167 staging over CAT 166 head 279b2842 (219 apps, 352 formats, 144 supplied, 153 text): no good-tunnel card/supplied/icon/decoder/.arewrssdfsd/.opdr route; GOOD VPN and PPH GOOD VPN are different apps. Result JSON drops DefUpdateURL/updater/cardLink and the five ad-unit IDs (data only). Sealed fields, if any ever appear, stay encoded with decryptionStatus.",
+    "status": "connected_live_verified",
+    "url": "https://raw.githubusercontent.com/uptechvpn/Good-tunnel-/refs/heads/main/Good%20tunnel",
+    "validatedOn": "2026-12-22"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only"
+  ],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "Good_Tunnel_VPN.py",
+  "files": {
+    "entrypoint": "Good_Tunnel_VPN_archivos.py",
+    "extensions": [
+      "arewrssdfsd",
+      "opdr"
+    ],
+    "method": "Base64(nonce[12] || AES-256-GCM(key, nonce, 'Good Tunnel VPN' || JSON) || tag[16]), key = first 32 bytes of UTF-8(SX.a) (32 space bytes); inner sealed fields same GCM envelope; embedded Server JSON Name/Flag/Info use catalog CFB cipher. Generic recursive scan GCM -> CBC -> CFB. Export writes OmegaTunnel_<yyMMddhhmmss>.arewrssdfsd; manifest VIEW intent imports .*[.]opdr into the same handler. QR payload and Firebase cloud upload are the same envelope. isPassON/MyPass is an app gate checked against the supplied password (PASSWORD_REQUIRED/AUTH_FAILED).",
+    "notes": "VERIFIED_SYNTHETIC: deterministic round-trip sealed with the real method (outer GCM, inner GCM, nested Server CFB, password gate). A REAL .arewrssdfsd/.opdr exported by the app on a phone is still missing.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "icon": {
+    "file": "good-tunnel-vpn.png",
+    "sha256": "ed43f08940a2da546a41492f8fb5e20ef75b5404360412bc498448d465e6990a",
+    "source": "res/drawable/icon.png 512x512 from base.apk resized to 192x192 (genuine Good Tunnel VPN artwork; launcher mipmap is a JEZ PROXY leftover)"
+  },
+  "id": "good-tunnel-vpn",
+  "name": "Good Tunnel VPN",
+  "package": "com.good.tunnel",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "textPrefixesNote": "seres://<20 lowercase alphanumerics> is a Firebase Storage object reference uploaded by the app as <key>.arewrssdfsd and imported by pasting the key, not an offline-decodable text scheme; not registered (would promise a broken route). Needs a gateway resolver + a real cloud key sample. QR payload is the bare file envelope, no prefix to register.",
+  "versionCode": 1,
+  "versionName": "1.0"
+}

@@ -1,0 +1,46 @@
+{
+  "id": "omega-tunnel",
+  "name": "Omega Tunnel",
+  "package": "com.omega.tunnel",
+  "versionCode": 1,
+  "versionName": "1.0",
+  "engine": "python",
+  "entrypoint": "omega_tunnel.py",
+  "deployment": "pending",
+  "realSampleVerified": false,
+  "textPrefixes": [],
+  "catalog": {
+    "entrypoint": "omega_tunnel.py",
+    "status": "live_verified",
+    "liveVerified": true,
+    "liveVersion": "2.1.1",
+    "liveServers": 3,
+    "liveTweaks": 16,
+    "url": "https://raw.githubusercontent.com/uptechvpn/Omega-Tunnel/refs/heads/main/Omega%20Tunnel",
+    "method": "Plain GET (HttpURLConnection, no custom headers, no auth; broker sends the Dalvik User-Agent, GitHub raw returns the same body). Body: one-line Base64 -> XXTEA (key = first 16 UTF-8 bytes of 33x U+3164) -> JSON; top-level/server fields AES/CFB/NoPadding (SHA-256 of a spaces/quote/dot string, fixed IV), tweak fields AES/CBC/PKCS7Padding (MD5-hex of a spaces/dot string, fixed IV), tweak Flag literal NOOB_DEV. Java crypto, not the native NoobCrypt modes of HANA/AR PRO. The URL is the DefUpdateURL from the bundled seed res/raw/noobdev.js (seed opens with the same XXTEA: v1.0.1, 1 server, 1 tweak); the catalog updater field is the app-version check, not the catalog.",
+    "notes": "Live catalog v2.1.1 re-fetched and decrypted 2026-12-22 (CAT 167, new app, not a repeat): 3 servers, 16 tweaks, 410 leaves, 251 non-empty, 43 CFB + 192 CBC fields decrypted, 0 sealed; catalog_output() leaves 402, non-empty 166. Result JSON excludes download APIs (DefUpdateURL, updater, cardLink) and ad IDs via catalog_output().",
+    "validatedOn": "2026-12-22"
+  },
+  "files": {
+    "entrypoint": "omega_tunnel.py",
+    "extensions": [
+      "opdr",
+      "arewrssdfsd"
+    ],
+    "supported": true,
+    "realFileSampleVerified": false,
+    "method": "Base64(nonce 12 B + AES-256-GCM(key = 32 spaces, tag 16 B) of UTF-8('Omega Tunnel' + profile JSON)). Manifest intent declares .opdr but this build exports .arewrssdfsd (literal in the dex, also the cloud object suffix); both suffixes route to the same container. Inner string fields (Payload, SNIHost, ProxyHost/Port, DNSHost, UDP*, v2rayConfig/Sni, WireGuardConfig) are individually GCM-sealed when the TunnelType uses them; decode_omega opens them too (GCM tag authenticates, plaintext such as MyPass/Server never opens). MyPass is plaintext inside the envelope, so no credential is needed to decode. Standard library only.",
+    "notes": "Synthetic exact round-trip verified 2026-12-22 (envelope + inner fields + tamper rejection). Real exported .opdr/.arewrssdfsd sample still missing."
+  },
+  "texts": {
+    "note": "seres://<20 chars [0-9a-z]> is the cloud reference: export uploads the same GCM container to Firebase Storage bucket omega-eb25a.firebasestorage.app as object seres://<id>.arewrssdfsd, import downloads it via getDownloadUrl. Connected through the c35 broker (fixed host firebasestorage.googleapis.com, metadata + download token inside the broker, bytes handed to the .opdr worker; pattern of MNR). Public read rules verified 2026-12-22 against the real bucket (missing object 404, not 403). No real seres:// link sample yet. Registered in text-formats.json as kind cloud, suffix opdr; supplied textPrefixes stays empty so the offline text worker never claims it. Standard vmess/vless/ss/trojan/socks/wireguard/hysteria2/hy2/tuic links are already covered by SP-DECODE generics."
+  },
+  "icon": {
+    "file": "Omega_Tunnel.png",
+    "sha256": "a0274ae3a8cb59ea5dce0abb1846355b30f1de2c4289725b5efa308278ce31b2",
+    "source": "mipmap-xxxhdpi-v4/ic_launcher.png extracted from the real Omega Tunnel 1.0 APKS (192x192, 39,939 B); byte-identical to the HANA PRO VPN icon (same NoobDev JEZ template), verified by extracting from the Omega APK itself"
+  },
+  "dependencies": [
+    "Python >=3.10; standard library only (pure-Python AES included in the script)"
+  ]
+}

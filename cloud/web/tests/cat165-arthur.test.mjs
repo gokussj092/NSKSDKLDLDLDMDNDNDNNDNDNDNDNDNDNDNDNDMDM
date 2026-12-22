@@ -17,10 +17,10 @@ test("CAT 165 counts and arthur-vpn card",t=>{
  process.env.CLOUD_SERVER_VPN_ENABLED="true";
  t.after(()=>{if(old===undefined)delete process.env.CLOUD_SERVER_VPN_ENABLED;
   else process.env.CLOUD_SERVER_VPN_ENABLED=old;});
- assert.equal(CATALOG_VERSION,166);
- assert.equal(SERVER_VPN_METHODS.length,219); // +jeph-bf-vpn same tanda
- assert.equal(SUPPLIED_INTEGRATIONS.length,144); // +jeph-bf-vpn same tanda
- assert.equal(publicTextFormats().length,153); // +jpt:// same tanda
+ assert.equal(CATALOG_VERSION,167); // CAT 167 +omega-tunnel
+ assert.equal(SERVER_VPN_METHODS.length,223); // +jeph-bf-vpn same tanda
+ assert.equal(SUPPLIED_INTEGRATIONS.length,148); // +jeph-bf-vpn same tanda
+ assert.equal(publicTextFormats().length,154); // +jpt:// same tanda
  assert(SERVER_VPN_METHODS.some(x=>x.id==="arthur-vpn"));
  assert.equal(SUPPLIED_CATALOG_ITEMS.find(x=>x.id==="arthur-vpn")?.remote,"arthur-vpn");
  assert(providerIds().includes("arthur-vpn"));

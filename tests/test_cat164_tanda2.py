@@ -75,14 +75,14 @@ class CountsTests(unittest.TestCase):
     def test_counts_and_routes(self):
         supplied = json.loads((ROOT / "cloud/web/content/"
                                "supplied-integrations.json").read_text())
-        self.assertEqual(len(supplied["apps"]), 144)  # CAT 165 +arthur-vpn/+jeph-bf-vpn
+        self.assertEqual(len(supplied["apps"]), 148)  # CAT 165 +arthur-vpn/+jeph-bf-vpn
         by_id = {a["id"]: a for a in supplied["apps"]}
         self.assertEqual(by_id["creeb-vpn"]["versionCode"], 56)
         self.assertEqual(by_id["ayaz-private-vpn"]["catalogState"], "FILE_ONLY")
         self.assertEqual(by_id["linklayer"]["versionCode"], 96)
         formats = json.loads((ROOT / "cloud/web/content/"
                               "file-formats.json").read_text())["formats"]
-        self.assertEqual(len(formats), 352)  # CAT 165 +jpt
+        self.assertEqual(len(formats), 355)  # CAT 165 +jpt
         by_suffix = {f["suffix"]: f for f in formats}
         self.assertEqual(by_suffix["lnk"]["credentialFields"], ["password"])
         self.assertIn("ayaz", by_suffix)

@@ -24,7 +24,7 @@ class T(unittest.TestCase):
     def test_counts(self):
         root=os.path.join(os.path.dirname(__file__),"..")
         supplied=json.load(open(os.path.join(root,"cloud/web/content/supplied-integrations.json")))
-        self.assertEqual(len(supplied["apps"]),144)
+        self.assertEqual(len(supplied["apps"]),148)  # CAT 167 +omega-tunnel
         self.assertTrue(any(a["id"]=="free-acess" and a["catalogState"]=="CONNECTED" and a["requests"][0].get("freeAcessSecureMain") for a in supplied["apps"]))
     def test_srv3_candidate_complete(self):
         doc=fa.decode(srv3(generic(XML).encode(),fa._PACKAGE,fa._CERT_SHA256))

@@ -37,7 +37,7 @@ class StarkCat164Tests(unittest.TestCase):
 
     def test_supplied_static_card_routes(self):
         doc = json.loads((ROOT / "cloud/web/content/supplied-integrations.json").read_text())
-        self.assertEqual(len(doc["apps"]), 144)  # CAT 165 +arthur-vpn/+jeph-bf-vpn; CAT 164 same tanda +creeb-vpn/+ayaz-private-vpn
+        self.assertEqual(len(doc["apps"]), 148)  # CAT 165 +arthur-vpn/+jeph-bf-vpn; CAT 164 same tanda +creeb-vpn/+ayaz-private-vpn
         item = next(a for a in doc["apps"] if a["id"] == "stark-vpn-reloaded")
         self.assertEqual(item["catalogState"], "SUPPLIED_STATIC")
         self.assertIs(item["staticCatalog"], True)
@@ -45,7 +45,7 @@ class StarkCat164Tests(unittest.TestCase):
         self.assertEqual(item["extensions"], ["stk"])
         self.assertEqual(item["textPrefixes"], [])
         formats = json.loads((ROOT / "cloud/web/content/file-formats.json").read_text())
-        self.assertEqual(len(formats["formats"]), 352)  # CAT 165 +jpt; CAT 164 same tanda +ayaz/+bagrani
+        self.assertEqual(len(formats["formats"]), 355)  # CAT 165 +jpt; CAT 164 same tanda +ayaz/+bagrani
         self.assertTrue(any(f["suffix"] == "stk" for f in formats["formats"]))
 
     def test_static_catalog_is_extracted_copy_partial_honest(self):
