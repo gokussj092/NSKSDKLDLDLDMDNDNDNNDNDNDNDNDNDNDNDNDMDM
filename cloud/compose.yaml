@@ -312,7 +312,7 @@ services:
     cap_drop: ["ALL"]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 384m
-    pids_limit: 64
+    pids_limit: 128
     cpus: 1.0
     tmpfs: ["/tmp:size=16m,noexec,nosuid"]
 
@@ -396,7 +396,7 @@ services:
     tmpfs:
       - /tmp:size=16m,noexec,nosuid
     pids_limit: 64
-    mem_limit: 768m
+    mem_limit: 2g
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health',timeout=2).read()"]
       interval: 30s

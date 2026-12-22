@@ -13,6 +13,7 @@ import {packMkkSources} from "./mkk-source-bundle.mjs";
 import {sharedCatalog} from "./server-vpn-result-cache.mjs";
 import {catalogCacheConfig} from "./server-vpn-cache-controls.mjs";
 import {safePartialSummary} from "./c16-problem-observability.mjs";
+import {workBudget} from "./device-security.mjs";
 
 export async function decodeServerVpn(request,opts={}){
   if(!enabled())return notEnabled();
@@ -49,6 +50,9 @@ export async function decodeServerVpn(request,opts={}){
     const appVersion=request.headers.get("x-spdecode-app-version");
     // Only a cache-miss lease owner reserves a decoder worker slot.
     const load=async()=>{
+      // Cache miss = real provider+worker work: spend the work budget here,
+      // never on a cached reply. Per-key abuse limits stay in workBudget.
+      if(!await workBudget(redis,claims))return failure("RATE_LIMITED",429);
       lease=randomUUID();
       if(!await reserveSlot(redis,claims.jti,lease)){
         lease=null;
@@ -90,6 +94,7 @@ export async function decodeServerVpn(request,opts={}){
       errorCode:code,latencyMs:started===null?null:performance.now()-started,
       route:"live",app:providerId,origin:providerId,
       appVersion:request.headers.get("x-spdecode-app-version")});}catch{}
+    if(code==="ENGINE_UNAVAILABLE")return failure(code,503);
     if(code==="REMOTE_DECODER_FAILED")return failure(code,502);
     if(code==="OUTPUT_TOO_LARGE")return failure(code,413);
     if(error instanceof VpnProviderError){

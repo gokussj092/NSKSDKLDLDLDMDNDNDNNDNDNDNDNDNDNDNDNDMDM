@@ -23,10 +23,10 @@ MAX_SERVER_VPN_JSON_BYTES = max(MAX_JSON_BYTES, ((MAX_MKK_BUNDLE_BYTES + 2) // 3
 
 
 # Independent of session rotation, Redis leases, or multiple web replicas.
-ACTIVE_JOBS = threading.BoundedSemaphore(4)
+ACTIVE_JOBS = threading.BoundedSemaphore(8)
 # A slow Argon2id provider must not block all other catalog imports.
 # Keep the total bounded for low-memory, dual-vCPU deployments.
-HEAVY_JOBS = threading.BoundedSemaphore(2)
+HEAVY_JOBS = threading.BoundedSemaphore(4)
 
 class WorkerHandler(BaseHTTPRequestHandler):
     server_version = "SPDecodeWorker/0.2"

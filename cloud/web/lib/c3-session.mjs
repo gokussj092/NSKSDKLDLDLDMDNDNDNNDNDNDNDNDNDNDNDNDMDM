@@ -129,6 +129,11 @@ export async function requireSession(redis, request, cfg) {
   if(analysisJobs.has(op))
     return await throttle(redis,"spc3:analysis:v2:"+claims.jti,40,60)?
       claims:{rateLimited:true};
+  // Catalog routes (9/12): cached serving spends no decoder quota and has
+  // no simultaneous-job limit; cache-miss work is charged in the gateway.
+  if(op===9||op===12)
+    return await throttle(redis,"spc3:catalog:v2:"+claims.jti,600,60)?
+      claims:{rateLimited:true};
   const ip = ipKey(request);
   const sessionRate = await throttle(redis,"spc3:decode:v2:"+claims.jti,limits.requestsPerSessionMinute,60);
   const networkRate = await throttle(redis,"spc3:decode-network:v2:"+ip,limits.requestsPerIpWindow,60);

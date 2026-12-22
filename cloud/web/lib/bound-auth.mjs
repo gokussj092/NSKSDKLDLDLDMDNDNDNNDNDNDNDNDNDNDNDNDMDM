@@ -50,6 +50,15 @@ export async function acceptBoundProof(redis,request,op,bytes,bearer,claims,wire
     return claims;
   }
   if(!decodeWork.has(op))return null;
+  // Catalog routes (9/12) are served from the shared result cache with no
+  // simultaneous-job limit and no decoder quota on a hit. Only a cache-miss
+  // lease owner spends work budget, charged inside the gateway load().
+  // A generous per-session ceiling remains purely as abuse protection.
+  if(op===9||op===12){
+    if(!await throttle(redis,"spc2:catalog:v2:"+claims.jti,600,60))
+      return {rateLimited:true};
+    return claims;
+  }
   // Only actual decoder/remote-import operations spend decoding quota.
   if(!await throttle(redis,"spc2:decode:v2:"+claims.jti,30,60) ||
      !await workBudget(redis,claims))

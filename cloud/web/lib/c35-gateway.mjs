@@ -12,6 +12,7 @@ import {prepareAds,checkAdsGate,withAdsDirective} from "./commerce/ads-policy.mj
 import {takePlayTesterFields} from "./commerce/play-testers.mjs";
 import { enabled, notEnabled, failure, boundedBody, fetchWorker } from "./c3-gateway.mjs";
 import { maintenanceEnabled, serviceMaintenanceEnabled, recordWorkerResult } from "./c6-ops-store.mjs";
+import { workBudget } from "./device-security.mjs";
 import {
   isExternalImportError, parseEhiReference, ehiConfigured, nurConfigured,
   importEhiReference, downloadNur,
@@ -114,6 +115,7 @@ export async function externalImportRequest(request,kind,opts={}) {
     }
     if(kind==="nur"){
       const load=async()=>{
+        if(!await workBudget(redis,claims))return failure("RATE_LIMITED",429);
         const requestId=randomUUID();
         if(!await reserveSlot(redis,claims.jti,requestId))return failure("RATE_LIMITED",429);
         lease=requestId;started=performance.now();
@@ -128,6 +130,7 @@ export async function externalImportRequest(request,kind,opts={}) {
       };
       return await sharedCatalog(redis,await catalogCacheConfig(redis,"nur-tunnel",load));
     }
+    if(!await workBudget(redis,claims))return failure("RATE_LIMITED",429);
     const requestId=randomUUID();
     if(!await reserveSlot(redis,claims.jti,requestId)) return failure("RATE_LIMITED",429);
     lease=requestId;
@@ -256,6 +259,7 @@ export async function externalImportRequest(request,kind,opts={}) {
       });}catch{}
     }
     if (isExternalImportError(error)) return failure(error.code,error.status);
+    if (error?.code==="ENGINE_UNAVAILABLE")return failure("ENGINE_UNAVAILABLE",503);
     if (error?.code==="INVALID_REQUEST")return failure("INVALID_REQUEST",400);
     if (error?.code==="INPUT_TOO_LARGE")return failure("INPUT_TOO_LARGE",413);
     return failure("SERVICE_UNAVAILABLE",503);

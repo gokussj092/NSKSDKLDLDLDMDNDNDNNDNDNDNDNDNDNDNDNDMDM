@@ -31,10 +31,10 @@ test("a 61-second live job retains its slot and global capacity covers different
     assert.equal(await reserveSlot(redis,"lease-test","c"),false);
     await releaseSlot(redis,"lease-test","a");await releaseSlot(redis,"lease-test","b");
     // Global exhaustion is a 503 ENGINE_UNAVAILABLE, not a per-session 429.
-    const allowed=await Promise.all(Array.from({length:30},(_,i)=>
+    const allowed=await Promise.all(Array.from({length:60},(_,i)=>
       reserveSlot(redis,"multi-"+i,"job-"+i).catch(error=>{
         assert.equal(error.code,"ENGINE_UNAVAILABLE");return false;})));
-    assert.equal(allowed.filter(Boolean).length,24);
-    for(let i=0;i<30;i++)await releaseSlot(redis,"multi-"+i,"job-"+i);
+    assert.equal(allowed.filter(Boolean).length,48);
+    for(let i=0;i<60;i++)await releaseSlot(redis,"multi-"+i,"job-"+i);
   } finally {await command(["DEL","spsec:active:global","spc3:active:lease-test"]);}
 });
