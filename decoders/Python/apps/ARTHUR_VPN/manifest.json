@@ -1,0 +1,38 @@
+{
+  "id": "arthur-vpn",
+  "name": "ARTHUR VPN",
+  "package": "com.arthur.vpn",
+  "versionName": "1.15.1",
+  "versionCode": 38,
+  "engine": "python",
+  "deployment": "pending",
+  "entrypoint": "server_catalog_decoder.py",
+  "fileDecoder": null,
+  "extensions": [],
+  "textPrefixes": [],
+  "realSampleVerified": false,
+  "catalog": {
+    "entrypoint": "server_catalog_decoder.py",
+    "status": "VERIFIED_LIVE",
+    "liveVerified": true,
+    "validatedOn": "2026-12-21",
+    "method": "GET https://arthur-vpn-admin.onrender.com/v1/free -> items[{id,label}]; POST /v1/free/connect {id} per item -> {label,tunnel}; plain HttpURLConnection, Content-Type application/json on POST, no auth/code/Play Integrity/AppCheck (app 1.15.1/code 38 via signed in-app update: EC P-256 sig over update|38|url|sha256 verified, APK sha256 matches signed value; sent base.apk was 1.10.1/code 25 without the free route)",
+    "notes": "Live 2026-12-21: 1 free network (MTN, 700mo/jour), tunnel 10 fields (host/port/user/password/host_key/payload/sni/proxy_host/proxy_port/max_devices), 0 sealed, complete. Coded (Orange) route POST /v1/activate {code,device,nonce} returns plan+expires_at+data_limit+tunnel signed EC P-256; needs the user's own activation code (ABCD-EFGH-IJKL form), device limit enforced server-side, not part of the catalog and never brute-forced. Stored on device AES-256-GCM under AndroidKeyStore alias arthur_vpn_master_v1. No file/text/cloud config route (manifest only MAIN/LAUNCHER). Pedro does not need to send the catalog by channel; a real activation code would be needed only to verify the coded route."
+  },
+  "files": {
+    "entrypoint": null,
+    "extensions": [],
+    "textPrefixes": [],
+    "supported": false,
+    "realFileSampleVerified": false,
+    "method": "no registrable file/text/cloud config route (see catalog notes)"
+  },
+  "icon": {
+    "file": "ARTHUR_VPN.png"
+  },
+  "dependencies": [
+    "none"
+  ],
+  "sourceApkSha256": "fa67d7d8407780c4330285eda9d05a8037248abc3c689765ee1a3fbbd2d80250",
+  "updateApkSha256": "8c12aee90d8955f9c15e1fc3569754ef14c9a9b3ceced5754b2fb28d5edb9b5b"
+}

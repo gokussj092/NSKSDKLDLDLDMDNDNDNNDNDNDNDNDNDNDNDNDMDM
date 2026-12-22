@@ -240,6 +240,10 @@ const PROVIDERS = Object.freeze({
   // guest oath_login + encrypted main/game/stream catalogs; dedicated
   // downloader below owns transport, android_id only from
   // SPDECODE_BOOST_ANDROID_ID server env.
+  // CAT 165: ARTHUR VPN 1.15.1/38 (com.arthur.vpn), free networks
+  // GET /v1/free + POST /v1/free/connect; dedicated downloader below
+  // owns transport, no auth/code/token/env.
+  "arthur-vpn": {url:"https://arthur-vpn-admin.onrender.com/v1/free",agent:"Dalvik/2.1.0 (Linux; U; Android 13; Mobile)"},
   "boost": {url:"https://api.getboost.app",agent:"Android/34(Redmi_14C) FastNode/3.7.11 model/Xiaomi+board+Redmi_14C+hardware os/14"},
   // CAT 164 VTunnel pair: SSH T PROJECT live catalog is the REST
   // bundle (X-App-Id secret header, one fixed 301 to the panel host);
@@ -1334,6 +1338,50 @@ async function downloadBoostVpn(provider){
   return bundle;
 }
 
+// CAT 165: ARTHUR VPN free networks, exactly like the app (1.15.1):
+// GET /v1/free -> items[{id,label}], then POST /v1/free/connect
+// {"id":...} per item -> {label,tunnel}. Plain HttpURLConnection in
+// the app: no auth, activation code, Play Integrity or AppCheck on
+// the free route; POST carries Content-Type application/json only.
+// The coded (Orange) /v1/activate route needs the user's own code
+// and is never called here. Fail closed on any malformed item.
+async function downloadArthurVpn(provider){
+  const deadline=Date.now()+DEADLINE_MS;
+  const addresses=await vettedIpv4("arthur-vpn-admin.onrender.com");
+  async function call(path,body){
+    const budget=deadline-Date.now();
+    if(budget<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+    const answer=await pinnedRequest(
+      `https://arthur-vpn-admin.onrender.com${path}`,
+      addresses[0],provider.agent,Math.min(CONNECT_MS,budget),
+      body===undefined?{}:{"Content-Type":"application/json"},
+      {method:body===undefined?"GET":"POST",
+       body:body===undefined?null:Buffer.from(JSON.stringify(body),"utf8")});
+    if(Object.hasOwn(answer,"redirect"))fail("REMOTE_NETWORK_DENIED");
+    try{return JSON.parse(answer.data.toString("utf8"));}
+    catch{fail("REMOTE_RESPONSE_INVALID");}
+  }
+  const list=await call("/v1/free");
+  if(!list||!Array.isArray(list.items)||!list.items.length||
+     list.items.length>32)fail("REMOTE_RESPONSE_INVALID");
+  const items=[];
+  for(const item of list.items){
+    if(!item||!Number.isSafeInteger(item.id)||
+       typeof item.label!=="string"||!item.label)
+      fail("REMOTE_RESPONSE_INVALID");
+    const doc=await call("/v1/free/connect",{id:item.id});
+    if(!doc||!doc.tunnel||typeof doc.tunnel!=="object"||
+       Array.isArray(doc.tunnel)||!Object.keys(doc.tunnel).length)
+      fail("REMOTE_RESPONSE_INVALID");
+    items.push({id:item.id,
+      label:typeof doc.label==="string"&&doc.label?doc.label:item.label,
+      tunnel:doc.tunnel});
+  }
+  const bundle=Buffer.from(JSON.stringify({items}),"utf8");
+  if(!bundle.length||bundle.length>MAX_BYTES)fail("REMOTE_TOO_LARGE");
+  return bundle;
+}
+
 export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free":id==="v2ray-tunnel-plus"?"base64":"servers",options={}){
   // Existing CATNET keeps its dedicated preflight resolver. Every supplied
   // literal source uses the same pinned DNS/TLS transport as older providers.
@@ -1413,6 +1461,10 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
   if(id==="zr-conecta-vpn"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");
     return downloadZrConectaVpn();
+  }
+  if(id==="arthur-vpn"){
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    return downloadArthurVpn(provider);
   }
   if(id==="boost"){
     if(source!=="servers")fail("UNSUPPORTED_FORMAT");

@@ -1,0 +1,15 @@
+{
+  "package": "com.jptvpn.app",
+  "versionName": "1.2.0",
+  "versionCode": 120,
+  "appName": "Jeph-BF VPN",
+  "catalogState": "SUPPLIED_STATIC",
+  "extensions": ["jpt"],
+  "textPrefixes": ["jpt://"],
+  "requests": [],
+  "realSampleVerified": false,
+  "catalogServers": 2,
+  "catalogLeaves": 30,
+  "catalogSealed": 0,
+  "validatedOn": "2026-12-21"
+}

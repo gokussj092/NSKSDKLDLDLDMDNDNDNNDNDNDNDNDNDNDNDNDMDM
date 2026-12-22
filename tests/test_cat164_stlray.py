@@ -12,7 +12,7 @@ def test_manifest_47_partial():
 def test_card_partial_label():
     s = (ROOT/"cloud/web/lib/server-vpn-catalog.mjs").read_text()
     assert '"stlray-vpn"' in s.split("PARTIAL_CATALOG_IDS")[1].split("]);")[0]
-    assert "CATALOG_VERSION = 164" in s
+    assert "CATALOG_VERSION = 165" in s
 def test_labels_47_no_36():
     for f in ("file-formats.json", "text-formats.json"):
         s = (ROOT/"cloud/web/content"/f).read_text()

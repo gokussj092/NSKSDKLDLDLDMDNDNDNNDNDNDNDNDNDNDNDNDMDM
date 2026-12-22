@@ -3629,6 +3629,44 @@
    "sourceIcon": "Ayaz_Private_VPN.png",
    "icon": "ayaz-private-vpn.png",
    "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "arthur-vpn",
+   "appDir": "ARTHUR_VPN",
+   "name": "ARTHUR VPN",
+   "package": "com.arthur.vpn",
+   "versionCode": 38,
+   "versionName": "1.15.1",
+   "catalogModule": "server_catalog_decoder.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [],
+   "sourceIcon": "ARTHUR_VPN.png",
+   "icon": "arthur-vpn.png",
+   "catalogState": "CONNECTED",
+   "existingBroker": true
+  },
+  {
+   "id": "jeph-bf-vpn",
+   "appDir": "Jeph_BF_VPN",
+   "name": "Jeph-BF VPN",
+   "package": "com.jptvpn.app",
+   "versionCode": 120,
+   "versionName": "1.2.0",
+   "catalogModule": "jeph_bf_vpn.py",
+   "extensions": [
+    "jpt"
+   ],
+   "textPrefixes": [
+    "jpt://"
+   ],
+   "fileModule": "jeph_bf_vpn.py",
+   "requests": [],
+   "sourceIcon": "Jeph_BF_VPN.png",
+   "icon": "jeph-bf-vpn.png",
+   "catalogState": "SUPPLIED_STATIC",
+   "staticCatalog": true
   }
  ]
 }

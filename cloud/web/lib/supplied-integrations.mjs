@@ -9,6 +9,11 @@ import {kaysConfigured,kaysCatalogRequest} from "./kays-protocol.mjs";
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
+// CAT 165 (2026-12-21): +arthur-vpn 1.15.1/38 (existingBroker free
+// networks GET /v1/free + POST /v1/free/connect, complete, 0 sealed;
+// coded route needs the user's own activation code) and +jeph-bf-vpn
+// 1.2.0/120 SUPPLIED_STATIC (.jpt/jpt:// complete, embedded 2-server
+// catalog complete, no live endpoint). Supplied 141->143.
 // CAT 164 same tanda: +creeb-vpn (50.6/56 supplied CONNECTED, live
 // v3.6 7/280 2154 leaves 0 sealed while server bypassActive; empty
 // integrity token, Play Integrity seals it if bypass is turned off;
@@ -26,8 +31,8 @@ const document=JSON.parse(readFileSync(source,"utf8"));
 // +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR);
 // same tanda +exotic-tunnel-plus (supplied CONNECTED, RENZ modo 0/1,
 // catalog token only via secretQuery env, never in git).
-if(document.schemaVersion!==1||document.apps.length!==141||
-   new Set(document.apps.map(x=>x.id)).size!==141)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==143||
+   new Set(document.apps.map(x=>x.id)).size!==143)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS

@@ -1,0 +1,28 @@
+{
+  "catalog": {
+    "liveVerified": false,
+    "method": "No live endpoint: bundled catalog only. SERVEUR 1/2 are VLESS links XOR-encrypted in assets/index.html (ENC/ENC_S2, repeating 24-byte key SE[i]^0x5A, same key as offline activation-code HMAC). decode_catalog() returns both complete, 0 sealed. SUPPLIED_STATIC like Stark: broker marker only, manual refresh on new APK.",
+    "notes": "Access sold via WhatsApp as offline code JPT-XXX-XXX or .jpt file; weekly gift reuses SERVEUR 1/2. No cloud download, no Play Integrity. Pedro does not need to send a phone catalog.",
+    "validatedOn": "2026-12-21"
+  },
+  "dependencies": ["Python >= 3.10 (stdlib only)"],
+  "deployment": "pending",
+  "engine": "python",
+  "entrypoint": "jeph_bf_vpn.py",
+  "extensions": ["jpt"],
+  "files": {
+    "entrypoint": "jeph_bf_vpn.py",
+    "extensions": ["jpt"],
+    "method": ".jpt file content = jpt:// + standard Base64(UTF-8 JSON) + #name. JSON v1 {v,s:{name,type,raw|ssh},exp,hw,hide,pw,msg,cmsg} or direct SSH {ns,dns,key,host,pssh,pdns,user,pass}. No encryption: exp/hw/hide are client checks, pw is only an H() hash compared on import. Inner vmess/vless/trojan/ss link expanded in s.decoded. Multi-line files supported.",
+    "notes": "Real .jpt sample missing; synthetic vless/ssh/multi/password verified, H() checked against node JS. Expired/HWID-locked/hidden/password files still open complete offline.",
+    "realFileSampleVerified": false,
+    "supported": true
+  },
+  "id": "jeph-bf-vpn",
+  "name": "Jeph-BF VPN",
+  "package": "com.jptvpn.app",
+  "realSampleVerified": false,
+  "textPrefixes": ["jpt://"],
+  "versionCode": 120,
+  "versionName": "1.2.0"
+}

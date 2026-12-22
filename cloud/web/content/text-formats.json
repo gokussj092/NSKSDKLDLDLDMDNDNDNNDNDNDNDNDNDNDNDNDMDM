@@ -746,6 +746,12 @@
    "kind": "text"
   },
   {
+   "prefix": "jpt://",
+   "name": "Jeph-BF VPN 1.2.0",
+   "suffix": "jpt",
+   "kind": "text"
+  },
+  {
    "prefix": "1FT1.",
    "name": "1FTunnel",
    "suffix": "1ftnl",

@@ -1854,6 +1854,14 @@
    "credentialFields": []
   },
   {
+   "suffix": "jpt",
+   "name": "Jeph-BF VPN 1.2.0",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
    "suffix": "jvc",
    "name": "JVC Tunnel",
    "kind": "file",

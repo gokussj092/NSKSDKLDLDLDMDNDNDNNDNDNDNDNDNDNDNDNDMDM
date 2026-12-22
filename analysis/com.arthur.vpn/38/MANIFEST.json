@@ -1,0 +1,16 @@
+{
+  "package": "com.arthur.vpn",
+  "versionName": "1.15.1",
+  "versionCode": 38,
+  "sentApk": {
+    "versionName": "1.10.1",
+    "versionCode": 25,
+    "sha256": "fa67d7d8407780c4330285eda9d05a8037248abc3c689765ee1a3fbbd2d80250"
+  },
+  "updateApk": {
+    "sha256": "8c12aee90d8955f9c15e1fc3569754ef14c9a9b3ceced5754b2fb28d5edb9b5b",
+    "signatureVerified": "EC P-256 SHA256withECDSA over update|38|url|sha256"
+  },
+  "status": "VERIFIED_LIVE",
+  "validatedOn": "2026-12-21"
+}

@@ -518,7 +518,7 @@ test("Custom original PNG and validated live catalog follow provider controls",(
 });
 
 test("CAT 163 partial card metadata only on deterministic partials",()=>{
- assert.equal(CATALOG_VERSION,164); // CAT 164 tanda
+ assert.equal(CATALOG_VERSION,165); // CAT 165 tanda
  const apps=catalog().apps;
  const flagged=apps.filter(app=>app.partial===true).map(app=>app.id).sort();
  assert.deepEqual(flagged,[...PARTIAL_CATALOG_IDS].sort());
