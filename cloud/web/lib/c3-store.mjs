@@ -66,7 +66,7 @@ return 1
 export async function reserveSlot(redis, jti, requestId) {
   const result = await redis.eval(reserveScript, {
     keys: ["spc3:active:" + jti, "spsec:active:global"],
-    arguments: [requestId, "2", String(Date.now() - 300000), String(Date.now()), "300", "4"],
+    arguments: [requestId, "2", String(Date.now() - 300000), String(Date.now()), "300", "24"],
   });
   if (result === -1) throw Object.assign(new Error("Global worker capacity exhausted"), {code:"ENGINE_UNAVAILABLE"});
   return result === 1;

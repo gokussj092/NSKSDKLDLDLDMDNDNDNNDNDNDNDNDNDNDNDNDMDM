@@ -76,7 +76,7 @@ export async function workBudget(redis, claims) {
   }
   // A global budget shared by unrelated devices must never be reported as
   // personal abuse (429). Preserve the budget; surface temporary capacity (503).
-  if (!await throttle(redis,"spsec:work:global",120,60))
+  if (!await throttle(redis,"spsec:work:global",480,60))
     throw Object.assign(new Error("Global decoder budget exhausted"),{code:"ENGINE_UNAVAILABLE"});
   return true;
 }
