@@ -11,6 +11,14 @@ import {techplugConfigured} from "./techplug-protocol.mjs";
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
+// CAT 168 same tanda (2026-12-22): +atr-tunnel 1.3/13 CONNECTED
+// (RENZ modo 0/1/2, live Version 2.1.79, 31 servers/1035 networks,
+// 6343 fields opened/0 sealed; catalog token only via secretQuery
+// env SPDECODE_ATR_TUNNEL_CATALOG_TOKEN, never in git; .atrtunnel
+// carrier + .js/.rj update file, atrtunnel:// text synthetic
+// complete, real sample missing; zam:// cloud not connected:
+// embedded GitHub token not used, no real link; forensic UNSAFE).
+// Supplied 151->152, CATALOG_VERSION stays 168.
 // CAT 168 (2026-12-22): +mobivpn 0.0.157/157 PLAY_INTEGRITY_REQUIRED
 // (mobi:// text complete synthetic, live Play Integrity + RSA sealed,
 // pending card). Guruz Tunnel supplied version 18.6/186 -> 21.4/214
@@ -71,8 +79,8 @@ const document=JSON.parse(readFileSync(source,"utf8"));
 // +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR);
 // same tanda +exotic-tunnel-plus (supplied CONNECTED, RENZ modo 0/1,
 // catalog token only via secretQuery env, never in git).
-if(document.schemaVersion!==1||document.apps.length!==151||
-   new Set(document.apps.map(x=>x.id)).size!==151)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==152||
+   new Set(document.apps.map(x=>x.id)).size!==152)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS

@@ -3877,6 +3877,40 @@
    "sourceIcon": "MobiVPN.png",
    "icon": "mobivpn.png",
    "catalogState": "PLAY_INTEGRITY_REQUIRED"
+  },
+  {
+   "id": "atr-tunnel",
+   "appDir": "ATR_TUNNEL",
+   "name": "ATR TUNNEL",
+   "package": "dev.speedx.vip.vip",
+   "versionCode": 13,
+   "versionName": "1.3",
+   "catalogModule": "ATR_TUNNEL.py",
+   "extensions": [
+    "atrtunnel",
+    "js",
+    "rj"
+   ],
+   "textPrefixes": [
+    "atrtunnel://"
+   ],
+   "fileModule": "ATR_TUNNEL_archivos.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://habibipro.xyz/api/app",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {},
+     "secretQuery": {
+      "param": "json",
+      "env": "SPDECODE_ATR_TUNNEL_CATALOG_TOKEN"
+     }
+    }
+   ],
+   "sourceIcon": "ATR_TUNNEL.png",
+   "icon": "atr-tunnel.png",
+   "catalogState": "CONNECTED"
   }
  ]
 }

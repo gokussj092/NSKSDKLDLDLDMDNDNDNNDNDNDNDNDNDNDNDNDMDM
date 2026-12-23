@@ -18,10 +18,10 @@ import {parseLagosReference,isLagosReference,lagosReferenceUrl,importLagosRefere
 // Counts apps 225, formats 355, supplied 150, text 157.
 test("CAT 167 counts and lagos-vpn connected entry",()=>{
  assert.equal(CATALOG_VERSION,168);
- assert.equal(SERVER_VPN_METHODS.length,226);
- assert.equal(SUPPLIED_INTEGRATIONS.length,151);
- assert.equal(publicTextFormats().length,157);
- assert.equal(publicFormats().length,355);
+ assert.equal(SERVER_VPN_METHODS.length,227);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,152);
+ assert.equal(publicTextFormats().length,158);
+ assert.equal(publicFormats().length,356);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="lagos-vpn");
  assert(item);assert.equal(item.catalogState,"CONNECTED");
  assert.equal(item.package,"com.logos.vpn");

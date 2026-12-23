@@ -10,10 +10,10 @@ import {publicTextFormats} from "../lib/text-format-catalog.mjs";
 // supplied 148, text 154 (seres:// shared with Omega), CATALOG_VERSION 167.
 test("CAT 167 counts and good-tunnel-vpn connected entry",()=>{
  assert.equal(CATALOG_VERSION,168);
- assert.equal(SERVER_VPN_METHODS.length,226);
- assert.equal(SUPPLIED_INTEGRATIONS.length,151);
- assert.equal(publicTextFormats().length,157);
- assert.equal(publicFormats().length,355);
+ assert.equal(SERVER_VPN_METHODS.length,227);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,152);
+ assert.equal(publicTextFormats().length,158);
+ assert.equal(publicFormats().length,356);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="good-tunnel-vpn");
  assert(item);
  assert.equal(item.package,"com.good.tunnel");

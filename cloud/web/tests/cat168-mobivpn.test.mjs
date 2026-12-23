@@ -15,13 +15,13 @@ import {PENDING_CATALOGS,catalogDefaultEnabled}
 // Guruz Tunnel 21.4/214 repeat (supplied version updated).
 // CrissenHz 8.8/88 repeat, 98 sealed partial unchanged.
 // B SHIELD NET 2.9/29 exact repeat. ATR TUNNEL not integrated.
-// Counts apps 226, formats 355, supplied 151, text 157.
+// Counts apps 227, formats 356, supplied 152, text 158 (ATR same tanda).
 test("CAT 168 counts and mobivpn pending entry",()=>{
  assert.equal(CATALOG_VERSION,168);
- assert.equal(SERVER_VPN_METHODS.length,226);
- assert.equal(SUPPLIED_INTEGRATIONS.length,151);
- assert.equal(publicTextFormats().length,157);
- assert.equal(publicFormats().length,355);
+ assert.equal(SERVER_VPN_METHODS.length,227);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,152);
+ assert.equal(publicTextFormats().length,158);
+ assert.equal(publicFormats().length,356);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="mobivpn");
  assert(item);assert.equal(item.catalogState,"PLAY_INTEGRITY_REQUIRED");
  assert.equal(item.package,"codes.juanscript.vpn");
@@ -44,8 +44,8 @@ test("CAT 168 counts and mobivpn pending entry",()=>{
  // CrissenHz repeat: still honest partial, exactly one card.
  assert.equal(SERVER_VPN_METHODS.filter(x=>x.id==="crissenhz-servers").length,1);
  assert(PARTIAL_CATALOG_IDS.includes("crissenhz-servers"));
- // B Shield exact repeat and ATR not integrated.
+ // B Shield exact repeat; ATR integrated same tanda (cat168-atr-tunnel).
  assert.equal(SERVER_VPN_METHODS.filter(x=>x.id==="bshield-net").length,1);
- assert(!SERVER_VPN_METHODS.some(x=>x.id.includes("atr")));
- assert(!SUPPLIED_INTEGRATIONS.some(x=>x.id.includes("atr")));
+ assert.equal(SERVER_VPN_METHODS.filter(x=>x.id==="atr-tunnel").length,1);
+ assert.equal(SUPPLIED_INTEGRATIONS.filter(x=>x.id==="atr-tunnel").length,1);
 });

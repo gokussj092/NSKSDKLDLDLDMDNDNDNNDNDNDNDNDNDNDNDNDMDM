@@ -1,0 +1,53 @@
+{
+ "catalog": {
+  "entrypoint": "ATR_TUNNEL.py",
+  "url": "https://habibipro.xyz/api/app",
+  "tokenEnv": "SPDECODE_ATR_TUNNEL_CATALOG_TOKEN",
+  "tokenNote": "Token solo en env del broker (secretQuery) y ZIP privado; nunca en git/chat. Sin token, fail-closed.",
+  "liveVersion": "2.1.79",
+  "liveServers": 31,
+  "liveNetworks": 1035,
+  "liveLeaves": 17187,
+  "liveFieldEnvelopes": 6343,
+  "liveFieldsOpen": 6343,
+  "liveFieldsSealed": 0,
+  "liveVerified": true,
+  "validatedOn": "2026-12-22",
+  "method": "Modo 0 (Base64 AES-128-CBC XXTEA custom delta 0x7a56d3e1, sin desplazamiento) + escaneo generico recursivo; modo 1 Threefish tweak (n,n*192) en ServerIPHost/SNIHost/Payload/V2Ray; modo 2 portador invisible Unicode + XXTEA + AES-256-CBC en Username/Password. 6343/6343 abiertos, 0 sellados, fetch fresco HTTP 200 982636 B identico al de la tanda CAT 168.",
+  "status": "connected_live_verified",
+  "notes": "App NUEVA familia RENZ (dev.speedx.vip.vip). Cloud zam:// no conectada: exige el token de GitHub incrustado en el APK (no se usa ni se publica) y falta enlace real. Forense INSEGURA (analysis/dev.speedx.vip.vip/13/ANALYSIS.md)."
+ },
+ "dependencies": [
+  "Python >=3.10; PyCryptodome recomendado (fallback AES puro stdlib)"
+ ],
+ "deployment": "pending",
+ "engine": "python",
+ "entrypoint": "ATR_TUNNEL.py",
+ "files": {
+  "entrypoint": "ATR_TUNNEL_archivos.py",
+  "extensions": [
+   "atrtunnel",
+   "js",
+   "rj"
+  ],
+  "method": "atrtunnel://<modo0>; archivo actualizacion .js/.rj mismo sobre modo 0 del catalogo; export de red = archivo con texto atrtunnel://. .js/.rj genericos no se adivinan por extension; .atrtunnel portador registrado.",
+  "notes": "VERIFIED_SYNTHETIC round-trip modo 0/1/2; falta muestra real .js/.rj y enlace atrtunnel:// real.",
+  "realFileSampleVerified": false,
+  "supported": true
+ },
+ "icon": {
+  "file": "ATR_TUNNEL.png",
+  "source": "res/i/c1.png 240x240 de base.apk (icono ATR TUNNEL) redimensionado a 192x192"
+ },
+ "id": "atr-tunnel",
+ "name": "ATR TUNNEL",
+ "package": "dev.speedx.vip.vip",
+ "realSampleVerified": false,
+ "sourceApkSha256": "64be4636f8769ef01f0a9c385245e48621765097f99bad35ad70bbc2096730e3",
+ "textPrefixes": [
+  "atrtunnel://"
+ ],
+ "textPrefixesNote": "Esquema que la app comparte/importa. Cloud zam:// no registrada: token GitHub incrustado no usado, sin enlace real.",
+ "versionCode": 13,
+ "versionName": "1.3"
+}
