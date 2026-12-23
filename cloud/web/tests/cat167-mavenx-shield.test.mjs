@@ -10,9 +10,9 @@ import {publicFormats} from "../lib/file-format-catalog.mjs";
 // 2.0.17/47 supplied CONNECTED; CAT 167 merged counts apps 223,
 // supplied 148, formats 355, text 154, CATALOG_VERSION 167.
 test("CAT 167 counts and mavenx-shield connected entry",()=>{
- assert.equal(CATALOG_VERSION,167);
- assert.equal(SERVER_VPN_METHODS.length,225);
- assert.equal(SUPPLIED_INTEGRATIONS.length,150);
+ assert.equal(CATALOG_VERSION,168);
+ assert.equal(SERVER_VPN_METHODS.length,226);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,151);
  assert.equal(publicTextFormats().length,157);
  assert.equal(publicFormats().length,355);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="mavenx-shield");

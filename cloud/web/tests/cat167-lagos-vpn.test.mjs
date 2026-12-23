@@ -17,9 +17,9 @@ import {parseLagosReference,isLagosReference,lagosReferenceUrl,importLagosRefere
 // VIBE TUNNEL analysis-only, not catalogued.
 // Counts apps 225, formats 355, supplied 150, text 157.
 test("CAT 167 counts and lagos-vpn connected entry",()=>{
- assert.equal(CATALOG_VERSION,167);
- assert.equal(SERVER_VPN_METHODS.length,225);
- assert.equal(SUPPLIED_INTEGRATIONS.length,150);
+ assert.equal(CATALOG_VERSION,168);
+ assert.equal(SERVER_VPN_METHODS.length,226);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,151);
  assert.equal(publicTextFormats().length,157);
  assert.equal(publicFormats().length,355);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="lagos-vpn");

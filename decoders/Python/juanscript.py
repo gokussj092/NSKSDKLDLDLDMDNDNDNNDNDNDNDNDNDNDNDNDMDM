@@ -46,34 +46,62 @@ def decrypt_payload(encrypted_data: bytes, password: str) -> bytes:
     tag = ciphertext_with_tag[-16:]
     return cipher.decrypt_and_verify(ciphertext, tag)
 
+def _b64_any(value: str) -> bytes:
+    value = value.replace('_', '/').replace('-', '+')
+    padding = 4 - (len(value) % 4)
+    if padding != 4:
+        value += "=" * padding
+    return base64.b64decode(value)
+
 def decrypt_juanscript_gcm(cipher_text: str, password: str = DEFAULT_PASSWORD) -> str:
+    # CAT 168: MobiVPN 0.0.157/157 (codes.juanscript.vpn) mobi://
+    # v2/v3 + v1 legacy, verified against the app codec (ht0):
+    #  v2: mobi://2:<b64url(container)>.<sha256(payload)[:16]>
+    #  v3: mobi://3:... same, password + "|device-lock-v3"
+    #      (device-lock is only a password suffix; no device key)
+    #  v1: mobi://<b64url(b64(container))>.<sha512(payload)>
+    # container = int32BE(16)|salt|int32BE(12)|iv|AES-256-GCM ct+tag,
+    # key = PBKDF2-HMAC-SHA256(password, salt, 120000, 32);
+    # v2/v3 plaintext is gzip(JSON), v1 plaintext is JSON text.
     try:
         text = cipher_text.strip()
-        if text.startswith("juanscript://"):
+        lowered = text.lower()
+        if lowered.startswith("juanscript://"):
             body = text[13:]
-        elif text.startswith("mobi://"):
+        elif lowered.startswith("mobi://"):
             body = text[7:]
         else:
             body = text
-        is_v2 = body.startswith("2:")
-        if is_v2:
+        body = body.strip()
+        version = 1
+        effective_password = password
+        if body.startswith("2:"):
+            version = 2
             body = body[2:]
+        elif body.startswith("3:"):
+            version = 3
+            body = body[2:]
+            if password == DEFAULT_PASSWORD:
+                effective_password = password + "|device-lock-v3"
         dot_idx = body.rfind(".")
         if dot_idx <= 0:
             raise ValueError("Invalid format")
         payload_b64 = body[:dot_idx]
         checksum = body[dot_idx+1:]
-        if not verify_checksum(payload_b64, checksum):
-            raise ValueError("Checksum mismatch")
-        payload_b64 = payload_b64.replace('_', '/').replace('-', '+')
-        padding = 4 - (len(payload_b64) % 4)
-        if padding != 4:
-            payload_b64 += "=" * padding
-        decoded = base64.b64decode(payload_b64)
-        plaintext = decrypt_payload(decoded, password)
+        if version == 1:
+            expected = hashlib.sha512(payload_b64.encode()).hexdigest()
+            if expected.lower() != checksum.lower():
+                raise ValueError("Checksum mismatch")
+            inner = _b64_any(payload_b64).decode('utf-8')
+            decoded = _b64_any(inner.strip())
+        else:
+            if not verify_checksum(payload_b64, checksum):
+                raise ValueError("Checksum mismatch")
+            decoded = _b64_any(payload_b64)
+        plaintext = decrypt_payload(decoded, effective_password)
         try:
             return gzip.decompress(plaintext).decode('utf-8')
-        except:
+        except Exception:
             return plaintext.decode('utf-8')
     except Exception as e:
         return f"[Error] {str(e)}"
@@ -113,7 +141,7 @@ def main():
         print("Usage: python juanscript.py <config-file>", file=sys.stderr)
         return 2
     path = Path(sys.argv[1])
-    if not path.name.lower().endswith(".juanscript"):
+    if not path.name.lower().endswith((".juanscript", ".juan", ".mobi")):
         print("Unsupported extension", file=sys.stderr)
         return 2
     try:

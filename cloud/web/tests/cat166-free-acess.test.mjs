@@ -19,9 +19,9 @@ const ENV={SPDECODE_FREE_ACESS_PANEL_URL:"https://panel.example.invalid",
 // CAT 166 same tanda (2026-12-21): Free Acess 1.0/1157 FILE_ONLY ->
 // CONNECTED live card; counts apps 219, supplied 144, CAT stays 166.
 test("CAT 166 counts and free-acess connected entry",()=>{
- assert.equal(CATALOG_VERSION,167); // CAT 167 +omega-tunnel
- assert.equal(SERVER_VPN_METHODS.length,225);
- assert.equal(SUPPLIED_INTEGRATIONS.length,150);
+ assert.equal(CATALOG_VERSION,168); // CAT 167 +omega-tunnel
+ assert.equal(SERVER_VPN_METHODS.length,226);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,151);
  assert.equal(publicTextFormats().length,157);
  assert.equal(publicFormats().length,355);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="free-acess");

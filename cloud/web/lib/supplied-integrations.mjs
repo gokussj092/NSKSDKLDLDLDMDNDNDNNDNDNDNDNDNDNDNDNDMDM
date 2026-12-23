@@ -11,6 +11,10 @@ import {techplugConfigured} from "./techplug-protocol.mjs";
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
+// CAT 168 (2026-12-22): +mobivpn 0.0.157/157 PLAY_INTEGRITY_REQUIRED
+// (mobi:// text complete synthetic, live Play Integrity + RSA sealed,
+// pending card). Guruz Tunnel supplied version 18.6/186 -> 21.4/214
+// repeat. Supplied 150->151.
 // CAT 167 same tanda (2026-12-22): +lagos-vpn 4.0/4 CONNECTED
 // (GitHub raw logosvpn, XXTEA + CFB/CBC fields, live v2.2.2 3/17,
 // 248 fields/0 sealed; .sup AES-256-GCM synthetic exact, real
@@ -67,8 +71,8 @@ const document=JSON.parse(readFileSync(source,"utf8"));
 // +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR);
 // same tanda +exotic-tunnel-plus (supplied CONNECTED, RENZ modo 0/1,
 // catalog token only via secretQuery env, never in git).
-if(document.schemaVersion!==1||document.apps.length!==150||
-   new Set(document.apps.map(x=>x.id)).size!==150)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==151||
+   new Set(document.apps.map(x=>x.id)).size!==151)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS

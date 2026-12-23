@@ -405,8 +405,8 @@
    "appDir": "Guruz_Tunnel",
    "name": "Guruz Tunnel",
    "package": "com.guruz.tunnel",
-   "versionCode": 186,
-   "versionName": "18.6",
+   "versionCode": 214,
+   "versionName": "21.4",
    "catalogModule": "Guruz_Tunnel.py",
    "extensions": [],
    "textPrefixes": [],
@@ -3859,6 +3859,24 @@
    "sourceIcon": "Lagos_VPN.png",
    "icon": "lagos-vpn.png",
    "catalogState": "CONNECTED"
+  },
+  {
+   "id": "mobivpn",
+   "appDir": "MobiVPN",
+   "name": "MobiVPN",
+   "package": "codes.juanscript.vpn",
+   "versionCode": 157,
+   "versionName": "0.0.157",
+   "catalogModule": "MobiVPN.py",
+   "extensions": [],
+   "textPrefixes": [
+    "mobi://"
+   ],
+   "fileModule": "MobiVPN_archivos.py",
+   "requests": [],
+   "sourceIcon": "MobiVPN.png",
+   "icon": "mobivpn.png",
+   "catalogState": "PLAY_INTEGRITY_REQUIRED"
   }
  ]
 }
