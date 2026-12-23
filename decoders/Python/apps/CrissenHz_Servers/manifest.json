@@ -2,8 +2,8 @@
   "id": "crissenhz-servers",
   "name": "CrissenHz Servers",
   "package": "com.crissenhz.servers",
-  "versionName": "8.5",
-  "versionCode": 85,
+  "versionName": "8.8",
+  "versionCode": 88,
   "engine": "python",
   "deployment": "pending",
   "entrypoint": "server_catalog_decoder.py",
@@ -17,11 +17,13 @@
   "realSampleVerified": false,
   "catalog": {
     "entrypoint": "server_catalog_decoder.py",
-    "status": "live_verified_partial_fields",
+    "status": "live_verified",
     "liveVerified": true,
-    "validatedOn": "2026-12-20",
-    "method": "Paired TeamHz sources (Firebase Remote Config resolves the same servers/users URLs as TeamHz Plus); broker packs spdecode-teamhz-plus-catalogs-v1 and the TeamHz Plus decoder opens both blobs (custom-hex -> Base64 -> AES-256-CBC -> JSON). No tokens.",
-    "notes": "Live 2026-12-20: servers Version 396 (42 servers) + users Version 406 (1 user), 647 leaf fields, 98 sealed AEAD values -> PARTIAL (ENCRYPTED_FIELDS_PENDING, card labelled (Parcial) via PARTIAL_CATALOG_IDS). Alternate alexa53 sources use a different unrecovered key and are not fetched."
+    "validatedOn": "2026-12-22",
+    "liveVersion": "396",
+    "liveUsersVersion": "406",
+    "method": "Paired TeamHz sources (Firebase Remote Config resolves the same servers/users URLs as TeamHz Plus); broker packs spdecode-teamhz-plus-catalogs-v1 and the TeamHz Plus decoder opens both blobs (custom-hex -> Base64 -> AES-256-CBC -> JSON). Field layer deobfuscated from the 8.8 APK (GenCompat, plain Java, no native/Play Integrity/device binding): Base64url(crypt(Base64(AES-128-CBC/PKCS5 IV zero, Caesar+7(plaintext))))), static server/user keys from <clinit>, crypt = xorshift32(13/17/5) stream over deriveKey() table. No tokens.",
+    "notes": "CAT 168 (not deployed): live 2026-12-22 servers Version 396 (42 servers) + users Version 406 (1 user), 98/98 previously sealed fields open, 0 sealed, complete; card leaves PARTIAL_CATALOG_IDS. A field that stops opening degrades to honest partial (decryptionStatus) instead of fabricated data. TeamHz Plus entry unchanged for now (same paired catalog, separate decision). Alternate alexa53 sources use a different unrecovered key and are not fetched."
   },
   "files": {
     "entrypoint": null,
@@ -39,7 +41,7 @@
     "file": "CrissenHz_Servers.png"
   },
   "dependencies": [
-    "pycryptodome (TeamHz Plus decoder)"
+    "pycryptodome (TeamHz Plus decoder + field layer)"
   ],
-  "sourceApkSha256": "9a887aa21b8c20a141a2eb25ee980ad6afb46557ccc53b295e5f603288346b45"
+  "sourceApkSha256": "cdc524daa0606acae40b281b912aa64cce3832595e2cc1e7bf5a2e44ea3a00b0"
 }

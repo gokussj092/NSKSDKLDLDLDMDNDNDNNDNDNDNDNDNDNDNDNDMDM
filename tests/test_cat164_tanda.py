@@ -192,7 +192,7 @@ class Cat164SameTandaTests(unittest.TestCase):
         self.assertNotIn("updater", out)
         self.assertNotIn("Banner_ID", out)
 
-    def test_crissenhz_relabels_teamhz_bundle_partial(self):
+    def test_crissenhz_relabels_teamhz_bundle_complete(self):
         # Synthetic paired bundle via the TeamHz container chain is
         # covered by test_teamhz_plus; here pin the wrapper contract
         # with a monkeypatched TeamHz decode (no vendor network).
@@ -212,4 +212,6 @@ class Cat164SameTandaTests(unittest.TestCase):
         mod._teamhz_decode_catalog = lambda data: json.loads(json.dumps(fake))
         out = json.loads(mod.run(b"synthetic-bundle"))
         self.assertEqual(out["provider"], "crissenhz-servers")
-        self.assertEqual(out["decryptionStatus"]["unresolvedFields"], 98)
+        # CAT 168: GenCompat field layer open; a bundle with no sealed
+        # values left is complete (98/98 live, see test_cat168_crissenhz).
+        self.assertNotIn("decryptionStatus", out)

@@ -41,9 +41,9 @@ test("CAT 168 counts and mobivpn pending entry",()=>{
  assert.equal(guruz.length,1);
  assert.equal(guruz[0].versionCode,214);assert.equal(guruz[0].versionName,"21.4");
  assert.equal(guruz[0].catalogState,"CONNECTED");
- // CrissenHz repeat: still honest partial, exactly one card.
+ // CrissenHz 8.8: field layer deobfuscated CAT 168, complete, one card.
  assert.equal(SERVER_VPN_METHODS.filter(x=>x.id==="crissenhz-servers").length,1);
- assert(PARTIAL_CATALOG_IDS.includes("crissenhz-servers"));
+ assert(!PARTIAL_CATALOG_IDS.includes("crissenhz-servers"));
  // B Shield exact repeat; ATR integrated same tanda (cat168-atr-tunnel).
  assert.equal(SERVER_VPN_METHODS.filter(x=>x.id==="bshield-net").length,1);
  assert.equal(SERVER_VPN_METHODS.filter(x=>x.id==="atr-tunnel").length,1);
