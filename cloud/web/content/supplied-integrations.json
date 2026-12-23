@@ -414,10 +414,11 @@
    "requests": [
     {
      "name": "servers",
-     "url": "https://raw.githubusercontent.com/guruzgh-ed/conf/refs/heads/main/gt.js",
+     "url": "https://raw.githubusercontent.com/guruzgh-ed/ama/refs/heads/main/gt.js",
      "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
      "method": "GET",
-     "headers": {}
+     "headers": {},
+     "followUrlUpdater": true
     }
    ],
    "sourceIcon": "Guruz_Tunnel.png",
@@ -438,10 +439,11 @@
    "requests": [
     {
      "name": "servers",
-     "url": "https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/gv.js",
+     "url": "https://raw.githubusercontent.com/guruzgh-ed/ama/refs/heads/main/gv.js",
      "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
      "method": "GET",
-     "headers": {}
+     "headers": {},
+     "followUrlUpdater": true
     }
    ],
    "sourceIcon": "Guruz_VPN.png",
@@ -1373,10 +1375,11 @@
    "requests": [
     {
      "name": "servers",
-     "url": "https://raw.githubusercontent.com/guruzgh-ed/conf/refs/heads/main/vc.js",
+     "url": "https://raw.githubusercontent.com/guruzgh-ed/ama/refs/heads/main/vc.js",
      "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
      "method": "GET",
-     "headers": {}
+     "headers": {},
+     "followUrlUpdater": true
     }
    ],
    "sourceIcon": "VC_VPN.png",
@@ -3122,10 +3125,11 @@
    "requests": [
     {
      "name": "servers",
-     "url": "https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/tg.js",
+     "url": "https://raw.githubusercontent.com/guruzgh-ed/ama/refs/heads/main/tg.js",
      "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)",
      "method": "GET",
-     "headers": {}
+     "headers": {},
+     "followUrlUpdater": true
     }
    ],
    "sourceIcon": "TunelGuard_VPN.png",

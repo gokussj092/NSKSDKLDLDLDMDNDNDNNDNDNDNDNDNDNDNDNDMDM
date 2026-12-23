@@ -19,6 +19,7 @@ import {ALFAISAL_SOURCE,ALFAISAL_METADATA,alfaisalConfigured,alfaisalRequest} fr
 import {HALCON_SOURCE,halconConfigured,halconRequest} from "./halcon-protocol.mjs";
 import {publicIpv4} from "./c35-provider.mjs";
 import {suppliedProviderIds,suppliedProviderConfigured,suppliedRequests,packSuppliedCatalog,suppliedStaticCatalog,suppliedStaticMarker} from "./supplied-integrations.mjs";
+import {guruzNextUrl} from "./guruz-updater.mjs";
 import {SPEICERS_MANIFEST_URL,SPEICERS_AGENT,SPEICERS_MANIFEST_MAX,SPEICERS_FILE_MAX,speicersParseManifest,speicersVerifyFile,speicersPackBundle} from "./speicers-protocol.mjs";
 import {KAYS_CATALOG_URL,KAYS_BOOT_URL,KAYS_PAYLOAD_URL,kaysCatalogRequest,kaysBootRequest,kaysPayloadRequest,kaysDecryptPayload,kaysParseCatalog,kaysParseBoot,kaysPackBundle} from "./kays-protocol.mjs";
 import {parseTechplugCode,techplugChallengeRequest,techplugProof,techplugRequest,techplugPackBundle} from "./techplug-protocol.mjs";
@@ -1566,13 +1567,13 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
 async function downloadSupplied(id){
   let requests;try{requests=suppliedRequests(id);}catch(error){fail(error.message);}
   const sources={};const deadline=Date.now()+DEADLINE_MS;
-  for(const request of requests){
-    const url=new URL(request.url);
+  const fetchSupplied=async(request,requestUrl)=>{
+    const url=new URL(requestUrl);
     // Two owner-supplied apps use HTTP. Exceptions are exact URL literals,
     // never a client URL or an arbitrary host, port, redirect or query.
     const plain=["http://servers.jk5.fun/servers.json","http://unifi.thai-vpn.com/app-patch/patch-siam-3",
      // SiboVPN 2.0.7 (CAT 158): bootstrap HTTP exacto IP:puerto de la app, proof HMAC en cabeceras; nunca otra URL/puerto/query.
-     "http://102.210.146.77:3000/api/app/bootstrap"].includes(request.url);
+     "http://102.210.146.77:3000/api/app/bootstrap"].includes(requestUrl);
     // SL Tunnel (CAT 148) signed configs live on the exact vendor
     // host:port literal in supplied-integrations.json; no other
     // explicit port is ever allowed.
@@ -1595,6 +1596,26 @@ async function downloadSupplied(id){
     if(!bytes)fail("REMOTE_PROVIDER_UNAVAILABLE");
     if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>MAX_BYTES||
        bytes.subarray(0,256).toString("utf8").trimStart().startsWith("<"))fail("REMOTE_RESPONSE_INVALID");
+    return bytes;
+  };
+  for(const request of requests){
+    let currentUrl=request.url;
+    let bytes=await fetchSupplied(request,currentUrl);
+    // CAT 168 Guruz family: follow the catalog's own url_updater
+    // (validated exact guruzgh-ed raw URL for the same file in
+    // guruz-updater.mjs) so a vendor repo move does not freeze the
+    // card on a stale catalog. Max 3 hops, no cycles; if a hop
+    // fails, the already-downloaded catalog is served instead.
+    if(request.followUrlUpdater){
+      const visited=new Set([currentUrl]);
+      for(let hop=0;hop<3;hop++){
+        const next=guruzNextUrl(id,bytes,currentUrl);
+        if(!next||visited.has(next))break;
+        visited.add(next);
+        try{bytes=await fetchSupplied(request,next);currentUrl=next;}
+        catch{break;}
+      }
+    }
     sources[request.name]=bytes;
   }
   if(id==="sibo-vpn"){

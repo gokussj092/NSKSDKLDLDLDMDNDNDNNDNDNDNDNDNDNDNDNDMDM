@@ -24,7 +24,7 @@ if __package__:
 else:
     from codec import DecodeError, MAX_BYTES, decode_catalog, render
 
-CATALOG_URL = "https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/tg.js"
+CATALOG_URL = "https://raw.githubusercontent.com/guruzgh-ed/ama/refs/heads/main/tg.js"
 
 
 def decode(text: str) -> dict:

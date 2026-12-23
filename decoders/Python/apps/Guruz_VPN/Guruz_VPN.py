@@ -111,7 +111,7 @@ MAX_BYTES = 8 * 1024 * 1024
 MAX_OUTPUT = 4 * 1024 * 1024
 MAX_DEPTH = 64
 MAX_NODES = 1_000_000
-CATALOG_URL = "https://raw.githubusercontent.com/guruzgh-ed/edd/refs/heads/main/gv.js"
+CATALOG_URL = "https://raw.githubusercontent.com/guruzgh-ed/ama/refs/heads/main/gv.js"
 # URL que trae el seed incluido en el APK (el seed es anterior al cambio
 # de repo conf -> edd; la app la sustituye por la del catálogo descargado).
 SEED_URL = "https://raw.githubusercontent.com/guruzgh-ed/conf/refs/heads/main/gv.js"

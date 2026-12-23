@@ -11,6 +11,14 @@ import {techplugConfigured} from "./techplug-protocol.mjs";
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
+// CAT 168 same tanda (2026-12-22, Pedro order, not deployed): Guruz
+// family repo move conf/edd -> ama (guruz-tunnel live 1.1 -> 7.7,
+// guruz-vpn 3.5 -> 4.2, vc-vpn 1.4 -> 4.9, tunelguard-vpn 7.3 ->
+// 10.3) + followUrlUpdater on the four requests: the broker reads
+// url_updater from the decrypted STGCM document and follows it
+// only to an exact guruzgh-ed raw URL for the same file
+// (guruz-updater.mjs), so the next vendor repo move needs no new
+// delivery. Counts unchanged apps 227, supplied 152.
 // CAT 168 same tanda (2026-12-22): +atr-tunnel 1.3/13 CONNECTED
 // (RENZ modo 0/1/2, live Version 2.1.79, 31 servers/1035 networks,
 // 6343 fields opened/0 sealed; catalog token only via secretQuery
@@ -171,7 +179,8 @@ export function suppliedRequests(id,env=process.env){
   if(r.secretQuery){const parsed=new URL(url);
    parsed.searchParams.set(r.secretQuery.param,credential(id,r,env));
    url=parsed.href;}
-  return {name:r.name,url,agent:r.agent,headers,method:r.method,body};
+  return {name:r.name,url,agent:r.agent,headers,method:r.method,body,
+   followUrlUpdater:r.followUrlUpdater===true};
  });
 }
 export function packSuppliedCatalog(id,sources){

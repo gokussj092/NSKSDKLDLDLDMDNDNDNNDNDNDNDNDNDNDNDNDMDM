@@ -93,7 +93,10 @@ MAX_BYTES = 5 * 1024 * 1024
 MAX_OUTPUT = 4 * 1024 * 1024
 MAX_DEPTH = 64
 MAX_NODES = 1_000_000
-CATALOG_URL = "https://raw.githubusercontent.com/guruzgh-ed/conf/refs/heads/main/vc.js"
+CATALOG_URL = "https://raw.githubusercontent.com/guruzgh-ed/ama/refs/heads/main/vc.js"
+# Seed config shipped in the APK still points at the frozen conf repo;
+# CAT 168 moved the live source to ama (vendor repo move conf->edd->ama).
+SEED_URL = "https://raw.githubusercontent.com/guruzgh-ed/conf/refs/heads/main/vc.js"
 USER_AGENT = "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UQ1A.240205.002)"
 LIST_FIELDS = ("Servers", "Tweaks")
 
@@ -498,7 +501,7 @@ def _self_test():
     """Vector real (seed del APK) + round-trips de los tres sobres y r95."""
     doc = decode(SEED_BLOB)
     assert doc["version"] == "0.1", doc.get("version")
-    assert doc["url_updater"] == CATALOG_URL, doc.get("url_updater")
+    assert doc["url_updater"] == SEED_URL, doc.get("url_updater")
     assert len(doc["Servers"]) == 1, len(doc["Servers"])
     assert len(doc["Tweaks"]) == 1, len(doc["Tweaks"])
     s0 = doc["Servers"][0]
