@@ -7,14 +7,6 @@
  },
  "formats": [
   {
-   "suffix": "atrtunnel",
-   "name": "ATR TUNNEL 1.3",
-   "kind": "file",
-   "offlineSupported": false,
-   "cloudSupported": true,
-   "credentialFields": []
-  },
-  {
    "suffix": "exotictunnelplus",
    "name": "Exotic Tunnel Plus 1.8",
    "kind": "file",
@@ -133,6 +125,14 @@
    "name": "WyrLite",
    "kind": "file",
    "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
+   "suffix": "atrtunnel",
+   "name": "ATR TUNNEL 1.3",
+   "kind": "file",
+   "offlineSupported": false,
    "cloudSupported": true,
    "credentialFields": []
   },

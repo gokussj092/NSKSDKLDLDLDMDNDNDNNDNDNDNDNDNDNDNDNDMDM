@@ -177,6 +177,8 @@ services:
       SPDECODE_FREE_ACESS_PANEL_URL: ${SPDECODE_FREE_ACESS_PANEL_URL:-}
       SPDECODE_FREE_ACESS_ACCESS_KEY: ${SPDECODE_FREE_ACESS_ACCESS_KEY:-}
       SPDECODE_TECHPLUG_CODE: ${SPDECODE_TECHPLUG_CODE:-}
+      # CAT 168 ATR TUNNEL catalog token (secretQuery; private ZIP only).
+      SPDECODE_ATR_TUNNEL_CATALOG_TOKEN: ${SPDECODE_ATR_TUNNEL_CATALOG_TOKEN:-}
       # Must increase on every roster, icon or provider-availability change.
       CLOUD_SERVER_VPN_CATALOG_VERSION: ${CLOUD_SERVER_VPN_CATALOG_VERSION:-11}
       # Optional versioned release notes. Validated server-side, no APK update required.
