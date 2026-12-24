@@ -76,7 +76,7 @@ test("CAT 167 counts: 225 apps, 150 supplied, 157 text, version 167",t=>{
  assert.equal(CATALOG_VERSION,169); // CAT 167 +omega-tunnel
  assert.equal(SERVER_VPN_METHODS.length,232); // CAT 165 +arthur-vpn/+jeph-bf-vpn // +Stark static supplied card
  assert.equal(SUPPLIED_INTEGRATIONS.length,158); // CAT 165 +arthur-vpn/+jeph-bf-vpn // +creeb-vpn supplied CONNECTED (card already counted) +ayaz-private-vpn FILE_ONLY
- assert.equal(publicTextFormats().length,160); // CAT 165 +jpt://
+ assert.equal(publicTextFormats().length,161); // CAT 169 +vipsnipherpro://
  // No catalog() here: it converts all 216 vendor icons and sharp is
  // not installed in catalog-integrity CI (CAT 161 lesson). Roster,
  // supplied inventory, text formats and the five new icons pin counts.
