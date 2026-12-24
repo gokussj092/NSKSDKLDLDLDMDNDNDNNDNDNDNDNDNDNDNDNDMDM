@@ -679,8 +679,8 @@ android {
         applicationId = if(nativeOffline) "com.ghostdeveloper.spdecode.offline" else "com.ghostdeveloper.spdecode"
         minSdk = 24
         targetSdk = 36
-        versionCode = 40
-        versionName = if(nativeOffline) "1.1.25-offline.alpha1" else "1.1.25"
+        versionCode = if(nativeOffline) 41 else 40
+        versionName = if(nativeOffline) "1.1.25-offline.alpha2" else "1.1.25"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A public API origin is not a secret; all server secrets stay in the VPS.
         buildConfigField("boolean", "SPDECODE_CLOUD_ENABLED", enableCloud.toString())

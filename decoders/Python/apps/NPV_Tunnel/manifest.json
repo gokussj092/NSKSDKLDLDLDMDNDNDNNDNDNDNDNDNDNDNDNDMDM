@@ -2,19 +2,54 @@
   "id": "npv-tunnel",
   "name": "NPV Tunnel",
   "package": "com.napsternetlabs.napsternetv",
-  "versionName": "124.0.37",
-  "versionCode": 577,
+  "versionName": "124.0.38",
+  "versionCode": 578,
   "engine": "python",
   "entrypoint": "../../npvs.py",
-  "extensions": ["npvs"],
-  "implemented": ["v5 compact app-key 2 keyId 2", "v5 compact passphrase 1"],
-  "diagnosticOnly": ["v5/v6 compact recipient 0"],
+  "extensions": [
+    "npvs",
+    "npvt",
+    "npvtsub",
+    "npv4",
+    "npv2"
+  ],
+  "implemented": [
+    "v1 app-key",
+    "v1 passphrase",
+    "v5 compact app-key 2 keyId 2",
+    "v5 compact passphrase 1",
+    "v5/v6 compact recipient 0 (private identity)",
+    "legacy NPVT1/NPVTSUB1 (.npvt/.npvtsub) whitebox complete: version + Config list + LockConfig, every field"
+  ],
+  "diagnosticOnly": [],
   "textDecoder": "text_decoder.py",
-  "textPrefixes": ["npvt://", "npvt-ssh://", "npvt-vless://", "npvt-vmess://", "npv://"],
+  "textPrefixes": [
+    "npvt://",
+    "npvt-ssh://",
+    "npvt-vless://",
+    "npvt-vmess://",
+    "npv://",
+    "npvtunnel://join"
+  ],
   "textRegistration": "cloud-worker-and-android-client-integrated-in-pr96",
-  "textApkConfirmed": ["npvt-ssh:// Base64 UTF8 JSON"],
-  "normalRealFileVerified": {"version": 5, "mode": 2, "recipients": 0, "authenticatedRecords": 20},
-  "credentials": ["password", "publicKey (diagnostic only)"],
-  "pending": ["recipient private key", "v6 decryption", "real examples of four requested text aliases"],
-  "deployment": "pending"
+  "textApkConfirmed": [
+    "npvt-ssh:// Base64 UTF8 JSON"
+  ],
+  "normalRealFileVerified": {
+    "version": 5,
+    "mode": 2,
+    "recipients": 0,
+    "authenticatedRecords": 20
+  },
+  "credentials": [
+    "password",
+    "recipient identity JSON (private key)"
+  ],
+  "pending": [
+    "real .npvtsub sample",
+    "real examples of four requested text aliases",
+    "npvtunnel://join decode (creator service retired 124.0.23; recognized with NPV_CREATOR_SERVICE_RETIRED)",
+    "v1 recipient and v6 app-key/passphrase (unsupported, honest reject)"
+  ],
+  "deployment": "offline branch feat/version-offline-apk; NPV 124.0.38 file/text unchanged vs 124.0.37"
 }

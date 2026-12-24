@@ -262,7 +262,7 @@ Java_com_ghostdeveloper_spdecode_offline_NativeOffline_decodeNative(
         }else if(format=="ehi"){
             const std::string clear=spdecode::offline::decodeHttpInjector(source);
             decoded.assign(clear.begin(),clear.end());
-        }else if(format=="npvs"||format=="npv4"||format=="npvt"||format=="npv"){
+        }else if(format=="npvs"||format=="npv4"||format=="npvt"||format=="npvtsub"||format=="npv2"||format=="npv"){
             const std::string material=fromJava(env,recipient);
             std::string clear;
             if(spdecode::offline::isNpvText(source)){

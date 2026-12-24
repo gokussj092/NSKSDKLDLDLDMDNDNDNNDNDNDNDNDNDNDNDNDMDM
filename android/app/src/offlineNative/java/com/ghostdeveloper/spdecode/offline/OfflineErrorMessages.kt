@@ -39,6 +39,16 @@ internal fun readableDecodeError(reason: String, suffix: String, language: Strin
             "Este archivo NPV utiliza una modalidad de protección que esta versión todavía no admite. No significa necesariamente que esté dañado.",
             "Unsupported NPV protection",
             "This NPV file uses a protection mode not supported by this version. It is not necessarily corrupted.")
+    if(code=="NPV_CREATOR_SERVICE_RETIRED")
+        return message("Enlace NPV retirado",
+            "El servicio creador/nube de NPV fue retirado. Pide un archivo .npvs exportado desde la app.",
+            "NPV link retired",
+            "The NPV creator/cloud service was retired. Ask for an .npvs file exported from the app.")
+    if(code=="INVALID_IDENTITY_JSON")
+        return message("Eso no es una identidad NPV",
+            "Pegaste una clave suelta o un texto que no es el JSON de identidad. Deja el campo vacío para usar tu identidad guardada, o pega el JSON completo de identidad.",
+            "That is not an NPV identity",
+            "You pasted a bare key or text that is not the identity JSON. Leave the field empty to use your saved identity, or paste the complete identity JSON.")
     if(code=="INVALID_TEXT"||code=="UNSUPPORTED_TEXT")
         return message("Texto no compatible",
             "Pega un enlace completo de un formato admitido. No se puede procesar un texto incompleto.",

@@ -88,5 +88,32 @@ class OfflineImportContract(unittest.TestCase):
             re.search(r"\bnativ[oaes]\b",v,flags=re.IGNORECASE)])
         self.assertIn("Offline edition",self.strings)
 
+
+class OfflineNpvIdentityContract(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.activity=(APP/"java/com/ghostdeveloper/spdecode/offline/MainActivity.kt").read_text()
+        cls.errors=(APP/"java/com/ghostdeveloper/spdecode/offline/OfflineErrorMessages.kt").read_text()
+        cls.bridge=(ROOT/"spdecode_offline_native.cpp").read_text()
+
+    def test_identity_loads_before_external_intent(self):
+        self.assertLess(self.activity.index("storage.readIdentity()"),
+                        self.activity.index("storage.load()"))
+        self.assertIn("queuedExternalIntent=incoming",self.activity)
+        self.assertIn("if(queued!=null)handleExternalIntent(queued)",self.activity)
+        self.assertIn('ui.pendingPrompt?.errorMessage=="PRIVATE_KEY_REQUIRED"',self.activity)
+        self.assertIn("decodeAttempt(recipient=ui.identity.orEmpty())",self.activity)
+
+    def test_pasted_identity_validated(self):
+        self.assertIn("isValidIdentityJson(pasted)",self.activity)
+        self.assertIn("INVALID_IDENTITY_JSON",self.activity)
+        self.assertIn("INVALID_IDENTITY_JSON",self.errors)
+
+    def test_npvtsub_and_join_registered(self):
+        self.assertIn('"npvtsub"',self.activity)
+        self.assertIn('format=="npvtsub"',self.bridge)
+        self.assertIn("npvtunnel://join",self.activity)
+        self.assertIn("NPV_CREATOR_SERVICE_RETIRED",self.errors)
+
 if __name__=="__main__":
     unittest.main()

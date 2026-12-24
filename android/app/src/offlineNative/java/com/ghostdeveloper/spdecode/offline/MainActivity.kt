@@ -42,9 +42,14 @@ class MainActivity : ComponentActivity() {
     private var pendingSuffix:String=""
     private var exportPayload:String=""
     private var exportingIdentity=false
+    // Cold-start race fix: the saved NPV identity must be loaded before any
+    // external file/text is decoded, otherwise a recipient .npvs opened from
+    // a file manager fails with PRIVATE_KEY_REQUIRED despite a saved identity.
+    private var identityLoaded=false
+    private var queuedExternalIntent:Intent?=null
 
     private val supportedFiles=setOf(
-        "hc","ehi","nm","npv","npv4","npvt","npvs",
+        "hc","ehi","nm","npv","npv2","npv4","npvt","npvtsub","npvs",
         "dark","dt","dtunnel","darktunnel","hat","ziv","tls","ssc"
     )
 
@@ -126,12 +131,21 @@ class MainActivity : ComponentActivity() {
                 decodeText={beginText(it)},
                 retryWithCredentials={password,hwid,recipient->
                     val requestedIdentity=ui.pendingPrompt?.requireIdentity==true
-                    ui.pendingPrompt=null
-                    // A password-protected NPVS must NOT receive an unused
-                    // saved recipient identity: the authenticated modes are distinct.
-                    val identity=recipient.takeIf{it.isNotBlank()}
-                        ?: if(requestedIdentity) ui.identity.orEmpty() else ""
-                    decodeAttempt(password,hwid,identity)
+                    val pasted=recipient.trim()
+                    if(pasted.isNotEmpty() && !isValidIdentityJson(pasted)){
+                        // A bare public key (or any non-identity text) must not
+                        // override the saved identity nor fail as a generic
+                        // decode error. Keep the prompt so an empty retry can
+                        // use the saved identity.
+                        ui.error=readableDecodeError("INVALID_IDENTITY_JSON","npvs",ui.language)
+                    }else{
+                        ui.pendingPrompt=null
+                        // A password-protected NPVS must NOT receive an unused
+                        // saved recipient identity: the authenticated modes are distinct.
+                        val identity=pasted.takeIf{it.isNotEmpty()}
+                            ?: if(requestedIdentity) ui.identity.orEmpty() else ""
+                        decodeAttempt(password,hwid,identity)
+                    }
                 },
                 dismissPrompt={ui.pendingPrompt=null},
                 selectHistory={item->
@@ -167,14 +181,26 @@ class MainActivity : ComponentActivity() {
         val splashHandler=Handler(Looper.getMainLooper())
         splashHandler.postDelayed({showBrandedSplash.value=false},5_000L)
         Thread {
-            val records=runCatching{storage.load()}
+            // Identity first: external intents wait for it (see queue below).
             val identity=runCatching{storage.readIdentity()}
+            val records=runCatching{storage.load()}
             runOnUiThread {
+                identity.onSuccess{ui.identity=it}.onFailure{
+                    ui.message=txt("identity_invalid",ui.language)
+                }
+                identityLoaded=true
                 records.onSuccess{ui.history=it}.onFailure{
                     ui.message=txt("history_unavailable",ui.language)
                 }
-                identity.onSuccess{ui.identity=it}.onFailure{
-                    ui.message=txt("identity_invalid",ui.language)
+                val queued=queuedExternalIntent
+                queuedExternalIntent=null
+                if(queued!=null)handleExternalIntent(queued)
+                else if(ui.pendingPrompt?.errorMessage=="PRIVATE_KEY_REQUIRED" &&
+                        ui.identity!=null){
+                    // Prompt was shown before the identity finished loading:
+                    // retry automatically with the saved identity.
+                    ui.pendingPrompt=null
+                    decodeAttempt(recipient=ui.identity.orEmpty())
                 }
                 val remaining=(1_600L-(SystemClock.elapsedRealtime()-splashStarted))
                     .coerceAtLeast(0L)
@@ -195,6 +221,10 @@ class MainActivity : ComponentActivity() {
      */
     private fun handleExternalIntent(shared:Intent?) {
         val incoming=shared?:return
+        if(!identityLoaded){
+            queuedExternalIntent=incoming
+            return
+        }
         val action=incoming.action?:return
         if(action !in setOf(Intent.ACTION_VIEW,Intent.ACTION_SEND,Intent.ACTION_SEND_MULTIPLE))return
         if(action==Intent.ACTION_SEND_MULTIPLE){
@@ -294,6 +324,12 @@ class MainActivity : ComponentActivity() {
         if(value.isBlank() || value.length>250_000){
             ui.error=readableDecodeError("INVALID_TEXT","",ui.language);return
         }
+        if(value.lowercase().startsWith("npvtunnel://join")){
+            // Historical NPV cloud/creator link: retired by NPV in 124.0.23.
+            // Recognize it with the same honest answer the app gives.
+            ui.error=readableDecodeError("NPV_CREATOR_SERVICE_RETIRED","npvs",ui.language)
+            return
+        }
         val first=value.substringBefore("://").lowercase()
         val npv=first in setOf("npvt","npvt-ssh","npvt-vless","npvt-vmess","npv")
         val dark=first in setOf("dt","dtunnel","dark","darktunnel","dark-tunnel")
@@ -378,6 +414,13 @@ class MainActivity : ComponentActivity() {
             }
         }.start()
     }
+
+    private fun isValidIdentityJson(value:String):Boolean = try {
+        val data=JSONObject(value)
+        data.optString("schema")=="spdecode.npvs.recipient.v1" &&
+            data.optString("publicKey").isNotBlank() &&
+            data.optString("privateKey").isNotBlank()
+    }catch (_:Exception){false}
 
     private fun copy(text:String) {
         val clip=ClipData.newPlainText("SP-DECODE Offline",text)
