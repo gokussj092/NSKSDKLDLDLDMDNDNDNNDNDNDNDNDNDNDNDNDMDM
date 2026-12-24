@@ -58,6 +58,20 @@ class NpvTextTests(unittest.TestCase):
         with self.assertRaises(text.DecodeError) as ctx:text.decode(link("npvt://",b"{}"),password="unused")
         self.assertEqual(ctx.exception.code,"CREDENTIALS_NOT_ALLOWED")
 
+    def test_creator_join_link_recognized_but_retired(self):
+        # Historical cloud/creator link: NPV 124.0.37 itself rejects it
+        # ("creator service was retired"); recognition only, no decode.
+        for value in ("npvtunnel://join?u=abc&t=def",
+                      "NPVTUNNEL://JOIN?u=abc&t=def"):
+            self.assertEqual(text.identify(value), text.JOIN_PREFIX)
+            with self.assertRaises(text.DecodeError) as ctx:
+                text.decode(value)
+            self.assertEqual(ctx.exception.code,
+                             "NPV_CREATOR_SERVICE_RETIRED")
+        # A bare UUID is ambiguous across apps: never claimed.
+        self.assertIsNone(text.identify(
+            "449188f1-122a-42b1-8ff2-428bf01df2cd"))
+
     def test_npvs_transport_reuses_complete_appkey_and_password_authentication(self):
         with tempfile.TemporaryDirectory() as folder:
             export(Path(folder))

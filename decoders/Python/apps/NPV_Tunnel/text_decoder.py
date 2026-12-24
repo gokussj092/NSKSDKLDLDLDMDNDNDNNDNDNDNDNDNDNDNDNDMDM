@@ -18,6 +18,9 @@ import re
 import sys
 
 PREFIXES = ("npvt://", "npvt-ssh://", "npvt-vless://", "npvt-vmess://", "npv://")
+# Historical creator/cloud link (124.0.1-124.0.22): recognized so the
+# user gets the same honest answer as NPV 124.0.37, never a guess.
+JOIN_PREFIX = "npvtunnel://join"
 MAX_TEXT_CHARS = 2 * 1024 * 1024
 
 
@@ -32,6 +35,8 @@ def identify(text: str) -> str | None:
     if not isinstance(text, str) or not 0 < len(text) <= MAX_TEXT_CHARS:
         return None
     value = text.strip()
+    if value.lower().startswith(JOIN_PREFIX):
+        return JOIN_PREFIX
     return next((p for p in PREFIXES if value.lower().startswith(p) and
                  value[len(p):].strip()), None)
 
@@ -126,6 +131,10 @@ def decode(text: str, *, password: str | None = None, public_key: str | None = N
     prefix = identify(text)
     if prefix is None:
         raise DecodeError("UNSUPPORTED_TEXT_FORMAT")
+    if prefix == JOIN_PREFIX:
+        # Creator service retired 124.0.23; content lived on the
+        # creator's own server, sealed to the redeeming device.
+        raise DecodeError("NPV_CREATOR_SERVICE_RETIRED")
     raw = _base64(text.strip()[len(prefix):])
     if raw.startswith(b"NPVS"):
         codec = _npvs()

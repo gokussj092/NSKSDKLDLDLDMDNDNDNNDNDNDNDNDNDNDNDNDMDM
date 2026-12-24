@@ -80,10 +80,18 @@ registrada como formato `.npvtsub` cloud/bot en CAT 169 (formatos
 el mismo whitebox; falta una muestra real `.npvtsub`. La salida histórica
 `.npvt`/`NPVT1` no cambia.
 
-No se registran `npvtunnel://join` ni `sealed:`: el primero es el enlace
-del servicio creator retirado (la propia app lo rechaza y pide un `.npvs`
-exportado) y el segundo es un marcador interno de identidad de config,
-no un formato de usuario. Sin ruta live/supplied ni tarjeta nueva.
+Nube histórica (verificado 2026-12-24): hasta 123.1 existió "Import
+cloud config" con UUID ("Enter config Id", expiración en minutos, borrado
+tras primer acceso, HWID e integridad opcionales); su endpoint no es
+recuperable (cliente sellado con DexProtector) y el servidor central
+actual (`api.npvtunnel.com`, Creator API `POST /v1/seal`) no descarga por
+ID. En 124.0.1-124.0.22 el enlace `npvtunnel://join?u=...&t=...` canjeaba
+en el servidor del propio creador (`POST /v1/redeem`, sobre cifrado a la
+clave del dispositivo); retirado en 124.0.23. En CAT 169 `npvtunnel://join`
+queda **reconocido** (textos 161→162) con el error honesto
+`NPV_CREATOR_SERVICE_RETIRED`, igual que la app; un UUID suelto no se
+reclama (ambiguo entre apps). `sealed:` sigue sin registrarse: marcador
+interno, no formato de usuario. Sin ruta live/supplied ni tarjeta nueva.
 
 El manifest se corrige: recipient v5/v6 con `recipientKey` está
 implementado (solo `publicKey` es diagnóstico), v6 no-recipient sigue no

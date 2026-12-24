@@ -18,13 +18,14 @@ import {singaporePlusConfigured,singaporePlusAppListRequest,
 // partial (no card); repeats Litron/Shield LTZ3 complete, Xtra
 // version only. VPN - 2027 removed by Pedro order (session
 // config only, no server list). Counts apps/cards 232, formats 359 (.npvtsub NPV repeat), supplied 158,
-// text 161, CATALOG_VERSION 169 once.
+// text 162 (npvtunnel://join recognized, creator retired),
+// CATALOG_VERSION 169 once.
 test("CAT 169 counts and entries",()=>{
  assert.equal(CATALOG_VERSION,169);
  assert.equal(SERVER_VPN_METHODS.length,232);
  assert.equal(SUPPLIED_INTEGRATIONS.length,158);
  assert.equal(publicFormats().length,359);
- assert.equal(publicTextFormats().length,161);
+ assert.equal(publicTextFormats().length,162);
  const byId=id=>SUPPLIED_INTEGRATIONS.find(x=>x.id===id);
  for(const [id,state] of [["fastcrypt-vpn","CONNECTED"],
    ["singapore-plus-vpn","CONNECTED"],
@@ -39,12 +40,13 @@ test("CAT 169 counts and entries",()=>{
  assert.equal(publicFormats().filter(x=>x.suffix==="noc").length,1);
  assert.equal(publicTextFormats().filter(x=>x.prefix==="tamjconnect://").length,1);
  assert.equal(publicTextFormats().filter(x=>x.prefix==="opencfg://").length,1);
- // NPV Tunnel 124.0.37 repeat: .npvtsub once, cloud-only; join/sealed
- // are not user formats and stay unregistered.
+ // NPV Tunnel 124.0.37 repeat: .npvtsub once, cloud-only. The
+ // historical creator/cloud link npvtunnel://join is recognized once
+ // (honest retired error, same as the app); sealed stays unregistered.
  assert.equal(publicFormats().filter(x=>x.suffix==="npvtsub").length,1);
  assert.equal(publicFormats().find(x=>x.suffix==="npvtsub").offlineSupported,false);
  assert.equal(publicFormats().find(x=>x.suffix==="npvtsub").cloudSupported,true);
- assert(!publicTextFormats().some(x=>x.prefix.startsWith("npvtunnel://")));
+ assert.equal(publicTextFormats().filter(x=>x.prefix==="npvtunnel://join").length,1);
  assert(!publicTextFormats().some(x=>x.prefix==="sealed:"));
  // Repeats updated in place, not double-counted.
  assert.equal(byId("litron-vpn").versionCode,32);

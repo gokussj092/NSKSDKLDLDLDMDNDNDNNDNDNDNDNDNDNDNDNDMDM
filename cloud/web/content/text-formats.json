@@ -326,6 +326,12 @@
    "kind": "text"
   },
   {
+   "prefix": "npvtunnel://join",
+   "name": "NPV Tunnel",
+   "suffix": "npvs",
+   "kind": "text"
+  },
+  {
    "prefix": "7netvpn://",
    "name": "7NET VPN",
    "suffix": "7net",

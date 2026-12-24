@@ -3,7 +3,8 @@
 Package `com.napsternetlabs.napsternetv`, exact repeat of the integrated
 124.0.37/577. No live/supplied catalog route and no card change; file+text
 app only. Counts: apps/cards 232, formats 358→359 (`.npvtsub`), supplied
-158, text 161, CATALOG_VERSION stays 169.
+158, text 161→162 (`npvtunnel://join` recognition),
+CATALOG_VERSION stays 169.
 
 ## Verified in this APK
 
@@ -17,7 +18,15 @@ app only. Counts: apps/cards 232, formats 358→359 (`.npvtsub`), supplied
   [1] Config list JSON, [2] LockConfig JSON.
 - `npvtunnel://join` is classified JoinLink and rejected by the app
   itself: "The creator service was retired. Ask for an .npvs file
-  exported from the app." Not registered, no fields to open.
+  exported from the app." Historical cloud verified 2026-12-24:
+  <=123.1 "Import cloud config" by UUID (expiry minutes, delete after
+  first access, optional HWID/integrity; endpoint unrecoverable,
+  DexProtector-sealed client; current api.npvtunnel.com Creator API
+  POST /v1/seal has no download-by-ID, legacy routes 404);
+  124.0.1-124.0.22 join links redeemed on each creator's own server
+  (POST /v1/redeem, envelope sealed to device key), retired 124.0.23.
+  CAT 169 registers recognition only: NPV_CREATOR_SERVICE_RETIRED.
+  A bare UUID is never claimed (ambiguous across apps).
 - `sealed:` is an internal config identity marker (hash prefix), not a
   user-facing format. Not registered.
 - `npvt-ssh://` Base64 JSON and `npvs1:` layers confirmed again.

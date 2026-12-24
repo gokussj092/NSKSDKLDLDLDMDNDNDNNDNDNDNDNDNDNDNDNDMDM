@@ -6,7 +6,13 @@
   "versionCode": 577,
   "engine": "python",
   "entrypoint": "../../npvs.py",
-  "extensions": ["npvs", "npvt", "npvtsub", "npv4", "npv2"],
+  "extensions": [
+    "npvs",
+    "npvt",
+    "npvtsub",
+    "npv4",
+    "npv2"
+  ],
   "implemented": [
     "v5 compact app-key 2 keyId 2",
     "v5 compact passphrase 1",
@@ -14,23 +20,49 @@
     "legacy NPVT1 (.npvt/.npv4) whitebox",
     "legacy NPVTSUB1 (.npvtsub) whitebox complete: version + Config list + LockConfig, every payload/field (CAT 169, synthetic-verified, real sample missing)"
   ],
-  "diagnosticOnly": ["v5/v6 compact recipient 0 with publicKey only (identifies recipient, cannot decrypt)"],
+  "diagnosticOnly": [
+    "v5/v6 compact recipient 0 with publicKey only (identifies recipient, cannot decrypt)"
+  ],
   "unsupported": [
     "v6 compact non-recipient (NPVS_PROTECTION_UNSUPPORTED)",
-    "npvtunnel://join (creator service retired; the app itself rejects it and asks for an .npvs export)",
+    "npvtunnel://join decode (creator service retired 124.0.23; recognized in CAT 169 with NPV_CREATOR_SERVICE_RETIRED, same honest answer as the app; historical UUID cloud <=123.1 endpoint unrecoverable, DexProtector-sealed client)",
     "sealed: (internal config identity marker in the app, not a user format)"
   ],
   "textDecoder": "text_decoder.py",
-  "textPrefixes": ["npvt://", "npvt-ssh://", "npvt-vless://", "npvt-vmess://", "npv://", "npvs1:", "dns://"],
+  "textPrefixes": [
+    "npvt://",
+    "npvt-ssh://",
+    "npvt-vless://",
+    "npvt-vmess://",
+    "npv://",
+    "npvs1:",
+    "dns://",
+    "npvtunnel://join"
+  ],
   "textRegistration": "cloud-worker-and-android-client-integrated-in-pr96",
-  "textApkConfirmed": ["npvt-ssh:// Base64 UTF8 JSON", "npvs1: Base64 layer"],
-  "normalRealFileVerified": {"version": 5, "mode": 2, "recipients": 0, "authenticatedRecords": 20},
-  "credentials": ["password", "publicKey (diagnostic only)", "recipientKey"],
+  "textApkConfirmed": [
+    "npvt-ssh:// Base64 UTF8 JSON",
+    "npvs1: Base64 layer"
+  ],
+  "normalRealFileVerified": {
+    "version": 5,
+    "mode": 2,
+    "recipients": 0,
+    "authenticatedRecords": 20
+  },
+  "credentials": [
+    "password",
+    "publicKey (diagnostic only)",
+    "recipientKey"
+  ],
   "catalog": {
     "liveVerified": false,
     "method": "No live/supplied catalog route for NPV Tunnel; file+text app only, no card.",
     "validatedOn": "2026-12-24"
   },
-  "pending": ["real .npvtsub sample", "real examples of four requested text aliases"],
-  "deployment": "production (.npvs/.npvt/text); .npvtsub in CAT 169, not deployed"
+  "pending": [
+    "real .npvtsub sample",
+    "real examples of four requested text aliases"
+  ],
+  "deployment": "production (.npvs/.npvt/text); .npvtsub + npvtunnel://join recognition in CAT 169, not deployed"
 }

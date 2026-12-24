@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 MAX_TEXT_CHARS = 250_000
-NPV_TEXT_PREFIXES = ("npvt://", "npvt-ssh://", "npvt-vless://", "npvt-vmess://", "npv://")
+NPV_TEXT_PREFIXES = ("npvt://", "npvt-ssh://", "npvt-vless://", "npvt-vmess://", "npv://", "npvtunnel://join")
 
 def is_npv_text(value: str) -> bool:
     return any(value.lower().startswith(prefix) and len(value) > len(prefix)
