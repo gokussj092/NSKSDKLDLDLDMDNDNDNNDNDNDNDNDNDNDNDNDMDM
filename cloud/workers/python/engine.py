@@ -612,6 +612,13 @@ _C8_FILE_ENGINES = {
     # service (app itself rejects it) and sealed: is an internal
     # config identity marker; neither is registered.
     "npvtsub": ("decoders/Python/NPVTUNNEL.py", "NPV Tunnel subscription"),
+    # CAT 170 same tanda: SombraHN VPN 1.0.0/1 NEW supplied FILE_ONLY
+    # (formats 359->360 with .shn, supplied 158->159, apps/cards 232,
+    # text 162, CATALOG_VERSION stays 170). Custom-config client, no
+    # live catalog/cloud. .shn SNX2 invisible AES-256-GCM (optional
+    # file password and/or device HWID gates) + legacy invisible
+    # AES-CBC, both complete synthetic, real sample missing.
+    "shn": ("decoders/Python/apps/SombraHN_VPN/sombrahn_vpn.py", "SombraHN VPN 1.0.0"),
     # CAT 167 same tanda: LAGOS VPN 4.0/4 NEW app CONNECTED sharing
     # .sup with Click Tunnel (formats 355, supplied 149->150, apps
     # 224->225, text 155->157 with sup:// + xfsd:// cloud). Same
@@ -1091,7 +1098,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "1ftnb", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn", "lnk") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese", "shn") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "1ftnb", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn", "lnk") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):

@@ -25,8 +25,8 @@ import {singaporePlusConfigured,singaporePlusAppListRequest,
 test("CAT 169 counts and entries",()=>{
  assert.equal(CATALOG_VERSION,170);
  assert.equal(SERVER_VPN_METHODS.length,232);
- assert.equal(SUPPLIED_INTEGRATIONS.length,158);
- assert.equal(publicFormats().length,359);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,159);
+ assert.equal(publicFormats().length,360);
  assert.equal(publicTextFormats().length,162);
  const byId=id=>SUPPLIED_INTEGRATIONS.find(x=>x.id===id);
  for(const [id,state] of [["fastcrypt-vpn","CONNECTED"],
@@ -63,6 +63,11 @@ test("CAT 169 counts and entries",()=>{
  for(const id of ["litron-vpn","shield-vpn"])
   assert.equal(SERVER_VPN_METHODS.filter(x=>x.id===id).length,1,id);
  assert.equal(SERVER_VPN_METHODS.filter(x=>x.id==="xtravpn").length,0);
+ // SombraHN CAT 170 same tanda: FILE_ONLY, no card, .shn once.
+ assert.equal(byId("sombrahn-vpn").catalogState,"FILE_ONLY");
+ assert(!SERVER_VPN_METHODS.some(x=>x.id==="sombrahn-vpn"));
+ assert.equal(publicFormats().filter(x=>x.suffix==="shn").length,1);
+ assert.deepEqual(publicFormats().find(x=>x.suffix==="shn").credentialFields,["password","hwid"]);
  // Partial label only on the honest partial of this tanda.
  assert(PARTIAL_CATALOG_IDS.includes("singapore-plus-vpn"));
  assert(!PARTIAL_CATALOG_IDS.includes("vpn-2027"));

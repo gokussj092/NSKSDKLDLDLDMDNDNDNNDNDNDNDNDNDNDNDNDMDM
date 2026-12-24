@@ -4053,6 +4053,24 @@
    "sourceIcon": "TAMJ_Connect.png",
    "icon": "tamj-connect.png",
    "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "sombrahn-vpn",
+   "appDir": "SombraHN_VPN",
+   "name": "SombraHN VPN",
+   "package": "com.sombrahn.vpn",
+   "versionCode": 1,
+   "versionName": "1.0.0",
+   "catalogModule": "sombrahn_vpn.py",
+   "extensions": [
+    "shn"
+   ],
+   "textPrefixes": [],
+   "fileModule": "sombrahn_vpn.py",
+   "requests": [],
+   "sourceIcon": "SombraHN_VPN.png",
+   "icon": "sombrahn-vpn.png",
+   "catalogState": "FILE_ONLY"
   }
  ]
 }

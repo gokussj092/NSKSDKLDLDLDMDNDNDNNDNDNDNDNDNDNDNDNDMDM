@@ -2281,6 +2281,17 @@
    "credentialFields": []
   },
   {
+   "suffix": "shn",
+   "name": "SombraHN VPN 1.0.0",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password",
+    "hwid"
+   ]
+  },
+  {
    "suffix": "sip",
    "name": "SocksIP Tunnel",
    "kind": "file",

@@ -21,9 +21,9 @@ import {PENDING_CATALOGS,catalogDefaultEnabled}
 test("CAT 168 counts and atr-tunnel connected entry",()=>{
  assert.equal(CATALOG_VERSION,170);
  assert.equal(SERVER_VPN_METHODS.length,232);
- assert.equal(SUPPLIED_INTEGRATIONS.length,158);
- assert.equal(publicTextFormats().length,160);
- assert.equal(publicFormats().length,357);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,159);
+ assert.equal(publicTextFormats().length,162);
+ assert.equal(publicFormats().length,360);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="atr-tunnel");
  assert(item);assert.equal(item.catalogState,"CONNECTED");
  assert.equal(item.package,"dev.speedx.vip.vip");
