@@ -2,8 +2,8 @@
   "id": "npv-tunnel",
   "name": "NPV Tunnel",
   "package": "com.napsternetlabs.napsternetv",
-  "versionName": "124.0.37",
-  "versionCode": 577,
+  "versionName": "124.0.38",
+  "versionCode": 578,
   "engine": "python",
   "entrypoint": "../../npvs.py",
   "extensions": [
@@ -64,5 +64,5 @@
     "real .npvtsub sample",
     "real examples of four requested text aliases"
   ],
-  "deployment": "production (.npvs/.npvt/text); .npvtsub + npvtunnel://join recognition in CAT 169, not deployed"
+  "deployment": "CAT 169 deployed (.npvs/.npvt/.npvtsub/text + npvtunnel://join recognition); NPV 124.0.38/578 repeat update in CAT 170, pending, not deployed (no decoder/file/text/cloud change)"
 }

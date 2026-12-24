@@ -275,15 +275,15 @@ class RegistryCountsTests(unittest.TestCase):
         self.assertFalse(any(a["id"] == "never-vpn" for a in supplied["apps"]))
         formats = json.loads((ROOT / "cloud/web/content/"
                               "file-formats.json").read_text())["formats"]
-        self.assertEqual(len(formats), 358)
+        self.assertEqual(len(formats), 359)
         self.assertIn("1ftnb", {f["suffix"] for f in formats})
         self.assertNotIn("mvgl", {f["suffix"] for f in formats})
         texts = json.loads((ROOT / "cloud/web/content/"
                             "text-formats.json").read_text())["formats"]
-        self.assertEqual(len(texts), 161)
+        self.assertEqual(len(texts), 162)
         self.assertIn("vipsnipherpro://", {f["prefix"] for f in texts})
         catalog = (ROOT / "cloud/web/lib/server-vpn-catalog.mjs").read_text()
-        self.assertIn("CATALOG_VERSION = 169", catalog)
+        self.assertIn("CATALOG_VERSION = 170", catalog)
         self.assertIn("apps/cards 232", catalog)
         amber = json.loads((ROOT / "decoders/Python/apps/Amber_V2Ray/"
                             "manifest.json").read_text())

@@ -1,4 +1,4 @@
-# NPV Tunnel 124.0.37 (577)
+# NPV Tunnel 124.0.38 (578)
 
 El motor existente se mantiene en `decoders/Python/npvs.py`; no se duplica.
 NPVS v5 app-key 2 y contraseña passphrase 1, con salida JSON completa.
@@ -96,3 +96,17 @@ interno, no formato de usuario. Sin ruta live/supplied ni tarjeta nueva.
 El manifest se corrige: recipient v5/v6 con `recipientKey` está
 implementado (solo `publicKey` es diagnóstico), v6 no-recipient sigue no
 soportado, y el despliegue ya no es "pending" para `.npvs`/`.npvt`/textos.
+
+## Actualización 124.0.38 (578) — CAT 170 pendiente, sin desplegar
+
+Repeat update sobre 124.0.37/577 (CAT 169 ya desplegada). Archivo,
+texto y nube **sin cambio de decoder**: `.npvs`/`.npvt`/`.npvtsub`,
+prefijos de texto y el reconocimiento honesto de `npvtunnel://join`
+quedan como en CAT 169; sin ruta live/supplied ni tarjeta nueva.
+Conteos sin cambio: apps 232, formatos 359, supplied 158, textos 162;
+CATALOG_VERSION 169→170 una vez, pendiente de despliegue.
+
+Cambios reales de la app en esta versión: temas/iconos, Hysteria2
+pin/port hopping, rotación SSH, diagnósticos de suscripción y el
+permiso Topics retirado. Ninguno altera los formatos que SP-DECODE
+abre. Sigue faltando una muestra real `.npvtsub`.

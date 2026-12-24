@@ -73,7 +73,7 @@ function grpcNetwork(t,payload){
 
 test("CAT 167 counts: 225 apps, 150 supplied, 157 text, version 167",t=>{
  environment(t);
- assert.equal(CATALOG_VERSION,169); // CAT 167 +omega-tunnel
+ assert.equal(CATALOG_VERSION,170); // CAT 167 +omega-tunnel
  assert.equal(SERVER_VPN_METHODS.length,232); // CAT 165 +arthur-vpn/+jeph-bf-vpn // +Stark static supplied card
  assert.equal(SUPPLIED_INTEGRATIONS.length,158); // CAT 165 +arthur-vpn/+jeph-bf-vpn // +creeb-vpn supplied CONNECTED (card already counted) +ayaz-private-vpn FILE_ONLY
  assert.equal(publicTextFormats().length,162); // CAT 169 +vipsnipherpro:// +npvtunnel://join recognition

@@ -63,7 +63,7 @@ test("Kays config requires all four env values in app shape",t=>{
  assert.equal(providerEnabled("kays-vpn"),true);
  assert.equal(SERVER_VPN_METHODS.length,232); // CAT 165: +arthur-vpn/+jeph-bf-vpn; CAT 164 same tanda: CREEB card already counted + Ayaz FILE_ONLY, apps stay 216; CAT 164: +5 apps, same tanda +4 (CrissenHz/STM/ANGELONET/SilkRoad; XUI repeat), same tanda +2 cards (Solid/Boost), same tanda +1 Exotic Tunnel Plus, same tanda +1 Stark static supplied card
  assert.equal(SERVER_VPN_METHODS.some(x=>x.id==="kays-vpn"),true);
- assert.equal(CATALOG_VERSION,169); // CAT 167 +omega-tunnel // CAT 165
+ assert.equal(CATALOG_VERSION,170); // CAT 167 +omega-tunnel // CAT 165
  assert.equal(iconFor("kays-vpn").mimeType,"image/png");
  const request=suppliedRequests("kays-vpn")[0];
  assert.equal(request.url,KAYS_CATALOG_URL);

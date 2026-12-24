@@ -20,8 +20,10 @@ import {singaporePlusConfigured,singaporePlusAppListRequest,
 // config only, no server list). Counts apps/cards 232, formats 359 (.npvtsub NPV repeat), supplied 158,
 // text 162 (npvtunnel://join recognized, creator retired),
 // CATALOG_VERSION 169 once.
+// CAT 170 pending (not deployed): NPV 124.0.38/578 repeat, counts unchanged
+// (232/359/158/162), CATALOG_VERSION 170.
 test("CAT 169 counts and entries",()=>{
- assert.equal(CATALOG_VERSION,169);
+ assert.equal(CATALOG_VERSION,170);
  assert.equal(SERVER_VPN_METHODS.length,232);
  assert.equal(SUPPLIED_INTEGRATIONS.length,158);
  assert.equal(publicFormats().length,359);
