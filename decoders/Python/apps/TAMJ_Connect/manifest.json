@@ -6,8 +6,13 @@
   "versionCode": 20262026,
   "engine": "python",
   "entrypoint": "tamj_connect.py",
-  "extensions": ["noc"],
-  "textPrefixes": ["tamjconnect://", "opencfg://"],
+  "extensions": [
+    "noc"
+  ],
+  "textPrefixes": [
+    "tamjconnect://",
+    "opencfg://"
+  ],
   "catalog": {
     "liveVerified": false,
     "method": "No live catalog: app states it operates no servers; online subscriptions explicitly unsupported. No catalog URL in DEX (only AdMob/Cloudflare-trace/DNS-over-HTTPS utility endpoints).",
@@ -16,16 +21,21 @@
   },
   "files": {
     "supported": true,
-    "method": ".noc plain = profile JSON or bundle JSON (complete); .noc locked = OCFGLOCK4.<base64url> text (honest partial, native-derived KEK).",
+    "method": ".noc plain = profile JSON or bundle JSON (complete); .noc locked = OCFGLOCK4./3. text (complete, native KEK recovered statically).",
     "realFileSampleVerified": false
   },
   "text": {
     "supported": true,
-    "method": "tamjconnect://server/ and opencfg://server/ = base64url-no-pad profile JSON (complete synthetic); tamjconnect://locked/ and OCFGLOCK2/3/4. = sealed container (honest partial).",
+    "method": "tamjconnect://server/ and opencfg://server/ = base64url-no-pad profile JSON (complete synthetic); tamjconnect://locked/ and OCFGLOCK3/4. = AES-256-GCM container (complete synthetic, KEK recovered statically from libopencfg_lock.so); legacy OCFGLOCK2. password-locked honest partial.",
     "realTextSampleVerified": false
   },
-  "cloud": {"supported": false, "notes": "No cloud config code/link service; locked link carries the sealed payload itself."},
+  "cloud": {
+    "supported": false,
+    "notes": "No cloud config code/link service; locked link carries the sealed payload itself."
+  },
   "realSampleVerified": false,
   "deployment": "pending",
-  "dependencies": ["Python >= 3.10 (stdlib only)"]
+  "dependencies": [
+    "Python >= 3.10 (stdlib only)"
+  ]
 }

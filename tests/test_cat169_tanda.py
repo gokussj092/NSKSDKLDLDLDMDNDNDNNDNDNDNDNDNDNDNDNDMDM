@@ -22,7 +22,7 @@ def load(name, rel):
 
 
 class Cat169Tanda(unittest.TestCase):
-    def test_tamj_plain_complete_locked_partial(self):
+    def test_tamj_plain_and_locked_complete(self):
         tamj = load("tamj", "TAMJ_Connect/tamj_connect.py")
         profile = {"id": "x", "host": "example.com", "port": 443,
                    "username": "u", "password": "p"}
@@ -34,10 +34,44 @@ class Cat169Tanda(unittest.TestCase):
             self.assertTrue(stats["complete"])
         doc, stats = tamj.decode_file(json.dumps(profile))
         self.assertTrue(stats["complete"])
-        fake = b"OCFG" + bytes([4, 1]) + bytes(72) + bytes(48) + bytes(40)
+        # Locked v4/v3 complete: synthetic containers encrypted with
+        # the recovered KEK derivation (decoder primitives), every
+        # field back, 0 sealed. Legacy v2 stays honest partial.
+        import os
+        def enc(key, nonce, plain, aad):
+            h = tamj._aes256_block(key, bytes(16))
+            j0 = nonce + b"\0\0\0\x01"
+            out = bytearray(); counter = int.from_bytes(j0, "big")
+            for i in range(0, len(plain), 16):
+                counter = (counter & ~0xffffffff) | ((counter+1) & 0xffffffff)
+                ks = tamj._aes256_block(key, counter.to_bytes(16, "big"))
+                out += bytes(a ^ b for a, b in zip(plain[i:i+16], ks))
+            tag = bytes(a ^ b for a, b in zip(
+                tamj._ghash(h, aad, bytes(out)),
+                tamj._aes256_block(key, j0)))
+            return bytes(out) + tag
+        plain = json.dumps(profile).encode()
+        id16, salt, nw, nd, dek = (os.urandom(n)
+                                   for n in (16, 32, 12, 12, 32))
+        header = b"OCFG" + bytes([4, 1]) + id16 + salt + nw + nd
+        header46 = b"OCFG" + bytes([4, 1]) + id16 + nw + nd
+        wrapped = enc(tamj._kek4(salt, header46), nw, dek, header)
+        blob4 = header + wrapped + enc(dek, nd, plain, header + wrapped)
         locked = "OCFGLOCK4." + base64.urlsafe_b64encode(
-            fake).decode().rstrip("=")
+            blob4).decode().rstrip("=")
         doc, stats = tamj.decode_text(locked)
+        self.assertEqual(doc, profile)
+        self.assertTrue(stats["complete"])
+        self.assertEqual(stats["sealed"], 0)
+        salt3, nonce3 = os.urandom(16), os.urandom(12)
+        blob3 = (b"OCFG" + bytes([3]) + salt3 + nonce3 +
+                 enc(tamj._key3(salt3), nonce3, plain, tamj._AAD3))
+        doc, stats = tamj.decode_text(
+            "OCFGLOCK3." + base64.urlsafe_b64encode(
+                blob3).decode().rstrip("="))
+        self.assertEqual(doc, profile)
+        self.assertTrue(stats["complete"])
+        doc, stats = tamj.decode_text("OCFGLOCK2." + blob)
         self.assertFalse(stats["complete"])
         self.assertFalse(doc["decryptionStatus"]["complete"])
 

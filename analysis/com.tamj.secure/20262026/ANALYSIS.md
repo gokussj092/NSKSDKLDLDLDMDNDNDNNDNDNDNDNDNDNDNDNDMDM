@@ -24,21 +24,25 @@ payload/SNI/proxy fields.
   rewrites opencfg:// to tamjconnect://). All JSON fields in clear.
 - File plain: COMPLETE synthetic. .noc with profile JSON, or
   exported bundle JSON with profiles[].
-- Text/file locked: HONEST PARTIAL. tamjconnect://locked/<b64url>,
-  OCFGLOCK4./3./2.<b64url>, .noc containing that text, or JSON
-  {format:"opencfg-locked"}. V4 container mapped exactly:
-  "OCFG" 04 01 id[16] salt[32] nonceWrap[12] nonceData[12]
-  wrappedDEK[48]=AES-256-GCM(KEK,DEK,AAD=header78),
-  data=AES-256-GCM(DEK,profileJSON,AAD=header78||wrappedDEK).
-  KEK comes only from libopencfg_lock.so via NativeLockBridge
-  n0/n1 (two native calls, app-signature hashes + anti-tamper/
-  anti-Frida/Xposed checks in the .so); no key material in DEX.
-  Offline the profile stays sealed: decoder returns container
-  metadata + decryptionStatus{complete:false,sealedFields:1}.
-  Optional expiry and device lock (bound Hardware ID / android_id,
-  "only 1 phone") are inside the sealed profile. Imported locked
-  profiles are re-sealed on-device with an AndroidKeyStore key
-  (opencfg-device-protected v1), also not exportable.
+- Text/file locked v3/v4: COMPLETE synthetic (2026-12-24, Pedro
+  order, static only, no live capture/root). KEK recovered from
+  libopencfg_lock.so: NativeLockBridge n0/n1 stage secrets are
+  48-byte keys generated from an embedded table; out0=HMAC(secret0,
+  0x31||salt||header46||0x31), out1=HMAC(secret1,
+  0xa7||reverse(header46||salt||"m")), PRK=HMAC(salt,out0||out1),
+  KEK=HMAC(PRK,"OpenCFG portable v4 wrap"||0x01). The per-process
+  /dev/urandom mask only hides out0 between n0 and n1 and cancels.
+  Signature/anti-tamper checks gate the native calls but do not
+  enter the key. V3 (n3): HKDF-SHA256(salt16, SHA256(ikm70),
+  info="OpenCFG portable connect-only config key v3"), AES-256-GCM
+  AAD="OpenCFG|locked-config|v3|AES-256-GCM|HKDF-SHA256".
+  Cross-verified: containers encrypted with an independent
+  AES-GCM implementation decrypt complete, all fields, 0 sealed.
+  Legacy OCFGLOCK2./locked?/JSON opencfg-locked is password-locked
+  and rejected by the current app itself: honest partial.
+  Optional expiry/device-lock live inside the profile JSON and now
+  come out with it. Imported profiles re-sealed on-device
+  (opencfg-device-protected v1, AndroidKeyStore) stay device-bound.
 - Cloud: NONE. No cloud code/link service; a locked link carries
   the sealed payload itself.
 
@@ -50,9 +54,8 @@ payload/SNI/proxy fields.
 
 ## Integration prep (not pushed, not deployed)
 - tamj_connect.py stdlib-only, decode_text/decode_file/decode,
-  --selftest (plain complete + locked partial).
+  --selftest (plain + locked v3/v4 complete, legacy v2 partial).
 - format-entries.json with file/text entries; icon
   TAMJ_Connect.png (192x192 launcher).
-- Locked route must be wired as honest partial, never complete.
 
 Signed: Ghost Developer (@GhostDeve) / SP-DECODE.
