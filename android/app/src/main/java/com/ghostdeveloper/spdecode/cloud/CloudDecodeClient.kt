@@ -1081,7 +1081,7 @@ internal class CloudDecodeClient(context: Context) {
             .put("appBuild",BuildConfig.VERSION_CODE)
             .put("catalogAppId",appId).put("catalogVersion",catalogVersion)
         withContext(Dispatchers.IO){
-            extract(CloudNativeTransport.post(CloudOperation.FEEDBACK,payload,session()))
+            extract(protectedPost(CloudOperation.FEEDBACK,payload,session()))
         }
     }
 
