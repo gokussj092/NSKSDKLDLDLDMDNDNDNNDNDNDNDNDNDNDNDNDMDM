@@ -17,14 +17,14 @@ import {singaporePlusConfigured,singaporePlusAppListRequest,
 // +TAMJ Connect FILE_ONLY formats
 // partial (no card); repeats Litron/Shield LTZ3 complete, Xtra
 // version only. VPN - 2027 removed by Pedro order (session
-// config only, no server list). Counts apps/cards 232, formats 357, supplied 158,
-// text 160, CATALOG_VERSION 169 once.
+// config only, no server list). Counts apps/cards 232, formats 358, supplied 158,
+// text 161, CATALOG_VERSION 169 once.
 test("CAT 169 counts and entries",()=>{
  assert.equal(CATALOG_VERSION,169);
  assert.equal(SERVER_VPN_METHODS.length,232);
  assert.equal(SUPPLIED_INTEGRATIONS.length,158);
- assert.equal(publicFormats().length,357);
- assert.equal(publicTextFormats().length,160);
+ assert.equal(publicFormats().length,358);
+ assert.equal(publicTextFormats().length,161);
  const byId=id=>SUPPLIED_INTEGRATIONS.find(x=>x.id===id);
  for(const [id,state] of [["fastcrypt-vpn","CONNECTED"],
    ["singapore-plus-vpn","CONNECTED"],

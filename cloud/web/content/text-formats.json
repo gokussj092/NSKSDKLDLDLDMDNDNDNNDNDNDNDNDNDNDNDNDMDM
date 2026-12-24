@@ -380,6 +380,12 @@
    "kind": "text"
   },
   {
+   "prefix": "vipsnipherpro://",
+   "name": "RENZ / VIPSNIPHERPRO",
+   "suffix": "vipsnipherpro",
+   "kind": "text"
+  },
+  {
    "prefix": "v2rayng://",
    "name": "Tx Tunnel",
    "suffix": "txtunnel",

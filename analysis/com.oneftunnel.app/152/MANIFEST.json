@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "package_name": "com.oneftunnel.app",
+  "version_code": 152,
+  "app_name": "1FTunnel",
+  "version_name": "0.7.26",
+  "status": "PARTIAL",
+  "source_category": "owner-supplied APK analysis (CAT 169 tanda, 2026-12-24)",
+  "authorization_note": "Owner requested CAT169 same-tanda integration; no deploy, no attestation fabrication, no secrets in repo.",
+  "targets": [
+    {
+      "kind": "files",
+      "extensions": [
+        "1ftnl",
+        "1ftnb"
+      ]
+    },
+    {
+      "kind": "text",
+      "prefixes": [
+        "1FTnl.",
+        "1FT1.",
+        "1ftunnel://c/",
+        "1FTC:",
+        "1FTNL:"
+      ]
+    }
+  ],
+  "limitations": [
+    "Real slot-2 sample needs export password",
+    "Seal credentials/hidden fields server+device sealed",
+    "No live catalog/cloud"
+  ]
+}

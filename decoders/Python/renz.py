@@ -783,8 +783,16 @@ def renz_decrypt_speciale(input_b64: str, vpn: str) -> bytes | None:
         for w in out_words:
             decrypted_tf += w.to_bytes(8, "little")
 
-    while decrypted_tf and decrypted_tf[-1] == 0:
-        decrypted_tf.pop()
+    if vpn == "vipsnipherpro":
+        # Zero fill is outside AES (same rule as the VIP catalog codec):
+        # retain legitimate ciphertext zeros up to the next AES block
+        # boundary instead of stripping them all, which truncated the
+        # ciphertext and left SNIHost/Payload envelopes sealed.
+        size = ((len(bytes(decrypted_tf).rstrip(b"\0")) + 15) // 16) * 16
+        decrypted_tf = decrypted_tf[:size]
+    else:
+        while decrypted_tf and decrypted_tf[-1] == 0:
+            decrypted_tf.pop()
 
     cipher = AES.new(hkdf16, AES.MODE_CBC, iv)
     decrypted_aes = cipher.decrypt(bytes(decrypted_tf))

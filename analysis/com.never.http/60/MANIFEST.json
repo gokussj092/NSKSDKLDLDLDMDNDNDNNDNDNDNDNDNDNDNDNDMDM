@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "package_name": "com.never.http",
+  "version_code": 60,
+  "app_name": "NEVER VPN",
+  "version_name": "60",
+  "status": "BLOCKED",
+  "source_category": "owner-supplied APK analysis (CAT 169 tanda, 2026-12-24)",
+  "authorization_note": "Owner requested CAT169 same-tanda integration; no deploy, no attestation fabrication, no secrets in repo.",
+  "targets": [
+    {
+      "kind": "catalog",
+      "status": "NOT_CATALOGUED",
+      "default_enabled": false
+    }
+  ],
+  "limitations": [
+    "KovSec+Pairip sealed code",
+    "0 fields opened",
+    "No real exported sample"
+  ]
+}

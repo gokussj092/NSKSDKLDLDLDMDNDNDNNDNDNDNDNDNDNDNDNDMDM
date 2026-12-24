@@ -20,7 +20,7 @@
     "servers": null,
     "networks": null,
     "payloads": null,
-    "notes": "Catalogo BLOQUEADO por identidad de dispositivo (ANDROID_ID + installation-id) + Play Integrity; verificado en vivo 3 veces el 2026-11-13 (403 device_identity_required, luego 403 play_integrity_required). Version, servidores y payloads INDETERMINADOS. Otros endpoints: /api/prebuilt-configs, /api/prebuilt-xrays, /api/openvpn-files, /api/app-sync (misma base https://www.juanscript.codes)."
+    "notes": "Catalogo BLOQUEADO por identidad de dispositivo (ANDROID_ID + installation-id) + Play Integrity; verificado en vivo 3 veces el 2026-11-13 (403 device_identity_required, luego 403 play_integrity_required). Version, servidores y payloads INDETERMINADOS. Otros endpoints: /api/prebuilt-configs, /api/prebuilt-xrays, /api/openvpn-files, /api/app-sync (misma base https://www.juanscript.codes). Revalidated 2026-12-24: vc46 now rejected by version first (HTTP 426 app_update_required, current 0.0.52/vc52, minimum vc51) on servers/prebuilt-xrays/openvpn-files; device identity + Play Integrity remain behind it. No version header or identity was forged. snipher:// text decoder now flattens cloud payloads (Xray data.id -> uuid, SSH/OpenVPN cloud username/password) non-destructively; real sample still missing."
   },
   "files": {
     "supported": true,

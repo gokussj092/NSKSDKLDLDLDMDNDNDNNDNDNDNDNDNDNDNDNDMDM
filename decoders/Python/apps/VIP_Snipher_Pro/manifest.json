@@ -194,5 +194,12 @@
       "liveCatalog": "authenticated updater; anonymous probe 2026-12-18 HTTP 404 as expected, authenticated live NOT rechecked (operator secret SPDECODE_VIP_SNIPHER_AUTHORIZATION absent in this VM); last authenticated proof 2026-11-01 Version 8.0.61, 47/273, 1974 nonempty fields, 0 sealed"
     },
     "change": "codec.py generic recursive scan over every envelope candidate (all three modes, known-schema mode first), sealed candidates kept verbatim with decryptionStatus; engine maps decryptionStatus.complete=False to isPartial for vip-snipher-pro"
+  },
+  "revalidation20261224": {
+    "verdict": "exact repeat of 2.9/29 (base.apk byte-identical to CAT144/145 revalidation)",
+    "bundledCatalog": "Version 3.0.22, 14 servers / 280 networks, 1750/1750 envelopes opened, 0 sealed",
+    "fileTextFix": "RENZ zero-fill retain-to-AES-block-boundary opens the 2 previously sealed SNIHost/Payload envelopes in file/text route; vipsnipherpro:// text registered (synthetic verified, real export missing)",
+    "liveCatalog": "anonymous probe HTTP 404 as expected without authorization; embedded credential not extracted or used; last authenticated check 2026-11-01 Version 8.0.61, 47/273, 0 sealed",
+    "forensic": "DOUBTFUL"
   }
 }

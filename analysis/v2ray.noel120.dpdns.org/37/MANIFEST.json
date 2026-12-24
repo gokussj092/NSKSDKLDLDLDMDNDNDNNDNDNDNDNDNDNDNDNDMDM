@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "package_name": "v2ray.noel120.dpdns.org",
+  "version_code": 37,
+  "app_name": "Amber V2Ray",
+  "version_name": "1.8.9-sample",
+  "status": "PARTIAL",
+  "source_category": "owner-supplied APK analysis (CAT 169 tanda, 2026-12-24)",
+  "authorization_note": "Owner requested CAT169 same-tanda integration; no deploy, no attestation fabrication, no secrets in repo.",
+  "targets": [
+    {
+      "kind": "files",
+      "extensions": [
+        "amberv2ray"
+      ]
+    }
+  ],
+  "limitations": [
+    "Live catalog subscription-sealed (403)",
+    "Real 1.8.9 export pending",
+    "No text scheme"
+  ]
+}

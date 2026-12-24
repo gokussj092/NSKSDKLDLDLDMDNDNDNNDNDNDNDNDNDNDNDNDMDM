@@ -13,7 +13,9 @@
     "containerVersions": [
         1,
         2,
-        3
+        3,
+        4,
+        5
     ],
     "credentials": [
         "password"
@@ -23,7 +25,8 @@
     "engine": "python",
     "entrypoint": "1FTunnel.py",
     "extensions": [
-        "1ftnl"
+        "1ftnl",
+        "1ftnb"
     ],
     "fileDecoder": "1FTunnel_archivos.py",
     "id": "oneftunnel",
@@ -54,6 +57,6 @@
         "1FTC:",
         "1FTNL:"
     ],
-    "versionCode": 151,
-    "versionName": "0.7.25"
+    "versionCode": 152,
+    "versionName": "0.7.26"
 }

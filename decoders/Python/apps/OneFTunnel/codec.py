@@ -1,4 +1,4 @@
-"""1FTunnel 0.6.99-0.7.25: authenticated 1FT1 envelopes and complete CFG1 documents.
+"""1FTunnel 0.6.99-0.7.26: authenticated 1FT1 envelopes and complete CFG1 documents.
 
 CFG1 v1-v8 (v6 adds the SlowDNS section; v7 is SlowDNS with a non-SSH type;
 v8 adds the XRAY_HEADERS inject mode, ordinal 6). v7/v8 keep the exact v6
@@ -27,6 +27,7 @@ from Crypto.Cipher import AES
 
 PREFIXES = ("1FTnl.", "1FT1.", "1ftunnel://1FTnl/", "1ftunnel://1FT1/")
 ROOT_KEY = bytes.fromhex("9e4f569a0a6cfd2da000b9de35ffe74a4e605c3eaecbdf477a13d709da233971")
+ROOT_KEY_SLOT2 = bytes.fromhex("ef34ba9ccbe92c6d7f60b9a2e0c3fa5a4b800e046c751c268ebd18898487bdc1")
 PACKAGE = "com.oneftunnel.app"
 SIGNATURE_CANDIDATES = (
     "d5d6665868244981a7ce3e9ea543610af83ed3b9c00322f0a7ffed88d327d589",
@@ -113,14 +114,14 @@ def unwrap(data: bytes | str) -> bytes:
 def parse_aad(data: bytes, outer_version: int) -> dict:
     r = Reader(data)
     version = r.number("B")
-    require(version == outer_version and version in (1, 2, 3))
+    require(version == outer_version and version in (1, 2, 3, 4, 5))
     out = {"version": version, "package": r.string(short=True),
            "signatureSha256": r.string(short=True), "configVersion": r.number("I")}
     require(out["configVersion"] > 0)
     out.update(keySlot=0, minimumAppBuild=None, createdAt=None)
     if version >= 2:
         out.update(keySlot=r.number("I"), minimumAppBuild=r.number("q"), createdAt=r.number("q"))
-        require(out["keySlot"] in (0, 1) and out["minimumAppBuild"] >= 0 and out["createdAt"] >= 0)
+        require(out["keySlot"] in (0, 1, 2) and out["minimumAppBuild"] >= 0 and out["createdAt"] >= 0)
     out["expiredAt"] = r.number("q")
     require(out["expiredAt"] >= -1)
     out["configType"] = r.choice(TYPES)
@@ -132,10 +133,10 @@ def parse_aad(data: bytes, outer_version: int) -> dict:
     return out
 
 
-def derive_key(version: int, salt: bytes, aad: bytes, password: str | None = None) -> bytes:
-    require(version in (1, 2, 3) and len(salt) == 16)
+def derive_key(version: int, salt: bytes, aad: bytes, password: str | None = None, key_slot: int = 1) -> bytes:
+    require(version in (1, 2, 3, 4, 5) and len(salt) == 16 and key_slot in (0, 1, 2))
     label = b"v1" if version == 1 else b"v2"
-    ikm = ROOT_KEY
+    ikm = ROOT_KEY_SLOT2 if key_slot == 2 else ROOT_KEY
     if password:
         require(isinstance(password, str), "INVALID_PASSWORD")
         # JNI GetStringChars exposes UTF-16 code units; preserve surrogate pairs.
@@ -201,7 +202,7 @@ def decode_1ft1(data: bytes | str, *, password: str | None = None) -> dict:
     r = Reader(raw)
     require(r.take(4) == b"1FT1")
     version = r.number("B")
-    require(version in (1, 2, 3), "UNSUPPORTED_VERSION")
+    require(version in (1, 2, 3, 4, 5), "UNSUPPORTED_VERSION")
     require(r.take(3) == b"\x01\x01\x00")
     salt, nonce = r.take(16), r.take(12)
     aad_len, cipher_len = r.number("I"), r.number("I")
@@ -211,7 +212,7 @@ def decode_1ft1(data: bytes | str, *, password: str | None = None) -> dict:
     metadata = parse_aad(aad, version)
     if metadata["lockMode"] == 2 and not password:
         raise DecodeError("PASSWORD_REQUIRED")
-    key = derive_key(version, salt, aad, password if metadata["lockMode"] == 2 else None)
+    key = derive_key(version, salt, aad, password if metadata["lockMode"] == 2 else None, metadata["keySlot"])
     try:
         aes = AES.new(key, AES.MODE_GCM, nonce=nonce, mac_len=16)
         aes.update(aad)
@@ -437,8 +438,14 @@ def _seal_info(config) -> dict | None:
             except Exception:
                 envelope = None
             if isinstance(envelope, dict):
-                if envelope.get("v") == 1:
-                    info["version"] = 1
+                if envelope.get("v") in (1, 2):
+                    info["version"] = envelope["v"]
+                if envelope.get("v") == 2 or "m" in envelope:
+                    # Seal v2: real host/path/SNI/payload are hidden and
+                    # the visible values are fake; never present them as
+                    # real. Hidden group stays sealed offline.
+                    info["hiddenFieldsSealed"] = True
+                    info["visibleFieldsMayBeFake"] = True
                 if isinstance(envelope.get("id"), str) and re.fullmatch(
                         r"[0-9a-f]{32}", envelope["id"]):
                     info["id"] = envelope["id"]
@@ -454,7 +461,9 @@ def _apply_seal(result: dict) -> dict:
     if seal is not None:
         result["isPartial"] = True
         result["serverSecurity"] = seal
-        result["warnings"] = ["SERVER_SECURITY_SEALED_CREDENTIALS"]
+        result["warnings"] = ["SERVER_SECURITY_SEALED_CREDENTIALS"] + (
+            ["SERVER_SECURITY_HIDDEN_FIELDS_FAKE_VALUES"]
+            if seal.get("hiddenFieldsSealed") else [])
         result["decryptionStatus"] = {"complete": False, "sealedFields": 1}
     return result
 
@@ -474,4 +483,21 @@ def decode(data: bytes | str, *, password: str | None = None) -> dict:
         return decode_compact_link(stripped, password=password)
     if stripped.startswith((PREFIX_QR_COMPACT, PREFIX_QR_FULL)):
         return decode_qr_text(stripped, password=password)
+    if stripped.startswith("{"):
+        try:
+            backup = json.loads(stripped)
+        except json.JSONDecodeError as error:
+            raise DecodeError("INVALID_FORMAT") from error
+        if isinstance(backup, dict) and backup.get("format") == \
+                "1ftunnel-config-backup" and backup.get("version") == 1 \
+                and isinstance(backup.get("entries"), list) \
+                and 0 < len(backup["entries"]) <= 2000:
+            entries = [decode(entry, password=password)
+                       for entry in backup["entries"]]
+            return {"application": "1FTunnel",
+                    "format": "1ftunnel-config-backup",
+                    "createdAt": backup.get("createdAt"),
+                    "entries": entries,
+                    "isPartial": any(e.get("isPartial") for e in entries)}
+        raise DecodeError("INVALID_FORMAT")
     return decode_1ft1(data, password=password)

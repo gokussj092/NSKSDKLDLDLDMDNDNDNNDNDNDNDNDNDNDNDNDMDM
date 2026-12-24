@@ -163,7 +163,11 @@ def load_decoder_registry(path: Path = DECODERS_PATH) -> dict[str, DecoderSpec]:
         if "1ftnl" in registry:
             raise ValueError("1FTunnel decoder conflicts with an existing route")
         registry["1ftnl"] = DecoderSpec(
-            extension="1ftnl", name="1FTunnel 0.6.99",
+            extension="1ftnl", name="1FTunnel 0.7.26",
+            script="decoders/Python/apps/OneFTunnel/file_decoder.py", runtime="python"
+        )
+        registry["1ftnb"] = DecoderSpec(
+            extension="1ftnb", name="1FTunnel 0.7.26 backup",
             script="decoders/Python/apps/OneFTunnel/file_decoder.py", runtime="python"
         )
 

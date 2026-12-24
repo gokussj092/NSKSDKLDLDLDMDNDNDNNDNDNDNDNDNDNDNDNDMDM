@@ -286,6 +286,53 @@ def _maybe_gunzip(raw: bytes) -> bytes:
     return raw
 
 
+def _flatten_cloud(profile: dict) -> dict:
+    """Surface cloud-profile credentials at top level, non-destructively.
+
+    Xray cloud profiles carry username "cloud", no password, and the UUID
+    nested in payload JSON (data.id); SSH/OpenVPN cloud profiles carry
+    username/password (or the .ovpn) inside payload after the
+    __ssh_cloud_v1__:/__openvpn_cloud_v1__: marker. The original payload
+    is preserved verbatim; extracted values only fill missing/placeholder
+    top-level fields, and the parsed payload is exposed as cloudProfile.
+    """
+    if not isinstance(profile, dict):
+        return profile
+    payload = profile.get("payload")
+    if not isinstance(payload, str) or not payload:
+        return profile
+    parsed = None
+    for marker in ("__ssh_cloud_v1__:", "__openvpn_cloud_v1__:"):
+        if payload.startswith(marker):
+            try:
+                parsed = json.loads(payload[len(marker):])
+            except (ValueError, TypeError):
+                return profile
+            break
+    if parsed is None and profile.get("mode") == "__xray_cloud_v1__":
+        try:
+            parsed = json.loads(payload)
+        except (ValueError, TypeError):
+            return profile
+    if not isinstance(parsed, dict):
+        return profile
+    out = dict(profile)
+    out["cloudProfile"] = parsed
+    data = parsed.get("data") if isinstance(parsed.get("data"), dict) else parsed
+    uuid = data.get("id") or data.get("uuid") or parsed.get("uuid")
+    if isinstance(uuid, str) and uuid and not out.get("uuid"):
+        out["uuid"] = uuid
+    for key in ("username", "password"):
+        value = parsed.get(key) or data.get(key)
+        if isinstance(value, str) and value and \
+                (not out.get(key) or out.get(key) == "cloud"):
+            out[key] = value
+    ovpn = parsed.get("ovpn") or parsed.get("config")
+    if isinstance(ovpn, str) and ovpn and not out.get("ovpn"):
+        out["ovpn"] = ovpn
+    return out
+
+
 def decode_snipher(code: str) -> dict:
     """Descifra un código `snipher://` y devuelve el JSON del perfil."""
     if not isinstance(code, str):
@@ -305,7 +352,7 @@ def decode_snipher(code: str) -> dict:
             raise DecodeError("CHECKSUM_MISMATCH", "El checksum SHA-256 del código no coincide.")
         envelope = _b64url_decode(payload_b64)
         plain = _decrypt_envelope(envelope, password)
-        return _json(_maybe_gunzip(plain))
+        return _flatten_cloud(_json(_maybe_gunzip(plain)))
     if body.startswith("2:"):
         password = PASSWORD_V2
         payload_b64 = body[2:]
@@ -313,7 +360,7 @@ def decode_snipher(code: str) -> dict:
             raise DecodeError("CHECKSUM_MISMATCH", "El checksum SHA-256 del código no coincide.")
         envelope = _b64url_decode(payload_b64)
         plain = _decrypt_envelope(envelope, password)
-        return _json(_maybe_gunzip(plain))
+        return _flatten_cloud(_json(_maybe_gunzip(plain)))
     # Formato heredado: base64url(base64_std(sobre)), checksum SHA-512 completo.
     if hashlib.sha512(body.encode("ascii")).hexdigest() != checksum:
         raise DecodeError("CHECKSUM_MISMATCH", "El checksum SHA-512 del código no coincide.")
@@ -323,7 +370,7 @@ def decode_snipher(code: str) -> dict:
     except (binascii.Error, ValueError) as exc:
         raise DecodeError("FORMAT_ERROR", "La capa Base64 interna es inválida.") from exc
     plain = _decrypt_envelope(envelope, PASSWORD_V2)
-    return _json(_maybe_gunzip(plain))
+    return _flatten_cloud(_json(_maybe_gunzip(plain)))
 
 
 def encode_snipher(profile: dict, version: int = 2,
@@ -351,11 +398,11 @@ def decode(data: bytes | str) -> dict:
         return decode_snipher(text)
     # Sobre en Base64 directo (o JSON plano del perfil).
     if text.startswith("{"):
-        return _json(text.encode("utf-8"))
+        return _flatten_cloud(_json(text.encode("utf-8")))
     envelope = _b64url_decode(text)
     for password in (PASSWORD_V2, PASSWORD_V3):
         try:
-            return _json(_maybe_gunzip(_decrypt_envelope(envelope, password)))
+            return _flatten_cloud(_json(_maybe_gunzip(_decrypt_envelope(envelope, password))))
         except DecodeError:
             continue
     raise DecodeError("DECRYPT_FAILED",
@@ -428,6 +475,24 @@ def _self_test() -> dict:
         checks["bad_prefix_rejected"] = False
     except DecodeError as exc:
         checks["bad_prefix_rejected"] = exc.code == "FORMAT_ERROR"
+    cloud = {"name": "CLOUD", "mode": "__xray_cloud_v1__",
+             "username": "cloud",
+             "payload": json.dumps({"data": {"id": "uuid-sintetico",
+                                             "protocol": "vless"}})}
+    opened_cloud = decode_snipher(encode_snipher(
+        cloud, version=3, salt=fixed_salt, nonce=fixed_nonce))
+    checks["cloud_xray_uuid_flattened"] = (
+        opened_cloud.get("uuid") == "uuid-sintetico"
+        and opened_cloud.get("payload") == cloud["payload"])
+    ssh_cloud = {"name": "SSH-CLOUD", "mode": "SSH",
+                 "payload": "__ssh_cloud_v1__:" + json.dumps(
+                     {"username": "usuario-sintetico",
+                      "password": "clave-sintetica"})}
+    opened_ssh = decode_snipher(encode_snipher(
+        ssh_cloud, version=2, salt=fixed_salt, nonce=fixed_nonce))
+    checks["cloud_ssh_credentials_flattened"] = (
+        opened_ssh.get("username") == "usuario-sintetico"
+        and opened_ssh.get("password") == "clave-sintetica")
     # AES-256-GCM contra el vector cero (clave 256 bits, nonce cero).
     key256 = bytes(32)
     ct, tag = _aes_gcm_encrypt(key256, bytes(12), bytes(16))

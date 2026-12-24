@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""1FTunnel 0.7.25 (build 151) — lector offline de perfiles y enlaces para SP-DECODE.
+"""1FTunnel 0.7.26 (build 152) — lector offline de perfiles y enlaces para SP-DECODE.
 
-Formatos verificados en ESTE APK (com.oneftunnel.app, 0.7.25/151):
+Formatos verificados en ESTE APK (com.oneftunnel.app, 0.7.26/152):
 
 * Contenedor binario ``1FT1`` v1-v3 + textos ``1FTnl.`` / ``1FT1.`` /
   ``1ftunnel://1FTnl/`` / ``1ftunnel://1FT1/``: AES-256-GCM + HKDF-SHA256.
@@ -84,6 +84,8 @@ PREFIX_JSON_LINK = "1ftunnel://"
 
 ROOT_KEY = bytes.fromhex(
     "9e4f569a0a6cfd2da000b9de35ffe74a4e605c3eaecbdf477a13d709da233971")
+ROOT_KEY_SLOT2 = bytes.fromhex(
+    "ef34ba9ccbe92c6d7f60b9a2e0c3fa5a4b800e046c751c268ebd18898487bdc1")
 PACKAGE = "com.oneftunnel.app"
 SIGNATURE_CANDIDATES = (
     "d5d6665868244981a7ce3e9ea543610af83ed3b9c00322f0a7ffed88d327d589",
@@ -320,7 +322,7 @@ def unwrap(data) -> bytes:
 def parse_aad(data: bytes, outer_version: int) -> dict:
     r = Reader(data)
     version = r.number("B")
-    require(version == outer_version and version in (1, 2, 3),
+    require(version == outer_version and version in (1, 2, 3, 4, 5),
             "UNSUPPORTED_VERSION")
     out = {"version": version, "package": r.string(short=True),
            "signatureSha256": r.string(short=True),
@@ -330,7 +332,7 @@ def parse_aad(data: bytes, outer_version: int) -> dict:
     if version >= 2:
         out.update(keySlot=r.number("I"), minimumAppBuild=r.number("q"),
                    createdAt=r.number("q"))
-        require(out["keySlot"] in (0, 1) and out["minimumAppBuild"] >= 0
+        require(out["keySlot"] in (0, 1, 2) and out["minimumAppBuild"] >= 0
                 and out["createdAt"] >= 0, "INVALID_FORMAT")
     out["expiredAt"] = r.number("q")
     require(out["expiredAt"] >= -1, "INVALID_FORMAT")
@@ -345,10 +347,10 @@ def parse_aad(data: bytes, outer_version: int) -> dict:
 
 
 def derive_key(version: int, salt: bytes, aad: bytes,
-               password: str | None = None) -> bytes:
-    require(version in (1, 2, 3) and len(salt) == 16, "INVALID_FORMAT")
+               password: str | None = None, key_slot: int = 1) -> bytes:
+    require(version in (1, 2, 3, 4, 5) and len(salt) == 16 and key_slot in (0, 1, 2), "INVALID_FORMAT")
     label = b"v1" if version == 1 else b"v2"
-    ikm = ROOT_KEY
+    ikm = ROOT_KEY_SLOT2 if key_slot == 2 else ROOT_KEY
     if password:
         require(isinstance(password, str), "INVALID_PASSWORD")
         encoded = password.encode("utf-16-be", errors="surrogatepass")
@@ -421,7 +423,7 @@ def decode_1ft1(data, *, password: str | None = None) -> dict:
     r = Reader(raw)
     require(r.take(4) == b"1FT1", "INVALID_FORMAT")
     version = r.number("B")
-    require(version in (1, 2, 3), "UNSUPPORTED_VERSION")
+    require(version in (1, 2, 3, 4, 5), "UNSUPPORTED_VERSION")
     require(r.take(3) == b"\x01\x01\x00", "INVALID_FORMAT")
     salt, nonce = r.take(16), r.take(12)
     aad_len, cipher_len = r.number("I"), r.number("I")
@@ -433,7 +435,8 @@ def decode_1ft1(data, *, password: str | None = None) -> dict:
     if metadata["lockMode"] == 2 and not password:
         raise DecodeError("PASSWORD_REQUIRED")
     key = derive_key(version, salt, aad,
-                     password if metadata["lockMode"] == 2 else None)
+                     password if metadata["lockMode"] == 2 else None,
+                     metadata["keySlot"])
     try:
         plaintext = _aes_gcm_decrypt(key, nonce, ciphertext[:-16],
                                      ciphertext[-16:], aad)
@@ -462,7 +465,7 @@ def lock_mode(data) -> int:
     r = Reader(raw)
     require(r.take(4) == b"1FT1", "INVALID_FORMAT")
     version = r.number("B")
-    require(version in (1, 2, 3), "UNSUPPORTED_VERSION")
+    require(version in (1, 2, 3, 4, 5), "UNSUPPORTED_VERSION")
     require(r.take(3) == b"\x01\x01\x00", "INVALID_FORMAT")
     r.take(16)
     r.take(12)
@@ -473,7 +476,7 @@ def lock_mode(data) -> int:
     return parse_aad(aad, version)["lockMode"]
 
 
-# ------------------------------------------------- 0.7.25: compact / QR / seal
+# ------------------------------------------------- 0.7.26: compact / QR / seal
 # Build 151 share link is 1ftunnel://c/<base62>: the 1FT1 envelope with the
 # package/signature strings and fixed header bytes stripped (x3/o in the
 # APK). QR codes carry the same compact bytes as 1FTC:<base45> or the full
@@ -670,8 +673,14 @@ def _seal_info(config) -> dict | None:
             except Exception:
                 envelope = None
             if isinstance(envelope, dict):
-                if envelope.get("v") == 1:
-                    info["version"] = 1
+                if envelope.get("v") in (1, 2):
+                    info["version"] = envelope["v"]
+                if envelope.get("v") == 2 or "m" in envelope:
+                    # Seal v2: real host/path/SNI/payload are hidden and
+                    # the visible values are fake; never present them as
+                    # real. Hidden group stays sealed offline.
+                    info["hiddenFieldsSealed"] = True
+                    info["visibleFieldsMayBeFake"] = True
                 if isinstance(envelope.get("id"), str) and re.fullmatch(
                         r"[0-9a-f]{32}", envelope["id"]):
                     info["id"] = envelope["id"]
@@ -687,7 +696,9 @@ def _apply_seal(result: dict) -> dict:
     if seal is not None:
         result["isPartial"] = True
         result["serverSecurity"] = seal
-        result["warnings"] = ["SERVER_SECURITY_SEALED_CREDENTIALS"]
+        result["warnings"] = ["SERVER_SECURITY_SEALED_CREDENTIALS"] + (
+            ["SERVER_SECURITY_HIDDEN_FIELDS_FAKE_VALUES"]
+            if seal.get("hiddenFieldsSealed") else [])
         result["decryptionStatus"] = {"complete": False, "sealedFields": 1}
     return result
 
@@ -853,7 +864,7 @@ def _fetch_url(url: str) -> bytes:
 
 def run(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="1FTunnel 0.7.25 — lector offline de perfiles y enlaces.")
+        description="1FTunnel 0.7.26 — lector offline de perfiles y enlaces.")
     parser.add_argument("--file", help="archivo .1ftnl, binario 1FT1, "
                         "texto 1FT1, LB, backup JSON o enlace")
     parser.add_argument("--stdin", action="store_true",

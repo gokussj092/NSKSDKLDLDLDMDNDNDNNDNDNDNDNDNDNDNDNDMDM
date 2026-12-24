@@ -1,0 +1,23 @@
+{
+  "generated": "2026-12-24",
+  "note": "Static analysis only; see DEPENDENCIES.md.",
+  "dependencies": [
+    {
+      "name": "Python",
+      "version": "3.12.3",
+      "license": "PSF"
+    },
+    {
+      "name": "pycryptodome",
+      "version": "3.23.0",
+      "license": "BSD",
+      "note": "worker pin; codec AES-GCM"
+    },
+    {
+      "name": "androguard",
+      "version": "4.1.4",
+      "license": "Apache-2.0",
+      "note": "analysis-only"
+    }
+  ]
+}

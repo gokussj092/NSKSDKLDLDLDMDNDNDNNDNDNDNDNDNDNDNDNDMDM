@@ -185,7 +185,8 @@ _C8_FILE_ENGINES = {
     "crev": ("decoders/Python/apps/CREEB_VPN/file_decoder.py", "CREEB VPN 50.6"),
     "creeb": ("decoders/Python/apps/CREEB_INJECTOR/file_decoder.py", "CREEB INJECTOR 38.0"),
     "awg": ("decoders/Python/apps/AboWaged_VPN/file_decoder.py", "AboWaged VPN 1.0"),
-    "1ftnl": ("decoders/Python/apps/OneFTunnel/file_decoder.py", "1FTunnel 0.7.25"),
+    "1ftnl": ("decoders/Python/apps/OneFTunnel/file_decoder.py", "1FTunnel 0.7.26"),
+    "1ftnb": ("decoders/Python/apps/OneFTunnel/file_decoder.py", "1FTunnel 0.7.26 backup"),
     "tgv": ("decoders/Python/apps/TunelGuard_VPN/file_decoder.py", "TunelGuard VPN 20.5"),
     "rt": ("decoders/Python/apps/REESE_TUNNEL/reese_tunnel.py", "REESE TUNNEL"),
     "gol": ("decoders/Python/apps/VPN_PLUS_PERU/vpn_plus_peru.py", "VPN PLUS PERÚ"),
@@ -381,7 +382,7 @@ _C8_FILE_ENGINES = {
     # tag verified before decryption; 2 real files verified). File-only,
     # no live catalog (the GitHub repo the app polls returned 404/403),
     # no text scheme (amberv2ray:// does not exist).
-    "amberv2ray": ("decoders/Python/apps/Amber_V2Ray/file_decoder.py", "Amber V2Ray 1.8.0"),
+    "amberv2ray": ("decoders/Python/apps/Amber_V2Ray/file_decoder.py", "Amber V2Ray 1.8.9"),
     # C8 (2026-12-09 wiring, CAT 111): CONTINENT VPN 1.1.6 .cont files,
     # ACE Injector 20261203 .acei files and Geny 1.4.0 .conf files
     # (batch 37). The supplied FILE_ROUTES override the "cont" and
@@ -1080,14 +1081,14 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn", "lnk") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "1ftnb", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn", "lnk") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
             value = credentials.get(name)
             if value is not None and (not isinstance(value, str) or not 0 < len(value) <= maximum):
                 raise DecodeFailure("INVALID_CREDENTIALS")
-            if suffix in ("1ftnl", "npvs") and value is not None:
+            if suffix in ("1ftnl", "1ftnb", "npvs") and value is not None:
                 try:
                     if len(value.encode("utf-8")) > maximum:
                         raise DecodeFailure("INVALID_CREDENTIALS")
@@ -1097,7 +1098,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
     protected_hc = suffix == "hc"
     protected_tut = suffix == "tut"
     protected_ua = suffix == "ua"
-    protected_onef = suffix == "1ftnl"
+    protected_onef = suffix in ("1ftnl", "1ftnb")
     protected_npvs = suffix == "npvs"
     protected_v2box = suffix == "v2box"
     protected_pulse = suffix == "pulse"

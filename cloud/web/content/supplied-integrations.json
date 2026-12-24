@@ -832,11 +832,12 @@
    "appDir": "OneFTunnel",
    "name": "1FTunnel",
    "package": "com.oneftunnel.app",
-   "versionCode": 151,
-   "versionName": "0.7.25",
+   "versionCode": 152,
+   "versionName": "0.7.26",
    "catalogModule": "1FTunnel.py",
    "extensions": [
-    "1ftnl"
+    "1ftnl",
+    "1ftnb"
    ],
    "textPrefixes": [
     "1FTnl.",

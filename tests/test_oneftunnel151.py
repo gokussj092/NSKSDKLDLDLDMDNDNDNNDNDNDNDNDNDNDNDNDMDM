@@ -91,8 +91,8 @@ class OneFTunnel151Tests(unittest.TestCase):
             .read_text())
         entry = next(item for item in supplied["apps"]
                      if item["id"] == "oneftunnel")
-        self.assertEqual(entry["versionCode"], 151)
-        self.assertEqual(entry["versionName"], "0.7.25")
+        self.assertEqual(entry["versionCode"], 152)
+        self.assertEqual(entry["versionName"], "0.7.26")
         self.assertEqual(entry["catalogState"], "USER_PROFILES_ONLY")
         self.assertEqual(entry["requests"], [])
         for prefix in ("1ftunnel://c/", "1FTC:", "1FTNL:"):
@@ -100,18 +100,18 @@ class OneFTunnel151Tests(unittest.TestCase):
 
         text_formats = json.loads(
             (ROOT / "cloud/web/content/text-formats.json").read_text())
-        self.assertEqual(len(text_formats["formats"]), 147)
+        self.assertEqual(len(text_formats["formats"]), 161)
         registered = {item["prefix"] for item in text_formats["formats"]
                       if item["suffix"] == "1ftnl"}
         self.assertTrue({"1ftunnel://c/", "1FTC:", "1FTNL:"} <= registered)
 
         file_formats = json.loads(
             (ROOT / "cloud/web/content/file-formats.json").read_text())
-        self.assertEqual(len(file_formats["formats"]), 344)
+        self.assertEqual(len(file_formats["formats"]), 358)
         manifest = json.loads(
             (ROOT / "decoders/Python/apps/OneFTunnel/manifest.json")
             .read_text())
-        self.assertEqual(manifest["versionCode"], 151)
+        self.assertEqual(manifest["versionCode"], 152)
         self.assertEqual(manifest["payloadVersions"],
                          [1, 2, 3, 4, 5, 6, 7, 8])
 

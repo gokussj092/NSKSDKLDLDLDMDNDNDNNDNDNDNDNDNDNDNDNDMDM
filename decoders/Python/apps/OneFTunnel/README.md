@@ -1,4 +1,4 @@
-# 1FTunnel 0.7.25 (build 151)
+# 1FTunnel 0.7.26 (build 152)
 
 Lector offline de perfiles y enlaces de `com.oneftunnel.app`, actualizado desde la
 cobertura del repo (0.6.99, build 125). Sin catálogo: la app no descarga ninguna
@@ -16,7 +16,9 @@ python 1FTunnel_archivos.py perfil.1ftnl
 
 Solo stdlib de Python 3.10+. Sin red salvo `--url` explícito.
 
-## Estado actual 0.7.25/151
+## Estado actual 0.7.26/152 (CAT169)
+
+- keySlot 2 (nueva raíz), envelope 4-5, backup `.1ftnb`, sello v2 con campos ocultos (visible falso, parcial honesto). Compacto/QR de 151 reverificados con slot 2. Muestra real slot2 lockMode 2 pendiente de contraseña de exportación. Expediente: `analysis/com.oneftunnel.app/152/`.
 
 - CFG1 sigue en **v1-v8**: el escritor de 151 asigna como máximo v8
   (`XRAY_HEADERS`), v7 para SlowDNS con tipo distinto de SSH y v6 para
