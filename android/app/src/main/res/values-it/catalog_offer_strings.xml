@@ -7,5 +7,5 @@
     <string name="catalog_offer_update">Scarica ora</string>
     <string name="catalog_offer_later">Più tardi</string>
     <string name="catalog_downloading_title">Download del catalogo in corso</string>
-    <string name="catalog_downloading_keep_open">Non chiudere l'app</string>
+    <string name="catalog_downloading_keep_open">Non chiudere l\'app</string>
 </resources>
