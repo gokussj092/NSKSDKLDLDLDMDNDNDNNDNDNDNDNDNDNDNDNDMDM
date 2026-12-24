@@ -395,8 +395,8 @@ const PROVIDERS = Object.freeze({
     agent:"MKK Hyper VPN/2.9.3",
   },
   "ksh-vpn": {
-    url:"https://raw.githubusercontent.com/yannaing86tt/ksh_server/main/servers.json",
-    agent:"KSH VPN/1.3.2",
+    url:"https://vpn.kshadmin.com/api/servers",
+    agent:"KSH VPN/1.3.6",
   },
   "my-tunnel-proxy": {
     url:"https://mfmpro.xyz/api/app?json=3c9a2a29f3a4180271da",

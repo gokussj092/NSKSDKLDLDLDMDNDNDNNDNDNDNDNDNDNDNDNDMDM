@@ -25,7 +25,7 @@ from Crypto.Cipher import AES
 MAX_INPUT_BYTES = 16 * 1024 * 1024
 MAX_DEPTH = 64
 MAX_NODES = 200_000
-CATALOG_URL = "https://raw.githubusercontent.com/yannaing86tt/ksh_server/main/servers.json"
+CATALOG_URL = "https://vpn.kshadmin.com/api/servers"
 CATALOG_KEY = base64.b64decode("zh+01419+zsCmfiYy1L2hbdMLBoA/2mWeYHuq212xSk=")
 NONCE_BYTES = 12
 TAG_BYTES = 16
@@ -129,6 +129,16 @@ def decode(data: bytes | str) -> dict[str, Any]:
     Accepts the original JSON {"enc": "..."} or its Base64 value alone.
     Raises DecodeError; never returns unauthenticated or partial plaintext.
     """
+    text = _text(data)
+    if text.startswith("{"):
+        envelope = _load_json(text)
+        if isinstance(envelope, dict) and isinstance(envelope.get("servers"), list):
+            document = _validate_document(envelope)
+            locked = sum(1 for server in document["servers"] if server.get("locked") or (server.get("isPremium") and not server.get("accessUrl")))
+            if locked:
+                document = dict(document)
+                document["decryptionStatus"] = {"complete": False, "sealedFields": locked, "reason": "premium servers locked by backend; premium code required"}
+            return document
     blob = _blob(data)
     cipher = AES.new(CATALOG_KEY, AES.MODE_GCM, nonce=blob[:NONCE_BYTES], mac_len=TAG_BYTES)
     try:
