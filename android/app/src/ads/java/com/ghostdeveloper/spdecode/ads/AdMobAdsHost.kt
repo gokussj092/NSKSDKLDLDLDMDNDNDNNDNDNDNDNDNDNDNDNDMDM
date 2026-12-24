@@ -203,7 +203,7 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
         const val LOAD_COOLDOWN_MS=60_000L
         const val DEFERRED_AD_TTL_MS=30_000L
         const val MAX_RETAINED_INLINE_SLOTS=6
-        const val MAX_PRELOAD_INLINE_SLOTS=1
+        const val MAX_PRELOAD_INLINE_SLOTS=3
         const val MAX_CONCURRENT_INLINE_LOADS=2
         const val INLINE_LOAD_DEBOUNCE_MS=400L
         const val BANNER_EXPIRY_MS=50L*60L*1000L
@@ -296,6 +296,10 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
             return
         }
         consentRequested=true
+        // Cached consent from a previous session already permits requests:
+        // start MobileAds/banner now and refresh UMP in parallel instead
+        // of serializing first fill behind a consent network round-trip.
+        if(consentInformation.canRequestAds())initializeIfPermitted(activity)
         val params=ConsentRequestParameters.Builder().build()
         try {
             Log.i(LOG_TAG,"ump_update_requested")
@@ -335,10 +339,14 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
             try{
                 MobileAds.initialize(appContext){
                     Log.i(LOG_TAG,"admob_init_ok")
-                    bannerReady.value=true
-                    fulfillInlinePreload()
-                    requestLoadWhenReady()
                 }
+                // The SDK queues loadAd while initialization completes;
+                // waiting for its callback serialized first fill behind
+                // init. Mark ready and preload the anchored banner now.
+                bannerReady.value=true
+                bannerSlot(-1)
+                fulfillInlinePreload()
+                requestLoadWhenReady()
             }catch(_:RuntimeException){
                 mobileAdsInit=false
                 enabled=false
@@ -346,6 +354,7 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
             }
         }else{
             bannerReady.value=true
+            bannerSlot(-1)
             fulfillInlinePreload()
             requestLoadWhenReady()
         }
@@ -457,13 +466,14 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
     /** No-fill retry lives in the host, not in composition. It only spends
      * a new request while the slot is visible or next to the visible one;
      * far slots just mark needsLoad and load when the user comes back.
-     * Backoff 20s, 40s, ... capped at 2 min. */
+     * Backoff 8s, 16s, ... capped at 60s: with ~29% match rate the old
+     * 20s..2min ladder meant 5-10 minutes before a banner filled. */
     private fun scheduleBannerRetry(slot:Int,state:BannerSlot){
         if(stopped||state.loaded.value)return
         state.needsLoad=true
         state.retryJob?.cancel()
         state.retryJob=bannerScope.launch{
-            delay(minOf(20_000L*(state.attempt+1),120_000L))
+            delay(minOf(8_000L*(state.attempt+1),60_000L))
             state.attempt++
             val near=slot<0||state.visible||
                 kotlin.math.abs(slot-lastVisibleInlineSlot)<=1
@@ -481,7 +491,7 @@ internal class AdMobAdsHost(context:Context):OnlineAds {
         // Only the first slots ahead of the scroll position: preloading a
         // whole 200-app catalog would burn requests nobody sees.
         for(slot in 0 until minOf(pendingInlinePreload,MAX_PRELOAD_INLINE_SLOTS))
-            bannerSlot(slot)
+            requestInlineLoad(slot)
     }
 
     /** Anchored adaptive AdMob banner, embedded above the bottom

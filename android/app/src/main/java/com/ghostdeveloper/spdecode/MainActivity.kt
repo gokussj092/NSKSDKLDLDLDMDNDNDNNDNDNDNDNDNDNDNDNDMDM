@@ -1076,6 +1076,12 @@ class MainActivity : ComponentActivity() {
             return
         }
         observeRuntime()
+        // Start ads in parallel with entitlement verification: waiting for
+        // account() network serialized first banner fill behind it (minutes
+        // on slow/free-internet VPN). The host still suppresses loads while
+        // a saved premium session is unverified and re-dispatches after.
+        if(BuildConfig.SPDECODE_ADS_ENABLED && !showCloudLegal)
+            onlineAds?.initialize(this)
         if(BuildConfig.SPDECODE_CLOUD_ENABLED)scope.launch {
             runCatching{NativeCommerceAuth(this@MainActivity).account()}
             // Initialize ads only after the saved session entitlement is
