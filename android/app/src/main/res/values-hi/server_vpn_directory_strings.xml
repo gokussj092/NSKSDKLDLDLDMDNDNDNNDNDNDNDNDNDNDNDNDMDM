@@ -23,4 +23,18 @@
     <string name="server_vpn_updated_badge">अपडेट किया गया</string>
     <string name="server_vpn_maintenance_badge">रखरखाव जारी</string>
     <string name="server_vpn_maintenance_detail">इस विधि का अस्थायी रखरखाव जारी है</string>
+    <string name="server_vpn_report">कैटलॉग रिपोर्ट करें</string>
+    <string name="server_vpn_report_title">कैटलॉग रिपोर्ट करें</string>
+    <string name="server_vpn_report_outdated">कैटलॉग पुराना है</string>
+    <string name="server_vpn_report_unavailable">कैटलॉग उपलब्ध नहीं है</string>
+    <string name="server_vpn_report_not_downloading">डाउनलोड नहीं होता</string>
+    <string name="server_vpn_report_no_response">कोई जवाब नहीं</string>
+    <string name="server_vpn_report_empty_servers">सर्वर खाली हैं</string>
+    <string name="server_vpn_report_corrupt_result">परिणाम खराब है / परिणाम नहीं दिखता</string>
+    <string name="server_vpn_report_other">अन्य समस्या</string>
+    <string name="server_vpn_report_description_hint">समस्या बताएं</string>
+    <string name="server_vpn_report_send">रिपोर्ट भेजें</string>
+    <string name="server_vpn_report_sending">भेजा जा रहा है…</string>
+    <string name="server_vpn_report_sent">रिपोर्ट भेज दी गई। धन्यवाद।</string>
+    <string name="server_vpn_report_failed">रिपोर्ट नहीं भेजी जा सकी। फिर कोशिश करें।</string>
 </resources>

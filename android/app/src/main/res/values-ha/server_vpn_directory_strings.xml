@@ -26,4 +26,18 @@
         <item quantity="one">%1$d app tana samuwa</item>
         <item quantity="other">%1$d apps suna samuwa</item>
     </plurals>
+    <string name="server_vpn_report">Bayar da rahoton katalog</string>
+    <string name="server_vpn_report_title">Bayar da rahoton katalog</string>
+    <string name="server_vpn_report_outdated">Katalog ya tsufa</string>
+    <string name="server_vpn_report_unavailable">Katalog ba ya samuwa</string>
+    <string name="server_vpn_report_not_downloading">Ba ya saukewa</string>
+    <string name="server_vpn_report_no_response">Babu amsa</string>
+    <string name="server_vpn_report_empty_servers">Sabobin babu komai</string>
+    <string name="server_vpn_report_corrupt_result">Sakamakon ya lalace / ba a nuna sakamako</string>
+    <string name="server_vpn_report_other">Wata matsala</string>
+    <string name="server_vpn_report_description_hint">Bayyana matsalar</string>
+    <string name="server_vpn_report_send">Aika rahoto</string>
+    <string name="server_vpn_report_sending">Ana aikawa…</string>
+    <string name="server_vpn_report_sent">An aika rahoto. Na gode.</string>
+    <string name="server_vpn_report_failed">Ba a iya aika rahoto ba. Sake gwadawa.</string>
 </resources>

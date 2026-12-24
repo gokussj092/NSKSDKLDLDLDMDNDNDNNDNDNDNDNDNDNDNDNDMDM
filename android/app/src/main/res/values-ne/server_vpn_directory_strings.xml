@@ -26,4 +26,18 @@
         <item quantity="one">%1$d एप उपलब्ध छ</item>
         <item quantity="other">%1$d एपहरू उपलब्ध छन्</item>
     </plurals>
+    <string name="server_vpn_report">क्याटलग रिपोर्ट गर्नुहोस्</string>
+    <string name="server_vpn_report_title">क्याटलग रिपोर्ट गर्नुहोस्</string>
+    <string name="server_vpn_report_outdated">क्याटलग पुरानो छ</string>
+    <string name="server_vpn_report_unavailable">क्याटलग उपलब्ध छैन</string>
+    <string name="server_vpn_report_not_downloading">डाउनलोड हुँदैन</string>
+    <string name="server_vpn_report_no_response">कुनै प्रतिक्रिया छैन</string>
+    <string name="server_vpn_report_empty_servers">सर्भरहरू खाली छन्</string>
+    <string name="server_vpn_report_corrupt_result">नतिजा बिग्रिएको छ / नतिजा देखिँदैन</string>
+    <string name="server_vpn_report_other">अन्य समस्या</string>
+    <string name="server_vpn_report_description_hint">समस्या वर्णन गर्नुहोस्</string>
+    <string name="server_vpn_report_send">रिपोर्ट पठाउनुहोस्</string>
+    <string name="server_vpn_report_sending">पठाउँदै…</string>
+    <string name="server_vpn_report_sent">रिपोर्ट पठाइयो। धन्यवाद।</string>
+    <string name="server_vpn_report_failed">रिपोर्ट पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।</string>
 </resources>

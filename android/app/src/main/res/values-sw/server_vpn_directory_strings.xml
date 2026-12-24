@@ -26,4 +26,18 @@
         <item quantity="one">%1$d programu inapatikana</item>
         <item quantity="other">%1$d programu zinapatikana</item>
     </plurals>
+    <string name="server_vpn_report">Ripoti katalogi</string>
+    <string name="server_vpn_report_title">Ripoti katalogi</string>
+    <string name="server_vpn_report_outdated">Katalogi imepitwa na wakati</string>
+    <string name="server_vpn_report_unavailable">Katalogi haipatikani</string>
+    <string name="server_vpn_report_not_downloading">Haipakuliwi</string>
+    <string name="server_vpn_report_no_response">Hakuna majibu</string>
+    <string name="server_vpn_report_empty_servers">Seva tupu</string>
+    <string name="server_vpn_report_corrupt_result">Matokeo yameharibika / matokeo hayaonyeshwi</string>
+    <string name="server_vpn_report_other">Tatizo lingine</string>
+    <string name="server_vpn_report_description_hint">Eleza tatizo</string>
+    <string name="server_vpn_report_send">Tuma ripoti</string>
+    <string name="server_vpn_report_sending">Inatuma…</string>
+    <string name="server_vpn_report_sent">Ripoti imetumwa. Asante.</string>
+    <string name="server_vpn_report_failed">Ripoti haikuweza kutumwa. Jaribu tena.</string>
 </resources>

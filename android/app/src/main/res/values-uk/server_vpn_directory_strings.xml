@@ -26,4 +26,18 @@
         <item quantity="one">Доступний %1$d застосунок</item>
         <item quantity="other">Доступно застосунків: %1$d</item>
     </plurals>
+    <string name="server_vpn_report">Повідомити про каталог</string>
+    <string name="server_vpn_report_title">Повідомити про каталог</string>
+    <string name="server_vpn_report_outdated">Каталог застарів</string>
+    <string name="server_vpn_report_unavailable">Каталог недоступний</string>
+    <string name="server_vpn_report_not_downloading">Не завантажується</string>
+    <string name="server_vpn_report_no_response">Немає відповіді</string>
+    <string name="server_vpn_report_empty_servers">Сервери порожні</string>
+    <string name="server_vpn_report_corrupt_result">Результат пошкоджено / результат не відображається</string>
+    <string name="server_vpn_report_other">Інша проблема</string>
+    <string name="server_vpn_report_description_hint">Опишіть проблему</string>
+    <string name="server_vpn_report_send">Надіслати повідомлення</string>
+    <string name="server_vpn_report_sending">Надсилання…</string>
+    <string name="server_vpn_report_sent">Повідомлення надіслано. Дякуємо.</string>
+    <string name="server_vpn_report_failed">Не вдалося надіслати повідомлення. Спробуйте ще раз.</string>
 </resources>

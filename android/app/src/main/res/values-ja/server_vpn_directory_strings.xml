@@ -23,4 +23,18 @@
     <string name="server_vpn_updated_badge">更新済み</string>
     <string name="server_vpn_maintenance_badge">メンテナンス中</string>
     <string name="server_vpn_maintenance_detail">この方式は一時的にメンテナンス中です</string>
+    <string name="server_vpn_report">カタログを報告</string>
+    <string name="server_vpn_report_title">カタログを報告</string>
+    <string name="server_vpn_report_outdated">カタログが古い</string>
+    <string name="server_vpn_report_unavailable">カタログを利用できません</string>
+    <string name="server_vpn_report_not_downloading">ダウンロードできません</string>
+    <string name="server_vpn_report_no_response">応答がありません</string>
+    <string name="server_vpn_report_empty_servers">サーバーが空です</string>
+    <string name="server_vpn_report_corrupt_result">結果が破損している / 結果が表示されない</string>
+    <string name="server_vpn_report_other">その他の問題</string>
+    <string name="server_vpn_report_description_hint">問題を説明してください</string>
+    <string name="server_vpn_report_send">報告を送信</string>
+    <string name="server_vpn_report_sending">送信中…</string>
+    <string name="server_vpn_report_sent">報告を送信しました。ありがとうございます。</string>
+    <string name="server_vpn_report_failed">報告を送信できませんでした。もう一度お試しください。</string>
 </resources>

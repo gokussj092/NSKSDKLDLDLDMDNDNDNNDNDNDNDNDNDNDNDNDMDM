@@ -22,4 +22,18 @@
     <string name="server_vpn_updated_badge">Обновлено</string>
     <string name="server_vpn_maintenance_badge">На обслуживании</string>
     <string name="server_vpn_maintenance_detail">Метод временно на обслуживании</string>
+    <string name="server_vpn_report">Сообщить о каталоге</string>
+    <string name="server_vpn_report_title">Сообщить о каталоге</string>
+    <string name="server_vpn_report_outdated">Каталог устарел</string>
+    <string name="server_vpn_report_unavailable">Каталог недоступен</string>
+    <string name="server_vpn_report_not_downloading">Не загружается</string>
+    <string name="server_vpn_report_no_response">Нет ответа</string>
+    <string name="server_vpn_report_empty_servers">Серверы пусты</string>
+    <string name="server_vpn_report_corrupt_result">Результат повреждён / результат не отображается</string>
+    <string name="server_vpn_report_other">Другая проблема</string>
+    <string name="server_vpn_report_description_hint">Опишите проблему</string>
+    <string name="server_vpn_report_send">Отправить сообщение</string>
+    <string name="server_vpn_report_sending">Отправка…</string>
+    <string name="server_vpn_report_sent">Сообщение отправлено. Спасибо.</string>
+    <string name="server_vpn_report_failed">Не удалось отправить сообщение. Попробуйте ещё раз.</string>
 </resources>

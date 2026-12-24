@@ -22,4 +22,18 @@
     <string name="server_vpn_updated_badge">به‌روزرسانی شده</string>
     <string name="server_vpn_maintenance_badge">در حال نگهداری</string>
     <string name="server_vpn_maintenance_detail">روش به‌طور موقت در حال نگهداری است</string>
+    <string name="server_vpn_report">گزارش کاتالوگ</string>
+    <string name="server_vpn_report_title">گزارش کاتالوگ</string>
+    <string name="server_vpn_report_outdated">کاتالوگ قدیمی است</string>
+    <string name="server_vpn_report_unavailable">کاتالوگ در دسترس نیست</string>
+    <string name="server_vpn_report_not_downloading">دانلود نمی‌شود</string>
+    <string name="server_vpn_report_no_response">پاسخی نیست</string>
+    <string name="server_vpn_report_empty_servers">سرورها خالی‌اند</string>
+    <string name="server_vpn_report_corrupt_result">نتیجه خراب است / نتیجه نشان داده نمی‌شود</string>
+    <string name="server_vpn_report_other">مشکل دیگر</string>
+    <string name="server_vpn_report_description_hint">مشکل را شرح دهید</string>
+    <string name="server_vpn_report_send">ارسال گزارش</string>
+    <string name="server_vpn_report_sending">در حال ارسال…</string>
+    <string name="server_vpn_report_sent">گزارش ارسال شد. سپاسگزاریم.</string>
+    <string name="server_vpn_report_failed">ارسال گزارش ممکن نشد. دوباره تلاش کنید.</string>
 </resources>

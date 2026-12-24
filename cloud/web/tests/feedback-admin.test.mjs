@@ -111,3 +111,12 @@ test("admin endpoint rejects unauthorized reads and CSRF-free mutations",async()
  assert.equal(listing.status,200);
  assert.equal((await listing.json()).feedback.totals.resolved,1);
 });
+test("catalog reports are listed with app slug and catalog version",async()=>{
+ const db=new RedisFake([record(ID_A,{category:"catalog",issues:["catalog_outdated"],
+   catalogAppId:"guruz-tunnel",catalogVersion:168})]);
+ const out=await listFeedback(db,{...filters,category:"catalog"});
+ assert.equal(out.total,1);
+ assert.equal(out.totals.catalog,1);
+ assert.equal(out.items[0].catalogAppId,"guruz-tunnel");
+ assert.equal(out.items[0].catalogVersion,168);
+});

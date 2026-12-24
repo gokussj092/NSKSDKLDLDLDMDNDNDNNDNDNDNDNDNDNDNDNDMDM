@@ -26,4 +26,18 @@
         <item quantity="one">%1$d апликација доступна</item>
         <item quantity="other">%1$d апликација доступно</item>
     </plurals>
+    <string name="server_vpn_report">Пријави каталог</string>
+    <string name="server_vpn_report_title">Пријави каталог</string>
+    <string name="server_vpn_report_outdated">Каталог је застарео</string>
+    <string name="server_vpn_report_unavailable">Каталог није доступан</string>
+    <string name="server_vpn_report_not_downloading">Не преузима се</string>
+    <string name="server_vpn_report_no_response">Нема одговора</string>
+    <string name="server_vpn_report_empty_servers">Сервери су празни</string>
+    <string name="server_vpn_report_corrupt_result">Резултат је оштећен / резултат се не приказује</string>
+    <string name="server_vpn_report_other">Други проблем</string>
+    <string name="server_vpn_report_description_hint">Опишите проблем</string>
+    <string name="server_vpn_report_send">Пошаљи пријаву</string>
+    <string name="server_vpn_report_sending">Шаље се…</string>
+    <string name="server_vpn_report_sent">Пријава је послата. Хвала.</string>
+    <string name="server_vpn_report_failed">Пријава није могла да се пошаље. Покушајте поново.</string>
 </resources>

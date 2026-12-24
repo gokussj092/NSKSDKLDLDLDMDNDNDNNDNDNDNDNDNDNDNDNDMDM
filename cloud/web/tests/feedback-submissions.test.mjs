@@ -78,3 +78,20 @@ test("per-request idempotency returns one receipt without duplicate records",asy
   assert.equal([...records.values()][0].category,"method");
   assert.equal(JSON.stringify([...records.values()][0]).includes("secret"),false);
 });
+test("catalog reports carry only app slug, closed reason and versions",()=>{
+  const report={...base,category:"catalog",appLink:"",description:"",
+    issues:["catalog_outdated"],catalogAppId:"guruz-tunnel",catalogVersion:168};
+  const parsed=validateFeedback(report);
+  assert.equal(parsed.category,"catalog");
+  assert.equal(parsed.catalogAppId,"guruz-tunnel");
+  assert.equal(parsed.catalogVersion,168);
+  assert.deepEqual(parsed.issues,["catalog_outdated"]);
+  assert.equal(validateFeedback({...report,issues:["catalog_other"],description:""}),null);
+  assert.equal(validateFeedback({...report,issues:["catalog_other"],
+    description:"The list stays blank"}).description,"The list stays blank");
+  assert.equal(validateFeedback({...report,catalogAppId:"../secret"}),null);
+  assert.equal(validateFeedback({...report,appLink:"https://example.org"}),null);
+  assert.equal(validateFeedback({...report,description:"x".repeat(501)}),null);
+  const {catalogAppId,catalogVersion,...oldShape}=report;
+  assert.equal(validateFeedback(oldShape),null);
+});

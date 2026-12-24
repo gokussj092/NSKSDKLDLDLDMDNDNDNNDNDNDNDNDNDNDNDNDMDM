@@ -41,6 +41,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.ghostdeveloper.spdecode.parity.AndroidDecoderCatalog
 
 /** Authoritative reference is the USER-PROVIDED 2026-10-08 ChatGPT capture:
@@ -100,7 +101,8 @@ internal fun SpDecodeApp(
     onDecodeText:(String)->Unit={},
     onDecodeCloud:(String)->Unit={},
     onDecodeServerCatalog:()->Unit={},
-    onDecodeServerApp:(String)->Unit={}, 
+    onDecodeServerApp:(String)->Unit={},
+    onReportCatalog:suspend (String,String,String)->Boolean={_,_,_->false},
     serverVpnApps:List<ServerVpnApp> = emptyList(),
     cloudFormats:List<AndroidDecoderCatalog.Format> = emptyList(),
     cloudTextFormats:List<CloudTextRoute> = emptyList(),
@@ -187,7 +189,8 @@ internal fun SpDecodeApp(
                             onPick=onAppAnalysisPick,onRefresh=onAppAnalysisRefresh)
                     3->ServerVpnScreen(busy,serverVpnApps,serverVpnLoading && catalogTransfer==null,serverVpnUnavailable,
                         onDecodeServerCatalog,onDecodeServerApp,onExternalLink,catalogProgress,
-                        adsInlineBanner=adsInlineBanner,adsPreloadInline=adsPreloadInline)
+                        adsInlineBanner=adsInlineBanner,adsPreloadInline=adsPreloadInline,
+                        onReportCatalog=onReportCatalog)
                     else->FunctionalSettingsPanel(language=selectedLanguage,
                         maskCredentials=hideCredentials,
                         telegramCreditUsername=telegramCreditUsername,
@@ -1033,11 +1036,19 @@ private fun ServerVpnScreen(
     catalogProgress:Int?=null,
     adsInlineBanner:@Composable (Int)->Unit={},
     adsPreloadInline:(Int)->Unit={},
+    onReportCatalog:suspend (String,String,String)->Boolean={_,_,_->false},
 ) {
     var selected by rememberSaveable { mutableStateOf(false) }
     var selectedId by rememberSaveable { mutableStateOf("") }
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(ServerVpnListFilter.ALL) }
+    var reportApp by remember { mutableStateOf<ServerVpnApp?>(null) }
+    var reportReason by rememberSaveable { mutableStateOf("catalog_outdated") }
+    var reportDescription by rememberSaveable { mutableStateOf("") }
+    var reportSending by remember { mutableStateOf(false) }
+    var reportSent by remember { mutableStateOf(false) }
+    var reportFailed by remember { mutableStateOf(false) }
+    val reportScope=rememberCoroutineScope()
     val context=LocalContext.current
     val favoritesStore=remember(context) { ServerVpnFavorites(context) }
     var favoriteIds by remember(favoritesStore) { mutableStateOf(favoritesStore.read()) }
@@ -1300,6 +1311,21 @@ private fun ServerVpnScreen(
                                                 else R.string.server_vpn_favorite_add),
                                             tint=if(isFavorite) Color(0xFFB895EC) else Secondary)
                                     }
+                                    IconButton(
+                                        onClick={
+                                            reportApp=app
+                                            reportReason="catalog_outdated"
+                                            reportDescription=""
+                                            reportSent=false
+                                            reportFailed=false
+                                        },
+                                        modifier=Modifier.size(40.dp)
+                                            .testTag("server_vpn_report_"+app.id),
+                                    ) {
+                                        Icon(Icons.Outlined.Warning,
+                                            stringResource(R.string.server_vpn_report),
+                                            tint=Secondary)
+                                    }
                                     Icon(if(expanded) Icons.Outlined.ExpandLess
                                         else Icons.Outlined.ChevronRight,
                                         null,tint=Secondary,modifier=Modifier.size(20.dp))
@@ -1350,7 +1376,96 @@ private fun ServerVpnScreen(
                     }
                 }
             }
-        }else{
+        }
+        reportApp?.let { app ->
+            Dialog(onDismissRequest={if(!reportSending)reportApp=null}) {
+                Surface(color=Panel,shape=RoundedCornerShape(18.dp),
+                    border=BorderStroke(1.dp,Outline),
+                    modifier=Modifier.fillMaxWidth().testTag("server_vpn_report_dialog")) {
+                    Column(Modifier.padding(18.dp)
+                        .verticalScroll(rememberScrollState()),
+                        verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.server_vpn_report_title),
+                            color=White,fontSize=17.sp,fontWeight=FontWeight.Bold)
+                        Text(app.name,color=Secondary,fontSize=13.sp)
+                        listOf(
+                            "catalog_outdated" to R.string.server_vpn_report_outdated,
+                            "catalog_unavailable" to R.string.server_vpn_report_unavailable,
+                            "catalog_not_downloading" to R.string.server_vpn_report_not_downloading,
+                            "catalog_no_response" to R.string.server_vpn_report_no_response,
+                            "catalog_empty_servers" to R.string.server_vpn_report_empty_servers,
+                            "catalog_corrupt_result" to R.string.server_vpn_report_corrupt_result,
+                            "catalog_other" to R.string.server_vpn_report_other,
+                        ).forEach { (reason,label) ->
+                            Row(verticalAlignment=Alignment.CenterVertically,
+                                modifier=Modifier.fillMaxWidth()
+                                    .clickable(enabled=!reportSending){reportReason=reason}
+                                    .testTag("server_vpn_report_reason_"+reason)) {
+                                RadioButton(selected=reportReason==reason,
+                                    onClick={reportReason=reason},enabled=!reportSending,
+                                    colors=RadioButtonDefaults.colors(
+                                        selectedColor=White,unselectedColor=Secondary))
+                                Text(stringResource(label),color=White,fontSize=14.sp)
+                            }
+                        }
+                        if(reportReason=="catalog_other") OutlinedTextField(
+                            value=reportDescription,
+                            onValueChange={if(it.length<=500)reportDescription=it},
+                            placeholder={Text(stringResource(
+                                R.string.server_vpn_report_description_hint))},
+                            enabled=!reportSending,
+                            modifier=Modifier.fillMaxWidth()
+                                .testTag("server_vpn_report_description"),
+                            shape=RoundedCornerShape(13.dp),
+                            colors=OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor=Secondary,unfocusedBorderColor=Outline,
+                                focusedTextColor=White,unfocusedTextColor=White,
+                                cursorColor=White,focusedPlaceholderColor=Secondary,
+                                unfocusedPlaceholderColor=Secondary),
+                        )
+                        if(reportSent) Text(stringResource(R.string.server_vpn_report_sent),
+                            color=White,fontSize=13.sp,
+                            modifier=Modifier.testTag("server_vpn_report_sent"))
+                        if(reportFailed) Text(stringResource(R.string.server_vpn_report_failed),
+                            color=Secondary,fontSize=13.sp,
+                            modifier=Modifier.testTag("server_vpn_report_failed"))
+                        Row(horizontalArrangement=Arrangement.spacedBy(9.dp),
+                            modifier=Modifier.fillMaxWidth()) {
+                            Button(onClick={reportApp=null},enabled=!reportSending,
+                                modifier=Modifier.weight(1f).heightIn(min=48.dp),
+                                shape=RoundedCornerShape(13.dp),
+                                colors=ButtonDefaults.buttonColors(
+                                    containerColor=Raised,contentColor=White)) {
+                                Text(stringResource(R.string.close))
+                            }
+                            Button(onClick={
+                                    reportSending=true;reportFailed=false
+                                    reportScope.launch {
+                                        val ok=onReportCatalog(app.id,reportReason,
+                                            if(reportReason=="catalog_other")
+                                                reportDescription.trim() else "")
+                                        reportSending=false
+                                        if(ok)reportSent=true else reportFailed=true
+                                    }
+                                },
+                                enabled=!reportSending && !reportSent &&
+                                    (reportReason!="catalog_other" ||
+                                        reportDescription.trim().length>=3),
+                                modifier=Modifier.weight(1f).heightIn(min=48.dp)
+                                    .testTag("server_vpn_report_send"),
+                                shape=RoundedCornerShape(13.dp),
+                                colors=ButtonDefaults.buttonColors(
+                                    containerColor=White,contentColor=Background)) {
+                                Text(stringResource(if(reportSending)
+                                    R.string.server_vpn_report_sending
+                                    else R.string.server_vpn_report_send))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if(!BuildConfig.SPDECODE_CLOUD_ENABLED){
             Column(Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Surface(

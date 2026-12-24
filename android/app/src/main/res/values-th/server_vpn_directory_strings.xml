@@ -26,4 +26,18 @@
         <item quantity="one">มีแอป %1$d แอป</item>
         <item quantity="other">มีแอป %1$d แอป</item>
     </plurals>
+    <string name="server_vpn_report">รายงานแค็ตตาล็อก</string>
+    <string name="server_vpn_report_title">รายงานแค็ตตาล็อก</string>
+    <string name="server_vpn_report_outdated">แค็ตตาล็อกล้าสมัย</string>
+    <string name="server_vpn_report_unavailable">แค็ตตาล็อกไม่พร้อมใช้งาน</string>
+    <string name="server_vpn_report_not_downloading">ดาวน์โหลดไม่ได้</string>
+    <string name="server_vpn_report_no_response">ไม่มีการตอบสนอง</string>
+    <string name="server_vpn_report_empty_servers">เซิร์ฟเวอร์ว่างเปล่า</string>
+    <string name="server_vpn_report_corrupt_result">ผลลัพธ์เสียหาย / ไม่แสดงผลลัพธ์</string>
+    <string name="server_vpn_report_other">ปัญหาอื่น</string>
+    <string name="server_vpn_report_description_hint">อธิบายปัญหา</string>
+    <string name="server_vpn_report_send">ส่งรายงาน</string>
+    <string name="server_vpn_report_sending">กำลังส่ง…</string>
+    <string name="server_vpn_report_sent">ส่งรายงานแล้ว ขอบคุณ</string>
+    <string name="server_vpn_report_failed">ส่งรายงานไม่ได้ โปรดลองอีกครั้ง</string>
 </resources>

@@ -26,4 +26,18 @@
         <item quantity="one">%1$d aplikace k dispozici</item>
         <item quantity="other">Počet dostupných aplikací: %1$d</item>
     </plurals>
+    <string name="server_vpn_report">Nahlásit katalog</string>
+    <string name="server_vpn_report_title">Nahlásit katalog</string>
+    <string name="server_vpn_report_outdated">Katalog je zastaralý</string>
+    <string name="server_vpn_report_unavailable">Katalog není dostupný</string>
+    <string name="server_vpn_report_not_downloading">Nestahuje se</string>
+    <string name="server_vpn_report_no_response">Bez odezvy</string>
+    <string name="server_vpn_report_empty_servers">Prázdné servery</string>
+    <string name="server_vpn_report_corrupt_result">Poškozený výsledek / výsledek se nezobrazuje</string>
+    <string name="server_vpn_report_other">Jiný problém</string>
+    <string name="server_vpn_report_description_hint">Popište problém</string>
+    <string name="server_vpn_report_send">Odeslat hlášení</string>
+    <string name="server_vpn_report_sending">Odesílání…</string>
+    <string name="server_vpn_report_sent">Hlášení odesláno. Děkujeme.</string>
+    <string name="server_vpn_report_failed">Hlášení se nepodařilo odeslat. Zkuste to znovu.</string>
 </resources>

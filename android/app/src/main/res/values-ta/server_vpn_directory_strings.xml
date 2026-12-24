@@ -26,4 +26,18 @@
         <item quantity="one">%1$d செயலி கிடைக்கிறது</item>
         <item quantity="other">%1$d செயலிகள் கிடைக்கின்றன</item>
     </plurals>
+    <string name="server_vpn_report">பட்டியலைப் புகாரளிக்கவும்</string>
+    <string name="server_vpn_report_title">பட்டியலைப் புகாரளிக்கவும்</string>
+    <string name="server_vpn_report_outdated">பட்டியல் காலாவதியானது</string>
+    <string name="server_vpn_report_unavailable">பட்டியல் கிடைக்கவில்லை</string>
+    <string name="server_vpn_report_not_downloading">பதிவிறக்கம் ஆகவில்லை</string>
+    <string name="server_vpn_report_no_response">பதில் இல்லை</string>
+    <string name="server_vpn_report_empty_servers">சேவையகங்கள் காலி</string>
+    <string name="server_vpn_report_corrupt_result">முடிவு சிதைந்துள்ளது / முடிவு காட்டப்படவில்லை</string>
+    <string name="server_vpn_report_other">வேறு சிக்கல்</string>
+    <string name="server_vpn_report_description_hint">சிக்கலை விவரிக்கவும்</string>
+    <string name="server_vpn_report_send">புகாரை அனுப்பவும்</string>
+    <string name="server_vpn_report_sending">அனுப்பப்படுகிறது…</string>
+    <string name="server_vpn_report_sent">புகார் அனுப்பப்பட்டது. நன்றி.</string>
+    <string name="server_vpn_report_failed">புகாரை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
 </resources>

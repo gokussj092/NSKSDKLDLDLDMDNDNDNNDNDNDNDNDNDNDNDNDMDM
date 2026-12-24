@@ -1,12 +1,16 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
-const categories={method:"Nuevo método APK",bug:"Reporte de error",suggestion:"Sugerencia"};
+const categories={method:"Nuevo método APK",bug:"Reporte de error",suggestion:"Sugerencia",catalog:"Reporte de catálogo"};
 const states={new:"Nuevo",reviewing:"En revisión",in_progress:"En proceso",resolved:"Resuelto",rejected:"No procede",archived:"Archivado"};
 const priorities={low:"Baja",normal:"Normal",high:"Alta"};
 const issues={decode_failed:"Falló el descifrado",catalog_download:"Error al descargar el catálogo",
  import_failed:"Fallo al importar",export_failed:"Fallo al exportar / unlocked",
- app_crash:"Cierre inesperado",cloud_access:"Error de acceso Cloud",other:"Otro error"};
+ app_crash:"Cierre inesperado",cloud_access:"Error de acceso Cloud",other:"Otro error",
+ catalog_outdated:"Catálogo desactualizado",catalog_unavailable:"Catálogo no disponible",
+ catalog_not_downloading:"No se descarga",catalog_no_response:"Sin respuesta",
+ catalog_empty_servers:"Servidores vacíos",catalog_corrupt_result:"Resultado corrupto / no muestra resultado",
+ catalog_other:"Otro problema"};
 const action=body=>({method:"POST",cache:"no-store",credentials:"same-origin",
  headers:{"Content-Type":"application/json","X-SPDecode-Admin-Action":"1"},body:JSON.stringify(body)});
 const date=v=>{const n=Date.parse(v||"");return Number.isFinite(n)?
@@ -126,12 +130,16 @@ export default function AdminFeedback(){
        {cleanLink(item.appLink)?<a href={item.appLink} target="_blank"
         rel="noopener noreferrer" referrerPolicy="no-referrer">{item.appLink}</a>:<span>Enlace no válido</span>}
       </div>}
+      {item.category==="catalog"&&<div className="sp-feedback-field">
+       <strong>App del catálogo</strong>
+       <p><code>{item.catalogAppId||"Sin identificar"}</code> · Catálogo v{item.catalogVersion||0}</p>
+      </div>}
       {!!item.issues?.length&&<div className="sp-feedback-field">
        <strong>Errores marcados</strong>
        <ul>{item.issues.map((v,i)=><li key={i}>{issues[v]||"Otro error"}</li>)}</ul>
       </div>}
       <div className="sp-feedback-field">
-       <strong>{item.category==="bug"?"Informe adicional (opcional)":"Descripción del usuario"}</strong>
+       <strong>{["bug","catalog"].includes(item.category)?"Informe adicional (opcional)":"Descripción del usuario"}</strong>
        <p>{item.description||"Sin descripción adicional"}</p>
       </div>
       <form className="sp-feedback-review-form" onSubmit={save}>

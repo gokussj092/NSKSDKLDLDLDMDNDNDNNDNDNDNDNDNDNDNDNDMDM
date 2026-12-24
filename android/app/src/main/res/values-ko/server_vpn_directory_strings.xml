@@ -26,4 +26,18 @@
         <item quantity="one">%1$d개의 앱 사용 가능</item>
         <item quantity="other">%1$d개의 앱 사용 가능</item>
     </plurals>
+    <string name="server_vpn_report">카탈로그 신고</string>
+    <string name="server_vpn_report_title">카탈로그 신고</string>
+    <string name="server_vpn_report_outdated">카탈로그가 오래됨</string>
+    <string name="server_vpn_report_unavailable">카탈로그를 사용할 수 없음</string>
+    <string name="server_vpn_report_not_downloading">다운로드되지 않음</string>
+    <string name="server_vpn_report_no_response">응답 없음</string>
+    <string name="server_vpn_report_empty_servers">서버가 비어 있음</string>
+    <string name="server_vpn_report_corrupt_result">결과 손상 / 결과가 표시되지 않음</string>
+    <string name="server_vpn_report_other">기타 문제</string>
+    <string name="server_vpn_report_description_hint">문제를 설명하세요</string>
+    <string name="server_vpn_report_send">신고 보내기</string>
+    <string name="server_vpn_report_sending">보내는 중…</string>
+    <string name="server_vpn_report_sent">신고가 전송되었습니다. 감사합니다.</string>
+    <string name="server_vpn_report_failed">신고를 보낼 수 없습니다. 다시 시도하세요.</string>
 </resources>

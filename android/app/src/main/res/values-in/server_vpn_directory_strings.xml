@@ -22,4 +22,18 @@
     <string name="server_vpn_updated_badge">Diperbarui</string>
     <string name="server_vpn_maintenance_badge">Dalam pemeliharaan</string>
     <string name="server_vpn_maintenance_detail">Metode sedang dalam pemeliharaan sementara</string>
+    <string name="server_vpn_report">Laporkan katalog</string>
+    <string name="server_vpn_report_title">Laporkan katalog</string>
+    <string name="server_vpn_report_outdated">Katalog usang</string>
+    <string name="server_vpn_report_unavailable">Katalog tidak tersedia</string>
+    <string name="server_vpn_report_not_downloading">Tidak terunduh</string>
+    <string name="server_vpn_report_no_response">Tidak ada respons</string>
+    <string name="server_vpn_report_empty_servers">Server kosong</string>
+    <string name="server_vpn_report_corrupt_result">Hasil rusak / hasil tidak ditampilkan</string>
+    <string name="server_vpn_report_other">Masalah lain</string>
+    <string name="server_vpn_report_description_hint">Jelaskan masalahnya</string>
+    <string name="server_vpn_report_send">Kirim laporan</string>
+    <string name="server_vpn_report_sending">Mengirim…</string>
+    <string name="server_vpn_report_sent">Laporan terkirim. Terima kasih.</string>
+    <string name="server_vpn_report_failed">Laporan tidak dapat dikirim. Coba lagi.</string>
 </resources>

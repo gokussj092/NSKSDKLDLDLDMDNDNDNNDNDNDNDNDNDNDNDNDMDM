@@ -6,7 +6,9 @@ import {store,throttle} from "./c3-store.mjs";
 import {boundRequestClaims} from "./v2-bound-request.mjs";
 const MAX_ITEMS=500,TTL=90*24*3600;
 const ISSUE_IDS=new Set(["decode_failed","catalog_download","import_failed","export_failed","app_crash","cloud_access","other"]);
-const CATEGORIES=new Set(["method","bug","suggestion"]);
+const CATEGORIES=new Set(["method","bug","suggestion","catalog"]);
+const CATALOG_REASONS=new Set(["catalog_outdated","catalog_unavailable","catalog_not_downloading","catalog_no_response","catalog_empty_servers","catalog_corrupt_result","catalog_other"]);
+const CATALOG_APP_ID=/^[a-z0-9][a-z0-9._-]{0,79}$/;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const plain=s=>typeof s==="string" && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s);
 function publicLink(input){
@@ -22,27 +24,41 @@ function publicLink(input){
   }catch{return null;}
 }
 export function validateFeedback(input){
-  if(!input||typeof input!=="object"||Array.isArray(input)||
-     Object.keys(input).sort().join(",")!=="appBuild,appLink,appVersion,category,description,issues,submissionId" ||
+  if(!input||typeof input!=="object"||Array.isArray(input))return null;
+  const keys=Object.keys(input).sort().join(",");
+  const catalogShape=keys==="appBuild,appLink,appVersion,catalogAppId,catalogVersion,category,description,issues,submissionId";
+  if((keys!=="appBuild,appLink,appVersion,category,description,issues,submissionId"&&!catalogShape) ||
      !CATEGORIES.has(input.category) || !UUID.test(input.submissionId) ||
      !plain(input.appVersion)||!/^\d+\.\d+\.\d+$/.test(input.appVersion)||
      !Number.isInteger(input.appBuild)||input.appBuild<1||input.appBuild>100000 ||
      !plain(input.appLink)||input.appLink.length>1500||
      !plain(input.description)||input.description.length>2000 ||
      !Array.isArray(input.issues)||input.issues.length>ISSUE_IDS.size ||
-     input.issues.some(x=>!ISSUE_IDS.has(x))||
+     input.issues.some(x=>!ISSUE_IDS.has(x)&&!CATALOG_REASONS.has(x))||
      new Set(input.issues).size!==input.issues.length)return null;
+  if(catalogShape!==(input.category==="catalog"))return null;
   if(input.category==="method"){
     if(!publicLink(input.appLink)||input.description.trim().length<10 ||input.issues.length)return null;
   }else if(input.category==="bug"){
     if(input.appLink||input.issues.length===0)return null; // Description intentionally optional
+  }else if(input.category==="catalog"){
+    // Catalog reports carry only the catalog app slug, one closed reason,
+    // an optional short description and versions. No links, credentials,
+    // decoded content or device identifiers are accepted.
+    if(input.appLink||input.issues.length!==1||!CATALOG_REASONS.has(input.issues[0])||
+       !plain(input.catalogAppId)||!CATALOG_APP_ID.test(input.catalogAppId)||
+       !Number.isInteger(input.catalogVersion)||input.catalogVersion<0||input.catalogVersion>999999999||
+       input.description.trim().length>500||
+       (input.issues[0]==="catalog_other"&&input.description.trim().length<3))return null;
   }else if(input.appLink||input.issues.length||input.description.trim().length<10)return null;
   return {
     category:input.category,
     appLink:input.category==="method"?publicLink(input.appLink):"",
     description:input.description.trim(),
-    issues:input.category==="bug"?input.issues:[],
+    issues:["bug","catalog"].includes(input.category)?input.issues:[],
     appVersion:input.appVersion,appBuild:input.appBuild,
+    ...(input.category==="catalog"?{catalogAppId:input.catalogAppId,
+      catalogVersion:input.catalogVersion}:{}),
   };
 }
 const lua=`local old=redis.call('GET',KEYS[1])

@@ -8,7 +8,7 @@ import {jsonReply} from "./responses.mjs";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const statuses=new Set(["new","reviewing","in_progress","resolved","rejected","archived"]);
 const priorities=new Set(["low","normal","high"]);
-const categories=new Set(["method","bug","suggestion"]);
+const categories=new Set(["method","bug","suggestion","catalog"]);
 const PAGE_SIZE=20,MAX_ITEMS=500;
 const key=id=>"spfeedback:record:"+id;
 const fail=(code,status)=>jsonReply({status:"error",error:{code}},status,{"Cache-Control":"private, no-store"});
@@ -28,6 +28,8 @@ function safeRecord(r){
     appLink:r.appLink,description:r.description,issues:r.issues.filter(v=>typeof v==="string"),
     appVersion:typeof r.appVersion==="string"?r.appVersion.slice(0,30):"",
     appBuild:Number.isSafeInteger(r.appBuild)?r.appBuild:0,
+    catalogAppId:typeof r.catalogAppId==="string"&&/^[a-z0-9][a-z0-9._-]{0,79}$/.test(r.catalogAppId)?r.catalogAppId:"",
+    catalogVersion:Number.isSafeInteger(r.catalogVersion)&&r.catalogVersion>=0?r.catalogVersion:0,
     status:statusOf(r),priority:priorityOf(r),
     operatorNote:typeof r.operatorNote==="string"?r.operatorNote.slice(0,600):"",
     updatedAt:typeof r.updatedAt==="string"?r.updatedAt:null,
@@ -69,6 +71,7 @@ export async function listFeedback(redis,filters){
     method:available.filter(x=>x.category==="method").length,
     bug:available.filter(x=>x.category==="bug").length,
     suggestion:available.filter(x=>x.category==="suggestion").length,
+    catalog:available.filter(x=>x.category==="catalog").length,
   };
   const filtered=available.filter(x=>
     (filters.category==="all"||x.category===filters.category)&&

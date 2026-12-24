@@ -26,4 +26,18 @@
         <item quantity="one">%1$d ایپ دستیاب ہے</item>
         <item quantity="other">%1$d ایپس دستیاب ہیں</item>
     </plurals>
+    <string name="server_vpn_report">کیٹلاگ کی اطلاع دیں</string>
+    <string name="server_vpn_report_title">کیٹلاگ کی اطلاع دیں</string>
+    <string name="server_vpn_report_outdated">کیٹلاگ پرانا ہے</string>
+    <string name="server_vpn_report_unavailable">کیٹلاگ دستیاب نہیں</string>
+    <string name="server_vpn_report_not_downloading">ڈاؤن لوڈ نہیں ہوتا</string>
+    <string name="server_vpn_report_no_response">کوئی جواب نہیں</string>
+    <string name="server_vpn_report_empty_servers">سرور خالی ہیں</string>
+    <string name="server_vpn_report_corrupt_result">نتیجہ خراب ہے / نتیجہ ظاہر نہیں ہوتا</string>
+    <string name="server_vpn_report_other">دوسرا مسئلہ</string>
+    <string name="server_vpn_report_description_hint">مسئلہ بیان کریں</string>
+    <string name="server_vpn_report_send">رپورٹ بھیجیں</string>
+    <string name="server_vpn_report_sending">بھیجا جا رہا ہے…</string>
+    <string name="server_vpn_report_sent">رپورٹ بھیج دی گئی۔ شکریہ۔</string>
+    <string name="server_vpn_report_failed">رپورٹ نہیں بھیجی جا سکی۔ دوبارہ کوشش کریں۔</string>
 </resources>

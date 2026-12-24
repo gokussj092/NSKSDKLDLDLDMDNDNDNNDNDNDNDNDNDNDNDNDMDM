@@ -22,4 +22,18 @@
     <string name="server_vpn_updated_badge">تم التحديث</string>
     <string name="server_vpn_maintenance_badge">قيد الصيانة</string>
     <string name="server_vpn_maintenance_detail">الطريقة قيد الصيانة مؤقتًا</string>
+    <string name="server_vpn_report">الإبلاغ عن الكتالوج</string>
+    <string name="server_vpn_report_title">الإبلاغ عن الكتالوج</string>
+    <string name="server_vpn_report_outdated">الكتالوج قديم</string>
+    <string name="server_vpn_report_unavailable">الكتالوج غير متاح</string>
+    <string name="server_vpn_report_not_downloading">لا يتم التنزيل</string>
+    <string name="server_vpn_report_no_response">لا توجد استجابة</string>
+    <string name="server_vpn_report_empty_servers">خوادم فارغة</string>
+    <string name="server_vpn_report_corrupt_result">نتيجة تالفة / لا تظهر النتيجة</string>
+    <string name="server_vpn_report_other">مشكلة أخرى</string>
+    <string name="server_vpn_report_description_hint">صف المشكلة</string>
+    <string name="server_vpn_report_send">إرسال البلاغ</string>
+    <string name="server_vpn_report_sending">جارٍ الإرسال…</string>
+    <string name="server_vpn_report_sent">تم إرسال البلاغ. شكرًا لك.</string>
+    <string name="server_vpn_report_failed">تعذر إرسال البلاغ. حاول مرة أخرى.</string>
 </resources>

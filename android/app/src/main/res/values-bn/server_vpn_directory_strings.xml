@@ -26,4 +26,18 @@
         <item quantity="one">%1$dটি অ্যাপ উপলব্ধ</item>
         <item quantity="other">%1$dটি অ্যাপ উপলব্ধ</item>
     </plurals>
+    <string name="server_vpn_report">ক্যাটালগ রিপোর্ট করুন</string>
+    <string name="server_vpn_report_title">ক্যাটালগ রিপোর্ট করুন</string>
+    <string name="server_vpn_report_outdated">ক্যাটালগ পুরনো</string>
+    <string name="server_vpn_report_unavailable">ক্যাটালগ উপলব্ধ নয়</string>
+    <string name="server_vpn_report_not_downloading">ডাউনলোড হয় না</string>
+    <string name="server_vpn_report_no_response">কোনো সাড়া নেই</string>
+    <string name="server_vpn_report_empty_servers">সার্ভার খালি</string>
+    <string name="server_vpn_report_corrupt_result">ফলাফল নষ্ট / ফলাফল দেখা যায় না</string>
+    <string name="server_vpn_report_other">অন্য সমস্যা</string>
+    <string name="server_vpn_report_description_hint">সমস্যাটি বর্ণনা করুন</string>
+    <string name="server_vpn_report_send">রিপোর্ট পাঠান</string>
+    <string name="server_vpn_report_sending">পাঠানো হচ্ছে…</string>
+    <string name="server_vpn_report_sent">রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ।</string>
+    <string name="server_vpn_report_failed">রিপোর্ট পাঠানো যায়নি। আবার চেষ্টা করুন।</string>
 </resources>

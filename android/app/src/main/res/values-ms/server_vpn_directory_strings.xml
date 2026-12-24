@@ -26,4 +26,18 @@
         <item quantity="one">%1$d aplikasi tersedia</item>
         <item quantity="other">%1$d aplikasi tersedia</item>
     </plurals>
+    <string name="server_vpn_report">Laporkan katalog</string>
+    <string name="server_vpn_report_title">Laporkan katalog</string>
+    <string name="server_vpn_report_outdated">Katalog lapuk</string>
+    <string name="server_vpn_report_unavailable">Katalog tidak tersedia</string>
+    <string name="server_vpn_report_not_downloading">Tidak dimuat turun</string>
+    <string name="server_vpn_report_no_response">Tiada respons</string>
+    <string name="server_vpn_report_empty_servers">Pelayan kosong</string>
+    <string name="server_vpn_report_corrupt_result">Hasil rosak / hasil tidak dipaparkan</string>
+    <string name="server_vpn_report_other">Masalah lain</string>
+    <string name="server_vpn_report_description_hint">Terangkan masalah</string>
+    <string name="server_vpn_report_send">Hantar laporan</string>
+    <string name="server_vpn_report_sending">Menghantar…</string>
+    <string name="server_vpn_report_sent">Laporan dihantar. Terima kasih.</string>
+    <string name="server_vpn_report_failed">Laporan tidak dapat dihantar. Cuba lagi.</string>
 </resources>

@@ -26,4 +26,18 @@
         <item quantity="one">មានកម្មវិធី %1$d</item>
         <item quantity="other">មានកម្មវិធី %1$d</item>
     </plurals>
+    <string name="server_vpn_report">រាយការណ៍កាតាឡុក</string>
+    <string name="server_vpn_report_title">រាយការណ៍កាតាឡុក</string>
+    <string name="server_vpn_report_outdated">កាតាឡុកហួសសម័យ</string>
+    <string name="server_vpn_report_unavailable">កាតាឡុកមិនមាន</string>
+    <string name="server_vpn_report_not_downloading">ទាញយកមិនបាន</string>
+    <string name="server_vpn_report_no_response">គ្មានការឆ្លើយតប</string>
+    <string name="server_vpn_report_empty_servers">ម៉ាស៊ីនមេទទេ</string>
+    <string name="server_vpn_report_corrupt_result">លទ្ធផលខូច / មិនបង្ហាញលទ្ធផល</string>
+    <string name="server_vpn_report_other">បញ្ហាផ្សេងទៀត</string>
+    <string name="server_vpn_report_description_hint">ពិពណ៌នាបញ្ហា</string>
+    <string name="server_vpn_report_send">ផ្ញើរបាយការណ៍</string>
+    <string name="server_vpn_report_sending">កំពុងផ្ញើ…</string>
+    <string name="server_vpn_report_sent">បានផ្ញើរបាយការណ៍។ សូមអរគុណ។</string>
+    <string name="server_vpn_report_failed">មិនអាចផ្ញើរបាយការណ៍បានទេ។ សូមព្យាយាមម្តងទៀត។</string>
 </resources>

@@ -26,4 +26,18 @@
         <item quantity="one">%1$d εφαρμογή διαθέσιμη</item>
         <item quantity="other">%1$d εφαρμογές διαθέσιμες</item>
     </plurals>
+    <string name="server_vpn_report">Αναφορά καταλόγου</string>
+    <string name="server_vpn_report_title">Αναφορά καταλόγου</string>
+    <string name="server_vpn_report_outdated">Ο κατάλογος είναι παλιός</string>
+    <string name="server_vpn_report_unavailable">Ο κατάλογος δεν είναι διαθέσιμος</string>
+    <string name="server_vpn_report_not_downloading">Δεν γίνεται λήψη</string>
+    <string name="server_vpn_report_no_response">Καμία απόκριση</string>
+    <string name="server_vpn_report_empty_servers">Κενοί διακομιστές</string>
+    <string name="server_vpn_report_corrupt_result">Κατεστραμμένο αποτέλεσμα / δεν εμφανίζεται αποτέλεσμα</string>
+    <string name="server_vpn_report_other">Άλλο πρόβλημα</string>
+    <string name="server_vpn_report_description_hint">Περιγράψτε το πρόβλημα</string>
+    <string name="server_vpn_report_send">Αποστολή αναφοράς</string>
+    <string name="server_vpn_report_sending">Αποστολή…</string>
+    <string name="server_vpn_report_sent">Η αναφορά στάλθηκε. Ευχαριστούμε.</string>
+    <string name="server_vpn_report_failed">Δεν ήταν δυνατή η αποστολή. Δοκιμάστε ξανά.</string>
 </resources>

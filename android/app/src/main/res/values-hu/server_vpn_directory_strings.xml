@@ -26,4 +26,18 @@
         <item quantity="one">%1$d alkalmazás érhető el</item>
         <item quantity="other">%1$d alkalmazás található a katalógusban</item>
     </plurals>
+    <string name="server_vpn_report">Katalógus jelentése</string>
+    <string name="server_vpn_report_title">Katalógus jelentése</string>
+    <string name="server_vpn_report_outdated">A katalógus elavult</string>
+    <string name="server_vpn_report_unavailable">A katalógus nem elérhető</string>
+    <string name="server_vpn_report_not_downloading">Nem töltődik le</string>
+    <string name="server_vpn_report_no_response">Nincs válasz</string>
+    <string name="server_vpn_report_empty_servers">Üres szerverek</string>
+    <string name="server_vpn_report_corrupt_result">Sérült eredmény / az eredmény nem jelenik meg</string>
+    <string name="server_vpn_report_other">Egyéb probléma</string>
+    <string name="server_vpn_report_description_hint">Írja le a problémát</string>
+    <string name="server_vpn_report_send">Jelentés küldése</string>
+    <string name="server_vpn_report_sending">Küldés…</string>
+    <string name="server_vpn_report_sent">Jelentés elküldve. Köszönjük.</string>
+    <string name="server_vpn_report_failed">A jelentést nem sikerült elküldeni. Próbálja újra.</string>
 </resources>

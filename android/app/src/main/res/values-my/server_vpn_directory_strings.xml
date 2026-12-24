@@ -26,4 +26,18 @@
         <item quantity="one">%1$d အက်ပ် ရရှိနိုင်ပါသည်</item>
         <item quantity="other">%1$d အက်ပ် ရရှိနိုင်ပါသည်</item>
     </plurals>
+    <string name="server_vpn_report">ကတ်တလောက် တိုင်ကြားရန်</string>
+    <string name="server_vpn_report_title">ကတ်တလောက် တိုင်ကြားရန်</string>
+    <string name="server_vpn_report_outdated">ကတ်တလောက် ခေတ်နောက်ကျနေသည်</string>
+    <string name="server_vpn_report_unavailable">ကတ်တလောက် မရနိုင်ပါ</string>
+    <string name="server_vpn_report_not_downloading">ဒေါင်းလုဒ် မလုပ်ပါ</string>
+    <string name="server_vpn_report_no_response">တုံ့ပြန်မှု မရှိပါ</string>
+    <string name="server_vpn_report_empty_servers">ဆာဗာများ ဗလာဖြစ်နေသည်</string>
+    <string name="server_vpn_report_corrupt_result">ရလဒ် ပျက်စီးနေသည် / ရလဒ် မပြပါ</string>
+    <string name="server_vpn_report_other">အခြားပြဿနာ</string>
+    <string name="server_vpn_report_description_hint">ပြဿနာကို ဖော်ပြပါ</string>
+    <string name="server_vpn_report_send">အစီရင်ခံစာ ပို့ရန်</string>
+    <string name="server_vpn_report_sending">ပို့နေသည်…</string>
+    <string name="server_vpn_report_sent">အစီရင်ခံစာ ပို့ပြီးပါပြီ။ ကျေးဇူးတင်ပါသည်။</string>
+    <string name="server_vpn_report_failed">အစီရင်ခံစာ ပို့၍ မရပါ။ ထပ်ကြိုးစားပါ။</string>
 </resources>

@@ -26,4 +26,18 @@
         <item quantity="one">%1$d aplicación disponible</item>
         <item quantity="other">%1$d aplicaciones disponibles</item>
     </plurals>
+    <string name="server_vpn_report">Reportar catálogo</string>
+    <string name="server_vpn_report_title">Reportar catálogo</string>
+    <string name="server_vpn_report_outdated">Catálogo desactualizado</string>
+    <string name="server_vpn_report_unavailable">Catálogo no disponible</string>
+    <string name="server_vpn_report_not_downloading">No se descarga</string>
+    <string name="server_vpn_report_no_response">Sin respuesta</string>
+    <string name="server_vpn_report_empty_servers">Servidores vacíos</string>
+    <string name="server_vpn_report_corrupt_result">Resultado corrupto / no muestra resultado</string>
+    <string name="server_vpn_report_other">Otro problema</string>
+    <string name="server_vpn_report_description_hint">Describe el problema</string>
+    <string name="server_vpn_report_send">Enviar reporte</string>
+    <string name="server_vpn_report_sending">Enviando…</string>
+    <string name="server_vpn_report_sent">Reporte enviado. Gracias.</string>
+    <string name="server_vpn_report_failed">No se pudo enviar el reporte. Inténtalo de nuevo.</string>
 </resources>

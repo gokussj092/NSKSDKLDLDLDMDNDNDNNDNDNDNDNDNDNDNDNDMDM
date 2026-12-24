@@ -26,4 +26,18 @@
         <item quantity="one">%1$d app ang available</item>
         <item quantity="other">%1$d app ang available</item>
     </plurals>
+    <string name="server_vpn_report">I-report ang catalog</string>
+    <string name="server_vpn_report_title">I-report ang catalog</string>
+    <string name="server_vpn_report_outdated">Luma na ang catalog</string>
+    <string name="server_vpn_report_unavailable">Hindi available ang catalog</string>
+    <string name="server_vpn_report_not_downloading">Hindi mada-download</string>
+    <string name="server_vpn_report_no_response">Walang tugon</string>
+    <string name="server_vpn_report_empty_servers">Walang laman ang mga server</string>
+    <string name="server_vpn_report_corrupt_result">Sirang resulta / hindi ipinapakita ang resulta</string>
+    <string name="server_vpn_report_other">Ibang problema</string>
+    <string name="server_vpn_report_description_hint">Ilarawan ang problema</string>
+    <string name="server_vpn_report_send">Ipadala ang report</string>
+    <string name="server_vpn_report_sending">Ipinapadala…</string>
+    <string name="server_vpn_report_sent">Naipadala ang report. Salamat.</string>
+    <string name="server_vpn_report_failed">Hindi maipadala ang report. Subukan muli.</string>
 </resources>

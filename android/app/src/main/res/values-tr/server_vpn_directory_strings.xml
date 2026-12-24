@@ -23,4 +23,18 @@
     <string name="server_vpn_updated_badge">Güncellendi</string>
     <string name="server_vpn_maintenance_badge">Bakımda</string>
     <string name="server_vpn_maintenance_detail">Yöntem geçici olarak bakımda</string>
+    <string name="server_vpn_report">Kataloğu bildir</string>
+    <string name="server_vpn_report_title">Kataloğu bildir</string>
+    <string name="server_vpn_report_outdated">Katalog güncel değil</string>
+    <string name="server_vpn_report_unavailable">Katalog kullanılamıyor</string>
+    <string name="server_vpn_report_not_downloading">İndirilmiyor</string>
+    <string name="server_vpn_report_no_response">Yanıt yok</string>
+    <string name="server_vpn_report_empty_servers">Sunucular boş</string>
+    <string name="server_vpn_report_corrupt_result">Sonuç bozuk / sonuç gösterilmiyor</string>
+    <string name="server_vpn_report_other">Başka sorun</string>
+    <string name="server_vpn_report_description_hint">Sorunu açıklayın</string>
+    <string name="server_vpn_report_send">Bildirimi gönder</string>
+    <string name="server_vpn_report_sending">Gönderiliyor…</string>
+    <string name="server_vpn_report_sent">Bildirim gönderildi. Teşekkürler.</string>
+    <string name="server_vpn_report_failed">Bildirim gönderilemedi. Tekrar deneyin.</string>
 </resources>

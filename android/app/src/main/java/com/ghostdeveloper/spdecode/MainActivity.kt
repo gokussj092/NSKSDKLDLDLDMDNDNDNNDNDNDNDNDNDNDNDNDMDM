@@ -870,6 +870,14 @@ class MainActivity : ComponentActivity() {
                 onDecodeCloud={reference->decodeCloud("auto",reference)},
                 onDecodeServerCatalog={decodeNurServers()},
                 onDecodeServerApp={id->decodeServerVpnProvider(id)},
+                onReportCatalog={id,reason,description->
+                    try {
+                        cloudClient.submitCatalogReport(id,reason,description,
+                            serverVpnCatalog.currentVersion())
+                        true
+                    }catch(e:CancellationException){throw e}
+                     catch(_:Exception){false}
+                },
                 onLegalLink={which->
                     when(which) {
                         "terms"->openLegalPage(CloudLegalConsent.TERMS)

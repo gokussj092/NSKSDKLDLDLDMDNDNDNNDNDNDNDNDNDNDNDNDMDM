@@ -26,4 +26,18 @@
         <item quantity="one">有 %1$d 个应用可用</item>
         <item quantity="other">有 %1$d 个应用可用</item>
     </plurals>
+    <string name="server_vpn_report">举报目录</string>
+    <string name="server_vpn_report_title">举报目录</string>
+    <string name="server_vpn_report_outdated">目录已过期</string>
+    <string name="server_vpn_report_unavailable">目录不可用</string>
+    <string name="server_vpn_report_not_downloading">无法下载</string>
+    <string name="server_vpn_report_no_response">无响应</string>
+    <string name="server_vpn_report_empty_servers">服务器为空</string>
+    <string name="server_vpn_report_corrupt_result">结果损坏 / 不显示结果</string>
+    <string name="server_vpn_report_other">其他问题</string>
+    <string name="server_vpn_report_description_hint">描述问题</string>
+    <string name="server_vpn_report_send">发送举报</string>
+    <string name="server_vpn_report_sending">正在发送…</string>
+    <string name="server_vpn_report_sent">举报已发送。谢谢。</string>
+    <string name="server_vpn_report_failed">无法发送举报。请重试。</string>
 </resources>

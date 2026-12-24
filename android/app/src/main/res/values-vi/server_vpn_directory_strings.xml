@@ -23,4 +23,18 @@
     <string name="server_vpn_updated_badge">Đã cập nhật</string>
     <string name="server_vpn_maintenance_badge">Đang bảo trì</string>
     <string name="server_vpn_maintenance_detail">Phương thức đang được bảo trì tạm thời</string>
+    <string name="server_vpn_report">Báo cáo danh mục</string>
+    <string name="server_vpn_report_title">Báo cáo danh mục</string>
+    <string name="server_vpn_report_outdated">Danh mục đã cũ</string>
+    <string name="server_vpn_report_unavailable">Danh mục không khả dụng</string>
+    <string name="server_vpn_report_not_downloading">Không tải xuống được</string>
+    <string name="server_vpn_report_no_response">Không có phản hồi</string>
+    <string name="server_vpn_report_empty_servers">Máy chủ trống</string>
+    <string name="server_vpn_report_corrupt_result">Kết quả bị hỏng / không hiển thị kết quả</string>
+    <string name="server_vpn_report_other">Vấn đề khác</string>
+    <string name="server_vpn_report_description_hint">Mô tả vấn đề</string>
+    <string name="server_vpn_report_send">Gửi báo cáo</string>
+    <string name="server_vpn_report_sending">Đang gửi…</string>
+    <string name="server_vpn_report_sent">Đã gửi báo cáo. Cảm ơn bạn.</string>
+    <string name="server_vpn_report_failed">Không thể gửi báo cáo. Hãy thử lại.</string>
 </resources>

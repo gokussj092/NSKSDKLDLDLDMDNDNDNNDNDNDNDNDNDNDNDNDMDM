@@ -26,4 +26,18 @@
         <item quantity="one">%1$d መተግበሪያ ይገኛል</item>
         <item quantity="other">%1$d መተግበሪያዎች ይገኛሉ</item>
     </plurals>
+    <string name="server_vpn_report">የካታሎግ ሪፖርት</string>
+    <string name="server_vpn_report_title">የካታሎግ ሪፖርት</string>
+    <string name="server_vpn_report_outdated">ካታሎጉ ጊዜው አልፏል</string>
+    <string name="server_vpn_report_unavailable">ካታሎጉ አይገኝም</string>
+    <string name="server_vpn_report_not_downloading">አይወርድም</string>
+    <string name="server_vpn_report_no_response">ምላሽ የለም</string>
+    <string name="server_vpn_report_empty_servers">ባዶ ሰርቨሮች</string>
+    <string name="server_vpn_report_corrupt_result">የተበላሸ ውጤት / ውጤት አይታይም</string>
+    <string name="server_vpn_report_other">ሌላ ችግር</string>
+    <string name="server_vpn_report_description_hint">ችግሩን ይግለጹ</string>
+    <string name="server_vpn_report_send">ሪፖርት ላክ</string>
+    <string name="server_vpn_report_sending">በመላክ ላይ…</string>
+    <string name="server_vpn_report_sent">ሪፖርቱ ተልኳል። አመሰግናለሁ።</string>
+    <string name="server_vpn_report_failed">ሪፖርቱን መላክ አልተቻለም። እንደገና ይሞክሩ።</string>
 </resources>

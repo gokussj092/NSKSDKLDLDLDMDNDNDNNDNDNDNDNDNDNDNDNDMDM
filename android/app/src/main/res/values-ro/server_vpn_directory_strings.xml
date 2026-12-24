@@ -26,4 +26,18 @@
         <item quantity="one">%1$d aplicație disponibilă</item>
         <item quantity="other">%1$d aplicații disponibile</item>
     </plurals>
+    <string name="server_vpn_report">Raportează catalogul</string>
+    <string name="server_vpn_report_title">Raportează catalogul</string>
+    <string name="server_vpn_report_outdated">Catalog învechit</string>
+    <string name="server_vpn_report_unavailable">Catalog indisponibil</string>
+    <string name="server_vpn_report_not_downloading">Nu se descarcă</string>
+    <string name="server_vpn_report_no_response">Fără răspuns</string>
+    <string name="server_vpn_report_empty_servers">Servere goale</string>
+    <string name="server_vpn_report_corrupt_result">Rezultat corupt / rezultatul nu este afișat</string>
+    <string name="server_vpn_report_other">Altă problemă</string>
+    <string name="server_vpn_report_description_hint">Descrie problema</string>
+    <string name="server_vpn_report_send">Trimite raportul</string>
+    <string name="server_vpn_report_sending">Se trimite…</string>
+    <string name="server_vpn_report_sent">Raport trimis. Mulțumim.</string>
+    <string name="server_vpn_report_failed">Raportul nu a putut fi trimis. Încearcă din nou.</string>
 </resources>

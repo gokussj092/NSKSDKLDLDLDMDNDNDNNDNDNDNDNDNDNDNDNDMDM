@@ -1056,6 +1056,35 @@ internal class CloudDecodeClient(context: Context) {
         }
     }
 
+    /**
+     * Voluntary catalog report from Servers VPN (op 18 feedback). Only the
+     * catalog app slug, one closed reason, an optional short description
+     * and versions leave the device: no credentials, decoded content,
+     * files or device identifiers.
+     */
+    suspend fun submitCatalogReport(appId:String,reason:String,description:String,
+                                    catalogVersion:Int) {
+        require(appId.matches(Regex("[a-z0-9][a-z0-9._-]{0,79}")))
+        require(reason in setOf("catalog_outdated","catalog_unavailable",
+            "catalog_not_downloading","catalog_no_response","catalog_empty_servers",
+            "catalog_corrupt_result","catalog_other"))
+        require(description.trim().length<=500)
+        require(reason!="catalog_other"||description.trim().length>=3)
+        require(catalogVersion in 0..999999999)
+        requireLegalConsent()
+        val payload=JSONObject()
+            .put("submissionId",java.util.UUID.randomUUID().toString())
+            .put("category","catalog").put("appLink","")
+            .put("description",description.trim())
+            .put("issues",JSONArray().put(reason))
+            .put("appVersion",BuildConfig.SPDECODE_PROTOCOL_VERSION)
+            .put("appBuild",BuildConfig.VERSION_CODE)
+            .put("catalogAppId",appId).put("catalogVersion",catalogVersion)
+        withContext(Dispatchers.IO){
+            extract(CloudNativeTransport.post(CloudOperation.FEEDBACK,payload,session()))
+        }
+    }
+
     /** Explicit user action only: never uploads the source file or a free-text note. */
     suspend fun reportFailure(details:Diagnostic):String {
         requireLegalConsent()

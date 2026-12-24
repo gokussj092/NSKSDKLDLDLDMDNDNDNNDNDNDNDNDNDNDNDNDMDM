@@ -26,4 +26,18 @@
         <item quantity="one">%1$d ilova mavjud</item>
         <item quantity="other">%1$d ta ilova mavjud</item>
     </plurals>
+    <string name="server_vpn_report">Katalog haqida xabar berish</string>
+    <string name="server_vpn_report_title">Katalog haqida xabar berish</string>
+    <string name="server_vpn_report_outdated">Katalog eskirgan</string>
+    <string name="server_vpn_report_unavailable">Katalog mavjud emas</string>
+    <string name="server_vpn_report_not_downloading">Yuklab olinmaydi</string>
+    <string name="server_vpn_report_no_response">Javob yo‘q</string>
+    <string name="server_vpn_report_empty_servers">Serverlar bo‘sh</string>
+    <string name="server_vpn_report_corrupt_result">Natija buzilgan / natija ko‘rsatilmaydi</string>
+    <string name="server_vpn_report_other">Boshqa muammo</string>
+    <string name="server_vpn_report_description_hint">Muammoni tasvirlang</string>
+    <string name="server_vpn_report_send">Xabarni yuborish</string>
+    <string name="server_vpn_report_sending">Yuborilmoqda…</string>
+    <string name="server_vpn_report_sent">Xabar yuborildi. Rahmat.</string>
+    <string name="server_vpn_report_failed">Xabar yuborilmadi. Qayta urinib ko‘ring.</string>
 </resources>

@@ -23,4 +23,18 @@
     <string name="server_vpn_updated_badge">Aggiornato</string>
     <string name="server_vpn_maintenance_badge">In manutenzione</string>
     <string name="server_vpn_maintenance_detail">Metodo temporaneamente in manutenzione</string>
+    <string name="server_vpn_report">Segnala catalogo</string>
+    <string name="server_vpn_report_title">Segnala catalogo</string>
+    <string name="server_vpn_report_outdated">Catalogo non aggiornato</string>
+    <string name="server_vpn_report_unavailable">Catalogo non disponibile</string>
+    <string name="server_vpn_report_not_downloading">Non si scarica</string>
+    <string name="server_vpn_report_no_response">Nessuna risposta</string>
+    <string name="server_vpn_report_empty_servers">Server vuoti</string>
+    <string name="server_vpn_report_corrupt_result">Risultato corrotto / risultato non mostrato</string>
+    <string name="server_vpn_report_other">Altro problema</string>
+    <string name="server_vpn_report_description_hint">Descrivi il problema</string>
+    <string name="server_vpn_report_send">Invia segnalazione</string>
+    <string name="server_vpn_report_sending">Invio…</string>
+    <string name="server_vpn_report_sent">Segnalazione inviata. Grazie.</string>
+    <string name="server_vpn_report_failed">Impossibile inviare la segnalazione. Riprova.</string>
 </resources>
