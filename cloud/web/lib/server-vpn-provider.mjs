@@ -1821,8 +1821,7 @@ async function downloadTechplug(code=parseTechplugCode(process.env.SPDECODE_TECH
   try{return techplugPackBundle(activated.account,listed.profiles,connects);}
   catch(error){fail(error.message);}
 }
-async function downloadKaysFull(){
-  // Singapore Plus VPN (CAT 169): signed app_list + remote_session per
+// Singapore Plus VPN (CAT 169): signed app_list + remote_session per
 // granted server over the pinned transport. Only the two fixed paths
 // on the fixed host are ever requested; redirects never follow. The
 // HMAC secret stays in env (singapore-plus-protocol.mjs); the bundle
@@ -1888,7 +1887,8 @@ async function downloadSingaporePlus(){
     opened,sealedIds);}
   catch(error){fail(error.message);}
 }
-// Catalog RPC is a read-only POST; kaysRpc retries transient
+async function downloadKaysFull(){
+  // Catalog RPC is a read-only POST; kaysRpc retries transient
   // transport failures (observed live 2026-12-20: intermittent
   // connection resets) before the boot/payload phase.
   const deadline=Date.now()+DEADLINE_MS;
