@@ -65,3 +65,26 @@ Offline; el lector Python y el servicio no cambian. No se aportó un enlace
 real nuevo para certificar versiones adicionales.
 
 Expediente del consumidor Offline build 42: `analysis/com.ghostdeveloper.spdecode.offline/42/`.
+
+## Actualización 124.0.37 (577) — CAT 169, sin desplegar
+
+El APK confirma en su manifest las extensiones `.npvt`, `.npvtsub` y
+`.npvs`. `.npvtsub` es el contenedor legacy `NPVTSUB1`: la app lo importa
+con el mismo parser que `NPVT1` (payloads Base64 separados por comas,
+cada uno descifrado con el whitebox; [0] versión, [1] lista Config JSON,
+[2] LockConfig JSON). `decoders/Python/NPVTUNNEL.py` abre esa cabecera
+**completa** (versión + todas las configs + lockConfig, todos los campos;
+si un payload no descifra, no devuelve documento parcial) y queda
+registrada como formato `.npvtsub` cloud/bot en CAT 169 (formatos
+358→359, CATALOG_VERSION sigue 169). Verificado con sintético cifrado con
+el mismo whitebox; falta una muestra real `.npvtsub`. La salida histórica
+`.npvt`/`NPVT1` no cambia.
+
+No se registran `npvtunnel://join` ni `sealed:`: el primero es el enlace
+del servicio creator retirado (la propia app lo rechaza y pide un `.npvs`
+exportado) y el segundo es un marcador interno de identidad de config,
+no un formato de usuario. Sin ruta live/supplied ni tarjeta nueva.
+
+El manifest se corrige: recipient v5/v6 con `recipientKey` está
+implementado (solo `publicKey` es diagnóstico), v6 no-recipient sigue no
+soportado, y el despliegue ya no es "pending" para `.npvs`/`.npvt`/textos.

@@ -172,6 +172,14 @@ def load_decoder_registry(path: Path = DECODERS_PATH) -> dict[str, DecoderSpec]:
         )
 
     if path.resolve() == DECODERS_PATH.resolve():
+        if "npvtsub" in registry:
+            raise ValueError("NPV Tunnel .npvtsub decoder conflicts with an existing route")
+        registry["npvtsub"] = DecoderSpec(
+            extension="npvtsub", name="NPV Tunnel subscription",
+            script="decoders/Python/NPVTUNNEL.py", runtime="python"
+        )
+
+    if path.resolve() == DECODERS_PATH.resolve():
         if "nad" in registry:
             raise ValueError("NadiaVPN decoder conflicts with an existing route")
         registry["nad"] = DecoderSpec(

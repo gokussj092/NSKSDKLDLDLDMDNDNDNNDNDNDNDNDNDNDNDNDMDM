@@ -141,23 +141,60 @@ def decrypt_logic(b64_payload, p2, p3, p4, p5):
             decrypted_text.append(ciphertext[j] ^ keystream[block_offset])
         return decrypted_text.decode('utf-8')
     except: return None
+def _decode_npvtsub(raw_content):
+    """Complete NPVTSUB1 (.npvtsub) document, or None.
+
+    NPV Tunnel 124.0.37 imports NPVTSUB1 and NPVT1 through the same
+    legacy parser: comma-separated Base64 whitebox payloads, every
+    payload decrypted, [0] format version, [1] Config list JSON,
+    [2] LockConfig JSON. Unlike the historical .npvt banner below
+    (payload [1] first item only), this route preserves every
+    payload and every field; any payload that does not decrypt
+    fails the whole file instead of returning a partial document.
+    """
+    p2, p3, p4, p5 = load_whitebox_state()
+    payloads = [part.strip() for part in raw_content.split(',')]
+    if len(payloads) < 3 or not all(payloads):
+        return None
+    decrypted = [decrypt_logic(part, p2, p3, p4, p5) for part in payloads]
+    if any(text is None for text in decrypted):
+        return None
+
+    def parsed(text):
+        try:
+            return json.loads(text)
+        except ValueError:
+            return text
+
+    version_text = decrypted[0].strip()
+    document = {
+        "format": "NPVTSUB1",
+        "version": int(version_text) if version_text.isdigit() else version_text,
+        "configs": parsed(decrypted[1]),
+        "lockConfig": parsed(decrypted[2]),
+    }
+    if len(decrypted) > 3:
+        document["extraPayloads"] = [parsed(text) for text in decrypted[3:]]
+    return json.dumps(document, ensure_ascii=False, indent=2)
+
+
 def run(file_bytes):
     try:
         # 1. Strip Headers
         raw_content = file_bytes.decode('utf-8', errors='ignore').strip()
-        
+
         if raw_content.startswith("NPVTSUB1"):
-            raw_content = raw_content[8:].strip()
+            return _decode_npvtsub(raw_content[8:].strip())
         elif raw_content.startswith("NPVT1"):
             raw_content = raw_content[5:].strip()
-        
+
         if not raw_content:
             return None
 
 
         p2, p3, p4, p5 = load_whitebox_state()
         payloads = raw_content.split(',')
-        
+
         
         if len(payloads) < 2:
             return None

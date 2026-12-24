@@ -602,6 +602,16 @@ _C8_FILE_ENGINES = {
     # locked v3/v4 complete (native KEK recovered statically),
     # legacy v2 password-locked honest partial, real sample missing.
     "noc": ("decoders/Python/apps/TAMJ_Connect/tamj_connect.py", "TAMJ Connect 5.0.18"),
+    # CAT 169 same tanda: NPV Tunnel 124.0.37/577 repeat update
+    # (formats 358->359 with .npvtsub, apps/cards 232, supplied 158,
+    # text 161, CATALOG_VERSION stays 169). .npvtsub = NPVTSUB1
+    # legacy whitebox container, same parser as NPVT1 in the APK;
+    # NPVTUNNEL.py opens every payload/field for this header
+    # (version + Config list + LockConfig), synthetic-verified,
+    # real sample missing. npvtunnel://join is the retired creator
+    # service (app itself rejects it) and sealed: is an internal
+    # config identity marker; neither is registered.
+    "npvtsub": ("decoders/Python/NPVTUNNEL.py", "NPV Tunnel subscription"),
     # CAT 167 same tanda: LAGOS VPN 4.0/4 NEW app CONNECTED sharing
     # .sup with Click Tunnel (formats 355, supplied 149->150, apps
     # 224->225, text 155->157 with sup:// + xfsd:// cloud). Same

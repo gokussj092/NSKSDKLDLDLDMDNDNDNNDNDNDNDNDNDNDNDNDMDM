@@ -49,3 +49,19 @@ Los casos v6 sintéticos comprueban únicamente framing y diagnóstico. La
 regresión real histórica de 107 registros sigue siendo opcional con su archivo
 privado original; no se sustituye por estas muestras nuevas. Oracles/generadores
 en `tests/golden/npvs_protected*`; comandos privados en RESTORE.md.
+
+## CAT 169 — .npvtsub (124.0.37/577, sin desplegar)
+
+- Sintético `NPVTSUB1` cifrado con el whitebox del decoder
+  ([0] versión `1`, [1] lista con 2 configs SSH/V2Ray completas,
+  [2] LockConfig completo): `NPVTUNNEL.run` devuelve el JSON completo,
+  campo por campo, sin perder la segunda config ni el lock.
+- Payload truncado o Base64 inválido: `None`, sin documento parcial.
+- `NPVT1` legacy conserva su salida histórica (banner, primera config).
+- `npvtunnel://join` y `sealed:` no se registran (creator retirado /
+  marcador interno); aserciones en `cat169-tanda.test.mjs`.
+- Falta muestra real `.npvtsub`; conteos formatos 358→359, CAT 169 igual.
+
+```bash
+PYTHONPATH=. python -m unittest tests.test_cat169_tanda -v
+```

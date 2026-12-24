@@ -1,5 +1,6 @@
 """CAT 169 tanda: FastCrypt/Singapore Plus/VPN static/Bolt/TAMJ/
-Nitro new; Litron/Shield LTZ3 + Xtra repeats.
+Nitro new; Litron/Shield LTZ3 + Xtra repeats; NPV Tunnel
+124.0.37 .npvtsub repeat (formats 358->359).
 
 Live verified fresh 2026-12-24 (see analysis/*/ANALYSIS.md); here
 offline/synthetic only, no network, no secrets.
@@ -110,6 +111,56 @@ class Cat169Tanda(unittest.TestCase):
         # Cross-app LTZ3 must fail honestly, never partial.
         with self.assertRaises(Exception):
             shield.decode((APPS / "Litron_VPN/config.json").read_bytes())
+
+    def test_npvtsub_complete(self):
+        # NPV Tunnel 124.0.37/577: .npvtsub = NPVTSUB1 legacy
+        # whitebox container, same APK parser as NPVT1 ([0] version,
+        # [1] Config list, [2] LockConfig). Synthetic encrypted with
+        # the decoder whitebox; every payload/field must come back.
+        spec = importlib.util.spec_from_file_location(
+            "npvtunnel", ROOT / "decoders/Python/NPVTUNNEL.py")
+        npv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(npv)
+        p2, p3, p4, p5 = npv.load_whitebox_state()
+
+        def enc(text, iv):
+            data = text.encode(); out = bytearray(); counter = bytearray(iv)
+            for j in range(len(data)):
+                if j % 16 == 0:
+                    ks = npv.whitebox_encrypt_block(counter, p2, p3, p4, p5)
+                    for k in range(15, -1, -1):
+                        counter[k] = (counter[k] + 1) & 0xFF
+                        if counter[k]:
+                            break
+                out.append(data[j] ^ ks[j % 16])
+            return base64.b64encode(bytes(iv) + bytes(out)).decode()
+
+        configs = [
+            {"name": "Sub A", "address": "example.org", "type": "SSH",
+             "sshConfig": {"host": "example.org", "port": 443,
+                           "username": "u1", "password": "p1",
+                           "payload": "GET / HTTP/1.1"}},
+            {"name": "Sub B", "address": "b.example.org", "type": "V2RAY",
+             "v2rayProfile": {"protocol": "vless", "sni": "b.example.org"}},
+        ]
+        lock = {"version": 1, "isLocked": True, "expiryDate": "2027-01-01",
+                "message": "hola", "password": "lockpw",
+                "deviceIds": ["dev-1"]}
+        parts = [enc("1", bytes(range(16))),
+                 enc(json.dumps(configs), bytes(range(16, 32))),
+                 enc(json.dumps(lock), bytes(range(32, 48)))]
+        doc = json.loads(npv.run(("NPVTSUB1\n" + ",".join(parts)).encode()))
+        self.assertEqual(doc, {"format": "NPVTSUB1", "version": 1,
+                               "configs": configs, "lockConfig": lock})
+        # Truncated/invalid payload: no partial document.
+        self.assertIsNone(npv.run(
+            ("NPVTSUB1\n" + parts[0] + "," + parts[1]).encode()))
+        self.assertIsNone(npv.run(
+            ("NPVTSUB1\n" + ",".join(
+                [parts[0], parts[1], "!!!notb64!!!"])).encode()))
+        # Legacy NPVT1 banner output is unchanged.
+        self.assertIn("Sub A", npv.run(
+            ("NPVT1\n" + ",".join(parts)).encode()))
 
     def test_xtra_asset(self):
         xtra = load("xtra", "XtraVPN/XtraVPN.py")
