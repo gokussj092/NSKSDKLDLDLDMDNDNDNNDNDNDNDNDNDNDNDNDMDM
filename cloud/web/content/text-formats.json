@@ -948,6 +948,18 @@
    "name": "ATR TUNNEL 1.3",
    "suffix": "atrtunnel",
    "kind": "text"
+  },
+  {
+   "prefix": "tamjconnect://",
+   "name": "TAMJ Connect 5.0.18",
+   "suffix": "noc",
+   "kind": "text"
+  },
+  {
+   "prefix": "opencfg://",
+   "name": "TAMJ Connect (OpenCFG legacy)",
+   "suffix": "noc",
+   "kind": "text"
   }
  ]
 }

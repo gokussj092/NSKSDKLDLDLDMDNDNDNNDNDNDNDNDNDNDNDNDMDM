@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
-"""Fleet VPN / LITRON VPN (com.fleet.vpn) 3.5.9, build 25: catalog decoder.
+"""Fleet VPN / LITRON VPN (com.fleet.vpn) 3.6.4, build 32: catalog decoder.
 
 Standalone Python 3.10+, standard library only; no APK needed at runtime.
 See README.md here. For the SP-DECODE provider format: decode() takes the
 raw catalog bytes and returns the decoded catalog dict; run() renders it
 as JSON text; the CLI downloads (--url), reads a file, or reads --stdin.
 
-Method (verified byte-for-byte in this APK, versionCode 25, and live):
+Method (3.6.4/versionCode 32, verified live 2026-12-24):
+  GET https://godtechprime.github.io/litron365.txt
+  headers: User-Agent: okhttp/5.0.0-alpha.3, Accept-Encoding: identity
+  -> "LTZ3:" envelope opened in pure Python by open_ltz3 below
+     (app id, IV, AES-256-CBC, HMAC-SHA256, gzip JSON; type 1 catalog,
+     type 2 bundled res.bin fallback), then the godtech25 carrier
+     fields. Live: Version 345, 8 servers, 86 networks, 0 sealed.
+     Bundled asset assets/config/config.json: Version 317, 8/86.
+  Legacy <=3.5.9 method (still decodable as a file; latestv2ray.txt
+  now serves a "Delete this old version" decommission catalog):
   GET https://godtechprime.github.io/latestv2ray.txt
   headers: User-Agent: okhttp/5.0.0-alpha.3, Accept-Encoding: identity
   (no redirects, no auth)
@@ -36,13 +45,16 @@ import argparse
 import base64
 import binascii
 import hashlib
+import hmac
 import json
 import sys
+import zlib
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-CATALOG_URL = "https://godtechprime.github.io/latestv2ray.txt"
+CATALOG_URL = "https://godtechprime.github.io/litron365.txt"  # 3.6.4 LTZ3
+CATALOG_URL_LEGACY = "https://godtechprime.github.io/latestv2ray.txt"  # <=3.5.9, now a decommission notice
 AGENT = "okhttp/5.0.0-alpha.3"
 # Public app-wide format input (the app's q.d/q.l constant); not an
 # account credential.
@@ -296,6 +308,97 @@ def open_outer(data):
     return doc
 
 
+
+# ---------------------------------------------------------------- LTZ3 (libltbox)
+# Pure-Python port of the LTZ3 envelope opened natively by libltbox.so
+# Box.o (verified 2026-12-24 against the APK's own library by Unicorn
+# emulation and against live catalogs; no native code at runtime):
+#   "LTZ3:" + canonical Base64 of
+#     [0]    0x01 version
+#     [1]    type: 1 = catalog, 2 = bundled res.bin fallback
+#     [2:6]  app id (little-endian u32, per app, checked below)
+#     [6:10] flags u32 (live catalogs: 0xb9; res.bin: 0; authenticated
+#            by the MAC, the native anti-tamper flag mask is not a
+#            format rule and is not reproduced here)
+#     [10:14] reserved, zero
+#     [14:30] AES-CBC IV (16 bytes)
+#     [30:-32] AES-256-CBC/PKCS#7 ciphertext of gzip(JSON catalog)
+#     [-32:] HMAC-SHA256(mac_key, b"LTZ3:" + raw[:-32])
+#   Subkeys from the per-app/type master key below (app-wide format
+#   input recovered from libltbox.so, not an account credential; it
+#   rotates only with a new app/libltbox build, in which case the app
+#   id / MAC check fails honestly instead of returning partial data):
+#     prk     = HMAC-SHA256(key=b"ltz3/v1", msg=master)
+#     enc_key = HMAC-SHA256(prk, b"LTZ3-ENC" + b"\x01")  (HKDF-Expand)
+#     mac_key = HMAC-SHA256(prk, b"LTZ3-MAC" + b"\x01")
+#   After gunzip, per-server carrier fields still open with the
+#   godtech25 method (walk/hidden below).
+
+LTZ3_APP_ID = bytes.fromhex("2300cb58")
+LTZ3_MASTER_KEYS = {
+    1: bytes.fromhex("b108606930e075f301c0bcf99129714d9b97cd693ea9c4e480801c64bb3a7f90"),
+    2: bytes.fromhex("694e9e375bfec8bd33670aef25df93227fb16dec9614af590eeb13055f00a623"),
+}
+
+
+def _ltz3_subkey(master, label):
+    prk = hmac.new(b"ltz3/v1", master, hashlib.sha256).digest()
+    return hmac.new(prk, label + b"\x01", hashlib.sha256).digest()
+
+
+def open_ltz3(data):
+    """LTZ3 envelope bytes -> parsed JSON document (carrier fields encoded)."""
+    if not isinstance(data, (bytes, bytearray)) or not data:
+        raise DecodeError("Invalid LTZ3 envelope.")
+    if len(data) > MAX_INPUT:
+        raise DecodeError("LTZ3 input/output exceeds size limit.")
+    # Native parser drops a UTF-8 BOM and ASCII whitespace anywhere.
+    text = bytes(data)
+    if text.startswith(b"\xef\xbb\xbf"):
+        text = text[3:]
+    text = text.translate(None, b" \t\r\n")
+    if not text.startswith(b"LTZ3:"):
+        raise DecodeError("Invalid LTZ3 envelope.")
+    try:
+        raw = base64.b64decode(text[5:], validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise DecodeError("LTZ3 payload is not canonical Base64.") from exc
+    if base64.b64encode(raw) != text[5:]:
+        raise DecodeError("LTZ3 payload is not canonical Base64.")
+    if len(raw) < 62 + 16 or (len(raw) - 62) % 16:
+        raise DecodeError("Invalid LTZ3 envelope.")
+    if raw[0] != 1 or raw[1] not in LTZ3_MASTER_KEYS:
+        raise DecodeError("Invalid LTZ3 envelope.")
+    if raw[2:6] != LTZ3_APP_ID or raw[10:14] != bytes(4):
+        raise DecodeError("LTZ3 envelope is not for LITRON VPN.")
+    master = LTZ3_MASTER_KEYS[raw[1]]
+    mac_key = _ltz3_subkey(master, b"LTZ3-MAC")
+    expected = hmac.new(mac_key, b"LTZ3:" + raw[:-32], hashlib.sha256).digest()
+    if not hmac.compare_digest(expected, raw[-32:]):
+        raise DecodeError("LTZ3 MAC check failed (wrong key or format).")
+    enc_key = _ltz3_subkey(master, b"LTZ3-ENC")
+    try:
+        plain = _pkcs7_unpad(_aes_cbc_decrypt(enc_key, raw[14:30], raw[30:-32]))
+    except ValueError as exc:
+        raise DecodeError("LTZ3 decrypt failed.") from exc
+    if len(plain) < 18 or plain[:3] != b"\x1f\x8b\x08":
+        raise DecodeError("Invalid LTZ3 envelope.")
+    try:
+        stream = zlib.decompressobj(31)
+        body = stream.decompress(plain, MAX_OUTPUT + 1)
+        if len(body) > MAX_OUTPUT or stream.unused_data or not stream.eof:
+            raise DecodeError("LTZ3 input/output exceeds size limit.")
+        body += stream.flush()
+    except zlib.error as exc:
+        raise DecodeError("Invalid LTZ3 envelope.") from exc
+    if len(body) > MAX_OUTPUT:
+        raise DecodeError("LTZ3 input/output exceeds size limit.")
+    try:
+        return _parse_json(body.decode("utf-8"))
+    except UnicodeError as exc:
+        raise DecodeError("Invalid LTZ3 envelope.") from exc
+
+
 def hidden(value):
     """Open one hidden field, or return the value unchanged if it is plain."""
     if not value or any(c not in ALPHABET for c in value):
@@ -345,7 +448,8 @@ def _validate(doc):
 
 def decode(data):
     """Decode raw catalog bytes (remote body or bundled config.json)."""
-    doc = walk(open_outer(data))
+    head = bytes(data).decode("utf-8", "ignore").lstrip("\ufeff \t\r\n") if isinstance(data, (bytes, bytearray)) else ""
+    doc = walk(open_ltz3(data) if head.startswith("LTZ3:") else open_outer(data))
     _validate(doc)
     out = render(doc)
     if len(out.encode("utf-8")) > MAX_OUTPUT:
@@ -402,14 +506,22 @@ def _self_test():
         print("self-test: bundled config.json missing.", file=sys.stderr)
         return 1
     doc = decode(asset.read_bytes())
-    checks = [
-        ("Version", doc.get("Version") == "12"),
-        ("Servers", len(doc.get("Servers", [])) == 5),
-        ("Networks", len(doc.get("Networks", [])) == 5),
-        ("server[0] Name", doc["Servers"][0].get("Name") == "GERMANY"),
-        ("server[0] ServerIP", doc["Servers"][0].get("ServerIP") == "litronn.tech"),
-        ("network[0] Payload", doc["Networks"][0].get("Payload", "").startswith("GET /")),
-    ]
+    if asset.read_bytes().lstrip().startswith(b"LTZ3:"):
+        checks = [
+            ("Version", doc.get("Version") == "317"),
+            ("Servers", len(doc.get("Servers", [])) == 8),
+            ("Networks", len(doc.get("Networks", [])) == 86),
+            ("server[0] Name", doc["Servers"][0].get("Name") == "GERMANY"),
+        ]
+    else:
+        checks = [
+            ("Version", doc.get("Version") == "12"),
+            ("Servers", len(doc.get("Servers", [])) == 5),
+            ("Networks", len(doc.get("Networks", [])) == 5),
+            ("server[0] Name", doc["Servers"][0].get("Name") == "GERMANY"),
+            ("server[0] ServerIP", doc["Servers"][0].get("ServerIP") == "litronn.tech"),
+            ("network[0] Payload", doc["Networks"][0].get("Payload", "").startswith("GET /")),
+        ]
     failed = [name for name, ok in checks if not ok]
     print(f"self-test: {len(checks) - len(failed)}/{len(checks)} checks passed "
           f"(bundled asset v{doc.get('Version')}, "

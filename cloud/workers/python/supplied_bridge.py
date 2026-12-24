@@ -324,6 +324,32 @@ def decode_one(item, raw):
             doc["decryptionStatus"] = {"complete": False,
                                        "sealedFields": stats["sealed"]}
         return document(doc)
+    if app == "Singapore_Plus_VPN":
+        # Singapore Plus VPN 65.8 (CAT 169): broker bundle with the
+        # 18 free granted configs opened in Node; 304 premium stay
+        # metadata-only, sealed explicit in decryptionStatus.
+        doc, stats = module.decode_catalog(raw)
+        return document(doc)
+    if app == "VPN_2027":
+        # VPN - 2027 1.1.1 (CAT 169): binary session-config body
+        # (MD5 trailer + AES-128-CBC); generic utf-8 decode would
+        # corrupt it. One ephemeral config, honest partial card.
+        doc, stats = module.decode_catalog(raw)
+        return document(doc)
+    if app in {"FastCrypt_VPN", "Bolt_Shield", "Nitro_VPN"}:
+        # CAT 169 complete live catalogs: decode_catalog returns
+        # (doc, stats); sealed fields stay explicit (0 live today).
+        doc, stats = module.decode_catalog(raw)
+        if stats.get("sealed") and isinstance(doc, dict) and \
+                "decryptionStatus" not in doc:
+            doc = dict(doc)
+            doc["decryptionStatus"] = {"complete": False,
+                                       "sealedFields": stats["sealed"]}
+        return document(doc)
+    if app in {"Litron_VPN", "Shield_VPN"}:
+        # CAT 169 LTZ3: decode() takes raw bytes (LTZ3 envelope or
+        # legacy carrier); generic utf-8 str would break the check.
+        return document(module.decode(raw))
     if app == "TechPlug_VPN":
         # TECHPLUG VPN 1.0.3 (CAT 167 same tanda): broker bundle
         # {account,profiles,connects} from the activation flow;
@@ -449,7 +475,10 @@ def catalog(provider, payload):
         if marker != {"kind": "spdecode-supplied-static-v1",
                       "providerId": provider}:
             raise IntegrationError("INVALID_INPUT")
-        return document(load(item).decode_catalog())
+        result = load(item).decode_catalog()
+        # CAT 169 VPN 1.1.31 static decoder returns the doc directly;
+        # older static decoders return the doc too (document() checks).
+        return document(result[0] if isinstance(result, tuple) else result)
     if not item["requests"]:
         # FILE_ONLY / text-only supplied entries (e.g. sn-vpn,
         # vex-tunnel) have no catalog to decode: fail with the

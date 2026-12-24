@@ -2071,6 +2071,14 @@
    "credentialFields": []
   },
   {
+   "suffix": "noc",
+   "name": "TAMJ Connect 5.0.18",
+   "kind": "file",
+   "offlineSupported": true,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
    "suffix": "ntr",
    "name": "Generic AES-GCM / PBKDF2",
    "kind": "file",

@@ -697,19 +697,19 @@
    "appDir": "Litron_VPN",
    "name": "LITRON VPN",
    "package": "com.fleet.vpn",
-   "versionCode": 25,
-   "versionName": null,
+   "versionCode": 32,
+   "versionName": "3.6.4",
    "catalogModule": "server_catalog_decoder.py",
    "extensions": [],
    "textPrefixes": [],
    "fileModule": null,
    "requests": [
     {
-     "name": "servers",
-     "url": "https://godtechprime.github.io/latestv2ray.txt",
      "agent": "okhttp/5.0.0-alpha.3",
+     "headers": {},
      "method": "GET",
-     "headers": {}
+     "name": "servers",
+     "url": "https://godtechprime.github.io/litron365.txt"
     }
    ],
    "sourceIcon": "Fleet_VPN.png",
@@ -1195,8 +1195,8 @@
    "appDir": "Shield_VPN",
    "name": "Shield VPN",
    "package": "litron.shield.vpn",
-   "versionCode": 18,
-   "versionName": "18.0",
+   "versionCode": 20,
+   "versionName": "20.0",
    "catalogModule": "Shield_VPN.py",
    "extensions": [],
    "textPrefixes": [],
@@ -1204,7 +1204,7 @@
    "requests": [
     {
      "name": "servers",
-     "url": "https://godtechprime.github.io/shieldneko.txt",
+     "url": "https://godtechprime.github.io/shield21.txt",
      "agent": "Dalvik/2.1.0",
      "method": "GET",
      "headers": {}
@@ -1480,8 +1480,8 @@
    "appDir": "XtraVPN",
    "name": "XtraVPN",
    "package": "com.xtravpn.dev",
-   "versionCode": 62,
-   "versionName": "1.0.36",
+   "versionCode": 78,
+   "versionName": "1.0.51",
    "catalogModule": "XtraVPN.py",
    "extensions": [],
    "textPrefixes": [
@@ -3915,6 +3915,170 @@
    "sourceIcon": "ATR_TUNNEL.png",
    "icon": "atr-tunnel.png",
    "catalogState": "CONNECTED"
+  },
+  {
+   "appDir": "FastCrypt_VPN",
+   "catalogModule": "fastcrypt_vpn.py",
+   "catalogState": "CONNECTED",
+   "extensions": [],
+   "fileModule": "fastcrypt_vpn.py",
+   "icon": "fastcrypt-vpn.png",
+   "id": "fastcrypt-vpn",
+   "name": "FastCrypt VPN",
+   "package": "com.mavenx.fastcrypt",
+   "requests": [
+    {
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "headers": {},
+     "method": "GET",
+     "name": "servers",
+     "url": "https://invent.kde.org/-/snippets/3556/raw/master/fastcrypt"
+    }
+   ],
+   "sourceIcon": "FastCrypt_VPN.png",
+   "textPrefixes": [],
+   "versionCode": 7,
+   "versionName": "1.0.7"
+  },
+  {
+   "appDir": "Singapore_Plus_VPN",
+   "catalogModule": "Singapore_Plus_VPN.py",
+   "catalogState": "CONNECTED",
+   "extensions": [],
+   "fileModule": null,
+   "icon": "singapore-plus-vpn.png",
+   "id": "singapore-plus-vpn",
+   "name": "Singapore Plus VPN",
+   "package": "com.redoy.myapplication",
+   "requests": [
+    {
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "headers": {
+      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+     },
+     "method": "POST",
+     "name": "servers",
+     "singaporeSigned": true,
+     "url": "https://vpn.usermatrix.my.id/api/servers.php"
+    }
+   ],
+   "sourceIcon": "Singapore_Plus_VPN.png",
+   "textPrefixes": [],
+   "versionCode": 4000112,
+   "versionName": "65.8"
+  },
+  {
+   "appDir": "VPN_Unlimited_Proxy_Hotspot_Fast",
+   "catalogModule": "VPN_Unlimited_Proxy_Hotspot_Fast.py",
+   "catalogState": "SUPPLIED_STATIC",
+   "extensions": [],
+   "fileModule": null,
+   "icon": "vpn-unlimited-proxy-hotspot-fast.png",
+   "id": "vpn-unlimited-proxy-hotspot-fast",
+   "name": "VPN",
+   "package": "com.vpn.unlimited.proxy.hotspot.fast",
+   "requests": [],
+   "sourceIcon": "VPN_Unlimited_Proxy_Hotspot_Fast.png",
+   "textPrefixes": [],
+   "versionCode": 62,
+   "versionName": "1.1.31",
+   "staticCatalog": true
+  },
+  {
+   "id": "bolt-shield",
+   "appDir": "Bolt_Shield",
+   "name": "Bolt Shield",
+   "package": "bolt.boltshield.com",
+   "versionCode": 6,
+   "versionName": "6.0",
+   "catalogModule": "bolt_shield.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": "bolt_shield.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/wolfbekkk/Boltudppro/refs/heads/main/ConfigUpdater",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Bolt_Shield.png",
+   "icon": "bolt-shield.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "appDir": "Nitro_VPN",
+   "catalogModule": "nitro_vpn.py",
+   "catalogState": "CONNECTED",
+   "extensions": [],
+   "fileModule": "nitro_vpn.py",
+   "icon": "nitro-vpn.png",
+   "id": "nitro-vpn",
+   "name": "Nitro Vpn",
+   "package": "com.nntrio.vpn",
+   "requests": [
+    {
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "headers": {},
+     "method": "GET",
+     "name": "servers",
+     "url": "https://raw.githubusercontent.com/godtechprime/nntrio/refs/heads/main/config"
+    }
+   ],
+   "sourceIcon": "Nitro_VPN.png",
+   "textPrefixes": [],
+   "versionCode": 7,
+   "versionName": "7.0.0"
+  },
+  {
+   "appDir": "VPN_2027",
+   "catalogModule": "vpn_2027.py",
+   "catalogState": "CONNECTED",
+   "extensions": [],
+   "fileModule": null,
+   "icon": "vpn-2027.png",
+   "id": "vpn-2027",
+   "name": "VPN - 2027",
+   "package": "com.free.supervpn.andr",
+   "requests": [
+    {
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
+     "headers": {
+      "Accept": "application/json"
+     },
+     "method": "GET",
+     "name": "servers",
+     "url": "https://boot.fastun.us/v1/config/sz0e",
+     "vpn2027Signed": true
+    }
+   ],
+   "sourceIcon": "VPN_2027.png",
+   "textPrefixes": [],
+   "versionCode": 11,
+   "versionName": "1.1.1"
+  },
+  {
+   "id": "tamj-connect",
+   "appDir": "TAMJ_Connect",
+   "name": "TAMJ Connect",
+   "package": "com.tamj.secure",
+   "versionCode": 20262026,
+   "versionName": "5.0.18",
+   "catalogModule": "tamj_connect.py",
+   "extensions": [
+    "noc"
+   ],
+   "textPrefixes": [
+    "tamjconnect://",
+    "opencfg://"
+   ],
+   "fileModule": "tamj_connect.py",
+   "requests": [],
+   "sourceIcon": "TAMJ_Connect.png",
+   "icon": "tamj-connect.png",
+   "catalogState": "FILE_ONLY"
   }
  ]
 }

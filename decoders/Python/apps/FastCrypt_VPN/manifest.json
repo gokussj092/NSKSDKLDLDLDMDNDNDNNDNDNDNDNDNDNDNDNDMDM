@@ -1,0 +1,48 @@
+{
+  "id": "fastcrypt-vpn",
+  "name": "FastCrypt VPN",
+  "package": "com.mavenx.fastcrypt",
+  "versionCode": 7,
+  "compatibleVersions": [
+    "1.0.7"
+  ],
+  "engine": "python-aes256-cbc-sha256",
+  "catalog": {
+    "entrypoint": "fastcrypt_vpn.py",
+    "providerId": "fastcrypt-vpn",
+    "source": "https://invent.kde.org/-/snippets/3556/raw/master/fastcrypt",
+    "validation": "live+asset decoded complete 2026-12-24",
+    "currentProof": {
+      "liveBytes": 68992,
+      "version": "1.1.3",
+      "servers": 112,
+      "leaves": 1057,
+      "encryptedFieldsOpened": 508,
+      "sealedFields": 0,
+      "assetServers": 112,
+      "assetSealedFields": 0
+    }
+  },
+  "files": {
+    "supported": true,
+    "extension": null,
+    "note": "imported file is same encrypted body as catalog (Config.json in filesDir), no own extension"
+  },
+  "text": {
+    "supported": false
+  },
+  "cloud": {
+    "supported": false
+  },
+  "icon": {
+    "file": "FastCrypt_VPN.png",
+    "width": 432,
+    "height": 432
+  },
+  "sourceApkSha256": "58896d38962a73f219fe981af20bd0f9e9918607663d75055f1d0f329a1a9027",
+  "sourceSignerSha256": "1aa0b769b7aeb145b039264690cb6590210c4abd482694c63aecef67e6211ceb",
+  "limitations": [
+    "CBC unauthenticated, static shared keys in APK",
+    "No text/cloud scheme; real imported-file sample missing (synthetic/asset verified)"
+  ]
+}

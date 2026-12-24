@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shield VPN 18.0 (litron.shield.vpn): catalog decoder, local or explicit HTTPS.
+"""Shield VPN 20.0 (litron.shield.vpn): catalog decoder, local or explicit HTTPS.
 
 Standalone Python 3.10+, standard library only; no APK needed at runtime.
 See README.md here.
@@ -25,6 +25,18 @@ codec, verified byte-for-byte against it with PyCryptodome):
      this opens ServerUser, ServerPass, cfrUser and cfrPass of every
      server. Plaintext fields stay as-is.
 
+UPDATE 2026-12-24 (20.0/vc20): the app moved to
+GET https://godtechprime.github.io/shield21.txt with a new "LTZ3:"
+envelope (type-1 catalog + type-2 assets/config/res.bin fallback),
+opened natively by libltbox.so Box.o. This script now opens LTZ3 in
+pure Python (see open_ltz3 below for the exact envelope: app id,
+IV, AES-256-CBC, HMAC-SHA256, gzip JSON, then the godtech25 carrier
+fields). Verified live 2026-12-24: shield21.txt Version 32.5,
+8 servers, 63 networks, 0 sealed after the inner carrier; bundled
+asset Version 31.91, 8/62, 0 sealed. The legacy shieldneko.txt
+endpoint was still live 2026-12-24 (Version 31.87, 8/60, 0 sealed)
+but the 20.0 app no longer uses it; it stays decodable as a file.
+
 Live test (2026-11-13, --url): HTTP 200, 360,456 bytes,
 SHA-256 69eb22c155b86d39ff89067d504e82fcd1139f89b567a6adab5fa120abe338c7,
 catalog Version 31.73, 8 servers, 65 networks (payloads).
@@ -46,6 +58,7 @@ import argparse
 import base64
 import binascii
 import hashlib
+import hmac
 import json
 import math
 from http.client import HTTPException
@@ -53,6 +66,7 @@ from pathlib import Path
 import re
 import sys
 import time
+import zlib
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -61,7 +75,8 @@ MAX_BYTES = 5 * 1024 * 1024
 MAX_OUTPUT = 4 * 1024 * 1024
 MAX_DEPTH = 64
 MAX_NODES = 1_000_000
-CATALOG_URL = "https://godtechprime.github.io/shieldneko.txt"
+CATALOG_URL = "https://godtechprime.github.io/shield21.txt"  # 20.0 LTZ3
+CATALOG_URL_LEGACY = "https://godtechprime.github.io/shieldneko.txt"  # <=18
 # Public app-wide format input (the same seed the Litron family uses);
 # not an account credential.
 SEED = b"godtech25"
@@ -379,11 +394,100 @@ def walk(value):
     return value
 
 
+
+# ---------------------------------------------------------------- LTZ3 (libltbox)
+# Pure-Python port of the LTZ3 envelope opened natively by libltbox.so
+# Box.o (verified 2026-12-24 against the APK's own library by Unicorn
+# emulation and against live catalogs; no native code at runtime):
+#   "LTZ3:" + canonical Base64 of
+#     [0]    0x01 version
+#     [1]    type: 1 = catalog, 2 = bundled res.bin fallback
+#     [2:6]  app id (little-endian u32, per app, checked below)
+#     [6:10] flags u32 (live catalogs: 0xb9; res.bin: 0; authenticated
+#            by the MAC, the native anti-tamper flag mask is not a
+#            format rule and is not reproduced here)
+#     [10:14] reserved, zero
+#     [14:30] AES-CBC IV (16 bytes)
+#     [30:-32] AES-256-CBC/PKCS#7 ciphertext of gzip(JSON catalog)
+#     [-32:] HMAC-SHA256(mac_key, b"LTZ3:" + raw[:-32])
+#   Subkeys from the per-app/type master key below (app-wide format
+#   input recovered from libltbox.so, not an account credential; it
+#   rotates only with a new app/libltbox build, in which case the app
+#   id / MAC check fails honestly instead of returning partial data):
+#     prk     = HMAC-SHA256(key=b"ltz3/v1", msg=master)
+#     enc_key = HMAC-SHA256(prk, b"LTZ3-ENC" + b"\x01")  (HKDF-Expand)
+#     mac_key = HMAC-SHA256(prk, b"LTZ3-MAC" + b"\x01")
+#   After gunzip, per-server carrier fields still open with the
+#   godtech25 method (walk/hidden below).
+
+LTZ3_APP_ID = bytes.fromhex("9ee581c1")
+LTZ3_MASTER_KEYS = {
+    1: bytes.fromhex("363606c16f07e6560a04d5e62357f652eb8e556e100ae7892ba437ddd0ec646e"),
+    2: bytes.fromhex("bcd695d7bbcfe008b9a2f25f65a7647dba6d9953feae710afe76fb73bd6f4a08"),
+}
+
+
+def _ltz3_subkey(master, label):
+    prk = hmac.new(b"ltz3/v1", master, hashlib.sha256).digest()
+    return hmac.new(prk, label + b"\x01", hashlib.sha256).digest()
+
+
+def open_ltz3(data):
+    """LTZ3 envelope bytes -> parsed JSON document (carrier fields encoded)."""
+    if not isinstance(data, (bytes, bytearray)) or not data:
+        raise DecodeError("INVALID_LTZ3", "Sobre LTZ3 inválido.")
+    if len(data) > MAX_BYTES:
+        raise DecodeError("SIZE_LIMIT", "La entrada supera el límite de tamaño.")
+    # Native parser drops a UTF-8 BOM and ASCII whitespace anywhere.
+    text = bytes(data)
+    if text.startswith(b"\xef\xbb\xbf"):
+        text = text[3:]
+    text = text.translate(None, b" \t\r\n")
+    if not text.startswith(b"LTZ3:"):
+        raise DecodeError("INVALID_LTZ3", "Sobre LTZ3 inválido.")
+    try:
+        raw = base64.b64decode(text[5:], validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise DecodeError("INVALID_BASE64", "El sobre LTZ3 no contiene Base64 canónico.") from exc
+    if base64.b64encode(raw) != text[5:]:
+        raise DecodeError("INVALID_BASE64", "El sobre LTZ3 no contiene Base64 canónico.")
+    if len(raw) < 62 + 16 or (len(raw) - 62) % 16:
+        raise DecodeError("INVALID_LTZ3", "Sobre LTZ3 inválido.")
+    if raw[0] != 1 or raw[1] not in LTZ3_MASTER_KEYS:
+        raise DecodeError("INVALID_LTZ3", "Sobre LTZ3 inválido.")
+    if raw[2:6] != LTZ3_APP_ID or raw[10:14] != bytes(4):
+        raise DecodeError("WRONG_APP", "El sobre LTZ3 no es de Shield VPN.")
+    master = LTZ3_MASTER_KEYS[raw[1]]
+    mac_key = _ltz3_subkey(master, b"LTZ3-MAC")
+    expected = hmac.new(mac_key, b"LTZ3:" + raw[:-32], hashlib.sha256).digest()
+    if not hmac.compare_digest(expected, raw[-32:]):
+        raise DecodeError("MAC_FAILED", "MAC LTZ3 inválido (clave o formato incorrectos).")
+    enc_key = _ltz3_subkey(master, b"LTZ3-ENC")
+    try:
+        plain = _pkcs7_unpad(_aes_cbc_decrypt(enc_key, raw[14:30], raw[30:-32]))
+    except ValueError as exc:
+        raise DecodeError("DECRYPT_FAILED", "No se pudo descifrar el sobre LTZ3.") from exc
+    if len(plain) < 18 or plain[:3] != b"\x1f\x8b\x08":
+        raise DecodeError("INVALID_LTZ3", "Sobre LTZ3 inválido.")
+    try:
+        stream = zlib.decompressobj(31)
+        body = stream.decompress(plain, MAX_OUTPUT + 1)
+        if len(body) > MAX_OUTPUT or stream.unused_data or not stream.eof:
+            raise DecodeError("SIZE_LIMIT", "La entrada supera el límite de tamaño.")
+        body += stream.flush()
+    except zlib.error as exc:
+        raise DecodeError("INVALID_LTZ3", "Sobre LTZ3 inválido.") from exc
+    if len(body) > MAX_OUTPUT:
+        raise DecodeError("SIZE_LIMIT", "La entrada supera el límite de tamaño.")
+    return _json(body)
+
+
 # ---------------------------------------------------------------- catalog
 
 def decode(data):
     """Offline API: decrypt the complete catalog and return its dict."""
-    doc = open_outer(data)
+    text = data.decode("utf-8", "ignore").lstrip("\ufeff \t\r\n") if isinstance(data, (bytes, bytearray)) else str(data).lstrip("\ufeff \t\r\n")
+    doc = open_ltz3(data) if text.startswith("LTZ3:") else open_outer(data)
     if not isinstance(doc.get("Version"), str) or not doc["Version"]:
         raise DecodeError("WRONG_DOCUMENT", "El catálogo no trae Version.")
     for name in ("Servers", "Networks"):

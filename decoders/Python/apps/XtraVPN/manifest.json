@@ -2,23 +2,21 @@
   "id": "xtravpn",
   "name": "XtraVPN",
   "package": "com.xtravpn.dev",
-  "versionName": "1.0.36",
-  "versionCode": 62,
+  "versionName": "1.0.51",
+  "versionCode": 78,
   "engine": "python",
   "entrypoint": "XtraVPN.py",
   "extensions": [],
-  "textPrefixes": [],
+  "textPrefixes": ["xtravpn://"],
   "catalog": {
     "entrypoint": "XtraVPN.py",
-    "method": "Base64 -> modified XXTEA (delta 0xF5D09E4D); keys Pitingo2089 (asset) / AdMob banner ID (remote); per-field K9.h + AES; per-device custom-code URL, no public catalog URL",
+    "method": "Base64 -> modified XXTEA (delta 0xF5D09E4D), key Pitingo2089; per-field K9/AES + Caesar; per-device custom-code URL (Android ID), no public catalog URL",
     "url": null,
-    "liveVersion": "1.0.0 (bundled asset only; no live catalog without a device custom-code URL)",
-    "servers": 1,
-    "networks": null,
-    "payloads": null,
-    "status": "asset_verified_no_public_url",
-    "assetVersion": "1.0.0",
+    "liveVersion": null,
+    "servers": null,
+    "status": "asset_verified_custom_code_required",
+    "assetVersion": "1.0.2",
     "assetServers": 1,
-    "notes": "No separate Networks/payloads section: the payload lives inside the server Payload field. Sig-config remote does not decrypt with the 1.0.36 key (honest failure, --sig-config reports it). Only file format is .sks, excluded at Pedro's request."
+    "notes": "Repeat/update of CAT<=168 entry (1.0.36/vc62), not a new app. Same signing cert. .sks file route exists in app but excluded from SP-DECODE (already covered generically as sks suffix by other apps). Text xtravpn:// synthetic-complete from bundled asset; real link sample missing. Cloud/custom-code live requires Pedro phone code+Android ID or his Config.json; not fetched."
   }
 }

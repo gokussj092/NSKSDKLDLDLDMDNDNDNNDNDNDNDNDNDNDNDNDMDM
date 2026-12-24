@@ -1,0 +1,54 @@
+{
+  "id": "vpn-2027",
+  "name": "VPN - 2027",
+  "package": "com.free.supervpn.andr",
+  "versionCode": 11,
+  "compatibleVersions": [
+    "1.1.1"
+  ],
+  "engine": "python-aes128-cbc-md5-trailer",
+  "catalog": {
+    "entrypoint": "vpn_2027.py",
+    "providerId": "vpn-2027",
+    "source": "https://boot.fastun.us/v1/config/sz0e",
+    "validation": "live signed fetch + saved body decoded complete 2026-12-24; honest partial catalog (session config)",
+    "partial": true,
+    "partialReason": "single ephemeral Xray session config (S0 http + S1 vless/reality), no selectable server catalog; S0 port varies per download; signed broker + env secret required",
+    "secretEnv": "SPDECODE_VPN2027_HMAC_SECRET",
+    "currentProof": {
+      "liveBytes": 3264,
+      "leaves": 74,
+      "inbounds": 3,
+      "outbounds": 4,
+      "servers": 2,
+      "routingRules": 6,
+      "sealedFields": 0,
+      "savedBodyBytes": 3264,
+      "savedBodyLeaves": 74,
+      "savedBodySealedFields": 0,
+      "diffSavedVsFresh": "only outbounds[2] S0 server port"
+    }
+  },
+  "files": {
+    "supported": false,
+    "note": "no own file extension; QR/clipboard generic v2rayNG schemes only"
+  },
+  "text": {
+    "supported": false,
+    "note": "generic vmess/vless/ss/socks/trojan/wireguard/horizon, no own prefix"
+  },
+  "cloud": {
+    "supported": false
+  },
+  "icon": {
+    "file": "VPN_2027.png",
+    "width": 192,
+    "height": 192
+  },
+  "sourceApkSha256": "3620487066feeb8ce6360c86b4949b8b33c890cdbc2fcb069817148a50fa5dfe",
+  "limitations": [
+    "Signed request: HMAC secret from env only, fail-closed; broker must sign per fetch with fresh uid/token",
+    "Session config ephemeral; S0 port rotates per download",
+    "MD5 trailer/key derivation, unauthenticated CBC beyond trailer check"
+  ]
+}

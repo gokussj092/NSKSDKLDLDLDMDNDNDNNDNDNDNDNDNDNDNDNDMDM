@@ -594,6 +594,12 @@ _C8_FILE_ENGINES = {
     # 223->224, text 154->155 techplug:// cloud). No file export:
     # activation-code account, broker bundle opened offline.
     "tpp": ("decoders/Python/apps/TechPlug_VPN/techplug_vpn.py", "TECHPLUG VPN 1.0.3"),
+    # CAT 169: TAMJ Connect 5.0.18 NEW supplied FILE_ONLY (formats
+    # 356->357 with .noc, supplied 152->159, text 158->160 with
+    # tamjconnect:// + opencfg://; apps/cards 227->233, TAMJ has no
+    # card/live/cloud). Plain .noc/text complete synthetic, locked
+    # honest partial (native KEK), real sample missing.
+    "noc": ("decoders/Python/apps/TAMJ_Connect/tamj_connect.py", "TAMJ Connect 5.0.18"),
     # CAT 167 same tanda: LAGOS VPN 4.0/4 NEW app CONNECTED sharing
     # .sup with Click Tunnel (formats 355, supplied 149->150, apps
     # 224->225, text 155->157 with sup:// + xfsd:// cloud). Same

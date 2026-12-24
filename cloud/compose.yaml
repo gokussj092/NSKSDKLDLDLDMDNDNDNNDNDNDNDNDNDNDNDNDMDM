@@ -179,6 +179,12 @@ services:
       SPDECODE_TECHPLUG_CODE: ${SPDECODE_TECHPLUG_CODE:-}
       # CAT 168 ATR TUNNEL catalog token (secretQuery; private ZIP only).
       SPDECODE_ATR_TUNNEL_CATALOG_TOKEN: ${SPDECODE_ATR_TUNNEL_CATALOG_TOKEN:-}
+      # CAT 169 signed-broker secrets (backend-only, private ZIP only;
+      # install in protected VPS env before deploying, fail-closed).
+      SPDECODE_SINGAPORE_PLUS_HMAC_SECRET: ${SPDECODE_SINGAPORE_PLUS_HMAC_SECRET:-}
+      SPDECODE_SINGAPORE_PLUS_DEVICE_ID: ${SPDECODE_SINGAPORE_PLUS_DEVICE_ID:-}
+      SPDECODE_VPN2027_HMAC_SECRET: ${SPDECODE_VPN2027_HMAC_SECRET:-}
+      SPDECODE_VPN2027_UID: ${SPDECODE_VPN2027_UID:-}
       # Must increase on every roster, icon or provider-availability change.
       CLOUD_SERVER_VPN_CATALOG_VERSION: ${CLOUD_SERVER_VPN_CATALOG_VERSION:-11}
       # Optional versioned release notes. Validated server-side, no APK update required.

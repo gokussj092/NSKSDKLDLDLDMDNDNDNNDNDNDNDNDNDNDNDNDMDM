@@ -23,6 +23,7 @@ import {guruzNextUrl} from "./guruz-updater.mjs";
 import {SPEICERS_MANIFEST_URL,SPEICERS_AGENT,SPEICERS_MANIFEST_MAX,SPEICERS_FILE_MAX,speicersParseManifest,speicersVerifyFile,speicersPackBundle} from "./speicers-protocol.mjs";
 import {KAYS_CATALOG_URL,KAYS_BOOT_URL,KAYS_PAYLOAD_URL,kaysCatalogRequest,kaysBootRequest,kaysPayloadRequest,kaysDecryptPayload,kaysParseCatalog,kaysParseBoot,kaysPackBundle} from "./kays-protocol.mjs";
 import {parseTechplugCode,techplugChallengeRequest,techplugProof,techplugRequest,techplugPackBundle} from "./techplug-protocol.mjs";
+import {singaporePlusAppListRequest,singaporePlusSessionRequest,singaporePlusDecryptBundle,singaporePlusDeviceId,singaporePlusPackBundle} from "./singapore-plus-protocol.mjs";
 import {OPENTUNNEL_GENERATE_URL,buildGenerateBody,inventOpentunnelCredentials,
   isValidOpentunnelDeviceId,markOpentunnelCredentialsMissing,
   mergeOpentunnelGenerateResult,packOpentunnelCatalog} from "./opentunnel-credentials.mjs";
@@ -1393,6 +1394,13 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
     if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
     return downloadKaysFull();
   }
+  if(id==="singapore-plus-vpn"){
+    // CAT 169: dedicated signed broker below (app_list + one
+    // remote_session per granted server; premium stays sealed).
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
+    return downloadSingaporePlus();
+  }
   if(id==="techplug-vpn"){
     // CAT 167 same tanda: dedicated broker below (challenge +
     // activate + profiles + connect per profile, lease released).
@@ -1785,7 +1793,73 @@ async function downloadTechplug(code=parseTechplugCode(process.env.SPDECODE_TECH
   catch(error){fail(error.message);}
 }
 async function downloadKaysFull(){
-  // Catalog RPC is a read-only POST; kaysRpc retries transient
+  // Singapore Plus VPN (CAT 169): signed app_list + remote_session per
+// granted server over the pinned transport. Only the two fixed paths
+// on the fixed host are ever requested; redirects never follow. The
+// HMAC secret stays in env (singapore-plus-protocol.mjs); the bundle
+// handed to the worker carries opened catalog data only. Premium
+// servers answer access_denied and ship metadata-only (honest
+// partial); a granted server whose session fails also stays sealed,
+// never invented. telegram_link/tunneled_packages/counters stripped.
+async function singaporeRpc(request,deadline){
+  const url=new URL(request.url);
+  if(url.protocol!=="https:"||url.hostname!=="vpn.usermatrix.my.id"||
+     !["/api/servers.php","/api/remote_session.php"].includes(url.pathname)||
+     url.username||url.password||url.hash)fail("REMOTE_NETWORK_DENIED");
+  const addresses=await vettedIpv4(url.hostname);
+  let last=null;
+  for(const ip of addresses){
+    const remaining=deadline-Date.now();
+    if(remaining<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+    try{
+      const answer=await pinnedRequest(url.href,ip,request.agent,
+        Math.min(CONNECT_MS,remaining),request.headers,
+        {method:"POST",body:request.body});
+      if(answer.redirect!==undefined)fail("REMOTE_NETWORK_DENIED");
+      if(!Buffer.isBuffer(answer.data)||!answer.data.length||
+         answer.data.length>MAX_BYTES)fail("REMOTE_RESPONSE_INVALID");
+      return JSON.parse(answer.data.toString("utf8"));
+    }catch(error){
+      if(error instanceof VpnProviderError&&!error.retryable)throw error;
+      if(error instanceof SyntaxError)fail("REMOTE_RESPONSE_INVALID");
+      last=error;
+    }
+  }
+  throw last??new VpnProviderError("REMOTE_PROVIDER_UNAVAILABLE",{retryable:true});
+}
+async function downloadSingaporePlus(){
+  const deadline=Date.now()+DEADLINE_MS;
+  let list;try{list=await singaporeRpc(singaporePlusAppListRequest(),deadline);}
+  catch(error){fail(error.code??"REMOTE_PROVIDER_UNAVAILABLE");}
+  const servers=list?.data?.servers;
+  if(!list?.success||!Array.isArray(servers)||!servers.length||
+     servers.length>2048)fail("REMOTE_RESPONSE_INVALID");
+  const deviceId=singaporePlusDeviceId();
+  let opened=0;const sealedIds=[];
+  for(const server of servers){
+    if(!server||typeof server!=="object"||server.id===undefined)
+      fail("REMOTE_RESPONSE_INVALID");
+    if(server.Access_Granted!==1){sealedIds.push(server.id);continue;}
+    let config=null;
+    try{
+      const reply=await singaporeRpc(
+        singaporePlusSessionRequest(server.id),deadline);
+      const bundle=reply?.success?reply?.data?.encrypted_bundle:null;
+      if(bundle)config=singaporePlusDecryptBundle(bundle,deviceId)
+        [String(server.id)]??null;
+    }catch{config=null;}
+    if(config&&typeof config==="object"){
+      for(const field of ["Vconfig","Username","Password","allowed_package"])
+        if(config[field])server[field]=config[field];
+    }
+    if(server.Vconfig)opened++;else sealedIds.push(server.id);
+  }
+  if(!opened)fail("REMOTE_PROVIDER_UNAVAILABLE");
+  try{return singaporePlusPackBundle(servers,list.data.summary??null,
+    opened,sealedIds);}
+  catch(error){fail(error.message);}
+}
+// Catalog RPC is a read-only POST; kaysRpc retries transient
   // transport failures (observed live 2026-12-20: intermittent
   // connection resets) before the boot/payload phase.
   const deadline=Date.now()+DEADLINE_MS;

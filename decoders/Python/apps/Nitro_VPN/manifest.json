@@ -1,0 +1,50 @@
+{
+  "id": "nitro-vpn",
+  "name": "Nitro Vpn",
+  "package": "com.nntrio.vpn",
+  "versionCode": 7,
+  "compatibleVersions": [
+    "7.0.0"
+  ],
+  "engine": "python-aes256-cbc-sha256",
+  "catalog": {
+    "entrypoint": "nitro_vpn.py",
+    "providerId": "nitro-vpn",
+    "source": "https://raw.githubusercontent.com/godtechprime/nntrio/refs/heads/main/config",
+    "validation": "live+asset decoded complete 2026-12-24",
+    "currentProof": {
+      "liveBytes": 3544,
+      "version": "1.3.1",
+      "servers": 6,
+      "leaves": 57,
+      "encryptedFieldsOpened": 24,
+      "sealedFields": 0,
+      "assetVersion": "1.1.2",
+      "assetServers": 1,
+      "assetLeaves": 10,
+      "assetEncryptedFieldsOpened": 3,
+      "assetSealedFields": 0
+    }
+  },
+  "files": {
+    "supported": true,
+    "extension": null,
+    "note": "imported file is same encrypted body as catalog (Config.json in filesDir, requestCode 550), no own extension"
+  },
+  "text": {
+    "supported": false
+  },
+  "cloud": {
+    "supported": false
+  },
+  "icon": {
+    "file": "Nitro_VPN.png",
+    "width": 500,
+    "height": 500
+  },
+  "sourceApkSha256": "3295a7a9fd2848bfcd9d3d82b55e48c48950fbb6c3ac9c5432b1b026b8f9f47b",
+  "limitations": [
+    "CBC unauthenticated, static shared keys in APK (godtech family)",
+    "No text/cloud scheme; real imported-file sample missing (synthetic/asset verified)"
+  ]
+}

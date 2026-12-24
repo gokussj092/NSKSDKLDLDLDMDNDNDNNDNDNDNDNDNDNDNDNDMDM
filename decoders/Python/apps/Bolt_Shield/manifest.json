@@ -1,0 +1,23 @@
+{
+  "id": "bolt-shield",
+  "name": "Bolt Shield",
+  "package": "bolt.boltshield.com",
+  "versionName": "6.0",
+  "versionCode": 6,
+  "engine": "python",
+  "entrypoint": "bolt_shield.py",
+  "extensions": [],
+  "textPrefixes": [],
+  "catalog": {
+    "liveVerified": true,
+    "method": "GET https://raw.githubusercontent.com/wolfbekkk/Boltudppro/refs/heads/main/ConfigUpdater (no auth, no token) -> Base64 -> AES-256-CBC/PKCS7 IV0 key SHA-256(catalog password) -> JSON; server fields ServerHost/Username/Password/Payload/SNI/ProxyIP again Base64 AES-256-CBC/PKCS7 IV0 key SHA-256(field password).",
+    "notes": "Live 2026-12-24: HTTP 200, 6829 B, catalog Version 1.6.3, 15 servers, 129 leaves, 57 encrypted fields opened, 0 sealed. Seed assets/config/config.json Version 1.0.0, 2 servers, 6/6 fields opened. Re-fetch byte-identical.",
+    "validatedOn": "2026-12-24"
+  },
+  "files": {"supported": false, "notes": "No own file import/export in app: no config file picker, no extension, no intent mime for configs."},
+  "text": {"supported": false, "notes": "No own scheme/prefix in manifest or code; only manual settings."},
+  "cloud": {"supported": false, "notes": "No cloud config link/code; catalog URL is the live route above."},
+  "realSampleVerified": false,
+  "deployment": "pending",
+  "dependencies": ["Python >= 3.10 (stdlib only)"]
+}
