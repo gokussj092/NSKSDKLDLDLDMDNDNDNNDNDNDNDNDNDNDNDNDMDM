@@ -58,6 +58,8 @@ private val Secondary=Color(0xFFABABAB)
 private val Green=Color(0xFF38A36D)
 private val Amber=Color(0xFFE0B563)
 
+enum class CatalogReportResult { FAILED, SENT, COOLDOWN }
+
 @Composable
 internal fun SpDecodeApp(
     activeTab:Int,
@@ -102,7 +104,7 @@ internal fun SpDecodeApp(
     onDecodeCloud:(String)->Unit={},
     onDecodeServerCatalog:()->Unit={},
     onDecodeServerApp:(String)->Unit={},
-    onReportCatalog:suspend (String,String,String)->Boolean={_,_,_->false},
+    onReportCatalog:suspend (String,String,String)->CatalogReportResult={_,_,_->CatalogReportResult.FAILED},
     serverVpnApps:List<ServerVpnApp> = emptyList(),
     cloudFormats:List<AndroidDecoderCatalog.Format> = emptyList(),
     cloudTextFormats:List<CloudTextRoute> = emptyList(),
@@ -1036,7 +1038,7 @@ private fun ServerVpnScreen(
     catalogProgress:Int?=null,
     adsInlineBanner:@Composable (Int)->Unit={},
     adsPreloadInline:(Int)->Unit={},
-    onReportCatalog:suspend (String,String,String)->Boolean={_,_,_->false},
+    onReportCatalog:suspend (String,String,String)->CatalogReportResult={_,_,_->CatalogReportResult.FAILED},
 ) {
     var selected by rememberSaveable { mutableStateOf(false) }
     var selectedId by rememberSaveable { mutableStateOf("") }
@@ -1050,6 +1052,23 @@ private fun ServerVpnScreen(
     var reportFailed by remember { mutableStateOf(false) }
     val reportScope=rememberCoroutineScope()
     val context=LocalContext.current
+    // One report per app every 24 hours: after sending, that app's alert
+    // button stays disabled and grey until the day passes. The server
+    // enforces the same rule per person; this only mirrors it locally.
+    val reportCooldowns=remember(context) {
+        context.getSharedPreferences("catalog_report_cooldowns",android.content.Context.MODE_PRIVATE)
+    }
+    var reportCooldownTick by remember { mutableStateOf(0) }
+    val reportedAt=remember(reportCooldownTick) {
+        reportCooldowns.all.mapValues { (_,v)->(v as? Long)?:0L }
+    }
+    LaunchedEffect(reportedAt) {
+        val now=System.currentTimeMillis()
+        val nearest=reportedAt.values.map { it+24L*60*60*1000-now }
+            .filter { it>0 }.minOrNull() ?:return@LaunchedEffect
+        delay(nearest)
+        reportCooldownTick++
+    }
     val favoritesStore=remember(context) { ServerVpnFavorites(context) }
     var favoriteIds by remember(favoritesStore) { mutableStateOf(favoritesStore.read()) }
     val newBadgeStore=remember(context) { ServerVpnNewBadges(context) }
@@ -1311,6 +1330,8 @@ private fun ServerVpnScreen(
                                                 else R.string.server_vpn_favorite_add),
                                             tint=if(isFavorite) Color(0xFFB895EC) else Secondary)
                                     }
+                                    val reportBlocked=(reportedAt[app.id]?:0L)>
+                                        System.currentTimeMillis()-24L*60*60*1000
                                     IconButton(
                                         onClick={
                                             reportApp=app
@@ -1319,12 +1340,14 @@ private fun ServerVpnScreen(
                                             reportSent=false
                                             reportFailed=false
                                         },
+                                        enabled=!reportBlocked,
                                         modifier=Modifier.size(40.dp)
                                             .testTag("server_vpn_report_"+app.id),
                                     ) {
                                         Icon(Icons.Outlined.Warning,
                                             stringResource(R.string.server_vpn_report),
-                                            tint=Secondary)
+                                            tint=if(reportBlocked)
+                                                Secondary.copy(alpha=0.35f) else Secondary)
                                     }
                                     Icon(if(expanded) Icons.Outlined.ExpandLess
                                         else Icons.Outlined.ChevronRight,
@@ -1441,11 +1464,17 @@ private fun ServerVpnScreen(
                             Button(onClick={
                                     reportSending=true;reportFailed=false
                                     reportScope.launch {
-                                        val ok=onReportCatalog(app.id,reportReason,
+                                        val result=onReportCatalog(app.id,reportReason,
                                             if(reportReason=="catalog_other")
                                                 reportDescription.trim() else "")
                                         reportSending=false
-                                        if(ok)reportSent=true else reportFailed=true
+                                        if(result!=CatalogReportResult.FAILED) {
+                                            reportCooldowns.edit()
+                                                .putLong(app.id,System.currentTimeMillis())
+                                                .apply()
+                                            reportCooldownTick++
+                                            reportSent=true
+                                        } else reportFailed=true
                                     }
                                 },
                                 enabled=!reportSending && !reportSent &&

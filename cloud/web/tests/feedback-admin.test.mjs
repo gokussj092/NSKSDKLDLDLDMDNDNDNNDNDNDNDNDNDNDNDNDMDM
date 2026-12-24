@@ -120,3 +120,21 @@ test("catalog reports are listed with app slug and catalog version",async()=>{
  assert.equal(out.items[0].catalogAppId,"guruz-tunnel");
  assert.equal(out.items[0].catalogVersion,168);
 });
+
+test("catalog reporter is exposed to the panel, sanitized",async()=>{
+  const db=new RedisFake([
+    record(ID_A,{category:"catalog",issues:["catalog_outdated"],
+      catalogAppId:"guruz-tunnel",catalogVersion:168,
+      reporter:{registered:true,accountId:"user-1",username:"ghostfan",
+        displayName:"Ghost Fan",email:"must-not-leak@example.com"}}),
+    record(ID_B,{category:"catalog",issues:["catalog_empty_servers"],
+      catalogAppId:"atr-tunnel",catalogVersion:168,
+      reporter:{registered:false}}),
+  ]);
+  const out=await listFeedback(db,{...filters,category:"catalog"});
+  assert.equal(out.total,2);
+  assert.deepEqual(out.items[0].reporter,{registered:true,accountId:"user-1",
+    username:"ghostfan",displayName:"Ghost Fan"});
+  assert.deepEqual(out.items[1].reporter,{registered:false});
+  assert.equal(JSON.stringify(out).includes("must-not-leak"),false);
+});

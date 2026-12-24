@@ -59,12 +59,12 @@ test("per-request idempotency returns one receipt without duplicate records",asy
     async get(key){return keys.get(key)||null;},
     async eval(script,{keys:names,arguments:args}){
       if(script.includes("spdecode:throttle:v1"))return 1;
-      if(keys.has(names[0]))return keys.get(names[0]);
+      if(keys.has(names[0]))return "DUP:"+keys.get(names[0]);
       keys.set(names[0],args[0]);
       records.set(names[2],JSON.parse(args[1]));
       assert.equal(args[2],String(90*24*3600));
       assert.equal(args[3],"500");
-      return args[0];
+      return "OK:"+args[0];
     }
   };
   const claims={key:"some-public-hardware-key"};
@@ -94,4 +94,51 @@ test("catalog reports carry only app slug, closed reason and versions",()=>{
   assert.equal(validateFeedback({...report,description:"x".repeat(501)}),null);
   const {catalogAppId,catalogVersion,...oldShape}=report;
   assert.equal(validateFeedback(oldShape),null);
+});
+
+test("catalog report: one per person and app every 24 hours, reporter named",async()=>{
+  const keys=new Map(),records=new Map(),cooldowns=new Set();
+  const mock={
+    async get(key){return keys.get(key)||null;},
+    async eval(script,{keys:names,arguments:args}){
+      if(script.includes("spdecode:throttle:v1"))return 1;
+      if(keys.has(names[0]))return "DUP:"+keys.get(names[0]);
+      if(args[4]==="1"&&(cooldowns.has(names[3])||cooldowns.has(names[4])))
+        return "COOL:86000";
+      keys.set(names[0],args[0]);
+      records.set(names[2],JSON.parse(args[1]));
+      if(args[4]==="1"){cooldowns.add(names[3]);cooldowns.add(names[4]);}
+      return "OK:"+args[0];
+    }
+  };
+  const report={...base,category:"catalog",appLink:"",description:"",
+    issues:["catalog_outdated"],catalogAppId:"guruz-tunnel",catalogVersion:168,
+    accountToken:"account-token-value-1234567890"};
+  const clean=validateFeedback(report);
+  assert.equal(clean.accountToken,report.accountToken);
+  const reporter={registered:true,accountId:"user-1",username:"ghostfan",
+    displayName:"Ghost Fan"};
+  const first=await persistFeedback(mock,{key:"device-a"},clean,
+    "11111111-1111-4111-8111-111111111111",reporter);
+  assert.equal(first.duplicate,false);
+  const stored=[...records.values()][0];
+  assert.deepEqual(stored.reporter,reporter);
+  assert.equal(JSON.stringify(stored).includes("account-token"),false);
+  // Same device, same app, new submission: blocked for 24 hours.
+  const again=await persistFeedback(mock,{key:"device-a"},clean,
+    "22222222-2222-4222-8222-222222222222",reporter);
+  assert.equal(again.cooldown,true);
+  assert.equal(again.retryAfterSeconds,86000);
+  // Same account on another device, same app: also blocked.
+  const otherDevice=await persistFeedback(mock,{key:"device-b"},clean,
+    "33333333-3333-4333-8333-333333333333",reporter);
+  assert.equal(otherDevice.cooldown,true);
+  // Different app is fine, and unregistered reporters are marked as such.
+  const otherApp=validateFeedback({...report,catalogAppId:"atr-tunnel",
+    accountToken:undefined});
+  const ok=await persistFeedback(mock,{key:"device-a"},otherApp,
+    "44444444-4444-4444-8444-444444444444",{registered:false});
+  assert.equal(ok.duplicate,false);
+  assert.deepEqual([...records.values()][1].reporter,{registered:false});
+  assert.equal(records.size,2);
 });

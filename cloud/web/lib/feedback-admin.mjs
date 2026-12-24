@@ -30,6 +30,14 @@ function safeRecord(r){
     appBuild:Number.isSafeInteger(r.appBuild)?r.appBuild:0,
     catalogAppId:typeof r.catalogAppId==="string"&&/^[a-z0-9][a-z0-9._-]{0,79}$/.test(r.catalogAppId)?r.catalogAppId:"",
     catalogVersion:Number.isSafeInteger(r.catalogVersion)&&r.catalogVersion>=0?r.catalogVersion:0,
+    reporter:r.category==="catalog"&&isRecord(r.reporter)
+      ?(r.reporter.registered===true
+        ?{registered:true,
+          accountId:typeof r.reporter.accountId==="string"?r.reporter.accountId.slice(0,128):"",
+          username:typeof r.reporter.username==="string"?r.reporter.username.slice(0,80):"",
+          displayName:typeof r.reporter.displayName==="string"?r.reporter.displayName.slice(0,80):""}
+        :{registered:false})
+      :null,
     status:statusOf(r),priority:priorityOf(r),
     operatorNote:typeof r.operatorNote==="string"?r.operatorNote.slice(0,600):"",
     updatedAt:typeof r.updatedAt==="string"?r.updatedAt:null,

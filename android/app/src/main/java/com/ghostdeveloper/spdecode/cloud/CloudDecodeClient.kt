@@ -1059,8 +1059,10 @@ internal class CloudDecodeClient(context: Context) {
     /**
      * Voluntary catalog report from Servers VPN (op 18 feedback). Only the
      * catalog app slug, one closed reason, an optional short description
-     * and versions leave the device: no credentials, decoded content,
-     * files or device identifiers.
+     * and versions leave the device: no credentials, decoded content or
+     * files. When signed in, the account token rides inside the HPKE
+     * envelope so the panel can name the reporter and the server can
+     * enforce one report per person and app every 24 hours.
      */
     suspend fun submitCatalogReport(appId:String,reason:String,description:String,
                                     catalogVersion:Int) {
@@ -1080,6 +1082,7 @@ internal class CloudDecodeClient(context: Context) {
             .put("appVersion",BuildConfig.SPDECODE_PROTOCOL_VERSION)
             .put("appBuild",BuildConfig.VERSION_CODE)
             .put("catalogAppId",appId).put("catalogVersion",catalogVersion)
+        NativeCommerceAuth(app).sessionToken()?.let{payload.put("accountToken",it)}
         withContext(Dispatchers.IO){
             extract(protectedPost(CloudOperation.FEEDBACK,payload,session()))
         }

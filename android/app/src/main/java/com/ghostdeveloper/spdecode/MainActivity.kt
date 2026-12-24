@@ -874,9 +874,14 @@ class MainActivity : ComponentActivity() {
                     try {
                         cloudClient.submitCatalogReport(id,reason,description,
                             serverVpnCatalog.currentVersion())
-                        true
+                        CatalogReportResult.SENT
                     }catch(e:CancellationException){throw e}
-                     catch(_:Exception){false}
+                     catch(e:CloudDecodeClient.Failure){
+                        if(e.code=="CATALOG_REPORT_COOLDOWN")
+                            CatalogReportResult.COOLDOWN
+                        else CatalogReportResult.FAILED
+                     }
+                     catch(_:Exception){CatalogReportResult.FAILED}
                 },
                 onLegalLink={which->
                     when(which) {

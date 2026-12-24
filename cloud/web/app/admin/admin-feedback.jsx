@@ -133,6 +133,10 @@ export default function AdminFeedback(){
       {item.category==="catalog"&&<div className="sp-feedback-field">
        <strong>App del catálogo</strong>
        <p><code>{item.catalogAppId||"Sin identificar"}</code> · Catálogo v{item.catalogVersion||0}</p>
+       <p>Reportado por: {item.reporter?.registered
+         ?<>{item.reporter.displayName||"Usuario registrado"}
+           {item.reporter.username?<code> @{item.reporter.username}</code>:null}</>
+         :item.reporter?"Usuario sin registrarse":"Sin identificar (reporte anterior)"}</p>
       </div>}
       {!!item.issues?.length&&<div className="sp-feedback-field">
        <strong>Errores marcados</strong>
