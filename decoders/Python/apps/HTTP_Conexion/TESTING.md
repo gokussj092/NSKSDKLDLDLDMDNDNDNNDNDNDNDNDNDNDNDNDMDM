@@ -1,15 +1,22 @@
 # Validación de HTTP Conexión
 
-Desde la raíz, con el venv fijado en el expediente:
-
 ```sh
 $PY -m unittest discover -s tests -p 'test_http_conexion*.py' -v
-$PY analysis/com.doriaxvpn.unlimited/129/tools/refresh/run_checks.py private/http-conexion-refresh/checks
-$PY analysis/com.doriaxvpn.unlimited/129/tools/refresh/verify_auto.py private/http-conexion-refresh
+node --test cloud/web/tests/http-conexion.test.mjs \
+  cloud/web/tests/http-conexion-firebase.test.mjs \
+  cloud/web/tests/http-conexion-hxc3.test.mjs \
+  cloud/web/tests/compose-env-contract.test.mjs
 ```
 
-Resultado de la revisión 2026-11-04: 18 Python HTTP Conexión +9 Python Genis de regresión, 172 Node, todas aprobadas. Incluye JCA independiente, CLI y worker aislado, cambio de contraseña, caché/expiración, negativos de tags/HTML/JSON, rutas no aprobadas, credenciales restringidas a Google, sesión autenticada y un único reintento de descarga/descifrado.
+CAT 169 misma tanda (1.4.6/146, sin desplegar): HXC3 sintético
+completo en Node y Python (firma Ed25519, PBKDF2/HKDF/AES-GCM/gzip,
+bundle v2, `HXC3B64:`, fail-closed sin env, tamper rechazado, campo
+GCM malo nunca cae a texto cifrado), legado glyph/GCM de 1.2.9 sin
+regresión, y verificación real contra el live v157 (308 servidores,
+14.178 hojas, 3.223 campos GCM + 2 `ServerIP` en claro, 0 sellados)
+con el secreto solo en env local privado, nunca en fixtures/git.
 
-La prueba real recibe configuración Firebase y el catálogo107/244/5325; compara todo el documento. La contraseña real actual coincide con la previa: su rotación se demuestra mediante un vector ficticio JCA y worker real, no mediante un cambio remoto inventado. Los fixtures no son perfiles VPN reales ni exportadores certificados.
-
-Node real no completa el transporte en este ejecutor; el replay usa pareja/bytes/resultado reales con HTTP simulado y queda expresamente identificado. Debe probarse Node en VPS antes de desplegar. Recetas, fuentes, hashes y limitaciones: [REFRESH_2026_11_04.md](../../../../analysis/com.doriaxvpn.unlimited/129/REFRESH_2026_11_04.md).
+Pendiente para desplegar: instalar
+`SPDECODE_HTTP_CONEXION_HXC3_SECRET` en el env protegido del VPS
+(ZIP privado) antes del deploy server+bot; sin eso la tarjeta queda
+deshabilitada a propósito.

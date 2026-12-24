@@ -1,4 +1,4 @@
-import importlib.util,json,subprocess,sys,unittest,base64
+import gzip,hashlib,hmac,importlib.util,json,os,struct,subprocess,sys,unittest,base64
 from pathlib import Path
 from unittest.mock import patch
 from Crypto.Cipher import AES
@@ -76,4 +76,58 @@ class HttpConexionTests(unittest.TestCase):
             with self.assertRaises(ValueError):cli.download()
         r=subprocess.run([sys.executable,str(ROOT/'decoders/Python/apps/HTTP_Conexion/server_catalog_decoder.py'),'--stdin'],input=b'<html>private-marker</html>',capture_output=True)
         self.assertEqual(r.returncode,1);self.assertEqual(r.stdout,b'');self.assertNotIn(b'private-marker',r.stderr)
+
+    def _seal_field(self,plain):
+        shifted=''.join(codec.ROT[(codec.ROT.index(c)+1)%34] if c in codec.ROT else c for c in plain)
+        nonce=bytes(range(12));c=AES.new(codec.FIELD_KEY,AES.MODE_GCM,nonce=nonce)
+        body,tag=c.encrypt_and_digest(base64.b64encode(shifted.encode()))
+        return base64.b64encode(nonce+body+tag).decode()
+    def _hxc3_fixture(self):
+        from Crypto.PublicKey import ECC
+        from Crypto.Signature import eddsa
+        key=ECC.generate(curve='ed25519')
+        der=key.public_key().export_key(format='DER')
+        secrets={'master':bytes(range(48)),'binding':bytes(range(32)),
+          'cert':bytes(range(32,64)),'ed25519':der[-32:]}
+        env={codec.HXC3_ENV:base64.b64encode(json.dumps(
+          {k:base64.b64encode(v).decode() for k,v in secrets.items()}).encode()).decode()}
+        doc={'Version':'9','ReleaseNotes':'synthetic','Servers':[
+          {'Name':'Synthetic','ServerIP':self._seal_field('203.0.113.7'),
+           'Payload':self._seal_field('GET http://example.invalid/ HTTP/1.1')},
+          {'Name':'AWG','isAmnezia':True,'ServerIP':'198.51.100.9'}]}
+        salt,nonce=bytes(range(32)),bytes(range(12))
+        header=b'HXC3'+struct.pack('>HI',3,9);aad=header+salt+nonce
+        ikm=hashlib.pbkdf2_hmac('sha256',secrets['master'],salt,120000,32)
+        info=b'HXC3|v3|'+struct.pack('>I',9)+b'|'+secrets['binding']+b'|'+secrets['cert']
+        prk=hmac.new(salt,ikm,hashlib.sha256).digest()
+        aes_key=hmac.new(prk,info+b'\x01',hashlib.sha256).digest()
+        cipher=AES.new(aes_key,AES.MODE_GCM,nonce=nonce);cipher.update(aad)
+        body,tag=cipher.encrypt_and_digest(gzip.compress(json.dumps(doc).encode()))
+        signed=aad+body+tag
+        signature=eddsa.new(key,'rfc8032').sign(signed)
+        return signed+signature,env,doc
+    def test_hxc3_synthetic_complete_and_bundle_v2(self):
+        data,env,doc=self._hxc3_fixture()
+        with patch.dict(os.environ,env):
+            out=json.loads(codec.run(data))
+            out_b64=json.loads(codec.run(b'HXC3B64:'+base64.b64encode(data)))
+        self.assertEqual(out,out_b64)
+        self.assertEqual(out['Version'],'9');self.assertEqual(len(out['Servers']),2)
+        self.assertEqual(out['Servers'][0]['ServerIP'],'203.0.113.7')
+        self.assertIn('GET http://',out['Servers'][0]['Payload'])
+        self.assertEqual(out['Servers'][1]['ServerIP'],'198.51.100.9')
+        bundle=json.dumps({'kind':'spdecode-http-conexion-hxc3-v2',
+          'catalogBase64':base64.b64encode(json.dumps(doc).encode()).decode()}).encode()
+        self.assertEqual(json.loads(codec.run(bundle)),out)
+    def test_hxc3_fail_closed_without_secret_and_on_tamper(self):
+        data,env,doc=self._hxc3_fixture()
+        with patch.dict(os.environ,{},clear=True):
+            with self.assertRaises(ValueError):codec.run(data)
+        bad=bytearray(data);bad[80]^=1
+        with patch.dict(os.environ,env):
+            with self.assertRaises(ValueError):codec.run(bytes(bad))
+        wire=json.loads(json.dumps(doc));wire['Servers'][0]['Payload']='AAAA'
+        bundle=json.dumps({'kind':'spdecode-http-conexion-hxc3-v2',
+          'catalogBase64':base64.b64encode(json.dumps(wire).encode()).decode()}).encode()
+        with self.assertRaises(ValueError):codec.run(bundle)
 if __name__=='__main__':unittest.main()

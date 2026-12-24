@@ -1,0 +1,88 @@
+{
+  "app_name": "HTTP Conexión",
+  "catalog": "CAT 169 same tanda, pushed not deployed; CATALOG_VERSION stays 169",
+  "counts": {
+    "apps_cards": 232,
+    "formats": 359,
+    "supplied": 158,
+    "text": 162
+  },
+  "deploy_pending": "Install SPDECODE_HTTP_CONEXION_HXC3_SECRET in protected VPS env (private ZIP) before server+bot deploy; CAT 169 not deployed by Pedro order.",
+  "forensic_verdict": "DOUBTFUL",
+  "icon": "unchanged; APK ic_launcher.png byte-identical to cloud/web/public/server-vpn-icons/http-conexion.png (449874 bytes, 618x613)",
+  "inputs": [
+    {
+      "bytes": 124152147,
+      "sha256": "db59505fe5d38170ce168b2f7b57e9c545dd3cef586d79f21a57b146ee74e900",
+      "source": "supplied HTTP_Conexion_1.4.6.apks",
+      "type": "apks"
+    },
+    {
+      "sha256": "5e4c18113f62a7bf14b8f423fd73aec0a707642f0d142c60d61d76c68913ee30",
+      "source": "APKS base.apk",
+      "type": "apk",
+      "bytes": 50458125
+    },
+    {
+      "bytes": 8192,
+      "sha256": "0d826430cb5cd0249fe957f6aa61f7638c7248eabe4e7289101c2e5ef915bc9a",
+      "source": "split_config.arm64_v8a lib/arm64-v8a/libcrissec.so",
+      "type": "native_lib"
+    },
+    {
+      "bytes": 212374,
+      "sha256": "17bd69a58420e63eac71a4d208b42218ace316377ac98b1ccd995ee6eb9a7c03",
+      "source": "catalog_v3.hxc3 live GET 2026-12-24",
+      "type": "live_catalog"
+    }
+  ],
+  "observed_at": "2026-12-24",
+  "package_name": "com.doriaxvpn.unlimited",
+  "repeat_of": "analysis/com.doriaxvpn.unlimited/129 (1.2.9/code129, card http-conexion)",
+  "schema_version": 1,
+  "status": "VERIFIED",
+  "targets": [
+    {
+      "catalog_version": "157",
+      "fail_closed_without_env": true,
+      "format": "HXC3 v3: Ed25519 signature, PBKDF2-HMAC-SHA256 120000 + HKDF-SHA256 (salt=file salt, info HXC3|v3|version|binding|cert), AES-256-GCM AAD=header, gzip JSON; per-server legacy GCM/ROT34 field layer",
+      "free_marked": 289,
+      "gcm_fields_opened": 3223,
+      "identical_to_apk_asset": "assets/base_v3.hxc3",
+      "kind": "catalog",
+      "leaves": 14178,
+      "native_material": "recovered statically from libcrissec.so (conditional XOR-0/1 over .rodata chunks gated by signing-cert SHA256 + TracerPid anti-debug); values only in server env SPDECODE_HTTP_CONEXION_HXC3_SECRET / private ZIP, never git/chat/report",
+      "nonempty_leaves_after_field_decode": 5271,
+      "plaintext_server_ip": 2,
+      "premium_marked": 8,
+      "remote_bytes": 212374,
+      "remote_http": 200,
+      "remote_sha256": "17bd69a58420e63eac71a4d208b42218ace316377ac98b1ccd995ee6eb9a7c03",
+      "sealed": 0,
+      "servers": 308,
+      "source": "https://raw.githubusercontent.com/soportecrisdev/Gen/main/catalog_v3.hxc3 (jsDelivr mirror; Firebase Remote Config ockla_url currently points at the same file, gretta_pass legacy pair still resolved)",
+      "status": "VERIFIED_REAL"
+    },
+    {
+      "kind": "files",
+      "note": "No user file import/export format; HXC3/HXC3B64 is the internal catalog container only, not registered as a file format.",
+      "status": "NO_USER_ROUTE"
+    },
+    {
+      "kind": "text",
+      "note": "No user text/deep-link scheme; HXC3B64: is internal storage, not registered as a text format.",
+      "status": "NO_USER_ROUTE"
+    },
+    {
+      "kind": "cloud",
+      "note": "No config-by-ID/UUID/link endpoint. Cloud surface is the global catalog + Security file + Firebase Remote Config/FCM + VIP validation against the chosen VPS.",
+      "status": "NO_CLOUD_BY_ID"
+    },
+    {
+      "kind": "export",
+      "status": "NOT_CERTIFIED"
+    }
+  ],
+  "version_code": 146,
+  "version_name": "1.4.6"
+}

@@ -1,6 +1,6 @@
 import {approvedHttpConexionSource} from "./http-conexion-firebase.mjs";
-/** Historical observed source; online requests resolve a fresh Firebase pair. */
-export const HTTP_CONEXION_SOURCE="https://raw.githubusercontent.com/soportecrisdev/Gen/main/new";
+/** App default source (1.4.6): HXC3 catalog; Firebase ockla_url may rotate it. */
+export const HTTP_CONEXION_SOURCE="https://raw.githubusercontent.com/soportecrisdev/Gen/main/catalog_v3.hxc3";
 export const HTTP_CONEXION_AGENT="HTTP-Conexion-VPN/3.0";
 export const HTTP_CONEXION_HEADERS=Object.freeze({
   Accept:"*/*","Cache-Control":"no-cache, no-store, must-revalidate",Pragma:"no-cache",Expires:"0",

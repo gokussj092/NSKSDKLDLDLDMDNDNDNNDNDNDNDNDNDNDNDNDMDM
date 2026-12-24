@@ -1,11 +1,30 @@
-# HTTP Conexión 1.2.9 / build129
+# HTTP Conexión 1.4.6 / build146
 
-El script de catálogo incluye la consulta automática de `ockla_url` y `gretta_pass` en Firebase. Sin argumentos, obtiene la pareja vigente, descarga el catálogo con el protocolo original y lo descifra íntegramente. No requiere un probe externo, tokens manuales ni editar la contraseña en cada cambio.
+Repetición integrada en la misma CAT 169 (sin desplegar). El catálogo
+live ya no es el archivo glyph/CBC legado: es `catalog_v3.hxc3`
+(raw.githubusercontent.com/soportecrisdev/Gen, mirror jsDelivr),
+firmado Ed25519 y sellado AES-256-GCM (PBKDF2 120k + HKDF con
+binding/cert). Firebase Remote Config (`ockla_url`/`gretta_pass`) se
+sigue resolviendo y hoy `ockla_url` apunta al mismo HXC3; si Firebase
+no responde, el broker usa la URL por defecto de la app. Un catálogo
+glyph legado seguiría empaquetándose con `gretta_pass`.
 
-Pareja en caché durante una hora; un fallo de descarga/descifrado fuerza una consulta nueva y un único reintento. Firebase ausente, parámetros inválidos o destino no aprobado producen error, sin volver al default/asset antiguo. Solo HTTPS raw.githubusercontent.com, sin redirecciones ni URLs aportadas por el cliente. Las opciones públicas Firebase del APK están en el backend; los tokens emitidos solo viven temporalmente en memoria y se intenta eliminar la instalación al terminar.
+El material nativo de `CrisSecNative`/`libcrissec.so` se recuperó
+estáticamente y vive solo en el env protegido del servidor
+`SPDECODE_HTTP_CONEXION_HXC3_SECRET` (ZIP privado, nunca git/catálogo/
+bundle/logs). Sin ese env la tarjeta queda `decodeEnabled=false`
+(fail-closed). El broker Node abre el HXC3 y pasa al worker el JSON
+exterior abierto; el decoder Python abre la capa GCM/ROT34 por
+servidor (la misma del legado; las filas AmneziaWG/Slipstream traen
+`ServerIP` en claro y solo ese caso estrecho se acepta en claro).
+`codec.run` también acepta HXC3 binario y `HXC3B64:` interno con el
+env presente. No hay ruta de archivo/texto/deep-link de usuario ni
+cloud por ID: no se inventan formatos.
 
-La contraseña de la capa exterior se pasa por operación al worker aislado; no cambia globals ni la clave GCM interna. Archivo y --stdin conservan compatibilidad con entradas históricas y con el sobre interno versionado. La salida pública sigue siendo el JSON completo con nombres, metadata y todos los campos GCM autenticados. El CBC exterior no autentica la metadata.
+Verificación real 2026-12-24: catálogo v157 idéntico al
+`assets/base_v3.hxc3` del APK, 308 servidores, 14.178 hojas, 3.223
+campos GCM abiertos + 2 `ServerIP` en claro, 0 sellados. Icono sin
+cambio (mismo PNG que la tarjeta). Forense: DUDOSA (ver expediente).
 
-Verificación real actual: catálogo107, 244 servidores, 5.325 campos GCM, documento entero igual a JCA/CLI/worker. Rotación de contraseña probada con un fixture JCA ficticio y worker real. Node con red simulada pasa; transporte Node real en VPS y despliegue pendientes. Sin cambios ni build Android, sin exportación unlocked certificada.
-
-[Expediente](../../../../analysis/com.doriaxvpn.unlimited/129/ANALYSIS.md) · [Actualización automática y receta](../../../../analysis/com.doriaxvpn.unlimited/129/REFRESH_2026_11_04.md).
+[Expediente](../../../../analysis/com.doriaxvpn.unlimited/146/ANALYSIS.md) ·
+[histórico 1.2.9](../../../../analysis/com.doriaxvpn.unlimited/129/ANALYSIS.md).

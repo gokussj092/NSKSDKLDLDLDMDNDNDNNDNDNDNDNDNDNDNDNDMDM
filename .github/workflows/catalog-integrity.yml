@@ -42,6 +42,10 @@ on:
       - cloud/web/tests/izph-vpn-pro.test.mjs
       - cloud/web/tests/speigo-vpn.test.mjs
       - cloud/web/lib/speicers-protocol.mjs
+      - cloud/web/lib/http-conexion-hxc3.mjs
+      - cloud/web/lib/http-conexion-firebase.mjs
+      - cloud/web/lib/http-conexion-protocol.mjs
+      - cloud/web/tests/http-conexion-hxc3.test.mjs
       - cloud/web/tests/speicers-pro-vpn.test.mjs
       - cloud/web/tests/compose-env-contract.test.mjs
       - cloud/web/lib/c3-gateway.mjs

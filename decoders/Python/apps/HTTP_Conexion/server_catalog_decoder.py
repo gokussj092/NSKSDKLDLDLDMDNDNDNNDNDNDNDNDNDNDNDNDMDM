@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Offline HTTP Conexión decoder or exact observed Firebase-selected updater."""
+"""Offline HTTP Conexión decoder (HXC3/legacy) or Firebase-selected updater."""
 import argparse,time
 from pathlib import Path
 import sys
 from urllib.request import Request,HTTPRedirectHandler,build_opener
 if not __package__:sys.path.insert(0,str(Path(__file__).resolve().parents[4]))
-from decoders.Python.apps.HTTP_Conexion.codec import CatalogError,MAX_INPUT,run,pack_catalog
+from decoders.Python.apps.HTTP_Conexion.codec import CatalogError,MAX_INPUT,run,pack_catalog,is_hxc3
 from decoders.Python.apps.HTTP_Conexion.firebase import resolve_config,select_config
-SOURCE='https://raw.githubusercontent.com/soportecrisdev/Gen/main/new'
+SOURCE='https://raw.githubusercontent.com/soportecrisdev/Gen/main/catalog_v3.hxc3'
 USER_AGENT='HTTP-Conexion-VPN/3.0'
 HEADERS={'User-Agent':USER_AGENT,'Accept':'*/*','Cache-Control':'no-cache, no-store, must-revalidate',
  'Pragma':'no-cache','Expires':'0','Accept-Encoding':'identity'}
@@ -25,7 +25,10 @@ def download_raw(config):
     except OSError as e:raise CatalogError('Unable to download HTTP Conexión catalog') from e
 def download(*,force=False):
     config=resolve_config(force=force)
-    return pack_catalog(download_raw(config),config['password'])
+    raw=download_raw(config)
+    # HXC3 opens in codec.run with the env secret; legacy glyph
+    # catalogs keep the versioned password bundle.
+    return raw if is_hxc3(raw) else pack_catalog(raw,config['password'])
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('file',nargs='?',type=Path)
     p.add_argument('--stdin',action='store_true');a=p.parse_args()

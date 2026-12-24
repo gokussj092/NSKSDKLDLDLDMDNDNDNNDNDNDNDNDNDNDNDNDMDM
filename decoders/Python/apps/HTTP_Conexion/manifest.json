@@ -2,13 +2,17 @@
   "id": "http-conexion",
   "name": "HTTP Conexión",
   "packageName": "com.doriaxvpn.unlimited",
-  "versionName": "1.2.9",
-  "versionCode": 129,
+  "versionName": "1.4.6",
+  "versionCode": 146,
   "engine": "python",
-  "methods": ["catalog"],
+  "methods": [
+    "catalog"
+  ],
   "extensions": [],
-  "runtimeSecrets": [],
-  "formatConstants": "Catalog password and GCM field key are included in codec.py; not HTTP authorization.",
-  "sourceDiscovery": "Observed Firebase Remote Config template17, pinned original /new updater; no arbitrary runtime URL.",
-  "evidence": "analysis/com.doriaxvpn.unlimited/129/MANIFEST.json"
+  "runtimeSecrets": [
+    "SPDECODE_HTTP_CONEXION_HXC3_SECRET"
+  ],
+  "formatConstants": "HXC3 native material only in server env SPDECODE_HTTP_CONEXION_HXC3_SECRET (fail-closed, private ZIP, never git); legacy catalog password and GCM field key remain in codec.py.",
+  "sourceDiscovery": "Live catalog_v3.hxc3 on raw.githubusercontent.com (jsDelivr mirror); Firebase Remote Config ockla_url/gretta_pass still resolved, ockla_url currently points at the HXC3 file. No file/text/cloud-by-ID user route (HXC3B64 internal only).",
+  "evidence": "analysis/com.doriaxvpn.unlimited/146/MANIFEST.json"
 }

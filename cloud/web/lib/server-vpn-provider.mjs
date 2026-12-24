@@ -1,5 +1,6 @@
 import {HTTP_CONEXION_AGENT,HTTP_CONEXION_HEADERS,httpConexionRequestUrl} from "./http-conexion-protocol.mjs";
 import {HTTP_CONEXION_FIREBASE_OPTIONS,httpConexionResolver,packHttpConexionCatalog} from "./http-conexion-firebase.mjs";
+import {HTTP_CONEXION_HXC3_SOURCE,httpConexionHxc3Configured,isHttpConexionHxc3,decryptHttpConexionHxc3,packHttpConexionHxc3Catalog} from "./http-conexion-hxc3.mjs";
 import {CATNET_SOURCE,CATNET_PREFLIGHT,CATNET_AGENT,catnetHeaders,catnetPreflight} from "./catnet-protocol.mjs";
 import {resolveTunneltweakCatalog,TUNNELTWEAK_INITIAL_BUILD} from "./tunneltweak-builds.mjs";
 import {THAILAND_FIREBASE_OPTIONS,thailandResolver} from "./thailand-firebase.mjs";
@@ -438,6 +439,8 @@ export function providerEnabled(id,env=process.env){
   if(SUPPLIED_IDS.has(id))return env.CLOUD_SERVER_VPN_ENABLED==="true"&&suppliedProviderConfigured(id,env);
   if(!Object.hasOwn(PROVIDERS,id) || env.CLOUD_SERVER_VPN_ENABLED!=="true")return false;
   if(id==="halcon-r-net")return halconConfigured(env);
+  // CAT 169: HXC3 native material only in server env; fail-closed.
+  if(id==="http-conexion")return httpConexionHxc3Configured(env);
   if(id==="alfaisal-tunnel-plus")return alfaisalConfigured(env);
   if(id!=="vip-snipher-pro")return true;
   const authorization=env.SPDECODE_VIP_SNIPHER_AUTHORIZATION;
@@ -652,12 +655,38 @@ async function downloadHttpConexion(provider,{forceRefresh=false}={}){
        answer.data.subarray(0,64).toString("utf8").trimStart().startsWith("<"))fail("REMOTE_RESPONSE_INVALID");
     return answer.data;
   }
-  let config;
+  let config=null;
   try{config=await httpConexionResolver.get(request,{force:forceRefresh});}
-  catch{fail("REMOTE_PROVIDER_UNAVAILABLE");}
-  const bytes=await request(httpConexionRequestUrl(Date.now(),config.source));
-  try{return packHttpConexionCatalog(bytes,config.password);}
-  catch(error){fail(error.message==="HTTP_CONEXION_BUNDLE_TOO_LARGE"?"REMOTE_TOO_LARGE":"REMOTE_RESPONSE_INVALID");}
+  catch{config=null;}
+  // Firebase ockla_url rotates the source (today it points at the
+  // app default HXC3 file); if Firebase is unavailable the app
+  // default catalog_v3.hxc3 still serves. Legacy glyph catalogs
+  // (pre-HXC3) still pack with gretta_pass.
+  const sources=[config?config.source:HTTP_CONEXION_HXC3_SOURCE];
+  let lastError=null;
+  for(const source of sources){
+    let bytes;
+    try{bytes=await request(httpConexionRequestUrl(Date.now(),source));}
+    catch(error){
+      // Redirects/private DNS fail closed; only an unavailable
+      // source falls through to the app default.
+      if(error instanceof VpnProviderError&&
+         error.code==="REMOTE_NETWORK_DENIED")throw error;
+      lastError=error;continue;
+    }
+    try{
+      if(isHttpConexionHxc3(bytes))
+        return packHttpConexionHxc3Catalog(decryptHttpConexionHxc3(bytes));
+      if(config&&source===config.source)
+        return packHttpConexionCatalog(bytes,config.password);
+      fail("REMOTE_RESPONSE_INVALID");
+    }catch(error){
+      if(error instanceof VpnProviderError)throw error;
+      if(error.message==="REMOTE_NOT_CONFIGURED")fail("REMOTE_NOT_CONFIGURED");
+      fail(error.message==="HTTP_CONEXION_BUNDLE_TOO_LARGE"?"REMOTE_TOO_LARGE":"REMOTE_RESPONSE_INVALID");
+    }
+  }
+  throw lastError??new VpnProviderError("REMOTE_PROVIDER_UNAVAILABLE");
 }
 
 async function downloadThailand(provider,{forceRefresh=false}={}){

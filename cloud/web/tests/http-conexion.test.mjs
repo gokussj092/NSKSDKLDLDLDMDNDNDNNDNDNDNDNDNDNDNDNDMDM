@@ -13,11 +13,14 @@ import {providerIds,providerEnabled,downloadVpnCatalog} from "../lib/server-vpn-
 import {catalog,iconFor,CATALOG_VERSION,activeCatalogVersion} from "../lib/server-vpn-catalog.mjs";
 import {updateProvider,providerAllowed,PUBLIC_PROVIDER_IDS} from "../lib/c12-provider-controls.mjs";
 import {fetchWorker} from "../lib/c3-gateway.mjs";
-const source="https://raw.githubusercontent.com/soportecrisdev/Gen/main/new";
+const source="https://raw.githubusercontent.com/soportecrisdev/Gen/main/catalog_v3.hxc3";
+const syntheticSecret=Buffer.from(JSON.stringify({master:Buffer.alloc(48,1).toString("base64"),binding:Buffer.alloc(32,2).toString("base64"),cert:Buffer.alloc(32,3).toString("base64"),ed25519:Buffer.alloc(32,4).toString("base64")})).toString("base64");
 const expected=JSON.parse(fs.readFileSync(new URL("../../../analysis/com.doriaxvpn.unlimited/129/tests/fixtures/expected.json",import.meta.url)));
 function enable(t){
- const old=process.env.CLOUD_SERVER_VPN_ENABLED;process.env.CLOUD_SERVER_VPN_ENABLED="true";
- t.after(()=>{if(old===undefined)delete process.env.CLOUD_SERVER_VPN_ENABLED;else process.env.CLOUD_SERVER_VPN_ENABLED=old;});
+ const old=process.env.CLOUD_SERVER_VPN_ENABLED,oldSecret=process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET;
+ process.env.CLOUD_SERVER_VPN_ENABLED="true";process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET=syntheticSecret;
+ t.after(()=>{if(old===undefined)delete process.env.CLOUD_SERVER_VPN_ENABLED;else process.env.CLOUD_SERVER_VPN_ENABLED=old;
+  if(oldSecret===undefined)delete process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET;else process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET=oldSecret;});
  t.mock.method(httpConexionResolver,"get",async()=>({source,password:"fictional-resolved-password"}));
 }
 function network(t,{status=200,location,data=Buffer.from("synthetic ciphertext"),check=()=>{}}={}){
@@ -54,22 +57,24 @@ test("HTTP Conexión rejects private DNS and every redirect",async t=>{
  t.mock.method(dns,"lookup",async()=>[{address:"127.0.0.1",family:4}]);
  await assert.rejects(()=>downloadVpnCatalog("http-conexion"),{code:"REMOTE_NETWORK_DENIED"});assert.equal(calls,1);
 });
-test("HTTP Conexión never hides a current-source 404 with the obsolete default or an asset",async t=>{
- enable(t);let calls=0;network(t,{status:404,check:url=>{calls++;assert.equal(url.pathname,"/soportecrisdev/Gen/main/new");}});
+test("HTTP Conexión 404 on the current source and the app default stays unavailable",async t=>{
+ enable(t);let calls=0;network(t,{status:404,check:url=>{calls++;assert.equal(url.pathname,"/soportecrisdev/Gen/main/catalog_v3.hxc3");}});
  await assert.rejects(()=>downloadVpnCatalog("http-conexion"),{code:"REMOTE_PROVIDER_UNAVAILABLE"});assert.equal(calls,1);
 });
 test("HTTP Conexión original large PNG and availability retain all other public methods",()=>{
  assert(providerIds().includes("http-conexion"));assert(PUBLIC_PROVIDER_IDS.includes("http-conexion"));
- assert(providerEnabled("http-conexion",{CLOUD_SERVER_VPN_ENABLED:"true"}));
+ assert.equal(providerEnabled("http-conexion",{CLOUD_SERVER_VPN_ENABLED:"true"}),false);
+ assert(providerEnabled("http-conexion",{CLOUD_SERVER_VPN_ENABLED:"true",SPDECODE_HTTP_CONEXION_HXC3_SECRET:syntheticSecret}));
  assert.ok(CATALOG_VERSION>=73);assert.equal(activeCatalogVersion({CLOUD_SERVER_VPN_CATALOG_VERSION:"215686715"}),215686715);
- const doc=catalog(),app=doc.apps.find(x=>x.id==="http-conexion");assert.ok(doc.apps.length>=67);assert.equal(doc.formats.length,315);
- assert.equal(app.name,"HTTP Conexión");assert.equal(app.iconSha256,"5b0e24bddf371bd0256c564c221c0fe87b8dc1b23340e51de6e224386f83b41a");
- assert.equal(iconFor(app.id).bytes.length,449874);assert(!JSON.stringify(app).includes("https://"));
+ const doc=catalog(),app=doc.apps.find(x=>x.id==="http-conexion");assert.equal(doc.apps.length,232);assert.equal(doc.formats.length,359);assert.equal(doc.textCount,162);
+ assert.equal(app.name,"HTTP Conexión");assert.equal(app.iconSha256,iconFor(app.id).sha256);
+ assert.ok(iconFor(app.id).bytes.length<=128*1024);assert(!JSON.stringify(app).includes("https://"));
  assert.equal(catalog({availability:{"http-conexion":false}}).apps.find(x=>x.id===app.id).decodeEnabled,false);
+ assert.equal(app.decodeEnabled,false);
 });
 test("HTTP Conexión switch preserves the operator's existing choices",async t=>{
  enable(t);const root=await mkdtemp(join(tmpdir(),"conexion-controls-"));t.after(()=>rm(root,{recursive:true,force:true}));
- const env={CLOUD_API_ENABLED:"true",CLOUD_SERVER_VPN_ENABLED:"true"};
+ const env={CLOUD_API_ENABLED:"true",CLOUD_SERVER_VPN_ENABLED:"true",SPDECODE_HTTP_CONEXION_HXC3_SECRET:syntheticSecret};
  await updateProvider("netcol-vpn",false,env,{root});await updateProvider("http-conexion",false,env,{root});
  assert.equal(await providerAllowed("http-conexion",env,{root}),false);
  await updateProvider("http-conexion",true,env,{root});assert.equal(await providerAllowed("http-conexion",env,{root}),true);

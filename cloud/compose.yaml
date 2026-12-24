@@ -183,6 +183,9 @@ services:
       # install in protected VPS env before deploying, fail-closed).
       SPDECODE_SINGAPORE_PLUS_HMAC_SECRET: ${SPDECODE_SINGAPORE_PLUS_HMAC_SECRET:-}
       SPDECODE_SINGAPORE_PLUS_DEVICE_ID: ${SPDECODE_SINGAPORE_PLUS_DEVICE_ID:-}
+      # CAT 169 HTTP Conexión HXC3 native material (private ZIP only;
+      # install in protected VPS env before deploying, fail-closed).
+      SPDECODE_HTTP_CONEXION_HXC3_SECRET: ${SPDECODE_HTTP_CONEXION_HXC3_SECRET:-}
       # Must increase on every roster, icon or provider-availability change.
       CLOUD_SERVER_VPN_CATALOG_VERSION: ${CLOUD_SERVER_VPN_CATALOG_VERSION:-11}
       # Optional versioned release notes. Validated server-side, no APK update required.

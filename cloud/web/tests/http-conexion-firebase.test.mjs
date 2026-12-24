@@ -15,6 +15,7 @@ const source="https://raw.githubusercontent.com/soportecrisdev/Gen/main/rotated"
 const config=password=>({entries:{ockla_url:source,gretta_pass:password}});
 const installation={fid:"c"+"A".repeat(21),refreshToken:"synthetic-refresh",authToken:{token:"synthetic-issued"}};
 const bytes=value=>Buffer.from(JSON.stringify(value));
+const syntheticSecret=Buffer.from(JSON.stringify({master:Buffer.alloc(48,1).toString("base64"),binding:Buffer.alloc(32,2).toString("base64"),cert:Buffer.alloc(32,3).toString("base64"),ed25519:Buffer.alloc(32,4).toString("base64")})).toString("base64");
 
 test("HTTP Conexión selects URL/password together and rejects unapproved sources",()=>{
   assert.deepEqual(selectHttpConexionConfig(config("new-©-password")),{source,password:"new-©-password"});
@@ -70,8 +71,10 @@ test("invalid Remote Config still cleans up and never uses fixed legacy values",
 });
 
 test("broker resolves metadata through pinned TLS then wraps the exact new source and password",async t=>{
-  const old=process.env.CLOUD_SERVER_VPN_ENABLED;process.env.CLOUD_SERVER_VPN_ENABLED="true";httpConexionResolver.clear();
-  t.after(()=>{httpConexionResolver.clear();if(old===undefined)delete process.env.CLOUD_SERVER_VPN_ENABLED;else process.env.CLOUD_SERVER_VPN_ENABLED=old;});
+  const old=process.env.CLOUD_SERVER_VPN_ENABLED,oldSecret=process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET;
+  process.env.CLOUD_SERVER_VPN_ENABLED="true";process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET=syntheticSecret;httpConexionResolver.clear();
+  t.after(()=>{httpConexionResolver.clear();if(old===undefined)delete process.env.CLOUD_SERVER_VPN_ENABLED;else process.env.CLOUD_SERVER_VPN_ENABLED=old;
+   if(oldSecret===undefined)delete process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET;else process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET=oldSecret;});
   const seen=[];t.mock.method(dns,"lookup",async()=>[{address:"93.184.216.34",family:4}]);
   t.mock.method(https,"request",(url,o,callback)=>{
     assert.equal(o.rejectUnauthorized,true);assert.equal(o.headers["Accept-Encoding"],"identity");
@@ -95,11 +98,13 @@ test("broker resolves metadata through pinned TLS then wraps the exact new sourc
 });
 
 test("broker rejects private Google DNS before sending Firebase options",async t=>{
-  const old=process.env.CLOUD_SERVER_VPN_ENABLED;process.env.CLOUD_SERVER_VPN_ENABLED="true";httpConexionResolver.clear();
-  t.after(()=>{httpConexionResolver.clear();if(old===undefined)delete process.env.CLOUD_SERVER_VPN_ENABLED;else process.env.CLOUD_SERVER_VPN_ENABLED=old;});
+  const old=process.env.CLOUD_SERVER_VPN_ENABLED,oldSecret=process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET;
+  process.env.CLOUD_SERVER_VPN_ENABLED="true";process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET=syntheticSecret;httpConexionResolver.clear();
+  t.after(()=>{httpConexionResolver.clear();if(old===undefined)delete process.env.CLOUD_SERVER_VPN_ENABLED;else process.env.CLOUD_SERVER_VPN_ENABLED=old;
+   if(oldSecret===undefined)delete process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET;else process.env.SPDECODE_HTTP_CONEXION_HXC3_SECRET=oldSecret;});
   t.mock.method(dns,"lookup",async()=>[{address:"127.0.0.1",family:4}]);
   t.mock.method(https,"request",()=>{throw Error("unexpected transport");});
-  await assert.rejects(()=>downloadVpnCatalog("http-conexion"),{code:"REMOTE_PROVIDER_UNAVAILABLE"});
+  await assert.rejects(()=>downloadVpnCatalog("http-conexion"),{code:"REMOTE_NETWORK_DENIED"});
 });
 
 test("internal bundle rejects oversized payloads and invalid passwords",()=>{
@@ -109,7 +114,7 @@ test("internal bundle rejects oversized payloads and invalid passwords",()=>{
 
 for(const mode of ["rotation","source-moved","still-invalid"]){
   test(`authenticated HTTP Conexión ${mode} refreshes once and preserves the matching pair`,async t=>{
-    const env={CLOUD_API_ENABLED:"true",CLOUD_SERVER_VPN_ENABLED:"true",CLOUD_BETA_ADMISSION_ENABLED:"true",
+    const env={CLOUD_API_ENABLED:"true",CLOUD_SERVER_VPN_ENABLED:"true",CLOUD_BETA_ADMISSION_ENABLED:"true",SPDECODE_HTTP_CONEXION_HXC3_SECRET:syntheticSecret,
       CLOUD_WORKER_TOKEN:"w".repeat(48),CLOUD_SESSION_SIGNING_KEY:"s".repeat(48),
       CLOUD_GOOGLE_PLAY_PACKAGE:"com.ghostdeveloper.spdecode",CLOUD_REDIS_URL:"redis://redis:6379",
       CLOUD_TRUST_PROXY:"true",WORKER_INTERNAL_URL:"http://decoder-worker:8787"};
