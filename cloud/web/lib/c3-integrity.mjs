@@ -1,8 +1,45 @@
-import { createPrivateKey, createSign } from "node:crypto";
+import { createPrivateKey, createSign, timingSafeEqual } from "node:crypto";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const PLAY_API = "https://playintegrity.googleapis.com/v1/";
 const SCOPE = "https://www.googleapis.com/auth/playintegrity";
 const b64 = x => Buffer.from(JSON.stringify(x)).toString("base64url");
+
+/**
+ * Decode a base64/base64url value only when it is a canonical encoding:
+ * one alphabet (never mixed), padding only where the data length requires
+ * it, and zero trailing bits (proved by re-encoding the decoded bytes).
+ * Returns null for anything else. Google re-encodes the classic nonce and
+ * the standard requestHash we send as unpadded base64url (43 chars for a
+ * SHA-256) in its own alphabet/padding form, so binding must compare the
+ * decoded bytes, not the exact string.
+ */
+function decodeCanonicalBase64(value) {
+  if (typeof value !== "string" || value.length < 2 || value.length > 1024) return null;
+  const match = /^([A-Za-z0-9+/]+|[A-Za-z0-9_-]+)(={0,2})$/.exec(value);
+  if (!match) return null;
+  const [, data, padding] = match;
+  const remainder = data.length % 4;
+  if (remainder === 1) return null;
+  const requiredPadding = remainder === 0 ? 0 : 4 - remainder;
+  if (padding.length !== 0 && padding.length !== requiredPadding) return null;
+  if (padding.length !== 0 && value.length % 4 !== 0) return null;
+  const standard = data.replaceAll("-", "+").replaceAll("_", "/");
+  const bytes = Buffer.from(standard, "base64");
+  if (!bytes.length || bytes.toString("base64").replace(/=+$/, "") !== standard) return null;
+  return bytes;
+}
+
+/** True when Google's echoed binding value encodes the expected bytes. */
+function bindingMatches(actual, expected) {
+  if (typeof actual !== "string" || typeof expected !== "string") return false;
+  const actualBytes = decodeCanonicalBase64(actual);
+  const expectedBytes = decodeCanonicalBase64(expected);
+  if (actualBytes && expectedBytes)
+    return actualBytes.length === expectedBytes.length && timingSafeEqual(actualBytes, expectedBytes);
+  // Legacy/non-base64 expected values keep the previous exact comparison.
+  const a = Buffer.from(actual), e = Buffer.from(expected);
+  return a.length === e.length && timingSafeEqual(a, e);
+}
 
 /** OAuth service account JWT: never embed these credentials in Android/C++. */
 export async function googleAccessToken(account, { fetchImpl = fetch } = {}) {
@@ -40,16 +77,18 @@ export function integrityVerdictReason(verdict, { nonce, requestHash, packageNam
   // token is bound to, not from comparing timestamps. `now` stays in the
   // options for call-site compatibility.
   void now;
-  if ((requestHash !== undefined ? (typeof details?.requestHash!=="string" || details.requestHash!==requestHash) :
-      (typeof details?.nonce !== "string" || details.nonce !== nonce)) ||
+  if ((requestHash !== undefined ? !bindingMatches(details?.requestHash, requestHash) :
+      !bindingMatches(details?.nonce, nonce)) ||
       details.requestPackageName !== packageName || !Number.isFinite(recorded) || recorded <= 0) return "PLAY_REQUEST_BINDING";
   if (app?.appRecognitionVerdict !== "PLAY_RECOGNIZED" || app.packageName !== packageName) return "PLAY_APP_RECOGNITION";
   if (certificateDigests) {
     const certificates = app.certificateSha256Digest;
     if (!Array.isArray(certificates) || !certificates.length || !certificateDigests.length ||
-        certificates.some(value => typeof value !== "string" ||
-          !/^[A-Za-z0-9_-]{43}=?$/.test(value) ||
-          !certificateDigests.includes(Buffer.from(value,"base64url").toString("hex")))) return "PLAY_SIGNING_CERTIFICATE";
+        certificates.some(value => {
+          const digest = decodeCanonicalBase64(value);
+          return !digest || digest.length !== 32 ||
+            !certificateDigests.includes(digest.toString("hex"));
+        })) return "PLAY_SIGNING_CERTIFICATE";
   }
   if (minimumVersionCode !== undefined && (!/^[1-9][0-9]{0,9}$/.test(String(app.versionCode)) ||
       !Number.isSafeInteger(Number(app.versionCode)) || Number(app.versionCode) < minimumVersionCode)) return "PLAY_APP_VERSION";

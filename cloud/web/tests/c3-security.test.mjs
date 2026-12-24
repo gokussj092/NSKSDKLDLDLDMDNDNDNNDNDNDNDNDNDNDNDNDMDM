@@ -158,6 +158,43 @@ test("Play Integrity rejects wrong nonce, package, forged app or missing license
   assert.equal(checkIntegrityVerdict(good,{nonce:"good",packageName:cfg.packageName,requireStrong:true}),false);
   assert.equal(checkIntegrityVerdict({...good,tokenPayloadExternal:{...good.tokenPayloadExternal,accountDetails:{appLicensingVerdict:"UNLICENSED"}}},{nonce:"good",packageName:cfg.packageName}),false);
 });
+test("Play binding compares decoded bytes across base64 alphabets and padding",()=>{
+  // SHA-256-sized value whose base64url form contains both "-" and "_";
+  // Google echoes it in the standard alphabet with "=" padding.
+  const expected="YfQMlKDuMQwXza_kooxMIHFkBXESzN3-QOt-mg8G2ag";
+  const echoed="YfQMlKDuMQwXza/kooxMIHFkBXESzN3+QOt+mg8G2ag=";
+  const unpaddedStandard=echoed.replace(/=$/,"");
+  const paddedUrl=expected+"=";
+  for(const nonce of [expected,echoed,unpaddedStandard,paddedUrl])
+    assert.equal(checkIntegrityVerdict(baseVerdict(nonce),{nonce:expected,packageName:cfg.packageName}),true,nonce);
+  // The standard-integrity requestHash gets the same canonical comparison.
+  const hashVerdict=value=>{const v=baseVerdict(undefined);
+    v.tokenPayloadExternal.requestDetails={requestPackageName:cfg.packageName,requestHash:value,
+      timestampMillis:String(Date.now())};return v;};
+  for(const requestHash of [expected,echoed,unpaddedStandard,paddedUrl])
+    assert.equal(checkIntegrityVerdict(hashVerdict(requestHash),{requestHash:expected,packageName:cfg.packageName}),true,requestHash);
+  // Different bytes, mixed alphabets, wrong padding, non-zero trailing
+  // bits and whitespace must still fail closed.
+  for(const nonce of ["YfQMlKDuMQwXza_kooxMIHFkBXESzN3-QOt-mg8G2ah",
+      "YfQMlKDuMQwXza/kooxMIHFkBXESzN3-QOt-mg8G2ag=",
+      expected+"==",expected.slice(0,-1)+"h",echoed+" ",echoed.slice(0,-2)+"==","",null,42])
+    assert.equal(checkIntegrityVerdict(baseVerdict(nonce),{nonce:expected,packageName:cfg.packageName}),false,String(nonce));
+  assert.equal(checkIntegrityVerdict(hashVerdict(echoed.slice(0,-2)+"h="),
+    {requestHash:expected,packageName:cfg.packageName}),false);
+  // Certificate digests accept either alphabet/padding, bytes must match.
+  const digest=Buffer.from("a1".repeat(32),"hex");
+  for(const encoded of [digest.toString("base64url"),digest.toString("base64"),
+      digest.toString("base64").replace(/=$/,""),digest.toString("base64url")+"="]){
+    const v=baseVerdict(expected);
+    v.tokenPayloadExternal.appIntegrity.certificateSha256Digest=[encoded];
+    assert.equal(checkIntegrityVerdict(v,{nonce:expected,packageName:cfg.packageName,
+      certificateDigests:["a1".repeat(32)]}),true,encoded);
+  }
+  const wrong=baseVerdict(expected);
+  wrong.tokenPayloadExternal.appIntegrity.certificateSha256Digest=[Buffer.from("b2".repeat(32),"hex").toString("base64")];
+  assert.equal(checkIntegrityVerdict(wrong,{nonce:expected,packageName:cfg.packageName,
+    certificateDigests:["a1".repeat(32)]}),false);
+});
 test("Google Play Integrity fetch uses fixed OAuth and Google API destinations",async()=>{
   let calls=0;
   const fetchImpl=async (url,options)=>{
