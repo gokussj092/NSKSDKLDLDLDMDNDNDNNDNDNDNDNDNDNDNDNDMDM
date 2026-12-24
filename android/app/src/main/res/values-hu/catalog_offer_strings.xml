@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="catalog_offer_title">Új katalógus érhető el</string>
-    <string name="catalog_offer_body">A katalógus %1$d verziója elkészült. Frissítsen, hogy hozzáférjen az újonnan támogatott alkalmazásokhoz, módszerekhez és fejlesztésekhez.</string>
-    <string name="catalog_offer_update">Frissítés most</string>
-    <string name="catalog_offer_later">Mégse</string>
-    <string name="catalog_postpone_title">Folytatás frissítés nélkül?</string>
-    <string name="catalog_postpone_body">Ha megszakítja, a legújabb katalógus alkalmazásai, módszerei és fejlesztései nem lesznek elérhetők, amíg nem frissít. Később a Szerver VPN menüpontban frissíthet.</string>
-    <string name="catalog_postpone_confirm">Folytatás frissítés nélkül</string>
-    <string name="catalog_postpone_back">Vissza</string>
+    <string name="catalog_offer_title">Új katalógusverzió</string>
+    <string name="catalog_offer_body">Az új kiegészítések készen állnak arra, hogy felkerüljenek a listádra.</string>
+    <string name="catalog_offer_current">AKTUÁLIS</string>
+    <string name="catalog_offer_new">ÚJ</string>
+    <string name="catalog_offer_update">Letöltés most</string>
+    <string name="catalog_offer_later">Később</string>
+    <string name="catalog_downloading_title">Katalógus letöltése</string>
+    <string name="catalog_downloading_keep_open">Ne zárd be az alkalmazást</string>
 </resources>

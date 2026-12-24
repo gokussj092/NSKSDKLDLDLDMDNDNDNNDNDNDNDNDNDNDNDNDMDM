@@ -1,6 +1,10 @@
 package com.ghostdeveloper.spdecode
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -45,8 +49,8 @@ internal fun CatalogTransferDialog(
     ) {
         Surface(
             modifier=Modifier.fillMaxWidth().testTag("catalog_transfer_dialog"),
-            color=SpDecodeAmoledColors.background,
-            shape=RoundedCornerShape(17.dp),
+            color=SpDecodeAmoledColors.panel,
+            shape=RoundedCornerShape(22.dp),
             border=BorderStroke(1.dp,colors.outline),
             tonalElevation=0.dp,
         ) {
@@ -55,6 +59,16 @@ internal fun CatalogTransferDialog(
                 horizontalAlignment=Alignment.CenterHorizontally,
                 verticalArrangement=Arrangement.spacedBy(16.dp),
             ) {
+                Box(
+                    modifier=Modifier.size(56.dp)
+                        .background(SpDecodeAmoledColors.background,RoundedCornerShape(17.dp)),
+                    contentAlignment=Alignment.Center,
+                ) {
+                    Icon(
+                        if(state.completed)Icons.Outlined.CheckCircle
+                        else Icons.Outlined.CloudDownload,
+                        null,tint=colors.onSurface,modifier=Modifier.size(28.dp))
+                }
                 if(state.completed) {
                     Text(stringResource(R.string.catalog_transfer_completed)+(state.displayVersion?.let{" v$it"}?:""),
                         color=colors.onSurface,
@@ -86,15 +100,20 @@ internal fun CatalogTransferDialog(
                         color=colors.onSurfaceVariant,
                         style=MaterialTheme.typography.bodySmall,
                         textAlign=TextAlign.Center)
-                    Text(stringResource(if(percent==100)R.string.catalog_transfer_verifying else R.string.catalog_transfer_downloading),
+                    Text(stringResource(if(percent==100)R.string.catalog_transfer_verifying else R.string.catalog_downloading_title),
                         color=colors.onSurface,
                         style=MaterialTheme.typography.titleMedium,
                         fontWeight=FontWeight.SemiBold,
                         textAlign=TextAlign.Center)
+                    state.displayVersion?.let { display ->
+                        Text("CAT $display",color=colors.onSurfaceVariant,
+                            style=MaterialTheme.typography.bodyMedium,
+                            textAlign=TextAlign.Center)
+                    }
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         if(percent!=null) {
                             if(percent<100)Text("$percent%",modifier=Modifier.fillMaxWidth(),
-                                textAlign=TextAlign.End,color=colors.onSurface,
+                                textAlign=TextAlign.Start,color=colors.onSurface,
                                 style=MaterialTheme.typography.labelMedium)
                             LinearProgressIndicator(
                                 progress={percent/100f},
@@ -116,10 +135,14 @@ internal fun CatalogTransferDialog(
                             else stringResource(R.string.catalog_transfer_bytes_unknown,
                                 mb(state.receivedBytes)),
                             modifier=Modifier.fillMaxWidth(),
-                            textAlign=TextAlign.Center,color=colors.onSurfaceVariant,
+                            textAlign=TextAlign.End,color=colors.onSurfaceVariant,
                             style=MaterialTheme.typography.bodyMedium,
                         )
                     }
+                    if(!state.paused)Text(stringResource(R.string.catalog_downloading_keep_open),
+                        color=colors.onSurfaceVariant,
+                        style=MaterialTheme.typography.bodyMedium,
+                        textAlign=TextAlign.Center)
                     OutlinedButton(onClick=onCancel,modifier=Modifier.fillMaxWidth()
                         .testTag("catalog_transfer_cancel")) {
                         Text(stringResource(R.string.cancel))

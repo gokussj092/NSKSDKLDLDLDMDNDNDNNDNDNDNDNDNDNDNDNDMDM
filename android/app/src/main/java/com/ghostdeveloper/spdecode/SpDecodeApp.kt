@@ -119,6 +119,8 @@ internal fun SpDecodeApp(
     onDiscardCatalogTransfer:()->Unit={},
     onRefreshServerVpn:()->Unit={},
     pendingServerVpnCatalogVersion:Int?=null,
+    pendingCatalogDisplayVersion:String?=null,
+    currentCatalogDisplayVersion:String?=null,
     onConfirmServerVpnUpdate:()->Unit={},
     onDismissServerVpnUpdate:()->Unit={},
     availableAppUpdate:String?=null,
@@ -153,7 +155,6 @@ internal fun SpDecodeApp(
     adsPreloadInline:(Int)->Unit={},
 ){
     var dialog by remember{mutableStateOf<String?>(null)}
-    var confirmCatalogPostpone by remember(pendingServerVpnCatalogVersion){mutableStateOf(false)}
     var commerceDestination by rememberSaveable{mutableStateOf<String?>(null)}
     SpDecodeAmoledTheme {
       AccountDrawer(busy,onExternalLink,onLegalLink,onCheckoutUrl,
@@ -219,56 +220,83 @@ internal fun SpDecodeApp(
                     FirstRunGuide.targetTab(guideStep) else null)
         }
         if(pendingServerVpnCatalogVersion!=null && !busy && !whatsNew) {
-            val remote=pendingServerVpnCatalogVersion ?: 0
-            if(confirmCatalogPostpone && remote>0) {
-                AlertDialog(
-                    onDismissRequest={confirmCatalogPostpone=false},
-                    icon={Icon(Icons.Outlined.Info,null,tint=Amber,
-                        modifier=Modifier.size(36.dp))},
-                    title={Text(stringResource(R.string.catalog_postpone_title))},
-                    text={Text(stringResource(R.string.catalog_postpone_body),
-                        color=Secondary)},
-                    confirmButton={TextButton(onClick={
-                        confirmCatalogPostpone=false
-                        onDismissServerVpnUpdate()
-                    }){Text(stringResource(R.string.catalog_postpone_confirm),
-                        color=Amber)}},
-                    dismissButton={TextButton(onClick={confirmCatalogPostpone=false}){
-                        Text(stringResource(R.string.catalog_postpone_back),
-                            color=White)
-                    }},
-                    containerColor=Panel,titleContentColor=White,
-                    textContentColor=Secondary
-                )
-            }else{
-                AlertDialog(
-                    onDismissRequest={
-                        if(remote>0)confirmCatalogPostpone=true
-                        else onDismissServerVpnUpdate()
-                    },
-                    icon={Icon(Icons.Outlined.CloudDownload,null,tint=Green,
-                        modifier=Modifier.size(38.dp))},
-                    title={Text(stringResource(R.string.catalog_offer_title),
-                        fontWeight=FontWeight.Bold)},
-                    text={Text(if(remote>0)
-                        stringResource(R.string.catalog_offer_body,remote)
-                        else stringResource(R.string.catalog_download_confirm_body),
-                        color=Secondary,lineHeight=21.sp)},
-                    confirmButton={Button(onClick=onConfirmServerVpnUpdate,
-                        colors=ButtonDefaults.buttonColors(
-                            containerColor=White,contentColor=Color.Black)){
-                        Text(stringResource(R.string.catalog_offer_update))
-                    }},
-                    dismissButton={TextButton(onClick={
-                        if(remote>0)confirmCatalogPostpone=true
-                        else onDismissServerVpnUpdate()
-                    }) {
-                        Text(stringResource(R.string.catalog_offer_later),
-                            color=Secondary)
-                    }},
-                    containerColor=Panel,titleContentColor=White,
-                    textContentColor=Secondary
-                )
+            // Single new catalog-update card; the old alert dialog is gone.
+            Dialog(onDismissRequest=onDismissServerVpnUpdate) {
+                Surface(
+                    modifier=Modifier.fillMaxWidth().testTag("catalog_update_card"),
+                    color=Panel,shape=RoundedCornerShape(22.dp),
+                    border=BorderStroke(1.dp,Outline),tonalElevation=0.dp,
+                ) {
+                    Column(
+                        modifier=Modifier.padding(22.dp),
+                        horizontalAlignment=Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            modifier=Modifier.size(56.dp)
+                                .background(Raised,RoundedCornerShape(17.dp)),
+                            contentAlignment=Alignment.Center,
+                        ) {
+                            Icon(Icons.Outlined.Refresh,null,tint=White,
+                                modifier=Modifier.size(28.dp))
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        Text(stringResource(R.string.catalog_offer_title),
+                            color=White,fontWeight=FontWeight.Bold,fontSize=20.sp,
+                            textAlign=TextAlign.Center)
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.catalog_offer_body),
+                            color=Secondary,fontSize=14.sp,lineHeight=20.sp,
+                            textAlign=TextAlign.Center)
+                        if(currentCatalogDisplayVersion!=null &&
+                            pendingCatalogDisplayVersion!=null) {
+                            Spacer(Modifier.height(18.dp))
+                            Row(
+                                modifier=Modifier.fillMaxWidth(),
+                                verticalAlignment=Alignment.CenterVertically,
+                                horizontalArrangement=Arrangement.spacedBy(10.dp),
+                            ) {
+                                Column(
+                                    modifier=Modifier.weight(1f)
+                                        .background(Background,RoundedCornerShape(14.dp))
+                                        .border(1.dp,Outline,RoundedCornerShape(14.dp))
+                                        .padding(12.dp),
+                                ) {
+                                    Text(stringResource(R.string.catalog_offer_current),
+                                        color=Secondary,fontSize=11.sp)
+                                    Text("CAT $currentCatalogDisplayVersion",
+                                        color=White,fontWeight=FontWeight.Bold,
+                                        modifier=Modifier.padding(top=3.dp))
+                                }
+                                Text("→",color=Secondary)
+                                Column(
+                                    modifier=Modifier.weight(1f)
+                                        .background(White,RoundedCornerShape(14.dp))
+                                        .padding(12.dp),
+                                ) {
+                                    Text(stringResource(R.string.catalog_offer_new),
+                                        color=Color(0xFF555555),fontSize=11.sp)
+                                    Text("CAT $pendingCatalogDisplayVersion",
+                                        color=Color.Black,fontWeight=FontWeight.ExtraBold,
+                                        modifier=Modifier.padding(top=3.dp))
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(20.dp))
+                        Button(onClick=onConfirmServerVpnUpdate,
+                            modifier=Modifier.fillMaxWidth().height(50.dp),
+                            shape=RoundedCornerShape(14.dp),
+                            colors=ButtonDefaults.buttonColors(
+                                containerColor=White,contentColor=Color.Black)) {
+                            Text(stringResource(R.string.catalog_offer_update),
+                                fontWeight=FontWeight.Bold)
+                        }
+                        TextButton(onClick=onDismissServerVpnUpdate,
+                            modifier=Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.catalog_offer_later),
+                                color=Secondary,fontWeight=FontWeight.SemiBold)
+                        }
+                    }
+                }
             }
         }
         catalogTransfer?.let { transfer ->

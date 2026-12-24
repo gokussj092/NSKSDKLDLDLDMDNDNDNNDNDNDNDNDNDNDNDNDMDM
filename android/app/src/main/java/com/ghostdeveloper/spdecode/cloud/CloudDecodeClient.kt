@@ -939,16 +939,25 @@ internal class CloudDecodeClient(context: Context) {
         authenticatedRead(CloudOperation.NOTIFICATIONS,JSONObject())
     }
 
-    /** Only the VPS version number is returned; no provider URLs or decoded files. */
-    suspend fun watchCatalogVersion(knownVersion:Int):Int = withContext(Dispatchers.IO) {
+    /** Internal revision for comparison plus the short display edition
+     * (CAT n) that may be shown. The long revision is never a UI label. */
+    data class CatalogWatch(val version:Int,val displayVersion:String?=null)
+
+    suspend fun watchCatalog(knownVersion:Int):CatalogWatch = withContext(Dispatchers.IO) {
         requireLegalConsent()
         require(knownVersion in 0..999999999)
         val reply=authenticatedRead(CloudOperation.WATCH,
             JSONObject().put("knownVersion",knownVersion))
         val version=reply.optInt("catalogVersion",0)
         if(version !in 1..999999999)throw IOException("CLOUD_INVALID_CATALOG_VERSION")
-        version
+        val display=reply.optString("displayVersion")
+            .takeIf { it.matches(Regex("[1-9][0-9]{0,8}")) }
+        CatalogWatch(version,display)
     }
+
+    /** Only the VPS version number is returned; no provider URLs or decoded files. */
+    suspend fun watchCatalogVersion(knownVersion:Int):Int =
+        watchCatalog(knownVersion).version
 
     suspend fun decodeServerVpnProvider(id:String,
         onPhase:suspend (TransferPhase)->Unit = {}): Decoded {

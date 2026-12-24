@@ -123,6 +123,8 @@ class MainActivity : ComponentActivity() {
     private var catalogWorkRunning by mutableStateOf(false)
     private var serverVpnUnavailable by mutableStateOf(false)
     private var pendingServerVpnCatalogVersion by mutableStateOf<Int?>(null)
+    private var pendingCatalogDisplayVersion by mutableStateOf<String?>(null)
+    private var currentCatalogDisplayVersion by mutableStateOf<String?>(null)
     private val privateCredentialVault by lazy { DevicePrivateCredentialVault(this) }
     private data class PendingCredentialImport(
         val uri:Uri,
@@ -263,7 +265,7 @@ class MainActivity : ComponentActivity() {
      * Previously deferred versions become eligible again after 24 hours, so
      * "Cancel" does not permanently hide improvements from the customer.
      */
-    private fun offerServerCatalogVersion(version:Int){
+    private fun offerServerCatalogVersion(version:Int,displayVersion:String?=null){
         val installed = serverVpnCatalog.currentVersion()
         if(version !in 1..999999999 || version<=installed)return
         if (CloudCatalogUpdates.downloadInBackground(this)) {
@@ -276,7 +278,11 @@ class MainActivity : ComponentActivity() {
         val now=System.currentTimeMillis()
         if(version<=previous && until>now && until-now<=catalogPostponeMillis)return
         val pending=pendingServerVpnCatalogVersion
-        if(pending==null || version>pending)pendingServerVpnCatalogVersion=version
+        if(pending==null || version>pending){
+            pendingServerVpnCatalogVersion=version
+            if(displayVersion!=null)pendingCatalogDisplayVersion=displayVersion
+            currentCatalogDisplayVersion=serverVpnCatalog.displayVersion()
+        }
     }
 
     /** Server-triggered HTTPS long-poll while visible and background sync opted in. */
@@ -286,7 +292,7 @@ class MainActivity : ComponentActivity() {
         catalogWatchJob=scope.launch {
             CloudCatalogUpdates.watchWhileVisible(
                 this@MainActivity,cloudClient,serverVpnCatalog
-            ){version->offerServerCatalogVersion(version)}
+            ){version,display->offerServerCatalogVersion(version,display)}
         }
     }
 
@@ -305,9 +311,9 @@ class MainActivity : ComponentActivity() {
             try{
                 // A knownVersion of zero returns current metadata immediately
                 // instead of waiting 12 seconds for a long-poll timeout.
-                val remote=cloudClient.watchCatalogVersion(0)
-                CloudCatalogUpdates.markOffered(this@MainActivity,remote)
-                offerServerCatalogVersion(remote)
+                val watch=cloudClient.watchCatalog(0)
+                CloudCatalogUpdates.markOffered(this@MainActivity,watch.version)
+                offerServerCatalogVersion(watch.version,watch.displayVersion)
             }catch(error:CancellationException){throw error}
              catch(_:Exception){ /* A temporarily offline VPS never blocks decoding. */ }
         }
@@ -394,6 +400,7 @@ class MainActivity : ComponentActivity() {
                     receivedBytes=progress.getLong(CatalogTransferWorker.RECEIVED,0L),
                     totalBytes=progress.getLong(CatalogTransferWorker.TOTAL,-1L),
                     resumable=progress.getBoolean(CatalogTransferWorker.RESUMABLE,catalogDownloadChunks),
+                    displayVersion=pendingCatalogDisplayVersion,
                     privateDnsAdBlock=CatalogDownloadDiagnostics.privateDns(this).adBlockSuspected)
             }
             return
@@ -955,6 +962,8 @@ class MainActivity : ComponentActivity() {
                 serverVpnUnavailable=serverVpnUnavailable,
                 onRefreshServerVpn={checkServerVpnUpdates()},
                 pendingServerVpnCatalogVersion=pendingServerVpnCatalogVersion,
+                pendingCatalogDisplayVersion=pendingCatalogDisplayVersion,
+                currentCatalogDisplayVersion=currentCatalogDisplayVersion,
                 availableAppUpdate=availableAppUpdate,
                 onDismissAppUpdate={
                     if(availableAppUpdateCode>0)settings.edit()

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="catalog_offer_title">አዲስ ካታሎግ ይገኛል</string>
-    <string name="catalog_offer_body">የካታሎግ ስሪት %1$d ዝግጁ ነው። አዲስ የተደገፉ መተግበሪያዎችን፣ ዘዴዎችን እና ማሻሻያዎችን ለማግኘት ያዘምኑ።</string>
-    <string name="catalog_offer_update">አሁን አዘምን</string>
-    <string name="catalog_offer_later">ይቅር</string>
-    <string name="catalog_postpone_title">ያለ ማዘመን መቀጠል ይፈልጋሉ?</string>
-    <string name="catalog_postpone_body">ከሰረዙ፣ እስኪያዘምኑ ድረስ የቅርብ ጊዜ ካታሎግ መተግበሪያዎች፣ ዘዴዎች እና ማሻሻያዎች አይገኙም። በኋላ በServer VPN ውስጥ ማዘመን ይችላሉ።</string>
-    <string name="catalog_postpone_confirm">ያለ ማዘመን ቀጥል</string>
-    <string name="catalog_postpone_back">ተመለስ</string>
+    <string name="catalog_offer_title">አዲስ የካታሎግ ስሪት</string>
+    <string name="catalog_offer_body">አዳዲስ ማከያዎች ወደ ዝርዝርዎ ለመጨመር ዝግጁ ናቸው።</string>
+    <string name="catalog_offer_current">አሁን ያለው</string>
+    <string name="catalog_offer_new">አዲስ</string>
+    <string name="catalog_offer_update">አሁን አውርድ</string>
+    <string name="catalog_offer_later">በኋላ</string>
+    <string name="catalog_downloading_title">ካታሎግ እየወረደ ነው</string>
+    <string name="catalog_downloading_keep_open">መተግበሪያውን አይዝጉ</string>
 </resources>

@@ -130,7 +130,7 @@ internal object CloudCatalogUpdates {
      */
     suspend fun watchWhileVisible(
         context:Context,client:CloudDecodeClient,repository:ServerVpnCatalogRepository,
-        onAvailable:(Int)->Unit
+        onAvailable:(Int,String?)->Unit
     ) {
         // Encrypted-cache reads run on IO, never the main thread; only the
         // onAvailable callback stays on the caller's (main) dispatcher.
@@ -143,19 +143,20 @@ internal object CloudCatalogUpdates {
                 val installed=withContext(Dispatchers.IO){repository.currentVersion()}
                 if(cached>lastNotified && cached>installed){
                     lastNotified=cached
-                    onAvailable(cached)
+                    onAvailable(cached,null)
                 }
                 // Keep the watch at the latest observed version even if the
                 // user postponed downloading it. This avoids busy-loop requests.
                 known=maxOf(known,installed,cached)
-                val remote=client.watchCatalogVersion(known)
+                val watch=client.watchCatalog(known)
+                val remote=watch.version
                 if(remote>known){
                     known=remote
                     markOffered(context,remote)
                     val installedNow=withContext(Dispatchers.IO){repository.currentVersion()}
                     if(remote>lastNotified && remote>installedNow){
                         lastNotified=remote
-                        onAvailable(remote)
+                        onAvailable(remote,watch.displayVersion)
                     }
                 }
                 // A 12-second long-poll already detects updates promptly.

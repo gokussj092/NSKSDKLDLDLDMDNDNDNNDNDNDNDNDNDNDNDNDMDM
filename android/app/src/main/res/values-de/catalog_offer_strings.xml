@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="catalog_offer_title">Neuer Katalog verfügbar</string>
-    <string name="catalog_offer_body">Katalogversion %1$d ist verfügbar. Aktualisieren Sie für neue unterstützte Apps, Methoden und Verbesserungen.</string>
-    <string name="catalog_offer_update">Aktualisieren</string>
-    <string name="catalog_offer_later">Abbrechen</string>
-    <string name="catalog_postpone_title">Ohne Aktualisierung fortfahren?</string>
-    <string name="catalog_postpone_body">Wenn Sie abbrechen, sind neue Apps, Methoden und Verbesserungen erst nach dem Katalogupdate verfügbar. Sie können später unter VPN-Server aktualisieren.</string>
-    <string name="catalog_postpone_confirm">Ohne Aktualisierung fortfahren</string>
-    <string name="catalog_postpone_back">Zurück</string>
+    <string name="catalog_offer_title">Neue Katalogversion</string>
+    <string name="catalog_offer_body">Neue Ergänzungen sind bereit, zu deiner Liste hinzugefügt zu werden.</string>
+    <string name="catalog_offer_current">AKTUELL</string>
+    <string name="catalog_offer_new">NEU</string>
+    <string name="catalog_offer_update">Jetzt herunterladen</string>
+    <string name="catalog_offer_later">Später</string>
+    <string name="catalog_downloading_title">Katalog wird heruntergeladen</string>
+    <string name="catalog_downloading_keep_open">Schließe die App nicht</string>
 </resources>

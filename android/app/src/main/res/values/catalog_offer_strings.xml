@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="catalog_offer_title">New catalog available</string>
-    <string name="catalog_offer_body">Catalog version %1$d is ready. Update to access newly supported apps, methods and improvements.</string>
-    <string name="catalog_offer_update">Update now</string>
-    <string name="catalog_offer_later">Cancel</string>
-    <string name="catalog_postpone_title">Continue without updating?</string>
-    <string name="catalog_postpone_body">If you cancel, the latest catalog apps, methods and improvements will not be available until you update. You can update later in Server VPN.</string>
-    <string name="catalog_postpone_confirm">Continue without updating</string>
-    <string name="catalog_postpone_back">Go back</string>
+    <string name="catalog_offer_title">New catalog version</string>
+    <string name="catalog_offer_body">New additions are ready to be added to your list.</string>
+    <string name="catalog_offer_current">CURRENT</string>
+    <string name="catalog_offer_new">NEW</string>
+    <string name="catalog_offer_update">Download now</string>
+    <string name="catalog_offer_later">Later</string>
+    <string name="catalog_downloading_title">Downloading catalog</string>
+    <string name="catalog_downloading_keep_open">Do not close the app</string>
 </resources>

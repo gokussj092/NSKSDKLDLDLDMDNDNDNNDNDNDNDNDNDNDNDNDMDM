@@ -14,7 +14,21 @@ const pause=(ms,signal)=>new Promise(resolve=>{
  const timer=setTimeout(done,ms);
  signal?.addEventListener("abort",done,{once:true});
 });
-export async function catalogWatchRequest(request,{versionProvider=async()=> {if(chunksEnabled())return (await currentSnapshot(request)).core.catalogVersion;const base=(await providerOverview(process.env,{syncCatalog:true})).catalogVersion;return negotiatesExport(request)?projectedCatalogVersion(request,base,await exportPolicy()):base;},wait=pause}={}){
+const displayOf=value=>typeof value==="string"&&/^[1-9][0-9]{0,8}$/.test(value)?value:null;
+// The long internal revision is only for comparison; displayVersion is the
+// short edition (CAT n) the app may show. Never expose the revision as a label.
+const normalize=value=>typeof value==="number"
+ ?{catalogVersion:value,displayVersion:null}
+ :{catalogVersion:value?.catalogVersion,displayVersion:displayOf(value?.displayVersion)};
+export async function catalogWatchRequest(request,{versionProvider=async()=> {
+ if(chunksEnabled()){const core=(await currentSnapshot(request)).core;
+  return {catalogVersion:core.catalogVersion,displayVersion:core.displayVersion??null};}
+ const overview=await providerOverview(process.env,{syncCatalog:true});
+ const base=overview.catalogVersion;
+ return {catalogVersion:negotiatesExport(request)
+   ?projectedCatalogVersion(request,base,await exportPolicy()):base,
+  displayVersion:overview.displayVersion??null};
+},wait=pause}={}){
  let knownVersion;
  try{
   if(request.method!=="POST"||
@@ -31,23 +45,25 @@ export async function catalogWatchRequest(request,{versionProvider=async()=> {if
  // This avoids falsely blaming an unrelated user for global concurrency.
  if(activeWatches>=MAX_OPEN_WATCHES){
   try{
-   const current=await versionProvider();
-   return json({apiVersion:"v1",catalogVersion:current,
-    changed:current>knownVersion,checkOnly:true,
+   const current=normalize(await versionProvider());
+   return json({apiVersion:"v1",catalogVersion:current.catalogVersion,
+    displayVersion:current.displayVersion,
+    changed:current.catalogVersion>knownVersion,checkOnly:true,
     ...(chunksEnabled()?{catalogTransferProtocol:"catalog-chunks-v1"}:{})});
   }catch{return json({error:{code:"SERVICE_UNAVAILABLE"}},503);}
  }
  activeWatches++;
  try{
   const start=Date.now();
-  let current=await versionProvider();
-  while(current<=knownVersion && Date.now()-start<WATCH_SECONDS*1000 && !request.signal?.aborted){
+  let current=normalize(await versionProvider());
+  while(current.catalogVersion<=knownVersion && Date.now()-start<WATCH_SECONDS*1000 && !request.signal?.aborted){
    await wait(1500,request.signal);
    if(request.signal?.aborted)break;
-   current=await versionProvider();
+   current=normalize(await versionProvider());
   }
-  return json({apiVersion:"v1",catalogVersion:current,
-   changed:current>knownVersion,checkOnly:true,...(chunksEnabled()?{catalogTransferProtocol:"catalog-chunks-v1"}:{})});
+  return json({apiVersion:"v1",catalogVersion:current.catalogVersion,
+   displayVersion:current.displayVersion,
+   changed:current.catalogVersion>knownVersion,checkOnly:true,...(chunksEnabled()?{catalogTransferProtocol:"catalog-chunks-v1"}:{})});
  }catch{return json({error:{code:"SERVICE_UNAVAILABLE"}},503);}
  finally{activeWatches--;}
 }
