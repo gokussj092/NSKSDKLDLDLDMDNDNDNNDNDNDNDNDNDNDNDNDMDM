@@ -8,12 +8,11 @@ import {kaysConfigured,kaysCatalogRequest} from "./kays-protocol.mjs";
 import {freeAcessConfigured,freeAcessCatalogRequest} from "./free-acess-protocol.mjs";
 import {techplugConfigured} from "./techplug-protocol.mjs";
 import {singaporePlusConfigured,singaporePlusAppListRequest} from "./singapore-plus-protocol.mjs";
-import {vpn2027Configured,vpn2027SignedRequest} from "./vpn2027-protocol.mjs";
 
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
-// CAT 169 (2026-12-24, Pedro order, not deployed): +FastCrypt VPN 1.0.7/7 CONNECTED complete (live Version 1.1.3, 112 servers, 1057 leaves, 508 fields/0 sealed; forensic DOUBTFUL), +Singapore Plus VPN 65.8/4000112 CONNECTED honest partial (signed broker, secret only env SPDECODE_SINGAPORE_PLUS_HMAC_SECRET fail-closed; live 322 servers, 18 free opened complete, 304 premium access_denied sealed; forensic DOUBTFUL), +VPN 1.1.31/62 SUPPLIED_STATIC complete (1 embedded Shadowsocks, 0 sealed, no endpoint; forensic UNSAFE), +Bolt Shield 6.0/6 CONNECTED complete (live Version 1.6.3, 15 servers, 57 fields/0 sealed; forensic DOUBTFUL), +TAMJ Connect 5.0.18 FILE_ONLY formats complete (.noc + tamjconnect:// + opencfg:// plain and locked v3/v4 complete synthetic, native KEK recovered statically from libopencfg_lock.so, legacy password-locked v2 honest partial, real sample missing, no card/live/cloud; forensic DOUBTFUL), +Nitro Vpn 7.0.0/7 CONNECTED complete (live Version 1.3.1, 6 servers, 57 leaves, 24 fields/0 sealed; forensic DOUBTFUL), +VPN - 2027 1.1.1/11 CONNECTED honest partial (signed broker, secret only env SPDECODE_VPN2027_HMAC_SECRET fail-closed; live one ephemeral Xray session config, 74 leaves, 2 real outbounds, 0 sealed; forensic DOUBTFUL). Repeats: LITRON VPN 3.6.4/32 LTZ3 pure-Python complete (live litron365 Version 345, 8/86, 1977 leaves, 0 sealed; old latestv2ray decommission source replaced), Shield VPN 20.0/20 LTZ3 complete (live shield21 Version 32.5, 8/63, 1494 leaves, 0 sealed), XtraVPN 1.0.51/78 version only (asset 1.0.2 1 server, CUSTOM_CODE_URL_REQUIRED unchanged, real xtravpn:// sample missing). Counts apps/cards 227->233 (TAMJ file/text only, no card), formats 356->357, supplied 152->159, text 158->160, CATALOG_VERSION 168->169 once. 
+// CAT 169 (2026-12-24, Pedro order, not deployed): +FastCrypt VPN 1.0.7/7 CONNECTED complete (live Version 1.1.3, 112 servers, 1057 leaves, 508 fields/0 sealed; forensic DOUBTFUL), +Singapore Plus VPN 65.8/4000112 CONNECTED honest partial (signed broker, secret only env SPDECODE_SINGAPORE_PLUS_HMAC_SECRET fail-closed; live 322 servers, 18 free opened complete, 304 premium access_denied sealed; forensic DOUBTFUL), +VPN 1.1.31/62 SUPPLIED_STATIC complete (1 embedded Shadowsocks, 0 sealed, no endpoint; forensic UNSAFE), +Bolt Shield 6.0/6 CONNECTED complete (live Version 1.6.3, 15 servers, 57 fields/0 sealed; forensic DOUBTFUL), +TAMJ Connect 5.0.18 FILE_ONLY formats complete (.noc + tamjconnect:// + opencfg:// plain and locked v3/v4 complete synthetic, native KEK recovered statically from libopencfg_lock.so, legacy password-locked v2 honest partial, real sample missing, no card/live/cloud; forensic DOUBTFUL), +Nitro Vpn 7.0.0/7 CONNECTED complete (live Version 1.3.1, 6 servers, 57 leaves, 24 fields/0 sealed; forensic DOUBTFUL). Repeats: LITRON VPN 3.6.4/32 LTZ3 pure-Python complete (live litron365 Version 345, 8/86, 1977 leaves, 0 sealed; old latestv2ray decommission source replaced), Shield VPN 20.0/20 LTZ3 complete (live shield21 Version 32.5, 8/63, 1494 leaves, 0 sealed), XtraVPN 1.0.51/78 version only (asset 1.0.2 1 server, CUSTOM_CODE_URL_REQUIRED unchanged, real xtravpn:// sample missing). VPN - 2027 removed same tanda by Pedro order (single ephemeral session config, no server list; analysis only, not catalogued). Counts apps/cards 227->232 (TAMJ file/text only, no card), formats 356->357, supplied 152->158, text 158->160, CATALOG_VERSION 168->169 once. 
 // CAT 168 same tanda (2026-12-22, Pedro order, not deployed): Guruz
 // family repo move conf/edd -> ama (guruz-tunnel live 1.1 -> 7.7,
 // guruz-vpn 3.5 -> 4.2, vc-vpn 1.4 -> 4.9, tunelguard-vpn 7.3 ->
@@ -90,8 +89,8 @@ const document=JSON.parse(readFileSync(source,"utf8"));
 // +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR);
 // same tanda +exotic-tunnel-plus (supplied CONNECTED, RENZ modo 0/1,
 // catalog token only via secretQuery env, never in git).
-if(document.schemaVersion!==1||document.apps.length!==159||
-   new Set(document.apps.map(x=>x.id)).size!==159)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==158||
+   new Set(document.apps.map(x=>x.id)).size!==158)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS
@@ -120,9 +119,8 @@ export function suppliedProviderConfigured(id,env=process.env){
  if(item.requests.some(r=>r.freeAcessSecureMain))return freeAcessConfigured(env);
  // TECHPLUG VPN (CAT 167 same tanda): operator code in env only.
  if(item.requests.some(r=>r.techplugActivation))return techplugConfigured(env);
- // Singapore Plus / VPN - 2027 (CAT 169): HMAC secret in env only.
+ // Singapore Plus (CAT 169): HMAC secret in env only.
  if(item.requests.some(r=>r.singaporeSigned))return singaporePlusConfigured(env);
- if(item.requests.some(r=>r.vpn2027Signed))return vpn2027Configured(env);
  return item.requests.every(r=>{
   if(!r.secretHeader&&!r.secretQuery)return true;
   const value=credential(id,r,env);
@@ -147,8 +145,6 @@ export function suppliedRequests(id,env=process.env){
   // then runs one remote_session per granted server and packs the
   // opened bundle for the offline worker (secret never in bundle).
   if(r.singaporeSigned)return singaporePlusAppListRequest(env);
-  // VPN - 2027 (CAT 169): signed GET built per fetch from env secret.
-  if(r.vpn2027Signed)return vpn2027SignedRequest(env);
   const headers={...r.headers};
   if(r.secretHeader)headers[r.secretHeader.header]=(r.secretHeader.prefix??"")+credential(id,r,env);
   if(r.sessionHeaders)Object.assign(headers,{"X-App-Device":randomUUID().replaceAll("-",""),

@@ -4033,33 +4033,6 @@
    "versionName": "7.0.0"
   },
   {
-   "appDir": "VPN_2027",
-   "catalogModule": "vpn_2027.py",
-   "catalogState": "CONNECTED",
-   "extensions": [],
-   "fileModule": null,
-   "icon": "vpn-2027.png",
-   "id": "vpn-2027",
-   "name": "VPN - 2027",
-   "package": "com.free.supervpn.andr",
-   "requests": [
-    {
-     "agent": "Dalvik/2.1.0 (Linux; U; Android 14)",
-     "headers": {
-      "Accept": "application/json"
-     },
-     "method": "GET",
-     "name": "servers",
-     "url": "https://boot.fastun.us/v1/config/sz0e",
-     "vpn2027Signed": true
-    }
-   ],
-   "sourceIcon": "VPN_2027.png",
-   "textPrefixes": [],
-   "versionCode": 11,
-   "versionName": "1.1.1"
-  },
-  {
    "id": "tamj-connect",
    "appDir": "TAMJ_Connect",
    "name": "TAMJ Connect",

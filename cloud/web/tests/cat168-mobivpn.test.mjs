@@ -18,8 +18,8 @@ import {PENDING_CATALOGS,catalogDefaultEnabled}
 // Counts apps 227, formats 356, supplied 152, text 158 (ATR same tanda).
 test("CAT 168 counts and mobivpn pending entry",()=>{
  assert.equal(CATALOG_VERSION,169);
- assert.equal(SERVER_VPN_METHODS.length,233);
- assert.equal(SUPPLIED_INTEGRATIONS.length,159);
+ assert.equal(SERVER_VPN_METHODS.length,232);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,158);
  assert.equal(publicTextFormats().length,160);
  assert.equal(publicFormats().length,357);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="mobivpn");

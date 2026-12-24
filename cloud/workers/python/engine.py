@@ -595,8 +595,8 @@ _C8_FILE_ENGINES = {
     # activation-code account, broker bundle opened offline.
     "tpp": ("decoders/Python/apps/TechPlug_VPN/techplug_vpn.py", "TECHPLUG VPN 1.0.3"),
     # CAT 169: TAMJ Connect 5.0.18 NEW supplied FILE_ONLY (formats
-    # 356->357 with .noc, supplied 152->159, text 158->160 with
-    # tamjconnect:// + opencfg://; apps/cards 227->233, TAMJ has no
+    # 356->357 with .noc, supplied 152->158, text 158->160 with
+    # tamjconnect:// + opencfg://; apps/cards 227->232, TAMJ has no
     # card/live/cloud). Plain .noc/text complete synthetic, locked
     # locked v3/v4 complete (native KEK recovered statically),
     # legacy v2 password-locked honest partial, real sample missing.

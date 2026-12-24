@@ -330,12 +330,6 @@ def decode_one(item, raw):
         # metadata-only, sealed explicit in decryptionStatus.
         doc, stats = module.decode_catalog(raw)
         return document(doc)
-    if app == "VPN_2027":
-        # VPN - 2027 1.1.1 (CAT 169): binary session-config body
-        # (MD5 trailer + AES-128-CBC); generic utf-8 decode would
-        # corrupt it. One ephemeral config, honest partial card.
-        doc, stats = module.decode_catalog(raw)
-        return document(doc)
     if app in {"FastCrypt_VPN", "Bolt_Shield", "Nitro_VPN"}:
         # CAT 169 complete live catalogs: decode_catalog returns
         # (doc, stats); sealed fields stay explicit (0 live today).

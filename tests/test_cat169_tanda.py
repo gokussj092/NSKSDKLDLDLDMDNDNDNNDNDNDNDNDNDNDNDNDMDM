@@ -1,5 +1,5 @@
 """CAT 169 tanda: FastCrypt/Singapore Plus/VPN static/Bolt/TAMJ/
-Nitro/VPN - 2027 new; Litron/Shield LTZ3 + Xtra repeats.
+Nitro new; Litron/Shield LTZ3 + Xtra repeats.
 
 Live verified fresh 2026-12-24 (see analysis/*/ANALYSIS.md); here
 offline/synthetic only, no network, no secrets.

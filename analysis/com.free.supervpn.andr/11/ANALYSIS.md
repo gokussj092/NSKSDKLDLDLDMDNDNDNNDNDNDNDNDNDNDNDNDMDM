@@ -1,7 +1,8 @@
 # VPN - 2027 1.1.1 (com.free.supervpn.andr, code 11) - analisis CAT169
 
-Estado: NUEVA, live descifrado COMPLETO, catalogo PARCIAL
-HONESTA (config de sesion unica efimera, broker firmado).
+Estado: NO INTEGRADA por orden de Pedro (2026-12-24): solo
+entrega una config de sesion efimera, sin lista de servidores.
+Analisis/forense unicamente, fuera del catalogo CAT 169.
 Sin push ni deploy. minSdk 32, targetSdk 36, base.apk SHA-256
 3620487066feeb8ce6360c86b4949b8b33c890cdbc2fcb069817148a50fa5dfe.
 
@@ -12,9 +13,5 @@ Sin push ni deploy. minSdk 32, targetSdk 36, base.apk SHA-256
 - Cuerpo guardado previo (3.264 B) abre igual, 74 hojas,
   0 sellados; difiere solo el puerto de S0 -> efimero.
 - Archivo/texto/nube propios: no (genericos v2rayNG).
-- Decoder: VPN_2027/vpn_2027.py (stdlib, AES-128 puro de
-  respaldo; secreto HMAC solo desde env, fail-closed).
-- Integracion: supplied-entry.json CONNECTED + partial=true,
-  vpn2027Signed=true; requiere broker + secreto en servidor.
-  Sin secreto configurado debe quedar deshabilitada, nunca
-  presentarse como catalogo completo de servidores.
+- Decoder/broker: retirados de CAT 169 por orden de Pedro;
+  no queda integrada en la app ni en el catalogo.
