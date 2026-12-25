@@ -12,6 +12,7 @@ import {singaporePlusConfigured,singaporePlusAppListRequest} from "./singapore-p
 const deployed=join(process.cwd(),"content/supplied-integrations.json");
 const source=existsSync(deployed)?deployed:new URL("../content/supplied-integrations.json",import.meta.url);
 const document=JSON.parse(readFileSync(source,"utf8"));
+// CAT 172 (2026-12-25, pending, not deployed): counts apps/cards 232->233, formats 360 (shared .rj/.js update file, no new suffix), supplied 160->161, text 163->164 (hometunnel://), CATALOG_VERSION 171->172 once. Home Tunnel VPN 1.7/3 NEW supplied CONNECTED complete (com.aunglay.hometunnelvpn; signed config.php catalog, block-glyph+Base64+AES-256-CBC envelope, XXTEA fields; live Version 1.74, 138 servers/38 networks, 467 fields opened/0 sealed; .rj/.js offline update same envelope synthetic, hometunnel:// XXTEA export plain complete and HWID-bound with user HWID, real samples missing; no cloud-by-ID, premium login is account only; forensic DOUBTFUL). 
 // CAT 171 (2026-12-24, pending, not deployed): counts apps/cards 232, formats 360 (.n4 already registered, credentialFields now password), supplied 159->160, text 162->163 (n4://), CATALOG_VERSION 170->171 once. N4 VPN 1.0.11/13 NEW supplied FILE_ONLY (com.n4vpn.app): live catalog GitHub raw-s-x/core config.json/version.json HTTP 404 today and VIP is an account login service (snot.nandavip.tech/n4vip), so no card/live catalog; .n4 file + n4:// text container alg none plain profile and AES-256-GCM/PBKDF2-HmacSHA256 120000 user-password complete synthetic 0 sealed, password-required honest without it, expiry/HWID surfaced not enforced, real sample missing; forensic DOUBTFUL. 
 // CAT 170 same tanda (2026-12-24, pending, not deployed): +SombraHN VPN 1.0.0/1 supplied FILE_ONLY (.shn), supplied 158->159, formats 359->360, apps/cards 232, text 162, CATALOG_VERSION stays 170.
 // CAT 169 same tanda (2026-12-24, not deployed): counts apps/cards 232, formats 357->358 (.1ftnb), supplied 158, text 160->161 (vipsnipherpro://), CATALOG_VERSION stays 169. 1FTunnel 0.7.25/151 -> 0.7.26/152 repeat update: keySlot 2 root, envelope 4-5, compact 1ftunnel://c/ + QR 1FTC:/1FTNL: revalidated with slot 2, .1ftnb backup, seal v2 hidden-fields honest partial (fake visible host/SNI/payload flagged, credentials server+device sealed; real sample lockMode 2 password pending, no live catalog/cloud; forensic DOUBTFUL for seal design). VIP Snipher Pro 2.9/29 exact repeat: file/text RENZ zero-fill fix opens the 2 previously sealed SNIHost/Payload envelopes, vipsnipherpro:// text registered (decoder-verified synthetic, real export missing; catalog 0 sealed; forensic DOUBTFUL). VertexSnipher 0.1.46/46 exact repeat, live now HTTP 426 app_update_required (min vc51, current vc52) behind device identity + Play Integrity, card stays disabled; snipher:// cloud payload flattening (uuid/user/pass) synthetic; forensic DOUBTFUL. Amber V2Ray 1.8.9-sample/37 repeat update (file-only, no supplied/card): .amberv2ray format/key unchanged, live catalog subscription-sealed 403, 0 profiles; forensic DOUBTFUL. DocNet VPN exact repeat, untouched. NEVER VPN 60/60 analysis/forensic only (KovSec+Pairip sealed, 0 fields opened, no card/format; forensic DOUBTFUL). 
@@ -92,8 +93,8 @@ const document=JSON.parse(readFileSync(source,"utf8"));
 // +solid-tunnel-vpn (supplied CONNECTED, .solid shared with NUR);
 // same tanda +exotic-tunnel-plus (supplied CONNECTED, RENZ modo 0/1,
 // catalog token only via secretQuery env, never in git).
-if(document.schemaVersion!==1||document.apps.length!==160||
-   new Set(document.apps.map(x=>x.id)).size!==160)throw Error("INTEGRATION_INVENTORY_INVALID");
+if(document.schemaVersion!==1||document.apps.length!==161||
+   new Set(document.apps.map(x=>x.id)).size!==161)throw Error("INTEGRATION_INVENTORY_INVALID");
 export const SUPPLIED_INTEGRATIONS=Object.freeze(document.apps.map(x=>Object.freeze(x)));
 const byId=new Map(SUPPLIED_INTEGRATIONS.map(x=>[x.id,x]));
 export const SUPPLIED_CATALOG_ITEMS=Object.freeze(SUPPLIED_INTEGRATIONS
@@ -179,6 +180,16 @@ export function suppliedRequests(id,env=process.env){
   // (live v3.6, 7 servers/280 tweaks, 2154 leaves, 0 sealed). If the
   // vendor turns bypass off, a valid Play Integrity token is required
   // and this route fails closed instead of inventing one.
+  if(r.homeTunnelSigned){ // Home Tunnel VPN 1.7 (CAT 172): app HMAC
+   // signature + client-chosen enc key; material embedded in the APK.
+   const secret="HOME_VPN_PRO_APP_SIGNATURE_SECRET_2026!";
+   const cert="51249BEDE2FC2BD2C7E091708316E2FA7FE0412BD482BF64E5CE1A08BA576114";
+   const ts=String(Math.floor(Date.now()/1000));
+   headers["X-App-Timestamp"]=ts;
+   headers["X-App-Signature"]=createHmac("sha256",secret)
+    .update(`${secret}:${ts}:${cert}`).digest("hex");
+   headers["X-App-Enc-Key"]="x0m3XyZ!9@kV#pQ2$p70";
+   headers["X-App-Device-ID"]="0".repeat(32);}
   let body=r.body?Buffer.from(r.body):null;
   if(r.creebManifest)body=Buffer.from(JSON.stringify({
    integrityToken:"",

@@ -1,0 +1,30 @@
+{
+ "id": "home-tunnel-vpn",
+ "name": "Home Tunnel VPN",
+ "package": "com.aunglay.hometunnelvpn",
+ "versionCode": 3,
+ "versionName": "1.7",
+ "entrypoint": "home_tunnel_vpn.py",
+ "engine": "python",
+ "catalog": {
+  "url": "https://api.hometunnel.site/config.php",
+  "liveVersion": "1.74",
+  "liveServers": 138,
+  "liveNetworks": 38,
+  "liveFieldsOpened": 467,
+  "liveFieldsSealed": 0,
+  "liveVerified": true
+ },
+ "files": {
+  "extensions": [
+   "rj",
+   "js"
+  ],
+  "realFileSampleVerified": false
+ },
+ "textPrefixes": [
+  "hometunnel://"
+ ],
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

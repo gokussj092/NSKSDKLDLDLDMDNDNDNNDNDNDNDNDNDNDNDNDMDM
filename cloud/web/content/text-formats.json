@@ -978,6 +978,12 @@
    "name": "N4 VPN 1.0.11",
    "suffix": "n4",
    "kind": "text"
+  },
+  {
+   "prefix": "hometunnel://",
+   "name": "Home Tunnel VPN 1.7",
+   "suffix": "rj",
+   "kind": "text"
   }
  ]
 }

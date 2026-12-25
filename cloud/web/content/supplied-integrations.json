@@ -4091,6 +4091,36 @@
    "sourceIcon": "N4_VPN.png",
    "icon": "n4-vpn.png",
    "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "home-tunnel-vpn",
+   "appDir": "Home_Tunnel_VPN",
+   "name": "Home Tunnel VPN",
+   "package": "com.aunglay.hometunnelvpn",
+   "versionCode": 3,
+   "versionName": "1.7",
+   "catalogModule": "home_tunnel_vpn.py",
+   "extensions": [
+    "rj",
+    "js"
+   ],
+   "textPrefixes": [
+    "hometunnel://"
+   ],
+   "fileModule": "home_tunnel_vpn.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://api.hometunnel.site/config.php",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {},
+     "homeTunnelSigned": true
+    }
+   ],
+   "sourceIcon": "Home_Tunnel_VPN.png",
+   "icon": "home-tunnel-vpn.png",
+   "catalogState": "CONNECTED"
   }
  ]
 }

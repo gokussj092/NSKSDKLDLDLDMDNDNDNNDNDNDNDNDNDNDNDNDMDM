@@ -17,17 +17,17 @@ import {singaporePlusConfigured,singaporePlusAppListRequest,
 // +TAMJ Connect FILE_ONLY formats
 // partial (no card); repeats Litron/Shield LTZ3 complete, Xtra
 // version only. VPN - 2027 removed by Pedro order (session
-// config only, no server list). Counts apps/cards 232, formats 359 (.npvtsub NPV repeat), supplied 158,
+// config only, no server list). Counts apps/cards 233, formats 359 (.npvtsub NPV repeat), supplied 158,
 // text 162 (npvtunnel://join recognized, creator retired),
 // CATALOG_VERSION 169 once.
 // CAT 170 pending (not deployed): NPV 124.0.38/578 repeat, counts unchanged
-// (232/359/158/162), CATALOG_VERSION 170.
+// (233/359/158/162), CATALOG_VERSION 170.
 test("CAT 169 counts and entries",()=>{
- assert.equal(CATALOG_VERSION,171);
- assert.equal(SERVER_VPN_METHODS.length,232);
- assert.equal(SUPPLIED_INTEGRATIONS.length,160);
+ assert.equal(CATALOG_VERSION,172);
+ assert.equal(SERVER_VPN_METHODS.length,233);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,161);
  assert.equal(publicFormats().length,360);
- assert.equal(publicTextFormats().length,163);
+ assert.equal(publicTextFormats().length,164);
  const byId=id=>SUPPLIED_INTEGRATIONS.find(x=>x.id===id);
  for(const [id,state] of [["fastcrypt-vpn","CONNECTED"],
    ["singapore-plus-vpn","CONNECTED"],
@@ -68,7 +68,7 @@ test("CAT 169 counts and entries",()=>{
  assert(!SERVER_VPN_METHODS.some(x=>x.id==="sombrahn-vpn"));
  assert.equal(publicFormats().filter(x=>x.suffix==="shn").length,1);
  assert.deepEqual(publicFormats().find(x=>x.suffix==="shn").credentialFields,["password","hwid"]);
- // N4 VPN CAT 171: FILE_ONLY, no card, .n4 once with password,
+ // N4 VPN CAT 172: FILE_ONLY, no card, .n4 once with password,
  // n4:// text once.
  assert.equal(byId("n4-vpn").catalogState,"FILE_ONLY");
  assert.equal(byId("n4-vpn").versionName,"1.0.11");

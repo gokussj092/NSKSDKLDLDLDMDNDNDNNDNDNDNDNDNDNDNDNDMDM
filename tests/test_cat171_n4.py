@@ -58,7 +58,7 @@ class N4Tests(unittest.TestCase):
     def test_counts_and_registration(self):
         supplied = json.loads((ROOT / "cloud/web/content/"
                                "supplied-integrations.json").read_text())
-        self.assertEqual(len(supplied["apps"]), 160)
+        self.assertEqual(len(supplied["apps"]), 161)
         entry = next(a for a in supplied["apps"] if a["id"] == "n4-vpn")
         self.assertEqual((entry["versionName"], entry["versionCode"],
                           entry["catalogState"], entry["extensions"],
@@ -72,10 +72,10 @@ class N4Tests(unittest.TestCase):
         self.assertEqual(n4[0]["credentialFields"], ["password"])
         texts = json.loads((ROOT / "cloud/web/content/"
                             "text-formats.json").read_text())["formats"]
-        self.assertEqual(len(texts), 163)
+        self.assertEqual(len(texts), 164)
         self.assertEqual([t["prefix"] for t in texts].count("n4://"), 1)
         catalog = (ROOT / "cloud/web/lib/server-vpn-catalog.mjs").read_text()
-        self.assertIn("CATALOG_VERSION = 171", catalog)
+        self.assertIn("CATALOG_VERSION = 172", catalog)
 
 if __name__ == "__main__":
     unittest.main()

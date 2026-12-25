@@ -330,7 +330,7 @@ def decode_one(item, raw):
         # metadata-only, sealed explicit in decryptionStatus.
         doc, stats = module.decode_catalog(raw)
         return document(doc)
-    if app in {"FastCrypt_VPN", "Bolt_Shield", "Nitro_VPN"}:
+    if app in {"FastCrypt_VPN", "Bolt_Shield", "Nitro_VPN", "Home_Tunnel_VPN"}:
         # CAT 169 complete live catalogs: decode_catalog returns
         # (doc, stats); sealed fields stay explicit (0 live today).
         doc, stats = module.decode_catalog(raw)

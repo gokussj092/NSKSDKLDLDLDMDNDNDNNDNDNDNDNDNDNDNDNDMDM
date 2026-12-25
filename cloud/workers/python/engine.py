@@ -1249,6 +1249,14 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
                          str(ROOT / "decoders/Python/apps/Exotic_Tunnel_Plus/Exotic_Tunnel_Plus_archivos.py"),
                          sys.executable, False, None))
 
+    if suffix == "rj":
+        # Home Tunnel VPN 1.7 (CAT 172): shared .rj offline update,
+        # block-glyph envelope; retry after ExoticFast/Exotic Plus.
+        attempts.append(({"source": "decoders/Python/apps/Home_Tunnel_VPN/home_tunnel_vpn.py",
+                          "runtime": "python", "name": "Home Tunnel VPN 1.7",
+                          "phase": "C8"},
+                         str(ROOT / "decoders/Python/apps/Home_Tunnel_VPN/home_tunnel_vpn.py"),
+                         sys.executable, False, None))
     with tempfile.TemporaryDirectory(prefix="spdecode-c2-") as folder:
         input_file = Path(folder) / ("input." + input_suffix)
         output_file = Path(folder) / "stdout"
