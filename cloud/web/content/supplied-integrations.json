@@ -4071,6 +4071,26 @@
    "sourceIcon": "SombraHN_VPN.png",
    "icon": "sombrahn-vpn.png",
    "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "n4-vpn",
+   "appDir": "N4_VPN",
+   "name": "N4 VPN",
+   "package": "com.n4vpn.app",
+   "versionCode": 13,
+   "versionName": "1.0.11",
+   "catalogModule": "n4_vpn.py",
+   "extensions": [
+    "n4"
+   ],
+   "textPrefixes": [
+    "n4://"
+   ],
+   "fileModule": "n4_vpn.py",
+   "requests": [],
+   "sourceIcon": "N4_VPN.png",
+   "icon": "n4-vpn.png",
+   "catalogState": "FILE_ONLY"
   }
  ]
 }

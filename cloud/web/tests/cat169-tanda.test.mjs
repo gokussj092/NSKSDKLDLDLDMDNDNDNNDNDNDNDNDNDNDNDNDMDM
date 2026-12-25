@@ -23,11 +23,11 @@ import {singaporePlusConfigured,singaporePlusAppListRequest,
 // CAT 170 pending (not deployed): NPV 124.0.38/578 repeat, counts unchanged
 // (232/359/158/162), CATALOG_VERSION 170.
 test("CAT 169 counts and entries",()=>{
- assert.equal(CATALOG_VERSION,170);
+ assert.equal(CATALOG_VERSION,171);
  assert.equal(SERVER_VPN_METHODS.length,232);
- assert.equal(SUPPLIED_INTEGRATIONS.length,159);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,160);
  assert.equal(publicFormats().length,360);
- assert.equal(publicTextFormats().length,162);
+ assert.equal(publicTextFormats().length,163);
  const byId=id=>SUPPLIED_INTEGRATIONS.find(x=>x.id===id);
  for(const [id,state] of [["fastcrypt-vpn","CONNECTED"],
    ["singapore-plus-vpn","CONNECTED"],
@@ -68,6 +68,14 @@ test("CAT 169 counts and entries",()=>{
  assert(!SERVER_VPN_METHODS.some(x=>x.id==="sombrahn-vpn"));
  assert.equal(publicFormats().filter(x=>x.suffix==="shn").length,1);
  assert.deepEqual(publicFormats().find(x=>x.suffix==="shn").credentialFields,["password","hwid"]);
+ // N4 VPN CAT 171: FILE_ONLY, no card, .n4 once with password,
+ // n4:// text once.
+ assert.equal(byId("n4-vpn").catalogState,"FILE_ONLY");
+ assert.equal(byId("n4-vpn").versionName,"1.0.11");
+ assert(!SERVER_VPN_METHODS.some(x=>x.id==="n4-vpn"));
+ assert.equal(publicFormats().filter(x=>x.suffix==="n4").length,1);
+ assert.deepEqual(publicFormats().find(x=>x.suffix==="n4").credentialFields,["password"]);
+ assert.equal(publicTextFormats().filter(x=>x.prefix==="n4://").length,1);
  // Partial label only on the honest partial of this tanda.
  assert(PARTIAL_CATALOG_IDS.includes("singapore-plus-vpn"));
  assert(!PARTIAL_CATALOG_IDS.includes("vpn-2027"));

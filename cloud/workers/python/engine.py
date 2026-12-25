@@ -670,6 +670,14 @@ _C8_FILE_ENGINES = {
     # file password and/or device HWID gates) + legacy invisible
     # AES-CBC, both complete synthetic, real sample missing.
     "shn": ("decoders/Python/apps/SombraHN_VPN/sombrahn_vpn.py", "SombraHN VPN 1.0.0"),
+    # CAT 171: N4 VPN 1.0.11/13 NEW supplied FILE_ONLY (formats 360
+    # with .n4 already registered, supplied 159->160, text 162->163
+    # n4://, apps/cards 232, CATALOG_VERSION 170->171). Live catalog
+    # raw-s-x/core config.json/version.json HTTP 404, VIP is account
+    # login only, so no card. .n4/n4:// alg none + AES-256-GCM/
+    # PBKDF2-HmacSHA256 120000 user password, complete synthetic,
+    # password-required honest, real sample missing.
+    "n4": ("decoders/Python/apps/N4_VPN/n4_vpn.py", "N4 VPN 1.0.11"),
     # CAT 167 same tanda: LAGOS VPN 4.0/4 NEW app CONNECTED sharing
     # .sup with Click Tunnel (formats 355, supplied 149->150, apps
     # 224->225, text 155->157 with sup:// + xfsd:// cloud). Same
@@ -1149,7 +1157,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese", "shn") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "1ftnb", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn", "lnk") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese", "shn") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "1ftnb", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn", "lnk", "n4") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):
@@ -1443,7 +1451,7 @@ def decode_text(text: str, *, timeout: int = TIMEOUT_SECONDS, credentials: dict 
         raise DecodeFailure("INVALID_REQUEST")
     if credentials is not None:
         if (not isinstance(credentials, dict) or set(credentials) != {"password"} or
-                not (text.strip().lower().startswith(("ua://", "v2box://", "1ftunnel://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://", "onessh-lock://", "drx4:", "drx2:", "skyvpn1:", "kvpn1:")) or text.strip().startswith(
+                not (text.strip().lower().startswith(("ua://", "v2box://", "1ftunnel://", "xveontunnel://", "xveon://", "xvn://", "nad://sec2:", "nad://pw2:", "nad://", "v2rc://", "svpn3:", "svpn4:", "dgmtunnel://share/", "vextunnel://", "onessh-lock://", "drx4:", "drx2:", "skyvpn1:", "kvpn1:", "n4://")) or text.strip().startswith(
                     ("1FTnl.", "1FT1.", "1FTlb.", "1FTC:", "1FTNL:", "1ftunnel://1FTnl/", "1ftunnel://1FT1/")) or
                     any(text.strip().lower().startswith(prefix) and
                         len(text.strip()) > len(prefix) for prefix in

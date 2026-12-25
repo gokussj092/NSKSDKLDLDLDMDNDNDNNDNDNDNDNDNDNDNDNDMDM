@@ -267,7 +267,7 @@ class RegistryCountsTests(unittest.TestCase):
     def test_counts_and_registrations(self):
         supplied = json.loads((ROOT / "cloud/web/content/"
                                "supplied-integrations.json").read_text())
-        self.assertEqual(len(supplied["apps"]), 159)
+        self.assertEqual(len(supplied["apps"]), 160)
         entry = next(a for a in supplied["apps"] if a["id"] == "oneftunnel")
         self.assertEqual((entry["versionName"], entry["versionCode"]),
                          ("0.7.26", 152))
@@ -280,10 +280,10 @@ class RegistryCountsTests(unittest.TestCase):
         self.assertNotIn("mvgl", {f["suffix"] for f in formats})
         texts = json.loads((ROOT / "cloud/web/content/"
                             "text-formats.json").read_text())["formats"]
-        self.assertEqual(len(texts), 162)
+        self.assertEqual(len(texts), 163)
         self.assertIn("vipsnipherpro://", {f["prefix"] for f in texts})
         catalog = (ROOT / "cloud/web/lib/server-vpn-catalog.mjs").read_text()
-        self.assertIn("CATALOG_VERSION = 170", catalog)
+        self.assertIn("CATALOG_VERSION = 171", catalog)
         self.assertIn("apps/cards 232", catalog)
         amber = json.loads((ROOT / "decoders/Python/apps/Amber_V2Ray/"
                             "manifest.json").read_text())

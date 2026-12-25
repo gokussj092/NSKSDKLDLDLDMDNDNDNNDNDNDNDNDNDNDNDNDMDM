@@ -2825,7 +2825,9 @@
    "kind": "file",
    "offlineSupported": true,
    "cloudSupported": true,
-   "credentialFields": []
+   "credentialFields": [
+    "password"
+   ]
   },
   {
    "suffix": "nm",

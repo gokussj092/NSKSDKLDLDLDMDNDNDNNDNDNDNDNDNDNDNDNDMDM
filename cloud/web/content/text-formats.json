@@ -972,6 +972,12 @@
    "name": "TAMJ Connect (OpenCFG legacy)",
    "suffix": "noc",
    "kind": "text"
+  },
+  {
+   "prefix": "n4://",
+   "name": "N4 VPN 1.0.11",
+   "suffix": "n4",
+   "kind": "text"
   }
  ]
 }
