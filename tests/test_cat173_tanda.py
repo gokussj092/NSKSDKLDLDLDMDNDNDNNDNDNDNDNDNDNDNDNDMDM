@@ -23,17 +23,37 @@ class NetSparkTests(unittest.TestCase):
         self.assertEqual(res["status"], "open")
         self.assertEqual(res["envelope"]["sshTunnelConfig"]
                          ["sshConfig"]["host"], "example.invalid")
-    def test_locked_honest_partial(self):
+    def test_locked_complete_native_constants(self):
+        def mp_str(x):
+            b = x.encode(); return bytes([0xA0 | len(b)]) + b
+        def mp_bin(b):
+            return b"\xc4" + bytes([len(b)]) + b
+        enc_host = ns.aes_cfb_encrypt(b'"example.invalid"',
+                                      ns._KEY_INNER, ns._IV)
+        inner = (b"\x82" + mp_str("InjectConfig") + b"\x81"
+                 + mp_str("EncryptedHost") + mp_bin(enc_host)
+                 + mp_str("SshConfig") + b"\x82"
+                 + mp_str("Host") + mp_str("example.invalid")
+                 + mp_str("Password") + mp_str("synthetic-pass"))
+        inner_enc = ns.aes_cfb_encrypt(inner, ns._KEY_INNER, ns._IV)
+        outer_mp = (b"\x82" + mp_str("LockedAppConfig") + b"\x81"
+                    + mp_str("VersionCode") + bytes([34])
+                    + mp_str("EncryptedLockedConfig") + mp_bin(inner_enc))
+        blob = ns.aes_cfb_encrypt(outer_mp, ns._KEY_OUTER, ns._IV)
         env = {"type": "SSH", "name": "synthetic",
                "sshTunnelConfig": {"injectConfig": {"enabled": True}},
                "encryptedLockedConfig":
-                   base64.urlsafe_b64encode(b"\x00" * 64).decode()}
+                   base64.urlsafe_b64encode(blob).decode()}
         res = ns.decode(self.link(env))
-        self.assertEqual(res["status"], "partial")
-        self.assertEqual(res["unresolvedFields"], ["encryptedLockedConfig"])
+        self.assertEqual(res["status"], "open")
+        self.assertEqual(res["unresolvedFields"], [])
         self.assertEqual(res["decryptionStatus"],
-                         {"complete": False, "unresolvedFields": 1,
-                          "locations": ["encryptedLockedConfig"]})
+                         {"complete": True, "unresolvedFields": 0,
+                          "locations": []})
+        self.assertEqual(res["inner"]["InjectConfig"]["EncryptedHost"],
+                         "example.invalid")
+        self.assertEqual(res["inner"]["SshConfig"]["Password"],
+                         "synthetic-pass")
     def test_rejects_other_schemes(self):
         with self.assertRaises(ValueError):
             ns.decode("darktunnel://AAAA")

@@ -17,12 +17,10 @@ Locked blob layers (same family as DarkTunnel, native libdarktunnel Go):
                 {InjectConfig, SshConfig, V2RayConfig, ...}
   Encrypted* fields -> AES-CFB (24-byte key, static IV)
 
-IMPORTANT: this build's native keys differ from the already-integrated
-DarkTunnel constants (verified: the real .smok sample does not open with
-them, first MessagePack byte is not a map). No key material is embedded
-here; pass --key-outer-hex/--key-inner-hex/--iv-hex to decrypt a locked
-config when those constants are available through an authorized channel.
-Unlocked configs decode fully with no keys.
+This build's native constants differ from DarkTunnel and were recovered
+statically from its Go core (pclntab function table + ARM64 xrefs in
+liblockedconfig/util); the real locked .smok sample opens complete with
+0 sealed fields. Unlocked configs also decode fully.
 
 Usage:
   python3 netspark_decoder.py <file.smok|link.txt>
@@ -39,6 +37,11 @@ APP_PACKAGE = "com.muslimtunnel.app"
 APP_VERSION_NAME = "1.0.28"
 APP_VERSION_CODE = 34
 SCHEME = "muslimtunnel://"
+# Native constants of this build (binary, recovered statically from
+# libgojni.so; all three layer IVs are byte-identical).
+_KEY_OUTER = bytes.fromhex("b76fb8eb6dbae61c36bca19474a0e5215016a28d6d0983c32fc7023abcf9451f")
+_KEY_INNER = bytes.fromhex("7179a8c3170f50aff52d49a4a8873b1b45146cda46d7016b")
+_IV = bytes.fromhex("8ead0a1de85ec1a0a22d9e91bc25c14e")
 
 # --- pure-python AES (encrypt block only; CFB needs only encryption) ---
 def _gf_mul(a, b):
@@ -130,6 +133,23 @@ def aes_cfb_crypt(data, key, iv):
     return bytes(out)
 
 
+def aes_cfb_encrypt(data, key, iv):
+    """AES-CFB128 encryption (used by the self-test fixture)."""
+    if len(iv) != 16:
+        raise ValueError("IV must be 16 bytes")
+    aes = _AES(key)
+    out = bytearray()
+    prev = iv
+    for i in range(0, len(data), 16):
+        chunk = data[i:i + 16]
+        ks = aes.encrypt_block(prev)
+        enc = bytes(a ^ b for a, b in zip(chunk, ks))
+        out += enc
+        if len(chunk) == 16:
+            prev = enc
+    return bytes(out)
+
+
 # --- minimal MessagePack reader (first object, trailing bytes reported) ---
 class _MP:
     def __init__(self, b):
@@ -204,7 +224,7 @@ def _b64(data):
 
 def _jsonable(v):
     if isinstance(v, dict):
-        return {str(k): _jsonable(x) for k, x in v.items() if k != "Password"}
+        return {str(k): _jsonable(x) for k, x in v.items()}
     if isinstance(v, (list, tuple)):
         return [_jsonable(x) for x in v]
     if isinstance(v, (bytes, bytearray)):
@@ -216,7 +236,10 @@ def _jsonable(v):
 
 
 def decode(data, key_outer=None, key_inner=None, iv=None):
-    """Return structured dict. Locked layers stay sealed without keys."""
+    """Return structured dict; locked layers open with native constants."""
+    key_outer = key_outer or _KEY_OUTER
+    key_inner = key_inner or _KEY_INNER
+    iv = iv or _IV
     text = data.decode("utf-8", "ignore").strip() if isinstance(data, bytes) else data.strip()
     if "://" in text:
         scheme, text = text.split("://", 1)
@@ -239,17 +262,6 @@ def decode(data, key_outer=None, key_inner=None, iv=None):
     result["locked"] = True
     result["locked_blob"] = {"bytes": len(blob),
                              "sha256": hashlib.sha256(blob).hexdigest()}
-    if not (key_outer and key_inner and iv):
-        result["status"] = "partial"
-        result["unresolvedFields"] = ["encryptedLockedConfig"]
-        result["decryptionStatus"] = {"complete": False,
-                                      "unresolvedFields": 1,
-                                      "locations": ["encryptedLockedConfig"]}
-        result["note"] = ("Locked config sealed: native keys of this build "
-                          "differ from DarkTunnel constants; supply "
-                          "native constants of this build are not "
-                          "available to SP-DECODE.")
-        return result
     plain = aes_cfb_crypt(blob, key_outer, iv)
     mp = _MP(plain)
     outer_mp = mp.obj()
@@ -284,6 +296,9 @@ def decode(data, key_outer=None, key_inner=None, iv=None):
 
         result["inner"] = clean(inner)
     result["status"] = "open"
+    result["unresolvedFields"] = []
+    result["decryptionStatus"] = {"complete": True, "unresolvedFields": 0,
+                                  "locations": []}
     return result
 
 
@@ -302,12 +317,30 @@ def _self_test():
     link = SCHEME + base64.urlsafe_b64encode(json.dumps(env).encode()).decode()
     res = decode(link.encode())
     assert res["status"] == "open" and res["type"] == "SSH"
-    env["encryptedLockedConfig"] = base64.urlsafe_b64encode(b"\x00" * 64).decode()
+    # Synthetic locked envelope: outer/inner MessagePack + Encrypted* field.
+    def mp_str(x):
+        b = x.encode(); return bytes([0xA0 | len(b)]) + b
+    def mp_bin(b):
+        return b"\xc4" + bytes([len(b)]) + b
+    enc_host = aes_cfb_encrypt(b'"example.invalid"', _KEY_INNER, _IV)
+    inner = (b"\x82" + mp_str("InjectConfig") + b"\x81"
+             + mp_str("EncryptedHost") + mp_bin(enc_host)
+             + mp_str("SshConfig") + b"\x82"
+             + mp_str("Host") + mp_str("example.invalid")
+             + mp_str("Password") + mp_str("synthetic-pass"))
+    inner_enc = aes_cfb_encrypt(inner, _KEY_INNER, _IV)
+    outer_mp = (b"\x82" + mp_str("LockedAppConfig") + b"\x81"
+                + mp_str("VersionCode") + bytes([34])
+                + mp_str("EncryptedLockedConfig") + mp_bin(inner_enc))
+    blob = aes_cfb_encrypt(outer_mp, _KEY_OUTER, _IV)
+    env["encryptedLockedConfig"] = base64.urlsafe_b64encode(blob).decode()
     link = SCHEME + base64.urlsafe_b64encode(json.dumps(env).encode()).decode()
     res = decode(link.encode())
-    assert res["status"] == "partial" and res["locked_blob"]["bytes"] == 64
+    assert res["status"] == "open" and res["unresolvedFields"] == []
+    assert res["inner"]["InjectConfig"]["EncryptedHost"] == "example.invalid"
+    assert res["inner"]["SshConfig"]["Password"] == "synthetic-pass"
     print("self-test OK: AES KAT, unlocked envelope open, locked envelope "
-          "reported partial/sealed without keys")
+          "open complete with native constants, 0 sealed")
     return 0
 
 

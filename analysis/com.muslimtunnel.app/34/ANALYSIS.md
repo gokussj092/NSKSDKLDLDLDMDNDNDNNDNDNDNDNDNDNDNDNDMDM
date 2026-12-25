@@ -1,13 +1,13 @@
 # Net Spark 1.0.28 (com.muslimtunnel.app) — CAT 173
 
 - DarkTunnel fork/rebrand ("Net Spark x Smoker") with different native
-  keys: the real locked .smok sample does not open with the integrated
-  DarkTunnel constants, so it needs its own supplied FILE_ONLY entry.
+  keys, recovered statically from its Go core (pclntab + ARM64 xrefs in
+  liblockedconfig/util; outer 32-byte, inner/field 24-byte, one shared
+  16-byte IV, AES-CFB128): its own supplied FILE_ONLY entry.
 - File .smok + text muslimtunnel:// (same Base64url JSON envelope):
-  unlocked configs complete; locked configs honest partial
-  (unresolvedFields encryptedLockedConfig, decryptionStatus
-  complete=false), envelope/type/name surfaced, server and credentials
-  sealed in the blob. Real locked sample verified partial.
+  unlocked and locked configs complete, 0 sealed/unresolved fields.
+  Real locked sample verified complete (outer LockedAppConfig, inner
+  Inject/Ssh/V2Ray maps and every non-empty Encrypted* field opened).
 - Cloud: none. Live catalog: none (remote JSON is update/announcement
   only, no servers), so no card.
 - Forensic: DOUBTFUL — READ_PHONE_STATE, legacy storage, AD_ID/AdMob,

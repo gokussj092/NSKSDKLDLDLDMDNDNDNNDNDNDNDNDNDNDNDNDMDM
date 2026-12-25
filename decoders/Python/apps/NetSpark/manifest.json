@@ -12,14 +12,11 @@
    "smok"
   ],
   "realFileSampleVerified": true,
-  "realFileSampleState": "locked honest partial"
+  "realFileSampleState": "locked complete"
  },
  "textPrefixes": [
   "muslimtunnel://"
  ],
  "realSampleVerified": true,
- "partial": {
-  "locked": "unresolvedFields encryptedLockedConfig"
- },
  "deployment": "pending"
 }

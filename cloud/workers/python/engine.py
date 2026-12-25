@@ -683,7 +683,7 @@ _C8_FILE_ENGINES = {
     # 360->362 .smok/.ml, supplied 161->164, text 164->167
     # muslimtunnel://+falcon://+MRVPN://, apps/cards 233,
     # CATALOG_VERSION 172->173). No cloud/live catalog, no cards.
-    # .smok unlocked complete, locked honest partial; .ml MVCP v3
+    # .smok unlocked+locked complete (native constants recovered); .ml MVCP v3
     # no-password complete, password PBKDF2 with credentialFields.
     "smok": ("decoders/Python/apps/NetSpark/netspark.py", "Net Spark 1.0.28"),
     "ml": ("decoders/Python/apps/MR_VPN_Tunnel/mr_vpn_tunnel.py", "MR VPN TUNNEL 1.0.597"),
