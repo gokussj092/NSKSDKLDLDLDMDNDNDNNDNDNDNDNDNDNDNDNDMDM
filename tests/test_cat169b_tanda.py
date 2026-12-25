@@ -267,7 +267,7 @@ class RegistryCountsTests(unittest.TestCase):
     def test_counts_and_registrations(self):
         supplied = json.loads((ROOT / "cloud/web/content/"
                                "supplied-integrations.json").read_text())
-        self.assertEqual(len(supplied["apps"]), 161)
+        self.assertEqual(len(supplied["apps"]), 164)
         entry = next(a for a in supplied["apps"] if a["id"] == "oneftunnel")
         self.assertEqual((entry["versionName"], entry["versionCode"]),
                          ("0.7.26", 152))
@@ -275,15 +275,15 @@ class RegistryCountsTests(unittest.TestCase):
         self.assertFalse(any(a["id"] == "never-vpn" for a in supplied["apps"]))
         formats = json.loads((ROOT / "cloud/web/content/"
                               "file-formats.json").read_text())["formats"]
-        self.assertEqual(len(formats), 360)
+        self.assertEqual(len(formats), 362)
         self.assertIn("1ftnb", {f["suffix"] for f in formats})
         self.assertNotIn("mvgl", {f["suffix"] for f in formats})
         texts = json.loads((ROOT / "cloud/web/content/"
                             "text-formats.json").read_text())["formats"]
-        self.assertEqual(len(texts), 164)
+        self.assertEqual(len(texts), 167)
         self.assertIn("vipsnipherpro://", {f["prefix"] for f in texts})
         catalog = (ROOT / "cloud/web/lib/server-vpn-catalog.mjs").read_text()
-        self.assertIn("CATALOG_VERSION = 172", catalog)
+        self.assertIn("CATALOG_VERSION = 173", catalog)
         self.assertIn("apps/cards 233", catalog)
         amber = json.loads((ROOT / "decoders/Python/apps/Amber_V2Ray/"
                             "manifest.json").read_text())

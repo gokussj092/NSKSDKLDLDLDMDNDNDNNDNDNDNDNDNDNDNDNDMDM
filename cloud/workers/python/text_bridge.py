@@ -36,6 +36,9 @@ def dispatch(text: str, *, password: str | None = None) -> str | None:
         return None
     value = text.strip()
     lowered = value.lower()
+    # CAT 173: muslimtunnel://, falcon:// (FalconDNS, distinct from
+    # falcontunnel://import/ Falcon Tunnel) and MRVPN:// route via
+    # supplied TEXT_ROUTES, sorted by prefix length descending.
     from cloud.workers.python.supplied_bridge import text_decode
     supplied = text_decode(value, password=password)
     if supplied is not None:

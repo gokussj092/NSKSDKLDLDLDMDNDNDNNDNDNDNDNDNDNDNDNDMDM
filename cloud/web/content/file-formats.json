@@ -1184,6 +1184,14 @@
    "credentialFields": []
   },
   {
+   "suffix": "smok",
+   "name": "Net Spark 1.0.28",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
    "suffix": "sray",
    "name": "STLRAY 1.1.47",
    "kind": "file",
@@ -2810,6 +2818,16 @@
    "offlineSupported": true,
    "cloudSupported": true,
    "credentialFields": []
+  },
+  {
+   "suffix": "ml",
+   "name": "MR VPN TUNNEL 1.0.597",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": [
+    "password"
+   ]
   },
   {
    "suffix": "mm",

@@ -1013,6 +1013,9 @@ def file_decode(provider, raw, credentials=None):
                 if "MAC check failed" in msg:
                     raise IntegrationError("AUTH_FAILED") from exc
                 raise IntegrationError("DECODE_FAILED") from exc
+    # CAT 173 NetSpark/FalconDNS/MR_VPN_Tunnel use this generic
+    # decode(raw[, password]) contract; MR raises DecodeError
+    # with PASSWORD_REQUIRED/AUTH_FAILED codes for .ml.
     fn = module.decode
     allowed = inspect.signature(fn).parameters
     kwargs = {key: value for key, value in (credentials or {}).items() if key in allowed}

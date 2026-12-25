@@ -58,7 +58,7 @@ class N4Tests(unittest.TestCase):
     def test_counts_and_registration(self):
         supplied = json.loads((ROOT / "cloud/web/content/"
                                "supplied-integrations.json").read_text())
-        self.assertEqual(len(supplied["apps"]), 161)
+        self.assertEqual(len(supplied["apps"]), 164)
         entry = next(a for a in supplied["apps"] if a["id"] == "n4-vpn")
         self.assertEqual((entry["versionName"], entry["versionCode"],
                           entry["catalogState"], entry["extensions"],
@@ -66,16 +66,16 @@ class N4Tests(unittest.TestCase):
                          ("1.0.11", 13, "FILE_ONLY", ["n4"], ["n4://"], []))
         formats = json.loads((ROOT / "cloud/web/content/"
                               "file-formats.json").read_text())["formats"]
-        self.assertEqual(len(formats), 360)
+        self.assertEqual(len(formats), 362)
         n4 = [f for f in formats if f["suffix"] == "n4"]
         self.assertEqual(len(n4), 1)
         self.assertEqual(n4[0]["credentialFields"], ["password"])
         texts = json.loads((ROOT / "cloud/web/content/"
                             "text-formats.json").read_text())["formats"]
-        self.assertEqual(len(texts), 164)
+        self.assertEqual(len(texts), 167)
         self.assertEqual([t["prefix"] for t in texts].count("n4://"), 1)
         catalog = (ROOT / "cloud/web/lib/server-vpn-catalog.mjs").read_text()
-        self.assertIn("CATALOG_VERSION = 172", catalog)
+        self.assertIn("CATALOG_VERSION = 173", catalog)
 
 if __name__ == "__main__":
     unittest.main()

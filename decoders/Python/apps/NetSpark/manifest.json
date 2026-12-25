@@ -1,0 +1,25 @@
+{
+ "id": "net-spark",
+ "name": "Net Spark",
+ "package": "com.muslimtunnel.app",
+ "versionCode": 34,
+ "versionName": "1.0.28",
+ "entrypoint": "netspark.py",
+ "engine": "python",
+ "catalog": null,
+ "files": {
+  "extensions": [
+   "smok"
+  ],
+  "realFileSampleVerified": true,
+  "realFileSampleState": "locked honest partial"
+ },
+ "textPrefixes": [
+  "muslimtunnel://"
+ ],
+ "realSampleVerified": true,
+ "partial": {
+  "locked": "unresolvedFields encryptedLockedConfig"
+ },
+ "deployment": "pending"
+}

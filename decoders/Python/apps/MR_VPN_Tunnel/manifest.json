@@ -1,0 +1,29 @@
+{
+ "id": "mr-vpn-tunnel",
+ "name": "MR VPN TUNNEL",
+ "package": "com.sshproxy.vpn",
+ "versionCode": 597,
+ "versionName": "1.0.597",
+ "entrypoint": "mr_vpn_tunnel.py",
+ "engine": "python",
+ "catalog": null,
+ "abis": [
+  "arm64-v8a",
+  "armeabi-v7a"
+ ],
+ "files": {
+  "extensions": [
+   "ml"
+  ],
+  "realFileSampleVerified": true,
+  "realFileSampleState": "password-protected, PASSWORD_REQUIRED"
+ },
+ "textPrefixes": [
+  "MRVPN://"
+ ],
+ "realSampleVerified": false,
+ "partial": {
+  "legacyV1": "Firestore v1 key not connected"
+ },
+ "deployment": "pending"
+}

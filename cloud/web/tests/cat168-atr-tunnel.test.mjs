@@ -19,11 +19,11 @@ import {PENDING_CATALOGS,catalogDefaultEnabled}
 // token not used, no real link; forensic UNSAFE).
 // Counts apps 227, formats 356, supplied 152, text 158.
 test("CAT 168 counts and atr-tunnel connected entry",()=>{
- assert.equal(CATALOG_VERSION,172);
+ assert.equal(CATALOG_VERSION,173);
  assert.equal(SERVER_VPN_METHODS.length,233);
- assert.equal(SUPPLIED_INTEGRATIONS.length,161);
- assert.equal(publicTextFormats().length,164);
- assert.equal(publicFormats().length,360);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,164);
+ assert.equal(publicTextFormats().length,167);
+ assert.equal(publicFormats().length,362);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="atr-tunnel");
  assert(item);assert.equal(item.catalogState,"CONNECTED");
  assert.equal(item.package,"dev.speedx.vip.vip");

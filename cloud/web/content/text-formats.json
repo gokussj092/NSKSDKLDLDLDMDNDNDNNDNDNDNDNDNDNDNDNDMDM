@@ -984,6 +984,24 @@
    "name": "Home Tunnel VPN 1.7",
    "suffix": "rj",
    "kind": "text"
+  },
+  {
+   "prefix": "muslimtunnel://",
+   "name": "Net Spark 1.0.28",
+   "suffix": "smok",
+   "kind": "text"
+  },
+  {
+   "prefix": "falcon://",
+   "name": "FalconDNS 1.0",
+   "suffix": "falcondns",
+   "kind": "text"
+  },
+  {
+   "prefix": "MRVPN://",
+   "name": "MR VPN TUNNEL 1.0.597",
+   "suffix": "ml",
+   "kind": "text"
   }
  ]
 }

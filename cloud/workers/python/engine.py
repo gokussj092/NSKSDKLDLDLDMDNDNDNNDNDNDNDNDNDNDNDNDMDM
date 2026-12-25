@@ -678,6 +678,15 @@ _C8_FILE_ENGINES = {
     # PBKDF2-HmacSHA256 120000 user password, complete synthetic,
     # password-required honest, real sample missing.
     "n4": ("decoders/Python/apps/N4_VPN/n4_vpn.py", "N4 VPN 1.0.11"),
+    # CAT 173: Net Spark 1.0.28/34 + FalconDNS 1.0/1 (text only) +
+    # MR VPN TUNNEL 1.0.597/597 NEW supplied FILE_ONLY (formats
+    # 360->362 .smok/.ml, supplied 161->164, text 164->167
+    # muslimtunnel://+falcon://+MRVPN://, apps/cards 233,
+    # CATALOG_VERSION 172->173). No cloud/live catalog, no cards.
+    # .smok unlocked complete, locked honest partial; .ml MVCP v3
+    # no-password complete, password PBKDF2 with credentialFields.
+    "smok": ("decoders/Python/apps/NetSpark/netspark.py", "Net Spark 1.0.28"),
+    "ml": ("decoders/Python/apps/MR_VPN_Tunnel/mr_vpn_tunnel.py", "MR VPN TUNNEL 1.0.597"),
     # CAT 167 same tanda: LAGOS VPN 4.0/4 NEW app CONNECTED sharing
     # .sup with Click Tunnel (formats 355, supplied 149->150, apps
     # 224->225, text 155->157 with sup:// + xfsd:// cloud). Same
@@ -1157,7 +1166,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
             "phase": "C8",
         }
     if credentials is not None:
-        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese", "shn") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "1ftnb", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn", "lnk", "n4") or is_hex_custom else None
+        allowed = {"password", "hwid"} if suffix in ("hc", "sn", "nad", "rt", "reese", "shn") else {"password", "publicKey", "recipientKey"} if suffix == "npvs" else {"password"} if suffix in ("tut", "ua", "ucs", "1ftnl", "1ftnb", "v2box", "xveon", "xvn", "tpc", "pulse", "st", "sa", "v2rc", "eyj", "dgm", "acei", "hdt", "vextunnel", "hexray", "onessh", "sshtun", "rr", "drx", "asl", "tour", "gtk", "kvpn", "lnk", "n4", "ml") or is_hex_custom else None
         if allowed is None or not isinstance(credentials, dict) or set(credentials) - allowed:
             raise DecodeFailure("CREDENTIALS_NOT_ALLOWED")
         for name, maximum in (("password", 4096), ("hwid", 128), ("publicKey", 128), ("recipientKey", 16384)):

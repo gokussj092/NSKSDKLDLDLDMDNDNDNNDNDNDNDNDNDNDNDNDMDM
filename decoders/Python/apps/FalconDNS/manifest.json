@@ -1,0 +1,19 @@
+{
+ "id": "falcondns",
+ "name": "FalconDNS",
+ "package": "com.example.falcondns",
+ "versionCode": 1,
+ "versionName": "1.0",
+ "entrypoint": "falcondns.py",
+ "engine": "python",
+ "catalog": null,
+ "files": {
+  "extensions": [],
+  "realFileSampleVerified": false
+ },
+ "textPrefixes": [
+  "falcon://"
+ ],
+ "realSampleVerified": true,
+ "deployment": "pending"
+}

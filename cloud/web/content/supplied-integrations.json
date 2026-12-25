@@ -4121,6 +4121,64 @@
    "sourceIcon": "Home_Tunnel_VPN.png",
    "icon": "home-tunnel-vpn.png",
    "catalogState": "CONNECTED"
+  },
+  {
+   "id": "net-spark",
+   "appDir": "NetSpark",
+   "name": "Net Spark",
+   "package": "com.muslimtunnel.app",
+   "versionCode": 34,
+   "versionName": "1.0.28",
+   "catalogModule": "netspark.py",
+   "extensions": [
+    "smok"
+   ],
+   "textPrefixes": [
+    "muslimtunnel://"
+   ],
+   "fileModule": "netspark.py",
+   "requests": [],
+   "sourceIcon": "NetSpark.png",
+   "icon": "net-spark.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "falcondns",
+   "appDir": "FalconDNS",
+   "name": "FalconDNS",
+   "package": "com.example.falcondns",
+   "versionCode": 1,
+   "versionName": "1.0",
+   "catalogModule": "falcondns.py",
+   "extensions": [],
+   "textPrefixes": [
+    "falcon://"
+   ],
+   "fileModule": "falcondns.py",
+   "requests": [],
+   "sourceIcon": "FalconDNS.png",
+   "icon": "falcondns.png",
+   "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "mr-vpn-tunnel",
+   "appDir": "MR_VPN_Tunnel",
+   "name": "MR VPN TUNNEL",
+   "package": "com.sshproxy.vpn",
+   "versionCode": 597,
+   "versionName": "1.0.597",
+   "catalogModule": "mr_vpn_tunnel.py",
+   "extensions": [
+    "ml"
+   ],
+   "textPrefixes": [
+    "MRVPN://"
+   ],
+   "fileModule": "mr_vpn_tunnel.py",
+   "requests": [],
+   "sourceIcon": "MR_VPN_Tunnel.png",
+   "icon": "mr-vpn-tunnel.png",
+   "catalogState": "FILE_ONLY"
   }
  ]
 }
