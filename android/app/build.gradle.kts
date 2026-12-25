@@ -843,10 +843,10 @@ android {
         if(debugSuffixBuild) applicationId = "com.ghostdeveloper.spdecode" + ".debug"
         minSdk = 24
         targetSdk = 36
-        versionCode = 68
-        versionName = "1.1.53"
+        versionCode = 69
+        versionName = "1.1.54"
         if(nativeOffline) versionName = listOf("1.1.27", "offline.alpha1").joinToString("-")
-        if(debugSuffixBuild) versionName = listOf("1.1.53", "debug").joinToString("-")
+        if(debugSuffixBuild) versionName = listOf("1.1.54", "debug").joinToString("-")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A public API origin is not a secret; all server secrets stay in the VPS.
         buildConfigField("boolean", "SPDECODE_CLOUD_ENABLED", enableCloud.toString())

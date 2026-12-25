@@ -58,8 +58,10 @@ internal class ServerVpnCatalogRepository(
         @Volatile var versionCached:Boolean=false
         fun rememberVersion(record:JSONObject?) {
             cachedVersion=record?.optInt("catalogVersion",0)?:0
-            cachedDisplayVersion=record?.optString("displayVersion")
-                ?.takeIf{it.matches(Regex("[1-9][0-9]{0,8}"))}
+            // Records stored by older builds/servers may carry the long
+            // internal revision in displayVersion; it is never shown.
+            cachedDisplayVersion=catalogDisplayVersionOrNull(
+                record?.optString("displayVersion"),cachedVersion)
             versionCached=true
         }
     }
@@ -501,11 +503,12 @@ internal class ServerVpnCatalogRepository(
                     .put("formatCount",remote.getInt("formatCount"))
                     .put("formatDetection",remote.getJSONObject("formatDetection"))
                     .put("formats",remote.getJSONArray("formats"))
-                if(remote.has("displayVersion") && !remote.isNull("displayVersion")) {
-                    val display=remote.getString("displayVersion")
-                    require(display.matches(Regex("[1-9][0-9]{0,8}")))
-                    fresh.put("displayVersion",display)
-                }
+                // Only a plausible short edition is persisted; a bogus or
+                // internal-revision label is dropped, never fatal and
+                // never stored where a later card could display it.
+                catalogDisplayVersionOrNull(
+                    remote.optString("displayVersion"),remoteVersion)
+                    ?.let { fresh.put("displayVersion",it) }
                 if(remote.has("snapshotId"))fresh.put("snapshotId",remote.getString("snapshotId"))
                 if(remote.has("compatibleExports"))fresh.put(
                     "compatibleExports",remote.getJSONObject("compatibleExports"))

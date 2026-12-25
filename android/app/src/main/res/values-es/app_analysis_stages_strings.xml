@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Asistente de importación de análisis APK en 3 pasos. -->
+<resources>
+    <string name="app_analysis_step_of">Paso %1$d de %2$d</string>
+    <string name="app_analysis_step1_title">Importa la aplicación</string>
+    <string name="app_analysis_checking">Verificando aplicación…</string>
+    <string name="app_analysis_step2_title">Datos opcionales</string>
+    <string name="app_analysis_step2_body">Si la aplicación necesita alguno de estos datos para mostrar sus servidores, agrégalo aquí. Todo es opcional: puedes continuar sin agregar nada, y si falta un dato necesario el resultado puede ser parcial.</string>
+    <string name="app_analysis_field_device_id">Device ID</string>
+    <string name="app_analysis_field_access_code">Código / VIP</string>
+    <string name="app_analysis_field_token">Token</string>
+    <string name="app_analysis_field_username">Usuario</string>
+    <string name="app_analysis_field_password">Contraseña</string>
+    <string name="app_analysis_field_public_key">Clave pública</string>
+    <string name="app_analysis_field_private_key">Clave privada</string>
+    <string name="app_analysis_continue">Continuar</string>
+    <string name="app_analysis_skip_inputs">No, continuar sin datos</string>
+    <string name="app_analysis_change_app">Elegir otra aplicación</string>
+    <string name="app_analysis_step3_title">Archivo de ejemplo (opcional)</string>
+    <string name="app_analysis_step3_body">Si tienes un archivo de configuración de ejemplo exportado por esta aplicación (por ejemplo un archivo .hat), agrégalo aquí. Ayuda a verificar el análisis. Es opcional.</string>
+    <string name="app_analysis_sample_pick">Agregar archivo de ejemplo</string>
+    <string name="app_analysis_sample_change">Cambiar archivo de ejemplo</string>
+    <string name="app_analysis_sample_selected">Archivo de ejemplo seleccionado</string>
+    <string name="app_analysis_sample_remove">Quitar</string>
+    <string name="app_analysis_analyze">Listo, analizar</string>
+    <string name="app_analysis_back">Atrás</string>
+    <string name="app_analysis_error_prohibited">Esta aplicación no se puede analizar. Su análisis está prohibido, por lo que no se importó y no se usó ningún crédito.</string>
+    <string name="app_analysis_error_format">Solo se pueden analizar archivos .apk o .apks.</string>
+    <string name="app_analysis_error_sample_too_large">El archivo de ejemplo supera los 2 MB. Elige un archivo de ejemplo más pequeño o analiza sin él.</string>
+    <string name="app_analysis_error_sample_unavailable">No se pudo leer el archivo de ejemplo. Elígelo de nuevo o analiza sin él.</string>
+    <string name="app_analysis_error_input_too_large">Uno de los datos opcionales es demasiado largo.</string>
+</resources>

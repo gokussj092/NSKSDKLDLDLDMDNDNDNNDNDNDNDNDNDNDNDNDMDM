@@ -41,6 +41,7 @@ import com.ghostdeveloper.spdecode.cloud.CloudCatalogUpdates
 import com.ghostdeveloper.spdecode.cloud.CloudLegalConsent
 import com.ghostdeveloper.spdecode.cloud.CloudLegalConsentDialog
 import com.ghostdeveloper.spdecode.cloud.CatalogTransferWorker
+import com.ghostdeveloper.spdecode.cloud.catalogDisplayVersionOrNull
 import com.ghostdeveloper.spdecode.cloud.CatalogDownloadDiagnostics
 import com.ghostdeveloper.spdecode.cloud.ErrorDiagnostics
 import com.ghostdeveloper.spdecode.cloud.ServerVpnApp
@@ -278,10 +279,14 @@ class MainActivity : ComponentActivity() {
         val now=System.currentTimeMillis()
         if(version<=previous && until>now && until-now<=catalogPostponeMillis)return
         val pending=pendingServerVpnCatalogVersion
-        if(pending==null || version>pending){
+        if(pending==null || version>=pending){
             pendingServerVpnCatalogVersion=version
-            if(displayVersion!=null)pendingCatalogDisplayVersion=displayVersion
-            currentCatalogDisplayVersion=serverVpnCatalog.displayVersion()
+            // Never the internal revision: a bogus label becomes no label.
+            pendingCatalogDisplayVersion=
+                catalogDisplayVersionOrNull(displayVersion,version)
+                    ?: pendingCatalogDisplayVersion.takeIf { version==pending }
+            currentCatalogDisplayVersion=
+                catalogDisplayVersionOrNull(serverVpnCatalog.displayVersion(),installed)
         }
     }
 
@@ -422,8 +427,8 @@ class MainActivity : ComponentActivity() {
                 serverVpnCatalog.invalidateCachedSnapshot()
                 refreshServerVpn()
                 catalogTransfer=if (showCard) CatalogTransferUiState(completed=true,
-                    displayVersion=done.outputData.getString(CatalogTransferWorker.DISPLAY_VERSION)
-                        ?.takeIf { it.isNotBlank() }) else null
+                    displayVersion=catalogDisplayVersionOrNull(
+                        done.outputData.getString(CatalogTransferWorker.DISPLAY_VERSION))) else null
                 offerServerCatalogVersion(CloudCatalogUpdates.pendingVersion(this))
             }
             WorkInfo.State.FAILED -> {
@@ -484,10 +489,6 @@ class MainActivity : ComponentActivity() {
     }
 
     // -- SP-DECODE Arnes (paid app analysis). --
-    private val appAnalysisPicker=registerForActivityResult(ActivityResultContracts.OpenDocument()){uri->
-        if(uri!=null)startAppAnalysis(uri)
-    }
-
     private fun observeAppAnalysis() {
         if(appAnalysisObserver?.isActive==true)return
         appAnalysisObserver=scope.launch {
@@ -563,24 +564,33 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun startAppAnalysis(uri:Uri) {
-        if(appAnalysisRunning)return
+    /** Called only from stage 3 ("Listo, analizar"): the APK was already
+     * inspected and accepted in stage 1, optional data (stage 2) and the
+     * optional sample file (stage 3) travel with the queued job. Returns
+     * false when nothing was queued so the wizard stays on stage 3. */
+    private fun startAppAnalysis(
+        uri:Uri,
+        inputs:AppAnalysisClient.OptionalInputs,
+        sampleUri:Uri?,
+    ):Boolean {
+        if(appAnalysisRunning)return false
         if(!BuildConfig.SPDECODE_CLOUD_ENABLED){
-            appAnalysisError="APP_ANALYSIS_CLOUD_REQUIRED";return
+            appAnalysisError="APP_ANALYSIS_CLOUD_REQUIRED";return false
         }
         if(!CloudLegalConsent.accepted(this)){
-            appAnalysisError="LEGAL_CONSENT_REQUIRED";showCloudLegal=true;return
+            appAnalysisError="LEGAL_CONSENT_REQUIRED";showCloudLegal=true;return false
         }
         try {
             // Persist job metadata before network I/O; WorkManager never stores
             // the upload capability, URI or analysis result in its plaintext Data.
-            appAnalysisClient.queue(uri)
+            appAnalysisClient.queue(uri,inputs,sampleUri)
             appAnalysisRunning=true
             appAnalysisPending=appAnalysisClient.snapshot()
             appAnalysisJob=null
             appAnalysisError=null
             AppAnalysisWorker.enqueue(this)
             observeAppAnalysis()
+            return true
         }catch(error:IOException){
             appAnalysisError=error.message?.takeIf{it.matches(Regex("[A-Z_]{3,80}"))}
                 ?: "APP_ANALYSIS_UNAVAILABLE"
@@ -591,6 +601,7 @@ class MainActivity : ComponentActivity() {
             try {appAnalysisRunning=appAnalysisClient.hasActiveJob()}
             catch(_:Exception){appAnalysisRunning=true}
         }
+        return false
     }
     private val multiPicker=registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()){uris->
         if(uris.isNotEmpty())importFiles(uris.take(BatchImportQueue.MAX_FILES))
@@ -795,7 +806,7 @@ class MainActivity : ComponentActivity() {
                 appAnalysisPending=appAnalysisPending,
                 appAnalysisError=appAnalysisError,
                 appAnalysisHistory=appAnalysisHistory,
-                onAppAnalysisPick={appAnalysisPicker.launch(arrayOf("application/vnd.android.package-archive","application/octet-stream","*/*"))},
+                onAppAnalysisStart={uri,inputs,sample->startAppAnalysis(uri,inputs,sample)},
                 onAppAnalysisRefresh={refreshAppAnalysis(force=true)},
                 adsBanner={ if(BuildConfig.SPDECODE_ADS_ENABLED) onlineAds?.Banner() },
                 adsInlineBanner={ slot->

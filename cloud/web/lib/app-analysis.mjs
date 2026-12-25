@@ -15,8 +15,12 @@
  *   but the client renders ONE status card, never a list/timeline. Nothing
  *   about the analysis is ever written to a support thread.
  * - Immediate rejection (no analysis, credit released): HTTP Custom
- *   (xyz.easypro.httpcustom) and Flex Net (com.flexnet.tunnel) with
- *   error_code METHOD_UNAVAILABLE; non-VPN apps (manifest check) with
+ *   (xyz.easypro.httpcustom), Hex Tunnel (com.hex.tunnel.jotchuast),
+ *   Hex Custom (com.hex.custom.jotchuast) and Flex Net
+ *   (com.flexnet.tunnel) with error_code METHOD_UNAVAILABLE; the
+ *   block is enforced only here, when the uploaded APK manifest is
+ *   read at finish/import time -- no blocked list is ever shown to
+ *   the client before upload. Non-VPN apps (manifest check) with
  *   NOT_VPN_APP ("esta aplicación no es una aplicación VPN").
  * - Deliverable: result.zip (scripts only) in private storage (0o700, never
  *   under public/), signed 24 h download link, 30-day retention. The icon
@@ -27,11 +31,24 @@
  *   profile or more RAM; the cap is configurable, not assumed).
  * - The analysis itself runs on Yamada's VM (D2/D3, 2026-11-15 ~21:01). No
  *   Meta Model API in fase 1. The live VPS (12 GB) is NOT the analysis host.
+ * - Optional stage-2/3 data (APP_ANALYSIS_START `optionalInputs` /
+ *   `sampleFile`, Android AppAnalysisClient contract): every field is
+ *   optional and absence NEVER blocks or rejects the job -- if the
+ *   analysis turns out to need a missing input, that is the analysis's
+ *   own partial verdict, not a server error. Present data is validated
+ *   strictly (exact keys, types, per-field caps, canonical Base64,
+ *   size + SHA-256) BEFORE any credit is reserved, stored only as
+ *   0o600 files inside the private 0o700 job directory (no DB column,
+ *   no migration), handed to the analysis worker only through the
+ *   bot-token queue/input-link delivery (lib/app-analysis-input.mjs),
+ *   and deleted when the job reaches a terminal state. Values NEVER
+ *   appear in publicJob/admin views, webhooks, events, audit rows or
+ *   logs; validation errors carry only the INVALID_REQUEST code.
  */
 import {createHash,createHmac,timingSafeEqual,randomBytes,randomUUID} from 'node:crypto';
 import {inflateRawSync} from 'node:zlib';
 import {mkdir,open,readFile,rename,rm,stat,writeFile} from 'node:fs/promises';
-import {createReadStream} from 'node:fs';
+import {constants,createReadStream} from 'node:fs';
 import {join} from 'node:path';
 import {database,transaction} from './commerce/db.mjs';
 import {ShopError,fail} from './commerce/config.mjs';
@@ -47,6 +64,12 @@ export const RETENTION_DAYS=30;
 export const MAX_EVENTS_PER_JOB=64;
 export const MAX_CONCURRENT_DEFAULT=1;
 export const CREDIT_PRICE_CENTS_FALLBACK=399;
+// Optional START extras (Android contract, AppAnalysisClient.OptionalInputs
+// + sampleFileJson): per-field character caps mirror the client exactly
+// (JS/Kotlin string length), the sample cap is 2 MiB of raw bytes.
+export const OPTIONAL_INPUT_LIMITS=Object.freeze({deviceId:8192,accessCode:8192,
+ token:8192,username:8192,password:8192,publicKey:16384,privateKey:16384});
+export const MAX_SAMPLE_BYTES=2*1024*1024;
 
 export const STATUSES=new Set(['UPLOADING','UPLOADED','QUEUED_FOR_ANALYSIS','ANALYZING',
  'AWAITING_HUMAN','COMPLETED','COMPLETED_PARTIAL','FAILED','REJECTED','EXPIRED']);
@@ -66,9 +89,17 @@ export const ERROR_CODES=new Set(['METHOD_UNAVAILABLE','NOT_VPN_APP','INVALID_AP
 // Package names verified against the real APK manifests on 2026-11-15:
 // HTTP Custom base.apk -> xyz.easypro.httpcustom (classes dev.epro.httpcustom,
 // service dev.epro.httpcustom.service.CustomVpnService); Flex Net
-// Flex_Net_V_2.4_4.apk -> com.flexnet.tunnel.
+// Flex_Net_V_2.4_4.apk -> com.flexnet.tunnel. Hex Tunnel/Hex Custom
+// packages verified in-repo (analysis/com.hex.tunnel.jotchuast/73 and
+// analysis/com.hex.custom.jotchuast/107 MANIFEST.json, decoder
+// manifests decoders/Python/apps/Hex_Tunnel|Hex_Custom). Note the
+// HexVPN build shares com.hex.tunnel.jotchuast (same package,
+// versionCode and native libraries), so it is rejected by the same
+// entry; there is no package-level way to tell them apart.
 export const BLOCKED_PACKAGES=new Map([
  ['xyz.easypro.httpcustom','HTTP_CUSTOM'],
+ ['com.hex.tunnel.jotchuast','HEX_TUNNEL'],
+ ['com.hex.custom.jotchuast','HEX_CUSTOM'],
  ['com.flexnet.tunnel','FLEX_NET'],
 ]);
 export const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -92,6 +123,175 @@ const safeEqual=(a,b)=>{
  const x=Buffer.from(String(a),'utf8'),y=Buffer.from(String(b),'utf8');
  return x.length===y.length&&timingSafeEqual(x,y);
 };
+
+// ---------------------------------------------------------------------------
+// Optional START extras: strict validation + private-file storage.
+// The client omits `optionalInputs` when every field is empty and omits
+// `sampleFile` when no sample was picked, so absence (undefined) is the
+// only "not provided" shape: null, empty objects, unknown keys, wrong
+// types, untrimmed/empty/oversized values are all INVALID_REQUEST.
+// Nothing here ever puts a value into an error, log or return view.
+// ---------------------------------------------------------------------------
+const isRecord=value=>typeof value==='object'&&value!==null&&!Array.isArray(value);
+// Multiline values (PEM keys) keep \n/\r/\t; other control chars never
+// occur in a trimmed paste and are rejected outright.
+const CONTROL_RE=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+// Android displayName(): [^A-Za-z0-9_. -] -> '_', trimmed of '.'/' ',
+// capped at 96 chars, 'sample' when empty. Mirror it strictly; the name
+// is metadata only (bytes live in sample.bin, never under this name).
+const SAMPLE_FILENAME_RE=/^[A-Za-z0-9_.\- ]{1,96}$/;
+const BASE64_RE=/^[A-Za-z0-9+/]+={0,2}$/;
+
+export function validateOptionalInputs(value){
+ if(value===undefined)return null;
+ if(!isRecord(value))fail('INVALID_REQUEST');
+ const keys=Object.keys(value);
+ if(keys.length<1||keys.some(k=>!(k in OPTIONAL_INPUT_LIMITS)))
+  fail('INVALID_REQUEST');
+ const out={};
+ for(const key of keys){
+  const field=value[key];
+  if(typeof field!=='string'||field.length<1||
+     field.length>OPTIONAL_INPUT_LIMITS[key]||field!==field.trim()||
+     CONTROL_RE.test(field))fail('INVALID_REQUEST');
+  out[key]=field;
+ }
+ return out;
+}
+
+export function validateSampleFile(value){
+ if(value===undefined)return null;
+ if(!isRecord(value))fail('INVALID_REQUEST');
+ const keys=Object.keys(value).sort().join(',');
+ if(keys!=='contentBase64,filename,sha256,totalBytes')fail('INVALID_REQUEST');
+ const {filename,totalBytes,sha256,contentBase64}=value;
+ if(typeof filename!=='string'||!SAMPLE_FILENAME_RE.test(filename)||
+    filename!==filename.trim()||/^\.+$/.test(filename)||
+    !Number.isSafeInteger(totalBytes)||totalBytes<1||
+    totalBytes>MAX_SAMPLE_BYTES||
+    typeof sha256!=='string'||!HEX64.test(sha256)||
+    typeof contentBase64!=='string'||contentBase64.length%4!==0||
+    contentBase64.length>Math.ceil(MAX_SAMPLE_BYTES/3)*4||
+    !BASE64_RE.test(contentBase64))fail('INVALID_REQUEST');
+ const bytes=Buffer.from(contentBase64,'base64');
+ // Canonical Base64 only (Buffer.from silently ignores junk and accepts
+ // non-canonical padding bits), exact declared size, exact digest.
+ if(bytes.length!==totalBytes||bytes.toString('base64')!==contentBase64||
+    hex(bytes)!==sha256)fail('INVALID_REQUEST');
+ return {filename,totalBytes,sha256,bytes};
+}
+
+const EXTRAS_FILES=['optional-inputs.json','sample.json','sample.bin'];
+async function writeJobExtras(dir,optionalInputs,sample){
+ if(optionalInputs)
+  await writeFile(join(dir,'optional-inputs.json'),
+   JSON.stringify(optionalInputs),{mode:0o600,flag:'wx'});
+ if(sample){
+  await writeFile(join(dir,'sample.bin'),sample.bytes,{mode:0o600,flag:'wx'});
+  await writeFile(join(dir,'sample.json'),JSON.stringify(
+   {filename:sample.filename,totalBytes:sample.totalBytes,sha256:sample.sha256}),
+   {mode:0o600,flag:'wx'});
+ }
+}
+/** Terminal jobs keep no secrets: best-effort removal of the extras. */
+async function deleteJobExtras(dir){
+ await Promise.all(EXTRAS_FILES.map(name=>
+  rm(join(dir,name),{force:true}).catch(()=>{})));
+}
+// Bounded, symlink-refusing read of one extras file; null when absent.
+async function readExtrasFile(dir,name,maxBytes){
+ let handle;
+ try{
+  handle=await open(join(dir,name),constants.O_RDONLY|constants.O_NOFOLLOW);
+ }catch(e){
+  if(e?.code==='ENOENT')return null;
+  fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);
+ }
+ try{
+  const info=await handle.stat();
+  if(!info.isFile()||info.size<1||info.size>maxBytes)
+   fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);
+  const buf=Buffer.alloc(info.size);
+  let off=0;
+  while(off<info.size){
+   const {bytesRead}=await handle.read(buf,off,info.size-off,off);
+   if(bytesRead<1)fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);
+   off+=bytesRead;
+  }
+  return buf;
+ }finally{await handle.close();}
+}
+// Size of one extras file without reading it; null when absent.
+async function extrasFileSize(dir,name){
+ let handle;
+ try{
+  handle=await open(join(dir,name),constants.O_RDONLY|constants.O_NOFOLLOW);
+ }catch(e){
+  if(e?.code==='ENOENT')return null;
+  fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);
+ }
+ try{
+  const info=await handle.stat();
+  if(!info.isFile())fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);
+  return info.size;
+ }finally{await handle.close();}
+}
+/**
+ * Bot-delivery read of a job's stored extras (queue / input-link).
+ * Returns {optionalInputs, sampleFile} with nulls for data the user did
+ * not provide (including jobs started before this feature). Stored data
+ * is re-validated on the way out; anything corrupt or half-present is
+ * APP_ANALYSIS_EXTRAS_UNAVAILABLE so the worker can mark the analysis
+ * partial instead of mistaking it for "user provided nothing". The
+ * sample bytes themselves are NOT returned here (queue responses stay
+ * bounded): sampleFile is metadata and the bytes travel through the
+ * signed sample download in lib/app-analysis-input.mjs, which verifies
+ * size + SHA-256 before serving.
+ */
+export async function loadJobExtras(jobId,{env=process.env,root}={}){
+ if(!UUID_RE.test(jobId||''))fail('INVALID_REQUEST');
+ const dir=jobDir(root||settings(env).root,jobId);
+ let optionalInputs=null,sampleFile=null;
+ const rawInputs=await readExtrasFile(dir,'optional-inputs.json',1024*1024);
+ if(rawInputs!==null){
+  try{optionalInputs=validateOptionalInputs(JSON.parse(rawInputs.toString('utf8')));}
+  catch{fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);}
+  if(optionalInputs===null)fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);
+ }
+ const rawSample=await readExtrasFile(dir,'sample.json',4096);
+ if(rawSample!==null){
+  let meta;
+  try{meta=JSON.parse(rawSample.toString('utf8'));}
+  catch{fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);}
+  if(!isRecord(meta)||Object.keys(meta).sort().join(',')!=='filename,sha256,totalBytes'||
+     typeof meta.filename!=='string'||!SAMPLE_FILENAME_RE.test(meta.filename)||
+     meta.filename!==meta.filename.trim()||/^\.+$/.test(meta.filename)||
+     !Number.isSafeInteger(meta.totalBytes)||meta.totalBytes<1||
+     meta.totalBytes>MAX_SAMPLE_BYTES||
+     typeof meta.sha256!=='string'||!HEX64.test(meta.sha256))
+   fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);
+  // Bytes must exist at the declared size (stat only: a 50-job queue
+  // must not read 50 samples; the digest is verified on download).
+  if(await extrasFileSize(dir,'sample.bin')!==meta.totalBytes)
+   fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);
+  sampleFile={filename:meta.filename,totalBytes:meta.totalBytes,sha256:meta.sha256};
+ }else if(await extrasFileSize(dir,'sample.bin')!==null){
+  // sample.bin without its metadata is half-present storage, not absence.
+  fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);
+ }
+ return {optionalInputs,sampleFile};
+}
+/** Verified sample bytes for the bot sample download; null when absent. */
+export async function loadJobSampleBytes(jobId,{env=process.env,root}={}){
+ const {sampleFile}=await loadJobExtras(jobId,{env,root});
+ if(sampleFile===null)return null;
+ const dir=jobDir(root||settings(env).root,jobId);
+ const bytes=await readExtrasFile(dir,'sample.bin',MAX_SAMPLE_BYTES);
+ if(bytes===null||bytes.length!==sampleFile.totalBytes||
+    hex(bytes)!==sampleFile.sha256)
+  fail('APP_ANALYSIS_EXTRAS_UNAVAILABLE',503);
+ return {...sampleFile,bytes};
+}
 
 export function verifyBotToken(request,env=process.env){
  const cfg=settings(env);
@@ -381,6 +581,10 @@ export async function startJob(accountId,input,{db=database(),env=process.env,ro
     typeof sha256!=='string'||!HEX64.test(sha256)||
     typeof deviceKeyHash!=='string'||!HEX64.test(deviceKeyHash))
   fail('INVALID_REQUEST');
+ // Optional extras are validated before preflight/reserve: malformed
+ // optional data must never hold a credit, and absent data never blocks.
+ const optionalInputs=validateOptionalInputs(input?.optionalInputs);
+ const sample=validateSampleFile(input?.sampleFile);
  const availability=await preflight(accountId,{db,env});
  if(availability.creditsAvailable<1)fail('INSUFFICIENT_CREDITS',402);
  const jobId=randomUUID();
@@ -402,6 +606,11 @@ export async function startJob(accountId,input,{db=database(),env=process.env,ro
   },db);
   await mkdir(dir,{recursive:true,mode:0o700});
   await writeFile(join(dir,'input.part'),Buffer.alloc(0),{mode:0o600});
+  // Extras live only in this private directory (0o600); a write failure
+  // takes the same cleanup path as any failed start (credit released,
+  // job row and directory removed) -- never a job silently missing the
+  // data the user supplied.
+  await writeJobExtras(dir,optionalInputs,sample);
  }catch(e){
   await releaseCredit(accountId,jobId,{db}).catch(()=>{});
   await db.query('DELETE FROM spdecode_shop.app_analysis_jobs WHERE job_id=$1',[jobId]).catch(()=>{});
@@ -449,7 +658,9 @@ export async function appendChunk(accountId,input,{db=database(),root,env=proces
  },db);
 }
 
-async function rejectJob(client,jobId,accountId,errorCode,{db=database(),env=process.env,send}={}){
+async function rejectJob(client,jobId,accountId,errorCode,{db=database(),env=process.env,send,dir}={}){
+ // Terminal: the supplied secrets/sample are no longer needed.
+ if(dir)await deleteJobExtras(dir);
  await releaseCredit(accountId,jobId,{db}).catch(()=>{});
  await client.query(`UPDATE spdecode_shop.app_analysis_jobs
    SET status='REJECTED',error_code=$2,credit_state='released',updated_at=now()
@@ -493,6 +704,7 @@ export async function finishJob(accountId,input,{db=database(),env=process.env,r
      SET status='REJECTED',error_code='INVALID_APK',credit_state='released',updated_at=now()
      WHERE job_id=$1`,[jobId]);
    await appendEvent(client,jobId,'ANALYSIS_FAILED','FAILED');
+   await deleteJobExtras(dir);
    return {shaMismatch:true};
   }
   await rename(part,apk);
@@ -502,9 +714,9 @@ export async function finishJob(accountId,input,{db=database(),env=process.env,r
   // Pre-analysis gate, BEFORE any deep analysis (Ghost Developer, P1/P3).
   let manifest;
   try{manifest=parseAndroidManifest(await extractManifestBytes(apk,dir));}
-  catch{return rejectJob(client,jobId,accountId,'INVALID_APK',{db,env,send});}
+  catch{return rejectJob(client,jobId,accountId,'INVALID_APK',{db,env,send,dir});}
   const gate=verifyVpnGate(manifest);
-  if(!gate.ok)return rejectJob(client,jobId,accountId,gate.errorCode,{db,env,send});
+  if(!gate.ok)return rejectJob(client,jobId,accountId,gate.errorCode,{db,env,send,dir});
   await client.query(`UPDATE spdecode_shop.app_analysis_jobs
     SET status='QUEUED_FOR_ANALYSIS',package_name=$2,app_name=$3,updated_at=now()
     WHERE job_id=$1`,[jobId,manifest.packageName,manifest.appName]);
@@ -648,6 +860,9 @@ export async function completeJob(jobId,input,{db=database(),env=process.env,roo
     'SELECT * FROM spdecode_shop.app_analysis_jobs WHERE job_id=$1',[jobId])).rows[0];
   return {job:publicJob(updated),candidateId:candidate?.id??null};
  },db);
+ // Terminal (completed or partial): supplied secrets/sample are deleted;
+ // a re-analysis is a new job and asks for them again.
+ await deleteJobExtras(dir);
  await emitAnalysisWebhook('analysis.completed',
    {jobId,accountId:row0.account_id,status},{db,env,send}).catch(()=>{});
  return out.job;
@@ -777,7 +992,7 @@ export async function replaceJobResult(jobId,input,{db=database(),env=process.en
  }
 }
 
-export async function failJob(jobId,input,{db=database(),env=process.env,send}={}){
+export async function failJob(jobId,input,{db=database(),env=process.env,send,root}={}){
  const {errorCode}=input||{};
  if(!UUID_RE.test(jobId||'')||!ERROR_CODES.has(errorCode))fail('INVALID_REQUEST');
  const row0=(await db.query(
@@ -798,6 +1013,7 @@ export async function failJob(jobId,input,{db=database(),env=process.env,send}={
     'SELECT * FROM spdecode_shop.app_analysis_jobs WHERE job_id=$1',[jobId])).rows[0];
   return publicJob(updated);
  },db);
+ await deleteJobExtras(jobDir(root||settings(env).root,jobId));
  await emitAnalysisWebhook('analysis.failed',
    {jobId,accountId:row0.account_id,status:'FAILED',errorCode},{db,env,send}).catch(()=>{});
  return out;

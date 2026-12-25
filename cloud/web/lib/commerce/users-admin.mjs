@@ -47,7 +47,7 @@ export async function userDetail(principal,id,{db=database()}={}){
   db.query(`SELECT "providerId" AS provider_id, "createdAt" AS linked_at,
      (password IS NOT NULL) AS password_set FROM shop_identity
      WHERE "userId"=$1`,[id]),
-  db.query(`SELECT id,product_id,status,provider,quote,created_at,paid_at,
+  db.query(`SELECT id,product_id,status,provider,quote,created_at,paid_at,refunded_at,product_snapshot,
      payment_live FROM spdecode_shop.orders WHERE account_id=$1 ORDER BY created_at DESC LIMIT 40`,[id]),
   db.query(`SELECT id,product_id,status,expires_at,allowed_ip,created_at,
      payment_live FROM spdecode_shop.entitlements WHERE account_id=$1

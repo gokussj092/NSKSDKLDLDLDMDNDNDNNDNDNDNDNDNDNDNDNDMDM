@@ -1,12 +1,21 @@
-/** Read-only input delivery for the analysis bot; never a user login or credit mutation. */
+/** Read-only input delivery for the analysis bot; never a user login or credit mutation.
+ * Queue / input-link also deliver the job's optional START extras
+ * (optionalInputs values, sampleFile metadata + signed sample download)
+ * to the bot-token holder only -- that is the analysis worker, the one
+ * intended recipient. They never appear in publicJob, the anonymous
+ * queue-status count, webhooks or logs. Absent extras are explicit
+ * nulls (the analysis decides partial if it needed them); corrupt
+ * stored extras surface as extrasUnavailable:true instead of silently
+ * looking like "user provided nothing", without breaking the queue. */
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {constants} from 'node:fs';
 import {open} from 'node:fs/promises';
 import {join} from 'node:path';
 import {Readable} from 'node:stream';
 import {database} from './commerce/db.mjs';
-import {fail,reply,safe} from './commerce/config.mjs';
-import {MAX_APK_BYTES,UUID_RE,settings,verifyBotToken} from './app-analysis.mjs';
+import {ShopError,fail,reply,safe} from './commerce/config.mjs';
+import {MAX_APK_BYTES,UUID_RE,settings,verifyBotToken,
+ loadJobExtras,loadJobSampleBytes} from './app-analysis.mjs';
 
 export const INPUT_LINK_TTL_SECONDS=15*60;
 const READY=new Set(['QUEUED_FOR_ANALYSIS','ANALYZING','AWAITING_HUMAN',
@@ -51,17 +60,49 @@ async function job(db,id){
  if(!UUID_RE.test(id||''))fail('INVALID_REQUEST');
  return (await db.query('SELECT * FROM spdecode_shop.app_analysis_jobs WHERE job_id=$1',[id])).rows[0];
 }
-function inputLink(row,env){
+async function inputLink(row,env,root){
  ready(row);
  const exp=Math.min(Math.floor(Date.now()/1000)+INPUT_LINK_TTL_SECONDS,
    Math.floor(new Date(row.expires_at).getTime()/1000));
  if(exp<=Math.floor(Date.now()/1000))fail('APP_ANALYSIS_JOB_EXPIRED',410);
  const sig=mac(row,exp,env);
- return {jobId:row.job_id,filename:row.filename,packageName:row.package_name,
+ const out={jobId:row.job_id,filename:row.filename,packageName:row.package_name,
   appName:row.app_name,bytes:Number(row.input_bytes),sha256:row.input_sha256,
   inputDownloadUrl:apiOrigin(env)+'/api/v2/app-analysis/'+row.job_id+
     '/input?exp='+exp+'&sig='+sig,
+  optionalInputs:null,sampleFile:null,
   expiresAt:new Date(exp*1000).toISOString()};
+ try{
+  const extras=await loadJobExtras(row.job_id,{env,root});
+  out.optionalInputs=extras.optionalInputs;
+  if(extras.sampleFile){
+   const sample=extras.sampleFile;
+   out.sampleFile={filename:sample.filename,totalBytes:sample.totalBytes,
+    sha256:sample.sha256,
+    sampleDownloadUrl:apiOrigin(env)+'/api/v2/app-analysis/'+row.job_id+
+     '/sample?exp='+exp+'&sig='+sampleMac(row,sample,exp,env),
+    expiresAt:new Date(exp*1000).toISOString()};
+  }
+ }catch(e){
+  if(!(e instanceof ShopError)||e.code!=='APP_ANALYSIS_EXTRAS_UNAVAILABLE')throw e;
+  out.extrasUnavailable=true;
+ }
+ return out;
+}
+function sampleMac(row,sample,exp,env){
+ const key=settings(env).downloadSecret;
+ if(key.length<32)fail('APP_ANALYSIS_DOWNLOAD_NOT_CONFIGURED',503);
+ // Own domain + sample digest/size/name binding: an input or result
+ // link can never be replayed against the sample, or vice versa.
+ return createHmac('sha256',key).update(JSON.stringify([
+  'spdecode-app-analysis-sample-v1',row.job_id,row.account_id,
+  sample.sha256,sample.totalBytes,sample.filename,exp])).digest('hex');
+}
+function validSampleSignature(row,sample,exp,sig,env){
+ const now=Math.floor(Date.now()/1000);
+ if(!Number.isSafeInteger(exp)||exp<=now||exp>now+INPUT_LINK_TTL_SECONDS+30||
+    !HEX64.test(sig||''))return false;
+ try{return same(sig,sampleMac(row,sample,exp,env));}catch{return false;}
 }
 function validSignature(row,exp,sig,env){
  const now=Math.floor(Date.now()/1000);
@@ -71,21 +112,23 @@ function validSignature(row,exp,sig,env){
 }
 
 /** Bot API: renew a single-job capability, including jobs queued before deployment. */
-export const inputLinkRequest=(request,jobId,{db,env=process.env}={})=>safe(async()=>{
+export const inputLinkRequest=(request,jobId,{db,env=process.env,root}={})=>safe(async()=>{
  verifyBotToken(request,env);
  const row=await job(db||database(),jobId);
  if(!row)fail('APP_ANALYSIS_JOB_NOT_FOUND',404);
- return reply(inputLink(row,env));
+ return reply(await inputLink(row,env,root));
 });
 
 /** Private queue detail; the existing anonymous queue-status count stays unchanged. */
-export const inputQueueRequest=(request,{db,env=process.env}={})=>safe(async()=>{
+export const inputQueueRequest=(request,{db,env=process.env,root}={})=>safe(async()=>{
  verifyBotToken(request,env);
  const rows=(await (db||database()).query(`SELECT * FROM spdecode_shop.app_analysis_jobs
   WHERE status IN ('QUEUED_FOR_ANALYSIS','ANALYZING','AWAITING_HUMAN')
     AND expires_at>now() AND received_bytes=input_bytes
   ORDER BY created_at ASC,job_id ASC LIMIT 50`)).rows;
- return reply({jobs:rows.map(row=>({...inputLink(row,env),status:row.status}))});
+ const jobs=[];
+ for(const row of rows)jobs.push({...(await inputLink(row,env,root)),status:row.status});
+ return reply({jobs});
 });
 
 /** One byte range only; suffix/open-ended requests support resumable APK downloads. */
@@ -141,4 +184,35 @@ export const inputDownloadRequest=(request,jobId,{db,env=process.env,root}={})=>
   const stream=file.createReadStream({...range,autoClose:true});file=null;
   return new Response(Readable.toWeb(stream),{status:range?206:200,headers});
  }finally{if(file)await file.close();}
+});
+
+/** Sample bytes for the worker: bot token OR purpose-bound 15-minute
+ * link (same model as the APK input). Size + SHA-256 are verified
+ * against the stored metadata before a single byte is served; a job
+ * without a sample is a plain 404, never an empty file. */
+export const sampleDownloadRequest=(request,jobId,{db,env=process.env,root}={})=>safe(async()=>{
+ const url=new URL(request.url),signed=url.searchParams.has('sig');
+ const sig=url.searchParams.get('sig')||'',expText=url.searchParams.get('exp')||'';
+ const unauthorized=()=>fail('APP_ANALYSIS_INPUT_UNAUTHORIZED',401);
+ if(signed){
+  if(!HEX64.test(sig)||!/^\d{10,11}$/.test(expText))unauthorized();
+ }else verifyBotToken(request,env);
+ const row=await job(db||database(),jobId);
+ if(!row){if(signed)unauthorized();fail('APP_ANALYSIS_JOB_NOT_FOUND',404);}
+ const sample=await loadJobSampleBytes(jobId,{env,root});
+ if(sample===null){
+  if(signed)unauthorized();
+  fail('APP_ANALYSIS_SAMPLE_NOT_FOUND',404);
+ }
+ if(signed&&!validSampleSignature(row,sample,Number(expText),sig,env))
+  unauthorized();
+ ready(row);
+ const filename=sample.filename.replace(/[^A-Za-z0-9_. -]/g,'_').slice(0,128)||'sample';
+ const headers={...NO_STORE,'Content-Type':'application/octet-stream',
+  'Content-Disposition':'attachment; filename="'+filename+'"',
+  'Content-Length':String(sample.totalBytes),
+  'X-Sample-SHA256':sample.sha256,
+  'ETag':'"sha256-'+sample.sha256+'"'};
+ if(request.method==='HEAD')return new Response(null,{status:200,headers});
+ return new Response(sample.bytes,{status:200,headers});
 });

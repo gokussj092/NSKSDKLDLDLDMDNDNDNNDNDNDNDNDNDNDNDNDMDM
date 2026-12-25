@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {before,after} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomUUID,createHash,randomBytes} from 'node:crypto';
@@ -16,6 +16,8 @@ import {parseAndroidManifest,verifyVpnGate,preflight,startJob,appendChunk,
  listRecentBotJobs,validateResultZip,failJob,listAdminJobs,
  listCandidates,reviewCandidate,releaseExpiredReservations,sweepExpiredJobs,
  signDownload,verifyDownloadSignature,verifyBotToken,
+ validateOptionalInputs,validateSampleFile,loadJobExtras,
+ OPTIONAL_INPUT_LIMITS,MAX_SAMPLE_BYTES,
  MAX_APK_BYTES} from '../lib/app-analysis.mjs';
 import {signWebhook,verifyWebhookSignature} from '../lib/app-analysis-webhook.mjs';
 import {appAnalysisRequest} from '../lib/app-analysis-v2.mjs';
@@ -129,6 +131,12 @@ const plainManifest=()=>buildManifest({packageName:'com.example.plainapp'});
 const httpCustomManifest=()=>buildManifest({packageName:'xyz.easypro.httpcustom',
  services:[{name:'dev.epro.httpcustom.service.CustomVpnService',
    permission:'android.permission.BIND_VPN_SERVICE'}]});
+const hexTunnelManifest=()=>buildManifest({packageName:'com.hex.tunnel.jotchuast',
+ services:[{name:'com.hex.tunnel.jotchuast.TunnelService',
+   permission:'android.permission.BIND_VPN_SERVICE'}]});
+const hexCustomManifest=()=>buildManifest({packageName:'com.hex.custom.jotchuast',
+ services:[{name:'com.hex.custom.jotchuast.TunnelService',
+   permission:'android.permission.BIND_VPN_SERVICE'}]});
 const flexNetManifest=()=>buildManifest({packageName:'com.flexnet.tunnel',
  services:[{name:'com.flexnet.tunnel.TunnelService',
    permission:'android.permission.BIND_VPN_SERVICE'}]});
@@ -190,6 +198,10 @@ test('manifest parser: VPN service is detected, plain apps are not',()=>{
    {ok:false,errorCode:'METHOD_UNAVAILABLE',blocked:'HTTP_CUSTOM'});
  assert.deepEqual(verifyVpnGate(parseAndroidManifest(flexNetManifest())),
    {ok:false,errorCode:'METHOD_UNAVAILABLE',blocked:'FLEX_NET'});
+ assert.deepEqual(verifyVpnGate(parseAndroidManifest(hexTunnelManifest())),
+   {ok:false,errorCode:'METHOD_UNAVAILABLE',blocked:'HEX_TUNNEL'});
+ assert.deepEqual(verifyVpnGate(parseAndroidManifest(hexCustomManifest())),
+   {ok:false,errorCode:'METHOD_UNAVAILABLE',blocked:'HEX_CUSTOM'});
 });
 
 test('preflight returns zero balance; start still enforces credits',async()=>{
@@ -248,8 +260,8 @@ test('finish rejects a non-VPN app and releases the credit',async()=>{
  assert.equal((await creditBalance(account,{db})).available,5);
 });
 
-test('finish rejects HTTP Custom and Flex Net immediately (METHOD_UNAVAILABLE)',async()=>{
- for(const manifest of [httpCustomManifest,flexNetManifest]){
+test('finish rejects HTTP Custom, Hex Tunnel, Hex Custom and Flex Net immediately (METHOD_UNAVAILABLE)',async()=>{
+ for(const manifest of [httpCustomManifest,hexTunnelManifest,hexCustomManifest,flexNetManifest]){
   const account=await newAccount(5);
   const started=await uploadJob(account,apkBytes(manifest()));
   const done=await finishUploaded(account,started);
@@ -462,7 +474,9 @@ test('V2 routing: ops 25-30 map to app-analysis, limits and integrity mirror apk
    [27,'app-analysis/chunk'],[28,'app-analysis/finish'],[29,'app-analysis/status'],
    [30,'app-analysis/history']])assert.equal(routes[op],route);
  assert.equal(bodyLimit(27),3*1024*1024);
- for(const op of [25,26,28,29,30])assert.equal(bodyLimit(op),4096);
+ // Op 26 carries optionalInputs + a 2 MiB sample as Base64 in the JSON.
+ assert.equal(bodyLimit(26),4*1024*1024);
+ for(const op of [25,28,29,30])assert.equal(bodyLimit(op),4096);
  assert.equal(protectedActions.has(26),true);
  assert.equal(protectedActions.has(28),true);
  for(const op of [25,27,29,30])assert.equal(protectedActions.has(op),false);
@@ -659,6 +673,14 @@ test('HPKE binary tail: op 27 synthesizes dataBase64 like op 22',()=>{
  // Any other op with a tail is still rejected.
  assert.throws(()=>unpackHpkeBody(pack(header,tail),25),/HPKE_INVALID/);
  assert.throws(()=>unpackHpkeBody(pack(header,tail),26),/HPKE_INVALID/);
+ // Op 26 metadata may exceed 1 MB (sample Base64); other ops may not,
+ // and op 26 is still bounded by its 4 MiB body limit.
+ const bigMeta=Buffer.from(JSON.stringify({sampleFile:{contentBase64:'A'.repeat(1500000)}}));
+ assert.equal(JSON.parse(unpackHpkeBody(pack(bigMeta,Buffer.alloc(0)),26))
+   .sampleFile.contentBase64.length,1500000);
+ assert.throws(()=>unpackHpkeBody(pack(bigMeta,Buffer.alloc(0)),25),/HPKE_INVALID/);
+ const hugeMeta=Buffer.from(JSON.stringify({x:'A'.repeat(4*1024*1024)}));
+ assert.throws(()=>unpackHpkeBody(pack(hugeMeta,Buffer.alloc(0)),26),/HPKE_INVALID/);
 });
 
 test('V2 chunk 27 via HPKE binary tail reaches appendChunk as dataBase64',async()=>{
@@ -854,4 +876,176 @@ test('replace-result + recent-jobs routes require the bot token',async()=>{
    'https://spdecode.xyz/api/v2/app-analysis/recent-jobs?status=NOPE',
    {headers:{authorization:'Bearer '+env.SPDECODE_APP_ANALYSIS_BOT_TOKEN}}));
  assert.equal(badStatus.status,400);
+});
+
+// ---------------------------------------------------------------------------
+// Optional START extras (stage-2 optionalInputs + stage-3 sampleFile).
+// Absence never blocks (partial is the analysis's verdict); present data
+// is strict, stored privately, delivered only to the bot worker, and
+// never present in publicJob/admin views or the start reply.
+// ---------------------------------------------------------------------------
+const sampleOf=(bytes,filename='config sample.txt')=>({filename,
+ totalBytes:bytes.length,sha256:sha256(bytes),
+ contentBase64:bytes.toString('base64')});
+async function startWithExtras(account,apk,extras){
+ const started=await startJob(account,{filename:'sample.apk',
+   totalBytes:apk.length,sha256:sha256(apk),deviceKeyHash:deviceHash,...extras},
+  {db,env,root});
+ await appendChunk(account,{jobId:started.jobId,uploadToken:started.uploadToken,
+   index:0,chunkSha256:sha256(apk),dataBase64:apk.toString('base64'),
+   deviceKeyHash:deviceHash},{db,env,root});
+ return started;
+}
+
+test('optionalInputs validation: exact keys, types, caps, trimmed values',()=>{
+ assert.equal(validateOptionalInputs(undefined),null);
+ const full={};
+ for(const [key,max] of Object.entries(OPTIONAL_INPUT_LIMITS))full[key]='x'.repeat(max);
+ assert.deepEqual(validateOptionalInputs(full),full);
+ assert.deepEqual(validateOptionalInputs({privateKey:'-----BEGIN-----\nabc\n-----END-----'}),
+   {privateKey:'-----BEGIN-----\nabc\n-----END-----'});
+ for(const bad of [null,{},[],'x',42,{unknown:'x'},{token:''},{token:'  '},
+   {token:' padded'},{token:'padded '},{token:42},{token:null},{token:['x']},
+   {deviceId:'x'.repeat(8193)},{accessCode:'x'.repeat(8193)},
+   {token:'x'.repeat(8193)},{username:'x'.repeat(8193)},
+   {password:'x'.repeat(8193)},{publicKey:'x'.repeat(16385)},
+   {privateKey:'x'.repeat(16385)},{password:'a\u0000b'},{password:'a\u001fb'}])
+  assert.throws(()=>validateOptionalInputs(bad),/INVALID_REQUEST/,JSON.stringify(bad)?.slice(0,60));
+});
+
+test('sampleFile validation: exact shape, 2 MiB cap, canonical Base64, digest',()=>{
+ assert.equal(validateSampleFile(undefined),null);
+ const bytes=Buffer.from('sample-config-bytes');
+ const ok=validateSampleFile(sampleOf(bytes));
+ assert.equal(ok.filename,'config sample.txt');
+ assert.deepEqual(ok.bytes,bytes);
+ const max=Buffer.alloc(MAX_SAMPLE_BYTES,7);
+ assert.equal(validateSampleFile(sampleOf(max)).bytes.length,MAX_SAMPLE_BYTES);
+ const good=sampleOf(bytes);
+ for(const bad of [null,[],'x',{...good,extra:1},
+   {filename:good.filename,totalBytes:good.totalBytes,sha256:good.sha256},
+   {...good,filename:'../evil.txt'},{...good,filename:'a/b.txt'},
+   {...good,filename:'a\\b.txt'},{...good,filename:''},
+   {...good,filename:'x'.repeat(97)},{...good,filename:' padded.txt'},
+   {...good,totalBytes:0},{...good,totalBytes:-1},
+   {...good,totalBytes:MAX_SAMPLE_BYTES+1},{...good,totalBytes:1.5},
+   {...good,totalBytes:String(bytes.length)},
+   {...good,totalBytes:bytes.length+1},
+   {...good,sha256:'A'.repeat(64)},{...good,sha256:'0'.repeat(64)},
+   {...good,contentBase64:''},{...good,contentBase64:'!!!'},
+   {...good,contentBase64:good.contentBase64+'\n'},
+   // Non-canonical padding bits: decodes to one zero byte, never emitted.
+   {filename:'a.bin',totalBytes:1,sha256:sha256(Buffer.from([0])),
+    contentBase64:'AB=='}])
+  assert.throws(()=>validateSampleFile(bad),/INVALID_REQUEST/);
+});
+
+test('start stores extras privately; public/admin views never contain them',async()=>{
+ const account=await newAccount(5);
+ const apk=apkBytes(vpnManifest());
+ const secret='s3cret-token-value-12345';
+ const sampleBytes=Buffer.from('{"server":"example.invalid"}');
+ const started=await startWithExtras(account,apk,{
+  optionalInputs:{deviceId:'device-abc',token:secret,username:'user1',
+   password:'pw-value',privateKey:'-----BEGIN-----\nkey\n-----END-----'},
+  sampleFile:sampleOf(sampleBytes)});
+ assert.equal(JSON.stringify(started).includes(secret),false);
+ for(const name of ['optional-inputs.json','sample.json','sample.bin']){
+  const info=await stat(join(root,started.jobId,name));
+  assert.equal(info.mode&0o777,0o600,name);
+ }
+ assert.deepEqual(await readFile(join(root,started.jobId,'sample.bin')),sampleBytes);
+ const extras=await loadJobExtras(started.jobId,{env,root});
+ assert.equal(extras.optionalInputs.token,secret);
+ assert.deepEqual(extras.sampleFile,{filename:'config sample.txt',
+  totalBytes:sampleBytes.length,sha256:sha256(sampleBytes)});
+ const done=await finishUploaded(account,started);
+ assert.equal(done.status,'QUEUED_FOR_ANALYSIS');
+ for(const view of [done,await getJob(account,started.jobId,{db,env}),
+   ...(await listJobs(account,{db,env})).jobs,
+   ...(await listAdminJobs({db})).jobs.filter(j=>j.jobId===started.jobId)]){
+  const text=JSON.stringify(view);
+  assert.equal(text.includes(secret),false);
+  assert.equal(text.includes('optionalInputs'),false);
+  assert.equal(text.includes('sampleFile'),false);
+  assert.equal(text.includes('pw-value'),false);
+ }
+ // Still delivered to the worker while queued.
+ assert.equal((await loadJobExtras(started.jobId,{env,root})).optionalInputs.token,secret);
+});
+
+test('invalid extras reject start before any credit is held',async()=>{
+ const account=await newAccount(5);
+ const apk=apkBytes(vpnManifest());
+ for(const extras of [{optionalInputs:{token:'x'.repeat(8193)}},
+   {optionalInputs:{nope:'x'}},{sampleFile:sampleOf(Buffer.alloc(0))},
+   {sampleFile:{...sampleOf(Buffer.from('x')),sha256:'0'.repeat(64)}}])
+  await assert.rejects(startJob(account,{filename:'sample.apk',
+    totalBytes:apk.length,sha256:sha256(apk),deviceKeyHash:deviceHash,...extras},
+   {db,env,root}),/INVALID_REQUEST/);
+ assert.equal((await creditBalance(account,{db})).available,5);
+ assert.equal((await db.query(
+   'SELECT job_id FROM spdecode_shop.app_analysis_jobs WHERE account_id=$1',
+   [account])).rows.length,0);
+});
+
+test('absent extras never block: job queues with explicit nulls',async()=>{
+ const account=await newAccount(5);
+ const started=await uploadJob(account,apkBytes(vpnManifest()));
+ const done=await finishUploaded(account,started);
+ assert.equal(done.status,'QUEUED_FOR_ANALYSIS');
+ assert.deepEqual(await loadJobExtras(started.jobId,{env,root}),
+  {optionalInputs:null,sampleFile:null});
+});
+
+test('extras are deleted at every terminal state',async()=>{
+ const extras={optionalInputs:{token:'terminal-secret'},
+  sampleFile:sampleOf(Buffer.from('sample'))};
+ const gone=async jobId=>{
+  for(const name of ['optional-inputs.json','sample.json','sample.bin'])
+   assert.equal(existsSync(join(root,jobId,name)),false,name);
+  assert.deepEqual(await loadJobExtras(jobId,{env,root}),
+   {optionalInputs:null,sampleFile:null});
+ };
+ // Completed partial (the missing-input verdict path).
+ const a=await newAccount(5);
+ const jobA=await startWithExtras(a,apkBytes(vpnManifest()),extras);
+ await finishUploaded(a,jobA);
+ const result=Buffer.from('PK\x03\x04partial-zip');
+ const completed=await completeJob(jobA.jobId,{resultBase64:result.toString('base64'),
+   resultSha256:sha256(result),verdict:'partial',needsToken:true},{db,env,root});
+ assert.equal(completed.status,'COMPLETED_PARTIAL');
+ await gone(jobA.jobId);
+ // Rejected at the VPN gate.
+ const b=await newAccount(5);
+ const jobB=await startWithExtras(b,apkBytes(plainManifest()),extras);
+ assert.equal((await finishUploaded(b,jobB)).status,'REJECTED');
+ await gone(jobB.jobId);
+ // Failed by the bot.
+ const c=await newAccount(5);
+ const jobC=await startWithExtras(c,apkBytes(vpnManifest()),extras);
+ await finishUploaded(c,jobC);
+ assert.equal((await failJob(jobC.jobId,{errorCode:'ANALYSIS_FAILED'},
+   {db,env,root})).status,'FAILED');
+ await gone(jobC.jobId);
+});
+
+test('V2 start (op 26) accepts a >4 KiB extras payload, rejects bad extras',async()=>{
+ const account=await newAccount(5);
+ const apk=apkBytes(vpnManifest());
+ const sampleBytes=Buffer.alloc(64*1024,3);
+ const res=await v2(26,{filename:'sample.apk',totalBytes:apk.length,
+   sha256:sha256(apk),optionalInputs:{token:'v2-secret-token'},
+   sampleFile:sampleOf(sampleBytes)},account);
+ assert.equal(res.status,201);
+ const started=await res.json();
+ assert.equal(JSON.stringify(started).includes('v2-secret-token'),false);
+ const extras=await loadJobExtras(started.jobId,{env,root});
+ assert.equal(extras.optionalInputs.token,'v2-secret-token');
+ assert.equal(extras.sampleFile.totalBytes,sampleBytes.length);
+ const bad=await v2(26,{filename:'sample.apk',totalBytes:apk.length,
+   sha256:sha256(apk),optionalInputs:{token:42}},account);
+ assert.equal(bad.status,400);
+ assert.deepEqual(await bad.json(),{error:{code:'INVALID_REQUEST'}});
+ assert.equal((await creditBalance(account,{db})).available,4);
 });

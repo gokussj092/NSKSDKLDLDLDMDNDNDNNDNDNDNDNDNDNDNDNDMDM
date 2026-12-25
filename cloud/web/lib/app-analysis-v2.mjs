@@ -11,7 +11,9 @@
  * credit gates (503). The device binding is never trusted from the
  * client: deviceKeyHash is always derived server-side as
  * sha256(claims.key), and any client-supplied accountToken/accountId/
- * deviceKeyHash is deleted before dispatch.
+ * deviceKeyHash is deleted before dispatch. Optional START extras
+ * (optionalInputs/sampleFile) pass through to startJob untouched and
+ * are never logged here: diagnostics carry only op/code/status.
  */
 import {createHash} from 'node:crypto';
 import {boundRequestClaims} from './v2-bound-request.mjs';
@@ -19,9 +21,13 @@ import {jsonReply} from './responses.mjs';
 import {verifyApkAccount} from './f7-apk-qa-gateway.mjs';
 import {ShopError} from './commerce/config.mjs';
 import {preflight,startJob,appendChunk,finishJob,getJob,listJobs} from './app-analysis.mjs';
+import {bodyLimit} from './v2-routes.mjs';
 
 const METHODS=Object.freeze({25:'preflight',26:'start',27:'chunk',28:'finish',29:'status',30:'history'});
-const MAX_BODY=3*1024*1024;
+// Per-op transport ceiling from v2-routes: op 26 (start) admits the
+// optional inputs + 2 MiB sample Base64, op 27 the 2 MiB chunk Base64,
+// the rest stay at 4 KiB. Field-level validation lives in startJob.
+const MAX_BODY=op=>bodyLimit(op);
 const reply=(code,status)=>jsonReply({error:{code}},status);
 
 async function readJSON(request,limit){
@@ -96,7 +102,7 @@ export async function appAnalysisRequest(request,operation,
  }
  if(request.method!=='POST')return reply('INVALID_REQUEST',405);
  let payload;
- try{payload=await readJSON(request,operation===27?MAX_BODY:4096);}
+ try{payload=await readJSON(request,MAX_BODY(operation));}
  catch(e){const over=e?.message==='INPUT_TOO_LARGE';
    return reply(over?'INPUT_TOO_LARGE':'INVALID_REQUEST',over?413:400);}
  const token=payload.accountToken;

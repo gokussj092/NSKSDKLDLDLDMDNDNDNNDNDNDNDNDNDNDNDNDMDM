@@ -1,5 +1,7 @@
 package com.ghostdeveloper.spdecode
 
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -17,7 +19,11 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,6 +92,11 @@ private fun errorLabel(code: String?): Int = when (code) {
     "APP_ANALYSIS_SHA_MISMATCH", "INVALID_APK" -> R.string.app_analysis_error_invalid_apk
     "INPUT_TOO_LARGE", "APP_ANALYSIS_INPUT_TOO_LARGE" -> R.string.app_analysis_error_too_large
     "APP_ANALYSIS_BUSY" -> R.string.app_analysis_error_busy
+    "APP_ANALYSIS_PROHIBITED_APP" -> R.string.app_analysis_error_prohibited
+    "APP_ANALYSIS_FORMAT_UNSUPPORTED" -> R.string.app_analysis_error_format
+    "APP_ANALYSIS_SAMPLE_TOO_LARGE" -> R.string.app_analysis_error_sample_too_large
+    "APP_ANALYSIS_SAMPLE_UNAVAILABLE" -> R.string.app_analysis_error_sample_unavailable
+    "APP_ANALYSIS_OPTIONAL_INPUT_TOO_LARGE" -> R.string.app_analysis_error_input_too_large
     else -> R.string.app_analysis_error_generic
 }
 private fun sizeLabel(bytes: Long): String = if (bytes >= 1_000_000)
@@ -113,13 +124,77 @@ private fun HarnessBadge(text: String, success: Boolean = false) {
     }
 }
 
-/** One live status card. Results and the analysis/support engines remain independent. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AAField(
+    label: Int, value: String, onValue: (String) -> Unit,
+    secret: Boolean = false, multiline: Boolean = false, tag: String,
+) {
+    OutlinedTextField(
+        value = value, onValueChange = onValue,
+        label = { Text(stringResource(label), color = AA_MUTED) },
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+        singleLine = !multiline,
+        minLines = if (multiline) 3 else 1,
+        maxLines = if (multiline) 6 else 1,
+        visualTransformation = if (secret) PasswordVisualTransformation()
+            else VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = if (secret) KeyboardType.Password else KeyboardType.Text),
+        shape = RoundedCornerShape(14.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = AA_WHITE, unfocusedTextColor = AA_WHITE,
+            focusedContainerColor = Color(0xFF101010),
+            unfocusedContainerColor = Color(0xFF101010),
+            focusedBorderColor = AA_WHITE, unfocusedBorderColor = AA_BORDER,
+            cursorColor = AA_WHITE),
+    )
+}
+
+@Composable
+private fun AAStageHeader(stage: Int, title: Int) {
+    Text(stringResource(R.string.app_analysis_step_of, stage, 3),
+        color = AA_MUTED, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    Text(stringResource(title), color = AA_WHITE, fontSize = 18.sp,
+        fontWeight = FontWeight.Bold)
+}
+
+@Composable
+private fun AAWhiteButton(text: Int, enabled: Boolean, tag: String, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = enabled,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag(tag),
+        shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(
+            containerColor = AA_WHITE, contentColor = Color.Black,
+            disabledContainerColor = Color(0xFF343434), disabledContentColor = AA_MUTED)) {
+        Text(stringResource(text), fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun AAGhostButton(text: Int, tag: String, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, AA_BORDER)) {
+        Text(stringResource(text), color = AA_WHITE, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/**
+ * One live status card. Results and the analysis/support engines remain
+ * independent. Import is a 3-stage wizard: (1) import the APK/APKS, which
+ * is inspected and accepted/rejected in the app right there; (2) optional
+ * data, shown only in that stage; (3) optional sample file, shown only in
+ * that stage, then "Listo, analizar" queues the job.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppAnalysisScreen(
     preflight: AppAnalysisClient.Preflight?, preflightLoading: Boolean,
     job: AppAnalysisClient.JobView?, running: Boolean, error: String?,
-    history: List<AppAnalysisClient.JobView>, onPick: () -> Unit, onRefresh: () -> Unit,
+    history: List<AppAnalysisClient.JobView>,
+    onStart: (Uri, AppAnalysisClient.OptionalInputs, Uri?) -> Boolean,
+    onRefresh: () -> Unit,
     pending: AppAnalysisClient.Snapshot? = null, chunked: Boolean = false,
 ) {
     val context = LocalContext.current
@@ -154,6 +229,59 @@ internal fun AppAnalysisScreen(
         downloadLauncher.launch("$name-analysis-${target.jobId.take(8)}.zip")
     }
     val canImport = !running && preflight != null && preflight.creditsAvailable >= 1
+    // Wizard state stays in plain remember: field values (password, keys)
+    // must never enter saved instance state, and a recreated screen
+    // restarts the wizard cleanly at stage 1 instead of half-restoring it.
+    var stage by remember { mutableIntStateOf(1) }
+    var pickedUri by remember { mutableStateOf<Uri?>(null) }
+    var pickedName by remember { mutableStateOf<String?>(null) }
+    var inspecting by remember { mutableStateOf(false) }
+    var stageError by remember { mutableStateOf<String?>(null) }
+    var deviceId by remember { mutableStateOf("") }
+    var accessCode by remember { mutableStateOf("") }
+    var inputToken by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var publicKey by remember { mutableStateOf("") }
+    var privateKey by remember { mutableStateOf("") }
+    var sampleUri by remember { mutableStateOf<Uri?>(null) }
+    var sampleName by remember { mutableStateOf<String?>(null) }
+    fun clearInputs() {
+        deviceId = ""; accessCode = ""; inputToken = ""; username = ""
+        password = ""; publicKey = ""; privateKey = ""
+    }
+    fun resetWizard() {
+        stage = 1; pickedUri = null; pickedName = null
+        sampleUri = null; sampleName = null; stageError = null; clearInputs()
+    }
+    val apkLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            inspecting = true; stageError = null
+            try {
+                // Stage 1 gate: format/size/prohibited rejection happens
+                // here, before stages 2-3 and before any upload/credit.
+                val info = client.inspectImport(uri)
+                pickedUri = uri; pickedName = info.filename; stage = 2
+            } catch (error: Exception) {
+                pickedUri = null; pickedName = null; stage = 1
+                stageError = error.message?.takeIf { it.matches(Regex("[A-Z_]{3,80}")) }
+                    ?: "APP_ANALYSIS_UNAVAILABLE"
+            } finally { inspecting = false }
+        }
+    }
+    val sampleLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            sampleUri = uri
+            sampleName = runCatching {
+                context.contentResolver.query(uri,
+                    arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) c.getString(0) else null
+                }
+            }.getOrNull() ?: uri.lastPathSegment
+        }
+    }
     Column(Modifier.fillMaxSize().testTag("app_analysis_screen")
         .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -166,7 +294,8 @@ internal fun AppAnalysisScreen(
                 Text(stringResource(R.string.app_analysis_title), color = AA_MUTED, fontSize = 13.sp)
             }
         }
-        HarnessCard(Modifier.testTag("app_analysis_import_card")) {
+        if (stage == 1) HarnessCard(Modifier.testTag("app_analysis_import_card")) {
+            AAStageHeader(1, R.string.app_analysis_step1_title)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(stringResource(R.string.app_analysis_balance), color = AA_MUTED, fontSize = 12.sp)
@@ -180,19 +309,111 @@ internal fun AppAnalysisScreen(
             }
             HorizontalDivider(color = AA_BORDER)
             Text(stringResource(R.string.app_analysis_formats), color = AA_MUTED, fontSize = 12.sp, lineHeight = 18.sp)
-            Button(onClick = onPick, enabled = canImport,
+            Button(onClick = {
+                    apkLauncher.launch(arrayOf(
+                        "application/vnd.android.package-archive",
+                        "application/octet-stream", "*/*"))
+                }, enabled = canImport && !inspecting,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("app_analysis_import"),
                 shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(
                     containerColor = AA_WHITE, contentColor = Color.Black,
                     disabledContainerColor = Color(0xFF343434), disabledContentColor = AA_MUTED)) {
-                Icon(Icons.Outlined.FileUpload, null, modifier = Modifier.size(20.dp))
+                if (inspecting) CircularProgressIndicator(
+                    Modifier.size(19.dp), strokeWidth = 2.dp, color = Color.Black)
+                else Icon(Icons.Outlined.FileUpload, null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.app_analysis_import_button), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(if (inspecting) R.string.app_analysis_checking
+                    else R.string.app_analysis_import_button), fontWeight = FontWeight.SemiBold)
+            }
+            // A rejection (including a prohibited app) is shown only here,
+            // only after the user actually imported that file.
+            stageError?.let {
+                Text(stringResource(errorLabel(it)), color = AA_RED, fontSize = 13.sp,
+                    lineHeight = 19.sp, modifier = Modifier.testTag("app_analysis_stage_error"))
             }
             Text(stringResource(if (chunked) R.string.harness_chunks else R.string.harness_normal),
                 color = AA_MUTED, fontSize = 11.sp)
             if (preflight != null && preflight.creditsAvailable < 1 && !running)
                 Text(stringResource(R.string.app_analysis_no_credits), color = AA_RED, fontSize = 12.sp)
+        }
+        if (stage == 2) HarnessCard(Modifier.testTag("app_analysis_inputs_card")) {
+            AAStageHeader(2, R.string.app_analysis_step2_title)
+            pickedName?.let {
+                Text(it, color = AA_MUTED, fontSize = 12.sp, maxLines = 2,
+                    overflow = TextOverflow.Ellipsis)
+            }
+            Text(stringResource(R.string.app_analysis_step2_body),
+                color = AA_MUTED, fontSize = 13.sp, lineHeight = 19.sp)
+            AAField(R.string.app_analysis_field_device_id, deviceId,
+                { deviceId = it }, tag = "app_analysis_device_id")
+            AAField(R.string.app_analysis_field_access_code, accessCode,
+                { accessCode = it }, tag = "app_analysis_access_code")
+            AAField(R.string.app_analysis_field_token, inputToken,
+                { inputToken = it }, secret = true, tag = "app_analysis_token")
+            AAField(R.string.app_analysis_field_username, username,
+                { username = it }, tag = "app_analysis_username")
+            AAField(R.string.app_analysis_field_password, password,
+                { password = it }, secret = true, tag = "app_analysis_password")
+            AAField(R.string.app_analysis_field_public_key, publicKey,
+                { publicKey = it }, multiline = true, tag = "app_analysis_public_key")
+            AAField(R.string.app_analysis_field_private_key, privateKey,
+                { privateKey = it }, secret = true, multiline = true,
+                tag = "app_analysis_private_key")
+            AAWhiteButton(R.string.app_analysis_continue, true,
+                "app_analysis_inputs_continue") { stageError = null; stage = 3 }
+            AAGhostButton(R.string.app_analysis_skip_inputs,
+                "app_analysis_inputs_skip") {
+                clearInputs(); stageError = null; stage = 3
+            }
+            AAGhostButton(R.string.app_analysis_change_app,
+                "app_analysis_change_app") { resetWizard() }
+        }
+        if (stage == 3) HarnessCard(Modifier.testTag("app_analysis_sample_card")) {
+            AAStageHeader(3, R.string.app_analysis_step3_title)
+            pickedName?.let {
+                Text(it, color = AA_MUTED, fontSize = 12.sp, maxLines = 2,
+                    overflow = TextOverflow.Ellipsis)
+            }
+            Text(stringResource(R.string.app_analysis_step3_body),
+                color = AA_MUTED, fontSize = 13.sp, lineHeight = 19.sp)
+            if (sampleName != null) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(stringResource(R.string.app_analysis_sample_selected),
+                            color = AA_MUTED, fontSize = 12.sp)
+                        Text(sampleName.orEmpty(), color = AA_WHITE, fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold, maxLines = 2,
+                            overflow = TextOverflow.Ellipsis)
+                    }
+                    TextButton(onClick = { sampleUri = null; sampleName = null }) {
+                        Text(stringResource(R.string.app_analysis_sample_remove), color = AA_RED)
+                    }
+                }
+            }
+            AAGhostButton(
+                if (sampleName == null) R.string.app_analysis_sample_pick
+                else R.string.app_analysis_sample_change,
+                "app_analysis_sample_pick") { sampleLauncher.launch(arrayOf("*/*")) }
+            stageError?.let {
+                Text(stringResource(errorLabel(it)), color = AA_RED, fontSize = 13.sp,
+                    lineHeight = 19.sp)
+            }
+            AAWhiteButton(R.string.app_analysis_analyze, pickedUri != null && !running,
+                "app_analysis_analyze") {
+                val uri = pickedUri
+                if (uri != null) {
+                    val started = onStart(uri, AppAnalysisClient.OptionalInputs(
+                        deviceId = deviceId, accessCode = accessCode,
+                        token = inputToken, username = username,
+                        password = password, publicKey = publicKey,
+                        privateKey = privateKey), sampleUri)
+                    if (started) resetWizard()
+                }
+            }
+            AAGhostButton(R.string.app_analysis_back, "app_analysis_sample_back") {
+                stage = 2
+            }
         }
         if (job != null || running) {
             HarnessCard(Modifier.testTag("app_analysis_status_card")) {

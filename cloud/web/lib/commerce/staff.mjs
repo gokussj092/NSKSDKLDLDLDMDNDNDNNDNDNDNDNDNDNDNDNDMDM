@@ -17,11 +17,11 @@ const COOKIE='spdecode_staff_session',PREFIX='spdecode:staff:session:';
 const TTL=90*24*3600;
 export const STAFF_ROLES=Object.freeze(['admin','support','moderator','billing']);
 export const STAFF_CAPABILITIES=Object.freeze({
- owner:['staff.read','staff.write','users.read','support.read','support.write','support.assign','audit.read','billing.read','errors.read'],
+ owner:['staff.read','staff.write','users.read','support.read','support.write','support.assign','audit.read','billing.read','billing.write','errors.read'],
  admin:['staff.read','users.read','support.read','support.write','support.assign','audit.read','billing.read','errors.read'],
  support:['support.read','support.write','errors.read'],
  moderator:['users.read','support.read','support.write','support.assign'],
- billing:['users.read','billing.read']
+ billing:['users.read','billing.read','billing.write']
 });
 export function privileges(role){return STAFF_CAPABILITIES[role]||[];}
 export function can(principal,cap){

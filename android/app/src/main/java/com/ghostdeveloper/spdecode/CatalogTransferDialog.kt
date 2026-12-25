@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ghostdeveloper.spdecode.cloud.catalogDisplayVersionOrNull
 import java.util.Locale
 
 /** Chunk mode measures verified payload bytes; legacy mode measures HTTP bytes. */
@@ -70,7 +71,7 @@ internal fun CatalogTransferDialog(
                         null,tint=colors.onSurface,modifier=Modifier.size(28.dp))
                 }
                 if(state.completed) {
-                    Text(stringResource(R.string.catalog_transfer_completed)+(state.displayVersion?.let{" v$it"}?:""),
+                    Text(stringResource(R.string.catalog_transfer_completed)+(catalogDisplayVersionOrNull(state.displayVersion)?.let{" v$it"}?:""),
                         color=colors.onSurface,
                         style=MaterialTheme.typography.titleMedium,
                         fontWeight=FontWeight.SemiBold,
@@ -105,7 +106,7 @@ internal fun CatalogTransferDialog(
                         style=MaterialTheme.typography.titleMedium,
                         fontWeight=FontWeight.SemiBold,
                         textAlign=TextAlign.Center)
-                    state.displayVersion?.let { display ->
+                    catalogDisplayVersionOrNull(state.displayVersion)?.let { display ->
                         Text("CAT $display",color=colors.onSurfaceVariant,
                             style=MaterialTheme.typography.bodyMedium,
                             textAlign=TextAlign.Center)

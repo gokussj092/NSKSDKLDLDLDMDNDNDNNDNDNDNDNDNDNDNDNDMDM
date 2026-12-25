@@ -950,8 +950,9 @@ internal class CloudDecodeClient(context: Context) {
             JSONObject().put("knownVersion",knownVersion))
         val version=reply.optInt("catalogVersion",0)
         if(version !in 1..999999999)throw IOException("CLOUD_INVALID_CATALOG_VERSION")
-        val display=reply.optString("displayVersion")
-            .takeIf { it.matches(Regex("[1-9][0-9]{0,8}")) }
+        // A displayVersion equal to (or shaped like) the internal revision
+        // is dropped: the card then shows no number, never the revision.
+        val display=catalogDisplayVersionOrNull(reply.optString("displayVersion"),version)
         CatalogWatch(version,display)
     }
 

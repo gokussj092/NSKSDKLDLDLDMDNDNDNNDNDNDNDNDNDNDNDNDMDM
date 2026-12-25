@@ -390,7 +390,7 @@ export async function catalogEditionRequest(request,options={}){
   const redis=await (options.storeProvider||opsStore)();
   if(!await authenticateAdmin(redis,request,cfg))return error("UNAUTHORIZED",401);
   const body=await parseSmallJson(request,128);
-  if(!own(body,["displayVersion"])||!Number.isSafeInteger(body.displayVersion)||body.displayVersion<1)return error("INVALID_REQUEST",400);
+  if(!own(body,["displayVersion"])||!Number.isSafeInteger(body.displayVersion)||body.displayVersion<1||body.displayVersion>999999)return error("INVALID_REQUEST",400);
   const providerControls=await updateDisplayVersion(body.displayVersion,process.env,{prepare:chunksEnabled()?async next=>currentSnapshot(request,{...await providerOverview(),catalogVersion:next.version,displayVersion:String(next.displayVersion)}):null});
   return api({providerControls},200,{"Cache-Control":"private, no-store"});
  }catch(cause){if(["DISPLAY_VERSION_ROLLBACK","MAINTENANCE_LOCKED","PROVIDER_BUSY"].includes(cause?.message))return error(cause.message,409);return error("SERVICE_UNAVAILABLE",503);}

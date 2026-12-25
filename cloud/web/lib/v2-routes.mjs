@@ -28,4 +28,11 @@ export const rateClass=op=>unmetered.has(op)?"ads":metadata.has(op)?"metadata":u
 // accepts a batched error queue {type:"error-batch",reports:[...]} (up to
 // 20 sanitized reports). Both stay unmetered/once-charged as before; these
 // are only body-size bounds, never rate limits.
-export const bodyLimit=op=>op===22||op===27?3*1024*1024:op===5?11*1024*1024:op===6?1024*1024:op===2?80000:op===18?16384:op===10?98304:op===31?65536:op===15?32768:4096;
+// Op 26 (app-analysis/start) may carry the optional stage-2 inputs
+// (<=73,728 chars) plus a stage-3 sample file of up to 2 MiB as Base64
+// (~2.8 MB) inside the HPKE-encrypted JSON, on top of the account and
+// integrity tokens: 4 MiB bounds that worst case with headroom. The
+// handler (lib/app-analysis.mjs) still validates every field strictly;
+// this is only the transport ceiling, never a rate limit.
+export const APP_ANALYSIS_START_BODY_LIMIT=4*1024*1024;
+export const bodyLimit=op=>op===22||op===27?3*1024*1024:op===26?APP_ANALYSIS_START_BODY_LIMIT:op===5?11*1024*1024:op===6?1024*1024:op===2?80000:op===18?16384:op===10?98304:op===31?65536:op===15?32768:4096;

@@ -8,7 +8,7 @@ import {join} from "node:path";
 import {randomUUID,createHash} from "node:crypto";
 import {providerIds,providerEnabled} from "./server-vpn-provider.mjs";
 import {ehiConfigured,nurConfigured,hexCustomConfigured} from "./c35-provider.mjs";
-import {activeCatalogVersion,catalog,SERVER_VPN_METHODS} from "./server-vpn-catalog.mjs";
+import {activeCatalogVersion,catalog,CATALOG_VERSION,SERVER_VPN_METHODS} from "./server-vpn-catalog.mjs";
 import {SUPPLIED_CATALOG_ITEMS} from "./supplied-integrations.mjs";
 import {PENDING_CATALOGS,catalogDefaultEnabled} from "./catalog-provider-policy.mjs";
 import {cachedReadFile,invalidateFileCache} from "./file-cache.mjs";
@@ -222,6 +222,24 @@ function providerStatus(id,state,env){
 export async function providerAllowed(id,env=process.env,{root=ROOT}={}){
   return providerEffective(id,await loadProviderState(root),env);
 }
+/**
+ * Short editorial label the app may show as "CAT n". The sync
+ * revision (state.version, an epoch-offset number in the hundreds
+ * of millions, e.g. 216083341) is comparison-only and must never
+ * reach the display: when no edition was ever set in switches.json
+ * the old code returned null and app 1.1.52/1.1.53 fell back to
+ * showing that revision as both CURRENT CAT and NEW CAT. Default
+ * to the deployed release edition instead, and sanitize a stored
+ * edition that is not a short label (never brick state loading:
+ * valid() still accepts it, only the output is corrected).
+ */
+export const MAX_DISPLAY_VERSION=999999;
+export function displayLabel(state){
+ const edition=state?.displayVersion;
+ return Number.isSafeInteger(edition)&&edition>=1&&
+   edition<=MAX_DISPLAY_VERSION&&edition!==state.version
+   ?String(edition):String(CATALOG_VERSION);
+}
 export async function providerOverview(env=process.env,{root=ROOT,syncCatalog=false}={}){
   // CAT 123: lock contention during version sync must not fail the catalog
   // download for every client; serve the last persisted state instead and
@@ -236,7 +254,7 @@ export async function providerOverview(env=process.env,{root=ROOT,syncCatalog=fa
   }else state=await loadProviderState(root);
   return {
     catalogVersion:Math.max(activeCatalogVersion(env),state.version),
-    displayVersion:state.displayVersion===undefined?null:String(state.displayVersion),
+    displayVersion:displayLabel(state),
     providers:IDS.map(id=>providerStatus(id,state,env)),
     disabledProviderIds:[...state.disabled],
     methodStatuses:methodStatuses(state),
@@ -269,11 +287,16 @@ async function locked(callback,root=ROOT){
 
 /** Editorial edition is explicit, audited and never substituted for sync revision. */
 export async function updateDisplayVersion(edition,env=process.env,{root=ROOT,prepare=null}={}){
-  if(!Number.isSafeInteger(edition)||edition<1||edition>=1_000_000_000)throw Error("INVALID_DISPLAY_VERSION");
+  if(!Number.isSafeInteger(edition)||edition<1||edition>MAX_DISPLAY_VERSION)throw Error("INVALID_DISPLAY_VERSION");
   if(env.CLOUD_FORCE_MAINTENANCE==="true")throw Error("MAINTENANCE_LOCKED");
   return locked(async()=>{
     const state=await loadProviderState(root);
-    if(edition<(state.displayVersion||0))throw Error("DISPLAY_VERSION_ROLLBACK");
+    // A stored non-label edition (e.g. the sync revision written by
+    // mistake) must not block setting the real short edition.
+    const storedEdition=Number.isSafeInteger(state.displayVersion)&&
+      state.displayVersion>=1&&state.displayVersion<=MAX_DISPLAY_VERSION
+      ?state.displayVersion:0;
+    if(edition<storedEdition)throw Error("DISPLAY_VERSION_ROLLBACK");
     if(edition===state.displayVersion)return providerOverview(env,{root});
     const version=Math.max(state.version,activeCatalogVersion(env),Math.floor(Date.now()/1000)-1_577_836_800)+1;
     if(version>=1_000_000_000)throw Error("CATALOG_VERSION_EXHAUSTED");
@@ -312,7 +335,7 @@ export async function updateProvider(id,enable,env=process.env,{root=ROOT}={}){
     catch(e){await unlink(tmp).catch(()=>{});throw e;}
     return {
       catalogVersion:version,
-      displayVersion:state.displayVersion===undefined?null:String(state.displayVersion),
+      displayVersion:displayLabel(state),
       providers:IDS.map(k=>providerStatus(k,updated,env)),
       disabledProviderIds:[...updated.disabled],
       methodStatuses:methodStatuses(updated),
@@ -353,7 +376,7 @@ export async function updateMethodState(id,operation,maintenance,env=process.env
     catch(error){await unlink(tmp).catch(()=>{});throw error;}
     return {
       catalogVersion:version,
-      displayVersion:state.displayVersion===undefined?null:String(state.displayVersion),
+      displayVersion:displayLabel(state),
       providers:IDS.map(k=>providerStatus(k,next,env)),
       disabledProviderIds:[...next.disabled],
       methodStatuses:methodStatuses(next),

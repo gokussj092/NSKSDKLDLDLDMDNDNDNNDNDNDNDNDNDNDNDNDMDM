@@ -128,6 +128,57 @@ def _honest_partial_document(structured, provider_id=None,
     return False
 
 
+def _normalize_partial_document(structured, raw_text):
+    """Add unresolvedFields next to sealedFields evidence.
+
+    App 1.1.52/1.1.53 reject a partial document whose
+    decryptionStatus carries sealedFields (Singapore Plus/KSH/VIP
+    shape, emitted by supplied_bridge) without the unresolvedFields
+    count other routes emit. Normalize centrally here, where every
+    worker result is assembled, instead of at each bridge site:
+    existing fields are never removed or rewritten, a list counts
+    its entries, and raw_text is re-rendered only when the document
+    actually changed (it was parsed from raw_text, so parity holds).
+    Mirrors normalizePartialResult in cloud/web/lib/partial-result.mjs.
+    """
+    if not isinstance(structured, dict):
+        return structured, raw_text
+    changed = False
+    seen = 0
+    stack = [(structured, 0)]
+    while stack:
+        node, depth = stack.pop()
+        seen += 1
+        if seen > 200000 or depth > 12 or not isinstance(node, (dict, list)):
+            continue
+        if isinstance(node, dict):
+            status = node.get("decryptionStatus")
+            if (isinstance(status, dict)
+                    and status.get("complete") is False
+                    and not (isinstance(status.get("unresolvedFields"), int)
+                             and not isinstance(status.get("unresolvedFields"), bool)
+                             and status["unresolvedFields"] >= 0)):
+                for key in ("sealedFields", "failedFields", "failed_fields",
+                            "sealed", "failed"):
+                    value = status.get(key)
+                    if (isinstance(value, int)
+                            and not isinstance(value, bool) and value >= 0):
+                        status["unresolvedFields"] = value
+                        changed = True
+                        break
+                    if (isinstance(value, list) and value and all(
+                            isinstance(item, str) and item for item in value)):
+                        status["unresolvedFields"] = len(value)
+                        changed = True
+                        break
+            stack.extend((value, depth + 1) for value in node.values())
+        else:
+            stack.extend((value, depth + 1) for value in node)
+    if changed:
+        raw_text = json.dumps(structured, ensure_ascii=False, indent=2)
+    return structured, raw_text
+
+
 class DecodeFailure(Exception):
     """A sanitized error is safe to share with a caller."""
 
@@ -1249,6 +1300,7 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
         # is marked partial (awg/osp/letsvpngo/noypivpn/cld/maya/xtun/
         # mina/mega/sa/st/1ftnl/kvpn before, plus onessh/flex/tcx and
         # every other format when its document proves it).
+        structured, raw_text = _normalize_partial_document(structured, raw_text)
         file_unresolved = _honest_partial_document(structured)
         result = {
             "apiVersion": "v1",
@@ -1337,6 +1389,7 @@ def decode_provider_catalog(provider_id: str, contents: bytes) -> dict:
                 raise ValueError("invalid")
         except (ValueError,UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
+        structured, raw_text = _normalize_partial_document(structured, raw_text)
         supplied_partial = provider_id != "mkk-hyper" and _honest_partial_document(
             structured, provider_id, catalog=True)
         return {
@@ -1459,6 +1512,7 @@ def decode_text(text: str, *, timeout: int = TIMEOUT_SECONDS, credentials: dict 
         # Dark Tunnel VLESS split-blob) is delivered marked isPartial
         # instead of failing closed at the gateway. isPartial must
         # always be present: the gateway rejects results without it.
+        structured, raw_text = _normalize_partial_document(structured, raw_text)
         text_unresolved = _honest_partial_document(structured)
         return {
             "apiVersion": "v1",
@@ -1515,6 +1569,7 @@ def decode_catalog(contents: bytes, *, timeout: int = CATALOG_TIMEOUT_SECONDS) -
             structured = json.loads(text)
         except (ValueError, UnicodeError) as error:
             raise DecodeFailure("OUTPUT_INVALID") from error
+        structured, text = _normalize_partial_document(structured, text)
         nur_partial = _honest_partial_document(structured, catalog=True)
         return {
             "apiVersion": "v1", "status": "success", "kind": "nur_catalog",

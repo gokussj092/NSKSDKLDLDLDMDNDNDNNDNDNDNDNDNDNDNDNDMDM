@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {allowsHonestPartial,contradictsComplete,honestPartialDocument} from "../lib/partial-result.mjs";
+import {allowsHonestPartial,contradictsComplete,honestPartialDocument,normalizePartialResult} from "../lib/partial-result.mjs";
 
 // CAT 163: honest partials are delivered labelled "(Parcial)" on
 // every route (live/file/text/cloud) when the document proves sealed
@@ -99,4 +99,41 @@ test("complete claims contradicting sealed-field evidence are caught",()=>{
   // A bare complete:false with no evidence never breaks a file route.
   assert.equal(honestPartialDocument({complete:false,servers:{}}),false);
   assert.equal(honestPartialDocument({complete:false,servers:{}},null,true),true);
+});
+
+test("sealedFields-only partials gain unresolvedFields, nothing removed",()=>{
+  // Singapore Plus/KSH/VIP shape rejected by app 1.1.52/1.1.53.
+  const sealed=result(doc({decryptionStatus:{complete:false,sealedFields:304}}),
+    {kind:"vpn_catalog",providerId:"singapore-plus-vpn"});
+  normalizePartialResult(sealed);
+  assert.deepEqual(sealed.structuredJson.decryptionStatus,
+    {complete:false,sealedFields:304,unresolvedFields:304});
+  assert.deepEqual(JSON.parse(sealed.rawText),sealed.structuredJson);
+  assert.equal(allowsHonestPartial("server-vpn",
+    {providerId:"singapore-plus-vpn"},sealed),true);
+  // List evidence counts its entries; aliases normalize the same way.
+  for(const [status,expected] of [
+      [{complete:false,sealedFields:["a.b","c.d"]},2],
+      [{complete:false,failedFields:5},5],
+      [{complete:false,sealed:7},7]]){
+    const value=result(doc({decryptionStatus:status}),
+      {kind:"vpn_catalog",providerId:"ksh-vpn"});
+    normalizePartialResult(value);
+    assert.equal(value.structuredJson.decryptionStatus.unresolvedFields,expected);
+    assert.deepEqual(JSON.parse(value.rawText),value.structuredJson);
+  }
+  // Already-normalized, complete and parity-broken results untouched.
+  const ok=result(doc(),{kind:"vpn_catalog",providerId:"bee-vpn"});
+  const okRaw=ok.rawText;normalizePartialResult(ok);
+  assert.equal(ok.rawText,okRaw);
+  assert.equal(ok.structuredJson.decryptionStatus.unresolvedFields,3);
+  const complete=result(doc({decryptionStatus:{complete:true,sealedFields:0}}),
+    {kind:"vpn_catalog",providerId:"bee-vpn"});
+  normalizePartialResult(complete);
+  assert.equal(complete.structuredJson.decryptionStatus.unresolvedFields,undefined);
+  const broken=result(doc({decryptionStatus:{complete:false,sealedFields:2}}),
+    {kind:"vpn_catalog",providerId:"bee-vpn"});
+  broken.rawText=JSON.stringify({Servers:[]});
+  normalizePartialResult(broken);
+  assert.equal(broken.structuredJson.decryptionStatus.unresolvedFields,undefined);
 });

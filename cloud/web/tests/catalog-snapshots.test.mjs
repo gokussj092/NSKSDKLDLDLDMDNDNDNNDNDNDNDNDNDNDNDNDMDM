@@ -38,7 +38,7 @@ test("expired snapshots, cross-snapshot substitutions, invalid indices and mutat
 test("publication rejects incomplete objects and editorial version is never inferred",async t=>{
  const root=await directory(t),[metadata]=input();await assert.rejects(()=>publishSnapshot(metadata,new Map(),{root}));
  assert.equal(displayVersion({}),null);assert.equal(displayVersion({CLOUD_SERVER_VPN_DISPLAY_VERSION:"13"}),"13");
- for(const value of ["0","-1","1.2","2738494x"])assert.throws(()=>displayVersion({CLOUD_SERVER_VPN_DISPLAY_VERSION:value}));
+ for(const value of ["0","-1","1.2","2738494x","216083341"])assert.throws(()=>displayVersion({CLOUD_SERVER_VPN_DISPLAY_VERSION:value}));
 });
 test("chunk API requires server-bound HPKE context, explicit feature flag and a session lease",async()=>{
  const request=()=>new Request("https://api.example.org/api/v1/server-vpn/chunk",{method:"POST",body:'{"snapshotId":"'+"a".repeat(64)+'"}'});

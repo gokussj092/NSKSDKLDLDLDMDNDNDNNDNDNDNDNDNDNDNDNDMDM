@@ -14,12 +14,14 @@ const pause=(ms,signal)=>new Promise(resolve=>{
  const timer=setTimeout(done,ms);
  signal?.addEventListener("abort",done,{once:true});
 });
-const displayOf=value=>typeof value==="string"&&/^[1-9][0-9]{0,8}$/.test(value)?value:null;
+const displayOf=value=>typeof value==="string"&&/^[1-9][0-9]{0,5}$/.test(value)?value:null;
 // The long internal revision is only for comparison; displayVersion is the
 // short edition (CAT n) the app may show. Never expose the revision as a label.
 const normalize=value=>typeof value==="number"
  ?{catalogVersion:value,displayVersion:null}
- :{catalogVersion:value?.catalogVersion,displayVersion:displayOf(value?.displayVersion)};
+ :{catalogVersion:value?.catalogVersion,
+   displayVersion:displayOf(value?.displayVersion)===String(value?.catalogVersion)
+     ?null:displayOf(value?.displayVersion)};
 export async function catalogWatchRequest(request,{versionProvider=async()=> {
  if(chunksEnabled()){const core=(await currentSnapshot(request)).core;
   return {catalogVersion:core.catalogVersion,displayVersion:core.displayVersion??null};}

@@ -134,3 +134,17 @@ test("Android retains checked encrypted cache, opt-in lifecycle and WorkManager 
  for(const part of [updates,manifest])
   assert.doesNotMatch(part,/Firebase Cloud Messaging|FCM|firebase-messaging|CLOUD_FCM_|SPDECODE_FCM_/i);
 });
+
+test("watch never exposes the long sync revision as displayVersion",async()=>{
+ const revision=216083341;
+ const leaked=await catalogWatchRequest(makeRequest(0),{
+  versionProvider:async()=>({catalogVersion:revision,displayVersion:String(revision)})});
+ const leakedBody=await leaked.json();
+ assert.equal(leakedBody.catalogVersion,revision);
+ assert.equal(leakedBody.displayVersion,null);
+ const labelled=await catalogWatchRequest(makeRequest(0),{
+  versionProvider:async()=>({catalogVersion:revision,displayVersion:String(CATALOG_VERSION)})});
+ const labelledBody=await labelled.json();
+ assert.equal(labelledBody.catalogVersion,revision);
+ assert.equal(labelledBody.displayVersion,String(CATALOG_VERSION));
+});

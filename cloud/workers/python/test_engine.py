@@ -12,6 +12,7 @@ from engine import (
     DecodeFailure, MAX_INPUT_BYTES, ROOT, _child_env,
     _is_beevpn_bee, _is_eut_new_sza, _is_eut_payload, _C8_GENERIC_FALLBACK,
     decode_file, decode_text, load_file_engines, load_runtime_file_engines,
+    _normalize_partial_document,
 )
 
 CATALOGS = Path.home() / "workspace" / "catalogs"
@@ -250,6 +251,40 @@ class FileEngineTests(unittest.TestCase):
             self.assertEqual(env["HOME"], "/tmp/private")
         finally:
             os.environ.pop("CLOUD_WORKER_TOKEN", None)
+
+class NormalizePartialDocumentTests(unittest.TestCase):
+    """sealedFields-only partials gain unresolvedFields (app 1.1.52/53)."""
+
+    def test_sealed_count_copied_nothing_removed(self):
+        doc = {"Servers": [{"Name": "synthetic"}],
+               "decryptionStatus": {"complete": False, "sealedFields": 304}}
+        structured, raw = _normalize_partial_document(doc, json.dumps(doc))
+        self.assertEqual(structured["decryptionStatus"],
+                         {"complete": False, "sealedFields": 304,
+                          "unresolvedFields": 304})
+        self.assertEqual(json.loads(raw), structured)
+
+    def test_list_and_alias_evidence(self):
+        for status, expected in (
+                ({"complete": False, "sealedFields": ["a.b", "c.d"]}, 2),
+                ({"complete": False, "failedFields": 5}, 5),
+                ({"complete": False, "sealed": 7}, 7)):
+            doc = {"Servers": [1], "decryptionStatus": dict(status)}
+            structured, raw = _normalize_partial_document(doc, json.dumps(doc))
+            self.assertEqual(
+                structured["decryptionStatus"]["unresolvedFields"], expected)
+            self.assertEqual(json.loads(raw), structured)
+
+    def test_complete_and_already_normalized_untouched(self):
+        for status in ({"complete": True, "sealedFields": 0},
+                       {"complete": False, "sealedFields": 2,
+                        "unresolvedFields": 2}):
+            doc = {"Servers": [1], "decryptionStatus": dict(status)}
+            raw = json.dumps(doc)
+            structured, out = _normalize_partial_document(doc, raw)
+            self.assertEqual(out, raw)
+            self.assertEqual(structured["decryptionStatus"], status)
+
 
 if __name__ == "__main__":
     unittest.main()

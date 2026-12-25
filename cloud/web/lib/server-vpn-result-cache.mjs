@@ -3,7 +3,7 @@ import {randomUUID} from "node:crypto";
 import {mkdir,open,readFile,readdir,rename,stat,unlink} from "node:fs/promises";
 import {join} from "node:path";
 import {jsonReply} from "./responses.mjs";
-import {allowsHonestPartial,contradictsComplete} from "./partial-result.mjs";
+import {allowsHonestPartial,contradictsComplete,normalizePartialResult} from "./partial-result.mjs";
 
 export const TTL_MS=4*60*60*1000;
 export const REFRESH_AHEAD_MS=15*60*1000;
@@ -91,6 +91,10 @@ async function readEntry({root,id,revision,now}){
   const bytes=await readFile(file);
   if(bytes.length<2||bytes.length>entryLimit(id))return null;
   const item=JSON.parse(bytes.toString("utf8"));
+  // Entries cached before the unresolvedFields normalization may
+  // carry sealedFields only; fix on read instead of serving a
+  // document app 1.1.52/1.1.53 rejects until the TTL expires.
+  if(item&&typeof item==="object")normalizePartialResult(item.result);
   if(item?.schema!==SCHEMA||item.id!==id||item.revision!==revision||
      !Number.isSafeInteger(item.createdAt)||item.createdAt>now()+5000||
      !accepted(id,item.result))return null;
@@ -101,6 +105,7 @@ function current(item,now){return item&&now()-item.createdAt<TTL_MS;}
 function reply(item){return jsonReply({...item.result,requestId:randomUUID()},200);}
 async function writeEntry(redis,ctx,result,lockToken){
  // The original worker response is already validated by fetchWorker.
+ normalizePartialResult(result);
  if(!accepted(ctx.id,result)||await redis.get(lockKey(ctx.id))!==lockToken)return false;
  const safe={...result};delete safe.requestId;
  const bytes=Buffer.from(JSON.stringify({schema:SCHEMA,id:ctx.id,revision:ctx.revision,createdAt:ctx.now(),result:safe}));

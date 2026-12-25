@@ -81,6 +81,59 @@ export function honestPartialDocument(doc,providerId=null,catalog=false){
 }
 
 /**
+ * App 1.1.52/1.1.53 reject a partial document whose decryptionStatus
+ * carries sealedFields (Singapore Plus/KSH/VIP shape) without the
+ * unresolvedFields count other routes emit. Normalize on the server:
+ * add unresolvedFields next to the sealed/failed evidence, never
+ * removing or rewriting any existing field. A list counts its
+ * entries; a count is copied as-is. Only complete:false statuses are
+ * touched, and an already-valid unresolvedFields is left alone.
+ * Bounded walk: decryptionStatus may sit at the top level or nested
+ * in a multisource bundle.
+ */
+const sealedCount=status=>{
+  for(const key of ["sealedFields","failedFields","failed_fields","sealed","failed"]){
+    const value=status[key];
+    if(count(value))return value;
+    if(stringList(value))return value.length;
+  }
+  return null;
+};
+export function normalizePartialDocument(doc){
+  let changed=false,seen=0;
+  const walk=(node,depth)=>{
+    if(seen++>200000||depth>12||node===null||typeof node!=="object")return;
+    if(record(node)&&record(node.decryptionStatus)&&
+       node.decryptionStatus.complete===false&&
+       !count(node.decryptionStatus.unresolvedFields)){
+      const sealed=sealedCount(node.decryptionStatus);
+      if(sealed!==null){node.decryptionStatus.unresolvedFields=sealed;changed=true;}
+    }
+    for(const value of Object.values(node))walk(value,depth+1);
+  };
+  walk(doc,0);
+  return changed;
+}
+/**
+ * Normalize one worker/cache result in place. rawText is re-rendered
+ * only when it parsed deep-equal to structuredJson before the change,
+ * so the rawText==structuredJson parity every validator relies on is
+ * preserved; a result whose rawText does not match is left untouched
+ * for the existing validators to reject.
+ */
+export function normalizePartialResult(result){
+  if(!record(result)||!record(result.structuredJson))return result;
+  let parity=false;
+  try{parity=typeof result.rawText==="string"&&
+    isDeepStrictEqual(JSON.parse(result.rawText),result.structuredJson);}
+  catch{parity=false;}
+  if(!parity)return result;
+  if(normalizePartialDocument(result.structuredJson))
+    result.rawText=JSON.stringify(result.structuredJson);
+  return result;
+}
+
+/**
  * Gateway/cache gate for one worker result. `kind` is the gateway
  * route ("file"|"text"|"server-vpn"|"catalog"), `payload` the
  * request payload (format/providerId), `result` the worker reply.

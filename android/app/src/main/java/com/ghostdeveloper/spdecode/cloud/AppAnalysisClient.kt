@@ -85,6 +85,48 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         val terminal: Boolean get() = !active
         val displayName: String get() = HarnessPresentation.name(appName, filename, packageName)
     }
+    /**
+     * Optional data the user may add in stage 2 of the import wizard.
+     * Every field is optional: leaving one empty never blocks the analysis
+     * (if the analysis later needs it, the result is partial, which the
+     * analysis itself reports). Values travel only inside the existing
+     * HPKE-encrypted APP_ANALYSIS_START payload and, until that request
+     * succeeds, inside the AndroidKeyStore-encrypted local checkpoint.
+     * They are removed from the checkpoint as soon as the job exists.
+     */
+    data class OptionalInputs(
+        val deviceId: String? = null,
+        val accessCode: String? = null,
+        val token: String? = null,
+        val username: String? = null,
+        val password: String? = null,
+        val publicKey: String? = null,
+        val privateKey: String? = null,
+    ) {
+        internal fun toJson(): JSONObject? {
+            val json = JSONObject()
+            fun put(key: String, value: String?, max: Int) {
+                val clean = value?.trim()?.takeIf { it.isNotEmpty() } ?: return
+                if (clean.length > max)
+                    throw IOException("APP_ANALYSIS_OPTIONAL_INPUT_TOO_LARGE")
+                json.put(key, clean)
+            }
+            put("deviceId", deviceId, 8192)
+            put("accessCode", accessCode, 8192)
+            put("token", token, 8192)
+            put("username", username, 8192)
+            put("password", password, 8192)
+            put("publicKey", publicKey, 16384)
+            put("privateKey", privateKey, 16384)
+            return json.takeIf { it.length() > 0 }
+        }
+    }
+
+    /** Stage-1 inspection result: the file was accepted for the wizard. */
+    data class ImportInfo(
+        val filename: String, val totalBytes: Long, val packageName: String?,
+    )
+
     data class Snapshot(
         val active: Boolean, val job: JobView?, val error: String?,
         val filename: String, val preflight: Preflight?,
@@ -93,6 +135,9 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
 
     companion object {
         const val MAX_BYTES = 150L * 1000L * 1000L
+        // Optional sample/config file (stage 3): it rides inside the
+        // encrypted START payload, so it is capped well below APK size.
+        const val MAX_SAMPLE_BYTES = 2L * 1024L * 1024L
         private const val MAX_CHUNK = 2 * 1024 * 1024
         private const val MAX_RESULT_BYTES = 32 * 1024 * 1024
         private const val WORK_BUDGET_MS = 6L * 60L * 1000L
@@ -346,20 +391,125 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
         } ?: 0L
     }.getOrDefault(0L)
 
-    /** Called only after the user taps "Importar aplicación". */
-    fun queue(uri: Uri) {
+    private fun displayName(uri: Uri): String {
+        var raw = ""
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) {
+                val column = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (column >= 0) raw = c.getString(column).orEmpty()
+            }
+        }
+        return raw.replace(Regex("[^A-Za-z0-9_. -]"), "_").trim('.', ' ')
+            .take(96).ifEmpty { "sample" }
+    }
+
+    /**
+     * Stage 1 gate, run as soon as the user imports the APK/APKS and
+     * before stages 2-3 are shown: format, size and the prohibited-app
+     * rejection all happen here, in the app, with no credit reserved and
+     * nothing uploaded. The package name is read from the archive's own
+     * manifest (base.apk inside an .apks); APK code is never executed.
+     */
+    suspend fun inspectImport(uri: Uri): ImportInfo = withContext(Dispatchers.IO) {
+        val name = filename(uri) // throws APP_ANALYSIS_FORMAT_UNSUPPORTED
+        val total = size(uri)
+        if (total > MAX_BYTES) throw IOException("APP_ANALYSIS_INPUT_TOO_LARGE")
+        val archive = File.createTempFile("harness-inspect-", ".bin", app.cacheDir)
+        try {
+            val (copied, _) = hashFile(uri, archive) // enforces MAX_BYTES too
+            val packageName = archivePackageName(archive, name)
+                ?: throw IOException("APP_ANALYSIS_INVALID_APK")
+            if (AppAnalysisImportPolicy.isProhibitedPackage(packageName))
+                throw IOException("APP_ANALYSIS_PROHIBITED_APP")
+            ImportInfo(name, copied, packageName)
+        } finally { archive.delete() }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun archivePackageName(archive: File, filename: String): String? = runCatching {
+        var base: File? = null
+        try {
+            val apk = if (filename.endsWith(".apks", ignoreCase = true)) {
+                base = File.createTempFile("harness-base-", ".apk", app.cacheDir)
+                ZipFile(archive).use { zip ->
+                    val entries = zip.entries().asSequence()
+                        .filter { !it.isDirectory && it.name.endsWith(".apk") }.toList()
+                    val entry = entries.firstOrNull {
+                        it.name.substringAfterLast('/') in setOf("base.apk", "base-master.apk")
+                    } ?: entries.singleOrNull() ?: return@runCatching null
+                    var bytes = 0L
+                    zip.getInputStream(entry).use { input ->
+                        base!!.outputStream().use { output ->
+                            val buffer = ByteArray(256 * 1024)
+                            while (true) {
+                                val n = input.read(buffer); if (n < 0) break
+                                bytes += n
+                                if (bytes > MAX_BYTES) return@runCatching null
+                                output.write(buffer, 0, n)
+                            }
+                        }
+                    }
+                }
+                base!!
+            } else archive
+            app.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)?.packageName
+        } finally { base?.delete() }
+    }.getOrNull()
+
+    /**
+     * Called only from stage 3 ("Listo, analizar"), after stage 1 accepted
+     * the file. Optional inputs/sample are stored only in the encrypted
+     * checkpoint until APP_ANALYSIS_START succeeds.
+     */
+    fun queue(
+        uri: Uri,
+        inputs: OptionalInputs = OptionalInputs(),
+        sampleUri: Uri? = null,
+    ) {
         if (hasActiveJob()) throw IOException("APP_ANALYSIS_ALREADY_ACTIVE")
+        val inputsJson = inputs.toJson() // validates lengths before any state
+        if (sampleUri != null && size(sampleUri) > MAX_SAMPLE_BYTES)
+            throw IOException("APP_ANALYSIS_SAMPLE_TOO_LARGE")
         invalidatePreflightCache()
         try {
             resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (sampleUri != null) resolver.takePersistableUriPermission(
+                sampleUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } catch (_: SecurityException) {
             throw IOException("APP_ANALYSIS_PERSISTENT_FILE_PERMISSION_REQUIRED")
         }
         val startId = ByteArray(32).also { SecureRandom().nextBytes(it) }.let { hex(it) }
-        writeState(JSONObject().put("uri", uri.toString()).put("filename", filename(uri))
+        val state = JSONObject().put("uri", uri.toString()).put("filename", filename(uri))
             .put("startId", startId).put("job", JSONObject.NULL)
             .put("owner", owner() ?: throw Failure("SIGN_IN_REQUIRED", 401))
-            .put("totalBytes", size(uri)).put("chunked", selectedChunked()))
+            .put("totalBytes", size(uri)).put("chunked", selectedChunked())
+        if (inputsJson != null) state.put("optionalInputs", inputsJson)
+        if (sampleUri != null) state.put("sampleUri", sampleUri.toString())
+            .put("sampleFilename", displayName(sampleUri))
+        writeState(state)
+    }
+
+    /** Stage-3 sample bytes for the encrypted START payload, capped. */
+    private fun sampleFileJson(state: JSONObject): JSONObject? {
+        val rawUri = state.text("sampleUri") ?: return null
+        val bytes = (resolver.openInputStream(Uri.parse(rawUri))
+            ?: throw IOException("APP_ANALYSIS_SAMPLE_UNAVAILABLE")).use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buffer); if (n < 0) break
+                if (out.size() + n > MAX_SAMPLE_BYTES)
+                    throw IOException("APP_ANALYSIS_SAMPLE_TOO_LARGE")
+                out.write(buffer, 0, n)
+            }
+            out.toByteArray()
+        }
+        if (bytes.isEmpty()) throw IOException("APP_ANALYSIS_SAMPLE_UNAVAILABLE")
+        return JSONObject()
+            .put("filename", state.optString("sampleFilename").ifBlank { "sample" })
+            .put("totalBytes", bytes.size)
+            .put("sha256", hex(MessageDigest.getInstance("SHA-256").digest(bytes)))
+            .put("contentBase64", Base64.encodeToString(bytes, Base64.NO_WRAP))
     }
 
     private suspend fun hashFile(uri: Uri, archive: File? = null): Pair<Long, String> = withContext(Dispatchers.IO) {
@@ -800,10 +950,18 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
             } finally { archive.delete() }
         }
         if (state.optString("jobId").isBlank()) {
-            val started = analysisPost(CloudOperation.APP_ANALYSIS_START, JSONObject()
+            val startPayload = JSONObject()
                 .put("filename", state.optString("filename"))
                 .put("totalBytes", state.optLong("totalBytes"))
-                .put("sha256", state.optString("sha256")))
+                .put("sha256", state.optString("sha256"))
+            // Stage-2 optional data and the stage-3 sample file travel
+            // only inside this HPKE-encrypted request, like the account
+            // token analysisPost binds in. Absent when the user skipped.
+            state.optJSONObject("optionalInputs")?.let {
+                startPayload.put("optionalInputs", it)
+            }
+            sampleFileJson(state)?.let { startPayload.put("sampleFile", it) }
+            val started = analysisPost(CloudOperation.APP_ANALYSIS_START, startPayload)
             val id = started.optString("jobId")
             val uploadToken = started.optString("uploadToken")
             val step = started.optInt("chunkBytes")
@@ -812,6 +970,11 @@ internal class AppAnalysisClient(context: Context, private val cloud: CloudDecod
                 step !in 1..MAX_CHUNK) throw IOException("APP_ANALYSIS_INVALID_SESSION")
             state = state.put("jobId", id).put("uploadToken", uploadToken)
                 .put("chunkBytes", step)
+            // The optional data/sample reached the server with START; do
+            // not keep copies in the local checkpoint any longer.
+            state.remove("optionalInputs")
+            state.remove("sampleUri")
+            state.remove("sampleFilename")
             val job = JobView(id, started.optString("status", "UPLOADING"), null, null,
                 0L, state.optLong("totalBytes"), state.optString("filename"), null, state.text("appName"),
                 "held", null, false, false, null, null, null, null, null, null)

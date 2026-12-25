@@ -32,7 +32,7 @@ async function pruneExpired(root,now){
 export function displayVersion(env=process.env){
  const value=env.CLOUD_SERVER_VPN_DISPLAY_VERSION;
  if(value===undefined||value==="")return null;
- if(!/^[1-9][0-9]{0,8}$/.test(value))invalid();
+ if(!/^[1-9][0-9]{0,5}$/.test(value))invalid();
  return value;
 }
 export async function publishSnapshot(metadata,icons,{root=snapshotRoot(),now=Date.now(),quotaBytes=256*1024*1024}={}){
@@ -89,7 +89,10 @@ export async function publishSnapshot(metadata,icons,{root=snapshotRoot(),now=Da
    const chunks=[];for(let offset=0;offset<bytes.length;offset+=CHUNK_BYTES)chunks.push(hash(bytes.subarray(offset,offset+CHUNK_BYTES)));
    descriptors.push({type,sha256,byteLength:bytes.length,chunkSize:CHUNK_BYTES,chunkCount:chunks.length,chunks});
   }
-  const core={protocol:"catalog-chunks-v1",schemaVersion:1,catalogVersion:metadata.catalogVersion,displayVersion:metadata.displayVersion??null,
+  const core={protocol:"catalog-chunks-v1",schemaVersion:1,catalogVersion:metadata.catalogVersion,displayVersion:typeof metadata.displayVersion==="string"&&
+   /^[1-9][0-9]{0,5}$/.test(metadata.displayVersion)&&
+   metadata.displayVersion!==String(metadata.catalogVersion)
+   ?metadata.displayVersion:null,
    createdAt:now,validUntil:now+SNAPSHOT_TTL,totalLogicalBytes:total,objects:descriptors};
   const bytes=Buffer.from(JSON.stringify(core));if(bytes.length>256*1024)invalid();
   const snapshotId=hash(bytes);await atomic(join(root,"manifest-"+snapshotId),bytes);

@@ -8,6 +8,7 @@
  */
 import { createHash, createPrivateKey, createPublicKey, createCipheriv, randomBytes } from "node:crypto";
 import { CipherSuite, DhkemX25519HkdfSha256, HkdfSha256, Aes256Gcm } from "@hpke/core";
+import { APP_ANALYSIS_START_BODY_LIMIT } from "./v2-routes.mjs";
 
 export const HPKE_HEADER_BYTES=71;
 export const HPKE_REPLY_HEADER_BYTES=27;
@@ -75,12 +76,16 @@ export async function openHpkeRequest(raw,op,env=process.env) {
  * synthesized as dataBase64 (the JSON metadata itself is capped at 1 MB,
  * so a 2 MB chunk cannot travel as Base64 inside it). V1 worker receives
  * its existing Base64 body internally; Base64 is not sent on the
- * Android-VPS wire.
+ * Android-VPS wire. The single exception is op=26 (app-analysis/start):
+ * its optional inputs + up-to-2 MiB sample file travel as Base64 inside
+ * the encrypted JSON by contract, so its metadata cap is the op-26 body
+ * limit; every other op keeps the 1 MB cap.
  */
 export function unpackHpkeBody(plaintext,op) {
   if(plaintext.length<6)throw Error("HPKE_INVALID");
   const size=plaintext.readUInt32BE(0);
-  if(size<2||size>1024*1024||size>plaintext.length-4)throw Error("HPKE_INVALID");
+  const metadataLimit=op===26?APP_ANALYSIS_START_BODY_LIMIT:1024*1024;
+  if(size<2||size>metadataLimit||size>plaintext.length-4)throw Error("HPKE_INVALID");
   const text=new TextDecoder("utf-8",{fatal:true}).decode(plaintext.subarray(4,4+size));
   const payload=JSON.parse(text);
   if(!payload||typeof payload!=="object"||Array.isArray(payload))throw Error("HPKE_INVALID");

@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import com.ghostdeveloper.spdecode.cloud.CloudNewsNotice
 import com.ghostdeveloper.spdecode.cloud.ServerVpnApp
+import com.ghostdeveloper.spdecode.cloud.catalogDisplayVersionOrNull
+import android.net.Uri
 import com.ghostdeveloper.spdecode.cloud.CloudTextRoute
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -148,7 +150,7 @@ internal fun SpDecodeApp(
     appAnalysisPending:com.ghostdeveloper.spdecode.cloud.AppAnalysisClient.Snapshot?=null,
     appAnalysisError:String?=null,
     appAnalysisHistory:List<com.ghostdeveloper.spdecode.cloud.AppAnalysisClient.JobView> = emptyList(),
-    onAppAnalysisPick:()->Unit={},
+    onAppAnalysisStart:(Uri,com.ghostdeveloper.spdecode.cloud.AppAnalysisClient.OptionalInputs,Uri?)->Boolean={_,_,_->false},
     onAppAnalysisRefresh:()->Unit={},
     adsBanner:@Composable ()->Unit={},
     adsInlineBanner:@Composable (Int)->Unit={},
@@ -189,7 +191,7 @@ internal fun SpDecodeApp(
                             job=appAnalysisJob,running=appAnalysisRunning,
                             error=appAnalysisError,history=appAnalysisHistory,
                             pending=appAnalysisPending,chunked=catalogDownloadChunks,
-                            onPick=onAppAnalysisPick,onRefresh=onAppAnalysisRefresh)
+                            onStart=onAppAnalysisStart,onRefresh=onAppAnalysisRefresh)
                     3->ServerVpnScreen(busy,serverVpnApps,serverVpnLoading && catalogTransfer==null,serverVpnUnavailable,
                         onDecodeServerCatalog,onDecodeServerApp,onExternalLink,catalogProgress,
                         adsInlineBanner=adsInlineBanner,adsPreloadInline=adsPreloadInline,
@@ -247,8 +249,9 @@ internal fun SpDecodeApp(
                         Text(stringResource(R.string.catalog_offer_body),
                             color=Secondary,fontSize=14.sp,lineHeight=20.sp,
                             textAlign=TextAlign.Center)
-                        if(currentCatalogDisplayVersion!=null &&
-                            pendingCatalogDisplayVersion!=null) {
+                        val currentCat=catalogDisplayVersionOrNull(currentCatalogDisplayVersion)
+                        val pendingCat=catalogDisplayVersionOrNull(pendingCatalogDisplayVersion)
+                        if(currentCat!=null && pendingCat!=null) {
                             Spacer(Modifier.height(18.dp))
                             Row(
                                 modifier=Modifier.fillMaxWidth(),
@@ -263,7 +266,7 @@ internal fun SpDecodeApp(
                                 ) {
                                     Text(stringResource(R.string.catalog_offer_current),
                                         color=Secondary,fontSize=11.sp)
-                                    Text("CAT $currentCatalogDisplayVersion",
+                                    Text("CAT $currentCat",
                                         color=White,fontWeight=FontWeight.Bold,
                                         modifier=Modifier.padding(top=3.dp))
                                 }
@@ -275,7 +278,7 @@ internal fun SpDecodeApp(
                                 ) {
                                     Text(stringResource(R.string.catalog_offer_new),
                                         color=Color(0xFF555555),fontSize=11.sp)
-                                    Text("CAT $pendingCatalogDisplayVersion",
+                                    Text("CAT $pendingCat",
                                         color=Color.Black,fontWeight=FontWeight.ExtraBold,
                                         modifier=Modifier.padding(top=3.dp))
                                 }

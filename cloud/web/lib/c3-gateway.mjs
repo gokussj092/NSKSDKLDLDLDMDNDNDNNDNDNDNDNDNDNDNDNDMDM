@@ -14,7 +14,7 @@ import {publicFormats} from "./file-format-catalog.mjs";
 import {publicTextFormats} from "./text-format-catalog.mjs";
 import {allowsHcPartial} from "./hc-partial-result.mjs";
 import {allowsDarkTextPartial} from "./dark-text-partial.mjs";
-import {allowsHonestPartial,contradictsComplete} from "./partial-result.mjs";
+import {allowsHonestPartial,contradictsComplete,normalizePartialResult} from "./partial-result.mjs";
 import {safePartialSummary} from "./c16-problem-observability.mjs";
 import {takeStreakAccountToken,withDecodeStreak} from "./commerce/decode-account-streak.mjs";
 import {prepareAds,checkAdsGate,withAdsDirective} from "./commerce/ads-policy.mjs";
@@ -234,6 +234,10 @@ export async function fetchWorker(kind,payload,cfg,{fetchImpl=fetch}={}) {
   let decoded;
   try{decoded=JSON.parse(value);}catch{throw Error("INVALID_WORKER_JSON");}
   if(!isRecord(decoded))throw Error("INVALID_WORKER_SHAPE");
+  // Sealed-only partials (sealedFields without unresolvedFields) are
+  // rejected by app 1.1.52/1.1.53; add the count server-side before
+  // validation so every route serves the shape the app accepts.
+  normalizePartialResult(decoded);
   if(response.status===200){
     // MKK Hyper collects independent vendor sources. Missing sources are
     // explicitly marked partial, not an invalid response. Both exceptions

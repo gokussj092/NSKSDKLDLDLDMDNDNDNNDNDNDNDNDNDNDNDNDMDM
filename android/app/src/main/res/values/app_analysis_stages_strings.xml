@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- APK analysis 3-stage import wizard. Other locales fall back to these
+     English texts until translated; keys are stable for that pass. -->
+<resources>
+    <string name="app_analysis_step_of">Step %1$d of %2$d</string>
+    <string name="app_analysis_step1_title">Import the application</string>
+    <string name="app_analysis_checking">Checking application…</string>
+    <string name="app_analysis_step2_title">Optional data</string>
+    <string name="app_analysis_step2_body">If the application needs any of these data to show its servers, add them here. Everything is optional: you can continue without adding anything, and if a needed datum is missing the result may be partial.</string>
+    <string name="app_analysis_field_device_id">Device ID</string>
+    <string name="app_analysis_field_access_code">Code / VIP</string>
+    <string name="app_analysis_field_token">Token</string>
+    <string name="app_analysis_field_username">Username</string>
+    <string name="app_analysis_field_password">Password</string>
+    <string name="app_analysis_field_public_key">Public key</string>
+    <string name="app_analysis_field_private_key">Private key</string>
+    <string name="app_analysis_continue">Continue</string>
+    <string name="app_analysis_skip_inputs">No, continue without data</string>
+    <string name="app_analysis_change_app">Choose a different application</string>
+    <string name="app_analysis_step3_title">Sample file (optional)</string>
+    <string name="app_analysis_step3_body">If you have a sample configuration file exported by this application (for example a .hat file), add it here. It helps verify the analysis. It is optional.</string>
+    <string name="app_analysis_sample_pick">Add sample file</string>
+    <string name="app_analysis_sample_change">Change sample file</string>
+    <string name="app_analysis_sample_selected">Selected sample file</string>
+    <string name="app_analysis_sample_remove">Remove</string>
+    <string name="app_analysis_analyze">Ready, analyze</string>
+    <string name="app_analysis_back">Back</string>
+    <string name="app_analysis_error_prohibited">This application cannot be analyzed. Its analysis is prohibited, so it was not imported and no credit was used.</string>
+    <string name="app_analysis_error_format">Only .apk or .apks files can be analyzed.</string>
+    <string name="app_analysis_error_sample_too_large">The sample file is larger than 2 MB. Choose a smaller sample file or analyze without one.</string>
+    <string name="app_analysis_error_sample_unavailable">The sample file could not be read. Choose it again or analyze without one.</string>
+    <string name="app_analysis_error_input_too_large">One of the optional data fields is too long.</string>
+</resources>

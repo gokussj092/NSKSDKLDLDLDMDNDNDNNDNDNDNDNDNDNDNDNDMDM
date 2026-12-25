@@ -13,6 +13,7 @@ import {INPUT_LINK_TTL_SECONDS} from '../lib/app-analysis-input.mjs';
 import {GET as download,HEAD as head} from '../app/api/v2/app-analysis/[jobId]/input/route.js';
 import {GET as link} from '../app/api/v2/app-analysis/[jobId]/input-link/route.js';
 import {GET as queue} from '../app/api/v2/app-analysis/queue/route.js';
+import {GET as sampleDownload,HEAD as sampleHead} from '../app/api/v2/app-analysis/[jobId]/sample/route.js';
 import {GET as publicQueue} from '../app/api/app-analysis/queue-status/route.js';
 
 let root,pg,db;
@@ -219,4 +220,124 @@ test('missing signing configuration fails closed while a configured bot can stil
  assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),f.bytes);
  await error(await download(new Request(url(f.id)),{...context(f.id),env:noSecret}),
   401,'APP_ANALYSIS_BOT_UNAUTHORIZED');
+});
+
+// --- Optional START extras delivery (bot worker only) ---
+async function writeExtras(f,{inputs,sampleBytes,filename='config.txt'}={}){
+ if(inputs)await writeFile(join(root,f.id,'optional-inputs.json'),
+  JSON.stringify(inputs),{mode:0o600});
+ if(sampleBytes){
+  await writeFile(join(root,f.id,'sample.bin'),sampleBytes,{mode:0o600});
+  await writeFile(join(root,f.id,'sample.json'),JSON.stringify(
+   {filename,totalBytes:sampleBytes.length,sha256:sha(sampleBytes)}),{mode:0o600});
+ }
+}
+
+test('queue and input-link deliver optionalInputs + sample metadata to the bot only',async()=>{
+ const sampleBytes=Buffer.from('sample-config-content');
+ const f=await fixture();
+ await writeExtras(f,{inputs:{deviceId:'dev-1',token:'queue-secret-token',
+   privateKey:'-----BEGIN-----\nkey\n-----END-----'},sampleBytes});
+ const cap=await issue(f);
+ assert.equal(cap.optionalInputs.token,'queue-secret-token');
+ assert.equal(cap.optionalInputs.deviceId,'dev-1');
+ assert.equal(cap.sampleFile.filename,'config.txt');
+ assert.equal(cap.sampleFile.totalBytes,sampleBytes.length);
+ assert.equal(cap.sampleFile.sha256,sha(sampleBytes));
+ assert.ok(cap.sampleFile.sampleDownloadUrl.startsWith(
+  origin+'/api/v2/app-analysis/'+f.id+'/sample?exp='));
+ const r=await queue(new Request(origin+'/api/v2/app-analysis/queue',{headers:bot}),
+  {db,env,root});
+ assert.equal(r.status,200);
+ const row=(await r.json()).jobs.find(x=>x.jobId===f.id);
+ assert.equal(row.optionalInputs.token,'queue-secret-token');
+ assert.equal(row.sampleFile.sha256,sha(sampleBytes));
+ assert.ok(row.sampleFile.sampleDownloadUrl);
+ // The anonymous watcher still returns only a count, never the secrets.
+ const count=await publicQueue(new Request('https://spdecode.xyz/api/app-analysis/queue-status'),{db});
+ const countText=await count.text();
+ assert.equal(countText.includes('queue-secret-token'),false);
+ assert.deepEqual(Object.keys(JSON.parse(countText)),['queued']);
+});
+
+test('jobs without extras deliver explicit nulls (partial stays the analysis verdict)',async()=>{
+ const f=await fixture();
+ const cap=await issue(f);
+ assert.equal(cap.optionalInputs,null);
+ assert.equal(cap.sampleFile,null);
+ assert.equal('extrasUnavailable' in cap,false);
+});
+
+test('sample download: signed link and bot token serve verified bytes; others cannot',async()=>{
+ const sampleBytes=Buffer.from(Array.from({length:500},(_,i)=>i%251));
+ const f=await fixture();
+ await writeExtras(f,{inputs:{token:'sample-secret'},sampleBytes});
+ const cap=await issue(f);
+ const signed=new URL(cap.sampleFile.sampleDownloadUrl);
+ const r=await sampleDownload(new Request(signed),context(f.id));
+ assert.equal(r.status,200);
+ assert.deepEqual(Buffer.from(await r.arrayBuffer()),sampleBytes);
+ assert.equal(r.headers.get('x-sample-sha256'),sha(sampleBytes));
+ assert.match(r.headers.get('cache-control'),/no-store/);
+ const h=await sampleHead(new Request(signed,{method:'HEAD'}),context(f.id));
+ assert.equal(h.status,200);assert.equal(h.body,null);
+ assert.equal(h.headers.get('content-length'),String(sampleBytes.length));
+ const byBot=await sampleDownload(new Request(url(f.id,'sample'),{headers:bot}),
+  context(f.id));
+ assert.equal(byBot.status,200);
+ assert.deepEqual(Buffer.from(await byBot.arrayBuffer()),sampleBytes);
+ // Anonymous, forged, expired and input-link replay are all refused.
+ await error(await sampleDownload(new Request(url(f.id,'sample')),context(f.id)),
+  401,'APP_ANALYSIS_BOT_UNAUTHORIZED');
+ const forged=new URL(signed);forged.searchParams.set('sig','0'.repeat(64));
+ await error(await sampleDownload(new Request(forged),context(f.id)),
+  401,'APP_ANALYSIS_INPUT_UNAUTHORIZED');
+ const expired=new URL(signed);
+ expired.searchParams.set('exp',String(Math.floor(Date.now()/1000)-1));
+ await error(await sampleDownload(new Request(expired),context(f.id)),
+  401,'APP_ANALYSIS_INPUT_UNAUTHORIZED');
+ const inputReplay=new URL(cap.inputDownloadUrl);
+ inputReplay.pathname='/api/v2/app-analysis/'+f.id+'/sample';
+ await error(await sampleDownload(new Request(inputReplay),context(f.id)),
+  401,'APP_ANALYSIS_INPUT_UNAUTHORIZED');
+ const sampleReplay=new URL(signed);
+ sampleReplay.pathname='/api/v2/app-analysis/'+f.id+'/input';
+ await error(await download(new Request(sampleReplay),context(f.id)),
+  401,'APP_ANALYSIS_INPUT_UNAUTHORIZED');
+});
+
+test('sample download: absent sample is 404 for the bot, 401 signed; corrupt bytes never serve',async()=>{
+ const f=await fixture();
+ await error(await sampleDownload(new Request(url(f.id,'sample'),{headers:bot}),
+  context(f.id)),404,'APP_ANALYSIS_SAMPLE_NOT_FOUND');
+ const cap=await issue(f);
+ const signed=new URL(cap.inputDownloadUrl);
+ signed.pathname='/api/v2/app-analysis/'+f.id+'/sample';
+ await error(await sampleDownload(new Request(signed),context(f.id)),
+  401,'APP_ANALYSIS_INPUT_UNAUTHORIZED');
+ // Same size, wrong bytes: digest verification refuses the download.
+ const g=await fixture();
+ await writeExtras(g,{sampleBytes:Buffer.from('aaaa')});
+ await writeFile(join(root,g.id,'sample.bin'),Buffer.from('bbbb'));
+ await error(await sampleDownload(new Request(url(g.id,'sample'),{headers:bot}),
+  context(g.id)),503,'APP_ANALYSIS_EXTRAS_UNAVAILABLE');
+});
+
+test('corrupt stored extras surface as extrasUnavailable, queue keeps working',async()=>{
+ const f=await fixture();
+ await writeFile(join(root,f.id,'optional-inputs.json'),'{not json',{mode:0o600});
+ const cap=await issue(f);
+ assert.equal(cap.extrasUnavailable,true);
+ assert.equal(cap.optionalInputs,null);
+ assert.equal(cap.sampleFile,null);
+ assert.ok(cap.inputDownloadUrl);
+ const r=await queue(new Request(origin+'/api/v2/app-analysis/queue',{headers:bot}),
+  {db,env,root});
+ assert.equal(r.status,200);
+ const row=(await r.json()).jobs.find(x=>x.jobId===f.id);
+ assert.equal(row.extrasUnavailable,true);
+ // Half-present sample storage is unavailable, not "no sample".
+ const g=await fixture();
+ await writeFile(join(root,g.id,'sample.bin'),Buffer.from('orphan'),{mode:0o600});
+ assert.equal((await issue(g)).extrasUnavailable,true);
 });
