@@ -3,7 +3,7 @@
     "entrypoint": null,
     "liveVerified": false,
     "method": "No live catalog: the app has no server list and does not download one; profiles are created/imported by the user. Server contact is only app updates, trusted time, device registry and one-time config cloud. No broker entry, no catalog card.",
-    "notes": "Real .sshtun sample verified envelope-only 2026-12-19 (SSHT v2, Argon2id 65536/6/2, 3128 bytes, 3072-byte padded plaintext); its exporter passphrase was not supplied, so no field was opened. Synthetic round-trip complete. Cloud links are not fetched (single redeem, optional hardware attestation).",
+    "notes": "Real .sshtun sample verified envelope-only 2026-12-19 (SSHT v2, Argon2id 65536/6/2, 3128 bytes, 3072-byte padded plaintext); its exporter passphrase was not supplied, so no field was opened. Synthetic round-trip complete. Cloud link connected CAT 176 (claim -> decode with fragment key -> complete on success / cancel on failure; device-bound UNSUPPORTED_VARIANT), verified live 2026-12-26 with a self-published synthetic config complete 0 sealed.",
     "status": "no_live_catalog",
     "url": null,
     "validatedOn": "2026-12-19"
@@ -17,7 +17,7 @@
       "sshtun"
     ],
     "method": ".sshtun SSHT v2 envelope: Argon2id (65536 KiB, t=6, p=2, v=19) over the exporter's passphrase + AES-256-GCM (AAD = 40-byte header), space-padded JSON {v,name,locked,expires,created,fields} returned whole, nothing removed. Optional outer SSHD device-bound wrap (RSA-wrapped AES key for one phone's KeyStore) returns UNSUPPORTED_VARIANT.",
-    "notes": "Exporter passphrase via stdin, exit 3 PASSWORD_REQUIRED/AUTH_FAILED/UNSUPPORTED_VARIANT. No text scheme of its own; cloud link https://vpn.playsmarty.uk/c/<token>#<key> is one-time and not connected.",
+    "notes": "Exporter passphrase via stdin, exit 3 PASSWORD_REQUIRED/AUTH_FAILED/UNSUPPORTED_VARIANT. Cloud link https://vpn.playsmarty.uk/c/<token43>#<key43> and sshtunnel-cloud:// connected in app+bot (CAT 176).",
     "realFileSampleVerified": false,
     "supported": true
   },
@@ -25,7 +25,9 @@
   "name": "SSH Tunnel",
   "package": "com.coldplay.sshtunnel",
   "realSampleVerified": false,
-  "textPrefixes": [],
+  "textPrefixes": [
+    "sshtunnel-cloud://"
+  ],
   "versionCode": 41,
   "versionName": "4.7"
 }

@@ -600,6 +600,10 @@ internal class CloudDecodeClient(context: Context) {
             if(password!=null)throw IOException("CLOUD_CREDENTIALS_NOT_ALLOWED")
             return decodeOneSshReference(text,onPhase)
         }
+        if(SshTunnelCloudReference.matches(text)) {
+            if(password!=null)throw IOException("CLOUD_CREDENTIALS_NOT_ALLOWED")
+            return decodeSshTunnelReference(text,onPhase)
+        }
         if(password != null && (!CloudCredentialPolicy.textAcceptsPassword(text,routes) ||
                 password.isEmpty() || password.size > 4096))
             throw IOException("CLOUD_CREDENTIALS_NOT_ALLOWED")
@@ -643,6 +647,21 @@ internal class CloudDecodeClient(context: Context) {
             try { submit(retry.password) }
             finally { retry.password?.fill(0) }
         }
+    }
+
+    /** SSH Tunnel one-time cloud link: the fragment key rides inside
+     * the authenticated text request; the server claims the envelope,
+     * decodes it and only then completes (burns) the link, cancelling
+     * the reservation on any failure. No HWID/password prompt: the key
+     * is already in the link. Device-bound links return
+     * UNSUPPORTED_VARIANT from the server. */
+    private suspend fun decodeSshTunnelReference(reference:String,
+        onPhase:suspend (TransferPhase)->Unit = {}):String {
+        lastDiagnostic=null
+        require(BuildConfig.SPDECODE_CLOUD_ENABLED)
+        requireLegalConsent()
+        val body=JSONObject().put("text",reference.trim())
+        return decode(CloudOperation.TEXT,body,onPhase=onPhase).rawText
     }
 
     private suspend fun decodeHttpCustomReference(reference:String,
@@ -847,6 +866,7 @@ internal class CloudDecodeClient(context: Context) {
             "tunneltweak" -> decodeTunneltweakReference(reference,onPhase)
             "ehi" -> decodeHttpInjectorCloud(reference,onPhase)
             "onessh" -> decodeOneSshReference(reference,onPhase)
+            "sshtunnel" -> decodeSshTunnelReference(reference,onPhase)
             else -> decode(CloudOperation.IMPORT_CLOUD,JSONObject()
                 .put("provider",provider).put("reference",reference)
                 .put("consent",true),onPhase=onPhase).rawText

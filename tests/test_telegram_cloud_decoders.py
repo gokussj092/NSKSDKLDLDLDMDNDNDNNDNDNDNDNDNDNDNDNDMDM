@@ -39,6 +39,48 @@ class TelegramDecoderRuntimeTests(unittest.TestCase):
         self.assertIsNone(text_prefix("hccloud://private-reference"))
         self.assertIsNone(text_prefix("darktunnel://preserved-by-multipart-handler"))
 
+    def test_sshtunnel_cloud_link_claims_decodes_and_completes(self):
+        import spdecode.decoder_runtime as runtime
+        token, key = "A" * 43, "B" * 43
+        link = f"https://vpn.playsmarty.uk/c/{token}#{key}"
+        calls = []
+
+        def fake_call(action, body):
+            calls.append((action, body))
+            if action == "claim":
+                return {"payload": base64.b64encode(b"SSHT" + bytes(1080)).decode(),
+                        "claim_id": "C" * 43, "lease_seconds": 120}
+            return {"status": "consumed"}
+
+        with patch.object(runtime, "_sshtunnel_call", fake_call), \
+                patch.object(runtime, "_decode_inner",
+                             return_value=DecodeResult("{}", False)) as inner:
+            result = decode(link.encode(), suffix=None, timeout_seconds=20)
+        self.assertEqual(result.text, "{}")
+        self.assertEqual(inner.call_args.kwargs["suffix"], "sshtun")
+        self.assertEqual(inner.call_args.kwargs["credentials"], {"password": key})
+        self.assertEqual([c[0] for c in calls], ["claim", "complete"])
+
+    def test_sshtunnel_cloud_failure_cancels_reservation(self):
+        import spdecode.decoder_runtime as runtime
+        token, key = "A" * 43, "B" * 43
+        link = f"sshtunnel-cloud://{token}#{key}"
+        calls = []
+
+        def fake_call(action, body):
+            calls.append(action)
+            if action == "claim":
+                return {"payload": base64.b64encode(b"SSHT" + bytes(1080)).decode(),
+                        "claim_id": "C" * 43, "lease_seconds": 120}
+            return {"status": "cancelled"}
+
+        with patch.object(runtime, "_sshtunnel_call", fake_call), \
+                patch.object(runtime, "_decode_inner",
+                             side_effect=DecodeFailure("AUTH_FAILED")):
+            with self.assertRaises(DecodeFailure):
+                decode(link.encode(), suffix=None, timeout_seconds=20)
+        self.assertEqual(calls, ["claim", "cancel"])
+
     def test_legacy_http_custom_complete_and_partial_results(self):
         for name in ("build564-hwid0", "build565-hwid1", "unresolved"):
             with self.subTest(name=name):

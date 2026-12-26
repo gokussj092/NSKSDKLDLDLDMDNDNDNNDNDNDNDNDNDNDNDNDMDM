@@ -21,6 +21,7 @@ export const HEXCUSTOM_ALLOWED_HOST = "firestore.googleapis.com";
 export const TUNNELTWEAK_ALLOWED_HOST = "tunneltweak.com";
 export const VEX_ALLOWED_HOST = "www.juanscript.codes";
 export const ONESSH_ALLOWED_HOST = "cloud.onessh.net";
+export const SSHTUNNEL_ALLOWED_HOST = "vpn.playsmarty.uk";
 export const TECHPLUG_ALLOWED_HOST = "techplug-vpn-production.up.railway.app";
 const VEX_CLOUD_PATH = "/api/transport/load";
 const VEX_ACCESS_PASSWORD = "rdxiNA3WXwfRAjdm@092898yue"; // fixed app secret (vex_tunnel.py)
@@ -61,6 +62,7 @@ const ERRORS = Object.freeze({
   REMOTE_INTEGRITY_FAILED: 422,
   REMOTE_TOO_LARGE: 413,
   REMOTE_DECODER_FAILED: 422,
+  UNSUPPORTED_VARIANT: 422, // device-bound cloud link (one phone only)
 });
 
 export class ExternalImportError extends Error {
@@ -545,7 +547,86 @@ export async function importOneSshReference(reference,hwid,options={}) {
   return Buffer.from(obj.lock,"utf8");
 }
 
+/** SSH Tunnel (PlaySmarty) cloud: one-time share link
+ * https://vpn.playsmarty.uk/c/<token43>#<key43>, plus the explicit
+ * sshtunnel-cloud://<token43>#<key43> form published in the text
+ * catalog. The fragment is the SSHT envelope passphrase (never sent to
+ * the vendor: only the token is claimed). Claim reserves the payload
+ * for ~120 s; the caller MUST complete after a successful decode or
+ * cancel on failure, exactly like the app, so a failed decode does
+ * not burn the user's one-time config. Device-bound links (hardware
+ * attestation / SSHD wrap for one phone) are cancelled and reported
+ * UNSUPPORTED_VARIANT, never guessed at. Verified live 2026-12-26
+ * with a self-published synthetic config: publish -> claim
+ * {payload, claim_id, lease_seconds} -> SSHT v2 opens with the
+ * fragment key -> complete {status:"consumed"} -> re-claim 404. */
+export function parseSshTunnelReference(value) {
+  if(typeof value!=="string" || value.length>256)fail("INVALID_REFERENCE");
+  const match=/^(?:https:\/\/vpn\.playsmarty\.uk\/c\/|sshtunnel-cloud:\/\/)([A-Za-z0-9_-]{43})#([A-Za-z0-9_-]{43})$/.exec(value.trim());
+  if(!match)fail("INVALID_REFERENCE");
+  return {token:match[1],key:match[2]};
+}
+export function isSshTunnelReference(value) {
+  try{parseSshTunnelReference(value);return true;}catch{return false;}
+}
+function sshTunnelRequest(action,body) {
+  return {url:"https://"+SSHTUNNEL_ALLOWED_HOST+"/api/config/"+action,
+    kind:"sshtunnel",method:"POST",maxBytes:256*1024,
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:Buffer.from(JSON.stringify(body),"utf8")};
+}
+async function sshTunnelCall(action,body,options) {
+  const raw=await (options.download||downloadApproved)(
+    sshTunnelRequest(action,body),options);
+  if(!Buffer.isBuffer(raw)||!raw.length||raw.length>256*1024)
+    fail("REMOTE_RESPONSE_INVALID");
+  let obj;
+  try{obj=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(raw));}
+  catch{fail("REMOTE_RESPONSE_INVALID");}
+  if(!obj||typeof obj!=="object"||Array.isArray(obj))
+    fail("REMOTE_RESPONSE_INVALID");
+  return obj;
+}
+export async function claimSshTunnelReference(reference,options={}) {
+  const {token,key}=parseSshTunnelReference(reference);
+  const obj=await sshTunnelCall("claim",{token},options);
+  const claimId=obj.claim_id;
+  if(typeof claimId!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(claimId))
+    fail("REMOTE_RESPONSE_INVALID");
+  const settle=async action=>{
+    try{await sshTunnelCall(action,{token,claim_id:claimId},options);}
+    catch{/* reservation expires on its own; never mask the result */}
+  };
+  // Device-bound variant: hardware attestation challenge and/or an
+  // SSHD wrap sealed to one phone. Release the reservation so the
+  // owner can still import it on that phone.
+  if(obj.hardware_auth_version!==undefined||
+     obj.device_auth_required===true||obj.attestation_required===true){
+    await settle("cancel");
+    fail("UNSUPPORTED_VARIANT");
+  }
+  let bytes;
+  try{bytes=strictBase64(obj.payload,131072+291);}
+  catch{await settle("cancel");fail("REMOTE_RESPONSE_INVALID");}
+  if(bytes.subarray(0,4).equals(Buffer.from("SSHD"))){
+    bytes.fill(0);await settle("cancel");fail("UNSUPPORTED_VARIANT");
+  }
+  if(!bytes.subarray(0,4).equals(Buffer.from("SSHT"))){
+    bytes.fill(0);await settle("cancel");fail("REMOTE_RESPONSE_INVALID");
+  }
+  return {bytes,key,
+    complete:()=>settle("complete"),cancel:()=>settle("cancel")};
+}
+
 export function approvedUrl(address, kind, env=process.env) {
+  if(kind==="sshtunnel") {
+    // Exact fixed-host POST endpoints only; token/claim ride in the
+    // JSON body, never in the URL.
+    if(!["claim","complete","cancel"].some(action=>
+        address==="https://"+SSHTUNNEL_ALLOWED_HOST+"/api/config/"+action))
+      fail("REMOTE_NETWORK_DENIED");
+    return new URL(address);
+  }
   if(kind==="onessh") {
     // Exact fixed-host URL only: /cfg/<code> with exactly ?d=<hwid>.
     const match=/^https:\/\/cloud\.onessh\.net\/cfg\/([A-Za-z0-9]{6,32})\?d=([A-Za-z0-9-]{4,128})$/.exec(address);
@@ -650,7 +731,7 @@ export function publicIpv4(address) {
 export async function pinnedAddresses(host, resolver = dns.lookup) {
   // The only legal hosts come from approvedUrl; never accept raw user host.
   if (![EHI_ALLOWED_HOST, NUR_ALLOWED_HOST, MNR_ALLOWED_HOST, HEXCUSTOM_ALLOWED_HOST,
-    TUNNELTWEAK_ALLOWED_HOST, VEX_ALLOWED_HOST, ONESSH_ALLOWED_HOST, TECHPLUG_ALLOWED_HOST, HC_HOST, HC_SHORT_HOST].includes(host)) fail("REMOTE_NETWORK_DENIED");
+    TUNNELTWEAK_ALLOWED_HOST, VEX_ALLOWED_HOST, ONESSH_ALLOWED_HOST, SSHTUNNEL_ALLOWED_HOST, TECHPLUG_ALLOWED_HOST, HC_HOST, HC_SHORT_HOST].includes(host)) fail("REMOTE_NETWORK_DENIED");
   let answers;
   try { answers = await resolver(host, {all:true, family:4, verbatim:true}); }
   catch { fail("REMOTE_NETWORK_DENIED"); }
@@ -763,6 +844,10 @@ export async function downloadApproved({url,kind,method="GET",body,headers={},ma
               return reject("REMOTE_FORBIDDEN");
             if(["ehi","mnr","hc","hexcustom","tunneltweak","vex","onessh","omega","lagos","click"].includes(kind) && [404,410].includes(status))
               return reject("REMOTE_CONFIG_UNAVAILABLE");
+            if(kind==="sshtunnel" && [404,409,410].includes(status))
+              return reject("REMOTE_CONFIG_UNAVAILABLE");
+            if(kind==="sshtunnel" && status===403)
+              return reject("UNSUPPORTED_VARIANT");
             return reject("REMOTE_PROVIDER_UNAVAILABLE","HTTP_"+String(status));
           }
           if(kind==="hc" && /^(?:text\/html|application\/xhtml\+xml)(?:;|$)/i.test(String(res.headers["content-type"]||""))){

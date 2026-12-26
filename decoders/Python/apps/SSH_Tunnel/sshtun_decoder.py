@@ -26,11 +26,13 @@ this is a file-only decoder (no catalog card).
   cannot be opened here and return an honest unsupported-variant
   result; they are never guessed at.
 
-  Cloud links (https://vpn.playsmarty.uk/c/<token>#<key>) are
-  deliberately NOT fetched here: claiming is single-redeem
-  (reserve -> complete/cancel) and the device-bound variant also
-  requires hardware attestation, so fetching would burn the user's
-  one-time config. No network in this decoder.
+  Cloud links (https://vpn.playsmarty.uk/c/<token>#<key>, CAT 176)
+  are claimed by the server/bot broker, never here: claim reserves
+  the SSHT envelope, this decoder opens it with the fragment key as
+  the passphrase, and only a successful decode completes (burns)
+  the one-time link; failures cancel the reservation. Device-bound
+  links (hardware attestation / SSHD wrap) stay UNSUPPORTED_VARIANT.
+  No network in this decoder.
 
 Dependencies (already in the worker requirements, same as HeXRay):
 argon2-cffi, pycryptodome (cryptography accepted as fallback).

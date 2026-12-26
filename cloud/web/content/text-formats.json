@@ -1002,6 +1002,12 @@
    "name": "MR VPN TUNNEL 1.0.597",
    "suffix": "ml",
    "kind": "text"
+  },
+  {
+   "prefix": "sshtunnel-cloud://",
+   "name": "SSH Tunnel Cloud",
+   "suffix": "sshtun",
+   "kind": "cloud"
   }
  ]
 }

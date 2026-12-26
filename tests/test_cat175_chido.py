@@ -21,7 +21,7 @@ class Cat175Chido(unittest.TestCase):
         self.assertEqual(len(f["formats"]), 364)
         t = json.load(open(os.path.join(
             ROOT, "cloud/web/content/text-formats.json")))
-        self.assertEqual(len(t["formats"]), 167)
+        self.assertEqual(len(t["formats"]), 168)  # +sshtunnel-cloud:// CAT 176 tanda
         cat = open(os.path.join(
             ROOT, "cloud/web/lib/server-vpn-catalog.mjs")).read()
         self.assertIn("CATALOG_VERSION = 176", cat)

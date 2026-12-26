@@ -18,7 +18,8 @@ internal object CloudOnlineReference {
             Provider("hexcustom","Hex Custom Cloud"),
             Provider("tunneltweak","Tunneltweak Cloud"),
             Provider("mnr","MNR Tunnel Plus"),
-            Provider("onessh","OneSSH Cloud"))
+            Provider("onessh","OneSSH Cloud"),
+            Provider("sshtunnel","SSH Tunnel Cloud"))
         val declared=routes.asSequence().filter {
             it.kind=="cloud" && it.prefix.startsWith("https://",ignoreCase=true) &&
                 it.suffix !in setOf("ehi","hc") &&
@@ -48,6 +49,14 @@ internal object CloudOnlineReference {
      * before any download in CloudDecodeClient.decodeOneSshReference. */
     private fun oneSsh(value:String):String? =
         value.takeIf(OneSshCloudReference::matches)
+
+    /** SSH Tunnel one-time cloud link (fixed vendor host or
+     * sshtunnel-cloud scheme, token+fragment key). The https form is
+     * deliberately not published in the catalog online references
+     * because shipped APK validators reject unknown entries
+     * (CAT 118), so the app recognizes it directly here. */
+    private fun sshTunnel(value:String):String? =
+        value.takeIf(SshTunnelCloudReference::matches)
 
     private fun injector(value:String):String? =
         try {HttpInjectorCloudPort.parseReference(value)}
@@ -102,15 +111,17 @@ internal object CloudOnlineReference {
         val mnr=if(hc==null&&hex==null)mnrReference(value) else null
         val tweak=if(hc==null&&hex==null&&mnr==null)tunneltweakReference(value) else null
         val onessh=if(hc==null&&hex==null&&mnr==null&&tweak==null)oneSsh(value) else null
-        val ehi=if(hc==null&&hex==null&&mnr==null&&tweak==null&&onessh==null)injector(value) else null
-        val remote=if(hc==null&&hex==null&&mnr==null&&tweak==null&&onessh==null&&ehi==null)declaredRemote(value,routes) else null
+        val sshtunnel=if(hc==null&&hex==null&&mnr==null&&tweak==null&&onessh==null)sshTunnel(value) else null
+        val ehi=if(hc==null&&hex==null&&mnr==null&&tweak==null&&onessh==null&&sshtunnel==null)injector(value) else null
+        val remote=if(hc==null&&hex==null&&mnr==null&&tweak==null&&onessh==null&&sshtunnel==null&&ehi==null)declaredRemote(value,routes) else null
         val selected=when(choice){
-            "auto" -> when {hc!=null->"hc";hex!=null->"hexcustom";mnr!=null->"mnr";tweak!=null->"tunneltweak";onessh!=null->"onessh";ehi!=null->"ehi";remote!=null->remote.suffix;else->return null}
+            "auto" -> when {hc!=null->"hc";hex!=null->"hexcustom";mnr!=null->"mnr";tweak!=null->"tunneltweak";onessh!=null->"onessh";sshtunnel!=null->"sshtunnel";ehi!=null->"ehi";remote!=null->remote.suffix;else->return null}
             "hc" -> if(hc!=null)"hc" else return null
             "hexcustom" -> if(hex!=null)"hexcustom" else return null
             "mnr" -> if(mnr!=null)"mnr" else return null
             "tunneltweak" -> if(tweak!=null)"tunneltweak" else return null
             "onessh" -> if(onessh!=null)"onessh" else return null
+            "sshtunnel" -> if(sshtunnel!=null)"sshtunnel" else return null
             "ehi" -> if(injector(value)!=null)"ehi" else return null
             else -> if(remote?.suffix==choice && options(routes).any{it.id==choice})choice else return null
         }
@@ -121,6 +132,7 @@ internal object CloudOnlineReference {
             "tunneltweak" -> Resolved("tunneltweak",tweak!!,
                 "Tunneltweak Cloud","tut","tunneltweak-cloud.tut")
             "onessh" -> Resolved("onessh",onessh!!,"OneSSH Cloud","onessh","onessh-cloud.onessh")
+            "sshtunnel" -> Resolved("sshtunnel",sshtunnel!!,"SSH Tunnel Cloud","sshtun","ssh-tunnel-cloud.sshtun")
             "ehi" -> Resolved("ehi",injector(value)!!,"HTTP Injector Cloud","ehi","http-injector-cloud.ehi")
             else -> Resolved(selected,value,remote!!.name,remote.suffix,
                 "cloud-"+remote.suffix+"."+remote.suffix)

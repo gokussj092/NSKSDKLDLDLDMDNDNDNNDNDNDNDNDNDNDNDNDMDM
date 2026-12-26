@@ -1,11 +1,13 @@
 """Local adapter for the same file and text dispatcher used by SP-DECODE Cloud."""
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
 import re
 import time
+import urllib.error
 import urllib.request
 import subprocess
 import sys
@@ -95,7 +97,111 @@ def _onessh_cloud_payload(payload: bytes, credentials) -> bytes:
     return data
 
 
+# SSH Tunnel (PlaySmarty) one-time cloud link: claim reserves the
+# SSHT envelope (~120 s), the fragment key opens it through the same
+# .sshtun worker route, and only a successful decode completes
+# (burns) the link; any failure cancels the reservation so the owner
+# can retry. Device-bound links (hardware attestation / SSHD wrap
+# for one phone) are cancelled and reported UNSUPPORTED_VARIANT.
+# Verified live 2026-12-26 with a self-published synthetic config.
+_SSHTUNNEL_CLOUD_RE = re.compile(
+    r"^(?:https://vpn\.playsmarty\.uk/c/|sshtunnel-cloud://)"
+    r"([A-Za-z0-9_-]{43})#([A-Za-z0-9_-]{43})$", re.I)
+
+
+def _sshtunnel_call(action: str, body: dict) -> dict:
+    request = urllib.request.Request(
+        f"https://vpn.playsmarty.uk/api/config/{action}",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json",
+                 "Accept": "application/json"},
+        method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            raw = response.read(256 * 1024 + 1)
+    except urllib.error.HTTPError as error:
+        if error.code in (404, 409, 410):
+            raise engine.DecodeFailure("REMOTE_CONFIG_UNAVAILABLE") from error
+        if error.code == 403:
+            raise engine.DecodeFailure("UNSUPPORTED_VARIANT") from error
+        raise engine.DecodeFailure("DECODE_FAILED") from error
+    except OSError as error:
+        raise engine.DecodeFailure("DECODE_FAILED") from error
+    try:
+        obj = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as error:
+        raise engine.DecodeFailure("DECODE_FAILED") from error
+    if not isinstance(obj, dict):
+        raise engine.DecodeFailure("DECODE_FAILED")
+    return obj
+
+
+def _sshtunnel_claim(text: str):
+    match = _SSHTUNNEL_CLOUD_RE.match(text)
+    if not match:
+        return None
+    token, key = match.group(1), match.group(2)
+    obj = _sshtunnel_call("claim", {"token": token})
+    claim_id = obj.get("claim_id")
+    if not isinstance(claim_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9_-]{43}", claim_id):
+        raise engine.DecodeFailure("DECODE_FAILED")
+
+    def settle(action: str) -> None:
+        try:
+            _sshtunnel_call(action, {"token": token, "claim_id": claim_id})
+        except Exception:
+            pass  # reservation expires on its own
+
+    if ("hardware_auth_version" in obj
+            or obj.get("device_auth_required") is True
+            or obj.get("attestation_required") is True):
+        settle("cancel")
+        raise engine.DecodeFailure("UNSUPPORTED_VARIANT")
+    try:
+        data = base64.b64decode(obj.get("payload") or "", validate=True)
+    except (ValueError, TypeError):
+        settle("cancel")
+        raise engine.DecodeFailure("DECODE_FAILED") from None
+    if data[:4] == b"SSHD":
+        settle("cancel")
+        raise engine.DecodeFailure("UNSUPPORTED_VARIANT")
+    if data[:4] != b"SSHT" or len(data) > 131072 + 291:
+        settle("cancel")
+        raise engine.DecodeFailure("DECODE_FAILED")
+    return data, key, settle
+
+
 def decode(
+    payload: bytes,
+    *,
+    suffix: str | None,
+    timeout_seconds: int,
+    credentials: dict[str, str] | None = None,
+) -> DecodeResult:
+    if suffix is None:
+        try:
+            text = payload.decode("utf-8").strip()
+        except UnicodeDecodeError:
+            text = ""
+        claimed = _sshtunnel_claim(text) if text else None
+        if claimed is not None:
+            data, key, settle = claimed
+            try:
+                result = _decode_inner(
+                    data, suffix="sshtun", timeout_seconds=timeout_seconds,
+                    credentials={"password": key})
+            except BaseException:
+                settle("cancel")
+                raise
+            settle("complete")
+            return result
+    return _decode_inner(payload, suffix=suffix,
+                         timeout_seconds=timeout_seconds,
+                         credentials=credentials)
+
+
+def _decode_inner(
     payload: bytes,
     *,
     suffix: str | None,

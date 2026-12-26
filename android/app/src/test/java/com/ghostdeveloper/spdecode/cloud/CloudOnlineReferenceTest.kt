@@ -68,6 +68,32 @@ class CloudOnlineReferenceTest {
             "https://cloud.onessh.net.evil.example/c/AbCd1234","auto",emptyList()))
     }
 
+    @Test fun automaticSshTunnelCloudDetection() {
+        val token="A".repeat(43);val key="B".repeat(43)
+        val host=listOf(118,112,110,46,112,108,97,121,115,109,97,114,116,121,46,117,107)
+            .joinToString(""){it.toChar().toString()}
+        for(input in listOf(
+            "https://"+host+"/c/"+token+"#"+key,
+            "sshtunnel-cloud://"+token+"#"+key,
+        )) {
+            val found=CloudOnlineReference.resolve(input,"auto",emptyList())
+            assertNotNull(input,found)
+            assertEquals("sshtunnel",found!!.provider)
+            assertEquals("sshtun",found.suffix)
+            assertEquals("ssh-tunnel-cloud.sshtun",found.filename)
+        }
+        assertTrue(CloudOnlineReference.options(emptyList()).any{
+            it.id=="sshtunnel" && it.name=="SSH Tunnel Cloud"
+        })
+        // Missing fragment key or wrong token length never claims.
+        assertNull(CloudOnlineReference.resolve(
+            "https://"+host+"/c/"+token,"auto",emptyList()))
+        assertNull(CloudOnlineReference.resolve(
+            "sshtunnel-cloud://"+token.dropLast(1)+"#"+key,"auto",emptyList()))
+        assertNull(CloudOnlineReference.resolve(
+            "https://"+host+".evil.example/c/"+token+"#"+key,"auto",emptyList()))
+    }
+
     @Test fun malformedHexCustomIdsDoNotCallTheServer() {
         assertNull(CloudOnlineReference.resolve("HexCustom-AbCd1234E","auto",emptyList()))
         assertNull(CloudOnlineReference.resolve("HexCustom-AbCd1234Ef!","auto",emptyList()))

@@ -28,6 +28,10 @@ _ONESSH_CLOUD_RE = re.compile(
     r"^(?:https://cloud\.onessh\.net/c/|onessh-cloud://cloud\.onessh\.net/"
     r"|onessh://cloud/|onessh-cloud://)[A-Za-z0-9]{6,32}/?$", re.I)
 
+_SSHTUNNEL_CLOUD_RE = re.compile(
+    r"^(?:https://vpn\.playsmarty\.uk/c/|sshtunnel-cloud://)"
+    r"[A-Za-z0-9_-]{43}#[A-Za-z0-9_-]{43}$", re.I)
+
 
 def _match(message) -> str | None:
     text = getattr(message, "text", None)
@@ -38,6 +42,10 @@ def _match(message) -> str | None:
     # because it is ambiguous with HTTP Injector Cloud.
     if _ONESSH_CLOUD_RE.match(text.strip()):
         return "onessh://cloud/"
+    # SSH Tunnel one-time cloud link (token + fragment key); the
+    # decoder runtime claims/decodes/completes it.
+    if _SSHTUNNEL_CLOUD_RE.match(text.strip()):
+        return "sshtunnel-cloud://"
     return text_prefix(text)
 
 
@@ -47,7 +55,8 @@ def decode_cloud_text(message):
     prefix = _match(message)
     if prefix is None:
         return ContinueHandling()
-    label = public_format_name(TEXT_FORMATS.get(prefix, "OneSSH Cloud")) or prefix
+    label = public_format_name(TEXT_FORMATS.get(
+        prefix, "SSH Tunnel Cloud" if prefix == "sshtunnel-cloud://" else "OneSSH Cloud")) or prefix
     if not decode_and_reply(
         message,
         message.text.strip().encode("utf-8"),

@@ -28,6 +28,28 @@ internal object OneSshCloudReference {
     fun matches(raw:String):Boolean=pattern.matches(raw.trim())
 }
 
+/**
+ * SSH Tunnel (PlaySmarty) one-time cloud link, explicit forms only:
+ * https://<vendor>/c/<token43>#<key43> and sshtunnel-cloud://<token43>#<key43>.
+ * The https form cannot be advertised through the catalog online
+ * references (shipped APK validators reject unknown entries, CAT 118),
+ * so the app recognizes the fixed vendor host directly, same as
+ * OneSSH. Same shape the server validates in c35-provider
+ * (parseSshTunnelReference); the fragment key never leaves the
+ * authenticated server request.
+ */
+internal object SshTunnelCloudReference {
+    private val pattern:Regex get() {
+        val host=listOf(118,112,110,46,112,108,97,121,115,109,97,114,116,121,46,117,107)
+            .joinToString(""){it.toChar().toString()}
+        return Regex(
+            "^(?:https://"+Regex.escape(host)+"/c/|sshtunnel-cloud://)" +
+                "[A-Za-z0-9_-]{43}#[A-Za-z0-9_-]{43}$",
+            RegexOption.IGNORE_CASE)
+    }
+    fun matches(raw:String):Boolean=pattern.matches(raw.trim())
+}
+
 /** Explicit Cloud schemes: no format guessing or cross-decoder fallbacks. */
 internal object CloudTextFormats {
     private const val MNR_ALPHABET="¹²³⁴⁵⁶⁷⁸⁹⁰·,‽:'′"
@@ -38,6 +60,8 @@ internal object CloudTextFormats {
         // not published in the catalog.
         if(OneSshCloudReference.matches(value))
             return TextProtocolDecoder.Input("cloud:onessh","OneSSH Cloud","onessh",value)
+        if(SshTunnelCloudReference.matches(value))
+            return TextProtocolDecoder.Input("cloud:sshtun","SSH Tunnel Cloud","sshtun",value)
         // Longest prefix first: e.g. npvt-vless:// before npvt://.
         // The worker independently checks whether a method is really supported.
         val remote=routes.asSequence()

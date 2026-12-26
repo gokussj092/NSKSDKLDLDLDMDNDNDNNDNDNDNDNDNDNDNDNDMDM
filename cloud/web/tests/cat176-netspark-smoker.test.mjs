@@ -23,7 +23,7 @@ test("CAT 176 counts and net-spark-smoker connected entry",()=>{
  assert.equal(SERVER_VPN_METHODS.length,237);
  assert.equal(SUPPLIED_INTEGRATIONS.length,168);
  assert.equal(publicFormats().length,364);
- assert.equal(publicTextFormats().length,167);
+ assert.equal(publicTextFormats().length,168); // +sshtunnel-cloud:// same tanda
  const entry=SUPPLIED_INTEGRATIONS.find(x=>x.id==="net-spark-smoker");
  assert(entry);
  assert.equal(entry.package,"com.newtoolsworks.sockstunnel");

@@ -30,7 +30,7 @@ class Cat176NetSparkSmoker(unittest.TestCase):
         self.assertIn("Net Spark", sip["name"])
         t = json.load(open(os.path.join(
             ROOT, "cloud/web/content/text-formats.json")))
-        self.assertEqual(len(t["formats"]), 167)
+        self.assertEqual(len(t["formats"]), 168)  # +sshtunnel-cloud:// same tanda
         cat = open(os.path.join(
             ROOT, "cloud/web/lib/server-vpn-catalog.mjs")).read()
         self.assertIn("CATALOG_VERSION = 176", cat)

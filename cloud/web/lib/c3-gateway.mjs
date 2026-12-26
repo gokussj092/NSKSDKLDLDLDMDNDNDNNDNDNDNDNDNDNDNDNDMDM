@@ -6,7 +6,7 @@ import { store, reserveSlot, releaseSlot } from "./c3-store.mjs";
 import { createChallenge, issueSession, issueQaSession, requireSession } from "./c3-session.mjs";
 import { jsonReply, unavailable } from "./responses.mjs";
 import { legacyCredentialError } from "./decoder-client-compat.mjs";
-import { ehiConfigured, nurConfigured, importMnrReference, importHttpCustomReference, isHttpCustomReference, isHttpCustomLegacyReference, parseHttpCustomLegacyReference, isExternalImportError, isVexReference, importVexReference, isOneSshReference, importOneSshReference, parseOneSshReference } from "./c35-provider.mjs";
+import { ehiConfigured, nurConfigured, importMnrReference, importHttpCustomReference, isHttpCustomReference, isHttpCustomLegacyReference, parseHttpCustomLegacyReference, isExternalImportError, isVexReference, importVexReference, isOneSshReference, importOneSshReference, parseOneSshReference, isSshTunnelReference, claimSshTunnelReference } from "./c35-provider.mjs";
 import {providerAllowed} from "./c12-provider-controls.mjs";
 import { maintenanceEnabled, serviceMaintenanceEnabled, recordWorkerResult } from "./c6-ops-store.mjs";
 import {admissionPolicy} from "./c11-play-admission.mjs";
@@ -762,6 +762,25 @@ export async function decodeRequest(request,kind,options={}) {
       telemetry={kind:"file",format:"onessh",route:"cloud",app:"onessh",bytes:data.length};
       outcome=await fetchWorker("file",{format:"onessh",dataBase64:data.toString("base64"),
         ...(payload.credentials?.password?{credentials:{password:payload.credentials.password}}:{})},cfg,options);
+    }else if(kind==="text" && isSshTunnelReference(payload.text)){
+      if(!await providerAllowed("sshtunnel-cloud"))return failure("REMOTE_NOT_CONFIGURED",503);
+      // SSH Tunnel one-time cloud link: claim reserves the SSHT
+      // envelope (~120 s), the fragment key opens it in the isolated
+      // .sshtun worker, and only a successful decode completes (burns)
+      // the link; any failure cancels the reservation so the owner
+      // can retry. Device-bound links are cancelled by the broker
+      // and reported UNSUPPORTED_VARIANT.
+      const claimed=await claimSshTunnelReference(payload.text,options.vendor || {});
+      telemetry={kind:"file",format:"sshtun",route:"cloud",app:"sshtun",bytes:claimed.bytes.length};
+      try{
+        outcome=await fetchWorker("file",{format:"sshtun",
+          dataBase64:claimed.bytes.toString("base64"),
+          credentials:{password:claimed.key}},cfg,options);
+      }catch(error){
+        await claimed.cancel();throw error;
+      }finally{claimed.bytes.fill(0);}
+      if(outcome.ok)await claimed.complete();
+      else await claimed.cancel();
     }else if(kind==="text" && payload.text.trim().startsWith("mnrtunneludp://")){
       if(process.env.CLOUD_SERVER_VPN_ENABLED!=="true" || !await providerAllowed("mnr-tunnel-plus"))
         return failure("REMOTE_NOT_CONFIGURED",503);
