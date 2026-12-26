@@ -17,17 +17,17 @@ class ActionRedis {
  async eval(script,options){
   if(script.includes("spdecode:throttle:v1"))return this.incr(options.keys[0]);
   this.calls.push({script,options});
-  if(options.keys.length===34)return [4,3,2,6];
+  if(options.keys.length===374)return [4,3,2,6];
   if(options.keys.length===1)return 2;
   throw Error("UNEXPECTED_KEYS");
  }
 }
-test("purge is bounded to eight UTC days and fixed owned Redis key families",()=>{
+test("purge is bounded to 93 UTC days and fixed owned Redis key families",()=>{
  const keys=errorPurgeKeys();
- assert.equal(keys.length,34);
- assert.equal(new Set(keys).size,34);
+ assert.equal(keys.length,374);
+ assert.equal(new Set(keys).size,374);
  assert.deepEqual(keys.slice(-2),["spc6:error-baselines","spc14:alerts"]);
- for(let i=0;i<32;i+=4){
+ for(let i=0;i<372;i+=4){
   assert.match(keys[i],/^spc6:telemetry:\d{4}-\d\d-\d\d$/);
   assert.match(keys[i+1],/^spc6:metrics:\d{4}-\d\d-\d\d:failed$/);
   assert.match(keys[i+2],/^spc9:incidents:\d{4}-\d\d-\d\d$/);
@@ -42,13 +42,13 @@ test("atomic purge targets failure counters while preserving success and warning
  assert.equal(result.removedIncidents,3);
  assert.equal(result.removedAlerts,2);
  assert.equal(result.removedCategories,6);
- assert.equal(result.retentionDays,8);
+ assert.equal(result.retentionDays,93);
  assert.equal(redis.calls.length,1);
  const lua=redis.calls[0].script;
  for(const requirement of [
   "HGETALL","HDEL","redis.call('DEL',legacy)",
   "success+warning","'warning'","spc14:provider:",
-  "spc14:alert-cooldown:","removedFailures","KEYS[34]","KEYS[33]"
+  "spc14:alert-cooldown:","removedFailures","#KEYS"
  ])assert.ok(lua.includes(requirement),requirement);
  assert.ok(!lua.includes("spc9:install:"),"install stats must survive");
  assert.ok(!lua.includes("spc6:maintenance"),"maintenance must survive");
