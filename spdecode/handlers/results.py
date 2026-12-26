@@ -197,9 +197,9 @@ def send_markdown_result(
     markdown = "\n\n".join((*metadata, links, _json_block(output, application))) + "\n"
     keyboard = InlineKeyboardMarkup(row_width=3)
     keyboard.add(*(InlineKeyboardButton(label, url=url) for label, url in _RESULT_LINKS))
-    # The caption is sent with legacy Markdown so the promotion line links
-    # to the Play Store; escape the dynamic fields so names with _, * or [
-    # cannot break the formatting.
+    # The caption is sent with legacy Markdown; escape the dynamic fields
+    # so names with _, * or [ cannot break the formatting. The promotion
+    # line shows the Play Store link in full.
     escape = lambda value: re.sub(r"([_*`\[])", r"\\\1", value)
     caption = (
         f"SP-DECODE\nApplication: {escape(application)}\n"

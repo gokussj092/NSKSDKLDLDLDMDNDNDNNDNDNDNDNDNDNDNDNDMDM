@@ -5,10 +5,10 @@ import re
 from pathlib import Path
 
 # Promotion line appended to every result the bot sends (the .md result
-# caption and the /fileicon caption), linking the Play Store listing.
+# caption and the /fileicon caption), showing the Play Store link in full.
 PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.ghostdeveloper.spdecode"
-APP_PROMO_MARKDOWN = f"[SP-DECODE]({PLAY_STORE_URL}) DECODE FILES VPN AND CATALOG"
-APP_PROMO_HTML = f'<a href="{PLAY_STORE_URL}">SP-DECODE</a> DECODE FILES VPN AND CATALOG'
+APP_PROMO_MARKDOWN = f"Download our app: {PLAY_STORE_URL}"
+APP_PROMO_HTML = f"Download our app: {PLAY_STORE_URL}"
 
 
 def clean_filename(filename: str) -> str:
