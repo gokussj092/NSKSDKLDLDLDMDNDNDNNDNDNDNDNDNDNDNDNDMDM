@@ -149,7 +149,7 @@ class RegistrationTests(unittest.TestCase):
     def test_counts_and_registration(self):
         supplied = json.loads((ROOT / "cloud/web/content/"
                                "supplied-integrations.json").read_text())
-        self.assertEqual(len(supplied["apps"]), 166)
+        self.assertEqual(len(supplied["apps"]), 167)
         by_id = {a["id"]: a for a in supplied["apps"]}
         for app_id, exts, prefs in [
                 ("net-spark", ["smok"], ["muslimtunnel://"]),
@@ -177,8 +177,8 @@ class RegistrationTests(unittest.TestCase):
                      "falcontunnel://import/"):
             self.assertEqual(prefs.count(pref), 1, pref)
         catalog = (ROOT / "cloud/web/lib/server-vpn-catalog.mjs").read_text()
-        self.assertIn("CATALOG_VERSION = 174", catalog)
-        self.assertIn("apps/cards 233->235", catalog)
+        self.assertIn("CATALOG_VERSION = 175", catalog)
+        self.assertIn("apps/cards 235->236", catalog)
         engine = (ROOT / "cloud/workers/python/engine.py").read_text()
         self.assertIn('"smok": ("decoders/Python/apps/NetSpark/netspark.py"',
                       engine)

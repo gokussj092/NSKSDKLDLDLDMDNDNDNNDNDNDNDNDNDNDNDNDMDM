@@ -23,9 +23,9 @@ import {singaporePlusConfigured,singaporePlusAppListRequest,
 // CAT 170 pending (not deployed): NPV 124.0.38/578 repeat, counts unchanged
 // (233/359/158/162), CATALOG_VERSION 170.
 test("CAT 169 counts and entries",()=>{
- assert.equal(CATALOG_VERSION,174);
- assert.equal(SERVER_VPN_METHODS.length,235);
- assert.equal(SUPPLIED_INTEGRATIONS.length,166);
+ assert.equal(CATALOG_VERSION,175);
+ assert.equal(SERVER_VPN_METHODS.length,236);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,167);
  assert.equal(publicFormats().length,363);
  assert.equal(publicTextFormats().length,167);
  const byId=id=>SUPPLIED_INTEGRATIONS.find(x=>x.id===id);

@@ -1,0 +1,22 @@
+{
+ "id": "chido-tunnel",
+ "name": "CHIDO TUNNEL VIP",
+ "package": "com.chido.tunnel",
+ "versionCode": 18,
+ "versionName": "18",
+ "entrypoint": "chido_tunnel.py",
+ "engine": "python",
+ "catalog": {
+  "url": "http://chidito1-gc.com:81/chidotunel/api.php?hwid=spdecode",
+  "liveServers": 41,
+  "livePayloadsClean": 31,
+  "livePayloadsGarbledUpstream": 10,
+  "liveFieldsSealed": 0,
+  "liveVerified": true,
+  "scope": "free/guest complete; VIP catalog unverified"
+ },
+ "extensions": [],
+ "textPrefixes": [],
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

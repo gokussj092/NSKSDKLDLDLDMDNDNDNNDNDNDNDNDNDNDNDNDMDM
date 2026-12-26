@@ -4231,6 +4231,30 @@
    "sourceIcon": "VMX_VPN_PLUS.png",
    "icon": "vmx-vpn-plus.png",
    "catalogState": "CONNECTED"
+  },
+  {
+   "id": "chido-tunnel",
+   "appDir": "Chido_Tunnel",
+   "name": "CHIDO TUNNEL VIP",
+   "package": "com.chido.tunnel",
+   "versionCode": 18,
+   "versionName": "18",
+   "catalogModule": "chido_tunnel.py",
+   "extensions": [],
+   "textPrefixes": [],
+   "fileModule": null,
+   "requests": [
+    {
+     "name": "servers",
+     "url": "http://chidito1-gc.com:81/chidotunel/api.php?hwid=spdecode",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "Chido_Tunnel.png",
+   "icon": "chido-tunnel.png",
+   "catalogState": "CONNECTED"
   }
  ]
 }
