@@ -462,6 +462,7 @@ def decode(raw, credentials=None):
                             "keys to this build (403), config sealed."}
         raise DecodeError("DECODE_FAILED") from exc
     doc = dict(doc); doc["app"] = _APP
+    doc.pop("properties", None)  # raw encryptField copy; fields is decrypted
     sealed = doc.pop("sealed_fields", [])
     if sealed:
         doc["status"] = "partial"
@@ -479,23 +480,37 @@ def decode_catalog(raw):
     stats counts regions/servers/sealed/auth_user/auth_pass/v2ray_config.
     """
     doc = json.loads(decrypt_master_bytes(raw))
-    secret = doc.get("v2ray_secret")
+    # Result carries decrypted data only: the field secret and every
+    # raw credentials_payload are consumed here, never emitted.
+    secret = doc.pop("v2ray_secret", None)
     stats = {"regions": len(doc.get("regions", [])), "servers": 0,
              "sealed": 0, "auth_user": 0, "auth_pass": 0,
              "v2ray_config": 0}
-    for region in doc.get("regions", []):
-        for server in region.get("servers", []):
-            stats["servers"] += 1
-            payload = server.get("credentials_payload") or ""
-            try:
-                cred = json.loads(decrypt_field(payload, secret))
-                server["credentials"] = cred
-                stats["auth_user"] += bool(cred.get("auth_user"))
-                stats["auth_pass"] += bool(cred.get("auth_pass"))
-                stats["v2ray_config"] += bool(cred.get("v2ray_config"))
-            except Exception:
-                server["credentials_sealed"] = True
-                stats["sealed"] += 1
+    # regions is the main list; node_regions/method_regions repeat
+    # servers with their own encrypted payloads, so open those too.
+    for section in ("regions", "node_regions", "method_regions"):
+        for region in doc.get(section, []) or []:
+            if not isinstance(region, dict):
+                continue
+            for server in region.get("servers", []) or []:
+                if not isinstance(server, dict):
+                    continue
+                main = section == "regions"
+                if main:
+                    stats["servers"] += 1
+                payload = server.pop("credentials_payload", None) or ""
+                try:
+                    cred = json.loads(decrypt_field(payload, secret))
+                    server["credentials"] = cred
+                    if main:
+                        stats["auth_user"] += bool(cred.get("auth_user"))
+                        stats["auth_pass"] += bool(cred.get("auth_pass"))
+                        stats["v2ray_config"] += bool(
+                            cred.get("v2ray_config"))
+                except Exception:
+                    server["credentials_sealed"] = True
+                    if main:
+                        stats["sealed"] += 1
     return doc, stats
 
 
@@ -593,12 +608,23 @@ def selftest():
     catalog = {"v2ray_secret": secret, "regions": [
         {"name": "R", "servers": [
             {"name": "S1", "credentials_payload": cred},
-            {"name": "S2", "credentials_payload": "AAAA"}]}]}
+            {"name": "S2", "credentials_payload": "AAAA"}]}],
+        "node_regions": [{"name": "R", "servers": [
+            {"name": "S1", "credentials_payload": cred}]}],
+        "method_regions": [{"name": "R", "servers": [
+            {"name": "S1", "credentials_payload": cred}]}]}
     doc, stats = decode_catalog(
         encrypt_master_bytes(json.dumps(catalog).encode()))
     assert stats == {"regions": 1, "servers": 2, "sealed": 1,
                      "auth_user": 1, "auth_pass": 1, "v2ray_config": 0}, stats
     assert doc["regions"][0]["servers"][0]["credentials"]["host"] == "h"
+    # decrypted data only: no raw payload/secret anywhere in the doc,
+    # duplicate sections opened too
+    dumped = json.dumps(doc)
+    assert "credentials_payload" not in dumped, dumped
+    assert "v2ray_secret" not in dumped, dumped
+    assert doc["node_regions"][0]["servers"][0]["credentials"]["host"] == "h"
+    assert doc["method_regions"][0]["servers"][0]["credentials"]["host"] == "h"
     print("selftest OK: AES/GCM KAT + v1 + legacy + v2(synthetic key) "
           "+ CBC/GCM fields + synthetic catalog (1 sealed)")
 

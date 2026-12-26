@@ -20,6 +20,30 @@ class Cat174(unittest.TestCase):
         self.assertIn("CATALOG_VERSION = 175", cat)
     def test_selftests(self):
         venom_vpn.selftest(); vmx_vpn_plus.selftest()
+    def test_catalog_decrypted_only(self):
+        # credentials_payload must be opened into `credentials` and the
+        # raw encrypted field (and v2ray_secret) must not be emitted,
+        # including duplicate node/method sections.
+        for mod in (venom_vpn, vmx_vpn_plus):
+            secret = "synthetic-secret"
+            cred = mod.encrypt_field(json.dumps(
+                {"host": "h", "auth_user": "u", "auth_pass": "p"}), secret)
+            catalog = {"v2ray_secret": secret,
+                "regions": [{"name": "R", "servers": [
+                    {"name": "S1", "credentials_payload": cred}]}],
+                "node_regions": [{"name": "R", "servers": [
+                    {"name": "S1", "credentials_payload": cred}]}],
+                "method_regions": [{"name": "R", "servers": [
+                    {"name": "S1", "credentials_payload": cred}]}]}
+            raw = mod.encrypt_master_bytes(json.dumps(catalog).encode())
+            doc, stats = mod.decode_catalog(raw)
+            self.assertEqual(stats["sealed"], 0)
+            dumped = json.dumps(doc)
+            self.assertNotIn("credentials_payload", dumped)
+            self.assertNotIn("v2ray_secret", dumped)
+            for section in ("regions", "node_regions", "method_regions"):
+                self.assertEqual(
+                    doc[section][0]["servers"][0]["credentials"]["host"], "h")
     def test_v2_partial(self):
         import struct
         blob = bytes([2]) + struct.pack(">I", 20261225) + bytes(48)

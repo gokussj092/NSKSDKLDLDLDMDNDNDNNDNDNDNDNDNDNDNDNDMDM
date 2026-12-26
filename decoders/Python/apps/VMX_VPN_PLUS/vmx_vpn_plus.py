@@ -326,6 +326,34 @@ def decode_h4x(data: bytes, dynamic_key: bytes | None = None,
             "fields": fields, "sealed_fields": sealed}
 
 
+def _open_catalog_credentials(catalog):
+    """Decrypt every credentials_payload in place and drop the raw
+    encrypted field plus v2ray_secret: result is decrypted data only.
+    node_regions/method_regions repeat servers, so open those too.
+    Returns (servers, sealed) counted on the main regions list."""
+    secret = catalog.pop("v2ray_secret", None)
+    servers = sealed = 0
+    for section in ("regions", "node_regions", "method_regions"):
+        for region in catalog.get(section, []) or []:
+            if not isinstance(region, dict):
+                continue
+            for server in region.get("servers", []) or []:
+                if not isinstance(server, dict):
+                    continue
+                main = section == "regions"
+                if main:
+                    servers += 1
+                payload = server.pop("credentials_payload", None) or ""
+                try:
+                    server["credentials"] = json.loads(
+                        decrypt_field(payload, secret))
+                except Exception:
+                    server["credentials_sealed"] = True
+                    if main:
+                        sealed += 1
+    return servers, sealed
+
+
 def fetch_live_catalog() -> dict:
     """GET .../servers, decrypt master envelope + every
     credentials_payload. Returns the catalog dict with a `credentials`
@@ -334,14 +362,7 @@ def fetch_live_catalog() -> dict:
     with urllib.request.urlopen(request, timeout=30) as resp:
         blob = resp.read()
     catalog = json.loads(decrypt_master_bytes(blob))
-    secret = catalog.get("v2ray_secret")
-    for region in catalog.get("regions", []):
-        for server in region.get("servers", []):
-            payload = server.get("credentials_payload") or ""
-            try:
-                server["credentials"] = json.loads(decrypt_field(payload, secret))
-            except Exception:
-                server["credentials_sealed"] = True
+    _open_catalog_credentials(catalog)
     return catalog
 
 
@@ -428,6 +449,7 @@ def decode(raw, credentials=None):
                             "keys to this build (403), config sealed."}
         raise DecodeError("DECODE_FAILED") from exc
     doc = dict(doc); doc["app"] = _APP
+    doc.pop("properties", None)  # raw encryptField copy; fields is decrypted
     sealed = doc.pop("sealed_fields", [])
     if sealed:
         doc["status"] = "partial"
@@ -443,17 +465,7 @@ def decode_catalog(raw):
         catalog = json.loads(decrypt_master_bytes(bytes(raw)))
     except Exception as exc:
         raise DecodeError("DECODE_FAILED") from exc
-    secret = catalog.get("v2ray_secret")
-    sealed = 0; servers = 0
-    for region in catalog.get("regions", []):
-        for server in region.get("servers", []):
-            servers += 1
-            payload = server.get("credentials_payload") or ""
-            try:
-                server["credentials"] = json.loads(
-                    decrypt_field(payload, secret))
-            except Exception:
-                server["credentials_sealed"] = True; sealed += 1
+    servers, sealed = _open_catalog_credentials(catalog)
     return catalog, {"sealed": sealed, "servers": servers}
 
 
