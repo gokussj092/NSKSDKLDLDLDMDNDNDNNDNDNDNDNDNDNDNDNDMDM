@@ -330,7 +330,7 @@ def decode_one(item, raw):
         # metadata-only, sealed explicit in decryptionStatus.
         doc, stats = module.decode_catalog(raw)
         return document(doc)
-    if app in {"FastCrypt_VPN", "Bolt_Shield", "Nitro_VPN", "Home_Tunnel_VPN", "VENOM_VPN", "VMX_VPN_PLUS", "Chido_Tunnel"}:
+    if app in {"FastCrypt_VPN", "Bolt_Shield", "Nitro_VPN", "Home_Tunnel_VPN", "VENOM_VPN", "VMX_VPN_PLUS", "Chido_Tunnel", "NetSpark_Smoker"}:
         # CAT 169 complete live catalogs: decode_catalog returns
         # (doc, stats); sealed fields stay explicit (0 live today).
         doc, stats = module.decode_catalog(raw)
@@ -1013,6 +1013,18 @@ def file_decode(provider, raw, credentials=None):
                 if "MAC check failed" in msg:
                     raise IntegrationError("AUTH_FAILED") from exc
                 raise IntegrationError("DECODE_FAILED") from exc
+    if app == "NetSpark_Smoker":
+        # CAT 176: .spark/.sip VER8 complete (real sample, 0 sealed,
+        # Fpassword exposed decrypted only); legacy VER7 without a
+        # sample is honest UNSUPPORTED_VERSION and never falls
+        # through to the frozen C0 .sip reader.
+        try:
+            return document(module.decode(raw))
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            raise IntegrationError(
+                code if code in {"UNSUPPORTED_VERSION", "DECODE_FAILED"}
+                else "DECODE_FAILED") from exc
     # CAT 173 NetSpark/FalconDNS/MR_VPN_Tunnel use this generic
     # decode(raw[, password]) contract; MR raises DecodeError
     # with PASSWORD_REQUIRED/AUTH_FAILED codes for .ml.

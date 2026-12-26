@@ -4255,6 +4255,34 @@
    "sourceIcon": "Chido_Tunnel.png",
    "icon": "chido-tunnel.png",
    "catalogState": "CONNECTED"
+  },
+  {
+   "id": "net-spark-smoker",
+   "appDir": "NetSpark_Smoker",
+   "name": "Net Spark × Smoker",
+   "package": "com.newtoolsworks.sockstunnel",
+   "versionCode": 131,
+   "versionName": "15.14.11",
+   "catalogModule": "netspark_smoker.py",
+   "extensions": [
+    "spark",
+    "sip"
+   ],
+   "textPrefixes": [],
+   "fileModule": "netspark_smoker.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://servers.newtoolsworks.com/ref8.php",
+     "agent": "Go-http-client/2.0",
+     "method": "GET",
+     "headers": {},
+     "netsparkSmoker": true
+    }
+   ],
+   "sourceIcon": "NetSpark_Smoker.png",
+   "icon": "net-spark-smoker.png",
+   "catalogState": "CONNECTED"
   }
  ]
 }

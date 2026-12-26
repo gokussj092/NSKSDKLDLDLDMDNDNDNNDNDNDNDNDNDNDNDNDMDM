@@ -25,6 +25,7 @@ import {SPEICERS_MANIFEST_URL,SPEICERS_AGENT,SPEICERS_MANIFEST_MAX,SPEICERS_FILE
 import {KAYS_CATALOG_URL,KAYS_BOOT_URL,KAYS_PAYLOAD_URL,kaysCatalogRequest,kaysBootRequest,kaysPayloadRequest,kaysDecryptPayload,kaysParseCatalog,kaysParseBoot,kaysPackBundle} from "./kays-protocol.mjs";
 import {parseTechplugCode,techplugChallengeRequest,techplugProof,techplugRequest,techplugPackBundle} from "./techplug-protocol.mjs";
 import {singaporePlusAppListRequest,singaporePlusSessionRequest,singaporePlusDecryptBundle,singaporePlusDeviceId,singaporePlusPackBundle} from "./singapore-plus-protocol.mjs";
+import {NETSPARK_SMOKER_HOST,netsparkSmokerRef8Request,netsparkSmokerProxy8Request,netsparkSmokerRec4Request,netsparkSmokerParseRef8,netsparkSmokerPackBundle} from "./netspark-smoker-protocol.mjs";
 import {OPENTUNNEL_GENERATE_URL,buildGenerateBody,inventOpentunnelCredentials,
   isValidOpentunnelDeviceId,markOpentunnelCredentialsMissing,
   mergeOpentunnelGenerateResult,packOpentunnelCatalog} from "./opentunnel-credentials.mjs";
@@ -459,7 +460,7 @@ async function vettedIpv4(host) {
   return [...new Set(list.map(item=>item.address))].slice(0,8);
 }
 
-function pinnedRequest(url,ip,agent,timeout,headers={}, {method="GET",body=null,maxBytes=MAX_BYTES,allowUpdateRequired=false,allowPartial=false}={}){
+function pinnedRequest(url,ip,agent,timeout,headers={}, {method="GET",body=null,maxBytes=MAX_BYTES,allowUpdateRequired=false,allowPartial=false,keepAliveAgent=null}={}){
   return new Promise((resolve,reject)=>{
     const parsed=new URL(url);
     let settled=false,bytes=0;
@@ -470,10 +471,10 @@ function pinnedRequest(url,ip,agent,timeout,headers={}, {method="GET",body=null,
     };
     const transport=parsed.protocol==="http:"?http:https;
     const req=transport.request(parsed,{
-      method,agent:false,
+      method,agent:keepAliveAgent??false,
       ...(parsed.protocol==="https:"?{rejectUnauthorized:true,minVersion:"TLSv1.2"}:{}),
       timeout,
-      headers:{...headers,...(body?{"Content-Length":String(body.length)}:{}),"User-Agent":agent,"Accept-Encoding":"identity","Connection":"close"},
+      headers:{...headers,...(body?{"Content-Length":String(body.length)}:{}),"User-Agent":agent,"Accept-Encoding":"identity",...(keepAliveAgent?{}:{"Connection":"close"})},
       lookup:(host,options,callback)=>{
         if(host!==parsed.hostname)return callback(Object.assign(new Error("hostname"),{code:"EHOSTUNREACH"}));
         if(options?.all)return callback(null,[{address:ip,family:4}]);
@@ -1430,6 +1431,13 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
     if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
     return downloadSingaporePlus();
   }
+  if(id==="net-spark-smoker"){
+    // CAT 176: dedicated broker below (ref8+proxy8+rec4 on ONE
+    // keep-alive pinned connection; the flow is IP-bound).
+    if(source!=="servers")fail("UNSUPPORTED_FORMAT");
+    if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
+    return downloadNetSparkSmoker();
+  }
   if(id==="techplug-vpn"){
     // CAT 167 same tanda: dedicated broker below (challenge +
     // activate + profiles + connect per profile, lease released).
@@ -1953,4 +1961,75 @@ async function downloadKays(catalogBytes,deadline){
   }
   try{return kaysPackBundle(catalog,payloads,missing,bootKeys);}
   catch(error){fail(error.message);}
+}
+
+// Net Spark x Smoker (NetSpark-SocksIP) 15.14.11/131 (CAT 176): the
+// ref8/proxy8/rec4 flow is bound to the client IP ref8 embedded, so
+// every call rides ONE keep-alive connection to ONE vetted IPv4 of the
+// fixed host. Only the three fixed paths are ever requested; redirects
+// never follow. A server whose proxy8/rec4 leg fails stays sealed in
+// the bundle (explicit in the worker result), never invented; if no
+// server opens at all the catalog fails closed instead of shipping
+// metadata-only rows as complete.
+async function downloadNetSparkSmoker(){
+  const deadline=Date.now()+DEADLINE_MS;
+  const addresses=await vettedIpv4(NETSPARK_SMOKER_HOST);
+  const ip=addresses[0];
+  const lookup=(host,options,callback)=>{
+    if(host!==NETSPARK_SMOKER_HOST)
+      return callback(Object.assign(new Error("hostname"),{code:"EHOSTUNREACH"}));
+    if(options?.all)return callback(null,[{address:ip,family:4}]);
+    return callback(null,ip,4);
+  };
+  const agent=new https.Agent({keepAlive:true,maxSockets:1,
+    rejectUnauthorized:true,minVersion:"TLSv1.2",lookup});
+  const call=async(request)=>{
+    const url=new URL(request.url);
+    if(url.protocol!=="https:"||url.hostname!==NETSPARK_SMOKER_HOST||url.port||
+       url.username||url.password||url.hash||
+       !["/ref8.php","/proxy8.php","/rec4.php"].includes(url.pathname))
+      fail("REMOTE_NETWORK_DENIED");
+    const remaining=deadline-Date.now();
+    if(remaining<=0)fail("REMOTE_PROVIDER_UNAVAILABLE");
+    let answer;
+    try{
+      answer=await pinnedRequest(url.href,ip,request.agent,
+        Math.min(CONNECT_MS,remaining),request.headers,
+        {method:request.method,body:request.body,keepAliveAgent:agent});
+    }catch(error){
+      if(error instanceof VpnProviderError)throw error;
+      fail("REMOTE_PROVIDER_UNAVAILABLE");
+    }
+    if(answer.redirect!==undefined)fail("REMOTE_NETWORK_DENIED");
+    if(!Buffer.isBuffer(answer.data)||!answer.data.length||
+       answer.data.length>MAX_BYTES||
+       answer.data.subarray(0,256).toString("utf8").trimStart().startsWith("<"))
+      fail("REMOTE_RESPONSE_INVALID");
+    return answer.data;
+  };
+  try{
+    let rows;
+    try{rows=netsparkSmokerParseRef8(await call(netsparkSmokerRef8Request()));}
+    catch(error){fail(error.code??error.message??"REMOTE_RESPONSE_INVALID");}
+    const expirations=[],rec4=[];let opened=0;
+    for(const row of rows){
+      let expiration=null,credentials=null;
+      try{
+        const text=(await call(netsparkSmokerProxy8Request(row[1])))
+          .toString("utf8").trim();
+        if(/^\d{1,12}$/.test(text))expiration=Number(text);
+      }catch{expiration=null;}
+      try{
+        credentials=(await call(netsparkSmokerRec4Request(row[3])))
+          .toString("utf8").trim();
+        if(credentials)opened++;
+      }catch{credentials=null;}
+      expirations.push(expiration);rec4.push(credentials);
+    }
+    if(!opened)fail("REMOTE_PROVIDER_UNAVAILABLE");
+    try{return netsparkSmokerPackBundle(rows,expirations,rec4);}
+    catch(error){fail(error.message);}
+  }finally{
+    agent.destroy();
+  }
 }

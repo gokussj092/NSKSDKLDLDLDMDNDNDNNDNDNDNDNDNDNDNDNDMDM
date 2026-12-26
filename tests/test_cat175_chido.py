@@ -7,7 +7,7 @@ class Cat175Chido(unittest.TestCase):
     def test_counts(self):
         s = json.load(open(os.path.join(
             ROOT, "cloud/web/content/supplied-integrations.json")))
-        self.assertEqual(len(s["apps"]), 167)
+        self.assertEqual(len(s["apps"]), 168)
         ids = [x["id"] for x in s["apps"]]
         self.assertIn("chido-tunnel", ids)
         entry = [x for x in s["apps"] if x["id"] == "chido-tunnel"][0]
@@ -18,14 +18,14 @@ class Cat175Chido(unittest.TestCase):
             "http://chidito1-gc.com:81/chidotunel/api.php?hwid=spdecode")
         f = json.load(open(os.path.join(
             ROOT, "cloud/web/content/file-formats.json")))
-        self.assertEqual(len(f["formats"]), 363)
+        self.assertEqual(len(f["formats"]), 364)
         t = json.load(open(os.path.join(
             ROOT, "cloud/web/content/text-formats.json")))
         self.assertEqual(len(t["formats"]), 167)
         cat = open(os.path.join(
             ROOT, "cloud/web/lib/server-vpn-catalog.mjs")).read()
-        self.assertIn("CATALOG_VERSION = 175", cat)
-        self.assertIn("apps/cards 235->236", cat)
+        self.assertIn("CATALOG_VERSION = 176", cat)
+        self.assertIn("apps/cards 236->237", cat)
     def test_selftest(self):
         chido_tunnel.selftest()
     def test_synthetic_catalog(self):

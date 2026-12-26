@@ -1,0 +1,31 @@
+{
+ "id": "net-spark-smoker",
+ "name": "Net Spark × Smoker",
+ "package": "com.newtoolsworks.sockstunnel",
+ "versionCode": 131,
+ "versionName": "15.14.11",
+ "entrypoint": "netspark_smoker.py",
+ "engine": "python",
+ "catalog": {
+  "host": "servers.newtoolsworks.com",
+  "flow": "ref8.php + proxy8.php + rec4.php, one keep-alive pinned connection (IP-bound)",
+  "liveServers": 8,
+  "liveFieldsSealed": 0,
+  "liveVerified": true,
+  "scope": "free complete"
+ },
+ "extensions": [
+  "spark",
+  "sip"
+ ],
+ "textPrefixes": [],
+ "file": {
+  "format": "VER8",
+  "realSampleVerified": true,
+  "fields": 61,
+  "sealed": 0,
+  "roundTripExact": true,
+  "legacyVer7": "unsupported, no sample"
+ },
+ "deployment": "pending"
+}

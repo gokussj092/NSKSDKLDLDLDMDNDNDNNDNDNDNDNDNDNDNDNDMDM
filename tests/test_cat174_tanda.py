@@ -8,16 +8,16 @@ class Cat174(unittest.TestCase):
     def test_counts(self):
         s = json.load(open(os.path.join(
             ROOT, "cloud/web/content/supplied-integrations.json")))
-        self.assertEqual(len(s["apps"]), 167)
+        self.assertEqual(len(s["apps"]), 168)
         ids = [x["id"] for x in s["apps"]]
         self.assertIn("venom-vpn", ids); self.assertIn("vmx-vpn-plus", ids)
         f = json.load(open(os.path.join(
             ROOT, "cloud/web/content/file-formats.json")))
-        self.assertEqual(len(f["formats"]), 363)
+        self.assertEqual(len(f["formats"]), 364)
         self.assertIn("h4x", [x["suffix"] for x in f["formats"]])
         cat = open(os.path.join(
             ROOT, "cloud/web/lib/server-vpn-catalog.mjs")).read()
-        self.assertIn("CATALOG_VERSION = 175", cat)
+        self.assertIn("CATALOG_VERSION = 176", cat)
     def test_selftests(self):
         venom_vpn.selftest(); vmx_vpn_plus.selftest()
     def test_catalog_decrypted_only(self):

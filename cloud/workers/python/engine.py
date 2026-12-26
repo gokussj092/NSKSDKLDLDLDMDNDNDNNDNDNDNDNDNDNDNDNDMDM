@@ -694,6 +694,18 @@ _C8_FILE_ENGINES = {
     # CATALOG_VERSION 173->174. Live complete 0 sealed both;
     # .h4x v1/legacy complete, v2 dynamic honest partial.
     "h4x": ("decoders/Python/apps/VMX_VPN_PLUS/vmx_vpn_plus.py", "VMX VPN PLUS 1.1"),
+    # CAT 176: Net Spark x Smoker (NetSpark-SocksIP) 15.14.11/131 NEW
+    # supplied CONNECTED complete (formats 363->364 .spark new, .sip
+    # already registered/shared with SocksIP Tunnel, supplied
+    # 167->168, apps/cards 236->237, text 167, CATALOG_VERSION
+    # 175->176). .spark/.sip VER8 complete (real sample 0 sealed,
+    # exact round-trip, Fpassword decrypted only, VER7 honest
+    # UNSUPPORTED_VERSION); live 8 free servers complete via the
+    # dedicated keep-alive broker. The supplied FILE_ROUTES override
+    # .spark/.sip in load_runtime_file_engines(); .sip is in
+    # _C8_GENERIC_FALLBACK so historic SocksIP Tunnel .sip files retry
+    # the frozen C0 reader on plain decode failure only.
+    "spark": ("decoders/Python/apps/NetSpark_Smoker/netspark_smoker.py", "Net Spark × Smoker 15.14.11"),
     # CAT 167 same tanda: LAGOS VPN 4.0/4 NEW app CONNECTED sharing
     # .sup with Click Tunnel (formats 355, supplied 149->150, apps
     # 224->225, text 155->157 with sup:// + xfsd:// cloud). Same
@@ -731,7 +743,7 @@ def load_runtime_file_engines() -> dict[str, dict[str, str]]:
 # version or protection error), decode_file retries once with the C0 engine.
 # "fnf" is a supplied override (FNF VPN Pro, CAT 110) over the frozen C0
 # xor_family.py route; non-FNF .fnf files still open via the retry.
-_C8_GENERIC_FALLBACK = frozenset({"maya", "mina", "ar", "bee", "bshield", "eut", "flynet", "flynetvpn", "fnf", "hsome", "letsvpngo", "mtv2ray", "mtv2raypro", "noypivpn", "osp", "ost", "safetunnel", "t20", "tcx", "tsm", "ultra", "ultratunnel", "ut", "mdproxy", "v2box", "vel", "wyr", "xui"})
+_C8_GENERIC_FALLBACK = frozenset({"sip", "maya", "mina", "ar", "bee", "bshield", "eut", "flynet", "flynetvpn", "fnf", "hsome", "letsvpngo", "mtv2ray", "mtv2raypro", "noypivpn", "osp", "ost", "safetunnel", "t20", "tcx", "tsm", "ultra", "ultratunnel", "ut", "mdproxy", "v2box", "vel", "wyr", "xui"})
 
 
 def _child_limits(cpu_budget: int = TIMEOUT_SECONDS, output_bytes: int = MAX_OUTPUT_BYTES) -> None:

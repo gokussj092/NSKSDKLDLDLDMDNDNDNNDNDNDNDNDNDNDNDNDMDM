@@ -17,11 +17,11 @@ import {PENDING_CATALOGS,catalogDefaultEnabled}
 // B SHIELD NET 2.9/29 exact repeat. ATR TUNNEL not integrated.
 // Counts apps 227, formats 356, supplied 152, text 158 (ATR same tanda).
 test("CAT 168 counts and mobivpn pending entry",()=>{
- assert.equal(CATALOG_VERSION,175);
- assert.equal(SERVER_VPN_METHODS.length,236);
- assert.equal(SUPPLIED_INTEGRATIONS.length,167);
+ assert.equal(CATALOG_VERSION,176);
+ assert.equal(SERVER_VPN_METHODS.length,237);
+ assert.equal(SUPPLIED_INTEGRATIONS.length,168);
  assert.equal(publicTextFormats().length,167);
- assert.equal(publicFormats().length,363);
+ assert.equal(publicFormats().length,364);
  const item=SUPPLIED_INTEGRATIONS.find(x=>x.id==="mobivpn");
  assert(item);assert.equal(item.catalogState,"PLAY_INTEGRITY_REQUIRED");
  assert.equal(item.package,"codes.juanscript.vpn");

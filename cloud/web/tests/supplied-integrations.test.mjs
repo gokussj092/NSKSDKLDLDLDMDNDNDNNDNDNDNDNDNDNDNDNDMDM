@@ -58,7 +58,7 @@ test("PausaVPN (M Light) is discoverable without changing m-light or .pausa rout
 
 test("all supplied catalog methods reach pinned fixed sources and operator controls",async t=>{
  environment(t,{SPDECODE_DTUNNEL_REQUEST_ID:"synthetic-authorized-account",SPDECODE_FMT_VPN_GITHUB_TOKEN:"synthetic-fmt-github-token",SPDECODE_RH_TUNNEL_GITHUB_TOKEN:"synthetic-rh-github-token",SPDECODE_CLOUD_CUSTOM_GITHUB_TOKEN:"synthetic-cloud-custom-token",SPDECODE_NOYPI_GITHUB_TOKEN:"synthetic-noypi-token",SPDECODE_UTLOOPLITE_API_KEY:"synthetic-utlooplite-key",SPDECODE_HUMTUNNELPLUS_GITHUB_TOKEN:"synthetic-humtunnelplus-token",SPDECODE_RHSECURELITE_GITHUB_TOKEN:"synthetic-rhsecurelite-token",SPDECODE_KAYS_API_KEY:"synthetic-kays-api-key-0001",SPDECODE_KAYS_APP_KEY:"synthetic-kays-app-key",SPDECODE_KAYS_PAYLOAD_SECRET:"ab".repeat(32),SPDECODE_KAYS_DEVICE_ID:"ABCDEFGHJKLMNPQRSTUVWXYZ23456789ABCDEF",SPDECODE_EXOTIC_TUNNEL_PLUS_CATALOG_TOKEN:"synthetic-exotic-token",SPDECODE_FREE_ACESS_PANEL_URL:"https://panel.example.invalid",SPDECODE_FREE_ACESS_ACCESS_KEY:"00000000-0000-4000-8000-000000000001",SPDECODE_TECHPLUG_CODE:"TPP-AAAAAAAAAAAAAAAA",SPDECODE_SINGAPORE_PLUS_HMAC_SECRET:"synthetic-singapore-secret-0001"});const calls=network(t,url=>({body:Buffer.from(url.href.includes("custom-codes1")?"[]":url.href.includes("kv_app_catalog")?JSON.stringify({plugs:[],servers:[],requestable:[]}):url.href.includes("kv_app_boot")?JSON.stringify({keys:[]}):url.href.includes("usermatrix")?JSON.stringify({success:true,data:{servers:[{id:1,Access_Granted:0}],summary:null}}):"synthetic encrypted response")}));
- assert.equal(SUPPLIED_INTEGRATIONS.length,167); // CAT 167 +omega-tunnel // CAT 165 +arthur-vpn existingBroker +jeph-bf-vpn SUPPLIED_STATIC // CAT 164 same tanda +creeb-vpn/+ayaz-private-vpn; // CAT 164 same tanda +exotic-tunnel-plus; CAT 164 same tanda: +boost/+solid-tunnel-vpn/+stark-vpn-reloaded FILE_ONLY // CAT 164: +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn, same tanda +stm-tunnel/angelonet/silkroad-vpn (CAT 161: +kays-vpn)
+ assert.equal(SUPPLIED_INTEGRATIONS.length,168); // CAT 167 +omega-tunnel // CAT 165 +arthur-vpn existingBroker +jeph-bf-vpn SUPPLIED_STATIC // CAT 164 same tanda +creeb-vpn/+ayaz-private-vpn; // CAT 164 same tanda +exotic-tunnel-plus; CAT 164 same tanda: +boost/+solid-tunnel-vpn/+stark-vpn-reloaded FILE_ONLY // CAT 164: +vpn-lurzavic/the-king-vpn/ssh-t-project/zr-conecta-vpn, same tanda +stm-tunnel/angelonet/silkroad-vpn (CAT 161: +kays-vpn)
  for(const item of SUPPLIED_CATALOG_ITEMS){
   assert(PUBLIC_PROVIDER_IDS.includes(item.id));
   const card=catalog().apps.find(x=>x.id===item.id);assert(card);assert(iconFor(item.id).bytes.length);
@@ -74,7 +74,7 @@ test("all supplied catalog methods reach pinned fixed sources and operator contr
   // CAT 164 existingBroker gRPC/REST downloaders have their own
   // mocked-transport regressions (cat164-tanda.test.mjs); the
   // https/http mocks here cannot serve http2 gRPC.
-  if(["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn","angelonet","silkroad-vpn","boost","arthur-vpn","singapore-plus-vpn","techplug-vpn"].includes(item.id))continue;
+  if(["vpn-lurzavic","the-king-vpn","ssh-t-project","zr-conecta-vpn","angelonet","silkroad-vpn","boost","arthur-vpn","singapore-plus-vpn","techplug-vpn","net-spark-smoker"].includes(item.id))continue;
   const before=calls.length,result=await downloadVpnCatalog(item.id);
   assert(result.length);assert(calls.length>before);
   assert(calls.slice(before).every(x=>x.options.lookup));

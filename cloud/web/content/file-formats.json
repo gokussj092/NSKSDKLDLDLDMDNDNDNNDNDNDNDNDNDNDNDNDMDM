@@ -784,6 +784,14 @@
    "credentialFields": []
   },
   {
+   "suffix": "spark",
+   "name": "Net Spark × Smoker 15.14.11",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
    "suffix": "ultra",
    "name": "Ultra Tunnel 1.0.8.8",
    "kind": "file",
@@ -2309,7 +2317,7 @@
   },
   {
    "suffix": "sip",
-   "name": "SocksIP Tunnel",
+   "name": "SocksIP Tunnel / Net Spark × Smoker 15.14.11",
    "kind": "file",
    "offlineSupported": true,
    "cloudSupported": true,
