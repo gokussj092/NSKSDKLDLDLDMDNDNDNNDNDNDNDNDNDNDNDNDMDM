@@ -3,4 +3,6 @@
     <string name="chido_hwid_title">HWID za %1$s</string>
     <string name="chido_hwid_note">SP-DECODE je napravio ovaj HWID za %1$s. Ako kupite VIP, dajte ovaj HWID: kada ovde preuzmete katalog, SP-DECODE će pitati %1$s sa njim i doneti vaš VIP katalog. Bez VIP dobijate besplatni katalog.</string>
     <string name="chido_hwid_copy">Kopiraj HWID</string>
+    <string name="hwid_settings_title">HWID aplikacija</string>
+    <string name="hwid_settings_detail">HWID koji SP-DECODE generiše za svaku aplikaciju</string>
 </resources>

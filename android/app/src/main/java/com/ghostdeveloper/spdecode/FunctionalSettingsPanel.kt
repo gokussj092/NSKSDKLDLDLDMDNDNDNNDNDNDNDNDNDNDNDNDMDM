@@ -24,6 +24,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import com.ghostdeveloper.spdecode.parity.AndroidDecoderCatalog
 import com.ghostdeveloper.spdecode.cloud.CloudTextRoute
+import com.ghostdeveloper.spdecode.cloud.ChidoHwid
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,10 +78,13 @@ fun FunctionalSettingsPanel(
     var languageHelpPage by rememberSaveable { mutableStateOf(false) }
     var formatsPage by rememberSaveable { mutableStateOf(false) }
     var aboutPage by rememberSaveable { mutableStateOf(false) }
+    var hwidPage by rememberSaveable { mutableStateOf(false) }
+    var hwidDialog by remember { mutableStateOf(false) }
     var retentionDialog by remember { mutableStateOf(false) }
     var withdrawDialog by remember { mutableStateOf(false) }
-    BackHandler(enabled=languagePage || languageHelpPage || formatsPage || aboutPage) {
-        when { aboutPage -> aboutPage=false
+    BackHandler(enabled=languagePage || languageHelpPage || formatsPage || aboutPage || hwidPage) {
+        when { hwidPage -> hwidPage=false
+            aboutPage -> aboutPage=false
             formatsPage -> formatsPage=false
             languageHelpPage -> languageHelpPage=false
             else -> languagePage=false }
@@ -107,6 +113,83 @@ fun FunctionalSettingsPanel(
     if(aboutPage){
         AboutScreen(onBack={aboutPage=false},onExternalLink=onExternalLink,
             onLegalLink=onLegalLink)
+        return
+    }
+    if(hwidPage) {
+        val context=LocalContext.current
+        val chidoHwid=remember(context) { ChidoHwid.value(context) }
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal=20.dp,vertical=12.dp),
+                verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    IconButton(onClick={hwidPage=false}) {
+                        Icon(Icons.Outlined.ArrowBack,
+                            stringResource(R.string.close),tint=TitleText)
+                    }
+                    Text(stringResource(R.string.hwid_settings_title),fontSize=22.sp,
+                        fontWeight=FontWeight.Bold,color=TitleText)
+                }
+                SettingsCard {
+                    Row(modifier=Modifier.fillMaxWidth()
+                        .testTag("settings_hwid_chido_entry")
+                        .clickable(enabled=chidoHwid!=null){hwidDialog=true}
+                        .padding(vertical=5.dp),
+                        verticalAlignment=Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Fingerprint,null,tint=TitleText,
+                            modifier=Modifier.size(25.dp))
+                        Spacer(Modifier.width(13.dp))
+                        Column(Modifier.weight(1f),
+                            verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                            Text("CHIDO TUNNEL VIP",color=TitleText,
+                                fontWeight=FontWeight.SemiBold,fontSize=16.sp)
+                            Text(stringResource(R.string.hwid_settings_detail),
+                                color=MutedText,fontSize=13.sp)
+                        }
+                        Icon(Icons.Outlined.ChevronRight,null,tint=MutedText)
+                    }
+                }
+            }
+            if(hwidDialog && chidoHwid!=null) {
+                Dialog(onDismissRequest={hwidDialog=false}) {
+                    Surface(color=Color(0xFF161616),shape=RoundedCornerShape(18.dp),
+                        border=BorderStroke(1.dp,SurfaceLine),
+                        modifier=Modifier.fillMaxWidth().testTag("settings_hwid_dialog")) {
+                        Column(Modifier.padding(18.dp),
+                            verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                            Text(stringResource(R.string.chido_hwid_title,
+                                "CHIDO TUNNEL VIP"),color=TitleText,fontSize=17.sp,
+                                fontWeight=FontWeight.Bold)
+                            SelectionContainer {
+                                Text(chidoHwid,color=TitleText,fontSize=16.sp,
+                                    modifier=Modifier.testTag("chido_hwid_value"))
+                            }
+                            Text(stringResource(R.string.chido_hwid_note,
+                                "CHIDO TUNNEL VIP"),color=MutedText,fontSize=12.sp,
+                                lineHeight=18.sp)
+                            Button(onClick={
+                                val clipboard=context.getSystemService(
+                                    android.content.Context.CLIPBOARD_SERVICE)
+                                    as android.content.ClipboardManager
+                                clipboard.setPrimaryClip(
+                                    android.content.ClipData.newPlainText(
+                                        "CHIDO TUNNEL VIP HWID",chidoHwid))
+                            },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)
+                                .testTag("chido_hwid_copy"),
+                                shape=RoundedCornerShape(13.dp),
+                                colors=ButtonDefaults.buttonColors(
+                                    containerColor=TitleText,contentColor=Color.Black)) {
+                                Text(stringResource(R.string.chido_hwid_copy))
+                            }
+                            OutlinedButton(onClick={hwidDialog=false},
+                                modifier=Modifier.fillMaxWidth()) {
+                                Text(stringResource(R.string.close))
+                            }
+                        }
+                    }
+                }
+            }
+        }
         return
     }
     Column(
@@ -178,6 +261,24 @@ fun FunctionalSettingsPanel(
                 }
                 Icon(Icons.Outlined.ChevronRight,
                     stringResource(R.string.settings_formats_title),tint=MutedText)
+            }
+        }
+        if(BuildConfig.SPDECODE_CLOUD_ENABLED) SettingsCard {
+            Row(modifier=Modifier.fillMaxWidth().testTag("settings_hwid_entry")
+                .clickable{hwidPage=true}.padding(vertical=5.dp),
+                verticalAlignment=Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Fingerprint,null,tint=TitleText,
+                    modifier=Modifier.size(25.dp))
+                Spacer(Modifier.width(13.dp))
+                Column(modifier=Modifier.weight(1f),
+                    verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.hwid_settings_title),
+                        color=TitleText,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
+                    Text(stringResource(R.string.hwid_settings_detail),
+                        color=MutedText,fontSize=13.sp)
+                }
+                Icon(Icons.Outlined.ChevronRight,
+                    stringResource(R.string.hwid_settings_title),tint=MutedText)
             }
         }
         SettingsCard{

@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import com.ghostdeveloper.spdecode.cloud.CloudNewsNotice
 import com.ghostdeveloper.spdecode.cloud.ServerVpnApp
-import com.ghostdeveloper.spdecode.cloud.ChidoHwid
 import com.ghostdeveloper.spdecode.cloud.catalogDisplayVersionOrNull
 import android.net.Uri
 import com.ghostdeveloper.spdecode.cloud.CloudTextRoute
@@ -1080,7 +1079,7 @@ private fun ServerVpnScreen(
     var reportReason by rememberSaveable { mutableStateOf("catalog_outdated") }
     var reportDescription by rememberSaveable { mutableStateOf("") }
     var reportSending by remember { mutableStateOf(false) }
-    var reportSent by remember { mutableStateOf(false) }
+    var reportSentOverlay by remember { mutableStateOf(false) }
     var reportFailed by remember { mutableStateOf(false) }
     val reportScope=rememberCoroutineScope()
     val context=LocalContext.current
@@ -1369,7 +1368,6 @@ private fun ServerVpnScreen(
                                             reportApp=app
                                             reportReason="catalog_outdated"
                                             reportDescription=""
-                                            reportSent=false
                                             reportFailed=false
                                         },
                                         enabled=!reportBlocked,
@@ -1390,49 +1388,6 @@ private fun ServerVpnScreen(
                                 Surface(color=Panel,shape=RoundedCornerShape(15.dp),
                                     modifier=Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(15.dp)) {
-                                        // CHIDO TUNNEL VIP only: SP-DECODE
-                                        // generates this device's HWID for
-                                        // CHIDO, labelled with the app name
-                                        // so the user buys VIP for exactly
-                                        // this HWID; downloading then asks
-                                        // CHIDO with it and returns the VIP
-                                        // catalog if it was bought.
-                                        if(app.id=="chido-tunnel") {
-                                            val chidoHwid=remember(context) {
-                                                ChidoHwid.value(context) }
-                                            if(chidoHwid!=null) {
-                                                Text(stringResource(
-                                                    R.string.chido_hwid_title,app.name),
-                                                    color=White,fontSize=13.sp,
-                                                    fontWeight=FontWeight.SemiBold)
-                                                Spacer(Modifier.height(4.dp))
-                                                SelectionContainer {
-                                                    Text(chidoHwid,color=White,
-                                                        fontSize=15.sp,
-                                                        modifier=Modifier.testTag(
-                                                            "chido_hwid_value"))
-                                                }
-                                                Spacer(Modifier.height(4.dp))
-                                                Text(stringResource(
-                                                    R.string.chido_hwid_note,app.name),
-                                                    color=Secondary,fontSize=12.sp,
-                                                    lineHeight=18.sp)
-                                                TextButton(onClick={
-                                                    val clipboard=context.getSystemService(
-                                                        android.content.Context.CLIPBOARD_SERVICE)
-                                                        as android.content.ClipboardManager
-                                                    clipboard.setPrimaryClip(
-                                                        android.content.ClipData.newPlainText(
-                                                            "CHIDO TUNNEL VIP HWID",chidoHwid))
-                                                },modifier=Modifier.testTag("chido_hwid_copy"),
-                                                    contentPadding=PaddingValues(
-                                                        horizontal=0.dp,vertical=0.dp)) {
-                                                    Text(stringResource(
-                                                        R.string.chido_hwid_copy))
-                                                }
-                                                Spacer(Modifier.height(8.dp))
-                                            }
-                                        }
                                         Button(
                                             onClick={
                                                 if(app.id=="nur-tunnel")onDecodeCatalog()
@@ -1521,9 +1476,6 @@ private fun ServerVpnScreen(
                                 cursorColor=White,focusedPlaceholderColor=Secondary,
                                 unfocusedPlaceholderColor=Secondary),
                         )
-                        if(reportSent) Text(stringResource(R.string.server_vpn_report_sent),
-                            color=White,fontSize=13.sp,
-                            modifier=Modifier.testTag("server_vpn_report_sent"))
                         if(reportFailed) Text(stringResource(R.string.server_vpn_report_failed),
                             color=Secondary,fontSize=13.sp,
                             modifier=Modifier.testTag("server_vpn_report_failed"))
@@ -1548,11 +1500,12 @@ private fun ServerVpnScreen(
                                                 .putLong(app.id,System.currentTimeMillis())
                                                 .apply()
                                             reportCooldownTick++
-                                            reportSent=true
+                                            reportApp=null
+                                            reportSentOverlay=true
                                         } else reportFailed=true
                                     }
                                 },
-                                enabled=!reportSending && !reportSent &&
+                                enabled=!reportSending &&
                                     (reportReason!="catalog_other" ||
                                         reportDescription.trim().length>=3),
                                 modifier=Modifier.weight(1f).heightIn(min=48.dp)
@@ -1564,6 +1517,30 @@ private fun ServerVpnScreen(
                                     R.string.server_vpn_report_sending
                                     else R.string.server_vpn_report_send))
                             }
+                        }
+                    }
+                }
+            }
+        }
+        if(reportSentOverlay) {
+            Dialog(onDismissRequest={reportSentOverlay=false}) {
+                Surface(color=Panel,shape=RoundedCornerShape(18.dp),
+                    border=BorderStroke(1.dp,Outline),
+                    modifier=Modifier.fillMaxWidth().testTag("server_vpn_report_sent_dialog")) {
+                    Column(Modifier.padding(18.dp),
+                        verticalArrangement=Arrangement.spacedBy(12.dp),
+                        horizontalAlignment=Alignment.CenterHorizontally) {
+                        Icon(Icons.Outlined.CheckCircle,null,tint=White,
+                            modifier=Modifier.size(40.dp))
+                        Text(stringResource(R.string.server_vpn_report_sent),
+                            color=White,fontSize=16.sp,fontWeight=FontWeight.SemiBold,
+                            modifier=Modifier.testTag("server_vpn_report_sent"))
+                        Button(onClick={reportSentOverlay=false},
+                            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),
+                            shape=RoundedCornerShape(13.dp),
+                            colors=ButtonDefaults.buttonColors(
+                                containerColor=White,contentColor=Background)) {
+                            Text(stringResource(R.string.close))
                         }
                     }
                 }

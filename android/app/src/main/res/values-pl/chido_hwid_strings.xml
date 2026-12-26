@@ -3,4 +3,6 @@
     <string name="chido_hwid_title">HWID dla %1$s</string>
     <string name="chido_hwid_note">SP-DECODE wygenerował ten HWID dla %1$s. Jeśli kupisz VIP, podaj ten HWID: podczas pobierania katalogu tutaj SP-DECODE zapyta %1$s z tym HWID i przyniesie Twój katalog VIP. Bez VIP otrzymasz darmowy katalog.</string>
     <string name="chido_hwid_copy">Kopiuj HWID</string>
+    <string name="hwid_settings_title">HWID aplikacji</string>
+    <string name="hwid_settings_detail">HWID wygenerowany przez SP-DECODE dla każdej aplikacji</string>
 </resources>

@@ -3,4 +3,6 @@
     <string name="chido_hwid_title">%1$s uchun HWID</string>
     <string name="chido_hwid_note">SP-DECODE bu HWID ni %1$s uchun yaratdi. VIP sotib olsangiz, shu HWID ni bering: katalogni bu yerda yuklab olganingizda SP-DECODE u bilan %1$s dan so\'raydi va VIP katalogingizni olib keladi. VIP bo\'lmasa bepul katalog olasiz.</string>
     <string name="chido_hwid_copy">HWID nusxalash</string>
+    <string name="hwid_settings_title">Ilova HWIDlari</string>
+    <string name="hwid_settings_detail">Har bir ilova uchun SP-DECODE yaratgan HWID</string>
 </resources>

@@ -3,4 +3,6 @@
     <string name="chido_hwid_title">%1$s için HWID</string>
     <string name="chido_hwid_note">SP-DECODE bu HWID\'yi %1$s için oluşturdu. VIP satın alırsanız bu HWID\'yi verin: kataloğu buradan indirdiğinizde SP-DECODE bununla %1$s hizmetine sorar ve VIP kataloğunuzu getirir. VIP olmadan ücretsiz kataloğu alırsınız.</string>
     <string name="chido_hwid_copy">HWID\'yi kopyala</string>
+    <string name="hwid_settings_title">Uygulama HWID’leri</string>
+    <string name="hwid_settings_detail">SP-DECODE tarafından her uygulama için oluşturulan HWID</string>
 </resources>

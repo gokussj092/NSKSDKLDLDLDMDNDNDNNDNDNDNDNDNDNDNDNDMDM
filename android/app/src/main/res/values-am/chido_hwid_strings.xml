@@ -3,4 +3,6 @@
     <string name="chido_hwid_title">HWID ለ %1$s</string>
     <string name="chido_hwid_note">SP-DECODE ይህን HWID ለ %1$s ፈጥሯል። VIP ከገዙ ይህን HWID ይስጡ፤ እዚህ ካታሎጉን ሲያወርዱ SP-DECODE በዚህ HWID %1$s ን ይጠይቃል እና የVIP ካታሎግዎን ያመጣል። VIP ከሌለ ነጻ ካታሎጉን ያገኛሉ።</string>
     <string name="chido_hwid_copy">HWID ቅዳ</string>
+    <string name="hwid_settings_title">የመተግበሪያ HWID</string>
+    <string name="hwid_settings_detail">SP-DECODE ለእያንዳንዱ መተግበሪያ የፈጠረው HWID</string>
 </resources>

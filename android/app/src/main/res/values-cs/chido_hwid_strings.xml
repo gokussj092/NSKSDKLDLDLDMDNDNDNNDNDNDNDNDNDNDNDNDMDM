@@ -3,4 +3,6 @@
     <string name="chido_hwid_title">HWID pro %1$s</string>
     <string name="chido_hwid_note">SP-DECODE vygeneroval tento HWID pro %1$s. Pokud si koupíte VIP, uveďte tento HWID: při stažení katalogu zde se SP-DECODE zeptá %1$s s tímto HWID a přinese váš VIP katalog. Bez VIP dostanete katalog zdarma.</string>
     <string name="chido_hwid_copy">Kopírovat HWID</string>
+    <string name="hwid_settings_title">HWID aplikací</string>
+    <string name="hwid_settings_detail">HWID vygenerované SP-DECODE pro každou aplikaci</string>
 </resources>
