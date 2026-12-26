@@ -30,6 +30,10 @@ class AppConfig:
     # here, the web service mounts the same host directory read-only.
     apk_download_dir: Path = PROJECT_DIR / "ApkDescargas"
     apk_download_base_url: str = "https://spdecode.xyz"
+    # Stored APKs live at most 12 hours (hard cap in apk_download.py).
+    # apk_download_ttl_days is the legacy key: old configs that still set
+    # it keep loading, but the value is capped to 12 hours, never days.
+    apk_download_ttl_hours: int = 12
     apk_download_ttl_days: int = 7
     telegram_api_base_url: str = "https://api.telegram.org"
     # Host side of the local Bot API container's data dir bind mount
@@ -173,6 +177,10 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
             )
         )
         apk_download_ttl_days = int(runtime_config.get("apk_download_ttl_days", 7))
+        apk_download_ttl_hours_raw = runtime_config.get("apk_download_ttl_hours")
+        apk_download_ttl_hours = (
+            None if apk_download_ttl_hours_raw is None
+            else int(apk_download_ttl_hours_raw))
         text_session_max_chars = int(
             runtime_config.get(
                 "text_session_max_chars",
@@ -188,8 +196,13 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
         raise ValueError("'runtime.max_file_size_mb' must be greater than zero.")
     if text_session_timeout_seconds < 30:
         raise ValueError("'runtime.text_session_timeout_seconds' must be at least 30.")
-    if not 1 <= apk_download_ttl_days <= 30:
-        raise ValueError("'runtime.apk_download_ttl_days' must be between 1 and 30.")
+    # 12-hour maximum: any configured TTL (new hours key, or a legacy
+    # days value from an old config) is capped instead of rejected, so
+    # upgrading never breaks startup and never keeps an APK over 12 hours.
+    if apk_download_ttl_hours is not None:
+        apk_download_ttl_hours = min(max(apk_download_ttl_hours, 1), 12)
+    else:
+        apk_download_ttl_hours = min(max(apk_download_ttl_days * 24, 1), 12)
     apk_download_base_url = str(
         os.getenv("SPDECODE_APK_DOWNLOAD_BASE_URL")
         or runtime_config.get("apk_download_base_url")
@@ -242,6 +255,7 @@ def load_config(path: Path = CONFIG_PATH) -> AppConfig:
             "ApkDescargas",
         ),
         apk_download_base_url=apk_download_base_url,
+        apk_download_ttl_hours=apk_download_ttl_hours,
         apk_download_ttl_days=apk_download_ttl_days,
         telegram_api_base_url=telegram_api_base_url,
         telegram_bot_api_dir=_resolve_project_path(

@@ -4,13 +4,83 @@
 // dedicated directory mounted read-only here. This route is intentionally
 // separate from the app-analysis download routes: no job, account or
 // signature, the 256-bit random token in the URL is the only credential.
-// There is no listing: only an exact token resolves, everything else is 404.
+// There is no public listing: only an exact token resolves, everything
+// else is 404. Stored APKs live at most 12 hours (APK_MAX_TTL_SECONDS):
+// entries written by older versions with a 7-day expiresAt are refused
+// once createdAt + 12 hours passes, and the bot deletes them on its
+// periodic sweep. listStoredApks below is panel-only (admin API,
+// support.read) and never exposes tokens.
 import {createReadStream} from 'node:fs';
-import {readFile, stat} from 'node:fs/promises';
+import {readFile, readdir, stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {Readable} from 'node:stream';
 
 export const APK_DOWNLOAD_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
+export const APK_MAX_TTL_SECONDS = 12 * 3600;
+
+// Real expiry honouring the 12-hour maximum. An invalid createdAt leaves
+// expiresAt as the only bound (mirrors effective_expires_at in Python).
+export function effectiveExpiresAt(entry) {
+  if (Number.isSafeInteger(entry?.createdAt) && entry.createdAt > 0
+      && Number.isSafeInteger(entry?.expiresAt)) {
+    return Math.min(entry.expiresAt, entry.createdAt + APK_MAX_TTL_SECONDS);
+  }
+  return entry?.expiresAt;
+}
+
+function apkRoot(root) {
+  return root || process.env.SPDECODE_APK_DOWNLOAD_ROOT || '/app/apk-descarga';
+}
+
+// Panel list of the APKs Pedro stored via Telegram: name, size and dates
+// only, never the token (the token is the download credential). Newest
+// first; count/total cover every stored pair even past the list cap.
+// A missing/unreadable root (not mounted yet) is an empty list, and
+// corrupt or half-deleted pairs are skipped, so the panel never breaks.
+export async function listStoredApks({root, limit = 200} = {}) {
+  const empty = {storedApks: [], storedApkCount: 0, storedApkTotalBytes: 0};
+  let names;
+  try {
+    names = await readdir(apkRoot(root));
+  } catch {
+    return empty;
+  }
+  const stems = names
+    .filter((name) => name.endsWith('.json')
+      && APK_DOWNLOAD_TOKEN_RE.test(name.slice(0, -'.json'.length)))
+    .map((name) => name.slice(0, -'.json'.length));
+  const entries = await Promise.all(stems.map(async (stem) => {
+    try {
+      const entry = JSON.parse(
+        await readFile(join(apkRoot(root), `${stem}.json`), 'utf8'));
+      const details = await stat(join(apkRoot(root), `${stem}.apk`));
+      if (!entry || typeof entry !== 'object'
+          || typeof entry.fileName !== 'string'
+          || !entry.fileName.toLowerCase().endsWith('.apk')
+          || !Number.isSafeInteger(entry.createdAt) || entry.createdAt <= 0
+          || !Number.isSafeInteger(entry.expiresAt)
+          || !details.isFile()) {
+        return null;
+      }
+      return {
+        fileName: entry.fileName,
+        size: details.size,
+        createdAt: entry.createdAt,
+        expiresAt: effectiveExpiresAt(entry),
+        origin: 'telegram',
+      };
+    } catch {
+      return null;
+    }
+  }));
+  const stored = entries.filter(Boolean)
+    .sort((a, b) => b.createdAt - a.createdAt);
+  return {
+    storedApks: stored.slice(0, limit),
+    storedApkCount: stored.length,
+    storedApkTotalBytes: stored.reduce((sum, entry) => sum + entry.size, 0),
+  };
+}
 const APK_MIME = 'application/vnd.android.package-archive';
 
 const baseHeaders = {
@@ -61,9 +131,10 @@ export function parseRange(header, size) {
 }
 
 export async function apkDownloadResponse(request, token, {
-  root = process.env.SPDECODE_APK_DOWNLOAD_ROOT || '/app/apk-descarga',
+  root,
   nowSeconds = Math.floor(Date.now() / 1000),
 } = {}) {
+  root = apkRoot(root);
   if (typeof token !== 'string' || !APK_DOWNLOAD_TOKEN_RE.test(token)) {
     return plain(404, 'Not found');
   }
@@ -84,7 +155,7 @@ export async function apkDownloadResponse(request, token, {
       || !details.isFile() || details.size !== entry.size) {
     return plain(404, 'Not found');
   }
-  if (entry.expiresAt <= nowSeconds) {
+  if (effectiveExpiresAt(entry) <= nowSeconds) {
     return plain(410, 'This download link has expired');
   }
   const range = parseRange(request.headers.get('range'), entry.size);

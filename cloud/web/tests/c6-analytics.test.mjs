@@ -4,15 +4,19 @@ import {test} from "node:test";
 import {randomBytes,scryptSync} from "node:crypto";
 import {adminLogin} from "../lib/c6-admin-auth.mjs";
 import {reportRequest} from "../lib/c6-admin-api.mjs";
-import {recordWorkerResult,usageReport,safeFormat,safeErrorCode} from "../lib/c6-ops-store.mjs";
+import {recordWorkerResult,usageReport,safeFormat,safeErrorCode,resetErrorBaselines,REPORT_RETENTION_DAYS,REPORT_WINDOWS} from "../lib/c6-ops-store.mjs";
+import {errorPurgeKeys,PURGE_RETENTION_DAYS} from "../lib/c15-admin-operations.mjs";
 
 class RedisFake {
-  constructor(){this.kv=new Map();this.hash=new Map();this.counter=new Map();}
+  constructor(){this.kv=new Map();this.hash=new Map();this.counter=new Map();this.expirations=[];this.lists=new Map();}
   async get(key){return this.kv.get(key)??null;}
   async set(key,value,opts={}){if(opts.NX&&this.kv.has(key))return null;this.kv.set(key,value);return "OK";}
   async eval(script,opts){if(script.includes("spdecode:throttle:v1"))return this.incr(opts.keys[0]);throw Error("Unsupported Lua");}
   async incr(key){const n=(this.counter.get(key)||0)+1;this.counter.set(key,n);return n;}
-  async expire(){return 1;}
+  async expire(key,seconds){this.expirations.push([key,seconds]);return 1;}
+  async hSet(key,field,value){const map=this.hash.get(key)||{};map[field]=value;this.hash.set(key,map);return 1;}
+  async lPush(key,value){this.lists.set(key,[value,...(this.lists.get(key)||[])]);return 1;}
+  async lTrim(key,a,b){this.lists.set(key,(this.lists.get(key)||[]).slice(a,b+1));return 1;}
   async hIncrBy(key,field,amount){
     const map=this.hash.get(key)||{};
     map[field]=(map[field]||0)+amount;this.hash.set(key,map);
@@ -24,6 +28,7 @@ class RedisFake {
     const commands=[];const obj={
       incr:(...args)=>{commands.push(["incr",...args]);return obj;},
       hIncrBy:(...args)=>{commands.push(["hIncrBy",...args]);return obj;},
+      hSet:(...args)=>{commands.push(["hSet",...args]);return obj;},
       expire:(...args)=>{commands.push(["expire",...args]);return obj;},
       exec:async()=>{for(const [method,...args] of commands)await this[method](...args);return [];}
     };return obj;
@@ -89,6 +94,8 @@ test("report API requires signed admin session, never supports public or malform
   const call=async u=>reportRequest(new Request(u,{headers:{cookie}}),args);
   assert.equal((await call(url+"?days=365")).status,400);
   assert.equal((await call(url+"?days=7&foo=bar")).status,400);
+  assert.equal((await call(url+"?days=30")).status,200);
+  assert.equal((await call(url+"?days=90")).status,200);
   const reportResponse=await call(url+"?days=7");
   assert.equal(reportResponse.status,200);
   assert.match(reportResponse.headers.get("cache-control"),/no-store/);
@@ -174,3 +181,58 @@ test("CSV uses aggregate rows and neutralizes spreadsheet formula prefixes",()=>
  assert.match(report,/text\/csv;charset=utf-8/);
 });
 
+
+test("month and 3-month windows read retained aggregates, retention is 93 days",async()=>{
+  assert.deepEqual([...REPORT_WINDOWS],[1,7,30,90]);
+  assert.equal(REPORT_RETENTION_DAYS,93);
+  const redis=new RedisFake();
+  const dayAgo=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+  // Seed retained daily hashes directly: 45 and 89 days ago.
+  redis.hash.set("spc6:telemetry:"+dayAgo(45),{
+    attempts:"3",success:"2",failed:"1",bytes:"300",
+    "format:hc:attempts":"3","format:hc:success":"2","format:hc:failed":"1",
+    "formatError:hc:ENGINE_TIMEOUT":"1"});
+  redis.hash.set("spc6:telemetry:"+dayAgo(89),{
+    attempts:"1",success:"1",bytes:"50",
+    "format:hc:attempts":"1","format:hc:success":"1"});
+  const month=await usageReport(redis,30);
+  assert.equal(month.daily.length,30);
+  assert.equal(month.window,"last_30_utc_days");
+  assert.equal(month.totalDecodes,0); // 45-day-old data is outside the month window
+  const quarter=await usageReport(redis,90);
+  assert.equal(quarter.daily.length,90);
+  assert.equal(quarter.window,"last_90_utc_days");
+  assert.equal(quarter.retentionDays,93);
+  assert.equal(quarter.totalDecodes,4);
+  assert.equal(quarter.successfulDecodes,3);
+  assert.equal(quarter.failedDecodes,1);
+  assert.equal(quarter.inputBytes,350);
+  await assert.rejects(usageReport(redis,365),/INVALID_REPORT_WINDOW/);
+  await assert.rejects(usageReport(redis,14),/INVALID_REPORT_WINDOW/);
+  // New writes expire after 93 days so the long windows keep accumulating.
+  await recordWorkerResult(redis,"success",{kind:"file",format:"hc",bytes:10});
+  assert.ok(redis.expirations.some(([,seconds])=>seconds===93*86400));
+  assert.ok(!redis.expirations.some(([,seconds])=>seconds===8*86400));
+});
+
+test("error reset baseline covers 90 days and purge keys cover 93 days",async()=>{
+  const redis=new RedisFake();
+  const dayAgo=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+  redis.hash.set("spc6:telemetry:"+dayAgo(45),{
+    attempts:"2",success:"1",failed:"1",
+    "format:hc:attempts":"2","format:hc:success":"1","format:hc:failed":"1",
+    "formatError:hc:ENGINE_TIMEOUT":"1"});
+  assert.equal((await usageReport(redis,90)).failedDecodes,1);
+  const reset=await resetErrorBaselines(redis,{scope:"all"});
+  assert.ok(reset.formatsReset>=1);
+  // The 45-day-old error stays hidden in the 90-day view after reset.
+  assert.equal((await usageReport(redis,90)).failedDecodes,0);
+  assert.ok(redis.expirations.some(([key,seconds])=>
+    key==="spc6:error-baselines"&&seconds===93*86400));
+  assert.equal(PURGE_RETENTION_DAYS,93);
+  const keys=errorPurgeKeys();
+  assert.equal(keys.length,93*4+2);
+  assert.ok(keys.includes("spc6:telemetry:"+dayAgo(92)));
+  assert.ok(keys.includes("spc14:obs:"+dayAgo(92)));
+  assert.deepEqual(keys.slice(-2),["spc6:error-baselines","spc14:alerts"]);
+});

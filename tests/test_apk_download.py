@@ -17,14 +17,18 @@ from unittest.mock import Mock, patch
 from spdecode.apk_download import (
     DEFAULT_TTL_SECONDS,
     MAX_APK_BYTES,
+    MAX_TTL_SECONDS,
     TOKEN_RE,
     ApkDownloadError,
+    capped_ttl_seconds,
     cleanup_expired,
     download_url,
+    effective_expires_at,
     read_entry,
     regenerate,
     download_telegram_file,
     resolve_local_bot_api_path,
+    start_periodic_cleanup,
     store_apk,
     store_apk_file,
     validate_apk,
@@ -86,6 +90,81 @@ class StoreTests(unittest.TestCase):
             validate_apk(buffer.getvalue(), "renamed.apk")
         self.assertEqual(ctx.exception.code, "NOT_APK")
 
+    def test_ttl_default_and_maximum_are_12_hours(self):
+        self.assertEqual(MAX_TTL_SECONDS, 12 * 3600)
+        self.assertEqual(DEFAULT_TTL_SECONDS, MAX_TTL_SECONDS)
+        self.assertEqual(capped_ttl_seconds(7 * 24 * 3600), MAX_TTL_SECONDS)
+        self.assertEqual(capped_ttl_seconds(3600), 3600)
+        self.assertEqual(capped_ttl_seconds(0), DEFAULT_TTL_SECONDS)
+        self.assertEqual(capped_ttl_seconds("junk"), DEFAULT_TTL_SECONDS)
+        # Even a caller asking for 7 days only gets 12 hours stored.
+        entry = store_apk(self.root, apk_bytes(), "a.apk", now=NOW,
+                          ttl_seconds=7 * 24 * 3600)
+        self.assertEqual(entry["expiresAt"], NOW + MAX_TTL_SECONDS)
+
+    def test_effective_expiry_caps_legacy_7_day_entries(self):
+        legacy = {"createdAt": NOW, "expiresAt": NOW + 7 * 24 * 3600}
+        self.assertEqual(effective_expires_at(legacy), NOW + MAX_TTL_SECONDS)
+        short = {"createdAt": NOW, "expiresAt": NOW + 3600}
+        self.assertEqual(effective_expires_at(short), NOW + 3600)
+        self.assertEqual(effective_expires_at({"expiresAt": NOW + 3600}),
+                         NOW + 3600)
+        self.assertEqual(effective_expires_at({}), 0)
+
+    def test_cleanup_removes_legacy_entry_past_12_hours(self):
+        # Stored by the old version: created 13 h ago, expiresAt 6 days
+        # ahead. The 12-hour maximum still deletes it.
+        token = "A" * 43
+        (self.root / f"{token}.apk").write_bytes(apk_bytes())
+        (self.root / f"{token}.json").write_text(json.dumps({
+            "fileName": "old.apk", "size": 1, "sha256": "0" * 64,
+            "createdAt": NOW - 13 * 3600,
+            "expiresAt": NOW + 6 * 24 * 3600,
+        }))
+        # A legacy entry only 11 h old survives until its 12th hour.
+        fresh = "B" * 43
+        (self.root / f"{fresh}.apk").write_bytes(apk_bytes())
+        (self.root / f"{fresh}.json").write_text(json.dumps({
+            "fileName": "fresh.apk", "size": 1, "sha256": "0" * 64,
+            "createdAt": NOW - 11 * 3600,
+            "expiresAt": NOW + 6 * 24 * 3600,
+        }))
+        self.assertEqual(cleanup_expired(self.root, now=NOW), 1)
+        self.assertFalse((self.root / f"{token}.apk").exists())
+        self.assertTrue((self.root / f"{fresh}.apk").exists())
+        self.assertEqual(cleanup_expired(self.root, now=NOW + 3600), 1)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_periodic_cleanup_sweeps_without_new_upload(self):
+        import threading
+        import time as time_module
+        old = store_apk(self.root, apk_bytes(), "old.apk",
+                        now=int(time_module.time()) - MAX_TTL_SECONDS - 60)
+        stop = threading.Event()
+        thread = start_periodic_cleanup(self.root, interval_seconds=60,
+                                        stop_event=stop)
+        try:
+            for _ in range(100):
+                if not (self.root / f"{old['token']}.apk").exists():
+                    break
+                time_module.sleep(0.02)
+            self.assertFalse((self.root / f"{old['token']}.apk").exists())
+            # Same root again: no second thread.
+            self.assertIs(start_periodic_cleanup(
+                self.root, interval_seconds=60, stop_event=stop), thread)
+        finally:
+            stop.set()
+            thread.join(timeout=5)
+        self.assertFalse(thread.is_alive())
+        # A missing directory never raises.
+        missing_stop = threading.Event()
+        missing = start_periodic_cleanup(self.root / "nope",
+                                         interval_seconds=60,
+                                         stop_event=missing_stop)
+        missing_stop.set()
+        missing.join(timeout=5)
+        self.assertFalse(missing.is_alive())
+
     def test_size_cap_is_the_existing_150mb(self):
         self.assertEqual(MAX_APK_BYTES, 150 * 1000 * 1000)
         with self.assertRaises(ApkDownloadError) as ctx:
@@ -113,6 +192,7 @@ class StoreTests(unittest.TestCase):
         later = NOW + 3600
         renewed = regenerate(self.root, entry["token"], now=later)
         self.assertNotEqual(renewed["token"], entry["token"])
+        self.assertEqual(renewed["createdAt"], later)
         self.assertEqual(renewed["expiresAt"], later + DEFAULT_TTL_SECONDS)
         self.assertIsNone(read_entry(self.root, entry["token"]))
         self.assertFalse((self.root / f"{entry['token']}.apk").exists())
@@ -128,6 +208,18 @@ class StoreTests(unittest.TestCase):
         with self.assertRaises(ApkDownloadError):
             regenerate(self.root, "../" + "A" * 40, now=NOW)
         self.assertIsNone(read_entry(self.root, "../../etc/passwd"))
+
+    def test_regenerate_rejects_legacy_entry_past_12_hours(self):
+        token = "C" * 43
+        (self.root / f"{token}.apk").write_bytes(apk_bytes())
+        (self.root / f"{token}.json").write_text(json.dumps({
+            "fileName": "old.apk", "size": 1, "sha256": "0" * 64,
+            "createdAt": NOW - 13 * 3600,
+            "expiresAt": NOW + 6 * 24 * 3600,
+        }))
+        with self.assertRaises(ApkDownloadError):
+            regenerate(self.root, token, now=NOW)
+        self.assertFalse((self.root / f"{token}.apk").exists())
 
 
 class HandlerTests(unittest.TestCase):
@@ -167,9 +259,21 @@ class HandlerTests(unittest.TestCase):
     def replies(self):
         return [call.args[1] for call in self.bot.reply_to.call_args_list]
 
+    def test_ttl_seconds_never_exceeds_12_hours(self):
+        # Legacy config in days (this fixture sets 7) caps to 12 hours.
+        self.assertEqual(self.handler._ttl_seconds(), MAX_TTL_SECONDS)
+        self.settings.apk_download_ttl_days = 30
+        self.assertEqual(self.handler._ttl_seconds(), MAX_TTL_SECONDS)
+        self.settings.apk_download_ttl_hours = 3
+        self.assertEqual(self.handler._ttl_seconds(), 3 * 3600)
+        self.settings.apk_download_ttl_hours = 99
+        self.assertEqual(self.handler._ttl_seconds(), MAX_TTL_SECONDS)
+        del self.settings.apk_download_ttl_hours
+
     def test_owner_apk_gets_exclusive_link(self):
         self.handler.handle_apk_document(self.message())
         (reply,) = self.replies()
+        self.assertIn("máximo 12 horas", reply)
         self.assertIn("https://spdecode.xyz/apk-descarga/", reply)
         token = reply.split("/apk-descarga/")[1].split()[0].strip()
         self.assertRegex(token, TOKEN_RE)
@@ -259,6 +363,29 @@ class HandlerTests(unittest.TestCase):
         reply = self.replies()[0]
         self.assertNotIn("no es un APK válido", reply)
         self.assertIn("servidor local", reply)
+
+
+class ConfigTtlTests(unittest.TestCase):
+    def load(self, runtime):
+        from spdecode.config import load_config
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "config.json"
+            path.write_text(json.dumps(
+                {"bot": {"token": "123:test"}, "runtime": runtime}))
+            return load_config(path)
+
+    def test_legacy_days_config_loads_capped_to_12_hours(self):
+        config = self.load({"apk_download_ttl_days": 7})
+        self.assertEqual(config.apk_download_ttl_hours, 12)
+        config = self.load({"apk_download_ttl_days": 30})
+        self.assertEqual(config.apk_download_ttl_hours, 12)
+
+    def test_hours_config_is_capped_to_12(self):
+        self.assertEqual(
+            self.load({"apk_download_ttl_hours": 5}).apk_download_ttl_hours, 5)
+        self.assertEqual(
+            self.load({"apk_download_ttl_hours": 48}).apk_download_ttl_hours, 12)
+        self.assertEqual(self.load({}).apk_download_ttl_hours, 12)
 
 
 class LocalBotApiPathTests(unittest.TestCase):

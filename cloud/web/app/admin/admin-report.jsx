@@ -41,46 +41,231 @@ function Rate({success,failed,attempts}){
  const total=success+failed; // Warnings and cleared historical errors never dilute the operational success rate.
  return <span>{total?Math.round(success/total*100)+" %":"—"}</span>;
 }
-function DailyLine({days}){
- const {locale,t}=useAdminI18n();
- const max=Math.max(1,...days.map(d=>d.successfulDecodes),...days.map(d=>d.failedDecodes));
- const points=key=>days.map((d,i)=>{
-  const x=18+(days.length===1?0:i*664/(days.length-1));
-  const y=165-d[key]/max*138;
-  return [x,y];
- });
- const path=key=>points(key).map(([x,y],i)=>(i===0?"M ":"L ")+x.toFixed(1)+" "+y.toFixed(1)).join(" ");
- const sums=days.reduce((total,d)=>total+d.successfulDecodes+d.failedDecodes,0);
+/* Multi-view charts (own SVG, no chart library). Every metric card carries
+   its own view selector; axes always scale to a rounded maximum above the
+   tallest value so no bar/line ever leaves the plot area. AMOLED palette:
+   white, greys and dark red only. */
+const VIEW_LABELS={
+ es:{line:"Líneas",area:"Área",bars:"Barras",stacked:"Barras apiladas",donut:"Dona",
+  hbars:"Barras",columns:"Columnas",table:"Tabla"},
+ en:{line:"Lines",area:"Area",bars:"Bars",stacked:"Stacked bars",donut:"Donut",
+  hbars:"Bars",columns:"Columns",table:"Table"}
+};
+const viewOptions=(locale,ids)=>ids.map(id=>[id,VIEW_LABELS[locale==="en"?"en":"es"][id]]);
+const DONUT_COLORS=["#f7f7f7","#991b1b","#a3a3a3","#7f1d1d","#d4d4d4","#525252",
+ "#b91c1c","#737373","#e5e5e5","#450a0a"];
+function niceMax(value){
+ if(!(value>0))return 1;
+ const pow=10**Math.floor(Math.log10(value)),n=value/pow;
+ return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*pow;
+}
+function ViewSelector({label,value,onChange,options}){
+ return <div className="sp-admin-view-selector" role="group" aria-label={label}>
+  {options.map(([id,text])=><button key={id} type="button" aria-pressed={value===id}
+   onClick={()=>onChange(id)}>{text}</button>)}
+ </div>;
+}
+function ChartTotals({items}){
+ return <div className="sp-admin-chart-totals">{items.map(([label,value,color])=>
+  <span key={label}>{color&&<i style={{background:color}}/>}{label}: <strong>{value}</strong></span>)}
+ </div>;
+}
+/* Time series: mode line | area | stacked (stacked with one series = bars). */
+function SeriesChart({labels,series,mode,format,ariaLabel}){
+ const n=labels.length,W=720,H=244,left=70,right=16,top=18,bottom=36;
+ const plotW=W-left-right,plotH=H-top-bottom;
+ const rawMax=mode==="stacked"
+  ?Math.max(0,...labels.map((_,i)=>series.reduce((sum,x)=>sum+(x.values[i]||0),0)))
+  :Math.max(0,...series.flatMap(x=>x.values));
+ const max=niceMax(rawMax);
+ const slot=plotW/Math.max(1,n);
+ const xLine=i=>n===1?left+plotW/2:left+i*plotW/(n-1);
+ const xBar=i=>left+slot*(i+.5);
+ const y=v=>top+plotH-(Math.min(v,max)/max)*plotH;
+ const step=Math.max(1,Math.ceil(n/9));
+ const linePath=x=>x.values.map((v,i)=>(i===0?"M ":"L ")+xLine(i).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
+ const areaPath=x=>linePath(x)+" L "+xLine(n-1).toFixed(1)+" "+y(0)+" L "+xLine(0).toFixed(1)+" "+y(0)+" Z";
+ const minWidth=Math.max(540,Math.min(1080,n*12));
+ return <div className="sp-admin-chart-scroll"><div className="sp-admin-chart-inner" style={{minWidth}}>
+  <svg className="sp-admin-chart-svg" viewBox={"0 0 "+W+" "+H} role="img" aria-label={ariaLabel}>
+   <title>{ariaLabel}</title>
+   {[0,.25,.5,.75,1].map(f=><g key={f}>
+    <line x1={left} y1={y(max*f)} x2={W-right} y2={y(max*f)} stroke={f===0?"#4a4a4a":"#2c2c2c"} strokeWidth="1"/>
+    <text x={left-8} y={y(max*f)+3} textAnchor="end" className="sp-admin-chart-axis">{format(max*f)}</text>
+   </g>)}
+   {mode==="stacked"&&labels.map((label,i)=>{
+    let acc=0;const barW=Math.min(44,slot*.68);
+    return <g key={label+i}>{series.map(x=>{
+     const v=x.values[i]||0,yTop=y(acc+v),height=Math.max(0,y(acc)-yTop);acc+=v;
+     return v>0?<rect key={x.label} x={xBar(i)-barW/2} y={yTop} width={barW} height={height}
+      fill={x.color} rx="2"><title>{label} · {x.label}: {format(v)}</title></rect>:null;
+    })}</g>;
+   })}
+   {mode!=="stacked"&&series.map(x=><g key={x.label}>
+    {mode==="area"&&n>1&&<path d={areaPath(x)} fill={x.color} opacity=".16" stroke="none"/>}
+    {n>1&&<path d={linePath(x)} stroke={x.color} strokeWidth="2.5" fill="none"
+     strokeLinejoin="round" strokeLinecap="round"/>}
+    {x.values.map((v,i)=><circle key={i} cx={xLine(i)} cy={y(v)} r={n>31?2.4:3.6} fill={x.color}>
+     <title>{labels[i]} · {x.label}: {format(v)}</title></circle>)}
+   </g>)}
+   {labels.map((label,i)=>(i%step===0||i===n-1)&&
+    <text key={label+i} x={mode==="stacked"?xBar(i):xLine(i)} y={H-12}
+     textAnchor={i===0?"start":i===n-1?"end":"middle"} className="sp-admin-chart-axis">{label}</text>)}
+  </svg>
+ </div></div>;
+}
+function DonutChart({rows,format,totalLabel,ariaLabel}){
+ const total=rows.reduce((sum,x)=>sum+x.value,0),r=76,c=2*Math.PI*r;
+ let offset=0;
+ return <div className="sp-admin-donut">
+  <svg viewBox="0 0 200 200" role="img" aria-label={ariaLabel}>
+   <title>{ariaLabel}</title>
+   <circle cx="100" cy="100" r={r} fill="none" stroke="#262626" strokeWidth="30"/>
+   {total>0&&rows.map((x,i)=>{
+    const len=x.value/total*c,gap=rows.length>1?2:0;
+    const seg=<circle key={x.label} cx="100" cy="100" r={r} fill="none"
+     stroke={x.color||DONUT_COLORS[i%DONUT_COLORS.length]} strokeWidth="30"
+     strokeDasharray={Math.max(0,len-gap)+" "+(c-Math.max(0,len-gap))}
+     strokeDashoffset={-offset} transform="rotate(-90 100 100)">
+     <title>{x.label}: {format(x.value)} ({total?Math.round(x.value/total*100):0} %)</title></circle>;
+    offset+=len;return seg;
+   })}
+   <text x="100" y="98" textAnchor="middle" className="sp-admin-donut-total">{format(total)}</text>
+   <text x="100" y="118" textAnchor="middle" className="sp-admin-chart-axis">{totalLabel}</text>
+  </svg>
+  <ul className="sp-admin-donut-legend">{rows.map((x,i)=><li key={x.label}>
+   <i style={{background:x.color||DONUT_COLORS[i%DONUT_COLORS.length]}}/>
+   <span>{x.label}</span><strong>{format(x.value)}</strong>
+   <small>{total?(x.value/total*100).toFixed(1):"0.0"} %</small></li>)}
+  </ul>
+ </div>;
+}
+function HorizontalBars({rows,format,tone="light"}){
+ const max=Math.max(1,...rows.map(x=>x.value));
+ const total=rows.reduce((sum,x)=>sum+x.value,0);
+ return <div className="sp-admin-ranked">{rows.map(x=>
+  <div className="sp-admin-ranked-row" key={x.label}
+   title={x.label+": "+format(x.value)+(total?" ("+(x.value/total*100).toFixed(1)+" %)":"")}>
+   <div className="sp-admin-ranked-head"><span>{x.label}{x.detail&&<small className="muted"> · {x.detail}</small>}</span>
+    <strong>{format(x.value)}{total?<small className="muted"> · {(x.value/total*100).toFixed(1)} %</small>:null}</strong></div>
+   <div className="sp-admin-ranked-track"><span className={"sp-admin-tone-"+tone}
+    style={{width:(x.value/max*100)+"%"}}/></div>
+  </div>)}
+ </div>;
+}
+function ColumnsChart({rows,format,tone="light",ariaLabel}){
+ const W=Math.max(560,rows.length*78),H=268,left=52,right=12,top=24,bottom=72;
+ const plotW=W-left-right,plotH=H-top-bottom,slot=plotW/Math.max(1,rows.length);
+ const max=niceMax(Math.max(0,...rows.map(x=>x.value)));
+ const y=v=>top+plotH-(Math.min(v,max)/max)*plotH;
+ const fill=tone==="error"?"#991b1b":tone==="warning"?"#737373":"#e5e5e5";
+ return <div className="sp-admin-chart-scroll"><div className="sp-admin-chart-inner" style={{minWidth:W}}>
+  <svg className="sp-admin-chart-svg" viewBox={"0 0 "+W+" "+H} role="img" aria-label={ariaLabel}>
+   <title>{ariaLabel}</title>
+   {[0,.25,.5,.75,1].map(f=><g key={f}>
+    <line x1={left} y1={y(max*f)} x2={W-right} y2={y(max*f)} stroke={f===0?"#4a4a4a":"#2c2c2c"} strokeWidth="1"/>
+    <text x={left-8} y={y(max*f)+3} textAnchor="end" className="sp-admin-chart-axis">{format(max*f)}</text>
+   </g>)}
+   {rows.map((x,i)=>{
+    const cx=left+slot*(i+.5),barW=Math.min(46,slot*.62);
+    const short=x.label.length>20?x.label.slice(0,19)+"…":x.label;
+    return <g key={x.label}>
+     <rect x={cx-barW/2} y={y(x.value)} width={barW} height={Math.max(0,y(0)-y(x.value))}
+      fill={x.color||fill} rx="3"><title>{x.label}: {format(x.value)}</title></rect>
+     <text x={cx} y={y(x.value)-6} textAnchor="middle" className="sp-admin-chart-value">{format(x.value)}</text>
+     <text x={cx} y={H-bottom+16} textAnchor="end" className="sp-admin-chart-axis"
+      transform={"rotate(-28 "+cx+" "+(H-bottom+16)+")"}>{short}</text>
+    </g>;
+   })}
+  </svg>
+ </div></div>;
+}
+function ShareTable({rows,format,labelHeader,valueHeader,locale}){
+ const total=rows.reduce((sum,x)=>sum+x.value,0);
+ return <div className="admin-table-wrap"><table className="admin-table sp-admin-share-table">
+  <thead><tr><th>{labelHeader}</th><th>{valueHeader}</th><th>{locale==="en"?"Share":"% del total"}</th></tr></thead>
+  <tbody>{rows.map(x=><tr key={x.label}><th scope="row">{x.label}</th>
+   <td>{format(x.value)}</td><td>{total?(x.value/total*100).toFixed(1):"0.0"} %</td></tr>)}
+  </tbody></table></div>;
+}
+function DailyActivity({days}){
+ const {locale,t}=useAdminI18n();const number=useNumber();
+ const [view,setView]=useState("line");
+ const series=[
+  {label:t("report.correct"),color:"#f7f7f7",values:days.map(d=>d.successfulDecodes)},
+  {label:t("report.failed"),color:"#b91c1c",values:days.map(d=>d.failedDecodes)},
+  {label:t("report.warnings"),color:"#8a8a8a",values:days.map(d=>d.warnings||0)}
+ ];
+ const totals=series.map(x=>x.values.reduce((a,b)=>a+b,0));
+ const total=totals.reduce((a,b)=>a+b,0);
+ const format=v=>number.format(Math.round(v));
  return <section className="admin-card admin-report-card">
-  <div className="sp-admin-section-heading"><div><h2>{t("report.dailyTitle")}</h2><p className="muted">{t("report.dailySubtitle")}</p></div>
-   <div className="sp-admin-legend"><span><i className="sp-admin-key-success"/> {t("report.correct")}</span><span><i className="sp-admin-key-error"/> {t("report.failed")}</span></div>
-  </div>
-  {sums===0?<p className="muted">{locale==="en"?"No decryptions recorded in this interval yet.":"Todavía no hay descifrados registrados durante este intervalo."}</p>:
-   <div className="sp-admin-line-chart">
-    <svg viewBox="0 0 700 190" role="img" aria-label="Serie temporal de descifrados correctos y fallidos" preserveAspectRatio="none">
-     {[35,80,125,165].map(y=><line key={y} x1="18" y1={y} x2="682" y2={y} stroke="#313131" strokeWidth="1"/>)}
-     <path d={path("successfulDecodes")} stroke="#f7f7f7" strokeWidth="3" fill="none" strokeLinejoin="round" strokeLinecap="round"/>
-     <path d={path("failedDecodes")} stroke="#991b1b" strokeWidth="2.5" fill="none" strokeLinejoin="round" strokeLinecap="round"/>
-     {days.length===1&&points("successfulDecodes").map(([x,y],i)=><circle key={i} cx={x} cy={y} r="5" fill="#f7f7f7"/>)}
-    </svg>
-    <div className="sp-admin-chart-labels">{days.map(d=><small key={d.date}>{d.date.slice(5)}</small>)}</div>
-   </div>}
+  <div className="sp-admin-section-heading"><div><h2>{t("report.dailyTitle")}</h2>
+   <p className="muted">{t("report.dailySubtitle")}</p></div>
+   <ViewSelector label={t("report.dailyTitle")} value={view} onChange={setView}
+    options={viewOptions(locale,["line","area","stacked","donut"])}/></div>
+  <ChartTotals items={[
+   [locale==="en"?"Total requests":"Peticiones totales",format(total)],
+   [series[0].label,format(totals[0]),series[0].color],
+   [series[1].label,format(totals[1]),series[1].color],
+   [series[2].label,format(totals[2]),series[2].color],
+   [locale==="en"?"Daily average":"Promedio diario",days.length?format(total/days.length):"0"]]}/>
+  {total===0?<p className="muted">{locale==="en"?"No decryptions recorded in this interval yet.":"Todavía no hay descifrados registrados durante este intervalo."}</p>
+   :view==="donut"
+    ?<DonutChart format={format} totalLabel={t("report.operations")}
+      ariaLabel={t("report.dailyTitle")}
+      rows={series.map((x,i)=>({label:x.label,value:totals[i],color:x.color}))}/>
+    :<SeriesChart labels={days.map(d=>d.date.slice(5))} series={series}
+      mode={view} format={format} ariaLabel={t("report.dailyTitle")}/>}
  </section>;
 }
-function HourlyBars({hours}){
- const {locale,t}=useAdminI18n();
- const max=Math.max(1,...hours.map(h=>h.successfulDecodes+h.failedDecodes));
- const total=hours.reduce((n,h)=>n+h.successfulDecodes+h.failedDecodes,0);
+function ConsumptionCard({days}){
+ const {locale}=useAdminI18n();const number=useNumber();
+ const [view,setView]=useState("area");
+ const values=days.map(d=>d.inputBytes||0);
+ const total=values.reduce((a,b)=>a+b,0);
+ const peak=days.reduce((best,d)=>(d.inputBytes||0)>(best?.inputBytes||0)?d:best,null);
+ const format=v=>size(Math.round(v),number);
+ const title=locale==="en"?"Input consumption per day":"Consumo de entrada por día";
  return <section className="admin-card admin-report-card">
-  <div className="sp-admin-section-heading"><div><h2>{t("report.hourlyTitle")}</h2><p className="muted">{t("report.hourlySubtitle")}</p></div></div>
-  {total===0?<p className="muted">{locale==="en"?"The chart will appear once new operations are recorded by the hourly counter.":"La gráfica aparecerá cuando se registren nuevas operaciones con el contador horario."}</p>:
-   <div className="sp-admin-hourly-scroll"><div className="sp-admin-hourly" role="img" aria-label="Número de solicitudes procesadas por hora durante las últimas 48 horas">
-    {hours.map((h,i)=><div className="sp-admin-hour" key={h.hour} title={h.hour+": "+(h.successfulDecodes+h.failedDecodes)+" "+t("report.operations")}
-     style={{height:Math.max(1,(h.successfulDecodes+h.failedDecodes)/max*100)+"%"}}>
-     {(i%8===0)&&<span>{h.hour.slice(11,13)}h</span>}
-    </div>)}
-   </div></div>}
-  <small className="muted">{locale==="en"?"Limited retention. Figures from before this telemetry was deployed are not reconstructed.":"Retención limitada. Las cifras anteriores al despliegue de esta telemetría no se reconstruyen."}</small>
+  <div className="sp-admin-section-heading"><div><h2>{title}</h2>
+   <p className="muted">{locale==="en"?"Bytes processed · UTC":"Bytes procesados · UTC"}</p></div>
+   <ViewSelector label={title} value={view} onChange={setView}
+    options={viewOptions(locale,["line","area","bars"])}/></div>
+  <ChartTotals items={[
+   [locale==="en"?"Total":"Total",format(total)],
+   [locale==="en"?"Daily average":"Promedio diario",days.length?format(total/days.length):format(0)],
+   [locale==="en"?"Peak day":"Día máximo",peak?peak.date+" · "+format(peak.inputBytes||0):"—"]]}/>
+  {total===0?<p className="muted">{locale==="en"?"No input bytes recorded in this interval yet.":"Todavía no hay bytes de entrada registrados durante este intervalo."}</p>
+   :<SeriesChart labels={days.map(d=>d.date.slice(5))}
+     series={[{label:title,color:"#f7f7f7",values}]}
+     mode={view==="bars"?"stacked":view} format={format} ariaLabel={title}/>}
+ </section>;
+}
+function HourlyActivity({hours}){
+ const {locale,t}=useAdminI18n();const number=useNumber();
+ const [view,setView]=useState("bars");
+ const series=[
+  {label:t("report.correct"),color:"#f7f7f7",values:hours.map(h=>h.successfulDecodes)},
+  {label:t("report.failed"),color:"#b91c1c",values:hours.map(h=>h.failedDecodes)}
+ ];
+ const totals=series.map(x=>x.values.reduce((a,b)=>a+b,0));
+ const total=totals.reduce((a,b)=>a+b,0);
+ const format=v=>number.format(Math.round(v));
+ return <section className="admin-card admin-report-card">
+  <div className="sp-admin-section-heading"><div><h2>{t("report.hourlyTitle")}</h2>
+   <p className="muted">{t("report.hourlySubtitle")}</p></div>
+   <ViewSelector label={t("report.hourlyTitle")} value={view} onChange={setView}
+    options={viewOptions(locale,["bars","line","area"])}/></div>
+  <ChartTotals items={[
+   [locale==="en"?"Total (48 h)":"Total (48 h)",format(total)],
+   [series[0].label,format(totals[0]),series[0].color],
+   [series[1].label,format(totals[1]),series[1].color]]}/>
+  {total===0?<p className="muted">{locale==="en"?"The chart will appear once new operations are recorded by the hourly counter.":"La gráfica aparecerá cuando se registren nuevas operaciones con el contador horario."}</p>
+   :<SeriesChart labels={hours.map(h=>h.hour.slice(5,10)+" "+h.hour.slice(11,13)+"h")}
+     series={series} mode={view==="bars"?"stacked":view} format={format}
+     ariaLabel={t("report.hourlyTitle")}/>}
+  <small className="muted">{locale==="en"?"Hourly detail covers the last 48 hours; daily aggregates are retained for 93 days. Figures from before this telemetry was deployed are not reconstructed.":"El detalle horario cubre las últimas 48 horas; los agregados diarios se conservan 93 días. Las cifras anteriores al despliegue de esta telemetría no se reconstruyen."}</small>
  </section>;
 }
 function FormatTable({rows,empty,onReset,busy=false}){
@@ -131,18 +316,65 @@ function Incidents({report,onReset,busy}){
   </section>
  </>;
 }
-function RankedBars({title,subtitle,rows,empty}) {
+function RankedBars({title,subtitle,rows,empty,tone="light"}) {
  const {locale}=useAdminI18n();const number=useNumber();
+ const [view,setView]=useState("hbars");
  empty=empty||(locale==="en"?"Not enough data":"Sin datos suficientes");
- const top=rows.slice(0,10),max=Math.max(1,...top.map(x=>x.value));
+ const top=rows.slice(0,10);
+ const totalAll=rows.reduce((sum,x)=>sum+x.value,0);
+ const totalTop=top.reduce((sum,x)=>sum+x.value,0);
+ const donutRows=rows.length>8
+  ?[...rows.slice(0,8),{label:locale==="en"?"Others":"Otros",
+     value:rows.slice(8).reduce((sum,x)=>sum+x.value,0)}]
+  :top;
+ const format=v=>number.format(Math.round(v));
  return <section className="admin-card admin-report-card">
-  <div className="sp-admin-section-heading"><div><h2>{title}</h2><p className="muted">{subtitle}</p></div></div>
-  {!top.length?<p className="muted">{empty}</p>:<div className="sp-admin-ranked">
-   {top.map(x=><div className="sp-admin-ranked-row" key={x.label}>
-    <div className="sp-admin-ranked-head"><span>{x.label}</span><strong>{number.format(x.value)}</strong></div>
-    <div className="sp-admin-ranked-track"><span style={{width:(x.value/max*100)+"%"}}/></div>
-   </div>)}
-  </div>}
+  <div className="sp-admin-section-heading"><div><h2>{title}</h2><p className="muted">{subtitle}</p></div>
+   <ViewSelector label={title} value={view} onChange={setView}
+    options={viewOptions(locale,["hbars","columns","donut","table"])}/></div>
+  {!top.length?<p className="muted">{empty}</p>:<>
+   <ChartTotals items={[
+    [locale==="en"?"Total":"Total",format(totalAll)],
+    ["Top 10",format(totalTop)+(totalAll?" · "+(totalTop/totalAll*100).toFixed(1)+" %":"")]]}/>
+   {view==="hbars"&&<HorizontalBars rows={top} format={format} tone={tone}/>}
+   {view==="columns"&&<ColumnsChart rows={top} format={format} tone={tone} ariaLabel={title}/>}
+   {view==="donut"&&<DonutChart rows={donutRows} format={format}
+     totalLabel={locale==="en"?"total":"total"} ariaLabel={title}/>}
+   {view==="table"&&<ShareTable rows={top} format={format} locale={locale}
+     labelHeader={title} valueHeader={locale==="en"?"Count":"Cantidad"}/>}
+  </>}
+ </section>;
+}
+function ServiceCard({services}){
+ const {locale,t}=useAdminI18n();const number=useNumber();
+ const [view,setView]=useState("donut");
+ const rows=channels.map(([id,nameEs,nameEn],i)=>{
+  const item=services.find(x=>x.service===id)||{successfulDecodes:0,failedDecodes:0,attempts:0};
+  const attempts=item.attempts??(item.successfulDecodes+item.failedDecodes);
+  return {id,label:locale==="en"?nameEn:nameEs,value:attempts,item,
+   color:DONUT_COLORS[i*2%DONUT_COLORS.length],
+   detail:t("report.correct")+" "+number.format(item.successfulDecodes)+" · "+
+    t("report.failed")+" "+number.format(item.failedDecodes)};
+ });
+ const total=rows.reduce((sum,x)=>sum+x.value,0);
+ const format=v=>number.format(Math.round(v));
+ return <section className="admin-card admin-report-card">
+  <div className="sp-admin-section-heading"><div><h2>{t("report.byService")}</h2>
+   <p className="muted">{locale==="en"?"Requests by channel":"Peticiones por canal"}</p></div>
+   <ViewSelector label={t("report.byService")} value={view} onChange={setView}
+    options={viewOptions(locale,["donut","hbars","table"])}/></div>
+  <ChartTotals items={[[locale==="en"?"Total requests":"Peticiones totales",format(total)]]}/>
+  {view==="donut"&&<DonutChart rows={rows} format={format}
+    totalLabel={t("report.operations")} ariaLabel={t("report.byService")}/>}
+  {view==="hbars"&&<HorizontalBars rows={rows} format={format}/>}
+  {view==="table"&&<div className="admin-table-wrap"><table className="admin-table">
+   <thead><tr><th>{t("report.service")}</th><th>{t("report.uses")}</th><th>{t("report.correct")}</th><th>{t("report.failed")}</th><th>{t("report.success")}</th></tr></thead>
+   <tbody>{rows.map(row=><tr key={row.id}>
+    <th scope="row">{row.label}</th><td>{number.format(row.value)}</td>
+    <td>{number.format(row.item.successfulDecodes)}</td><td>{number.format(row.item.failedDecodes)}</td>
+    <td><Rate success={row.item.successfulDecodes} failed={row.item.failedDecodes} attempts={row.item.attempts}/></td>
+   </tr>)}</tbody>
+  </table></div>}
  </section>;
 }
 function safeCsvCell(value){
@@ -204,7 +436,7 @@ export default function AdminReport({view="analytics"}){
 
  async function purgeErrors(){
   if(resetBusy||loading)return;
-  const confirm=window.prompt("OPERACIÓN IRREVERSIBLE: elimina los errores retenidos (hasta 8 días), reportes técnicos de error y alertas. Conserva éxitos, advertencias y estadísticas de instalaciones. Para confirmar escribe PURGAR_ERRORES.");
+  const confirm=window.prompt("OPERACIÓN IRREVERSIBLE: elimina los errores retenidos (hasta 93 días), reportes técnicos de error y alertas. Conserva éxitos, advertencias y estadísticas de instalaciones. Para confirmar escribe PURGAR_ERRORES.");
   if(confirm!=="PURGAR_ERRORES")return;
   setResetBusy(true);setResetNote("");setError("");
   try{
@@ -240,8 +472,11 @@ export default function AdminReport({view="analytics"}){
  return <section className="sp-admin-report">
   <div className="admin-report-toolbar">
    <div className="admin-range" role="group" aria-label={t("report.period")}>
-    <button type="button" aria-pressed={days===1} onClick={()=>setDays(1)}>{t("report.todayUtc")}</button>
-    <button type="button" aria-pressed={days===7} onClick={()=>setDays(7)}>{t("report.last7")}</button>
+    {[[1,t("report.todayUtc")],[7,locale==="en"?"Week · 7 days":"Semana · 7 días"],
+      [30,locale==="en"?"Month · 30 days":"Mes · 30 días"],
+      [90,locale==="en"?"3 months · 90 days":"3 meses · 90 días"]].map(([value,label])=>
+     <button key={value} type="button" aria-pressed={days===value}
+      onClick={()=>setDays(value)}>{label}</button>)}
    </div>
    <div className="sp-admin-toolbar-actions">{view==="reports"&&canWriteErrors&&<button type="button" className="button subtle" disabled={loading||resetBusy} onClick={()=>resetErrors()}>{t("report.resetIndicator")}</button>}
     {view==="analytics"&&<button type="button" className="button subtle" disabled={!report||loading||!filteredFormats.length} onClick={()=>downloadAggregateCsv(filteredFormats,days,locale)}>{t("report.exportCsv")}</button>}
@@ -250,7 +485,7 @@ export default function AdminReport({view="analytics"}){
   {view==="reports"&&canWriteErrors&&<section className="admin-card sp-admin-purge-panel" aria-label="Limpieza real de errores">
    <div><h2>{t("report.errorsAdmin")}</h2>
     <p className="muted">El reinicio por formato solo ajusta los indicadores. La purga real elimina de Redis los fallos retenidos de todos los servicios, sus incidentes y alertas, sin borrar aciertos, advertencias, instalaciones estimadas ni las configuraciones del servidor. Los nuevos errores aparecerán inmediatamente.</p>
-    <small className="muted">Alcance: registros operativos de hasta 8 días. No elimina registros externos del sistema operativo, Nginx ni Docker.</small>
+    <small className="muted">Alcance: registros operativos de hasta 93 días. No elimina registros externos del sistema operativo, Nginx ni Docker.</small>
    </div>
    <button type="button" className="button sp-admin-destructive" onClick={purgeErrors} disabled={resetBusy||loading}>
     {resetBusy?t("report.processing"):t("report.purge")}
@@ -266,24 +501,21 @@ export default function AdminReport({view="analytics"}){
     <article className="admin-card"><span className="muted">{t("report.errorsSinceReset")}</span><strong>{number.format(report.failedDecodes)}</strong></article>
     <article className="admin-card"><span className="muted">{t("report.warnings")}</span><strong>{number.format(report.warnings||0)}</strong></article>
     <article className="admin-card"><span className="muted">{t("report.inputProcessed")}</span><strong>{size(report.inputBytes,number)}</strong></article>
+    <article className="admin-card"><span className="muted">{locale==="en"?"Operational success rate":"Tasa de éxito operativo"}</span><strong><Rate success={report.successfulDecodes} failed={report.failedDecodes} attempts={report.totalDecodes}/></strong></article>
    </div>}
-   <p className="muted">Las cifras principales son solo de usuarios. El refresco interno de catálogos se muestra aparte y no entra en la tasa de error de usuario. Retención de {report.retentionDays} días. Los informes contienen métricas agregadas, no archivos ni credenciales. La tasa de éxito operativo se calcula con correctos y errores actualmente contabilizados, sin penalizar advertencias. Reiniciar por formato solo mueve la línea base; la purga real elimina los fallos retenidos. Los bytes procesados históricos y las mediciones de latencia se conservan.</p>
+   <p className="muted">Las cifras principales son solo de usuarios. El refresco interno de catálogos se muestra aparte y no entra en la tasa de error de usuario. Retención de {report.retentionDays} días. Los informes contienen métricas agregadas, no archivos ni credenciales. La tasa de éxito operativo se calcula con correctos y errores actualmente contabilizados, sin penalizar advertencias. Reiniciar por formato solo mueve la línea base; la purga real elimina los fallos retenidos. Los bytes procesados históricos y las mediciones de latencia se conservan. {locale==="en"
+     ?"Month (30 days) and 3-month (90 days) windows accumulate from the deployment of the 93-day retention; earlier history is not reconstructed, so those periods fill in gradually."
+     :"Los periodos de mes (30 días) y 3 meses (90 días) se acumulan desde el despliegue de la retención de 93 días; el histórico anterior no se reconstruye, así que esos periodos se llenan poco a poco."}</p>
    {(report.resets||[]).length>0&&<p className="muted">Reinicios activos por formato: {report.resets.length}. Los errores anteriores al último reinicio quedan excluidos de los indicadores actuales hasta vencer la retención.</p>}
    {view!=="reports"?<>
-    <DailyLine days={report.daily||[]}/>
-    <HourlyBars hours={report.hourlyLast48||[]}/>
+    <DailyActivity days={report.daily||[]}/>
+    <ConsumptionCard days={report.daily||[]}/>
+    <HourlyActivity hours={report.hourlyLast48||[]}/>
     <div className="sp-admin-charts-grid"><RankedBars title={t("report.topExtensions")} subtitle={locale==="en"?"Top 10 · real operations, including pre-reset results":"Top 10 · operaciones reales, incluidos los resultados previos al reinicio"} rows={rowsFor(fileFormats)}/>
      <RankedBars title={t("report.topCatalogs")} subtitle={locale==="en"?"Top 10 · requested providers and catalogs":"Top 10 · proveedores y catálogos solicitados"} rows={rowsFor(vpnFormats)}/>
-     <RankedBars title={t("report.newErrorCodes")} subtitle={locale==="en"?"Only errors after the last reset":"Solo errores posteriores al último reinicio"} rows={(report.errors||[]).map(x=>({label:errorNames[x.code]||x.code,value:x.count}))}/>
-     <RankedBars title={t("report.warningCodes")} subtitle={locale==="en"?"Not infrastructure failures":"No equivalen a fallos de infraestructura"} rows={(report.warningCodes||[]).map(x=>({label:errorNames[x.code]||x.code,value:x.count}))}/></div>
-    <section className="admin-card admin-report-card"><h2>{t("report.byService")}</h2>
-     <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{t("report.service")}</th><th>{t("report.correct")}</th><th>{t("report.failed")}</th><th>{t("report.success")}</th></tr></thead>
-      <tbody>{channels.map(([id,nameEs,nameEn])=>{const name=locale==="en"?nameEn:nameEs;const item=services.find(x=>x.service===id)||{successfulDecodes:0,failedDecodes:0};return <tr key={id}>
-       <th scope="row">{name}</th><td>{number.format(item.successfulDecodes)}</td><td>{number.format(item.failedDecodes)}</td>
-       <td><Rate success={item.successfulDecodes} failed={item.failedDecodes} attempts={item.attempts}/></td>
-      </tr>;})}</tbody>
-     </table></div>
-    </section>
+     <RankedBars title={t("report.newErrorCodes")} subtitle={locale==="en"?"Only errors after the last reset":"Solo errores posteriores al último reinicio"} tone="error" rows={(report.errors||[]).map(x=>({label:errorNames[x.code]||x.code,value:x.count}))}/>
+     <RankedBars title={t("report.warningCodes")} subtitle={locale==="en"?"Not infrastructure failures":"No equivalen a fallos de infraestructura"} tone="warning" rows={(report.warningCodes||[]).map(x=>({label:errorNames[x.code]||x.code,value:x.count}))}/></div>
+    <ServiceCard services={services}/>
     <section className="admin-card admin-report-card"><h2>{locale==="en"?"Internal catalog refresh (not users)":"Refresco interno de catálogos (no usuarios)"}</h2>
      <p className="muted">{locale==="en"?"Scheduler retries of providers, with exponential backoff for dead ones. Excluded from user totals and error rate; shown so provider health stays visible.":"Reintentos del programador sobre proveedores, con espera exponencial para los caídos. Excluido de totales y tasa de error de usuario; se muestra para mantener visible la salud de cada proveedor."}</p>
      <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{t("report.formatProvider")}</th><th>{t("report.uses")}</th><th>{t("report.correct")}</th><th>{t("report.failed")}</th><th>{t("report.warnings")}</th></tr></thead>

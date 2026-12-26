@@ -2,7 +2,10 @@
  * paths, IPs, users, credentials, URLs, raw exceptions, or decoded JSON.
  * Only known service/format codes from c6-ops-store enter this module. */
 import {readFile} from "node:fs/promises";
-const TTL=8*86400, PREFIX="spc14:obs:", ALERTS="spc14:alerts", AUDIT="spc14:admin-actions";
+// 93-day aggregate retention so month / 3-month observability windows
+// accumulate from deployment onward; nothing older is reconstructed.
+export const OBS_RETENTION_DAYS=93;
+const TTL=OBS_RETENTION_DAYS*86400, PREFIX="spc14:obs:", ALERTS="spc14:alerts", AUDIT="spc14:admin-actions";
 export const ALERT_PAUSE_KEY="spc14:alerts:pause-until";
 const SAMPLE_LIMIT=20, LIMITS=[100,250,500,1000,2000,5000,10000,20000,45000,120000,300000];
 const CATEGORIES={
@@ -87,6 +90,7 @@ export async function recordOpsTelemetry(redis,{format,service,outcome,errorCode
  await redis.lTrim(ALERTS,0,99);await redis.expire(ALERTS,TTL);
 }
 export async function readOpsReport(redis,days=7){
+ if(![1,7,30,90].includes(days))throw Error("INVALID_REPORT_WINDOW");
  const dates=Array.from({length:days},(_,i)=>day(days-1-i));
  const pages=await Promise.all(dates.map(x=>redis.hGetAll(PREFIX+x)));
  const groups=new Map(),versions=new Map(),exporters=new Map();
@@ -132,7 +136,7 @@ export async function readOpsReport(redis,days=7){
    .sort((a,b)=>b.count-a.count).slice(0,30),
   formatVersions:[...exporters].map(([k,count])=>{const [format,version]=k.split("|");return {format,version,count};})
    .sort((a,b)=>b.count-a.count).slice(0,80),
-  actions,alertsPausedUntil,latencyMethod:"bounded_histogram",retentionDays:8,
+  actions,alertsPausedUntil,latencyMethod:"bounded_histogram",retentionDays:OBS_RETENTION_DAYS,
   thresholds:{unresponsive:"3 consecutive network/timeout failures",highFailureRatio:"5 of last 10 operations",cooldownMinutes:60}};
 }
 export async function recordAdminAudit(redis,{scope,format,at,formatsReset,mode="reset",

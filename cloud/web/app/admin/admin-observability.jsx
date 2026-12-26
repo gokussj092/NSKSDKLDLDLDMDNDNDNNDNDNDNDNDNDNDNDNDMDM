@@ -84,8 +84,9 @@ export default function AdminObservability({mode="analytics"}){
    <h2>Observabilidad operativa</h2>
    <div className="sp-admin-toolbar-actions">
     <div className="admin-range" role="group" aria-label="Periodo de observabilidad">
-     <button type="button" aria-pressed={days===1} onClick={()=>setDays(1)}>Hoy</button>
-     <button type="button" aria-pressed={days===7} onClick={()=>setDays(7)}>7 días</button>
+     {[[1,"Hoy"],[7,"Semana · 7 días"],[30,"Mes · 30 días"],[90,"3 meses · 90 días"]]
+      .map(([value,label])=><button key={value} type="button" aria-pressed={days===value}
+       onClick={()=>setDays(value)}>{label}</button>)}
     </div>
     <button type="button" className="button subtle" onClick={()=>refresh()} disabled={loading}>Actualizar</button>
    </div>
@@ -135,7 +136,7 @@ export default function AdminObservability({mode="analytics"}){
        <td>{percent(x.afterErrorPercent)}</td></tr>)}
       {!comparison.length&&<tr><td colSpan={5}>Reinicia los errores de un formato para iniciar una comparación.</td></tr>}
      </tbody></table></div>
-     <p className="muted">La comparación utiliza un máximo de siete días UTC. Cuando faltan muestras anteriores o posteriores, no se calcula una tasa. Nunca se inventan datos históricos.</p>
+     <p className="muted">La comparación utiliza un máximo de noventa días UTC (retención agregada de 93 días; el histórico anterior al despliegue no se reconstruye). Cuando faltan muestras anteriores o posteriores, no se calcula una tasa. Nunca se inventan datos históricos.</p>
     </Panel>
     <Panel title="Latencia por motor o proveedor" subtitle="Media y P95 estimado por histograma, sin almacenar solicitudes ni resultados">
      <div className="admin-table-wrap"><table className="admin-table"><thead><tr>

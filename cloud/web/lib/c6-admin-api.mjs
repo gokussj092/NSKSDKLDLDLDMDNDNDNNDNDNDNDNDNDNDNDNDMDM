@@ -356,7 +356,7 @@ export async function reportRequest(request,options={}) {
     const keys=[...url.searchParams.keys()];
     if(keys.some(k=>k!=="days") || keys.length>1)return error("INVALID_REQUEST",400);
     const days=url.searchParams.get("days")||"7";
-    if(!["1","7"].includes(days))return error("INVALID_REQUEST",400);
+    if(!["1","7","30","90"].includes(days))return error("INVALID_REQUEST",400);
     return api({report:await usageReport(redis,Number(days)),
       canWriteErrors:access.principal.owner===true},200,
       {"Cache-Control":"private, no-store, max-age=0"});
@@ -477,7 +477,7 @@ export async function observabilityRequest(request,options={}){
   const url=new URL(request.url),keys=[...url.searchParams.keys()];
   if(keys.length>1||keys.some(k=>k!=="days"))return error("INVALID_REQUEST",400);
   const days=url.searchParams.get("days")||"7";
-  if(!["1","7"].includes(days))return error("INVALID_REQUEST",400);
+  if(!["1","7","30","90"].includes(days))return error("INVALID_REQUEST",400);
   const [report,observability,health]=await Promise.all([
    usageReport(redis,Number(days)),
    readOpsReport(redis,Number(days)),

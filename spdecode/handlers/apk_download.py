@@ -2,8 +2,10 @@
 
 Owner-only: Pedro sending an APK document to the bot stores it on
 the server (see spdecode/apk_download.py) and the bot replies with the
-exclusive https://spdecode.xyz/apk-descarga/<token> link, valid 7 days, so
-the link can be passed to whoever needs to download the APK directly.
+exclusive https://spdecode.xyz/apk-descarga/<token> link, valid at most
+12 hours (the stored APK is deleted automatically after that so it cannot
+fill the server disk), so the link can be passed to whoever needs to
+download the APK directly.
 
 /link regenerates the link: reply to an APK message with /link to store that
 APK again under a fresh token, or send /link alone to re-issue the last link
@@ -25,7 +27,9 @@ from threading import Lock
 from spdecode.apk_download import (
     DEFAULT_TTL_SECONDS,
     MAX_APK_BYTES,
+    MAX_TTL_SECONDS,
     ApkDownloadError,
+    capped_ttl_seconds,
     download_url,
     regenerate,
     resolve_local_bot_api_path,
@@ -59,12 +63,25 @@ def _base_url() -> str:
 
 
 def _ttl_seconds() -> int:
+    """Configured TTL, hard-capped at 12 hours whatever the config says.
+
+    New configs set apk_download_ttl_hours; a legacy apk_download_ttl_days
+    (e.g. 7) is capped to 12 hours instead of being honoured as days.
+    """
+    hours = getattr(settings, "apk_download_ttl_hours", None)
+    if hours is not None:
+        try:
+            return capped_ttl_seconds(int(hours) * 3600)
+        except (TypeError, ValueError):
+            return DEFAULT_TTL_SECONDS
     days = getattr(settings, "apk_download_ttl_days", None)
     try:
         days = int(days)
     except (TypeError, ValueError):
         return DEFAULT_TTL_SECONDS
-    return days * 24 * 3600 if 1 <= days <= 30 else DEFAULT_TTL_SECONDS
+    if days < 1:
+        return DEFAULT_TTL_SECONDS
+    return min(days * 24 * 3600, MAX_TTL_SECONDS)
 
 
 def _reply(message, text: str):
@@ -112,7 +129,8 @@ def _send_link(message, entry: dict) -> None:
         "<b>APK lista para descargar</b>\n"
         f"{html.escape(str(entry['fileName']))} · {size_mb:.1f} MB\n"
         f"{html.escape(url)}\n"
-        f"El link expira el {expires}. Con /link generas uno nuevo "
+        f"El link expira el {expires} (máximo 12 horas; después la APK "
+        "se borra sola del servidor). Con /link generas uno nuevo "
         "(el anterior deja de funcionar).",
     )
 

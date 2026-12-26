@@ -64,7 +64,7 @@ export async function recordWorkerResult(redis,outcome,meta=null) {
     const key="spc6:metrics:"+day+":"+outcome;
     const pipeline=redis.multi();
     pipeline.incr(key);
-    pipeline.expire(key,8*86400);
+    pipeline.expire(key,REPORT_TTL);
     await pipeline.exec();
   }
   // Keep legacy totals unchanged. New telemetry begins from deployment;
@@ -96,10 +96,14 @@ export async function aggregateMetrics(redis) {
 
 /**
  * Bounded operational counters only: no file names, usernames, IPs, payloads,
- * keys or raw error text. One Redis hash per UTC day expires after 8 days.
+ * keys or raw error text. One Redis hash per UTC day expires after 93 days,
+ * so the 30/90-day (month / 3-month) windows accumulate from deployment of
+ * this retention onward; older history is never reconstructed or invented.
  */
 const REPORT_PREFIX="spc6:telemetry:";
-const REPORT_TTL=8*86400;
+export const REPORT_RETENTION_DAYS=93;
+export const REPORT_WINDOWS=Object.freeze([1,7,30,90]);
+const REPORT_TTL=REPORT_RETENTION_DAYS*86400;
 const KNOWN_ERRORS=new Set([
   "UNSUPPORTED_FORMAT","DECODE_FAILED","ENGINE_TIMEOUT","ENGINE_UNAVAILABLE",
   "AUTH_FAILED","INVALID_CREDENTIALS","PASSWORD_REQUIRED","HWID_REQUIRED",
@@ -181,7 +185,9 @@ function errorSnapshot(data,format){
  * subtracted by saved per-format/day baselines from current admin diagnostics. */
 export async function resetErrorBaselines(redis,{scope,format}){
   if(scope!=="all"&&scope!=="format")throw Error("INVALID_RESET_SCOPE");
-  const dates=Array.from({length:7},(_,i)=>dayUTC(i));
+  // Cover the widest report window (90 days) so old errors stay hidden
+  // in month / 3-month views too, not only in the 7-day view.
+  const dates=Array.from({length:90},(_,i)=>dayUTC(i));
   const hashes=await Promise.all(dates.map(d=>redis.hGetAll(REPORT_PREFIX+d)));
   const known=[...new Set(hashes.flatMap(data=>Object.keys(data||{})
     .map(key=>/^format:([^:]+):(success|failed|warning)$/.exec(key)?.[1]).filter(Boolean)))];
@@ -198,7 +204,7 @@ export async function resetErrorBaselines(redis,{scope,format}){
   // Manual incidents may have no matching worker-format counter. A global
   // reset must still hide old manual error reports, never warnings.
   if(scope==="all")tx.hSet(BASELINE_KEY,"@all",JSON.stringify({at,days:{}}));
-  tx.expire(BASELINE_KEY,8*86400);
+  tx.expire(BASELINE_KEY,REPORT_TTL);
   await tx.exec();
   await recordAdminAudit(redis,{scope,format,at,formatsReset:targets.length});
   return {scope,formatsReset:targets.length,at};
@@ -244,7 +250,7 @@ export async function recordInternalRefreshUsage(redis,outcome,{kind,format,erro
   await p.exec();
 }
 export async function usageReport(redis,days=7) {
-  if(![1,7].includes(days))throw Error("INVALID_REPORT_WINDOW");
+  if(!REPORT_WINDOWS.includes(days))throw Error("INVALID_REPORT_WINDOW");
   const dates=Array.from({length:days},(_,i)=>dayUTC(days-1-i));
   const hashes=await Promise.all(dates.map(day=>redis.hGetAll(REPORT_PREFIX+day)));
   // Also read yesterday's bounded hourly counters for the rolling 48 h chart.
@@ -356,7 +362,7 @@ export async function usageReport(redis,days=7) {
         beforeErrorPercent:beforeAttempts?Math.round(beforeErrors/beforeAttempts*1000)/10:null,
         afterErrors,afterAttempts:sinceAttempts,
         afterErrorPercent:sinceAttempts?Math.round(afterErrors/sinceAttempts*1000)/10:null,
-        note:"UTC 7-day bounded baseline; historical attempts may include earlier operations"};
+        note:"UTC 90-day bounded baseline; historical attempts may include earlier operations"};
     }).sort((a,b)=>b.resetAt.localeCompare(a.resetAt)).slice(0,100);
   const failures=[...errors].map(([code,count])=>({code,count})).filter(x=>x.count>0)
     .sort((a,b)=>b.count-a.count||a.code.localeCompare(b.code));
@@ -375,7 +381,7 @@ export async function usageReport(redis,days=7) {
   const errorServices=[...serviceCounts].map(([key,count])=>{
     const [service,code]=key.split(":");return {service,code,count};
   }).sort((a,b)=>b.count-a.count);
-  return {window:days===1?"utc_today":"last_7_utc_days",days,successfulDecodes:success,
+  return {window:days===1?"utc_today":"last_"+days+"_utc_days",days,successfulDecodes:success,
     failedDecodes:failed,warnings:warningTotal,totalDecodes:historicalAttempts,inputBytes:bytes,daily,
     extensions:breakdown,errors:failures,
     warningCodes:[...warnings].map(([code,count])=>({code,count})).sort((a,b)=>b.count-a.count),
@@ -387,6 +393,6 @@ export async function usageReport(redis,days=7) {
         .sort((a,b)=>b.attempts-a.attempts||a.extension.localeCompare(b.extension)).slice(0,100),
       errors:[...internalErrors].map(([code,count])=>({code,count}))
         .sort((a,b)=>b.count-a.count||a.code.localeCompare(b.code))},
-    retentionDays:8,hourlyFailuresAreHistorical:true,historyAvailableFrom:"first_deployment_of_telemetry",
+    retentionDays:REPORT_RETENTION_DAYS,hourlyFailuresAreHistorical:true,historyAvailableFrom:"first_deployment_of_telemetry",
     includes:"worker_results_only",privacy:"anonymous_aggregate_counters"};
 }

@@ -1,18 +1,18 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {randomBytes,scryptSync} from "node:crypto";
-import {latencyBucket,latencySummary,recordOpsTelemetry,readOpsReport,recordAdminAudit,hostHealth} from "../lib/c14-ops-observability.mjs";
+import {latencyBucket,latencySummary,recordOpsTelemetry,readOpsReport,recordAdminAudit,hostHealth,OBS_RETENTION_DAYS} from "../lib/c14-ops-observability.mjs";
 import {adminLogin} from "../lib/c6-admin-auth.mjs";
 import {observabilityRequest} from "../lib/c6-admin-api.mjs";
 import {rtEnvelopeVersion} from "../lib/c3-gateway.mjs";
 
 class FakeRedis{
- constructor(){this.strings=new Map();this.hashes=new Map();this.lists=new Map();this.counters=new Map();}
+ constructor(){this.strings=new Map();this.hashes=new Map();this.lists=new Map();this.counters=new Map();this.expirations=[];}
  async get(k){return this.strings.get(k)??null;}
  async set(k,v,{NX}={}){if(NX&&this.strings.has(k))return null;this.strings.set(k,v);return "OK";}
  async eval(script,opts){if(script.includes("spdecode:throttle:v1"))return this.incr(opts.keys[0]);throw Error("Unsupported Lua");}
   async incr(k){const n=(this.counters.get(k)||0)+1;this.counters.set(k,n);return n;}
- async expire(){return 1;}
+ async expire(key,seconds){this.expirations.push([key,seconds]);return 1;}
  async mGet(keys){return keys.map(x=>String(this.counters.get(x)||0));}
  async hGetAll(k){return this.hashes.get(k)||{};}
  async hSet(k,field,value){const a=this.hashes.get(k)||{};a[field]=value;this.hashes.set(k,a);return 1;}
@@ -89,13 +89,32 @@ test("private observability endpoint authenticates and validates bounded date ra
  }),"observer",password);
  assert.ok(login.token);
  const cookie="spdecode_admin_session="+login.token;
- assert.equal((await observabilityRequest(req("?days=30",cookie),args)).status,400);
+ assert.equal((await observabilityRequest(req("?days=30",cookie),args)).status,200);
+ assert.equal((await observabilityRequest(req("?days=90",cookie),args)).status,200);
+ assert.equal((await observabilityRequest(req("?days=365",cookie),args)).status,400);
  const response=await observabilityRequest(req("?days=1",cookie),args);
  assert.equal(response.status,200);
  const json=await response.json();
- assert.equal(json.observability.retentionDays,8);
+ assert.equal(json.observability.retentionDays,93);
  assert.equal(json.health.vpsHostMetricsAvailable,false);
  assert.equal(json.health.workerReady,true);
  assert.match(response.headers.get("cache-control"),/no-store/);
 });
 
+
+test("observability retention is 93 days and long windows read retained days",async()=>{
+ assert.equal(OBS_RETENTION_DAYS,93);
+ const redis=new FakeRedis();
+ const dayAgo=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+ redis.hashes.set("spc14:obs:"+dayAgo(45),
+  {"format:hc:events":"5","service:files:events":"5"});
+ const month=await readOpsReport(redis,30);
+ assert.equal(month.retentionDays,93);
+ assert.ok(!month.performance.some(x=>x.label==="hc"));
+ const quarter=await readOpsReport(redis,90);
+ assert.ok(quarter.performance.some(x=>x.label==="hc"&&x.events===5));
+ await assert.rejects(readOpsReport(redis,365),/INVALID_REPORT_WINDOW/);
+ await recordOpsTelemetry(redis,{format:"hc",service:"files",outcome:"success",latencyMs:120});
+ assert.ok(redis.expirations.some(([,seconds])=>seconds===93*86400));
+ assert.ok(!redis.expirations.some(([,seconds])=>seconds===8*86400));
+});

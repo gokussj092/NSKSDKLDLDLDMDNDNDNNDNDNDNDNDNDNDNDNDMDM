@@ -10,9 +10,14 @@ On-disk layout, one pair per link, never listed anywhere:
     <token>.apk    the APK bytes exactly as received
     <token>.json   {"fileName", "size", "sha256", "createdAt", "expiresAt"}
 
-Links expire after DEFAULT_TTL_SECONDS (7 days). Expired pairs are removed by
-cleanup_expired() (called by the bot on every upload/regeneration) and the
-web route refuses expired tokens even if the files are still on disk.
+Links expire after DEFAULT_TTL_SECONDS (12 hours, also the hard maximum:
+MAX_TTL_SECONDS). No configuration or caller can keep an APK longer than
+12 hours from when it was stored; entries written by older versions with a
+longer expiresAt are treated as expired once createdAt + 12 hours passes.
+Expired pairs are removed by cleanup_expired() (called by the bot on every
+upload/regeneration and periodically by a daemon thread, see
+start_periodic_cleanup) and the web route refuses expired tokens even if
+the files are still on disk.
 """
 from __future__ import annotations
 
@@ -22,6 +27,7 @@ import json
 import os
 import re
 import secrets
+import threading
 import time
 import zipfile
 from pathlib import Path
@@ -32,7 +38,13 @@ from spdecode.utils import clean_filename
 # Same cap as the existing APK analysis limit (MAX_APK_BYTES in
 # cloud/web/lib/app-analysis.mjs): 150 MB.
 MAX_APK_BYTES = 150 * 1000 * 1000
-DEFAULT_TTL_SECONDS = 7 * 24 * 3600
+# Stored APKs live at most 12 hours so they cannot fill the server disk;
+# the default and the hard cap are the same value on purpose.
+MAX_TTL_SECONDS = 12 * 3600
+DEFAULT_TTL_SECONDS = MAX_TTL_SECONDS
+# How often the bot's daemon thread sweeps expired pairs on its own,
+# without waiting for a new upload.
+CLEANUP_INTERVAL_SECONDS = 15 * 60
 # secrets.token_urlsafe(32) -> 43 chars, 256 bits of entropy.
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{43}$")
 _APK_MIME = "application/vnd.android.package-archive"
@@ -54,6 +66,40 @@ class ApkDownloadError(ValueError):
 
 def is_valid_token(token: object) -> bool:
     return isinstance(token, str) and TOKEN_RE.fullmatch(token) is not None
+
+
+def capped_ttl_seconds(ttl_seconds: object) -> int:
+    """Clamp a requested TTL to (0, MAX_TTL_SECONDS]; junk means default."""
+    try:
+        ttl = int(ttl_seconds)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return DEFAULT_TTL_SECONDS
+    if ttl <= 0:
+        return DEFAULT_TTL_SECONDS
+    return min(ttl, MAX_TTL_SECONDS)
+
+
+def _epoch(value: object) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
+def effective_expires_at(entry: dict) -> int:
+    """Real expiry of a stored entry, honouring the 12-hour maximum.
+
+    Entries written before the cap may carry an expiresAt days in the
+    future; they still expire at createdAt + MAX_TTL_SECONDS. A missing or
+    invalid expiresAt means already expired (0); an invalid createdAt
+    leaves expiresAt as the only bound.
+    """
+    expires = _epoch(entry.get("expiresAt"))
+    if expires is None:
+        return 0
+    created = _epoch(entry.get("createdAt"))
+    if created is not None and created > 0:
+        return min(expires, created + MAX_TTL_SECONDS)
+    return expires
 
 
 def safe_apk_filename(filename: str | None) -> str:
@@ -148,7 +194,7 @@ def store_apk(root: Path, payload: bytes, filename: str | None, *,
         "size": len(payload),
         "sha256": hashlib.sha256(payload).hexdigest(),
         "createdAt": created,
-        "expiresAt": created + int(ttl_seconds),
+        "expiresAt": created + capped_ttl_seconds(ttl_seconds),
     }
     _write_atomic(apk_path, payload)
     try:
@@ -169,8 +215,9 @@ def regenerate(root: Path, token: str, *,
                ttl_seconds: int = DEFAULT_TTL_SECONDS) -> dict:
     """Issue a new token for a stored APK, invalidating the old link.
 
-    The expiry restarts from now. Raises ApkDownloadError when the old link
-    is unknown or already expired.
+    The expiry restarts from now (createdAt moves too, so the renewed link
+    gets a fresh 12-hour window). Raises ApkDownloadError when the old link
+    is unknown or already expired under the 12-hour maximum.
     """
     root = Path(root)
     moment = int(time.time()) if now is None else int(now)
@@ -179,7 +226,7 @@ def regenerate(root: Path, token: str, *,
     apk_path, metadata_path = _paths(root, token)
     if entry is None or not apk_path.is_file():
         raise ApkDownloadError("NOT_FOUND")
-    if int(entry.get("expiresAt") or 0) <= moment:
+    if effective_expires_at(entry) <= moment:
         raise ApkDownloadError("EXPIRED")
     for _ in range(8):
         new_token = secrets.token_urlsafe(32)
@@ -189,7 +236,8 @@ def regenerate(root: Path, token: str, *,
     else:  # pragma: no cover
         raise ApkDownloadError("TOKEN_COLLISION")
     updated = dict(entry)
-    updated["expiresAt"] = moment + int(ttl_seconds)
+    updated["createdAt"] = moment
+    updated["expiresAt"] = moment + capped_ttl_seconds(ttl_seconds)
     # Write the new metadata first, then move the APK: a crash in between
     # leaves the old link dead rather than two live links for one file.
     _write_atomic(new_metadata, json.dumps(
@@ -205,8 +253,11 @@ def regenerate(root: Path, token: str, *,
 def cleanup_expired(root: Path, *, now: int | None = None) -> int:
     """Remove expired pairs, stale temp files and orphaned halves.
 
-    Returns how many links were removed. Best-effort: unreadable entries
-    older than the TTL are dropped, anything unexpected is left alone.
+    Expiry honours the 12-hour maximum (effective_expires_at), so pairs
+    stored by older versions with a 7-day expiresAt are removed once they
+    are 12 hours old. Returns how many links were removed. Best-effort:
+    unreadable entries older than the TTL are dropped, anything unexpected
+    is left alone, and a missing/unreadable root removes nothing.
     """
     root = Path(root)
     moment = int(time.time()) if now is None else int(now)
@@ -225,7 +276,7 @@ def cleanup_expired(root: Path, *, now: int | None = None) -> int:
                 continue
             entry = read_entry(root, child.stem)
             apk_path, metadata_path = _paths(root, child.stem)
-            if entry is not None and int(entry.get("expiresAt") or 0) > moment:
+            if entry is not None and effective_expires_at(entry) > moment:
                 continue
             if entry is None and child.stat().st_mtime > moment - DEFAULT_TTL_SECONDS:
                 continue  # corrupt but recent: leave for inspection
@@ -244,6 +295,48 @@ def cleanup_expired(root: Path, *, now: int | None = None) -> int:
         except OSError:
             continue
     return removed
+
+
+_cleanup_threads: dict[str, threading.Thread] = {}
+_cleanup_threads_lock = threading.Lock()
+
+
+def start_periodic_cleanup(
+        root: Path,
+        *,
+        interval_seconds: float = CLEANUP_INTERVAL_SECONDS,
+        stop_event: threading.Event | None = None) -> threading.Thread:
+    """Sweep expired APK pairs now and then every interval, in a daemon.
+
+    Automatic deletion must not depend on a new upload arriving, so the
+    bot starts this at startup: the first sweep runs immediately (old
+    7-day entries past the 12-hour maximum go right away) and then every
+    ~15 minutes. Best-effort throughout: a missing or unwritable
+    directory, or any cleanup failure, never takes the bot down.
+    Starting twice for the same root returns the running thread.
+    """
+    root = Path(root)
+    key = str(root)
+    with _cleanup_threads_lock:
+        running = _cleanup_threads.get(key)
+        if running is not None and running.is_alive():
+            return running
+        stop = stop_event if stop_event is not None else threading.Event()
+
+        def sweep() -> None:
+            while True:
+                try:
+                    cleanup_expired(root)
+                except Exception:
+                    pass  # best-effort: retry on the next interval
+                if stop.wait(max(1.0, float(interval_seconds))):
+                    return
+
+        thread = threading.Thread(
+            target=sweep, name="apk-download-cleanup", daemon=True)
+        _cleanup_threads[key] = thread
+        thread.start()
+        return thread
 
 
 def resolve_local_bot_api_path(
@@ -369,7 +462,7 @@ def store_apk_file(root: Path, source: Path, filename: str | None, *,
             temporary.unlink(missing_ok=True)
     entry = {"token": token, "fileName": name, "size": written,
              "sha256": digest.hexdigest(), "createdAt": created,
-             "expiresAt": created + int(ttl_seconds)}
+             "expiresAt": created + capped_ttl_seconds(ttl_seconds)}
     try:
         _write_atomic(metadata_path, json.dumps(
             {k: entry[k] for k in ("fileName","size","sha256","createdAt","expiresAt")},

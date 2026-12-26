@@ -23,6 +23,16 @@ except OSError:
     # A shared host directory the operator has not created yet must not
     # stop the bot; APK links fail with a clear reply until it exists.
     logger.warning("APK download directory is not writable yet.")
+try:
+    # Stored APKs live at most 12 hours and must delete themselves even
+    # when nobody uploads anything new: sweep now (also removes old
+    # 7-day entries past the 12-hour maximum) and every ~15 minutes.
+    # Best-effort: a missing/unwritable directory never stops the bot.
+    from .apk_download import start_periodic_cleanup
+
+    start_periodic_cleanup(settings.apk_download_dir)
+except Exception:
+    logger.warning("APK download cleanup thread could not start.")
 
 if settings.telegram_api_base_url != "https://api.telegram.org":
     # Local Bot API server (--local): downloads have no 20 MB cloud cap and

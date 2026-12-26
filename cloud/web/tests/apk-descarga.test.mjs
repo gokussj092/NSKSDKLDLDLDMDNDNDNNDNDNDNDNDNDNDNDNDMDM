@@ -5,7 +5,13 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 
-import {apkDownloadResponse, parseRange} from '../lib/apk-descarga.mjs';
+import {
+  APK_MAX_TTL_SECONDS,
+  apkDownloadResponse,
+  effectiveExpiresAt,
+  listStoredApks,
+  parseRange,
+} from '../lib/apk-descarga.mjs';
 
 const NOW = 1_800_000_000;
 const TOKEN = 'A'.repeat(43);
@@ -18,7 +24,7 @@ async function fixture(t, overrides = {}) {
     size: PAYLOAD.length,
     sha256: createHash('sha256').update(PAYLOAD).digest('hex'),
     createdAt: NOW,
-    expiresAt: NOW + 7 * 24 * 3600,
+    expiresAt: NOW + APK_MAX_TTL_SECONDS,
     ...overrides,
   };
   await writeFile(join(root, `${TOKEN}.apk`), PAYLOAD);
@@ -56,6 +62,70 @@ test('expired link is 410', async (t) => {
   const root = await fixture(t, {expiresAt: NOW - 1});
   const response = await apkDownloadResponse(request(), TOKEN, {root, nowSeconds: NOW});
   assert.equal(response.status, 410);
+});
+
+test('12-hour maximum caps legacy 7-day entries', async (t) => {
+  assert.equal(APK_MAX_TTL_SECONDS, 12 * 3600);
+  assert.equal(
+    effectiveExpiresAt({createdAt: NOW, expiresAt: NOW + 7 * 24 * 3600}),
+    NOW + APK_MAX_TTL_SECONDS);
+  // Stored 13 h ago with expiresAt 6 days ahead: already gone.
+  const old = await fixture(t, {
+    createdAt: NOW - 13 * 3600, expiresAt: NOW + 6 * 24 * 3600});
+  assert.equal(
+    (await apkDownloadResponse(request(), TOKEN, {root: old, nowSeconds: NOW})).status,
+    410);
+  // Exactly at createdAt + 12 h it is expired too.
+  const boundary = await fixture(t, {
+    createdAt: NOW - APK_MAX_TTL_SECONDS, expiresAt: NOW + 6 * 24 * 3600});
+  assert.equal(
+    (await apkDownloadResponse(request(), TOKEN, {root: boundary, nowSeconds: NOW})).status,
+    410);
+  // Stored 11 h ago: still downloadable for its last hour.
+  const fresh = await fixture(t, {
+    createdAt: NOW - 11 * 3600, expiresAt: NOW + 6 * 24 * 3600});
+  assert.equal(
+    (await apkDownloadResponse(request(), TOKEN, {root: fresh, nowSeconds: NOW})).status,
+    200);
+});
+
+test('listStoredApks lists Telegram APKs without tokens, newest first', async (t) => {
+  const root = await fixture(t, {
+    fileName: 'vieja.apk',
+    createdAt: NOW - 3600,
+    expiresAt: NOW + 6 * 24 * 3600, // legacy: effective expiry caps at +12 h
+  });
+  const newer = 'B'.repeat(43);
+  await writeFile(join(root, `${newer}.apk`), PAYLOAD);
+  await writeFile(join(root, `${newer}.json`), JSON.stringify({
+    fileName: 'nueva.apk', size: PAYLOAD.length,
+    sha256: createHash('sha256').update(PAYLOAD).digest('hex'),
+    createdAt: NOW, expiresAt: NOW + APK_MAX_TTL_SECONDS,
+  }));
+  // Corrupt metadata, orphan metadata and foreign files are skipped.
+  await writeFile(join(root, `${'C'.repeat(43)}.json`), 'not json');
+  await writeFile(join(root, `${'D'.repeat(43)}.json`), JSON.stringify({
+    fileName: 'huerfana.apk', size: 1, sha256: '0'.repeat(64),
+    createdAt: NOW, expiresAt: NOW + 3600,
+  }));
+  await writeFile(join(root, 'notas.txt'), 'hola');
+  const result = await listStoredApks({root});
+  assert.equal(result.storedApkCount, 2);
+  assert.equal(result.storedApkTotalBytes, PAYLOAD.length * 2);
+  assert.deepEqual(result.storedApks.map((a) => a.fileName),
+    ['nueva.apk', 'vieja.apk']);
+  assert.equal(result.storedApks[0].origin, 'telegram');
+  assert.equal(result.storedApks[0].size, PAYLOAD.length);
+  assert.equal(result.storedApks[0].createdAt, NOW);
+  assert.equal(result.storedApks[0].expiresAt, NOW + APK_MAX_TTL_SECONDS);
+  assert.equal(result.storedApks[1].expiresAt,
+    NOW - 3600 + APK_MAX_TTL_SECONDS);
+  for (const apk of result.storedApks) {
+    assert.equal('token' in apk, false);
+    assert.equal('sha256' in apk, false);
+  }
+  assert.deepEqual(await listStoredApks({root: join(root, 'no-existe')}),
+    {storedApks: [], storedApkCount: 0, storedApkTotalBytes: 0});
 });
 
 test('metadata that does not match the file is 404', async (t) => {

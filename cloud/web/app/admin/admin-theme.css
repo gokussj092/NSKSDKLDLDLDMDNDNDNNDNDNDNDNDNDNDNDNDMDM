@@ -750,3 +750,46 @@ body:has(.sp-admin-frame),.sp-admin-shell,.sp-admin-frame .sp-admin-content{back
  padding:9px 12px;font:inherit;box-sizing:border-box}
 .sp-obs-forms input:focus-visible{outline:2px solid #991b1b;outline-offset:2px}
 .sp-obs-forms .button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Multi-view analytics charts: per-card view selector, donut, columns,
+   totals and legends. AMOLED black/white/dark-red, no green, no emojis. */
+.sp-admin-view-selector{display:inline-flex;gap:4px;flex-wrap:wrap;background:#101010;
+ border:1px solid #333;border-radius:11px;padding:3px;flex:none;max-width:100%}
+.sp-admin-view-selector button{background:transparent;color:#a8a8a8;border:0;border-radius:8px;
+ padding:6px 10px;font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap}
+.sp-admin-view-selector button:hover{color:#fff}
+.sp-admin-view-selector button[aria-pressed="true"]{background:#f7f7f7;color:#000}
+.sp-admin-chart-totals{display:flex;gap:8px 20px;flex-wrap:wrap;margin:2px 0 14px;
+ font-size:12px;color:#b5b5b5}
+.sp-admin-chart-totals span{display:inline-flex;align-items:center;gap:7px}
+.sp-admin-chart-totals i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.sp-admin-chart-totals strong{color:#fafafa;font-variant-numeric:tabular-nums}
+.sp-admin-chart-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-color:#5b5b5b transparent;
+ padding-bottom:4px}
+.sp-admin-chart-inner{min-width:540px}
+.sp-admin-chart-svg{width:100%;height:auto;display:block}
+.sp-admin-chart-axis{fill:#9a9a9a;font-size:10.5px;font-variant-numeric:tabular-nums}
+.sp-admin-chart-value{fill:#f0f0f0;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.sp-admin-donut{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.sp-admin-donut svg{width:190px;height:190px;flex:none}
+.sp-admin-donut-total{fill:#fafafa;font-size:21px;font-weight:780;font-variant-numeric:tabular-nums}
+.sp-admin-donut-legend{list-style:none;margin:0;padding:0;display:grid;gap:9px;
+ flex:1;min-width:210px;font-size:12px}
+.sp-admin-donut-legend li{display:flex;align-items:center;gap:9px;min-width:0}
+.sp-admin-donut-legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.sp-admin-donut-legend span{color:#e7e7e7;min-width:0;overflow-wrap:anywhere;flex:1}
+.sp-admin-donut-legend strong{color:#fafafa;font-variant-numeric:tabular-nums}
+.sp-admin-donut-legend small{color:#9a9a9a;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.sp-admin-ranked-track span.sp-admin-tone-light{background:#f7f7f7}
+.sp-admin-ranked-track span.sp-admin-tone-error{background:#991b1b}
+.sp-admin-ranked-track span.sp-admin-tone-warning{background:#737373}
+.sp-admin-frame .admin-table.sp-admin-share-table{min-width:0}
+.sp-admin-key-warning{background:#8a8a8a}
+@media(max-width:640px){
+ .sp-admin-view-selector{width:100%}
+ .sp-admin-view-selector button{flex:1;padding:7px 6px}
+ .sp-admin-donut{flex-direction:column;align-items:stretch}
+ .sp-admin-donut svg{align-self:center;width:168px;height:168px}
+ .sp-admin-chart-totals{gap:6px 14px}
+ .sp-admin-frame .admin-range{flex-wrap:wrap}
+}

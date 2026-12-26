@@ -18,6 +18,24 @@ function fullDate(value){
  return d.toLocaleString('es-MX',{day:'2-digit',month:'short',year:'numeric',
   hour:'2-digit',minute:'2-digit'});
 }
+// Las APK guardadas por Telegram traen fechas en segundos epoch.
+function epochDate(seconds){
+ return Number.isSafeInteger(seconds)?fullDate(seconds*1000):'—';
+}
+function formatBytes(bytes){
+ const size=Number(bytes)||0;
+ if(size<1000)return size+' B';
+ if(size<1000*1000)return (size/1000).toFixed(1)+' KB';
+ return (size/(1000*1000)).toFixed(1)+' MB';
+}
+function deletionText(expiresAtSeconds){
+ if(!Number.isSafeInteger(expiresAtSeconds))return '—';
+ const remaining=expiresAtSeconds-Math.floor(Date.now()/1000);
+ if(remaining<=0)return 'Vencida: se borra en la próxima limpieza automática';
+ const hours=Math.floor(remaining/3600),minutes=Math.floor((remaining%3600)/60);
+ const inText=hours>0?'en '+hours+' h '+minutes+' min':'en '+minutes+' min';
+ return epochDate(expiresAtSeconds)+' ('+inText+')';
+}
 function errorText(data,status,fallback){
  const code=data?.error?.code;
  if(code==='FORBIDDEN'||status===403)return 'No tienes permiso para realizar esta acción.';
@@ -31,6 +49,8 @@ function errorText(data,status,fallback){
 export default function AdminAppAnalysis(){
  const router=useRouter();
  const [jobs,setJobs]=useState([]),[candidates,setCandidates]=useState([]),
+  [storedApks,setStoredApks]=useState([]),[storedCount,setStoredCount]=useState(0),
+  [storedBytes,setStoredBytes]=useState(0),
   [filter,setFilter]=useState('all'),[loading,setLoading]=useState(true),
   [loadError,setLoadError]=useState(''),[error,setError]=useState(''),
   [notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
@@ -45,6 +65,10 @@ export default function AdminAppAnalysis(){
   }
   const payload=await r.json();
   setJobs(payload.jobs||[]);setCandidates(payload.candidates||[]);
+  setStoredApks(payload.storedApks||[]);
+  setStoredCount(payload.storedApkCount??(payload.storedApks||[]).length);
+  setStoredBytes(payload.storedApkTotalBytes??
+   (payload.storedApks||[]).reduce((sum,a)=>sum+(a.size||0),0));
   setLoadError('');
  },[router,filter]);
  useEffect(()=>{setLoading(true);load().catch(e=>setLoadError(e.message))
@@ -83,7 +107,31 @@ export default function AdminAppAnalysis(){
   </div></header>
   {error&&<p className="form-message error" role="alert">{error}</p>}
   {notice&&<p className="form-message" role="status">{notice}</p>}
-  <section className="admin-card"><h2>Trabajos de análisis</h2>
+  <section className="admin-card"><h2>APK guardadas en el servidor</h2>
+   <p className="muted">APK enviadas por Telegram (origen: Telegram). Se guardan
+    máximo 12 horas y se borran solas del servidor; el link de descarga deja
+    de funcionar al mismo tiempo. Ahora hay {storedCount} APK guardadas
+    ({formatBytes(storedBytes)} en total). Las APK enviadas por usuarios para
+    análisis están en la sección siguiente.</p>
+   {loading?<p className="muted" role="status">Cargando APK guardadas…</p>
+    :!storedApks.length?<p className="muted">No hay APK guardadas por Telegram
+     en este momento.</p>:
+    <div className="admin-table-wrap"><table className="admin-table">
+     <thead><tr><th>Nombre</th><th>Tamaño</th><th>Guardada</th>
+      <th>Borrado automático</th></tr></thead>
+     <tbody>{storedApks.map((apk,index)=><tr key={apk.fileName+'-'+apk.createdAt+'-'+index}>
+      <td><strong>{apk.fileName}</strong>
+       <div className="muted">Origen: Telegram</div></td>
+      <td>{formatBytes(apk.size)}</td>
+      <td>{epochDate(apk.createdAt)}</td>
+      <td>{deletionText(apk.expiresAt)}</td>
+     </tr>)}</tbody>
+    </table></div>}
+  </section>
+  <section className="admin-card"><h2>Trabajos de análisis (APK enviadas por usuarios)</h2>
+   <p className="muted">Origen: usuarios que pidieron un análisis en la app.
+    Estos trabajos no son las APK guardadas por Telegram de la sección
+    anterior.</p>
    <div className="sp-chat-filters">
     {['all',...Object.keys(STATUS)].map(key=>
      <button key={key} type="button" className={filter===key?'current':''}
