@@ -43,8 +43,18 @@ _TTL_SECONDS = 180
 _MAX_ATTEMPTS = 3
 _MAX_PENDING = 16
 _MAX_PENDING_BYTES = 32 * 1024 * 1024
-# A leading "password"/"contraseña" keyword plus its space/colon separator.
-_KEYWORD_RE = re.compile(r"(?i)^(password|contraseña|contrasena)(?:\s+:\s*|:\s*|\s+)")
+# A password keyword in any of the forms people actually write it in a
+# caption or reply: "Password: x", "Password :x", "password=x",
+# "password - x", "clave: x", "pass x", "🔑 Password: x", "**Password:** x",
+# "password is x", or the keyword alone on one line with the value on the
+# next. Leading decorations (bullets, emoji, markdown) are allowed.
+_KEYWORD_RE = re.compile(
+    r"(?i)^[\W_]*\**\s*"
+    r"(?:password|passwd|contraseña|contrasena|clave|senha|pass|pwd)"
+    r"\b\s*\**\s*"
+    r"([:=|>\-–—]\s*|\s+(?:is|es)\s+|\s+|$)"
+    r"(?:\*\*\s+)?(.*)$"
+)
 _AUTH_FAILED_CODES = {"AUTH_FAILED", "INVALID_CREDENTIALS"}
 
 
@@ -160,21 +170,59 @@ def _resolve_request(message) -> tuple[_SessionKey, _Pending] | None:
     return own[-1] if own else None
 
 
+def _clean_password_value(value: str) -> str:
+    """Strip one pair of wrapping markdown/quotes people paste around it."""
+    value = value.strip()
+    for opener, closer in (("**", "**"), ("`", "`"), ('"', '"'), ("'", "'")):
+        if len(value) > 2 * len(opener) and value.startswith(opener) and value.endswith(closer):
+            return value[len(opener):-len(closer)].strip()
+    return value
+
+
 def _extract_credential(text: str, field: str) -> str:
     """Value the user meant to send for one credential field.
 
-    Only the password field strips a leading ``password``/``contraseña``
-    keyword (plus its space or colon separator); any other field — and a
-    password with no keyword — is just the trimmed message. The value is
-    never normalized: internal spaces and colons survive intact, and a
-    password that merely starts with "password" (``password123``) is kept
-    whole because there is no separator after the keyword.
+    Only the password field strips a password keyword (``password``,
+    ``contraseña``, ``clave``, ``pass``, ...) plus its separator, in any
+    of the forms people write in captions and replies — ``Password: x``,
+    ``Password :x``, ``password=x``, ``password - x``, ``🔑 clave: x``,
+    ``**Password:** x``, ``password is x``, a keyword line inside a
+    longer caption, or the keyword alone with the value on the next
+    line. Any other field — and a password with no keyword — is just
+    the trimmed message. The value is never normalized: internal spaces
+    and colons survive intact, a password that merely starts with
+    "password" (``password123``) is kept whole because there is no
+    separator after the keyword, and the bare word ``password`` sent on
+    its own is kept as the password itself.
     """
     value = (text or "").strip()
     if field != "password":
         return value
-    match = _KEYWORD_RE.match(value)
-    return value[match.end():] if match else value
+    if len(value) > 2 and value[0] == value[-1] and value[0] in "`\"'":
+        value = value[1:-1].strip()
+    lines = value.splitlines()
+    for index, line in enumerate(lines):
+        match = _KEYWORD_RE.match(line.strip())
+        if not match:
+            continue
+        separator, rest = match.group(1), match.group(2).strip()
+        if rest:
+            return _clean_password_value(rest)
+        if not separator.strip():
+            # The bare keyword on its own line: the value is the next
+            # non-empty line, or — with nothing after it — the keyword
+            # itself is the password the user meant to send.
+            for following in lines[index + 1:]:
+                if following.strip():
+                    return _clean_password_value(following)
+            return value if len(lines) == 1 else ""
+        # "password:" with nothing after it on the line: same next-line
+        # rule, otherwise no value was sent.
+        for following in lines[index + 1:]:
+            if following.strip():
+                return _clean_password_value(following)
+        return ""
+    return value
 
 
 def _notify(message, text: str) -> None:
