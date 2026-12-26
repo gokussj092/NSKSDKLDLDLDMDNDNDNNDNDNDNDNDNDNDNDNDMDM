@@ -4,12 +4,15 @@ Supplied CONNECTED, free/guest catalog complete. Live catalog:
 `GET http://chidito1-gc.com:81/chidotunel/api.php?hwid=spdecode`
 plain JSON, no secret needed (verified 2026-12-25): 41 servidores
 with nombre/tipo/payload_encriptado/puerto_defecto and, on some,
-cloudflare/ip_cf/ss_cf/audiencia/cuentas opened as-is.
+cloudflare/ip_cf/ss_cf/audiencia/cuentas opened (`ss_cf` uses the
+same payload cipher and is output decoded). The result never
+carries `catalog_url` or the raw `payload_encriptado`, only the
+decoded `payload` (UTF-8, as the app reads it).
 Admin/update/evento/saldo noise is dropped.
 
 Payload cipher: Base64 of bytes `((plain[i] ^ 90) + i) & 0xFF`;
-decode `((b - i) mod 256) ^ 90`. 31/41 payloads decode clean ASCII;
-10/41 decode garbled upstream — the app decodes them identically, so
+decode `((b - i) mod 256) ^ 90`. Payloads carrying intentional unicode padding decode as UTF-8;
+the rest that are not valid UTF-8 decode garbled upstream — the app decodes them identically, so
 they are output exactly as decoded and flagged
 `payload_garbled_upstream`, never repaired. 0 sealed. Each server
 carries decoded payload, extracted SNI/Host, port and the hardcoded

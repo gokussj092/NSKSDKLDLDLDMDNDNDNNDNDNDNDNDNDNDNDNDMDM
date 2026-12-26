@@ -10,12 +10,16 @@ Route covered (verified against the APK + live server, 2026-12-25):
     nombre / tipo / payload_encriptado / puerto_defecto and, on some
     entries, cloudflare / ip_cf / ss_cf / audiencia / cuentas.
     Admin/update/evento/saldo noise fields are dropped; servidores
-    are kept with every extra field opened as-is.
+    are kept with every extra field opened. The result never carries
+    `catalog_url` or the raw `payload_encriptado`: only the decoded
+    `payload`. `ss_cf` uses the same cipher and is output decoded.
   * Payload cipher (app-identical): payload_encriptado is Base64 of
     bytes ((plain[i] ^ 90) + i) & 0xFF, so decoding is
     ((b - i) mod 256) ^ 90. Live 2026-12-25: 41 servidores,
-    31 payloads decode clean ASCII, 10 decode garbled upstream
-    (the app decodes them identically). Garbled payloads are output
+    Payloads are output as UTF-8 exactly as the app reads them
+    (some carry intentional unicode padding). Payloads that are not
+    valid UTF-8 decode garbled upstream (the app decodes them
+    identically). Garbled payloads are output
     exactly as decoded and flagged `payload_garbled_upstream`;
     no repair is invented.
   * Tunnel endpoints are hardcoded in the app: MX1
@@ -75,7 +79,11 @@ def encode_payload(plain):
 
 
 def _is_clean(data):
-    return all(32 <= c < 127 or c in (9, 10, 13) for c in data)
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return all(ord(c) >= 32 or c in "\t\r\n" for c in text)
 
 
 def _extract_sni_host(text):
@@ -101,10 +109,17 @@ def _extract_sni_host(text):
 def decode_server(server):
     """One servidores[] entry -> opened entry (extra fields as-is)."""
     out = dict(server)
+    # Result carries decrypted data only: drop the raw cipher field.
+    out.pop("payload_encriptado", None)
+    if out.get("ss_cf"):
+        try:
+            out["ss_cf"] = decode_payload(out["ss_cf"]).decode("utf-8")
+        except Exception:
+            pass  # unknown shape: keep as-is rather than invent
     plain = decode_payload(server.get("payload_encriptado", ""))
-    # latin-1 keeps every decoded byte 1:1 in JSON, garbled included.
-    text = plain.decode("latin-1")
     garbled = not _is_clean(plain)
+    # UTF-8 exactly as the app; latin-1 keeps garbled bytes 1:1.
+    text = plain.decode("latin-1" if garbled else "utf-8")
     sni, host = _extract_sni_host(text)
     out["payload"] = text
     out["payload_garbled_upstream"] = garbled
@@ -142,7 +157,6 @@ def decode_catalog(raw):
         "usuario": data.get("usuario"),
         "vence": data.get("vence"),
         "saldo_seg": data.get("saldo_seg"),
-        "catalog_url": CATALOG_URL.split("?")[0],
         "vps_endpoints": [dict(e) for e in VPS_ENDPOINTS],
         "servidores": opened,
     }
@@ -174,13 +188,13 @@ def selftest():
             {"nombre": "Synthetic CF", "tipo": "normal",
              "payload_encriptado": encode_payload("CLOUDFLARE"),
              "puerto_defecto": 8443, "cloudflare": 1,
-             "ip_cf": "192.0.2.1", "ss_cf": "a2lr",
+             "ip_cf": "192.0.2.1", "ss_cf": encode_payload("123"),
              "audiencia": "todos", "cuentas": ""},
             # Garbled upstream: bytes that are not clean ASCII.
             {"nombre": "Synthetic garbled",
              "payload_encriptado": encode_payload(
                  b"host.example.com@GET http://x HTTP/1.1[crlf] "
-                 b"\xd9\x8c\xd9\x8f[crlf][crlf]"),
+                 b"\xff\xfe[crlf][crlf]"),
              "puerto_defecto": 443},
         ],
     }
@@ -188,6 +202,8 @@ def selftest():
     assert stats == {"servers": 3, "payloads_clean": 2,
                      "payloads_garbled_upstream": 1, "sealed": 0}, stats
     assert "error" not in doc and doc["vip"] is False
+    assert "catalog_url" not in doc
+    assert all("payload_encriptado" not in s for s in doc["servidores"])
     clean, cf, garbled = doc["servidores"]
     assert clean["payload"] == plain and not clean["payload_garbled_upstream"]
     assert clean["sni"] == "sni.example.com"
@@ -195,10 +211,10 @@ def selftest():
     assert clean["vps_endpoints"][0]["host"] == "neogamez.myftp.biz"
     assert clean["vps_endpoints"][1]["host"] == "chipmex.ddns.net"
     assert cf["payload"] == "CLOUDFLARE" and cf["ip_cf"] == "192.0.2.1"
-    assert cf["ss_cf"] == "a2lr" and cf["port"] == 8443
+    assert cf["ss_cf"] == "123" and cf["port"] == 8443
     assert garbled["payload_garbled_upstream"] is True
     assert garbled["sni"] == "host.example.com"
-    assert "\xd9\x8c" in garbled["payload"]  # exact bytes, unrepaired
+    assert "\xff\xfe" in garbled["payload"]  # exact bytes, unrepaired
     print("selftest OK: payload cipher roundtrip + synthetic catalog "
           "(3 servers, 2 clean, 1 garbled upstream, 0 sealed)")
 

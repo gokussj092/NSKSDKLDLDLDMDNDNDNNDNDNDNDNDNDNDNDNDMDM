@@ -37,7 +37,7 @@ class Cat175Chido(unittest.TestCase):
              "puerto_defecto": 443},
             {"nombre": "G",
              "payload_encriptado": chido_tunnel.encode_payload(
-                 b"b.example.com@GET / HTTP/1.1[crlf] \xd9\x8c[crlf]"),
+                 b"b.example.com@GET / HTTP/1.1[crlf] \xff\xfe[crlf]"),
              "puerto_defecto": 80}]}).encode()
         doc, stats = chido_tunnel.decode_catalog(raw)
         self.assertEqual(stats, {"servers": 2, "payloads_clean": 1,
@@ -47,6 +47,9 @@ class Cat175Chido(unittest.TestCase):
         self.assertEqual(doc["servidores"][0]["sni"], "a.example.com")
         self.assertTrue(doc["servidores"][1]["payload_garbled_upstream"])
         self.assertFalse(doc["vip"])
+        self.assertNotIn("catalog_url", doc)
+        for srv in doc["servidores"]:
+            self.assertNotIn("payload_encriptado", srv)
     def test_vip_catalog(self):
         plain = ("a.example.com@GET wss://a.example.com/ HTTP/1.1"
                  "[crlf]Host: a.example.com[crlf][crlf]")
@@ -54,8 +57,10 @@ class Cat175Chido(unittest.TestCase):
             "saldo_seg": 10, "servidores": [
             {"nombre": "S", "tipo": "normal",
              "payload_encriptado": chido_tunnel.encode_payload(plain),
+             "ss_cf": chido_tunnel.encode_payload("123"),
              "puerto_defecto": 443}]}).encode()
         doc, stats = chido_tunnel.decode_catalog(raw)
+        self.assertEqual(doc["servidores"][0]["ss_cf"], "123")
         self.assertTrue(doc["vip"])
         self.assertEqual(doc["vence"], "2027-01-01")
         self.assertEqual(stats["sealed"], 0)
