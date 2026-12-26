@@ -17,13 +17,17 @@ from spdecode.utils import html_pre, split_message, thread_options
 logger = logging.getLogger("sp-decode")
 
 _APP_URL = "https://spdecode.xyz"
+_PLAY_URL = "https://play.google.com/store/apps/details?id=com.ghostdeveloper.spdecode"
 _CHANNEL_URL = "https://t.me/GhostDeve"
 _DECRYPTION_GROUP_URL = "https://t.me/CodeBreakersHub"
 _COMMUNITY_URL = "https://t.me/+N4CnTYwQQ-w0MjNh"
 _DEVELOPER_URL = "https://t.me/Gh0stDeveloper"
 _MENU_CALLBACK = re.compile(r"menu:(home|files|texts|about):([0-9]{1,3})")
 _OLD_MENU_BUTTONS = {"show_files": "files", "show_texts": "texts"}
-_ROWS_PER_PAGE = 9
+# Show more of each catalogue per page while staying safely below
+# Telegram's 4096-character message limit (header included).
+_MAX_ROWS_PER_PAGE = 20
+_PAGE_CHAR_BUDGET = 3400
 
 
 def _message_command(message) -> str:
@@ -73,60 +77,106 @@ def _menu_button(label: str, section: str, page: int = 0) -> InlineKeyboardButto
     return InlineKeyboardButton(label, callback_data=f"menu:{section}:{page}")
 
 
+def _app_promo() -> str:
+    return (
+        "<blockquote>📱 <b>Get better results with the SP-DECODE app</b>\n"
+        "The app has many more features than this bot: the full VPN server catalogue, "
+        "history, favourites and guided APK analysis.\n"
+        f"Download our app: {_PLAY_URL}</blockquote>"
+    )
+
+
 def _welcome_view(user) -> tuple[str, InlineKeyboardMarkup]:
     first_name = getattr(user, "first_name", None)
     greeting = f"Welcome to SP-DECODE, {html_pre(first_name)}!" if first_name else "Welcome to SP-DECODE!"
     text = (
-        f"<b>{greeting}</b>\n\n"
-        "Send a supported file, text, or link to receive the result as a Markdown file.\n\n"
-        "On Android, we recommend our SP-DECODE app."
+        f"⚡ <b>{greeting}</b>\n\n"
+        "Decode VPN configuration <b>files, text and links</b> and see the real "
+        "server, host, user, password, payload, SNI and port inside.\n\n"
+        "<b>How it works</b>\n"
+        "1️⃣ Send a supported file, text or link.\n"
+        "2️⃣ If it asks for a password or credential, reply to the prompt.\n"
+        "3️⃣ Receive the decoded result as a Markdown (.md) file.\n\n"
+        f"{_app_promo()}"
     )
     keyboard = InlineKeyboardMarkup()
-    keyboard.row(_menu_button("Files", "files"), _menu_button("Text & Links", "texts"))
-    keyboard.row(InlineKeyboardButton("Get the App", url=_APP_URL), _menu_button("About", "about"))
+    keyboard.row(_menu_button("📁 Supported Files", "files"), _menu_button("🔗 Text & Links", "texts"))
     keyboard.row(
-        InlineKeyboardButton("Telegram Channel", url=_CHANNEL_URL),
-        InlineKeyboardButton("Decryption Group", url=_DECRYPTION_GROUP_URL),
+        InlineKeyboardButton("📱 Download the App", url=_PLAY_URL),
+        InlineKeyboardButton("🌐 Web App", url=_APP_URL),
+    )
+    keyboard.row(
+        InlineKeyboardButton("📣 Telegram Channel", url=_CHANNEL_URL),
+        InlineKeyboardButton("💬 Decryption Group", url=_DECRYPTION_GROUP_URL),
+    )
+    keyboard.row(
+        InlineKeyboardButton("👥 SP-DECODE Community", url=_COMMUNITY_URL),
+        _menu_button("ℹ️ About", "about"),
     )
     return text, keyboard
 
 
 def _about_view() -> tuple[str, InlineKeyboardMarkup]:
     text = (
-        "<b>About SP-DECODE</b>\n\n"
+        "ℹ️ <b>About SP-DECODE</b>\n\n"
+        "SP-DECODE is a tool that decodes VPN and tunnel configurations into clear, "
+        "readable results. It is <b>not a VPN</b>.\n\n"
         "<b>Developer and owner</b> · Ghost Developer\n\n"
         "<b>Project history</b>\n"
         "• <b>2024</b> · The SP-DECODE project began.\n"
         "• <b>October 4, 2026</b> · Development resumed after a pause.\n"
-        "• <b>October 8, 2026</b> · The project expanded to Android and reached its first working alpha."
+        "• <b>October 8, 2026</b> · The project expanded to Android and reached its first working alpha.\n\n"
+        f"{_app_promo()}"
     )
     keyboard = InlineKeyboardMarkup()
     keyboard.row(
-        InlineKeyboardButton("Telegram Channel", url=_CHANNEL_URL),
-        InlineKeyboardButton("Decryption Group", url=_DECRYPTION_GROUP_URL),
+        InlineKeyboardButton("📱 Download the App", url=_PLAY_URL),
+        InlineKeyboardButton("🌐 Web App", url=_APP_URL),
     )
-    keyboard.row(InlineKeyboardButton("SP-DECODE Community", url=_COMMUNITY_URL))
     keyboard.row(
-        InlineKeyboardButton("Ghost Developer", url=_DEVELOPER_URL),
-        InlineKeyboardButton("Get the App", url=_APP_URL),
+        InlineKeyboardButton("📣 Telegram Channel", url=_CHANNEL_URL),
+        InlineKeyboardButton("💬 Decryption Group", url=_DECRYPTION_GROUP_URL),
     )
-    keyboard.row(_menu_button("Main Menu", "home"))
+    keyboard.row(InlineKeyboardButton("👥 SP-DECODE Community", url=_COMMUNITY_URL))
+    keyboard.row(
+        InlineKeyboardButton("👨‍💻 Ghost Developer", url=_DEVELOPER_URL),
+        _menu_button("🏠 Main Menu", "home"),
+    )
     return text, keyboard
+
+
+def _catalogue_pages(rows: list[str]) -> list[list[str]]:
+    """Pack rows into pages bounded by count and Telegram's size limit."""
+    pages: list[list[str]] = []
+    current: list[str] = []
+    length = 0
+    for row in rows:
+        added = len(row) + 1
+        if current and (len(current) >= _MAX_ROWS_PER_PAGE or length + added > _PAGE_CHAR_BUDGET):
+            pages.append(current)
+            current, length = [], 0
+        current.append(row)
+        length += added
+    if current or not pages:
+        pages.append(current)
+    return pages
 
 
 def _catalogue_view(section: str, page: int) -> tuple[str, InlineKeyboardMarkup]:
     if section == "files":
-        title, rows = "Supported files", file_format_rows()
+        icon, title, rows = "📁", "Supported files", file_format_rows()
+        other_label, other_section = "🔗 Text & Links", "texts"
     else:
-        title, rows = "Supported text and links", text_format_rows()
-    total_pages = max(1, (len(rows) + _ROWS_PER_PAGE - 1) // _ROWS_PER_PAGE)
+        icon, title, rows = "🔗", "Supported text and links", text_format_rows()
+        other_label, other_section = "📁 Supported Files", "files"
+    pages = _catalogue_pages(rows)
+    total_pages = len(pages)
     page = max(0, min(page, total_pages - 1))
-    start = page * _ROWS_PER_PAGE
     lines = [
-        f"<b>{title}</b>",
-        f"Page {page + 1} of {total_pages}",
+        f"<b>{icon} {title}</b>",
+        f"Page {page + 1} of {total_pages} · {len(rows)} entries",
         "",
-        *rows[start:start + _ROWS_PER_PAGE],
+        *pages[page],
     ]
     keyboard = InlineKeyboardMarkup()
     navigation = []
@@ -136,7 +186,8 @@ def _catalogue_view(section: str, page: int) -> tuple[str, InlineKeyboardMarkup]
         navigation.append(_menu_button("Next ›", section, page + 1))
     if navigation:
         keyboard.row(*navigation)
-    keyboard.row(_menu_button("Main Menu", "home"))
+    keyboard.row(_menu_button(other_label, other_section), _menu_button("🏠 Main Menu", "home"))
+    keyboard.row(InlineKeyboardButton("📱 Download the App", url=_PLAY_URL))
     return "\n".join(lines), keyboard
 
 
@@ -173,29 +224,41 @@ def send_welcome(message):
 @bot.message_handler(commands=["help", "ayuda"])
 def show_help(message):
     text = (
-        "<b>How to use SP-DECODE</b>\n\n"
+        "❓ <b>How to use SP-DECODE</b>\n\n"
+        "📤 <b>Decode something</b>\n"
         "Send a supported file, text or link. The bot replies with a Markdown (.md) file. "
         "For files, it keeps the original name and replaces the extension with .md. "
         "If the bot asks for a credential, reply to the prompt in the same chat.\n\n"
-        "<b>SSC and Dark Tunnel text</b>\n"
+        "🧩 <b>SSC and Dark Tunnel text</b>\n"
         "Send the full text or its first fragment with the appropriate prefix. "
         "Send any remaining fragments in order. The bot tries to decode the text after each fragment "
         "and closes the session when decoding succeeds. Use /session to check progress or /cancel to discard it.\n\n"
-        "<b>Commands</b>\n"
+        "⌨️ <b>Commands</b>\n"
+        "/start — open the main menu\n"
         "/formats — supported file formats\n"
         "/texts — supported text and links\n"
         "/fileicon — attach a thumbnail image to a file or app\n"
+        "/session — show the current multipart session\n"
+        "/cancel — cancel the pending session\n"
         "/id — user and chat IDs\n"
-        "/allowgroup — authorize a group (administrators)\n"
-        "/revokegroup — remove a group from the allowlist (administrators)\n"
-        "/restrictgroups — allow only groups on the allowlist (administrators)\n"
-        "/allowallgroups — allow all groups (administrators)\n"
-        "/groups — list the groups where the bot is (administrators)\n"
-        "/private — check or manage private chat access\n"
         "/ping — check whether the bot is online\n"
-        "/about — about SP-DECODE"
+        "/about — about SP-DECODE\n\n"
+        "🛡️ <b>Administrators</b>\n"
+        "/allowgroup — authorize a group\n"
+        "/revokegroup — remove a group from the allowlist\n"
+        "/restrictgroups — allow only groups on the allowlist\n"
+        "/allowallgroups — allow all groups\n"
+        "/groups — list the groups where the bot is\n"
+        "/private — check or manage private chat access\n\n"
+        f"{_app_promo()}"
     )
-    bot.reply_to(message, text, parse_mode="HTML")
+    keyboard = InlineKeyboardMarkup()
+    keyboard.row(_menu_button("📁 Supported Files", "files"), _menu_button("🔗 Text & Links", "texts"))
+    keyboard.row(
+        InlineKeyboardButton("📱 Download the App", url=_PLAY_URL),
+        _menu_button("🏠 Main Menu", "home"),
+    )
+    bot.reply_to(message, text, parse_mode="HTML", reply_markup=keyboard, **thread_options(message))
 
 
 @bot.message_handler(commands=["formats", "archivos"])
@@ -215,7 +278,7 @@ def show_text_session(message):
     if session is None:
         bot.reply_to(
             message,
-            "<b>Text sessions</b>\nYou have no pending multipart session in this chat.",
+            "🧩 <b>Text sessions</b>\nYou have no pending multipart session in this chat.",
             parse_mode="HTML",
         )
         return
@@ -282,7 +345,7 @@ def show_ids(message):
     chat_id = getattr(getattr(message, "chat", None), "id", None)
     bot.reply_to(
         message,
-        "<b>Telegram IDs</b>\n"
+        "🪪 <b>Telegram IDs</b>\n"
         f"User: <code>{user_id}</code>\n"
         f"Chat: <code>{chat_id}</code>",
         parse_mode="HTML",
@@ -405,12 +468,12 @@ def list_groups(message):
     if not groups:
         bot.reply_to(
             message,
-            "<b>Groups</b>\nThe bot is not in any group yet.",
+            "👥 <b>Groups</b>\nThe bot is not in any group yet.",
             parse_mode="HTML",
             **thread_options(message),
         )
         return
-    lines = ["<b>Groups</b>"]
+    lines = ["👥 <b>Groups</b>"]
     for chat_id, title in sorted(groups.items(), key=lambda item: (item[1].lower(), item[0])):
         label = html.escape(title) if title else "Untitled group"
         lines.append(f"• {label} — <code>{chat_id}</code>")
@@ -497,7 +560,7 @@ def manage_private_permissions(message):
 def ping(message):
     bot.reply_to(
         message,
-        "<b>SP-DECODE is online</b>\nThe bot is receiving and processing messages.",
+        "⚡ <b>SP-DECODE is online</b>\nThe bot is receiving and processing messages.",
         parse_mode="HTML",
     )
 
@@ -524,7 +587,7 @@ def show_status(message):
     )
     bot.reply_to(
         message,
-        "<b>SP-DECODE status</b>\n"
+        "📊 <b>SP-DECODE status</b>\n"
         "Status: <b>online</b>\n"
         f"Administrators: <b>{len(settings.admins)}</b>\n"
         f"Group access: <b>{html_pre(group_access)}</b>\n"

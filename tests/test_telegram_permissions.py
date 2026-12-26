@@ -74,6 +74,10 @@ class TelegramPermissionCommandTests(TestCase):
             "• <b>HTTP Custom</b> <code>[.HC]</code>",
             "• <b>HTTP Injector</b> <code>[.EHI]</code>",
         ])
+        # Pages show more than the old nine rows without exceeding
+        # Telegram's 4096-character message limit.
+        self.assertGreater(len(rows), 9)
+        self.assertLessEqual(len(sent.args[1]), 4096)
         self.assertEqual(sent.kwargs["message_thread_id"], 72)
         next_button = sent.kwargs["reply_markup"].keyboard[0][0]
         self.commands.handle_menu_callback(SimpleNamespace(
@@ -110,6 +114,17 @@ class TelegramPermissionCommandTests(TestCase):
         self.assertIn("https://spdecode.xyz", [
             button.url for row in welcome.kwargs["reply_markup"].keyboard for button in row
         ])
+        # /start promotes the app (better results, more features than the bot)
+        # with the Play Store link in full and a download button.
+        self.assertIn("many more features than this bot", welcome.args[1])
+        self.assertIn(
+            "Download our app: https://play.google.com/store/apps/details?id=com.ghostdeveloper.spdecode",
+            welcome.args[1],
+        )
+        self.assertIn(
+            "https://play.google.com/store/apps/details?id=com.ghostdeveloper.spdecode",
+            [button.url for row in welcome.kwargs["reply_markup"].keyboard for button in row],
+        )
         self.commands.about(message)
         about = self.bot.reply_to.call_args
         self.assertIn("Ghost Developer", about.args[1])
@@ -122,6 +137,20 @@ class TelegramPermissionCommandTests(TestCase):
         self.assertTrue({
             "https://t.me/GhostDeve", "https://t.me/CodeBreakersHub", "https://t.me/+N4CnTYwQQ-w0MjNh",
         } <= links)
+
+    def test_help_promotes_the_app_with_menu_buttons(self):
+        message = self._message(20, 20, "/help")
+        self.commands.show_help(message)
+        sent = self.bot.reply_to.call_args
+        self.assertIn("/fileicon — attach a thumbnail image to a file or app", sent.args[1])
+        self.assertIn("Download our app:", sent.args[1])
+        self.assertLessEqual(len(sent.args[1]), 4096)
+        callbacks = {
+            button.callback_data
+            for row in sent.kwargs["reply_markup"].keyboard for button in row
+            if button.callback_data
+        }
+        self.assertTrue({"menu:files:0", "menu:texts:0", "menu:home:0"} <= callbacks)
 
     def test_admin_can_authorize_current_group_then_revoke_without_restart(self):
         allow = self._message(20, -50, "/allowgroup@SampleBot", group=True)
