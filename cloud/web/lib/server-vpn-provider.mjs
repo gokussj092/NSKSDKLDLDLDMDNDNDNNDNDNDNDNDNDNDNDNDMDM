@@ -1442,7 +1442,7 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
     if(!providerEnabled(id))fail("REMOTE_NOT_CONFIGURED");
     // Static supplied (Stark): extracted copy only, no network fetch.
     if(suppliedStaticCatalog(id))return suppliedStaticMarker(id);
-    return downloadSupplied(id);
+    return downloadSupplied(id,options);
   }
   const provider=PROVIDERS[id];
   if(!provider)fail("UNSUPPORTED_FORMAT");
@@ -1601,14 +1601,21 @@ export async function downloadVpnCatalog(id,source=id==="jyfast-vpn-ultra"?"free
   fail("REMOTE_NETWORK_DENIED");
 }
 
-async function downloadSupplied(id){
-  let requests;try{requests=suppliedRequests(id);}catch(error){fail(error.message);}
+async function downloadSupplied(id,options={}){
+  let requests;try{requests=suppliedRequests(id,process.env,options);}catch(error){fail(error.message);}
   const sources={};const deadline=Date.now()+DEADLINE_MS;
   const fetchSupplied=async(request,requestUrl)=>{
     const url=new URL(requestUrl);
     // Two owner-supplied apps use HTTP. Exceptions are exact URL literals,
     // never a client URL or an arbitrary host, port, redirect or query.
-    const plain=["http://servers.jk5.fun/servers.json","http://unifi.thai-vpn.com/app-patch/patch-siam-3",
+    // CHIDO TUNNEL VIP: exact vendor host:port/path over HTTP; the
+    // only variable part is the hwid query (guest literal or the
+    // user's own 16-hex HWID validated in the gateway).
+    const chidoPlain=url.protocol==="http:"&&url.hostname==="chidito1-gc.com"&&
+      url.port==="81"&&url.pathname==="/chidotunel/api.php"&&
+      [...url.searchParams.keys()].length===1&&
+      /^(spdecode|[0-9a-f]{16})$/.test(url.searchParams.get("hwid")||"");
+    const plain=chidoPlain||["http://servers.jk5.fun/servers.json","http://unifi.thai-vpn.com/app-patch/patch-siam-3",
      // SiboVPN 2.0.7 (CAT 158): bootstrap HTTP exacto IP:puerto de la app, proof HMAC en cabeceras; nunca otra URL/puerto/query.
      "http://102.210.146.77:3000/api/app/bootstrap"].includes(requestUrl);
     // SL Tunnel (CAT 148) signed configs live on the exact vendor

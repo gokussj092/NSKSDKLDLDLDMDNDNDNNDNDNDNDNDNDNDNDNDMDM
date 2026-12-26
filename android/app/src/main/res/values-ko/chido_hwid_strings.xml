@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chido_hwid_title">%1$s용 HWID</string>
+    <string name="chido_hwid_note">SP-DECODE가 %1$s용으로 이 HWID를 생성했습니다. VIP를 구매하면 이 HWID를 알려주세요. 여기서 카탈로그를 다운로드하면 SP-DECODE가 이 HWID로 %1$s에 요청해 VIP 카탈로그를 가져옵니다. VIP가 없으면 무료 카탈로그를 받습니다.</string>
+    <string name="chido_hwid_copy">HWID 복사</string>
+</resources>

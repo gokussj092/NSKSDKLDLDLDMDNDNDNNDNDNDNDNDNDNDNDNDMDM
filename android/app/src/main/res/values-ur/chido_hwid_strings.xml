@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chido_hwid_title">%1$s کے لیے HWID</string>
+    <string name="chido_hwid_note">SP-DECODE نے %1$s کے لیے یہ HWID بنایا ہے۔ VIP خریدیں تو یہی HWID دیں: یہاں کیٹلاگ ڈاؤن لوڈ کرنے پر SP-DECODE اس سے %1$s سے پوچھ کر آپ کا VIP کیٹلاگ لائے گا۔ VIP کے بغیر مفت کیٹلاگ ملے گا۔</string>
+    <string name="chido_hwid_copy">HWID کاپی کریں</string>
+</resources>

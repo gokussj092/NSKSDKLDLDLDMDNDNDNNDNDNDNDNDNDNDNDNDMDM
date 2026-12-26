@@ -43,8 +43,21 @@ class Cat175Chido(unittest.TestCase):
         self.assertEqual(stats, {"servers": 2, "payloads_clean": 1,
                                  "payloads_garbled_upstream": 1,
                                  "sealed": 0})
-        self.assertNotIn("saldo_seg", doc)
+        self.assertEqual(doc["saldo_seg"], 5)
         self.assertEqual(doc["servidores"][0]["sni"], "a.example.com")
         self.assertTrue(doc["servidores"][1]["payload_garbled_upstream"])
+        self.assertFalse(doc["vip"])
+    def test_vip_catalog(self):
+        plain = ("a.example.com@GET wss://a.example.com/ HTTP/1.1"
+                 "[crlf]Host: a.example.com[crlf][crlf]")
+        raw = json.dumps({"usuario": "demo", "vence": "2027-01-01",
+            "saldo_seg": 10, "servidores": [
+            {"nombre": "S", "tipo": "normal",
+             "payload_encriptado": chido_tunnel.encode_payload(plain),
+             "puerto_defecto": 443}]}).encode()
+        doc, stats = chido_tunnel.decode_catalog(raw)
+        self.assertTrue(doc["vip"])
+        self.assertEqual(doc["vence"], "2027-01-01")
+        self.assertEqual(stats["sealed"], 0)
 if __name__ == "__main__":
     unittest.main()

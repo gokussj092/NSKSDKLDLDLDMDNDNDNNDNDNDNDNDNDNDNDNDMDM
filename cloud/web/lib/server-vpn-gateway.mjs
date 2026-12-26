@@ -41,9 +41,18 @@ export async function decodeServerVpn(request,opts={}){
     // opentunnel-ssh and only as a canonical lowercase UUID.
     const keys=Object.keys(payload);
     const deviceId=payload.deviceId;
+    // CHIDO TUNNEL VIP: the app generates this device's own HWID for
+    // CHIDO (shown labelled in its card so the user buys VIP for that
+    // HWID); only accepted for chido-tunnel, only 16 lowercase hex.
+    // Never stored or logged; the VIP result bypasses shared cache.
+    const chidoHwid=payload.chidoHwid;
     if(deviceId!==undefined){
       if(keys.length!==3||payload.id!=="opentunnel-ssh"||
          !isValidOpentunnelDeviceId(deviceId))return failure("INVALID_REQUEST",400);
+    }else if(chidoHwid!==undefined){
+      if(keys.length!==3||payload.id!=="chido-tunnel"||
+         typeof chidoHwid!=="string"||!/^[0-9a-f]{16}$/.test(chidoHwid))
+        return failure("INVALID_REQUEST",400);
     }else if(keys.length!==2)return failure("INVALID_REQUEST",400);
     providerId=payload.id;
     if(!providerEnabled(providerId) || !await providerAllowed(providerId))
@@ -60,7 +69,7 @@ export async function decodeServerVpn(request,opts={}){
         return failure("RATE_LIMITED",429);
       }
       started=performance.now();
-      const response=await loadServerVpnResult(providerId,opts,n=>{downloadedBytes=n;},deviceId??null);
+      const response=await loadServerVpnResult(providerId,opts,n=>{downloadedBytes=n;},deviceId??null,chidoHwid??null);
     try{
       let errorCode="",outcome=response.ok?"success":"failed";
       const result=await response.clone().json();
@@ -80,6 +89,9 @@ export async function decodeServerVpn(request,opts={}){
 
       return response;
     };
+    // A CHIDO result fetched with the user's own HWID may carry their
+    // VIP catalog: never read or write the shared guest cache with it.
+    if(chidoHwid)return await load();
     return await sharedCatalog(redis,await catalogCacheConfig(redis,providerId,load));
   }catch(error){
     // Distinguish worker schema/output failures from transient network errors.
@@ -107,7 +119,7 @@ export async function decodeServerVpn(request,opts={}){
 }
 
 /** Shared fixed-provider loader used by authenticated requests and the internal scheduler. */
-export async function loadServerVpnResult(providerId,opts={},onBytes=()=>{},deviceId=null){
+export async function loadServerVpnResult(providerId,opts={},onBytes=()=>{},deviceId=null,chidoHwid=null){
     let bytes,httpConexionRefreshed=false;
     if(providerId==="mkk-hyper"){
       // A single api_server.json call silently omitted static users and
@@ -140,6 +152,8 @@ export async function loadServerVpnResult(providerId,opts={},onBytes=()=>{},devi
         if(!(error instanceof VpnProviderError)||!["REMOTE_PROVIDER_UNAVAILABLE","REMOTE_RESPONSE_INVALID"].includes(error.code))throw error;
         bytes=await downloadVpnCatalog(providerId,"servers",{forceRefresh:true});httpConexionRefreshed=true;
       }
+    }else if(providerId==="chido-tunnel"&&chidoHwid){
+      bytes=await downloadVpnCatalog(providerId,"servers",{chidoHwid});
     }else if(providerId==="opentunnel-ssh"){
       // Variant B: the user's device_id flows to the broker so generate
       // registers that device's own account. Without it (old APKs, the

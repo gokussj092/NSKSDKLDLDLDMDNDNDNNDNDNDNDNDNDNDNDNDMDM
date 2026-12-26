@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chido_hwid_title">HWID ehhez: %1$s</string>
+    <string name="chido_hwid_note">Az SP-DECODE ezt a HWID-t hozta létre ehhez: %1$s. Ha VIP-t vásárol, adja meg ezt a HWID-t: a katalógus itteni letöltésekor az SP-DECODE ezzel kérdezi meg a %1$s szolgáltatást, és elhozza a VIP katalógusát. VIP nélkül az ingyenes katalógust kapja.</string>
+    <string name="chido_hwid_copy">HWID másolása</string>
+</resources>

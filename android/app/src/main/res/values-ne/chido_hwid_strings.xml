@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chido_hwid_title">%1$s का लागि HWID</string>
+    <string name="chido_hwid_note">SP-DECODE ले %1$s का लागि यो HWID बनाएको छ। VIP किन्नुहुन्छ भने यही HWID दिनुहोस्: यहाँ क्याटलग डाउनलोड गर्दा SP-DECODE ले यसैले %1$s सँग सोधेर तपाईंको VIP क्याटलग ल्याउनेछ। VIP बिना निःशुल्क क्याटलग पाउनुहुन्छ।</string>
+    <string name="chido_hwid_copy">HWID प्रतिलिपि गर्नुहोस्</string>
+</resources>

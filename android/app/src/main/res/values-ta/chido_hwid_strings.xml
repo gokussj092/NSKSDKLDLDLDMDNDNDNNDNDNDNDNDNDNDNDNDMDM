@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chido_hwid_title">%1$s க்கான HWID</string>
+    <string name="chido_hwid_note">SP-DECODE %1$s க்காக இந்த HWID ஐ உருவாக்கியது. VIP வாங்கினால் இந்த HWID ஐக் கொடுங்கள்: இங்கே பட்டியலைப் பதிவிறக்கும் போது SP-DECODE இதனுடன் %1$s இடம் கேட்டு உங்கள் VIP பட்டியலைக் கொண்டுவரும். VIP இல்லாமல் இலவச பட்டியல் கிடைக்கும்.</string>
+    <string name="chido_hwid_copy">HWID ஐ நகலெடு</string>
+</resources>

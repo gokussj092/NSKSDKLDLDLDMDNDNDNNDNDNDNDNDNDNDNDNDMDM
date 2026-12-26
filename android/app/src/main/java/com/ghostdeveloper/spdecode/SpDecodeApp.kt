@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import com.ghostdeveloper.spdecode.cloud.CloudNewsNotice
 import com.ghostdeveloper.spdecode.cloud.ServerVpnApp
+import com.ghostdeveloper.spdecode.cloud.ChidoHwid
 import com.ghostdeveloper.spdecode.cloud.catalogDisplayVersionOrNull
 import android.net.Uri
 import com.ghostdeveloper.spdecode.cloud.CloudTextRoute
@@ -1389,6 +1390,49 @@ private fun ServerVpnScreen(
                                 Surface(color=Panel,shape=RoundedCornerShape(15.dp),
                                     modifier=Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(15.dp)) {
+                                        // CHIDO TUNNEL VIP only: SP-DECODE
+                                        // generates this device's HWID for
+                                        // CHIDO, labelled with the app name
+                                        // so the user buys VIP for exactly
+                                        // this HWID; downloading then asks
+                                        // CHIDO with it and returns the VIP
+                                        // catalog if it was bought.
+                                        if(app.id=="chido-tunnel") {
+                                            val chidoHwid=remember(context) {
+                                                ChidoHwid.value(context) }
+                                            if(chidoHwid!=null) {
+                                                Text(stringResource(
+                                                    R.string.chido_hwid_title,app.name),
+                                                    color=White,fontSize=13.sp,
+                                                    fontWeight=FontWeight.SemiBold)
+                                                Spacer(Modifier.height(4.dp))
+                                                SelectionContainer {
+                                                    Text(chidoHwid,color=White,
+                                                        fontSize=15.sp,
+                                                        modifier=Modifier.testTag(
+                                                            "chido_hwid_value"))
+                                                }
+                                                Spacer(Modifier.height(4.dp))
+                                                Text(stringResource(
+                                                    R.string.chido_hwid_note,app.name),
+                                                    color=Secondary,fontSize=12.sp,
+                                                    lineHeight=18.sp)
+                                                TextButton(onClick={
+                                                    val clipboard=context.getSystemService(
+                                                        android.content.Context.CLIPBOARD_SERVICE)
+                                                        as android.content.ClipboardManager
+                                                    clipboard.setPrimaryClip(
+                                                        android.content.ClipData.newPlainText(
+                                                            "CHIDO TUNNEL VIP HWID",chidoHwid))
+                                                },modifier=Modifier.testTag("chido_hwid_copy"),
+                                                    contentPadding=PaddingValues(
+                                                        horizontal=0.dp,vertical=0.dp)) {
+                                                    Text(stringResource(
+                                                        R.string.chido_hwid_copy))
+                                                }
+                                                Spacer(Modifier.height(8.dp))
+                                            }
+                                        }
                                         Button(
                                             onClick={
                                                 if(app.id=="nur-tunnel")onDecodeCatalog()

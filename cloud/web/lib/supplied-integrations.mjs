@@ -137,7 +137,7 @@ export function suppliedProviderConfigured(id,env=process.env){
   return r.secretQuery?/^[A-Za-z0-9._~-]{8,256}$/.test(value)
                       :/^[\x21-\x7e]{1,512}$/.test(value);});
 }
-export function suppliedRequests(id,env=process.env){
+export function suppliedRequests(id,env=process.env,options={}){
  const item=byId.get(id);if(!item?.requests.length)throw Error("UNSUPPORTED_FORMAT");
  if(!suppliedProviderConfigured(id,env))throw Error("REMOTE_NOT_CONFIGURED");
  return item.requests.map(r=>{
@@ -201,6 +201,10 @@ export function suppliedRequests(id,env=process.env){
    diagnostics:{eventId:randomUUID(),appVersion:"50.6",appBuild:"56",
     androidSdk:35,deviceModel:"Android",clientStage:"request_sent"}}));
   let url=r.url;
+  if(id==="chido-tunnel"&&options.chidoHwid){
+   if(!/^[0-9a-f]{16}$/.test(options.chidoHwid))throw Error("INVALID_REQUEST");
+   const parsed=new URL(url);parsed.searchParams.set("hwid",options.chidoHwid);
+   url=parsed.href;}
   if(r.secretQuery){const parsed=new URL(url);
    parsed.searchParams.set(r.secretQuery.param,credential(id,r,env));
    url=parsed.href;}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chido_hwid_title">HWID na %1$s</string>
+    <string name="chido_hwid_note">SP-DECODE ya ƙirƙiri wannan HWID don %1$s. Idan ka sayi VIP, ba da wannan HWID: idan ka sauke katalogi a nan, SP-DECODE zai tambayi %1$s da shi ya kawo katalogin VIP naka. Ba tare da VIP ba za ka sami katalogi kyauta.</string>
+    <string name="chido_hwid_copy">Kwafi HWID</string>
+</resources>

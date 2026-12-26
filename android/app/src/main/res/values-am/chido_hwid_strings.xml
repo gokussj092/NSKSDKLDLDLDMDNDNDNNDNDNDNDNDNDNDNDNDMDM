@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chido_hwid_title">HWID ለ %1$s</string>
+    <string name="chido_hwid_note">SP-DECODE ይህን HWID ለ %1$s ፈጥሯል። VIP ከገዙ ይህን HWID ይስጡ፤ እዚህ ካታሎጉን ሲያወርዱ SP-DECODE በዚህ HWID %1$s ን ይጠይቃል እና የVIP ካታሎግዎን ያመጣል። VIP ከሌለ ነጻ ካታሎጉን ያገኛሉ።</string>
+    <string name="chido_hwid_copy">HWID ቅዳ</string>
+</resources>

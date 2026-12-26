@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chido_hwid_title">%1$s 的 HWID</string>
+    <string name="chido_hwid_note">SP-DECODE 为 %1$s 生成了此 HWID。如果购买 VIP，请提供此 HWID：在这里下载目录时，SP-DECODE 会用它向 %1$s 请求并带来您的 VIP 目录。没有 VIP 则获得免费目录。</string>
+    <string name="chido_hwid_copy">复制 HWID</string>
+</resources>

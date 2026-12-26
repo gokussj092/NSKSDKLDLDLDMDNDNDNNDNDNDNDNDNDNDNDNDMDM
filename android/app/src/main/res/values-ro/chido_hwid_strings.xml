@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chido_hwid_title">HWID pentru %1$s</string>
+    <string name="chido_hwid_note">SP-DECODE a generat acest HWID pentru %1$s. Dacă cumperi VIP, dă acest HWID: când descarci catalogul aici, SP-DECODE va cere la %1$s cu el și va aduce catalogul tău VIP. Fără VIP primești catalogul gratuit.</string>
+    <string name="chido_hwid_copy">Copiază HWID</string>
+</resources>

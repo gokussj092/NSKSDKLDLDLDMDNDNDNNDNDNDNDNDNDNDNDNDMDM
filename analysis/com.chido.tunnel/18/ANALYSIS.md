@@ -15,9 +15,12 @@ they are output exactly as decoded and flagged
 carries decoded payload, extracted SNI/Host, port and the hardcoded
 VPS endpoints MX1 neogamez.myftp.biz / MX2 chipmex.ddns.net.
 
-No file format, no text scheme, no cloud-by-ID. VIP catalog
-unverified (no VIP HWID); only free/guest is claimed. Real sample
-missing.
+No file format, no text scheme, no cloud-by-ID. VIP: SP-DECODE generates the user's own HWID for CHIDO (labelled in
+the CHIDO card, copyable); the user buys VIP for that HWID and the
+server then fetches api.php with it, bypassing the shared guest
+cache, and the VIP response (usuario/vence/servidores) is opened
+and labelled VIP. Without VIP the free/guest catalog is served.
+Real VIP HWID still missing for live verification.
 
 ## Forensic verdict: DOUBTFUL
 

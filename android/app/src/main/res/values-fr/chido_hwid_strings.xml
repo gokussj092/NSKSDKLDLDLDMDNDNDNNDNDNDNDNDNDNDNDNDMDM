@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chido_hwid_title">HWID pour %1$s</string>
+    <string name="chido_hwid_note">SP-DECODE a généré ce HWID pour %1$s. Si vous achetez le VIP, donnez ce HWID : en téléchargeant le catalogue ici, SP-DECODE demandera à %1$s avec celui-ci et apportera votre catalogue VIP. Sans VIP, vous obtenez le catalogue gratuit.</string>
+    <string name="chido_hwid_copy">Copier le HWID</string>
+</resources>

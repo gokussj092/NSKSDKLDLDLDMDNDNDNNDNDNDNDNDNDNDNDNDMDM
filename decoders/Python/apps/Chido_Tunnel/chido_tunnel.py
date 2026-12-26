@@ -22,8 +22,12 @@ Route covered (verified against the APK + live server, 2026-12-25):
     neogamez.myftp.biz, MX2 chipmex.ddns.net. Each server entry
     carries the decoded payload plus extracted SNI / Host / port
     and both VPS endpoints.
-  * VIP catalog is unverified (no VIP HWID); only the free/guest
-    catalog above is claimed, labeled honestly.
+  * VIP: SP-DECODE generates the user's own HWID for CHIDO (shown
+    labelled in the CHIDO card); if they buy VIP for that HWID, the
+    server fetches api.php with it and the VIP response (usuario /
+    vence / servidores) is opened the same way and labelled VIP.
+    Without VIP the guest response is labelled free/guest. The HWID
+    itself is never echoed into the document.
 
 No file format, no text scheme and no cloud-by-ID config route
 exist in this app.
@@ -126,11 +130,19 @@ def decode_catalog(raw):
     data = json.loads(raw)
     servers = data.get("servidores") or []
     opened = [decode_server(s) for s in servers]
+    # VIP state from the vendor response, kept as-is (never the HWID):
+    # a VIP answer carries usuario + vence and no error; a guest or
+    # expired answer carries error (VENCIDA/GRATIS) with the free list.
+    vip = bool(data.get("vence")) and not data.get("error")
     garbled = sum(1 for s in opened if s["payload_garbled_upstream"])
     doc = {
         "app": _APP,
-        "catalog": "free/guest (VIP catalog unverified)",
-        "catalog_url": CATALOG_URL,
+        "catalog": "VIP (user HWID)" if vip else "free/guest",
+        "vip": vip,
+        "usuario": data.get("usuario"),
+        "vence": data.get("vence"),
+        "saldo_seg": data.get("saldo_seg"),
+        "catalog_url": CATALOG_URL.split("?")[0],
         "vps_endpoints": [dict(e) for e in VPS_ENDPOINTS],
         "servidores": opened,
     }
@@ -175,7 +187,7 @@ def selftest():
     doc, stats = decode_catalog(json.dumps(catalog).encode())
     assert stats == {"servers": 3, "payloads_clean": 2,
                      "payloads_garbled_upstream": 1, "sealed": 0}, stats
-    assert "error" not in doc and "saldo_seg" not in doc
+    assert "error" not in doc and doc["vip"] is False
     clean, cf, garbled = doc["servidores"]
     assert clean["payload"] == plain and not clean["payload_garbled_upstream"]
     assert clean["sni"] == "sni.example.com"
