@@ -1757,6 +1757,14 @@
    ]
   },
   {
+   "suffix": "h4x",
+   "name": "VENOM VPN / VMX VPN PLUS 1.1",
+   "kind": "file",
+   "offlineSupported": false,
+   "cloudSupported": true,
+   "credentialFields": []
+  },
+  {
    "suffix": "hat",
    "name": "HA Tunnel Plus",
    "kind": "file",

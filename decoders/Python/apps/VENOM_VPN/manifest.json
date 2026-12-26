@@ -1,0 +1,22 @@
+{
+ "id": "venom-vpn",
+ "name": "VENOM VPN",
+ "package": "com.danaelh444.vpn",
+ "versionCode": 2,
+ "versionName": "1.1",
+ "entrypoint": "venom_vpn.py",
+ "engine": "python",
+ "catalog": {
+  "url": "https://zh4x.fun/api/v1/users/usr_c0931f50/servers",
+  "liveRegions": 10,
+  "liveServers": 32,
+  "liveFieldsSealed": 0,
+  "liveVerified": true
+ },
+ "extensions": [
+  "h4x"
+ ],
+ "textPrefixes": [],
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

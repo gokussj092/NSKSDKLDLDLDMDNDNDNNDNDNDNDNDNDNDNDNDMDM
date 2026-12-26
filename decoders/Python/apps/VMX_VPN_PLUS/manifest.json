@@ -1,0 +1,22 @@
+{
+ "id": "vmx-vpn-plus",
+ "name": "VMX VPN PLUS",
+ "package": "com.vmxplus.vpn",
+ "versionCode": 2,
+ "versionName": "1.1",
+ "entrypoint": "vmx_vpn_plus.py",
+ "engine": "python",
+ "catalog": {
+  "url": "https://zh4x.fun/api/v1/users/usr_8da3c6f5/servers",
+  "liveRegions": 6,
+  "liveServers": 43,
+  "liveFieldsSealed": 0,
+  "liveVerified": true
+ },
+ "extensions": [
+  "h4x"
+ ],
+ "textPrefixes": [],
+ "realSampleVerified": false,
+ "deployment": "pending"
+}

@@ -687,6 +687,13 @@ _C8_FILE_ENGINES = {
     # no-password complete, password PBKDF2 with credentialFields.
     "smok": ("decoders/Python/apps/NetSpark/netspark.py", "Net Spark 1.0.28"),
     "ml": ("decoders/Python/apps/MR_VPN_Tunnel/mr_vpn_tunnel.py", "MR VPN TUNNEL 1.0.597"),
+    # CAT 174: VENOM VPN + VMX VPN PLUS 1.1 (H4X template), shared
+    # .h4x; supplied FILE_ROUTES primary is VMX (last), engine
+    # retries VENOM on plain decode failure. Formats 362->363,
+    # supplied 164->166, apps/cards 233->235, text 167,
+    # CATALOG_VERSION 173->174. Live complete 0 sealed both;
+    # .h4x v1/legacy complete, v2 dynamic honest partial.
+    "h4x": ("decoders/Python/apps/VMX_VPN_PLUS/vmx_vpn_plus.py", "VMX VPN PLUS 1.1"),
     # CAT 167 same tanda: LAGOS VPN 4.0/4 NEW app CONNECTED sharing
     # .sup with Click Tunnel (formats 355, supplied 149->150, apps
     # 224->225, text 155->157 with sup:// + xfsd:// cloud). Same
@@ -1265,6 +1272,15 @@ def decode_file(suffix: str, contents: bytes, *, timeout: int = TIMEOUT_SECONDS,
                           "runtime": "python", "name": "Home Tunnel VPN 1.7",
                           "phase": "C8"},
                          str(ROOT / "decoders/Python/apps/Home_Tunnel_VPN/home_tunnel_vpn.py"),
+                         sys.executable, False, None))
+    if suffix == "h4x":
+        # VENOM VPN 1.1 (CAT 174): shared .h4x with VMX VPN PLUS,
+        # same H4X envelope, different app keys; retry VENOM reader
+        # only on plain decode failure.
+        attempts.append(({"source": "decoders/Python/apps/VENOM_VPN/venom_vpn.py",
+                          "runtime": "python", "name": "VENOM VPN 1.1",
+                          "phase": "C8"},
+                         str(ROOT / "decoders/Python/apps/VENOM_VPN/venom_vpn.py"),
                          sys.executable, False, None))
     with tempfile.TemporaryDirectory(prefix="spdecode-c2-") as folder:
         input_file = Path(folder) / ("input." + input_suffix)

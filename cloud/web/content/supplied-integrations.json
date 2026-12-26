@@ -4179,6 +4179,58 @@
    "sourceIcon": "MR_VPN_Tunnel.png",
    "icon": "mr-vpn-tunnel.png",
    "catalogState": "FILE_ONLY"
+  },
+  {
+   "id": "venom-vpn",
+   "appDir": "VENOM_VPN",
+   "name": "VENOM VPN",
+   "package": "com.danaelh444.vpn",
+   "versionCode": 2,
+   "versionName": "1.1",
+   "catalogModule": "venom_vpn.py",
+   "extensions": [
+    "h4x"
+   ],
+   "textPrefixes": [],
+   "fileModule": "venom_vpn.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://zh4x.fun/api/v1/users/usr_c0931f50/servers",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "VENOM_VPN.png",
+   "icon": "venom-vpn.png",
+   "catalogState": "CONNECTED"
+  },
+  {
+   "id": "vmx-vpn-plus",
+   "appDir": "VMX_VPN_PLUS",
+   "name": "VMX VPN PLUS",
+   "package": "com.vmxplus.vpn",
+   "versionCode": 2,
+   "versionName": "1.1",
+   "catalogModule": "vmx_vpn_plus.py",
+   "extensions": [
+    "h4x"
+   ],
+   "textPrefixes": [],
+   "fileModule": "vmx_vpn_plus.py",
+   "requests": [
+    {
+     "name": "servers",
+     "url": "https://zh4x.fun/api/v1/users/usr_8da3c6f5/servers",
+     "agent": "Dalvik/2.1.0 (Linux; U; Android 14; Redmi 14C Build/UP1A.231005.007)",
+     "method": "GET",
+     "headers": {}
+    }
+   ],
+   "sourceIcon": "VMX_VPN_PLUS.png",
+   "icon": "vmx-vpn-plus.png",
+   "catalogState": "CONNECTED"
   }
  ]
 }
