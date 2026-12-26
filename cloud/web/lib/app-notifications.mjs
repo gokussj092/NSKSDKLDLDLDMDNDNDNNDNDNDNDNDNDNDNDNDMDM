@@ -94,6 +94,9 @@ export async function adminNotices(request,{storeProvider=opsStore,push=pushNoti
     if(notice.delivery!=='poll') {
       try {
         delivery=await push(notice.id,{
+          // Public announcement: send the real title/body so Android shows
+          // them in the shade without opening the app first.
+          title:notice.title,body:notice.body,
           priority:notice.importance==='important'?'high':'normal',
           ttlSeconds:Math.min(86400,Math.max(0,Math.ceil((notice.expiresAt-Date.now())/1000))),
         });

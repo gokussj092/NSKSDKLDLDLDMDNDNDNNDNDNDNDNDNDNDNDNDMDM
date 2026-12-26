@@ -21,9 +21,17 @@ export function adminPushAccount(env=process.env){
 }
 export const pushNotice=(id,options={})=>deliverPush(id,options,false);
 export const pushAdminNotice=(id,options={})=>deliverPush(id,options,true);
-/** Sends only a wake-up hint. Notice text must be fetched with the device-bound session. */
+const cleanText=(s,max)=>typeof s==='string'&&s.trim().length>0&&s===s.trim()&&
+ s.length<=max&&!/[\x00-\x08\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(s);
+/**
+ * Public panel announcements carry their real title/body so Android shows
+ * them directly in the notification shade while the app is closed.
+ * Private account/admin notices never carry text: they stay generic and the
+ * content is fetched with the device-bound session.
+ */
 async function deliverPush(id,{env=process.env,fetchImpl=fetch,validateOnly=false,
- priority='normal',ttlSeconds=86400,targetToken=null,privateKind=null}={},admin=false) {
+ priority='normal',ttlSeconds=86400,targetToken=null,privateKind=null,
+ title=null,body=null}={},admin=false) {
   // Public topic announcements and private account tokens have distinct payload
   // types. Only authenticated backend callers can supply a device token.
   if((targetToken!==null&&!/^[A-Za-z0-9:_-]{32,512}$/.test(targetToken))||
@@ -33,6 +41,11 @@ async function deliverPush(id,{env=process.env,fetchImpl=fetch,validateOnly=fals
     !['normal','high'].includes(priority)||!Number.isInteger(ttlSeconds)||
     ttlSeconds<0||ttlSeconds>86400)throw Error('PUSH_INVALID');
   if(admin&&(!targetToken||!privateKind))throw Error('PUSH_INVALID');
+  // Real text is only for public topic announcements. A private/admin push
+  // that tries to carry text is rejected instead of leaking it to FCM.
+  if((title===null)!==(body===null)||
+     (title!==null&&(!cleanText(title,80)||!cleanText(body,500)||targetToken||privateKind||admin)))
+    throw Error('PUSH_INVALID');
   const account=admin?adminPushAccount(env):pushAccount(env);if(!account)return 'periodic';
   const targetProject=admin?account.project_id:(env.CLOUD_NOTICE_FCM_PROJECT_ID||account.project_id);
   if(!/^[a-z][a-z0-9-]{4,60}$/.test(targetProject))throw Error('PUSH_INVALID');
@@ -53,8 +66,9 @@ async function deliverPush(id,{env=process.env,fetchImpl=fetch,validateOnly=fals
     body:JSON.stringify({...(validateOnly?{validate_only:true}:{}),message:{
       ...(targetToken?{token:targetToken}:{topic:'spdecode-notices-v1'}),
       // Android presents the notification automatically in the background.
-      // No personal messages, purchases or account data are sent to FCM.
-      notification:{title:admin?'SP-DECODE Admin':'SP-DECODE',body:admin?
+      // Public announcements show the real panel title/body. No personal
+      // messages, purchases or account data are ever sent to FCM.
+      notification:title!==null?{title,body}:{title:admin?'SP-DECODE Admin':'SP-DECODE',body:admin?
         'Tienes una actualización administrativa':privateKind==='support'?
         'Nueva respuesta de soporte':privateKind==='purchase'?
         'Actualización de tu compra':privateKind==='security'?

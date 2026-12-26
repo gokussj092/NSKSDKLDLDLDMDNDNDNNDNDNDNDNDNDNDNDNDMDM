@@ -88,13 +88,14 @@ test('publication requires admin and CSRF; replay cannot duplicate; expired noti
 test('without Firebase credentials no external request is attempted',async()=>{
  assert.equal(await pushNotice(randomUUID(),{env:{},fetchImpl:()=>{throw Error('unexpected network')}}),'periodic');
 });
-test('FCM displays a generic system notification while keeping private content server-side',async()=>{
+test('FCM public announcement displays the real panel title and body',async()=>{
  const {generateKeyPairSync,verify}=await import('node:crypto');
  const pair=generateKeyPairSync('rsa',{modulusLength:2048}),id=randomUUID();
  const account={type:'service_account',project_id:'notice-project',client_email:'notices@notice-project.iam.gserviceaccount.com',
   private_key:pair.privateKey.export({format:'pem',type:'pkcs8'})};
  const calls=[];
- const result=await pushNotice(id,{env:{CLOUD_NOTICE_FCM_SERVICE_ACCOUNT_JSON:JSON.stringify(account)},fetchImpl:async(url,opts)=>{
+ const result=await pushNotice(id,{title:'Catálogo CAT 175',body:'Nuevas apps integradas',
+  env:{CLOUD_NOTICE_FCM_SERVICE_ACCOUNT_JSON:JSON.stringify(account)},fetchImpl:async(url,opts)=>{
   calls.push(url);assert.equal(opts.redirect,'error');
   if(calls.length===1) {
    assert.equal(url,'https://oauth2.googleapis.com/token');
@@ -109,7 +110,7 @@ test('FCM displays a generic system notification while keeping private content s
   assert.equal(opts.headers.Authorization,'Bearer synthetic-oauth');
   const data=JSON.parse(opts.body);assert.deepEqual(data.message.data,{noticeId:id});
   assert.equal(data.message.topic,'spdecode-notices-v1');assert.equal(data.message.android.priority,'normal');
-  assert.deepEqual(data.message.notification,{title:'SP-DECODE',body:'Nuevo aviso disponible'});
+  assert.deepEqual(data.message.notification,{title:'Catálogo CAT 175',body:'Nuevas apps integradas'});
    assert.equal(data.message.android.notification.channel_id,'service-notices-chime-v2');
   return Response.json({name:'synthetic-message'});
  }});
@@ -160,7 +161,7 @@ test('new notifications are typed, have bounded expiry, and periodic-only avoids
  const important={...input,id:randomUUID(),type:'security',importance:'important',delivery:'push',ttlHours:24};
  assert.equal((await adminNotices(req(important,cookie),options)).status,201);
  assert.equal(pushed.length,1);
- assert.deepEqual(pushed[0].opts,{priority:'high',ttlSeconds:86400});
+ assert.deepEqual(pushed[0].opts,{title:important.title,body:important.body,priority:'high',ttlSeconds:86400});
 });
 test('high-priority FCM shows generic, bounded notices when the app is closed',async()=>{
  const {generateKeyPairSync}=await import('node:crypto');
@@ -211,4 +212,9 @@ test('private account FCM messages cannot leak plaintext or target a public topi
  assert.equal(result,'push');assert.equal(calls,2);
  await assert.rejects(pushNotice(randomUUID(),{env:{},targetToken:'INVALID',privateKind:'support'}),/PUSH_INVALID/);
  await assert.rejects(pushNotice(randomUUID(),{env:{},targetToken:token}),/PUSH_INVALID/);
+ // Real text must never ride a private push, and public text is bounded.
+ await assert.rejects(pushNotice(randomUUID(),{env:{},targetToken:token,privateKind:'support',
+  title:'Secreto',body:'No debe salir'}),/PUSH_INVALID/);
+ await assert.rejects(pushNotice(randomUUID(),{env:{},title:'x'.repeat(81),body:'ok'}),/PUSH_INVALID/);
+ await assert.rejects(pushNotice(randomUUID(),{env:{},title:'Solo título'}),/PUSH_INVALID/);
 });
